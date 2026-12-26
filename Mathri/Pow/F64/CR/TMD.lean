@@ -1,8 +1,10 @@
 /-
-The axiom of the correctly rounded binary64 `pow`, `powr` and `pown`: the table-maker's dilemma
-for `x^n`, finite `x > 0` and an integer `n` with `-180 ≤ n ≤ -3` or `4 ≤ n ≤ 13113`, and
-`|n·log2 x| ≤ 1100` (the inputs of the accurate path): no midpoint of binary64 lies within
-`2^-248·x^n` of `x^n`, unless `x^n` is that midpoint.
+The axioms of the correctly rounded binary64 `pow`, `powr` and `pown`: `pow_tmd`, and `pown_tmd` for
+the exponents beyond `±2^53`.
+
+`pow_tmd` is the table-maker's dilemma for `x^n`, finite `x > 0` and an integer `n` with
+`-180 ≤ n ≤ -3` or `4 ≤ n ≤ 13113`, and `|n·log2 x| ≤ 1100` (the inputs of the accurate path): no
+midpoint of binary64 lies within `2^-248·x^n` of `x^n`, unless `x^n` is that midpoint.
 
 It covers only the exponents that searches of the hardest cases have covered. No search covers every
 pair of binary64 (about 2^125 pairs reach the accurate path), and a TMD axiom over all of them would
@@ -28,12 +30,32 @@ exact path, `Mathri.Pow.pxIR`). Elsewhere, its accurate path fails (`Mathri.IR.E
 than return a result for an `x^y` within `2^-248·x^y` of a midpoint that its exact path does not
 take: a run that does not fail is correctly rounded with no axiom (`Mathri.Pow.powCR_exact`), and
 the axiom is used only to prove that no run with `y` an integer from `-180` to `13113` fails
-(`Mathri.Pow.PowNF64`). Any other `y` may fail, since nothing excludes a hard case there.
+(`Mathri.Pow.PowNF64`). Any other `y` with `|y| ≤ 2^53` may fail, since nothing excludes a hard case
+there.
 
 Audit:
 
     cc -O2 -o tmd_pow64 tools/tmd_pow64.c -lmpfr -lgmp -lm
     ./tmd_pow64 core-math/src/binary64/pow/pow.wc hrcases-powint.xz   # prints OK, exits with 0
+
+`pown_tmd`: for `x^n` with a finite `x > 0` other than 1 and a 64-bit `n`, `|n| > 2^53`, such that
+`-1077 ≤ n·log2 x ≤ 1025`, no midpoint lies within `2^-248·x^n` of `x^n`. Only `x = 1 + k·2^-52`,
+`k ≤ 373`, and `x = 1 - k·2^-53`, `k ≤ 746`, have such an `n`, and for each of them the search over `n`
+is that of a function of one variable. https://github.com/lifthrasiir/mathri-tmd ran it (`pown-big/`, a
+lattice reduction in each window of `n·log2 x mod 1`) for every such `x` and `n`, near the binary64
+numbers and the midpoints, `2^-1075` and the overflow threshold included. Its release
+`pown-big-wc` lists every case within `2^-101·x^n` (1,160,838) and some farther ones. The hardest
+is `x = 0x1.0000000000007p+0`, `n = -40381421968974318`, at `2^-121.23·x^n` of a midpoint. The bound
+`2^-248` leaves 126 bits. The search found no `x^n` that is a midpoint, so the axiom has no exception,
+and the program has no exact path there. `x = 1`, and an `x^n` beyond `2^-1077` or `2^1025`, need no
+search (`Mathri.Pow.pow_big_mid`). It serves `pow` and `powr` too: a binary64 `y` with `|y| > 2^53` is
+an integer, and `x^y` is far out of range for `|y| ≥ 2^63` (`Mathri.Pow.big_int`, `Mathri.Pow.big_lt`).
+
+Audit (it recomputes each distance, and compares the number of cases for each `x` and sign of `n` with
+the expected one, which a part of the range left out would lower):
+
+    cc -O2 -o tmd_pown64 tools/tmd_pown64.c -lmpfr -lgmp -lm
+    ./tmd_pown64 pown.wc       # prints OK, exits with 0
 -/
 module
 
@@ -62,5 +84,12 @@ accurate path, no midpoint lies within `2^-248·x^n` of `x^n` unless `x^n` is th
 axiom pow_tmd : ∀ x : Binary64, Fin64 x → 0 < val x → ∀ n : ℤ,
   (-180 ≤ n ∧ n ≤ -3 ∨ 4 ≤ n ∧ n ≤ 13113) → |(n : ℝ) * Real.logb 2 (val x)| ≤ 1100 →
   ∀ m, Mathri.Pow.IsMid64 m → |val x ^ n - m| < val x ^ n / 2 ^ 248 → val x ^ n = m
+
+/-- **The axiom of `pown` for `|n| > 2^53`**: for a 64-bit `n` and `x ≠ 1`, where `x^n` lies between
+`2^-1077` and `2^1025`, no midpoint lies within `2^-248·x^n` of `x^n`. -/
+axiom pown_tmd : ∀ x : Binary64, Fin64 x → 0 < val x → val x ≠ 1 → ∀ n : ℤ,
+  2 ^ 53 < |n| → -2 ^ 63 ≤ n → n < 2 ^ 63 →
+  -1077 ≤ (n : ℝ) * Real.logb 2 (val x) → (n : ℝ) * Real.logb 2 (val x) ≤ 1025 →
+  ∀ m, Mathri.Pow.IsMid64 m → val x ^ n / 2 ^ 248 ≤ |val x ^ n - m|
 
 end Mathri.TMD

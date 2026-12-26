@@ -2,13 +2,13 @@
 
    P >= 0 (pN): within 2^P ulp of x^n, or +-inf where a value within 2^P ulp of x^n is beyond the
    largest finite binary64 (Mathri.Pow.PownSpec64F).
-   P < 0 (cr): bit for bit against RN(x^n). A run that fails (only possible for |n| > 2^53)
-   reports its arguments and exits.
+   P < 0 (cr): bit for bit against RN(x^n). A run that fails (only possible for n from -2^53 to
+   -181 or from 13114 to 2^53) reports its arguments and exits.
    Both: n = 0, zeros, infinities and NaN bit for bit against mpfr_pow_sj (C's Annex F, F.10.4.6:
    pown(x, 0) = 1 even for a NaN), any NaN for a NaN.
    With -DMATHRI_TEST_IN (an interval version, mathri_f64_in FN(double, int64_t)): lo = RD(x^n)
    and hi = RU(x^n) bit for bit (Mathri.Pow.PownSpec64In), the special values at both ends. A run
-   that fails (only possible for |n| > 2^53) reports its arguments and exits.
+   that fails (only possible for the same n) reports its arguments and exits.
    With -DMATHRI_TEST_DIR (P < 0, a function correctly rounded in every mode, Mathri.Dir64N; build
    with -frounding-math): also in RD, RU and RZ, bit for bit against the rounding of that mode
    (tests/dir64.h), the largest finite value toward zero past it; the special results as in RN.
@@ -18,8 +18,10 @@
    with large n; x = 1 +- k ulp with 2^53 < |n| aimed inside the range (the split n = nh + nl);
    n near +-2^53, where the core changes; small integers and powers of two to integer powers
    (exact results, also subnormal); subnormal x; the special words with the special integers.
+   With a file: every pair "x n" of it, with x and -x (pown.wc, the hard cases for |n| > 2^53 that
+   tools/tmd_pown64.c names).
 
-   cc -O2 -DFN=mathri_pown_p0 -DP=0 random_pown64.c mathri.o -lmpfr -lgmp; ./a.out [N] */
+   cc -O2 -DFN=mathri_pown_p0 -DP=0 random_pown64.c mathri.o -lmpfr -lgmp; ./a.out [N [pown.wc]] */
 #include <math.h>
 #include <stdint.h>
 #include <mpfr.h>
@@ -232,6 +234,24 @@ int main(int argc, char **argv) {
                                  0x7fffffffffffffff, -0x7fffffffffffffff - 1};
   for (unsigned i = 0; i < sizeof sw / sizeof *sw; i++)
     for (unsigned j = 0; j < sizeof sn / sizeof *sn; j++) check(f64(sw[i]), sn[j]);
+  if (argc > 2) {
+    FILE *in = fopen(argv[2], "r");
+    if (!in) { perror(argv[2]); return 2; }
+    char line[256];
+    long lines = 0;
+    while (fgets(line, sizeof line, in)) {
+      if (line[0] == '#') continue;
+      char *e1, *e2;
+      double x = strtod(line, &e1);
+      int64_t n = strtoll(e1, &e2, 10);
+      if (e1 == line || e2 == e1) continue;
+      lines++;
+      check(x, n);
+      check(-x, n);
+    }
+    fclose(in);
+    printf("%ld pairs of the file\n", lines);
+  }
   printf("%s: %ld pairs, %ld bad\n", "pown", ntest, nbad);
   return nbad != 0;
 }
