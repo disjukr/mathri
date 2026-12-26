@@ -43,12 +43,12 @@ MODES = ('RN', 'RD', 'RU', 'RZ')
 DOMAINS = ('typical', 'log-uniform')
 TIMINGS = os.path.join('docs', 'timings')
 # in the order of the rows of docs/
-LIBS = ('apple', 'glibc', 'musl', 'llvm-libc', 'core-math', 'gsl')
+LIBS = ('apple', 'glibc', 'musl', 'llvm-libc', 'core-math', 'gsl', 'cephes')
 LIB_NAMES = {'apple': 'Apple', 'glibc': 'glibc', 'musl': 'musl', 'llvm-libc': 'LLVM-libc', 'core-math': 'CORE-MATH',
-             'gsl': 'GSL'}
+             'gsl': 'GSL', 'cephes': 'Cephes'}
 # in the order of the marks of a tie
-LIB_MARKS = {'apple': 'ᵃ', 'core-math': 'ᶜ', 'glibc': 'ᵍ', 'llvm-libc': 'ᴸ', 'musl': 'ᵐ', 'gsl': 'ˢ'}
-LIB_PREFIX = {'musl': 'musl_', 'llvm-libc': 'llvm_', 'core-math': 'cr_'}  # of the bench, not the library's
+LIB_MARKS = {'apple': 'ᵃ', 'core-math': 'ᶜ', 'glibc': 'ᵍ', 'llvm-libc': 'ᴸ', 'musl': 'ᵐ', 'gsl': 'ˢ', 'cephes': 'ᵏ'}
+LIB_PREFIX = {'musl': 'musl_', 'llvm-libc': 'llvm_', 'core-math': 'cr_', 'cephes': 'cephes_'}  # of the bench, not the library's
 HEADERS = {
     'libm': ('arch', 'library', 'function', 'name', 'domain', 'mode', 'latency', 'throughput'),
     'mathri': ('arch', 'function', 'program', 'lanes', 'fma', 'domain', 'mode', 'latency', 'throughput'),

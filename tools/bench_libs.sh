@@ -5,11 +5,12 @@
 #   tools/bench_libs.sh [DIR]        # default: build/bench-libs
 #
 # Downloads the sources below into DIR/dl (about 200 MB; what is there already is kept) and writes
-# DIR/lib{musl,llvm,gsl}.a, and with CORE_MATH=DIR (a CORE-MATH checkout; default ../core-math when
+# DIR/lib{musl,llvm,gsl,cephes}.a, and with CORE_MATH=DIR (a CORE-MATH checkout; default ../core-math when
 # it exists) DIR/libcm.a. A library that is already there is not built again: delete it to rebuild.
 #
 # So that several libms link into one program, the functions of musl are renamed musl_<f>, and those
-# of LLVM-libc, which are C++ templates and inline functions in headers, get wrappers llvm_<f>.
+# of LLVM-libc, which are C++ templates and inline functions in headers, get wrappers llvm_<f>. Every
+# external name of Cephes gets the prefix cephes_.
 # CC, CXX (default cc, c++) and XCFLAGS as in tools/bench_table.sh.
 set -e
 setopt extendedglob
@@ -20,6 +21,13 @@ XF=(${=XCFLAGS:-})
 MUSL=1.2.6;   MUSL_COMMIT=9fa28ece75d8a2191de7c5bb53bed224c5947417
 LLVM=23.1.8;  LLVM_COMMIT=14f30cd491b3e5a60328599532a421dd486af82f
 GSL=2.9;      GSL_SHA256=9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e
+# the archives of netlib have no version; its functions carry those of their last change, up to 2.9
+CEPHES=(cmath edd158659ecf529ccc5d5eb22c1ef2792ad9204cd1e6823bf082b3c05b3be421
+  single e82d54c877efd4fee5b77acb568cbefd14176e6f115e9d5c199324bab4f8483b
+  cprob fae184467171ac96a1d7c6378618dcedeb2c8f04ff1237de8f77c16986c9111c
+  ellf 80e5674a2e1fd162de5377710d812d6e99b8678b9de3c8c0c3f63fca71d7b9f3
+  misc 4afe0c1873283a03de023f2f2348a15d24b177e478ddab7e56372ad24b4e3062
+  c9x-complex c5a5a808b394214694cfe3d86f6467547bb2f36bd848bc126a57fd77162b9d29)
 CORE_MATH=${CORE_MATH-$R/../core-math}
 
 # checkout DIR URL TAG COMMIT [SPARSE...]: a shallow clone, at the commit it should be at
@@ -89,6 +97,40 @@ if [[ ! -f $D/libgsl.a ]]; then
   { ./configure --disable-shared CC=$CC CFLAGS="-O3 ${XF[*]}" && make -j16 } > $D/gsl.log 2>&1 || { tail $D/gsl.log; exit 1; }
   cp .libs/libgsl.a $D/libgsl.a
   cd $D
+fi
+
+if [[ ! -f $D/libcephes.a ]]; then
+  S=$D/dl/cephes; mkdir -p $S
+  for d h in $CEPHES; do
+    [[ -f $S/$d.tgz ]] || curl -sSfL -o $S/$d.tgz https://www.netlib.org/cephes/$d.tgz
+    [[ $(shasum -a 256 $S/$d.tgz) == $h* ]] || { echo "$S/$d.tgz: wrong checksum" >&2; exit 1; }
+    rm -rf $S/$d; mkdir $S/$d; tar xzf $S/$d.tgz -C $S/$d
+  done
+  # an assignment to a cast, which only old GCCs took (in clgamf, which is not timed)
+  sed -i.orig 's/cimagf(c) +=/__imag__ c +=/' $S/c9x-complex/c9x-complex/cgammaf.c
+  B=$D/obj-cephes; rm -rf $B; mkdir -p $B
+  # sqrt is the instruction, for which Cephes' makefile takes assembly; floor, frexp and ldexp are Cephes' own
+  srcs=($S/cmath/{acosh,asin,asinh,atan,atanh,cbrt,chbevl,const,cosh,exp,exp2,exp10,fabs,floor,isnan,log,log2,log10,polevl,pow,powi,sin,sindg,sinh,tan,tandg,tanh,unity}.c
+    $S/cprob/{expx2,gamma,ndtr,ndtri}.c $S/ellf/{ellpe,ellpk}.c $S/misc/{dawsn,rgamma}.c
+    $S/single/*f.c~*/(clogf|cmplxf|mtstf|sqrtf).c $S/c9x-complex/c9x-complex/{clog,cmplx,cgamma}{,f}.c)
+  # Cephes' own prints every error, an overflow for one, to the standard output
+  echo 'int merror = 0; int mtherr(char *name, int code) { merror = code; return 0; }' > $B/mtherr.c
+  srcs+=($B/mtherr.c)
+  # compiled twice: the first time to learn the names. ANSIC is from mconf.h, which chbevlf.c does not include:
+  # without it chbevlf takes a double where its callers pass a float
+  : > $B/rename.h
+  for pass in 1 2; do
+    rm -f $B/*.o(N)
+    print -l $srcs | xargs -P 16 -I{} sh -c 'f=$1; b=$2; shift 2; exec "$@" -c "$f" -o "$b/$(basename "$f" .c).o"' _ {} $B \
+      $CC -std=gnu89 -DANSIC=1 -O3 -fno-math-errno -w -include $B/rename.h $XF
+    if [[ $pass == 1 ]]; then
+      nm -g $B/*.o | sed -nE 's/^[0-9a-f]+ [TDSBCR] _?([A-Za-z][A-Za-z0-9_]*)$/#define \1 cephes_\1/p' | sort -u > $B/names.h
+      mv $B/names.h $B/rename.h
+    fi
+  done
+  ar rcs $D/libcephes.a $B/*.o
+  # a function not renamed would take the place of the system's in the bench
+  nm -g $D/libcephes.a 2>/dev/null | grep -E ' [TDSBCR] _?[A-Za-z]' | grep -vE ' _?cephes_' && { echo "$D/libcephes.a: names that are not renamed" >&2; exit 1; }
 fi
 
 if [[ ! -f $D/libcm.a && -d $CORE_MATH/src/binary64 ]]; then

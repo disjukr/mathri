@@ -17,7 +17,7 @@ Needs python-flint and numpy (.venv)."""
 import argparse, math, os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np
-from flint import acb, arb, ctx
+from flint import acb, arb, ctx, fmpq
 
 MODES = ['RN', 'RD', 'RU', 'RZ']
 DOMAINS = ['typical', 'log-uniform']
@@ -32,6 +32,20 @@ def xpow(x, y):
     n = int(y.unique_fmpz())    # x < 0: y is an integer
     r = (y * (-x).log()).exp()
     return -r if n & 1 else r
+def deg(f, x):    # f(πx/180), f one of arb's functions of πx at a rational or a real
+    if x.is_integer(): return getattr(arb, f + '_fmpq')(fmpq(x.unique_fmpz() % 360, 180))
+    return getattr(x / 180, f)()
+def fresnel(x, s):    # S or C; Arb's stay wide for x from 2^34 to 2^63, whatever the precision
+    if abs(x) < 2 ** 20: return x.fresnel_s() if s else x.fresnel_c()
+    a = abs(x); u = arb.pi() * a * a; f = g = arb(0); t = one    # t = ±1·3·…·(2k-1) / u^k
+    for k in range(16):
+        if k & 1: g += t if k % 4 == 1 else -t
+        else: f += t if k % 4 == 0 else -t
+        t *= (2 * k + 1) / u
+    err = arb(0, t.upper()); f = (f + err) / (arb.pi() * a); g = (g + err) / (arb.pi() * a)    # below the first term left out
+    c, d = (a * a / 2).cos_pi(), (a * a / 2).sin_pi()
+    r = arb(0.5) - f * c - g * d if s else arb(0.5) + f * d - g * c
+    return r if x > 0 else -r
 def tri(x): return acb(x).polygamma(1).real
 def ellk(k): return arb.pi() / (2 * one.agm((1 - k * k).sqrt()))
 
@@ -62,13 +76,17 @@ REAL = {
     'logcosh': lambda x: (2 * (x / 2).sinh() ** 2).log1p(),
     'ndtr': lambda x: (-x / arb(2).sqrt()).erfc() / 2 if x > -1000 else arb(2) ** -10000, 'ndtri': ndtri,
     'npdf': lambda x: (-x * x / 2).exp() / (2 * arb.pi()).sqrt(),
+    'sind': lambda x: deg('sin_pi', x), 'cosd': lambda x: deg('cos_pi', x), 'tand': lambda x: deg('sin_pi', x) / deg('cos_pi', x),
+    'cot': lambda x: x.cot(), 'cosm1': lambda x: -2 * (x / 2).sin() ** 2,
+    'expx2': lambda x: (x * x).exp(), 'expmx2': lambda x: (-x * x).exp(),
+    'fresnel_sf': lambda x: fresnel(x, True), 'fresnel_cf': lambda x: fresnel(x, False),
     'shi': lambda x: x.shi(), 'sincpi': lambda x: x.sinc_pi(), 'trigamma': tri,
 }
 REAL['beta'] = REAL['betaf']
 def cpow(z, w): return (w * z.log()).exp()
 COMPLEX = {'c' + f: (lambda f: lambda z: getattr(z, f)())(f) for f in
            'exp log sqrt sin cos tan sinh cosh tanh asin acos atan asinh acosh atanh'.split()}
-COMPLEX.update({'clog10': lambda z: z.log() / ln(10), 'cpow': cpow})
+COMPLEX.update({'clog10': lambda z: z.log() / ln(10), 'cpow': cpow, 'ctgamma': lambda z: z.gamma()})
 
 # Arguments beyond which the value is a representable number less (-1) or more (1) a term too small to resolve.
 SAT = {f: (lambda x: abs(x) > 10, -1) for f in ('tanh', 'erf', 'erfc')}
@@ -171,7 +189,7 @@ def run(exe, func, bits, nparts, ints, cplx, dom):
     return rows
 
 COLUMNS = 'arch library function name domain mode part inputs max_ulp misrounded wrong at'.split()
-PREFIX = {'core-math': 'cr_', 'llvm-libc': 'llvm_', 'musl': 'musl_'}    # not in libm.tsv's names either
+PREFIX = {'core-math': 'cr_', 'llvm-libc': 'llvm_', 'musl': 'musl_', 'cephes': 'cephes_'}    # not in libm.tsv's names either
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])

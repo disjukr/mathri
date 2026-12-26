@@ -8,7 +8,7 @@
  *   bench_table --domains    the domains of every family instead: `function domain set`
  *
  * One binary times either Mathri or, with -DMATHRI_BENCH_LIBS, the libraries: the system's libm, and those
- * of tools/bench_libs.sh with -DMATHRI_BENCH_CORE_MATH, _LLVM, _MUSL and _GSL (that build only needs
+ * of tools/bench_libs.sh with -DMATHRI_BENCH_CORE_MATH, _LLVM, _MUSL, _GSL and _CEPHES (that build only needs
  * mathri.h, not the library). Mathri needs every vector width: AArch64, or x86 with AVX-512F; with
  * -DMATHRI_NO_FMA it times the FMA-free programs.
  *
@@ -368,8 +368,8 @@ L32(D32) L64(D64) DR2(,llvm_,atan2) DR2(,llvm_,hypot) DR2(,llvm_,pow)
 #define T64(n) FN("llvm-libc",n,llvm_##n,64,1,REAL)
 #endif
 #ifdef MATHRI_BENCH_GSL
-/* GSL has binary64 functions only. A special function in binary32, which no other library here has, is the
-   binary64 one rounded to binary32. gsl_complex has the layout of double _Complex, and is passed like it. */
+/* GSL has binary64 functions only. A special function in binary32 is the binary64 one rounded to
+   binary32. gsl_complex has the layout of double _Complex, and is passed like it. */
 typedef void gsl_handler(const char*,const char*,int,int); gsl_handler *gsl_set_error_handler_off(void);
 #define GSL_ISO(X) X(sin,gsl_sf_sin) X(cos,gsl_sf_cos) X(sinpi,gsl_sf_sin_pi) X(cospi,gsl_sf_cos_pi) X(exp,gsl_sf_exp) X(exp2,gsl_sf_exp2) \
   X(expm1,gsl_sf_expm1) X(log,gsl_sf_log) X(log1p,gsl_sf_log1p) X(asinh,gsl_asinh) X(acosh,gsl_acosh) X(atanh,gsl_atanh) \
@@ -405,6 +405,49 @@ double _Complex gsl_complex_pow(double _Complex,double _Complex);
 static double pow_int(double x, int64_t n){ return gsl_pow_int(x,(int)n); }
 static float beta_32(float x, float y){ return (float)gsl_sf_beta(x,y); }
 #endif
+#ifdef MATHRI_BENCH_CEPHES
+/* Cephes, every name with the prefix cephes_. Mathri's name, then Cephes'. Those that Cephes defines on a part
+   of the domain only are left out: spence (dilog, no x > 1) and ei (expint, no x < 0); and cacosh, i acos(z),
+   whose real part is negative on half of the plane, unlike C's. */
+#define CEPHES_BOTH(X) X(sin,sin) X(cos,cos) X(tan,tan) X(asin,asin) X(acos,acos) X(atan,atan) X(sinh,sinh) X(cosh,cosh) X(tanh,tanh) \
+  X(asinh,asinh) X(acosh,acosh) X(atanh,atanh) X(exp,exp) X(exp2,exp2) X(exp10,exp10) X(log,log) X(log2,log2) X(log10,log10) \
+  X(cbrt,cbrt) X(erf,erf) X(erfc,erfc) X(lgamma,lgam) \
+  X(sind,sindg) X(cosd,cosdg) X(tand,tandg) X(cot,cot) X(dawson,dawsn) X(ndtr,ndtr) X(ndtri,ndtri) X(rgamma,rgamma)
+#define CEPHES_64(X) X(tgamma,gamma) X(expm1,expm1) X(log1p,log1p) X(cosm1,cosm1)
+#define CEPHES_32(X) X(i0,i0) X(i1,i1) X(expx2,expx2)
+#define CEPHES_COMPLEX(X) X(cexp,cexp) X(clog,clog) X(csqrt,csqrt) X(csin,csin) X(ccos,ccos) X(ctan,ctan) X(csinh,csinh) \
+  X(ccosh,ccosh) X(ctanh,ctanh) X(casin,casin) X(cacos,cacos) X(catan,catan) X(casinh,casinh) X(catanh,catanh) \
+  X(ctgamma,cgamma)
+#define KD64(m,g) double cephes_##g(double);
+#define KD32(m,g) float cephes_##g##f(float);
+#define KDZ(m,g) double _Complex cephes_##g(double _Complex); float _Complex cephes_##g##f(float _Complex);
+#define K64(m,g) {"cephes",#m,"cephes_" #g,64,1,1,REAL,0,(mathri_fnptr)cephes_##g},
+#define K32(m,g) {"cephes",#m "f","cephes_" #g "f",32,1,1,REAL,0,(mathri_fnptr)cephes_##g##f},
+#define KZ(m,g) {"cephes",#m,"cephes_" #g,64,1,1,COMPLEX,0,(mathri_fnptr)cephes_##g}, \
+  {"cephes",#m "f","cephes_" #g "f",32,1,1,COMPLEX,0,(mathri_fnptr)cephes_##g##f},
+CEPHES_BOTH(KD64) CEPHES_BOTH(KD32) CEPHES_64(KD64) CEPHES_32(KD32) CEPHES_COMPLEX(KDZ) DR2(,cephes_,atan2) DR2(,cephes_,pow)
+DZ2(,cephes_,cpow)
+double cephes_hypot(double,double), cephes_powi(double,int), cephes_expx2(double,int), cephes_ellpk(double), cephes_ellpe(double);
+float cephes_gammaf(float), cephes_cabsf(float _Complex), cephes_powif(float,int), cephes_ellpkf(float), cephes_ellpef(float), cephes_betaf(float,float),
+  cephes_expnf(int,float), cephes_zetaf(float,float);
+int cephes_shichif(float,float*,float*); void cephes_fresnlf(float,float*,float*);
+/* the functions of other arguments */
+static float k_hypotf(float x, float y){ return cephes_cabsf(CX(float,x,y)); }
+static double k_powi(double x, int64_t n){ return cephes_powi(x,(int)n); }
+static float k_powif(float x, int64_t n){ return cephes_powif(x,(int)n); }
+static double k_expx2(double x){ return cephes_expx2(x,1); }
+static double k_expmx2(double x){ return cephes_expx2(x,-1); }
+/* of 1 - k^2, without cancellation */
+static double k_ellpk(double k){ return cephes_ellpk((1-k)*(1+k)); }
+static double k_ellpe(double k){ return cephes_ellpe((1-k)*(1+k)); }
+static float k_ellpkf(float k){ return cephes_ellpkf((1-k)*(1+k)); }
+static float k_ellpef(float k){ return cephes_ellpef((1-k)*(1+k)); }
+static float k_expnf(float x){ return cephes_expnf(1,x); }
+static float k_zetaf(float x){ return cephes_zetaf(2,x); }
+static float k_shichif(float x){ float s,c; cephes_shichif(x,&s,&c); return s; } /* both integrals */
+static float k_fresnlf_s(float x){ float s,c; cephes_fresnlf(x,&s,&c); return s; }
+static float k_fresnlf_c(float x){ float s,c; cephes_fresnlf(x,&s,&c); return c; }
+#endif
 static const prog libs[]={
 #if defined(__APPLE__)
 #define SYS "apple"
@@ -438,6 +481,20 @@ static const prog libs[]={
   {"gsl","betaf","gsl_sf_beta",32,1,2,REAL,0,(mathri_fnptr)beta_32},
   {"gsl","pown","gsl_pow_int",64,1,3,REAL,-1,(mathri_fnptr)pow_int}, /* n an int: the typical domain only */
   {"gsl","cpow","gsl_complex_pow",64,1,2,COMPLEX,0,(mathri_fnptr)gsl_complex_pow},
+#endif
+#ifdef MATHRI_BENCH_CEPHES
+  CEPHES_BOTH(K64) CEPHES_BOTH(K32) CEPHES_64(K64) CEPHES_32(K32) CEPHES_COMPLEX(KZ)
+  R2("cephes",cephes_,atan2) R2("cephes",cephes_,pow) Z2("cephes",cephes_,cpow)
+#define K(f,name,bits,args,max,g) {"cephes",f,"cephes_" name,bits,1,args,REAL,max,(mathri_fnptr)g},
+  K("tgammaf","gammaf",32,1,-1,cephes_gammaf) /* never returns for x >= 2^24, where its x -= 1 changes nothing */
+  K("hypot","hypot",64,2,0,cephes_hypot) K("hypotf","cabsf",32,2,0,k_hypotf)
+  K("pown","powi",64,3,-1,k_powi) K("pownf","powif",32,3,-1,k_powif) /* n an int: the typical domain only */
+  K("expx2","expx2",64,1,0,k_expx2) K("expmx2","expx2",64,1,0,k_expmx2)
+  K("comp_ellint_1","ellpk",64,1,0,k_ellpk) K("comp_ellint_1f","ellpkf",32,1,0,k_ellpkf)
+  K("comp_ellint_2","ellpe",64,1,0,k_ellpe) K("comp_ellint_2f","ellpef",32,1,0,k_ellpef)
+  K("betaf","betaf",32,2,0,cephes_betaf) K("expint_e1f","expnf",32,1,0,k_expnf) K("trigammaf","zetaf",32,1,0,k_zetaf)
+  K("shif","shichif",32,1,0,k_shichif) K("fresnel_sf","fresnlf",32,1,0,k_fresnlf_s) K("fresnel_cf","fresnlf",32,1,0,k_fresnlf_c)
+#undef K
 #endif
 };
 #else

@@ -4,14 +4,15 @@
     tools/libm_claims.py GLIBC_ULPS LLVM_MATH_RST
 
 GLIBC_ULPS is sysdeps/aarch64/libm-test-ulps of glibc 2.39, LLVM_MATH_RST is libc/docs/headers/math/index.rst
-of LLVM 23.1.8; what musl's sources and GSL's manual say is below. There is a row for every function of
+of LLVM 23.1.8; what musl's and Cephes' sources and GSL's manual say is below. There is a row for every function of
 docs/timings/libm.tsv, in each mode, but not for CORE-MATH, all of whose functions are correctly rounded.
 
 Columns: library, arch (`*` for any), function, name, mode, part (`re`, `im`, or `-`), ulp, kind, source. Kinds:
   cr      said to be correctly rounded: at most 0.5 ulp in RN, 1 in the other modes
   stated  a bound or worst case that the documentation or the source states
   tested  the largest error the library's authors recorded in their tests, which bounds nothing. glibc's
-          are whole numbers, and 0 stands for a function without an entry there
+          are whole numbers, and 0 stands for a function without an entry there; Cephes' are relative errors e,
+          here e·2^53 or e·2^24, the most ulps they can be
   none    nothing is said"""
 import os, re, sys
 
@@ -28,6 +29,50 @@ MUSL = {'exp': ('0.511', None, 'exp_data.c:27'), 'exp2': ('0.511', None, 'exp_da
         'expm1': ('1', None, 'expm1.c:94'), 'log1p': ('1', None, 'log1p.c:38')}
 # GSL: "a relative accuracy of approximately 2e-16", at most 2e-16·2^53 ulp
 GSL = {f: ('1.8', None, 'manual, Special Functions, Modes') for f in ('comp_ellint_1', 'comp_ellint_2')}
+# Cephes, by its own names: the "peak" relative error of its tests in IEEE arithmetic, the largest of the rows, and
+# where it is. Not lgam, whose error is absolute where the value is below 1, nor the complex functions, whose
+# error is relative to the modulus: neither bounds the error of a part.
+CEPHES = {'acos': ('2.2e-16', 'cmath/asin.c:75'), 'acosh': ('4.6e-16', 'cmath/acosh.c:34'),
+          'asin': ('1.9e-16', 'cmath/asin.c:31'), 'asinh': ('3.7e-16', 'cmath/asinh.c:31'),
+          'atan': ('1.8e-16', 'cmath/atan.c:32'), 'atan2': ('2.5e-16', 'cmath/atan.c:62'),
+          'atanh': ('1.9e-16', 'cmath/atanh.c:31'), 'cbrt': ('1.5e-16', 'cmath/cbrt.c:33'),
+          'cos': ('2.1e-16', 'cmath/sin.c:77'), 'cosdg': ('2.1e-16', 'cmath/sindg.c:71'),
+          'cosh': ('2.6e-16', 'cmath/cosh.c:29'), 'cot': ('2.9e-16', 'cmath/tan.c:66'),
+          'dawsn': ('6.9e-16', 'misc/dawsn.c:35'), 'ellpe': ('2.1e-16', 'ellf/ellpe.c:43'),
+          'ellpk': ('2.5e-16', 'ellf/ellpk.c:46'), 'erf': ('3.7e-16', 'cprob/ndtr.c:87'),
+          'erfc': ('1.3e-15', 'cprob/ndtr.c:129'), 'exp': ('2.0e-16', 'cmath/exp.c:35'),
+          'exp10': ('2.2e-16', 'cmath/exp10.c:34'), 'exp2': ('1.8e-16', 'cmath/exp2.c:35'),
+          'expx2': ('3.9e-16', 'cprob/expx2.c:29'), 'gamma': ('2.3e-15', 'cprob/gamma.c:36'),
+          'hypot': ('2.7e-16', 'c9x-complex/cmplx.c:178'), 'log': ('1.44e-16', 'cmath/log.c:35'),
+          'log10': ('1.5e-16', 'cmath/log10.c:30'), 'log2': ('2.0e-16', 'cmath/log2.c:35'),
+          'ndtr': ('1.3e-15', 'cprob/ndtr.c:39'), 'ndtri': ('7.2e-16', 'cprob/ndtri.c:36'),
+          'pow': ('1.5e-14', 'cmath/pow.c:36'), 'powi': ('8.6e-14', 'cmath/powi.c:33'),
+          'rgamma': ('1.1e-15', 'misc/rgamma.c:37'), 'sin': ('2.1e-16', 'cmath/sin.c:33'),
+          'sindg': ('2.3e-16', 'cmath/sindg.c:32'), 'sinh': ('2.6e-16', 'cmath/sinh.c:31'),
+          'tan': ('2.9e-16', 'cmath/tan.c:30'), 'tandg': ('3.2e-16', 'cmath/tandg.c:30'),
+          'tanh': ('2.5e-16', 'cmath/tanh.c:32'), 'acosf': ('1.4e-7', 'single/asinf.c:73'),
+          'acoshf': ('1.8e-7', 'single/acoshf.c:33'), 'asinf': ('2.5e-7', 'single/asinf.c:30'),
+          'asinhf': ('2.4e-7', 'single/asinhf.c:30'), 'atanf': ('1.9e-7', 'single/atanf.c:31'),
+          'atan2f': ('1.9e-7', 'single/atanf.c:61'), 'atanhf': ('1.4e-7', 'single/atanhf.c:30'),
+          'betaf': ('4.0e-5', 'single/betaf.c:32'), 'cabsf': ('1.2e-7', 'c9x-complex/cmplxf.c:179'),
+          'cbrtf': ('7.6e-8', 'single/cbrtf.c:31'), 'cosf': ('3.0e-7', 'single/sinf.c:77'),
+          'cosdgf': ('3.0e-7', 'single/sindgf.c:68'), 'coshf': ('1.2e-7', 'single/coshf.c:28'),
+          'cotf': ('3.0e-7', 'single/tanf.c:61'), 'dawsnf': ('4.4e-7', 'single/dawsnf.c:35'),
+          'ellpef': ('1.1e-7', 'single/ellpef.c:42'), 'ellpkf': ('1.3e-7', 'single/ellpkf.c:45'),
+          'erff': ('1.7e-7', 'single/ndtrf.c:85'), 'erfcf': ('3.9e-6', 'single/ndtrf.c:125'),
+          'expf': ('1.7e-7', 'single/expf.c:33'), 'exp10f': ('9.8e-8', 'single/exp10f.c:30'),
+          'exp2f': ('1.7e-7', 'single/exp2f.c:31'), 'expnf': ('5.6e-7', 'single/expnf.c:41'),
+          'expx2f': ('1.7e-7', 'single/expx2f.c:25'), 'fresnlf': ('1.1e-6', 'single/fresnlf.c:50'),
+          'gammaf': ('6.1e-7', 'single/gammaf.c:36'), 'i0f': ('4.0e-7', 'single/i0f.c:32'),
+          'i1f': ('1.5e-6', 'single/i1f.c:32'), 'logf': ('7.6e-8', 'single/logf.c:31'),
+          'log10f': ('1.3e-7', 'single/log10f.c:30'), 'log2f': ('1.1e-7', 'single/log2f.c:35'),
+          'ndtrf': ('1.5e-5', 'single/ndtrf.c:39'), 'ndtrif': ('3.6e-7', 'single/ndtrif.c:34'),
+          'powf': ('1.4e-7', 'single/powf.c:32'), 'powif': ('1.1e-5', 'single/powif.c:32'),
+          'rgammaf': ('8.9e-7', 'single/rgammaf.c:34'), 'shichif': ('3.5e-7', 'single/shichif.c:46'),
+          'sinf': ('3.0e-7', 'single/sinf.c:33'), 'sindgf': ('1.2e-7', 'single/sindgf.c:30'),
+          'sinhf': ('1.1e-7', 'single/sinhf.c:30'), 'tanf': ('3.3e-7', 'single/tanf.c:28'),
+          'tandgf': ('2.4e-7', 'single/tandgf.c:28'), 'tanhf': ('1.3e-7', 'single/tanhf.c:31'),
+          'zetaf': ('6.9e-7', 'single/zetaf.c:50')}
 
 def glibc(path):
     d = {}; key = None
@@ -64,6 +109,9 @@ def main():
                     if e := (MUSL if lib == 'musl' else GSL).get(f):
                         u = e[0] if m == 'RN' else e[1]
                         if u: v = (u, 'stated', ('src/math/' if lib == 'musl' else '') + e[2])
+                elif lib == 'cephes':
+                    if m == 'RN' and f not in cx and (e := CEPHES.get(name)):
+                        v = (f'{float(e[0]) * 2 ** (24 if name.endswith("f") and name != "erf" else 53):.2g}', 'tested', e[1])
                 elif lib == 'llvm-libc':
                     c = ll.get(f, ''); src = 'libc/docs/headers/math/index.rst'
                     if c == 'CHECK' or c == 'CR' and m == 'RN': v = ('0.5' if m == 'RN' else '1', 'cr', src)
