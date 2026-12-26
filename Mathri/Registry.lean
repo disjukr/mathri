@@ -488,6 +488,8 @@ public import Mathri.Pow.F32.P14.Inst
 public import Mathri.Pow.F32.FastInst
 public import Mathri.Pow.F32.P14.NoFma
 public import Mathri.Pow.F32.NoFma
+public import Mathri.Pow.F32.ClampInst
+public import Mathri.Pow.F32.ClampCRInst
 public import Mathri.Pow.F64.P0.FsInst
 public import Mathri.Pow.F64.P12.LiteInst
 public import Mathri.Pow.F64.P25.Inst
@@ -1559,59 +1561,59 @@ def acosf : Fam where
 def powf : Fam where
   F := Pow.powf
   ladder := [
-    rungAt (.p 14) (prog Pow.ofPowf Pow.F32.FastInst.powf_p14_f64)
+    rungAt (.p 14) (prog Pow.ofPowf Pow.F32.ClampInst.powf_p14_f64)
       (prog Pow.ofPowf Pow.F32.P14.Inst.powf_p14),
-    rungAt (.p 9) (prog Pow.ofPowf Pow.F32.FastInst.powf_p7)
+    rungAt (.p 9) (prog Pow.ofPowf Pow.F32.ClampInst.powf_p7)
       (prog Pow.ofPowf Pow.F32.P9.Inst.powf_p9),
-    prog Pow.ofPowf Pow.F32.FastInst.powf_p7,
-    prog Pow.ofPowf Pow.F32.FastInst.powf_p0_f64,
-    prog Pow.ofPowfCR Pow.F32.CR.Fma.Inst.powf_cr]
+    prog Pow.ofPowf Pow.F32.ClampInst.powf_p7,
+    prog Pow.ofPowf Pow.F32.ClampInst.powf_p0_f64,
+    prog Pow.ofPowfCR Pow.F32.ClampCRInst.powf_cr]
   ladderNoFma := [
-    rungAt (.p 14) (prog Pow.ofPowf Pow.F32.NoFma.powf_p14_f64)
+    rungAt (.p 14) (prog Pow.ofPowf Pow.F32.ClampInst.NoFma.powf_p14_f64)
       (prog Pow.ofPowf Pow.F32.P14.NoFma.powf_p14),
-    rungAt (.p 9) (prog Pow.ofPowf Pow.F32.NoFma.powf_p7)
+    rungAt (.p 9) (prog Pow.ofPowf Pow.F32.ClampInst.NoFma.powf_p7)
       (prog Pow.ofPowf Pow.F32.P9.NoFma.powf_p9),
-    prog Pow.ofPowf Pow.F32.NoFma.powf_p7,
-    prog Pow.ofPowf Pow.F32.NoFma.powf_p0_f64,
-    prog Pow.ofPowfCR Pow.F32.NoFma.powf_cr]
+    prog Pow.ofPowf Pow.F32.ClampInst.NoFma.powf_p7,
+    prog Pow.ofPowf Pow.F32.ClampInst.NoFma.powf_p0_f64,
+    prog Pow.ofPowfCR Pow.F32.ClampCRInst.NoFma.powf_cr]
   work := [prog Pow.ofPowfCR Pow.F32.CR.Fma.Inst.powf_cr_d]
 
 def pownf : Fam where
   F := Pow.pownf
   ladder := [
-    rungAt (.p 14) (prog Pow.ofPownf Pow.F32.FastInst.pownf_p14_f64)
+    rungAt (.p 14) (prog Pow.ofPownf Pow.F32.ClampInst.pownf_p14_f64)
       (prog Pow.ofPownf Pow.F32.P14.Inst.pownf_p14),
-    rungAt (.p 9) (prog Pow.ofPownf Pow.F32.FastInst.pownf_p7)
+    rungAt (.p 9) (prog Pow.ofPownf Pow.F32.ClampInst.pownf_p7)
       (prog Pow.ofPownf Pow.F32.P9.Inst.pownf_p9),
-    prog Pow.ofPownf Pow.F32.FastInst.pownf_p7,
-    prog Pow.ofPownf Pow.F32.FastInst.pownf_p0_f64,
-    prog Pow.ofPownfCR Pow.F32.CR.Fma.Inst.pownf_cr]
+    prog Pow.ofPownf Pow.F32.ClampInst.pownf_p7,
+    prog Pow.ofPownf Pow.F32.ClampInst.pownf_p0_f64,
+    prog Pow.ofPownfCR Pow.F32.ClampCRInst.pownf_cr]
   ladderNoFma := [
-    rungAt (.p 14) (prog Pow.ofPownf Pow.F32.NoFma.pownf_p14_f64)
+    rungAt (.p 14) (prog Pow.ofPownf Pow.F32.ClampInst.NoFma.pownf_p14_f64)
       (prog Pow.ofPownf Pow.F32.P14.NoFma.pownf_p14),
-    prog Pow.ofPownf Pow.F32.NoFma.pownf_p7,
-    prog Pow.ofPownf Pow.F32.NoFma.pownf_p0_f64,
-    prog Pow.ofPownfCR Pow.F32.NoFma.pownf_cr]
+    prog Pow.ofPownf Pow.F32.ClampInst.NoFma.pownf_p7,
+    prog Pow.ofPownf Pow.F32.ClampInst.NoFma.pownf_p0_f64,
+    prog Pow.ofPownfCR Pow.F32.ClampCRInst.NoFma.pownf_cr]
   work := [prog Pow.ofPownfCR Pow.F32.CR.Fma.Inst.pownf_cr_d]
 
 def powrf : Fam where
   F := Pow.powrf
   ladder := [
-    rungAt (.p 14) (prog Pow.ofPowrf Pow.F32.FastInst.powrf_p14_f64)
+    rungAt (.p 14) (prog Pow.ofPowrf Pow.F32.ClampInst.powrf_p14_f64)
       (prog Pow.ofPowrf Pow.F32.P14.Inst.powrf_p14),
-    rungAt (.p 9) (prog Pow.ofPowrf Pow.F32.FastInst.powrf_p7)
+    rungAt (.p 9) (prog Pow.ofPowrf Pow.F32.ClampInst.powrf_p7)
       (prog Pow.ofPowrf Pow.F32.P9.Inst.powrf_p9),
-    prog Pow.ofPowrf Pow.F32.FastInst.powrf_p7,
-    prog Pow.ofPowrf Pow.F32.FastInst.powrf_p0_f64,
-    prog Pow.ofPowrfCR Pow.F32.CR.Fma.Inst.powrf_cr]
+    prog Pow.ofPowrf Pow.F32.ClampInst.powrf_p7,
+    prog Pow.ofPowrf Pow.F32.ClampInst.powrf_p0_f64,
+    prog Pow.ofPowrfCR Pow.F32.ClampCRInst.powrf_cr]
   ladderNoFma := [
-    rungAt (.p 14) (prog Pow.ofPowrf Pow.F32.NoFma.powrf_p14_f64)
+    rungAt (.p 14) (prog Pow.ofPowrf Pow.F32.ClampInst.NoFma.powrf_p14_f64)
       (prog Pow.ofPowrf Pow.F32.P14.NoFma.powrf_p14),
-    rungAt (.p 9) (prog Pow.ofPowrf Pow.F32.NoFma.powrf_p7)
+    rungAt (.p 9) (prog Pow.ofPowrf Pow.F32.ClampInst.NoFma.powrf_p7)
       (prog Pow.ofPowrf Pow.F32.P9.NoFma.powrf_p9),
-    prog Pow.ofPowrf Pow.F32.NoFma.powrf_p7,
-    prog Pow.ofPowrf Pow.F32.NoFma.powrf_p0_f64,
-    prog Pow.ofPowrfCR Pow.F32.NoFma.powrf_cr]
+    prog Pow.ofPowrf Pow.F32.ClampInst.NoFma.powrf_p7,
+    prog Pow.ofPowrf Pow.F32.ClampInst.NoFma.powrf_p0_f64,
+    prog Pow.ofPowrfCR Pow.F32.ClampCRInst.NoFma.powrf_cr]
   work := [prog Pow.ofPowrfCR Pow.F32.CR.Fma.Inst.powrf_cr_d]
 
 def rootnf : Fam where

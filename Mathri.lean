@@ -4073,6 +4073,11 @@ public import Mathri.Pow.F32.Shell
 public import Mathri.Pow.F32.ShellN
 public import Mathri.Pow.F32.ShellR
 public import Mathri.Pow.F32.Word
+public import Mathri.Pow.F32.ClampCR
+public import Mathri.Pow.F32.ClampCRInst
+public import Mathri.Pow.F32.ClampFns
+public import Mathri.Pow.F32.ClampInst
+public import Mathri.Pow.F32.ClampRed
 public import Mathri.Pow.F64.Big
 public import Mathri.Pow.F64.CR.Acc
 public import Mathri.Pow.F64.CR.AccCall
