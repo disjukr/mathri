@@ -14,7 +14,6 @@ import Mathri.Cos.F64.NoFma
 public import Mathri.Cos.F64.CR.NoFma
 public import Mathri.Tan.F64.NoFma
 public import Mathri.Tan.F64.CR.NoFma
-public import Mathri.Hypot.F64.CR.Gen
 public import Mathri.Asinh.F64.CR.NoFma
 
 @[expose] public section
@@ -40,11 +39,6 @@ def forTan64CR (c : Mathri.Tan.CertifiedTan64CR) : Option Mathri.Tan.CertifiedTa
     some ⟨Mathri.Tan.nfTanCRFn c.fn.name, "Mathri.Tan.nfTanCRFn_spec", Mathri.Tan.nfTanCRFn_spec
       c.fn.name⟩
   else none
-
-/-- The correctly rounded binary64 `hypot`'s variant: the errors of the squares by Dekker's
-square. -/
-def forHypotCR (_ : Mathri.Hypot.CertifiedHypotCR) : Option Mathri.Hypot.CertifiedHypotCR :=
-  some Mathri.Hypot.F64.CR.Gen.crNoFma
 
 /-- The correctly rounded binary64 `asinh`'s variant: the reduction and Ziv's test without FMA
 (Dekker's products), then the accurate path. -/

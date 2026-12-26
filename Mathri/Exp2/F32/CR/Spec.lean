@@ -69,10 +69,12 @@ def Exp2Spec32RM (m : Mode) (f : Binary32 → Binary32) : Prop :=
   (∀ x : Binary32, ExecFloat.Binary.isNaN x = true → ExecFloat.Binary.isNaN (f x) = true) ∧
   f inf32 = inf32 ∧ f ninf32 = zero32
 
-/-- **Round-to-nearest**: a function that rounds `2^x` in `.nearest` keeps the family's promise
-`.cr` (`Exp2Spec32CR`): `+∞` from `128` up and `+0` from `-150` down follow from the rounding. -/
-theorem exp2Spec32CR_of_RM {f : Binary32 → Binary32} (h : Exp2Spec32RM .nearest f) :
-    Exp2Spec32CR f := by
+/-- **Round-to-nearest at one input**: what rounds `2^x` in `.nearest` is what the family's promise `.cr`
+asks at `x`: `+∞` from `128` up and `+0` from `-150` down follow from the rounding. -/
+theorem exp2CR_at {x y : Binary32} (hx : F32.Fin32 x)
+    (h : F32.IsRound .nearest ((2 : ℝ) ^ F32.val x) y) :
+    (F32.val x < 128 → F32.Fin32 y ∧ F32.val y = Model.roundAt F32.fmt ((2 : ℝ) ^ F32.val x)) ∧
+      (128 ≤ F32.val x → y = inf32) ∧ (F32.val x ≤ -150 → y = zero32) := by
   have hM : Model.roundAt F32.fmt F32.maxR .nearest = F32.maxR := by
     rw [F32.maxR, F32.posMax_eq]
     exact Model.roundAt_of_genericFormat F32.fmt
@@ -81,7 +83,7 @@ theorem exp2Spec32CR_of_RM {f : Binary32 → Binary32} (h : Exp2Spec32RM .neares
     Model.roundAt_of_genericFormat F32.fmt ((F32.onGrid_iff _).2 ⟨0, 0, by norm_num, by norm_num,
       by norm_num⟩) _
   have hmax : F32.maxR < 2 ^ 128 := by rw [F32.maxR, F32.posMax_eq]; norm_num
-  refine ⟨fun x hx hlt => ?_, fun x hx hge => ?_, fun x hx hle => ?_, h.2⟩
+  refine ⟨fun hlt => ?_, fun hge => ?_, fun hle => ?_⟩
   · have hv := e2_range (y := (2 : ℝ) ^ F32.val x) (f32_lt_128 hx hlt)
       (by simpa using (Mathri.Real.two_rpow_pos (F32.val x)).le)
     rw [abs_of_pos (Mathri.Real.two_rpow_pos _)] at hv
@@ -89,7 +91,7 @@ theorem exp2Spec32CR_of_RM {f : Binary32 → Binary32} (h : Exp2Spec32RM .neares
       hM ▸ Model.roundAt_mono F32.fmt hv _
     have h0 : 0 ≤ Model.roundAt F32.fmt ((2 : ℝ) ^ F32.val x) .nearest :=
       hz ▸ Model.roundAt_mono F32.fmt (Mathri.Real.two_rpow_pos _).le _
-    have hr := h.1 x hx
+    have hr := h
     unfold F32.IsRound at hr
     rw [ite_eq_left (by rw [abs_of_nonneg h0]; exact h1)] at hr
     exact ⟨hr.1, hr.2.1⟩
@@ -102,24 +104,31 @@ theorem exp2Spec32CR_of_RM {f : Binary32 → Binary32} (h : Exp2Spec32RM .neares
       rw [e]; exact Mathri.Real.two_rpow_le (by push_cast; exact hge)
     have hr' : (2 : ℝ) ^ 128 ≤ Model.roundAt F32.fmt ((2 : ℝ) ^ F32.val x) .nearest :=
       hg ▸ Model.roundAt_mono F32.fmt hv _
-    have hr := h.1 x hx
+    have hr := h
     unfold F32.IsRound at hr
     rw [ite_eq_right (by rw [abs_of_pos (by linarith only [hr'])]; linarith only [hr', hmax]),
       ite_eq_left (by linarith only [hr']), ite_eq_right (by decide)] at hr
     exact hr
-  · have hr := h.1 x hx
+  · have hr := h
     unfold F32.IsRound at hr
     rw [roundAt_two_rpow_tiny hle] at hr
     rw [ite_eq_left (by rw [abs_zero, F32.maxR, F32.posMax_eq]; positivity)] at hr
     obtain ⟨hf, hv0, hs⟩ := hr
-    have hs' : F32.signBit (f x) = false := by
+    have hs' : F32.signBit y = false := by
       have := (hs rfl).not.2 (not_lt.2 (Mathri.Real.two_rpow_pos _).le)
       simpa using this
     have hw := F32.word_zero hf (hv0.trans (by rfl))
     unfold F32.signBit at hs'
     simp only [decide_eq_false_iff_not, not_le] at hs'
-    have hb : ExecFloat.Binary.toNatBits (f x) = 0 := by omega
-    rw [← ExecFloat.Binary.ofNatBits_toNatBits (f x), hb]; rfl
+    have hb : ExecFloat.Binary.toNatBits y = 0 := by omega
+    rw [← ExecFloat.Binary.ofNatBits_toNatBits y, hb]; rfl
+
+/-- **Round-to-nearest**: a function that rounds `2^x` in `.nearest` keeps the family's promise
+`.cr` (`Exp2Spec32CR`). -/
+theorem exp2Spec32CR_of_RM {f : Binary32 → Binary32} (h : Exp2Spec32RM .nearest f) :
+    Exp2Spec32CR f :=
+  ⟨fun x hx => (exp2CR_at hx (h.1 x hx)).1, fun x hx => (exp2CR_at hx (h.1 x hx)).2.1,
+    fun x hx => (exp2CR_at hx (h.1 x hx)).2.2, h.2⟩
 
 /-! ## Their meaning -/
 

@@ -1986,6 +1986,8 @@ public import Mathri.Erf.F64.CR.Out
 public import Mathri.Erf.F64.CR.Spec
 public import Mathri.Erf.F64.CR.TMD
 public import Mathri.Erf.F64.CR.Ziv
+public import Mathri.Erf.F64.CR.QuickInst
+public import Mathri.Erf.F64.CR.Trivial
 public import Mathri.IR.LinMode
 public import Mathri.Real.ErfK
 public import Mathri.Erf.Promise
@@ -2550,6 +2552,8 @@ public import Mathri.Exp.F64.PnInst
 public import Mathri.Exp.F64.Red
 public import Mathri.Exp.F64.Spec
 public import Mathri.Exp.F64.TinyRest
+public import Mathri.Exp.F64.Quick
+public import Mathri.Exp.F64.QuickInst
 public import Mathri.Exp.Promise
 public import Mathri.Exp.Spec
 public import Mathri.Exp10.F32.CR.FastFn
@@ -2649,6 +2653,8 @@ public import Mathri.Exp10.F64.PnInst
 public import Mathri.Exp10.F64.Red
 public import Mathri.Exp10.F64.Spec
 public import Mathri.Exp10.F64.TinyRest
+public import Mathri.Exp10.F64.Quick
+public import Mathri.Exp10.F64.QuickInst
 public import Mathri.Exp10.Promise
 public import Mathri.Exp10.Real
 public import Mathri.Exp10.Spec
@@ -2838,6 +2844,8 @@ public import Mathri.Exp2m1.F64.CR.SmallCore
 public import Mathri.Exp2m1.F64.CR.Spec
 public import Mathri.Exp2m1.F64.CR.TMD
 public import Mathri.Exp2m1.F64.CR.Ziv
+public import Mathri.Exp2m1.F64.CR.QuickInst
+public import Mathri.Exp2m1.F64.CR.Trivial
 public import Mathri.Exp2m1.F64.ErrReal
 public import Mathri.Exp2m1.F64.Fn
 public import Mathri.Exp2m1.F64.IN.AccPath
@@ -2975,6 +2983,8 @@ public import Mathri.Expm1.F64.Quick
 public import Mathri.Expm1.F64.Shell
 public import Mathri.Expm1.F64.Tiny
 public import Mathri.Expm1.F64.Ziv
+public import Mathri.Expm1.F64.QuickInst
+public import Mathri.Expm1.F64.Trivial
 public import Mathri.Expm1.Promise
 public import Mathri.Expm1.Real
 public import Mathri.Expm1.Spec
@@ -3030,6 +3040,8 @@ public import Mathri.Exp10m1.F64.CR.Small
 public import Mathri.Exp10m1.F64.CR.Spec
 public import Mathri.Exp10m1.F64.CR.TMD
 public import Mathri.Exp10m1.F64.CR.TinyPath
+public import Mathri.Exp10m1.F64.CR.QuickInst
+public import Mathri.Exp10m1.F64.CR.Trivial
 public import Mathri.Exp10m1.F64.Cert
 public import Mathri.Exp10m1.F64.Data
 public import Mathri.Exp10m1.F64.Fn
@@ -3073,6 +3085,8 @@ public import Mathri.Exp2.F64.AnyMode.Red
 public import Mathri.Exp2.F64.AnyMode.Spec
 public import Mathri.Exp2.F64.AnyMode.Table
 public import Mathri.Exp2.F64.TinyRest
+public import Mathri.Exp2.F64.Quick
+public import Mathri.Exp2.F64.QuickInst
 public import Mathri.F32.Bits
 public import Mathri.F32.Cell
 public import Mathri.F32.CellInX
@@ -3102,6 +3116,7 @@ public import Mathri.F32.RndB
 public import Mathri.F32.Sign
 public import Mathri.F32.Step
 public import Mathri.F32.Tight
+public import Mathri.F32.Quick
 public import Mathri.F64.Abs
 public import Mathri.F64.Bits
 public import Mathri.F64.Cell
@@ -3212,6 +3227,8 @@ public import Mathri.Hypot.F64.P45.Gen
 public import Mathri.Hypot.F64.P45.Spec
 public import Mathri.Hypot.F64.P49.Fn
 public import Mathri.Hypot.F64.P49.Gen
+public import Mathri.Hypot.F64.Quick
+public import Mathri.Hypot.F64.QuickInst
 public import Mathri.Hypot.Lines
 public import Mathri.Hypot.Promise
 public import Mathri.Hypot.Spec
@@ -4493,11 +4510,14 @@ public import Mathri.Sin.F64.Table
 public import Mathri.F64.TwoProdTiny
 public import Mathri.F64.Word
 public import Mathri.F64.Ziv
+public import Mathri.F64.Quick
+public import Mathri.F64.QuickLin
 public import Mathri.IR.LinShrV
 public import Mathri.IR.Mode64
 public import Mathri.IR.Prims
 public import Mathri.IR.RenameMode
 public import Mathri.IR.Same
+public import Mathri.IR.Quick
 public import Mathri.Lgamma.F64.CR.Acc
 public import Mathri.Lgamma.F64.CR.AccCell
 public import Mathri.Lgamma.F64.CR.AccCert
@@ -4949,6 +4969,7 @@ public import Mathri.Sinh.F64.AnyMode.TanhND
 public import Mathri.Sinh.F64.AnyMode.TanhNDErr
 public import Mathri.Sinh.F64.AnyMode.TanhPath
 public import Mathri.Sinh.F64.AnyMode.TanhPoly
+public import Mathri.Sinh.F64.AnyMode.QuickTabInst
 public import Mathri.Sinh.F64.CR.Acc
 public import Mathri.Sinh.F64.CR.AccKer
 public import Mathri.Sinh.F64.CR.AccPath
@@ -5141,6 +5162,8 @@ public import Mathri.Sinh.F64.TanhTail
 public import Mathri.Sinh.F64.Wide
 public import Mathri.Sinh.F64.WideFn
 public import Mathri.Sinh.F64.WideSel
+public import Mathri.Sinh.F64.Quick
+public import Mathri.Sinh.F64.QuickInst
 public import Mathri.Sinh.Promise
 public import Mathri.Sinh.Spec
 public import Mathri.Tan.F32.Core
@@ -5259,8 +5282,12 @@ public import Mathri.Tgamma.F64.IN.Spec
 public import Mathri.Exp.F32.CR.TabSpec
 public import Mathri.Exp.F32.IN.GenTab
 public import Mathri.Exp.F32.IN.NoFma
+public import Mathri.Exp.F32.Quick
+public import Mathri.Exp.F32.QuickInst
 public import Mathri.Exp10.F32.CR.Tab
 public import Mathri.Exp10.F32.CR.TabSpec
+public import Mathri.Exp10.F32.Quick
+public import Mathri.Exp10.F32.QuickInst
 public import Mathri.Exp10m1.F32.CR.Tab
 public import Mathri.Exp10m1.F32.CR.TabSpec
 public import Mathri.Exp10m1.F32.CR.NoFma
@@ -5282,6 +5309,8 @@ public import Mathri.Exp2.F32.CR.Tail8
 public import Mathri.Exp2.F32.IN.FastM
 public import Mathri.Exp2.F32.IN.GenTab
 public import Mathri.Exp2.F32.IN.NoFma
+public import Mathri.Exp2.F32.Quick
+public import Mathri.Exp2.F32.QuickInst
 public import Mathri.Exp2m1.F32.CR.Tab
 public import Mathri.Exp2m1.F32.CR.TabSpec
 public import Mathri.Exp2m1.F32.CR.NoFma

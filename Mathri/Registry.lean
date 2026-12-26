@@ -137,6 +137,7 @@ public import Mathri.Exp.F32.P0.GenDir
 public import Mathri.Exp.F32.P6.Gen
 public import Mathri.Exp.F32.P16.Gen
 public import Mathri.Exp.F32.P20.Gen
+public import Mathri.Exp.F32.QuickInst
 public import Mathri.Exp.F32.P0.NoFma
 public import Mathri.Exp.F32.P6.NoFma
 public import Mathri.Exp.F32.P16.NoFma
@@ -154,6 +155,7 @@ public import Mathri.Exp2.F32.P0.GenDir
 public import Mathri.Exp2.F32.P6.Gen
 public import Mathri.Exp2.F32.P16.Gen
 public import Mathri.Exp2.F32.P20.Gen
+public import Mathri.Exp2.F32.QuickInst
 public import Mathri.Exp2.F32.P0.NoFma
 public import Mathri.Exp2.F32.P6.NoFma
 public import Mathri.Exp2.F32.P16.NoFma
@@ -165,6 +167,7 @@ public import Mathri.Exp2.F64.IN.NoFma
 public import Mathri.Exp2.F64.PnInst
 public import Mathri.Exp2.F64.P30.Gen
 public import Mathri.Exp2.F64.P49.Gen
+public import Mathri.Exp2.F64.QuickInst
 public import Mathri.Exp2.F64.AnyMode.Inst
 public import Mathri.Exp.F64.AnyMode.Inst
 public import Mathri.Exp10.F64.AnyMode.Inst
@@ -174,6 +177,7 @@ public import Mathri.Log10.F64.AnyMode.Inst
 public import Mathri.Sinh.F64.AnyMode.Inst
 public import Mathri.Sinh.F64.AnyMode.TanhInst
 public import Mathri.Sinh.F64.AnyMode.TabInst
+public import Mathri.Sinh.F64.AnyMode.QuickTabInst
 public import Mathri.Asinh.F64.AnyMode.AcoshInst
 public import Mathri.Asinh.F64.AnyMode.AsinhInst
 public import Mathri.Asinh.F64.AnyMode.AtanhInst
@@ -186,6 +190,7 @@ public import Mathri.Exp.F64.PnInst
 public import Mathri.Exp.F64.P30.Gen
 public import Mathri.Exp.F64.P9.Gen
 public import Mathri.Exp.F64.P49.Gen
+public import Mathri.Exp.F64.QuickInst
 public import Mathri.Log2.F32.Inst
 public import Mathri.Log2.F32.CR.CellPoly.Gen
 public import Mathri.Log2.F32.CR.CellPoly.GenFma
@@ -404,6 +409,8 @@ public import Mathri.Sinh.F32.P0.NoFma.Inst
 public import Mathri.Sinh.F32.P6.NoFma.GenTanh
 public import Mathri.Sinh.F32.P17.NoFma.GenTanh
 public import Mathri.Sinh.F64.Inst
+public import Mathri.Sinh.F64.QuickInst
+public import Mathri.Expm1.F64.QuickInst
 public import Mathri.Sinh.F64.P2.Inst
 public import Mathri.Sinh.F64.P2.NoFma
 public import Mathri.Sinh.F64.P0.GenTanh
@@ -561,6 +568,7 @@ public import Mathri.Erfc.F64.CR.Row.Gen
 public import Mathri.Erfc.F64.CR.Row.NoFma
 public import Mathri.Erfc.F64.CR.GenAll
 public import Mathri.Erf.F64.CR.Row.Gen
+public import Mathri.Erf.F64.CR.QuickInst
 public import Mathri.Erf.F64.CR.Row.NoFma
 public import Mathri.Erf.F64.CR.GenAll
 public import Mathri.Erf.F64.P0.Row.Gen
@@ -630,6 +638,7 @@ public import Mathri.Hypot.F64.CR.GenTab
 public import Mathri.Hypot.F64.IN.Gen
 public import Mathri.Hypot.F64.P0.Gen
 public import Mathri.Hypot.F64.P1.Gen
+public import Mathri.Hypot.F64.QuickInst
 public import Mathri.Exp2.F64.IN.Gen
 public import Mathri.Exp.F64.IN.Gen
 public import Mathri.Log2.F64.IN.Gen
@@ -652,10 +661,12 @@ public import Mathri.Exp10.F32.P0.GenDir
 public import Mathri.Exp10.F32.P7.Gen
 public import Mathri.Exp10.F32.P16.Gen
 public import Mathri.Exp10.F32.P20.Gen
+public import Mathri.Exp10.F32.QuickInst
 public import Mathri.Exp10.F32.P6.NoFma
 public import Mathri.Exp10.F32.P16.NoFma
 public import Mathri.Exp10.F64.P0.Gen
 public import Mathri.Exp10.F64.P49.Gen
+public import Mathri.Exp10.F64.QuickInst
 public import Mathri.Exp10.F64.P1.NoFma
 public import Mathri.Exp10.F64.CR.Gen
 public import Mathri.Exp10.F64.CR.GenDd
@@ -678,6 +689,7 @@ public import Mathri.Exp2m1.F64.P0.Gen
 public import Mathri.Exp2m1.F64.P9.Gen
 public import Mathri.Exp2m1.F64.P10.Gen
 public import Mathri.Exp2m1.F64.CR.Gen
+public import Mathri.Exp2m1.F64.CR.QuickInst
 public import Mathri.Exp2m1.F64.IN.Gen
 public import Mathri.Expm1.Promise
 public import Mathri.Expm1.F32.P0.Gen
@@ -710,6 +722,7 @@ public import Mathri.Exp10m1.F64.P0.Gen
 public import Mathri.Exp10m1.F64.P8.Gen
 public import Mathri.Exp10m1.F64.P9.Gen
 public import Mathri.Exp10m1.F64.CR.Gen
+public import Mathri.Exp10m1.F64.CR.QuickInst
 public import Mathri.Exp10m1.F64.IN.Gen
 public import Mathri.Log10.Promise
 public import Mathri.Log10.F32.CrAlt
@@ -1007,18 +1020,19 @@ FMA-free `p6`, `p16` run outside round-to-nearest (`altModes32`, `altModes32NoFm
 def exp2f : Fam where
   F := Exp2.exp2f
   ladder := [
-    prog Exp2.ofExp2f Exp2.F32.P20.Gen.p20,
-    prog Exp2.ofExp2f Exp2.F32.P16.Gen.p16,
-    prog Exp2.ofExp2f Exp2.F32.P6.Gen.p6,
-    rungAt (.p 1) (prog Exp2.ofExp2f Exp2.F32.P0.GenTab.certified) (prog Exp2.ofExp2f Exp2.F32.Inst.p1),
-    prog Exp2.ofExp2f Exp2.F32.P0.GenTab.certified,
-    rungAt .cr (prog Exp2.ofExp2fCR Exp2.F32.CR.GenTab.cr)
+    rungAt (.p 20) (prog Exp2.ofExp2f Exp2.F32.QuickInst.p20) (prog Exp2.ofExp2f Exp2.F32.P20.Gen.p20),
+    rungAt (.p 16) (prog Exp2.ofExp2f Exp2.F32.QuickInst.p16) (prog Exp2.ofExp2f Exp2.F32.P16.Gen.p16),
+    rungAt (.p 6) (prog Exp2.ofExp2f Exp2.F32.QuickInst.p6) (prog Exp2.ofExp2f Exp2.F32.P6.Gen.p6),
+    rungAt (.p 1) (prog Exp2.ofExp2f Exp2.F32.QuickInst.p0) (prog Exp2.ofExp2f Exp2.F32.Inst.p1),
+    rungAt (.p 0) (prog Exp2.ofExp2f Exp2.F32.QuickInst.p0) (prog Exp2.ofExp2f Exp2.F32.P0.GenTab.certified),
+    rungAt .cr (prog Exp2.ofExp2fCR Exp2.F32.QuickInst.cr)
       (prog Exp2.ofExp2fCR Exp2.F32.CR.GenTab.prev)]
   ladderNoFma := [prog Exp2.ofExp2f Exp2.F32.P20.Gen.p20NoFma,
     prog Exp2.ofExp2f Exp2.F32.P16.NoFma.certified,
     rungAt (.p 6) (prog Exp2.ofExp2f Exp2.F32.P0.NoFma.certified)
       (prog Exp2.ofExp2f Exp2.F32.P6.NoFma.certified),
-    prog Exp2.ofExp2f Exp2.F32.P0.NoFma.certified, prog Exp2.ofExp2fCR Exp2.F32.CR.NoFma.cr]
+    prog Exp2.ofExp2f Exp2.F32.P0.NoFma.certified,
+    rungAt .cr (prog Exp2.ofExp2fCR Exp2.F32.QuickInst.crNoFma) (prog Exp2.ofExp2fCR Exp2.F32.CR.NoFma.cr)]
   work := [prog Exp2.ofExp2f Exp2.F32.P0.GenDir.certified]
   workNoFma := [prog Exp2.ofExp2f Exp2.F32.P0.GenDir.noFma]
 
@@ -1028,21 +1042,28 @@ FMA-free `p6`, `p16` run outside round-to-nearest (`altModes32`, `altModes32NoFm
 def expf : Fam where
   F := Exp.expf
   ladder := [
-    prog Exp.ofExpf Exp.F32.P20.Gen.p20,
-    prog Exp.ofExpf Exp.F32.P16.Gen.p16,
-    prog Exp.ofExpf Exp.F32.P6.Gen.p6,
-    rungAt (.p 1) (prog Exp.ofExpf Exp.F32.P0.GenTab.certified) (prog Exp.ofExpf Exp.F32.Inst.p1),
-    prog Exp.ofExpf Exp.F32.P0.GenTab.certified,
-    rungAt .cr (prog Exp.ofExpfCR Exp.F32.CR.GenTab.cr)
+    rungAt (.p 20) (prog Exp.ofExpf Exp.F32.QuickInst.p20)
+      (prog Exp.ofExpf Exp.F32.P20.Gen.p20),
+    rungAt (.p 16) (prog Exp.ofExpf Exp.F32.QuickInst.p16)
+      (prog Exp.ofExpf Exp.F32.P16.Gen.p16),
+    rungAt (.p 6) (prog Exp.ofExpf Exp.F32.QuickInst.p6)
+      (prog Exp.ofExpf Exp.F32.P6.Gen.p6),
+    rungAt (.p 1) (prog Exp.ofExpf Exp.F32.QuickInst.p0)
+      (prog Exp.ofExpf Exp.F32.Inst.p1),
+    rungAt (.p 0) (prog Exp.ofExpf Exp.F32.QuickInst.p0)
+      (prog Exp.ofExpf Exp.F32.P0.GenTab.certified),
+    rungAt .cr (prog Exp.ofExpfCR Exp.F32.QuickInst.cr)
       (prog Exp.ofExpfCR Exp.F32.CR.GenTab.prev)]
   ladderNoFma := [
-    prog Exp.ofExpf Exp.F32.P20.Gen.p20NoFma,
-    prog Exp.ofExpf Exp.F32.P16.NoFma.certified,
+    rungAt (.p 20) (prog Exp.ofExpf Exp.F32.QuickInst.p20NoFma)
+      (prog Exp.ofExpf Exp.F32.P20.Gen.p20NoFma),
+    rungAt (.p 16) (prog Exp.ofExpf Exp.F32.QuickInst.p16NoFma)
+      (prog Exp.ofExpf Exp.F32.P16.NoFma.certified),
     rungAt (.p 6) (prog Exp.ofExpf Exp.F32.P0.NoFma.certified)
       (prog Exp.ofExpf Exp.F32.P6.NoFma.certified),
     rungAt (.p 0) (prog Exp.ofExpf Exp.F32.P0.NoFma.certified)
       (prog Exp.ofExpfCR Exp.F32.CR.NoFma.cr),
-    prog Exp.ofExpfCR Exp.F32.CR.NoFma.cr]
+    rungAt .cr (prog Exp.ofExpfCR Exp.F32.QuickInst.crNoFma) (prog Exp.ofExpfCR Exp.F32.CR.NoFma.cr)]
   work := [prog Exp.ofExpf Exp.F32.P0.GenDir.certified]
   workNoFma := [prog Exp.ofExpf Exp.F32.P0.GenDir.noFma]
 
@@ -1052,15 +1073,25 @@ versions `Mathri.Exp10.F32.P0.GenDir` (`cr` inside the family's ends) are what `
 the FMA-free `p6`, `p16` run outside round-to-nearest (`altModes32`, `altModes32NoFma`). -/
 def exp10f : Fam where
   F := Exp10.exp10f
-  ladder := [prog Exp10.ofExp10f Exp10.F32.P20.Gen.p20,
-    prog Exp10.ofExp10f Exp10.F32.P16.Gen.p16, prog Exp10.ofExp10f Exp10.F32.P7.Gen.p7,
-    prog Exp10.ofExp10f Exp10.F32.P0.GenTab.certified,
-    rungAt .cr (prog Exp10.ofExp10fCR Exp10.F32.CR.GenTab.cr)
+  ladder := [
+    rungAt (.p 20) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p20)
+      (prog Exp10.ofExp10f Exp10.F32.P20.Gen.p20),
+    rungAt (.p 16) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p16)
+      (prog Exp10.ofExp10f Exp10.F32.P16.Gen.p16),
+    rungAt (.p 7) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p7)
+      (prog Exp10.ofExp10f Exp10.F32.P7.Gen.p7),
+    rungAt (.p 0) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p0)
+      (prog Exp10.ofExp10f Exp10.F32.P0.GenTab.certified),
+    rungAt .cr (prog Exp10.ofExp10fCR Exp10.F32.QuickInst.cr)
       (prog Exp10.ofExp10fCR Exp10.F32.CR.GenTab.prev)]
-  ladderNoFma := [prog Exp10.ofExp10f Exp10.F32.P20.Gen.p20NoFma,
-    prog Exp10.ofExp10f Exp10.F32.P16.NoFma.certified,
-    prog Exp10.ofExp10f Exp10.F32.P6.NoFma.certified,
-    prog Exp10.ofExp10fCR Exp10.F32.CR.NoFma.cr]
+  ladderNoFma := [
+    rungAt (.p 20) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p20NoFma)
+      (prog Exp10.ofExp10f Exp10.F32.P20.Gen.p20NoFma),
+    rungAt (.p 16) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p16NoFma)
+      (prog Exp10.ofExp10f Exp10.F32.P16.NoFma.certified),
+    rungAt (.p 6) (prog Exp10.ofExp10f Exp10.F32.QuickInst.p6NoFma)
+      (prog Exp10.ofExp10f Exp10.F32.P6.NoFma.certified),
+    rungAt .cr (prog Exp10.ofExp10fCR Exp10.F32.QuickInst.crNoFma) (prog Exp10.ofExp10fCR Exp10.F32.CR.NoFma.cr)]
   work := [prog Exp10.ofExp10f Exp10.F32.P0.GenDir.certified]
   workNoFma := [prog Exp10.ofExp10f Exp10.F32.P0.GenDir.noFma]
 
@@ -1749,7 +1780,7 @@ and `p4` 96 rows of degree 7 (`P4.Row`). Outside round-to-nearest `p0` and `p4` 
 def erf : Fam where
   F := Erf.erf64
   ladder := [prog Erf.ofErf Erf.F64.P4.Row.Gen.p4, prog Erf.ofErf Erf.F64.P0.Row.Gen.p0,
-    prog Erf.ofErfCR Erf.F64.CR.Row.Gen.cr]
+    prog Erf.ofErfCR Erf.F64.CR.QuickInst.cr]
   ladderNoFma := [prog Erf.ofErf Erf.F64.P4.Row.NoFma.p4, prog Erf.ofErf Erf.F64.P0.Row.NoFma.p0,
     prog Erf.ofErfCR Erf.F64.CR.Row.NoFma.cr]
   work := [prog Erf.ofErfCR Erf.F64.CR.GenAll.cr]
@@ -2182,14 +2213,14 @@ def tanpi : Fam where
 (`Mathri.Exp2.pn2Fn`); without FMA `p1` is the older program on 256 entries, no slower. -/
 def exp2 : Fam where
   F := Exp2.exp2
-  ladder := [prog Exp2.ofExp2 Exp2.F64.P49.Gen.p49,
-    rungAt (.p 30) (prog Exp2.ofExp2 Exp2.F64.PnInst.p4) (prog Exp2.ofExp2 Exp2.F64.P30.Gen.p30),
-    prog Exp2.ofExp2 Exp2.F64.PnInst.p4,
-    prog Exp2.ofExp2 Exp2.F64.PnInst.p1, prog Exp2.ofExp2 Exp2.F64.Inst.p0,
-    prog Exp2.ofExp2CR Exp2.F64.CR.Gen.certified]
-  ladderNoFma := [prog Exp2.ofExp2 Exp2.F64.P49.Gen.p49NoFma,
-    prog Exp2.ofExp2 Exp2.F64.PnInst.p4NoFma, prog Exp2.ofExp2 Exp2.F64.Inst.p1NoFma,
-    prog Exp2.ofExp2 Exp2.F64.Inst.p0NoFma, prog Exp2.ofExp2CR Exp2.F64.CR.NoFma.cr]
+  ladder := [prog Exp2.ofExp2 Exp2.F64.QuickInst.p49,
+    rungAt (.p 30) (prog Exp2.ofExp2 Exp2.F64.QuickInst.p4) (prog Exp2.ofExp2 Exp2.F64.QuickInst.p30),
+    prog Exp2.ofExp2 Exp2.F64.QuickInst.p4,
+    prog Exp2.ofExp2 Exp2.F64.QuickInst.p1, prog Exp2.ofExp2 Exp2.F64.QuickInst.p0,
+    prog Exp2.ofExp2CR Exp2.F64.QuickInst.cr]
+  ladderNoFma := [prog Exp2.ofExp2 Exp2.F64.QuickInst.p49NoFma,
+    prog Exp2.ofExp2 Exp2.F64.QuickInst.p4NoFma, prog Exp2.ofExp2 Exp2.F64.QuickInst.p1NoFma,
+    prog Exp2.ofExp2 Exp2.F64.QuickInst.p0NoFma, prog Exp2.ofExp2CR Exp2.F64.QuickInst.crNoFma]
   work := [prog Exp2.ofExp2CR Exp2.F64.CR.GenDd.certified]
 
 /-- `p0`, `p1` and `p4` are the kernel of `cr`'s first stage with a shorter reduction, `p1` and `p4`
@@ -2197,38 +2228,38 @@ without the table's tails, `p4` with a cubic (`Mathri.Exp.pnEFn`): `p9` is no fa
 `p30` has no table (`Mathri.Exp2.p30Fn`): faster in vectors, not in scalar code. -/
 def exp : Fam where
   F := Exp.exp
-  ladder := [prog Exp.ofExp Exp.F64.P49.Gen.p49,
-    rungAt (.p 30) (prog Exp.ofExp Exp.F64.PnInst.p4) (prog Exp.ofExp Exp.F64.P30.Gen.p30),
-    prog Exp.ofExp Exp.F64.PnInst.p4,
-    prog Exp.ofExp Exp.F64.PnInst.p1, prog Exp.ofExp Exp.F64.PnInst.p0,
-    prog Exp.ofExpCR Exp.F64.CR.Gen.certified]
-  ladderNoFma := [prog Exp.ofExp Exp.F64.P49.Gen.p49NoFma,
-    rungAt (.p 30) (prog Exp.ofExp Exp.F64.PnInst.p4NoFma) (prog Exp.ofExp Exp.F64.P30.Gen.p30NoFma),
-    prog Exp.ofExp Exp.F64.PnInst.p4NoFma,
-    prog Exp.ofExp Exp.F64.Inst.p1NoFma, prog Exp.ofExp Exp.F64.PnInst.p0NoFma,
-    prog Exp.ofExpCR Exp.F64.CR.NoFma.cr]
+  ladder := [prog Exp.ofExp Exp.F64.QuickInst.p49,
+    rungAt (.p 30) (prog Exp.ofExp Exp.F64.QuickInst.p4) (prog Exp.ofExp Exp.F64.QuickInst.p30),
+    prog Exp.ofExp Exp.F64.QuickInst.p4,
+    prog Exp.ofExp Exp.F64.QuickInst.p1, prog Exp.ofExp Exp.F64.QuickInst.p0,
+    prog Exp.ofExpCR Exp.F64.QuickInst.cr]
+  ladderNoFma := [prog Exp.ofExp Exp.F64.QuickInst.p49NoFma,
+    rungAt (.p 30) (prog Exp.ofExp Exp.F64.QuickInst.p4NoFma) (prog Exp.ofExp Exp.F64.QuickInst.p30NoFma),
+    prog Exp.ofExp Exp.F64.QuickInst.p4NoFma,
+    prog Exp.ofExp Exp.F64.QuickInst.p1NoFma, prog Exp.ofExp Exp.F64.QuickInst.p0NoFma,
+    prog Exp.ofExpCR Exp.F64.QuickInst.crNoFma]
   work := [prog Exp.ofExpCR Exp.F64.CR.GenDd.certified, prog Exp.ofExp Exp.F64.P9.Gen.certified]
 
 /-- As `exp`. -/
 def exp10 : Fam where
   F := Exp10.exp10
-  ladder := [prog Exp10.ofExp10 Exp10.F64.P49.Gen.p49,
-    rungAt (.p 30) (prog Exp10.ofExp10 Exp10.F64.PnInst.p4) (prog Exp10.ofExp10 Exp10.F64.P30.Gen.p30),
-    prog Exp10.ofExp10 Exp10.F64.PnInst.p4,
-    prog Exp10.ofExp10 Exp10.F64.PnInst.p1, prog Exp10.ofExp10 Exp10.F64.PnInst.p0,
-    prog Exp10.ofExp10CR Exp10.F64.CR.Gen.cr]
-  ladderNoFma := [prog Exp10.ofExp10 Exp10.F64.P49.Gen.p49NoFma,
-    rungAt (.p 30) (prog Exp10.ofExp10 Exp10.F64.PnInst.p4NoFma)
-      (prog Exp10.ofExp10 Exp10.F64.P30.Gen.p30NoFma),
-    prog Exp10.ofExp10 Exp10.F64.PnInst.p4NoFma, prog Exp10.ofExp10 Exp10.F64.P1.NoFma.certified,
-    prog Exp10.ofExp10 Exp10.F64.PnInst.p0NoFma, prog Exp10.ofExp10CR Exp10.F64.CR.NoFma.cr]
+  ladder := [prog Exp10.ofExp10 Exp10.F64.QuickInst.p49,
+    rungAt (.p 30) (prog Exp10.ofExp10 Exp10.F64.QuickInst.p4) (prog Exp10.ofExp10 Exp10.F64.QuickInst.p30),
+    prog Exp10.ofExp10 Exp10.F64.QuickInst.p4,
+    prog Exp10.ofExp10 Exp10.F64.QuickInst.p1, prog Exp10.ofExp10 Exp10.F64.QuickInst.p0,
+    prog Exp10.ofExp10CR Exp10.F64.QuickInst.cr]
+  ladderNoFma := [prog Exp10.ofExp10 Exp10.F64.QuickInst.p49NoFma,
+    rungAt (.p 30) (prog Exp10.ofExp10 Exp10.F64.QuickInst.p4NoFma)
+      (prog Exp10.ofExp10 Exp10.F64.QuickInst.p30NoFma),
+    prog Exp10.ofExp10 Exp10.F64.QuickInst.p4NoFma, prog Exp10.ofExp10 Exp10.F64.QuickInst.p1NoFma,
+    prog Exp10.ofExp10 Exp10.F64.QuickInst.p0NoFma, prog Exp10.ofExp10CR Exp10.F64.QuickInst.crNoFma]
   work := [prog Exp10.ofExp10CR Exp10.F64.CR.GenDd.certified]
 
 def exp2m1 : Fam where
   F := Exp2m1.exp2m1
   ladder := [prog Exp2m1.ofExp2m1 Exp2m1.F64.P9.Gen.certified,
     prog Exp2m1.ofExp2m1 Exp2m1.F64.P0.Gen.certified,
-    prog Exp2m1.ofExp2m1CR Exp2m1.F64.CR.Gen.certified]
+    prog Exp2m1.ofExp2m1CR Exp2m1.F64.CR.QuickInst.cr]
   ladderNoFma := [rungAt (.p 10) (prog Exp2m1.ofExp2m1 Exp2m1.F64.P10.Gen.noFma)
       (prog Exp2m1.ofExp2m1 Exp2m1.F64.P9.Gen.noFma),
     prog Exp2m1.ofExp2m1 Exp2m1.F64.P9.Gen.noFma,
@@ -2239,12 +2270,12 @@ def exp2m1 : Fam where
 def expm1 : Fam where
   F := Expm1.expm1
   ladder := [
-    prog Expm1.ofExpm1 Expm1.F64.P9.Gen.certified,
-    prog Expm1.ofExpm1 Expm1.F64.P0.Gen.certified,
-    prog Expm1.ofExpm1CR Expm1.F64.CR.Gen.certified]
-  ladderNoFma := [prog Expm1.ofExpm1 Expm1.F64.P9.Gen.noFma,
-    prog Expm1.ofExpm1 Expm1.F64.P0.Gen.noFma,
-    prog Expm1.ofExpm1CR Expm1.F64.CR.Gen.noFma]
+    prog Expm1.ofExpm1 Expm1.F64.QuickInst.p9,
+    prog Expm1.ofExpm1 Expm1.F64.QuickInst.p0,
+    prog Expm1.ofExpm1CR Expm1.F64.QuickInst.cr]
+  ladderNoFma := [prog Expm1.ofExpm1 Expm1.F64.QuickInst.p9NoFma,
+    prog Expm1.ofExpm1 Expm1.F64.QuickInst.p0NoFma,
+    prog Expm1.ofExpm1CR Expm1.F64.QuickInst.crNoFma]
   work := [prog Expm1.ofExpm1 Expm1.F64.P17.Gen.certified,
     prog Expm1.ofExpm1CR Expm1.F64.CR.GenDd.certified]
 
@@ -2253,7 +2284,7 @@ def exp10m1 : Fam where
   ladder := [prog Exp10m1.ofExp10m1 Exp10m1.F64.P9.Gen.certified,
     prog Exp10m1.ofExp10m1 Exp10m1.F64.P8.Gen.certified,
     prog Exp10m1.ofExp10m1 Exp10m1.F64.P0.Gen.certified,
-    prog Exp10m1.ofExp10m1CR Exp10m1.F64.CR.Gen.cr]
+    prog Exp10m1.ofExp10m1CR Exp10m1.F64.CR.QuickInst.cr]
   ladderNoFma := [prog Exp10m1.ofExp10m1 Exp10m1.F64.P9.Gen.noFma,
     prog Exp10m1.ofExp10m1 Exp10m1.F64.P8.Gen.noFma,
     prog Exp10m1.ofExp10m1 Exp10m1.F64.P0.Gen.noFma,
@@ -2381,21 +2412,20 @@ def hypot : Fam where
   F := Hypot.hypot
   ladder := [prog Hypot.ofHypot Hypot.F64.P49.Gen.certified,
     prog Hypot.ofHypot Hypot.F64.P45.Gen.certified,
-    prog Hypot.ofHypot Hypot.F64.P1.Gen.certified,
-    prog Hypot.ofHypot Hypot.F64.P0.Gen.certified,
-    prog Hypot.ofHypotCR Hypot.F64.CR.Gen.certified]
+    rungAt (.p 1) (prog Hypot.ofHypot Hypot.F64.QuickInst.p1) (prog Hypot.ofHypot Hypot.F64.P1.Gen.certified),
+    rungAt (.p 0) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0V),
+    rungAt .cr (prog Hypot.ofHypotCR Hypot.F64.QuickInst.cr) (prog Hypot.ofHypotCR Hypot.F64.QuickInst.crV)]
   ladderNoFma := List.reduceOption [some (prog Hypot.ofHypot Hypot.F64.P49.Gen.certified),
     some (prog Hypot.ofHypot Hypot.F64.P45.Gen.certified),
-    some (prog Hypot.ofHypot Hypot.F64.P1.Gen.certified),
-    some (prog Hypot.ofHypot Hypot.F64.P0.Gen.p0NoFma),
-    auto Hypot.ofHypotCR NoFma.forHypotCR Hypot.F64.CR.Gen.certified]
+    some (rungAt (.p 1) (prog Hypot.ofHypot Hypot.F64.QuickInst.p1) (prog Hypot.ofHypot Hypot.F64.P1.Gen.certified)),
+    some (rungAt (.p 0) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0NoFma) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0VNoFma)),
+    some (rungAt .cr (prog Hypot.ofHypotCR Hypot.F64.QuickInst.crNoFma) (prog Hypot.ofHypotCR Hypot.F64.QuickInst.crVNoFma))]
   -- without AVX2, GCC compares the lanes of the two range tests of `p1` one by one
   ladderNoFmaX86 := List.reduceOption [some (prog Hypot.ofHypot Hypot.F64.P49.Gen.certified),
     some (prog Hypot.ofHypot Hypot.F64.P45.Gen.certified),
-    some (rungAt (.p 1) (prog Hypot.ofHypot Hypot.F64.P1.Gen.certified)
-      (prog Hypot.ofHypot Hypot.F64.P0.Gen.p0NoFma)),
-    some (prog Hypot.ofHypot Hypot.F64.P0.Gen.p0NoFma),
-    auto Hypot.ofHypotCR NoFma.forHypotCR Hypot.F64.CR.Gen.certified]
+    some (rungAt (.p 1) (prog Hypot.ofHypot Hypot.F64.QuickInst.p1) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0VNoFma)),
+    some (rungAt (.p 0) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0NoFma) (prog Hypot.ofHypot Hypot.F64.QuickInst.p0VNoFma)),
+    some (rungAt .cr (prog Hypot.ofHypotCR Hypot.F64.QuickInst.crNoFma) (prog Hypot.ofHypotCR Hypot.F64.QuickInst.crVNoFma))]
   work := [prog Hypot.ofHypotCR Hypot.F64.CR.GenTab.certified]
 
 /-- `mathri_atan_p0` with FMA: one polynomial for each cell of `x²` in scalar code, the program it
@@ -2555,42 +2585,42 @@ def pown : Fam where
 def sinh : Fam where
   F := Sinh.sinh
   ladder := [
-    prog Sinh.ofSinh Sinh.F64.P5.GenSinh.certified,
-    prog Sinh.ofSinh Sinh.F64.P0.GenSinh.certified,
-    prog Sinh.ofSinhCR Sinh.F64.CR.GenSinh.certified]
+    prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP5,
+    prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0,
+    prog Sinh.ofSinhCR Sinh.F64.QuickInst.sinhCR]
   ladderNoFma := [
-    rungAt (.p 2) (prog Sinh.ofSinh Sinh.F64.P0.NoFma.GenSinh.certified)
+    rungAt (.p 2) (prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0NoFma)
       (prog Sinh.ofSinh Sinh.F64.P2.NoFma.sinh_p2NoFma),
-    prog Sinh.ofSinh Sinh.F64.P0.NoFma.GenSinh.certified,
-    prog Sinh.ofSinhCR Sinh.F64.CR.NoFma.GenSinh.certified]
+    prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0NoFma,
+    prog Sinh.ofSinhCR Sinh.F64.QuickInst.sinhCRNoFma]
   work := [prog Sinh.ofSinh Sinh.F64.P2.Inst.sinh_p2,
     prog Sinh.ofSinhCR Sinh.F64.CR.GenSinhDd.certified]
 
 def cosh : Fam where
   F := Sinh.cosh
   ladder := [
-    rungAt (.p 5) (prog Sinh.ofCosh Sinh.F64.P5.GenCosh.certified)
-      (prog Sinh.ofCosh Sinh.F64.P2.Inst.cosh_p2),
-    rungAt (.p 2) (prog Sinh.ofCosh Sinh.F64.P0.GenCosh.certified)
-      (prog Sinh.ofCosh Sinh.F64.P2.Inst.cosh_p2),
-    prog Sinh.ofCosh Sinh.F64.P0.GenCosh.certified,
-    prog Sinh.ofCoshCR Sinh.F64.CR.GenCosh.certified]
-  ladderNoFma := [prog Sinh.ofCosh Sinh.F64.P2.NoFma.cosh_p2NoFma,
-    prog Sinh.ofCosh Sinh.F64.P0.NoFma.GenCosh.certified,
-    prog Sinh.ofCoshCR Sinh.F64.CR.NoFma.GenCosh.certified]
+    rungAt (.p 5) (prog Sinh.ofCosh Sinh.F64.QuickInst.coshP5)
+      (prog Sinh.ofCosh Sinh.F64.QuickInst.coshP2),
+    rungAt (.p 2) (prog Sinh.ofCosh Sinh.F64.QuickInst.coshP0)
+      (prog Sinh.ofCosh Sinh.F64.QuickInst.coshP2),
+    prog Sinh.ofCosh Sinh.F64.QuickInst.coshP0,
+    prog Sinh.ofCoshCR Sinh.F64.QuickInst.coshCR]
+  ladderNoFma := [prog Sinh.ofCosh Sinh.F64.QuickInst.coshP2NoFma,
+    prog Sinh.ofCosh Sinh.F64.QuickInst.coshP0NoFma,
+    prog Sinh.ofCoshCR Sinh.F64.QuickInst.coshCRNoFma]
   work := [prog Sinh.ofCoshCR Sinh.F64.CR.GenCoshDd.certified]
 
 def tanh : Fam where
   F := Sinh.tanh
   ladder := [
-    prog Sinh.ofTanh Sinh.F64.P2.GenTanhTab.certified,
-    prog Sinh.ofTanh Sinh.F64.P0.GenTanhTab.certified,
-    prog Sinh.ofTanhCR Sinh.F64.CR.GenTanh.certified]
+    prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP2,
+    prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0,
+    prog Sinh.ofTanhCR Sinh.F64.QuickInst.tanhCR]
   ladderNoFma := [
-    rungAt (.p 2) (prog Sinh.ofTanh Sinh.F64.P0.NoFma.GenTanh.certified)
+    rungAt (.p 2) (prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0NoFma)
       (prog Sinh.ofTanh Sinh.F64.P2.NoFma.tanh_p2NoFma),
-    prog Sinh.ofTanh Sinh.F64.P0.NoFma.GenTanh.certified,
-    prog Sinh.ofTanhCR Sinh.F64.CR.NoFma.GenTanh.certified]
+    prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0NoFma,
+    prog Sinh.ofTanhCR Sinh.F64.QuickInst.tanhCRNoFma]
   work := [prog Sinh.ofTanh Sinh.F64.P2.Inst.tanh_p2,
     prog Sinh.ofTanhCR Sinh.F64.CR.GenTanhDd.certified]
 
@@ -3004,15 +3034,24 @@ def acosfAny : AnyMode32 :=
 /-- The correctly rounded binary32 programs that round in every mode themselves
 (`Mathri.CRMode32`): printed without the rounding-mode guard and without a cold path. -/
 def crModes32 : List CRMode32 :=
-  [⟨Exp2.exp2f, .mk fun x => 2 ^ x, fun _ => True, Exp2.ofExp2fCR Exp2.F32.CR.GenTab.cr, rfl,
-     fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp2.F32.CR.GenTab.spec m).1 x hx,
-     "Mathri.Exp2.F32.CR.GenTab.spec"⟩,
+  [⟨Exp2.exp2f, .mk fun x => 2 ^ x, fun _ => True, Exp2.ofExp2fCR Exp2.F32.QuickInst.cr, rfl,
+     fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp2.F32.QuickInst.cr_spec m).1 x hx,
+     "Mathri.Exp2.F32.QuickInst.cr_spec"⟩,
+   ⟨Exp2.exp2f, .mk fun x => 2 ^ x, fun _ => True, Exp2.ofExp2fCR Exp2.F32.QuickInst.crNoFma, rfl,
+     fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp2.F32.QuickInst.crNoFma_spec m).1 x hx,
+     "Mathri.Exp2.F32.QuickInst.crNoFma_spec"⟩,
+   ⟨Exp.expf, .mk Real.exp, fun _ => True, Exp.ofExpfCR Exp.F32.QuickInst.crNoFma, rfl,
+     fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp.F32.QuickInst.crNoFma_spec m).1 x hx,
+     "Mathri.Exp.F32.QuickInst.crNoFma_spec"⟩,
+   ⟨Exp10.exp10f, .mk fun x => (10 : ℝ) ^ x, fun _ => True, Exp10.ofExp10fCR Exp10.F32.QuickInst.crNoFma,
+     rfl, fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp10.F32.QuickInst.crNoFma_spec m).1 x hx,
+     "Mathri.Exp10.F32.QuickInst.crNoFma_spec"⟩,
    ⟨Exp2.exp2f, .mk fun x => 2 ^ x, fun _ => True, Exp2.ofExp2fCR Exp2.F32.CR.GenTab.prev, rfl,
      fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp2.F32.CR.GenTab.prev_spec m).1 x hx,
      "Mathri.Exp2.F32.CR.GenFma.spec"⟩,
-   ⟨Exp.expf, .mk Real.exp, fun _ => True, Exp.ofExpfCR Exp.F32.CR.GenTab.cr, rfl,
-     fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp.F32.CR.GenTab.spec m).1 x hx,
-     "Mathri.Exp.F32.CR.GenTab.spec"⟩,
+   ⟨Exp.expf, .mk Real.exp, fun _ => True, Exp.ofExpfCR Exp.F32.QuickInst.cr, rfl,
+     fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp.F32.QuickInst.cr_spec m).1 x hx,
+     "Mathri.Exp.F32.QuickInst.cr_spec"⟩,
    ⟨Exp.expf, .mk Real.exp, fun _ => True, Exp.ofExpfCR Exp.F32.CR.GenTab.prev, rfl,
      fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp.F32.CR.GenTab.prev_spec m).1 x hx,
      "Mathri.Exp.F32.CR.GenFma.spec"⟩,
@@ -3138,9 +3177,9 @@ def crModes32 : List CRMode32 :=
        exact (Asinh.F32.CR.Tab.Gen.atanhf_spec m).1 x hx hd
          fun e => h0 (by rw [e, Real.artanh_zero]),
      "Mathri.Asinh.F32.CR.Tab.Gen.atanhf_spec"⟩,
-   ⟨Exp10.exp10f, .mk fun x => (10 : ℝ) ^ x, fun _ => True, Exp10.ofExp10fCR Exp10.F32.CR.GenTab.cr,
-     rfl, fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp10.F32.CR.GenTab.spec m).1 x hx,
-     "Mathri.Exp10.F32.CR.GenTab.spec"⟩,
+   ⟨Exp10.exp10f, .mk fun x => (10 : ℝ) ^ x, fun _ => True, Exp10.ofExp10fCR Exp10.F32.QuickInst.cr,
+     rfl, fun {m} _ x hx _ _ => by rw [Erased.out_mk]; exact (Exp10.F32.QuickInst.cr_spec m).1 x hx,
+     "Mathri.Exp10.F32.QuickInst.cr_spec"⟩,
    ⟨Exp10.exp10f, .mk fun x => (10 : ℝ) ^ x, fun _ => True, Exp10.ofExp10fCR
      Exp10.F32.CR.GenTab.prev,
      rfl, fun {m} _ x hx _ _ => by
@@ -4569,12 +4608,48 @@ def altModes32 : List AltMode32 :=
      "Mathri.Erf.F32.CR.Any.anyFma" Erf.F32.P16.Row.Gen.p16_any "Mathri.Erf.F32.P16.Row.Gen.p16_any",
    lgammafAny.alt (Lgamma.ofLgammaf Lgamma.F32.P0.GenFast.fast) rfl
      "Mathri.Registry.lgammaf_p0_any",
+   Exp2.altExp2f Exp2.F32.QuickInst.p0 Exp2.F32.P0.GenDir.certified Exp2.F32.P0.GenDir.any
+     "Mathri.Exp2.F32.P0.GenDir.any" (Exp2.exp2f_alt _ _ Exp2.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp2.exp2f_alt" (some "Mathri.TMD.exp2f_cell"),
+   Exp2.altExp2f Exp2.F32.QuickInst.p6 Exp2.F32.P0.GenDir.certified Exp2.F32.P0.GenDir.any
+     "Mathri.Exp2.F32.P0.GenDir.any" (Exp2.exp2f_alt _ _ Exp2.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp2.exp2f_alt" (some "Mathri.TMD.exp2f_cell"),
+   Exp2.altExp2f Exp2.F32.QuickInst.p16 Exp2.F32.P0.GenDir.certified Exp2.F32.P0.GenDir.any
+     "Mathri.Exp2.F32.P0.GenDir.any" (Exp2.exp2f_alt _ _ Exp2.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp2.exp2f_alt" (some "Mathri.TMD.exp2f_cell"),
+   Exp2.altExp2f Exp2.F32.QuickInst.p20 Exp2.F32.P0.GenDir.certified Exp2.F32.P0.GenDir.any
+     "Mathri.Exp2.F32.P0.GenDir.any" (Exp2.exp2f_alt _ _ Exp2.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp2.exp2f_alt" (some "Mathri.TMD.exp2f_cell"),
    Exp2.altExp2f Exp2.F32.P0.GenTab.certified Exp2.F32.P0.GenDir.certified Exp2.F32.P0.GenDir.any
      "Mathri.Exp2.F32.P0.GenDir.any" exp2f_p0_any "Mathri.Registry.exp2f_p0_any"
      (some "Mathri.TMD.exp2f_cell"),
+   Exp.altExpf Exp.F32.QuickInst.p0 Exp.F32.P0.GenDir.certified Exp.F32.P0.GenDir.any
+     "Mathri.Exp.F32.P0.GenDir.any" (Exp.expf_alt _ _ Exp.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
+   Exp.altExpf Exp.F32.QuickInst.p6 Exp.F32.P0.GenDir.certified Exp.F32.P0.GenDir.any
+     "Mathri.Exp.F32.P0.GenDir.any" (Exp.expf_alt _ _ Exp.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
+   Exp.altExpf Exp.F32.QuickInst.p16 Exp.F32.P0.GenDir.certified Exp.F32.P0.GenDir.any
+     "Mathri.Exp.F32.P0.GenDir.any" (Exp.expf_alt _ _ Exp.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
+   Exp.altExpf Exp.F32.QuickInst.p20 Exp.F32.P0.GenDir.certified Exp.F32.P0.GenDir.any
+     "Mathri.Exp.F32.P0.GenDir.any" (Exp.expf_alt _ _ Exp.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
    Exp.altExpf Exp.F32.P0.GenTab.certified Exp.F32.P0.GenDir.certified Exp.F32.P0.GenDir.any
      "Mathri.Exp.F32.P0.GenDir.any" expf_p0_any "Mathri.Registry.expf_p0_any"
      (some "Mathri.TMD.expf_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p0 Exp10.F32.P0.GenDir.certified Exp10.F32.P0.GenDir.any
+     "Mathri.Exp10.F32.P0.GenDir.any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p7 Exp10.F32.P0.GenDir.certified Exp10.F32.P0.GenDir.any
+     "Mathri.Exp10.F32.P0.GenDir.any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p16 Exp10.F32.P0.GenDir.certified Exp10.F32.P0.GenDir.any
+     "Mathri.Exp10.F32.P0.GenDir.any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p20 Exp10.F32.P0.GenDir.certified Exp10.F32.P0.GenDir.any
+     "Mathri.Exp10.F32.P0.GenDir.any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
    Exp10.altExp10f Exp10.F32.P0.GenTab.certified Exp10.F32.P0.GenDir.certified
      Exp10.F32.P0.GenDir.any
      "Mathri.Exp10.F32.P0.GenDir.any" exp10f_p0_any "Mathri.Registry.exp10f_p0_any"
@@ -5096,6 +5171,12 @@ def altModes32NoFma : List AltMode32 :=
    Exp2.altExp2f Exp2.F32.P6.NoFma.certified Exp2.F32.P0.GenDir.noFma Exp2.F32.P0.GenDir.noFma_any
      "Mathri.Exp2.F32.P0.GenDir.noFma_any" exp2f_p6nf_any "Mathri.Registry.exp2f_p6nf_any"
      (some "Mathri.TMD.exp2f_cell"),
+   Exp.altExpf Exp.F32.QuickInst.p16NoFma Exp.F32.P0.GenDir.noFma Exp.F32.P0.GenDir.noFma_any
+     "Mathri.Exp.F32.P0.GenDir.noFma_any" (Exp.expf_alt _ _ Exp.F32.P0.GenDir.noFma_any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
+   Exp.altExpf Exp.F32.QuickInst.p20NoFma Exp.F32.P0.GenDir.noFma Exp.F32.P0.GenDir.noFma_any
+     "Mathri.Exp.F32.P0.GenDir.noFma_any" (Exp.expf_alt _ _ Exp.F32.P0.GenDir.noFma_any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
    Exp.altExpf Exp.F32.P20.Gen.p20NoFma Exp.F32.P0.GenDir.noFma Exp.F32.P0.GenDir.noFma_any
      "Mathri.Exp.F32.P0.GenDir.noFma_any" expf_p20nf_any "Mathri.Registry.expf_p20nf_any"
      (some "Mathri.TMD.expf_cell"),
@@ -5133,6 +5214,15 @@ def altModes32NoFma : List AltMode32 :=
      Exp10m1.F32.P0.GenDir.any "Mathri.Exp10m1.F32.P0.GenDir.any" exp10m1f_p14nf_any
      "Mathri.Registry.exp10m1f_p14nf_any"
      (some "Mathri.TMD.exp10m1f_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p6NoFma Exp10.F32.P0.GenDir.noFma Exp10.F32.P0.GenDir.noFma_any
+     "Mathri.Exp10.F32.P0.GenDir.noFma_any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.noFma_any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p16NoFma Exp10.F32.P0.GenDir.noFma Exp10.F32.P0.GenDir.noFma_any
+     "Mathri.Exp10.F32.P0.GenDir.noFma_any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.noFma_any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
+   Exp10.altExp10f Exp10.F32.QuickInst.p20NoFma Exp10.F32.P0.GenDir.noFma Exp10.F32.P0.GenDir.noFma_any
+     "Mathri.Exp10.F32.P0.GenDir.noFma_any" (Exp10.exp10f_alt _ _ Exp10.F32.P0.GenDir.noFma_any (by decide))
+     "Mathri.Exp10.exp10f_alt" (some "Mathri.TMD.exp10f_cell"),
    Exp10.altExp10f Exp10.F32.P20.Gen.p20NoFma Exp10.F32.P0.GenDir.noFma
      Exp10.F32.P0.GenDir.noFma_any
      "Mathri.Exp10.F32.P0.GenDir.noFma_any" exp10f_p20nf_any "Mathri.Registry.exp10f_p20nf_any"
@@ -5280,11 +5370,11 @@ def crModes64 : List CRMode64 :=
        rw [Erased.out_mk] at h0 ⊢
        exact (Cbrt.F64.CR.Gen.spec m).1 x hx fun e => h0 (by rw [e, Real.cbrt_zero]),
      "Mathri.Cbrt.F64.CR.Gen.spec"⟩,
-   ⟨Erf.erf64, .mk FloatLib.Numerics.erf, fun _ => True, Erf.ofErfCR Erf.F64.CR.Row.Gen.cr, rfl,
+   ⟨Erf.erf64, .mk FloatLib.Numerics.erf, fun _ => True, Erf.ofErfCR Erf.F64.CR.QuickInst.cr, rfl,
      fun {m} _ x hx _ h0 => by
        rw [Erased.out_mk] at h0 ⊢
-       exact Erf.F64.CR.Row.Gen.isRound m hx h0,
-     "Mathri.Erf.F64.CR.Row.Gen.isRound"⟩,
+       exact Erf.F64.CR.QuickInst.isRound m hx h0,
+     "Mathri.Erf.F64.CR.QuickInst.isRound"⟩,
    ⟨Erfc.erfc64, .mk FloatLib.Numerics.erfc, fun _ => True,
      Erfc.ofErfcCR Erfc.F64.CR.Row.Gen.cr, rfl,
      fun {m} _ x hx _ _ => by
@@ -5317,21 +5407,21 @@ def crModes64NoFma : List CRMode64 :=
 mode on part of the domain (`Mathri.AltMode64`): printed with `MATHRI_RM_ALT64` in place of the
 guard, the program of the caller's mode hidden beside them. -/
 def altModes64 : List AltMode64 :=
-  [Exp2.F64.AnyMode.Inst.p0, Exp2.F64.AnyMode.Inst.p1, Exp2.F64.AnyMode.Inst.p4,
-    Exp2.F64.AnyMode.Inst.p30, Exp.F64.AnyMode.Inst.p30, Exp10.F64.AnyMode.Inst.p30,
-    Exp.F64.AnyMode.Inst.p4, Exp10.F64.AnyMode.Inst.p4, Exp2.F64.AnyMode.Inst.p49,
-    Exp.F64.AnyMode.Inst.p49, Exp10.F64.AnyMode.Inst.p49, Exp.F64.AnyMode.Inst.p0,
-    Exp.F64.AnyMode.Inst.p1, Exp.F64.AnyMode.Inst.p9, Exp10.F64.AnyMode.Inst.p0,
-    Exp10.F64.AnyMode.Inst.p1,
+  [Exp2.F64.QuickInst.p0Alt, Exp2.F64.QuickInst.p1Alt, Exp2.F64.QuickInst.p4Alt,
+    Exp2.F64.QuickInst.p30Alt, Exp.F64.QuickInst.p30Alt, Exp10.F64.QuickInst.p30Alt,
+    Exp.F64.QuickInst.p4Alt, Exp10.F64.QuickInst.p4Alt, Exp2.F64.QuickInst.p49Alt,
+    Exp.F64.QuickInst.p49Alt, Exp10.F64.QuickInst.p49Alt, Exp.F64.QuickInst.p0Alt,
+    Exp.F64.QuickInst.p1Alt, Exp.F64.AnyMode.Inst.p9, Exp10.F64.QuickInst.p0Alt,
+    Exp10.F64.QuickInst.p1Alt,
     Log2.F64.AnyMode.Inst.p0, Log2.F64.AnyMode.Inst.p1, Log2.F64.AnyMode.Inst.p2,
     Log2.F64.AnyMode.Inst.p3, Log2.F64.AnyMode.Inst.p20, Log2.F64.AnyMode.Inst.p26,
     Log.F64.AnyMode.Inst.p0, Log.F64.AnyMode.Inst.p1, Log.F64.AnyMode.Inst.p2,
     Log.F64.AnyMode.Inst.p3, Log.F64.AnyMode.Inst.p20, Log.F64.AnyMode.Inst.p26,
     Log10.F64.AnyMode.Inst.p0, Log10.F64.AnyMode.Inst.p2, Log10.F64.AnyMode.Inst.p4,
     Log10.F64.AnyMode.Inst.p20, Log10.F64.AnyMode.Inst.p27,
-    Sinh.F64.AnyMode.TabInst.cosh_p0, Sinh.F64.AnyMode.TabInst.cosh_p5,
-    Sinh.F64.AnyMode.TabInst.sinh_p0, Sinh.F64.AnyMode.TabInst.sinh_p5,
-    Sinh.F64.AnyMode.TabInst.tanh_p0, Sinh.F64.AnyMode.TabInst.tanh_p2,
+    Sinh.F64.AnyMode.QuickTabInst.cosh_p0, Sinh.F64.AnyMode.QuickTabInst.cosh_p5,
+    Sinh.F64.AnyMode.QuickTabInst.sinh_p0, Sinh.F64.AnyMode.QuickTabInst.sinh_p5,
+    Sinh.F64.AnyMode.QuickTabInst.tanh_p0, Sinh.F64.AnyMode.QuickTabInst.tanh_p2,
     Sinh.F64.AnyMode.TanhInst.tanh_p2,
     Asinh.F64.AnyMode.AtanhInst.atanh_p0, Asinh.F64.AnyMode.AtanhInst.atanh_p1,
     Asinh.F64.AnyMode.AtanhInst.atanh_p2,
@@ -5349,12 +5439,12 @@ def altModes64 : List AltMode64 :=
 
 /-- The same for the programs of FMA-free ladders. -/
 def altModes64NoFma : List AltMode64 :=
-  [Exp2.F64.AnyMode.Inst.p0NoFma, Exp2.F64.AnyMode.Inst.p1NoFma, Exp2.F64.AnyMode.Inst.p4NoFma,
-    Exp.F64.AnyMode.Inst.p30NoFma, Exp10.F64.AnyMode.Inst.p30NoFma,
-    Exp.F64.AnyMode.Inst.p4NoFma, Exp10.F64.AnyMode.Inst.p4NoFma, Exp2.F64.AnyMode.Inst.p49NoFma,
-    Exp.F64.AnyMode.Inst.p49NoFma, Exp10.F64.AnyMode.Inst.p49NoFma, Exp.F64.AnyMode.Inst.p0NoFma,
-    Exp.F64.AnyMode.Inst.p1NoFma, Exp10.F64.AnyMode.Inst.p0NoFma,
-    Exp10.F64.AnyMode.Inst.p1NoFma, Erf.F64.P0.Row.NoFma.alt,
+  [Exp2.F64.QuickInst.p0NoFmaAlt, Exp2.F64.QuickInst.p1NoFmaAlt, Exp2.F64.QuickInst.p4NoFmaAlt,
+    Exp.F64.QuickInst.p30NoFmaAlt, Exp10.F64.QuickInst.p30NoFmaAlt,
+    Exp.F64.QuickInst.p4NoFmaAlt, Exp10.F64.QuickInst.p4NoFmaAlt, Exp2.F64.QuickInst.p49NoFmaAlt,
+    Exp.F64.QuickInst.p49NoFmaAlt, Exp10.F64.QuickInst.p49NoFmaAlt, Exp.F64.QuickInst.p0NoFmaAlt,
+    Exp.F64.QuickInst.p1NoFmaAlt, Exp10.F64.QuickInst.p0NoFmaAlt,
+    Exp10.F64.QuickInst.p1NoFmaAlt, Erf.F64.P0.Row.NoFma.alt,
     Erf.F64.P4.Row.NoFma.alt, Erfc.F64.P0.Row.NoFma.alt, Erfc.F64.P5.Row.NoFma.alt,
     Cbrt.F64.P40.Gen.altNoFma, Cbrt.F64.P24.Gen.altNoFma, Cbrt.F64.P15.Gen.altNoFma,
     Cbrt.F64.P0.Gen.altNoFma]

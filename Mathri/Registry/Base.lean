@@ -68,7 +68,7 @@ the FMA and FMA-free ladders and a work version's in the other.
   targets.
 - A program appears once in a ladder, under the accuracy it is proved for: not one body relabeled
   at several rungs. A `NoFma.for…` that gives the same program whatever rung it is given
-  (`forHypotCR`, `forSinhP0`, …) is taken once, at the accuracy that program is proved for.
+  (`forAsinhCR`, `forSinhP0`, …) is taken once, at the accuracy that program is proved for.
 - A rung may run separate programs in scalar code and in the SPMD versions (`rungAt`), at an
   accuracy each of them implies. Only a rung's accuracy may be weaker than its programs'.
 - Every program of a ladder is the choice of some public name in that ladder. Every public name has
