@@ -494,6 +494,9 @@ public import Mathri.Pow.F64.P0.FsInst
 public import Mathri.Pow.F64.P12.LiteInst
 public import Mathri.Pow.F64.P25.Inst
 public import Mathri.Pow.F64.NoFma
+public import Mathri.Pow.F64.SelInst
+public import Mathri.Pow.F64.SelP0Inst
+public import Mathri.Pow.F64.SelCRInst
 public import Mathri.Pow.F64.IN.FsInst
 public import Mathri.Rootn.Promise
 public import Mathri.Rootn.F32.P14.Inst
@@ -2556,32 +2559,32 @@ def atan2 : Fam where
 
 def pow : Fam where
   F := Pow.pow
-  ladder := [prog Pow.ofPow Pow.F64.P25.Inst.pow_p25, prog Pow.ofPow Pow.F64.P12.LiteInst.pow_p12,
-    prog Pow.ofPow Pow.F64.P0.FsInst.pow_p0, prog Pow.ofPowCR Pow.F64.CR.LnInst.pow_cr]
-  ladderNoFma := [prog Pow.ofPow Pow.F64.NoFma.pow_p25,
-    prog Pow.ofPow Pow.F64.NoFma.pow_p12,
-    prog Pow.ofPow Pow.F64.NoFma.pow_p0,
-    prog Pow.ofPowCR Pow.F64.NoFma.pow_cr]
+  ladder := [prog Pow.ofPow Pow.F64.SelInst.pow_p25, prog Pow.ofPow Pow.F64.SelInst.pow_p12,
+    prog Pow.ofPow Pow.F64.SelP0Inst.pow_p0, progV Pow.ofPowCR Pow.F64.CR.LnInst.pow_cr Pow.F64.SelCRInst.pow_cr]
+  ladderNoFma := [prog Pow.ofPow Pow.F64.SelInst.NoFma.pow_p25,
+    prog Pow.ofPow Pow.F64.SelInst.NoFma.pow_p12,
+    prog Pow.ofPow Pow.F64.SelP0Inst.NoFma.pow_p0,
+    progV Pow.ofPowCR Pow.F64.NoFma.pow_cr Pow.F64.SelCRInst.NoFma.pow_cr]
   work := [prog Pow.ofPowCR Pow.F64.CR.LnInst.pow_cr_ln]
 
 def powr : Fam where
   F := Pow.powr
-  ladder := [prog Pow.ofPowr Pow.F64.P25.Inst.powr_p25, prog Pow.ofPowr Pow.F64.P12.LiteInst.powr_p12,
-    prog Pow.ofPowr Pow.F64.P0.FsInst.powr_p0, prog Pow.ofPowrCR Pow.F64.CR.LnInst.powr_cr]
-  ladderNoFma := [prog Pow.ofPowr Pow.F64.NoFma.powr_p25,
-    prog Pow.ofPowr Pow.F64.NoFma.powr_p12,
-    prog Pow.ofPowr Pow.F64.NoFma.powr_p0,
-    prog Pow.ofPowrCR Pow.F64.NoFma.powr_cr]
+  ladder := [prog Pow.ofPowr Pow.F64.SelInst.powr_p25, prog Pow.ofPowr Pow.F64.SelInst.powr_p12,
+    prog Pow.ofPowr Pow.F64.SelP0Inst.powr_p0, progV Pow.ofPowrCR Pow.F64.CR.LnInst.powr_cr Pow.F64.SelCRInst.powr_cr]
+  ladderNoFma := [prog Pow.ofPowr Pow.F64.SelInst.NoFma.powr_p25,
+    prog Pow.ofPowr Pow.F64.SelInst.NoFma.powr_p12,
+    prog Pow.ofPowr Pow.F64.SelP0Inst.NoFma.powr_p0,
+    progV Pow.ofPowrCR Pow.F64.NoFma.powr_cr Pow.F64.SelCRInst.NoFma.powr_cr]
   work := [prog Pow.ofPowrCR Pow.F64.CR.LnInst.powr_cr_ln]
 
 def pown : Fam where
   F := Pow.pown
-  ladder := [prog Pow.ofPown Pow.F64.P25.Inst.pown_p25, prog Pow.ofPown Pow.F64.P12.LiteInst.pown_p12,
-    prog Pow.ofPown Pow.F64.P0.FsInst.pown_p0, progV Pow.ofPownCR Pow.F64.CR.LnInst.pown_cr Pow.F64.CR.LnInst.pown_cr_spmd]
-  ladderNoFma := [prog Pow.ofPown Pow.F64.NoFma.pown_p25,
-    prog Pow.ofPown Pow.F64.NoFma.pown_p12,
-    prog Pow.ofPown Pow.F64.NoFma.pown_p0,
-    prog Pow.ofPownCR Pow.F64.NoFma.pown_cr]
+  ladder := [prog Pow.ofPown Pow.F64.SelInst.pown_p25, prog Pow.ofPown Pow.F64.SelInst.pown_p12,
+    prog Pow.ofPown Pow.F64.SelP0Inst.pown_p0, progV Pow.ofPownCR Pow.F64.CR.LnInst.pown_cr Pow.F64.SelCRInst.pown_cr]
+  ladderNoFma := [prog Pow.ofPown Pow.F64.SelInst.NoFma.pown_p25,
+    prog Pow.ofPown Pow.F64.SelInst.NoFma.pown_p12,
+    prog Pow.ofPown Pow.F64.SelP0Inst.NoFma.pown_p0,
+    progV Pow.ofPownCR Pow.F64.NoFma.pown_cr Pow.F64.SelCRInst.NoFma.pown_cr]
   work := [prog Pow.ofPownCR Pow.F64.CR.LnInst.pown_cr_ln]
 
 def sinh : Fam where

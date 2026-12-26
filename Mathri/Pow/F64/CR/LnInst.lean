@@ -139,12 +139,6 @@ def pown_cr : CertifiedPownCR :=
   fs.pown "pown_cr_slow" "Mathri.Pow.F64.CR.LnInst.pown_cr"
     (dd.pown "pown_cr_acc" "Mathri.Pow.F64.CR.LnInst.pown_cr" pownSlow)
 
-/-- `mathri_pown_cr` with FMA: the program of the SPMD versions, which answers `n = 0` beside the fast path
-(`Fs.pownCR`) and not by a call for each such lane. -/
-def pown_cr_spmd : CertifiedPownCR :=
-  Fs.pownCR DdData.ok Exp2.F64.P0.Data.tab256OK DdData.expOK "mathri_pown_cr" "pown_cr_slow"
-    "Mathri.Pow.F64.CR.LnInst.pown_cr_spmd" (dd.pown "pown_cr_acc" "Mathri.Pow.F64.CR.LnInst.pown_cr" pownSlow)
-
 /-- The program before the present fast path and the double-double stage, a work version. -/
 def pown_cr_ln : CertifiedPownCR :=
   let C := LnCR.pzPownCR Log2.F64.Inst.inst Ln.pfOrdOK Exp2.F64.Inst.instP0 "pown_cr_acc"
