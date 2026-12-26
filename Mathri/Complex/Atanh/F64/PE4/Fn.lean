@@ -96,7 +96,7 @@ def armsE (t : Fn2D) : Exp [.f64, .f64, .f64, .f64, .f64] (.tup [.f64, .f64]) :=
       (.ite (.lt64 (.f64 0x3ff0000000000000) (v# 2))
         (.note (.rem "the cuts: the imaginary part is half of pi with the sign of y") <|
           pairE (v# 0) (halfE (v# 3)))
-        (.note (.rem "the poles x = +-1: a signed infinity, raising divide-by-zero") <|
+        (.note (.rem "the poles x = +-1: a signed infinity") <|
           pairE (.flag .divByZero (v# 3)
           (.ite (.lt64 (v# 4) (.f64 0)) (.f64 0xfff0000000000000) (.f64 0x7ff0000000000000))) (v# 3))))
     (pairE (.ite (isZero64E (v# 4)) (v# 4) (v# 0)) (imE t))

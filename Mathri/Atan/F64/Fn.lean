@@ -324,7 +324,7 @@ def atan64IRk (K : (Γ : List Ty) → Exp (.f64 :: Γ) .f64) : Exp [.f64] .f64 :
 
 /-- `asin` around the function `K` on `a = |x|`. -/
 def asin64IRk (K : (Γ : List Ty) → Exp (.f64 :: Γ) .f64) : Exp [.f64] .f64 :=
-  .note (.rem "|x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).") <|
+  .note (.rem "|x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.") <|
   .let_ "ux" (.bits64 (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffffffffffff#64))
   (.ite (.ult (v# 0) (.word 0x3ff0000000000000#64))

@@ -92,8 +92,8 @@ def oddIRB (lim big : BitVec 32) (ker : Exp [.u32, .u32, .f32] .f64)
     .let_ "ux" (.bits (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffff#32))
   (.ite (.ult (v# 0) (.word lim))
-    (.ofBits (.xor (.bits (.note (.rem "Raise underflow from the rounded result: for a subnormal \
-        x the conversion alone may be exact.") <|
+    (.ofBits (.xor (.bits (.note (.rem "The kernel, rounded to binary32, \
+        with the sign of x.") <|
       .let_ "y" (F32.rndBIR ker) (.flag .underflow (v# 0) (v# 0))))
       (.and (v# 1) (.word 0x80000000#32))))
     (.note (.rem "\nAt and above the limit: a constant with the sign of x; NaN for NaN.") <|

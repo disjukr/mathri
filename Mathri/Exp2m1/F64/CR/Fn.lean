@@ -187,8 +187,8 @@ def crIRG (tiny : Exp [.u64, .u64, .u64, .f64] .f64) (small ex : Exp CrCtx .f64)
   .let_ "ux" (.bits64 (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffffffffffff#64))
   -- [ax, ux, x]
-  (.note (.rem "|x| < 2^-53: x = 0 returns x, else the tiny accurate path (underflow raised") <|
-  .note (.rem "if the result is subnormal)") <|
+  (.note (.rem "|x| < 2^-53: x = 0 returns x, else the tiny") <|
+  .note (.rem "accurate path") <|
     .ite (.ult (v# 0) (.word wT53))
     (.ite (.ult (v# 0) (.word 1#64)) (v# 2)
       (.let_ "y" (.let_ "ux" (v# 1) tiny)
@@ -206,8 +206,8 @@ def crIRG (tiny : Exp [.u64, .u64, .u64, .f64] .f64) (small ex : Exp CrCtx .f64)
             (.flag .overflow (.f64 0x7fe0000000000000) (.ofBits64 (.word 0x7ff0000000000000#64)))
             (.ite (.ult (v# 1) (.word 0x7ff0000000000001#64)) (.ofBits64 (.word 0x7ff0000000000000#64))
               (.ofBits64 (.word 0x7ff8000000000000#64))))
-          (.note (.rem "Negative x: x > -54 takes the exp path; x <= -54 gives -1 + 2^-60") <|
-          .note (.rem "(inexact); -inf gives -1") <|
+          (.note (.rem "Negative x: x > -54 takes the exp path; x <= -54 gives -1 + 2^-60,") <|
+          .note (.rem "which rounds as the result does; -inf gives -1") <|
             .ite (.ult (v# 1) (.word wN54)) (.let_ "x" (v# 2) (exIIR ex))
             (.ite (.ult (v# 1) (.word 0xfff0000000000000#64))
               (.add64 (.f64 0xbff0000000000000) (.opq64 (.f64 0x3c30000000000000)))

@@ -378,7 +378,7 @@ def powrIR (mag : ∀ {Γ' : List Ty}, Exp Γ' .u64 → Exp Γ' .f64 → Exp Γ'
   (.let_ "ax" (.and (v# 1) (.word 0x7fffffffffffffff#64))
   (.let_ "ay" (.and (v# 1) (.word 0x7fffffffffffffff#64))
   -- [ay, ax, uy, ux, y, x]
-  (.note (.rem "NaN arguments give NaN; x < 0 is invalid") <|
+  (.note (.rem "NaN arguments give NaN; x < 0 gives NaN") <|
    .ite (.ult (.word 0x7ff0000000000000#64) (v# 1)) (.ofBits64 (.word 0x7ff8000000000000#64))
   (.ite (.ult (.word 0x7ff0000000000000#64) (v# 0)) (.ofBits64 (.word 0x7ff8000000000000#64))
   (.ite (.ult (.word 0x8000000000000000#64) (v# 3))
@@ -388,7 +388,7 @@ def powrIR (mag : ∀ {Γ' : List Ty}, Exp Γ' .u64 → Exp Γ' .f64 → Exp Γ'
    .let_ "yneg" (.ult (.word 0x7fffffffffffffff#64) (v# 2))
   (.let_ "yz" (.ult (v# 1) (.word 1#64))
   -- [yz, yneg, ay, ax, uy, ux, y, x]
-  (.note (.rem "\nx = +-0: invalid for y = 0, +inf for y < 0, else +0") <|
+  (.note (.rem "\nx = +-0: NaN for y = 0, +inf for y < 0, else +0") <|
    .ite (.ult (v# 3) (.word 1#64))
     (.ite (v# 0) (.flag .invalid (v# 7) (.ofBits64 (.word 0x7ff8000000000000#64)))
       (.ite (v# 1)
@@ -397,7 +397,7 @@ def powrIR (mag : ∀ {Γ' : List Ty}, Exp Γ' .u64 → Exp Γ' .f64 → Exp Γ'
           (.flag .divByZero (v# 7) (.ofBits64 (.word 0x7ff0000000000000#64)))
           (.ofBits64 (.word 0x7ff0000000000000#64)))
         (.ofBits64 (.word 0#64))))
-  (.note (.rem "x = +inf: invalid for y = 0, +0 for y < 0, else +inf") <|
+  (.note (.rem "x = +inf: NaN for y = 0, +0 for y < 0, else +inf") <|
    .ite (.eq (v# 3) (.word 0x7ff0000000000000#64))
     (.ite (v# 0) (.flag .invalid (v# 7) (.ofBits64 (.word 0x7ff8000000000000#64)))
       (.ite (v# 1) (.ofBits64 (.word 0#64)) (.ofBits64 (.word 0x7ff0000000000000#64))))
@@ -406,7 +406,7 @@ def powrIR (mag : ∀ {Γ' : List Ty}, Exp Γ' .u64 → Exp Γ' .f64 → Exp Γ'
    .ite (.ult (v# 2) (.word 0x7ff0000000000000#64))
     (.ite (.eq (v# 3) (.word 0x3ff0000000000000#64)) (.ofBits64 (.word 0x3ff0000000000000#64))
       (.ofBits64 (mag (v# 3) (v# 6))))
-  (.note (.rem "\ny = +-inf: invalid for x = 1, else +inf or +0 by x < 1 and the sign of y") <|
+  (.note (.rem "\ny = +-inf: NaN for x = 1, else +inf or +0 by x < 1 and the sign of y") <|
    .ite (.eq (v# 3) (.word 0x3ff0000000000000#64))
     (.flag .invalid (v# 7) (.ofBits64 (.word 0x7ff8000000000000#64)))
   (.ite (.eq (.ite (.ult (v# 3) (.word 0x3ff0000000000000#64)) (.word 1#64) (.word 0#64))

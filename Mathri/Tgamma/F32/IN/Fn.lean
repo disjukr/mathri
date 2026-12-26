@@ -47,9 +47,9 @@ noncomputable def tgInF (m : Mode) (W : TgWords) (X : List (Nat × Nat)) (x : Bi
 /-- `endsInF` around `body`, in the context `[ux, …]`, with the flags of `endsIR`. -/
 def endsInIR {Γ : List Ty} (body : Exp (.u32 :: Γ) (.tup [.f32, .f32])) :
     Exp (.u32 :: Γ) (.tup [.f32, .f32]) :=
-  .note (.rem "\nSpecial values: +-0 gives [+-inf, +-inf] (divide-by-zero); a negative integer") <|
+  .note (.rem "\nSpecial values: +-0 gives [+-inf, +-inf]; a negative integer") <|
   .note (.rem "or -inf") <|
-  .note (.rem "gives [NaN, NaN] (invalid); +inf gives [inf, inf]; NaN gives [NaN, NaN].") <|
+  .note (.rem "gives [NaN, NaN]; +inf gives [inf, inf]; NaN gives [NaN, NaN].") <|
   .ite (.ult (.and (v# 0) (.word 0x7fffffff#32)) (.word 0x7f800000#32))
     (.ite (.eq (.and (v# 0) (.word 0x7fffffff#32)) (.word 0#32))
       (.flag .divByZero (.ofBits (.word 0#32))

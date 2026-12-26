@@ -296,18 +296,18 @@ def compoundnIR (mag : ∀ {Γ : List Ty}, Exp Γ .f64 → Exp Γ .u64 → Exp �
       (.ofBits64 (.word 0x3ff0000000000000#64))
       (.ite (.eq (v# 1) (.word 0#64)) (.ofBits64 (.word 0x3ff0000000000000#64))
         (.ofBits64 (mag (v# 2) (v# 1)))))
-    (.note (.rem "\nn = 0: 1, but NaN (invalid) for x < -1.") <|
+    (.note (.rem "\nn = 0: 1, but NaN for x < -1.") <|
      .ite (.eq (v# 1) (.word 0#64))
       (.ite (.ult (.isub (v# 0) (.word 0xbff0000000000001#64)) (.word 0x4000000000000000#64))
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))
         (.ofBits64 (.word 0x3ff0000000000000#64)))
-      (.note (.rem "x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.") <|
+      (.note (.rem "x = -1: +inf for n < 0, +0 for n > 0.") <|
        .ite (.eq (v# 0) (.word 0xbff0000000000000#64))
         (.ite (.ult (.word 0x7fffffffffffffff#64) (v# 1))
           (.flag .divByZero (.f64 0) (.ofBits64 (.word 0x7ff0000000000000#64)))
           (.ofBits64 (.word 0#64)))
-        (.note (.rem "x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN") <|
-         .note (.rem "(invalid unless x is NaN).") <|
+        (.note (.rem "x = +inf: +0 for n < 0, +inf for n > 0. Otherwise") <|
+         .note (.rem "x < -1 or NaN: NaN.") <|
          .ite (.eq (v# 0) (.word 0x7ff0000000000000#64))
           (.ite (.ult (.word 0x7fffffffffffffff#64) (v# 1)) (.ofBits64 (.word 0#64))
             (.ofBits64 (.word 0x7ff0000000000000#64)))

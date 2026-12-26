@@ -52,7 +52,7 @@ def finYE (e : Fn1D) (Kw : ℕ) : Exp [.f64, .f64, .f32, .f32] (.tup [.f32, .f32
 /-- Both parts where `y` is infinite or NaN; the invalid flag comes from `y - y`. -/
 def badYE : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
   .ite (isNInfE (v# 1)) (.note (.rem "x = -inf: +0 and +0.") <| pairE (.f32 0) (.f32 0))
-    (.note (.rem "y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y - y is NaN.") <|
     .let_ "d" (.sub (v# 0) (v# 0)) (pairE (.ite (isFinE (v# 2)) (v# 0) (v# 2)) (v# 0)))
 
 /-- The program, on the correctly rounded `B^x` (`e`), `sinpi` (`s`) and `cospi` (`c`), and the

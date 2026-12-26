@@ -187,9 +187,9 @@ def coreP0IR {Γ : List Ty} (W : TgWords) : Exp (.u32 :: .u32 :: Γ) .f32 :=
 `±0`, invalid at the negative integers and `-∞`. The test for a negative integer precedes `body`,
 which would divide by zero there. -/
 def endsIR {Γ : List Ty} (body : Exp (.u32 :: Γ) .f32) : Exp (.u32 :: Γ) .f32 :=
-  .note (.rem "\nSpecial values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf") <|
-  .note (.rem "gives NaN") <|
-  .note (.rem "(invalid); +inf gives +inf; NaN gives NaN.") <|
+  .note (.rem "\nSpecial values: +-0 gives +-inf; a negative integer or -inf") <|
+  .note (.rem "gives NaN;") <|
+  .note (.rem "+inf gives +inf; NaN gives NaN.") <|
   .ite (.ult (.and (v# 0) (.word 0x7fffffff#32)) (.word 0x7f800000#32))
     (.ite (.eq (.and (v# 0) (.word 0x7fffffff#32)) (.word 0#32))
       (.flag .divByZero (.ofBits (.word 0#32))

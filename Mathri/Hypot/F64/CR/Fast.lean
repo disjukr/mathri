@@ -704,7 +704,7 @@ noncomputable def hypotCRFastQ (nf : Bool) (x y : Binary64) : Binary64 :=
 /-- The fast `hypot_cr` IR behind an integer finiteness test: the comparisons of `crFastIR0` only
 see finite values, so no flag is raised on a NaN. -/
 def crFastIR (nf : Bool) : Exp [.f64, .f64] .f64 :=
-  .note (.rem "Infinities and NaN, told by integer tests (no flag on a NaN), take the full") <|
+  .note (.rem "Infinities and NaN, told by integer tests, take the full") <|
   .note (.rem "program.") <|
   .ite (.ult (.and (.bits64 (v# 1)) (.word 0x7fffffffffffffff#64)) (.word 0x7ff0000000000000#64))
     (.ite (.ult (.and (.bits64 (v# 0)) (.word 0x7fffffffffffffff#64)) (.word 0x7ff0000000000000#64))

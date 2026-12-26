@@ -272,8 +272,8 @@ def cpAtanhIR (W : CPWords) (E : List (Nat × Nat)) (H : ExHash) : Exp [.f32] .f
       (.note (.rem "\n|x| < 1: the kernel, halved, then the exceptions, the sign and the one") <|
       .note (.rem "rounding") <|
       cpExcSIR H E (cpSignIR (.mul64 (cpKerIR W cpArgAtIR) (.f64 wHalf64))))
-      (.note (.rem "\n|x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or") <|
-      .note (.rem "NaN: quiet NaN, raising invalid unless x is a NaN") <|
+      (.note (.rem "\n|x| = 1: x/0 gives the infinity; |x| > 1 or") <|
+      .note (.rem "NaN: quiet NaN") <|
       .ite (.eq (v# 0) (.word 0x3f800000#32)) (.div (v# 2) (.f32 0))
         (.flag .invalid (v# 2) (.ofBits (.word 0x7fc00000#32)))))))
 
@@ -290,8 +290,8 @@ def cpAcoshIR (W : CPWords) (E : List (Nat × Nat)) (H : ExHash) : Exp [.f32] .f
   (.let_ "ax" (v# 0)
   (.ite (.ult (.isub (v# 0) (.word 0x3f800001#32)) (.word 0x3fffffff#32))
     (cpExcSIR H E (.rnd (cpKerIR W cpArgAcIR)))
-    (.note (.rem "\nx = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising") <|
-    .note (.rem "invalid unless x is a NaN") <|
+    (.note (.rem "\nx = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:") <|
+    .note (.rem "quiet NaN") <|
     .ite (.eq (v# 0) (.word 0x3f800000#32)) (.f32 0)
       (.ite (.eq (v# 0) (.word 0x7f800000#32)) (.ofBits (.word 0x7f800000#32))
         (.flag .invalid (v# 2) (.ofBits (.word 0x7fc00000#32)))))))

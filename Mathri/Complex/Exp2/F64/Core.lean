@@ -93,7 +93,7 @@ def finYE64 (e : Fn1D) (P : Par) : Exp [.f64, .f64, .f64, .f64] (.tup [.f64, .f6
 /-- Both parts where `y` is infinite or NaN; the invalid flag comes from `y - y`. -/
 def badYE64 : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
   .ite (isNInf64E (v# 1)) (.note (.rem "x = -inf: +0 and +0.") <| pairE (.f64 0) (.f64 0))
-    (.note (.rem "y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y - y is NaN.") <|
     .let_ "d" (.sub64 (v# 0) (v# 0)) (pairE (.ite (isFin64E (v# 2)) (v# 0) (v# 2)) (v# 0)))
 
 /-- The program, on the correctly rounded `B^x` (`e`), `sinpi` (`s`) and `cospi` (`c`), and the

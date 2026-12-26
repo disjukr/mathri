@@ -118,16 +118,16 @@ def cmfIR (mag : ∀ {Γ : List Ty}, Exp Γ .f32 → Exp Γ .u64 → Exp Γ .u32
    .ite (.ult (v# 0) (.iadd (.word 0x7f800000#32) (.shl (.shr (v# 0) 31) 30)))
     (.ite (.eq (.and (v# 0) (.word 0x7fffffff#32)) (.word 0#32)) (.ofBits (.word 0x3f800000#32))
       (.ite (.eq (v# 1) (.word 0#64)) (.ofBits (.word 0x3f800000#32)) (.ofBits (mag (v# 2) (v# 1)))))
-    (.note (.rem "\nn = 0: 1, but NaN (invalid) for x < -1.") <|
+    (.note (.rem "\nn = 0: 1, but NaN for x < -1.") <|
      .ite (.eq (v# 1) (.word 0#64))
       (.ite (.ult (.isub (v# 0) (.word 0xbf800001#32)) (.word 0x40000000#32))
         (.flag .invalid (v# 2) (.ofBits (.word 0x7fc00000#32))) (.ofBits (.word 0x3f800000#32)))
-      (.note (.rem "x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.") <|
+      (.note (.rem "x = -1: +inf for n < 0, +0 for n > 0.") <|
        .ite (.eq (v# 0) (.word 0xbf800000#32))
         (.ite (.ult (.word 0x7fffffffffffffff#64) (v# 1))
           (.flag .divByZero (.f32 0) (.ofBits (.word 0x7f800000#32))) (.ofBits (.word 0#32)))
-        (.note (.rem "x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN") <|
-         .note (.rem "(invalid unless x is NaN).") <|
+        (.note (.rem "x = +inf: +0 for n < 0, +inf for n > 0. Otherwise") <|
+         .note (.rem "x < -1 or NaN: NaN.") <|
          .ite (.eq (v# 0) (.word 0x7f800000#32))
           (.ite (.ult (.word 0x7fffffffffffffff#64) (v# 1)) (.ofBits (.word 0#32))
             (.ofBits (.word 0x7f800000#32)))

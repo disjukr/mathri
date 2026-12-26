@@ -127,7 +127,7 @@ def log1pCRIR (nf : Bool) (W : L64Words) (accP accN accS : (Γ : List Ty) → Ex
         (.note (.rem "+inf gives +inf, a NaN gives NaN.") <|
          .ite (.eq (v# 1) (.word 0x7ff0000000000000#64)) (v# 2)
           (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))
-      (.note (.rem "\nx = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.") <|
+      (.note (.rem "\nx = -1: -inf. x < -1, -inf and -NaN: NaN.") <|
        .ite (.eq (v# 1) (.word 0xbff0000000000000#64))
         (.flag .divByZero (.f64 0) (.ofBits64 (.word 0xfff0000000000000#64)))
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))))

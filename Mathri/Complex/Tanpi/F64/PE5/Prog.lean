@@ -76,7 +76,7 @@ def atPole : Exp [.f64, .f64, .f64, .f64] .bool :=
 
 /-- A pole: the infinity of the sign of `sin πv`. -/
 def poleE : Exp [.f64, .f64, .f64, .f64] (.tup [.f64, .f64]) :=
-  .note (.rem "A pole, x = +-0 and cos pi*y = 0: the infinity of the sign of sin pi*y; divide-by-zero.") <|
+  .note (.rem "A pole, x = +-0 and cos pi*y = 0: the infinity of the sign of sin pi*y.") <|
   pairE (v# 3) (.flag .divByZero (v# 3)
     (.ite (.lt64 (v# 1) (.f64 0)) (.f64 0xfff0000000000000) (.f64 0x7ff0000000000000)))
 
@@ -90,7 +90,7 @@ def mainE (s c sh ch : Fn1D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
 
 /-- `v` infinite (invalid) or NaN, `u` finite. -/
 def yE : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
-  .note (.rem "y infinite or NaN, x finite: NaN, invalid for an infinite y; re = x where x = +-0.") <|
+  .note (.rem "y infinite or NaN, x finite: NaN; re = x where x = +-0.") <|
   pairE (.ite (isZero64E (v# 1)) (v# 1) (.f64 0x7ff8000000000000)) (nan64E (v# 0))
 
 /-- `v`, times `2^100` below `2^-900`: `Mathri.Complex.Pi.upF`. -/

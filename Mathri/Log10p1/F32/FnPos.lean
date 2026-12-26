@@ -54,8 +54,8 @@ def l1CrDIR (W : CPWords) (E : List (Nat × Nat)) (H : ExHash) : Exp [.f32] .f32
             .let_ "sw" (.isub (.word 0#32) (.shr (v# 1) 31)) (.let_ "key" (v# 2)
             (cpExcSIR H E (cpSignIR (l1KerDIR W)))))))
       (.note (.rem "+-0, +inf and NaNs of positive sign: x + x") <| .add (v# 1) (v# 1)))
-    (.note (.rem "\nx = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN,") <|
-     .note (.rem "invalid unless x is a NaN.") <|
+    (.note (.rem "\nx = -1: -inf. x < -1 and NaNs of negative sign:") <|
+     .note (.rem "quiet NaN.") <|
      .ite (.eq (v# 0) (.word 0xbf800000#32)) (.div (v# 1) (.f32 0))
       (.flag .invalid (v# 1) (.ofBits (.word 0x7fc00000#32)))))
 
@@ -71,7 +71,7 @@ def l1P0DIR (W : CPWords) : Exp [.f32] .f32 :=
           (.note (.rem "\nGive K the sign of x (ux < sw exactly when x < 0), round to binary32.") <|
             F32.rndBIR (.ite (.expect (.ult (v# 1) (v# 2)) false) (.neg64 (v# 0)) (v# 0))))))
       (.note (.rem "+-0, +inf and NaNs of positive sign: x + x") <| .add (v# 1) (v# 1)))
-    (.note (.rem "\nx = -1: -inf, divide-by-zero. x < -1 and -NaN: quiet NaN.") <|
+    (.note (.rem "\nx = -1: -inf. x < -1 and -NaN: quiet NaN.") <|
      .ite (.eq (v# 0) (.word 0xbf800000#32)) (.div (v# 1) (.f32 0))
       (.ofBits (.word 0x7fc00000#32))))
 

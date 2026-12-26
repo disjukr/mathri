@@ -93,7 +93,7 @@ def ahAsinhIR (W : AhWords) : Exp [.f32] .f32 :=
   -- lg: [sm, a, ax, x]
   (.let_ "lg" (.expect (.ult (v# 2) (.word 0x45800000#32)) true)
   -- as: [lg, sm, a, ax, x]
-  (.note (.rem "a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)") <|
+  (.note (.rem "a < 1/4: odd polynomial (run on 0 for other a)") <|
   .let_ "as" (.ite (v# 1) (v# 2) (.f32 ahZero))
   -- ys: [as, lg, sm, a, ax, x]
   (.let_ "ys" (ahOddIR W.qs)

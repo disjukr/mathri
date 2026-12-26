@@ -47,7 +47,7 @@ def atanKerGIR {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
 /-- `atanf` around `core`. -/
 def atanfIRB : Exp [.f32] .f32 :=
   -- [ux, x], then [ax, ux, x]
-  .note (.rem "atanf: |x| < 2^-12 returns x (underflow flag); finite x is the binary64 kernel on
+  .note (.rem "atanf: |x| < 2^-12 returns x; finite x is the binary64 kernel on
       |x| rounded to binary32, made nonnegative and given the sign of x; +-inf gives +-pi/2,
       NaN gives NaN.") <|
   .let_ "ux" (.bits (v# 0))

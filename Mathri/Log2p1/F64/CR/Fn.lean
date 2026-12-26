@@ -84,7 +84,7 @@ def lpAccSCall (C : List ℕ) : Exp [.u64, .u64, .f64] .f64 :=
 
 /-- The tiny arm, `|x| < 2^-60`, on `[ax, ux, x]`. -/
 def lpCRTinyIR (C : List ℕ) : Exp [.u64, .u64, .f64] .f64 :=
-  .note (.rem "|x| < 2^-60: the integer accurate path decides; raise underflow.") <|
+  .note (.rem "|x| < 2^-60: the integer accurate path decides.") <|
   .let_ "r" (lpAccSCall C) (.flag .underflow (v# 0) (v# 0))
 
 /-- The small arm, `2^-60 ≤ |x| < 2^-25`, on `[ax, ux, x]`. -/

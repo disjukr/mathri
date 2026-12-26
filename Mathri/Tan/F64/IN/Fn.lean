@@ -53,7 +53,7 @@ def t64InIRG (fast : Exp [.u64, .u64, .f64] .f64) (acc : Exp [.u64, .f64, .u64, 
         (.note (.rem "The two ends around tan x: z and the next binary64 away from zero; [x, x]") <|
          .note (.rem "at zero.") <|
         .let_ "uz" (.bits64 (v# 0)) endsSIR))
-      (.note (.rem "\nNaN or infinite x: [NaN, NaN], with the invalid flag.") <|
+      (.note (.rem "\nNaN or infinite x: [NaN, NaN].") <|
       .flag .invalid (v# 2)
         (.tcons (.ofBits64 (.word (0x7ff8000000000000#64)))
           (.tcons (.ofBits64 (.word (0x7ff8000000000000#64))) .tnil)))))

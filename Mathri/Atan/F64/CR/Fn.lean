@@ -243,7 +243,7 @@ def atan64CRIR (fm : Bool) (W : A64CRWords) (acc : (Γ : List Ty) → Exp (.u64 
 /-- `asin` `cr`: the scalar program, or with `spmd` the SPMD one. -/
 def asin64CRIR (fm : Bool) (W : A64CRWords) (acc : (Γ : List Ty) → Exp (.u64 :: Γ) .f64) (spmd : Bool := false) :
     Exp [.f64] .f64 :=
-  .note (.rem "|x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).") <|
+  .note (.rem "|x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.") <|
   .let_ "ux" (.bits64 (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffffffffffff#64))
   (.ite (.ult (v# 0) (.word 0x3ff0000000000000#64))

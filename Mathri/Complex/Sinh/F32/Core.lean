@@ -46,7 +46,7 @@ def sinhSpecial (s c : Fn1D) : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
       .let_ "xd" (.ext (v# 1)) (.let_ "yd" (.ext (v# 1))
         (pairE (.rnd (.mul64 (v# 1) (call1 c (v# 0))))
           (.rnd (.mul64 (.mul64 (v# 1) (v# 1)) (call1 s (v# 0))))))))
-    (.note (.rem "y infinite or NaN: y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y infinite or NaN: y - y is NaN.") <|
     .let_ "d" (.sub (v# 0) (v# 0))
       (pairE (.ite (isZeroE (v# 2)) (v# 2) (.ite (isFinE (v# 2)) (v# 0) (v# 2))) (v# 0)))
 
@@ -61,7 +61,7 @@ def coshSpecial (s c : Fn1D) : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
       .let_ "xd" (.ext (v# 1)) (.let_ "yd" (.ext (v# 1))
         (pairE (.rnd (.mul64 (.mul64 (v# 1) (v# 1)) (call1 c (v# 0))))
           (.rnd (.mul64 (v# 1) (call1 s (v# 0))))))))
-    (.note (.rem "y infinite or NaN: y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y infinite or NaN: y - y is NaN.") <|
     .let_ "d" (.sub (v# 0) (v# 0))
       (pairE (.ite (isFinE (v# 2)) (v# 0) (.mul (v# 2) (v# 2)))
         (.ite (isZeroE (v# 2)) (v# 2) (v# 0))))

@@ -24,7 +24,7 @@ def mainE (h : Fn2D) : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
 
 /-- Finite arguments: the pole at 0 apart. -/
 def finE (h : Fn2D) : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
-  .note (.rem "the pole at 0 gives (+inf, -y) and raises divide-by-zero") <|
+  .note (.rem "the pole at 0 gives (+inf, -y)") <|
   .ite (.ite (isZeroE (v# 1)) (isZeroE (v# 0)) (.bconst false))
     (pairE (.flag .divByZero (v# 1) (.f32 0x7f800000)) (.neg (v# 0))) (mainE h)
 

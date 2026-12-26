@@ -175,7 +175,7 @@ def atanhfIR (W : L64Words) (ex : List (BitVec 32 × BitVec 32)) (H : ExHash) :
   (.ite (.ult (.var .zero) (.word 0x3f800000#32))
     (.flag .underflow (v# 2) (.ofBits (.xor (.bits (atExIR ex H (.rnd (atanhKerIR W))))
       (.and (.var (.succ .zero)) (.word 0x80000000#32)))))
-    (.note (.rem "\n|x| = 1: inf with the sign of x, raising divide-by-zero; |x| > 1 or NaN:") <|
+    (.note (.rem "\n|x| = 1: inf with the sign of x; |x| > 1 or NaN:") <|
     .note (.rem "quiet NaN") <|
     .ite (.ult (.var .zero) (.word 0x3f800001#32))
       (.flag .divByZero (.f32 0)

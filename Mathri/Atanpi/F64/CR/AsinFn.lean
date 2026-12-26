@@ -108,7 +108,7 @@ def asinpi64CRIR (fm : Bool) (acc accT : (Γ : List Ty) → Exp (.u64 :: Γ) .f6
         (.note (.rem "2^-26 <= |x| < 1: fast asin(|x|)/pi in double-double, then Ziv's test.")
           (.ofBits64 (v# 1))) (sqAsinCRIR fm))))))
     (.ite (.ult (v# 0) (.word 0x3ff0000000000001#64)) (a64SgnIR (.f64 wHalf64) (v# 1))
-      (.note (.rem "Outside [-1, 1], or NaN: NaN, with invalid.")
+      (.note (.rem "Outside [-1, 1], or NaN: NaN.")
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))))
 
 /-- `acospi` `cr`. -/
@@ -123,7 +123,7 @@ def acospi64CRIR (fm : Bool) (acc : (Γ : List Ty) → Exp (.u64 :: Γ) .f64) : 
         (sqAcosCRIR fm))))))
     (.ite (.ult (v# 0) (.word 0x3ff0000000000001#64))
       (.ite (.ult (v# 1) (.word 0x8000000000000000#64)) (.f64 wZero64) (.f64 wOne64))
-      (.note (.rem "Outside [-1, 1], or NaN: NaN, with invalid.")
+      (.note (.rem "Outside [-1, 1], or NaN: NaN.")
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))))
 
 /-! ## The programs compute the models -/

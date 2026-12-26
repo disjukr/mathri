@@ -485,7 +485,7 @@ def rndWIR {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f32 :=
   (.let_ "S" (.shl (.shr (v# 2) 63) 31)
   (.ofBits (.ite (.ult (v# 1) (.word 897#64))
     (.note (.rem "Below 2^-126 (subnormal float): shift the significand X right by sh with") <|
-     .note (.rem "round-half-even. Raises underflow.") <|
+     .note (.rem "round-half-even.") <|
      .let_ "c" (.ite (.ult (v# 1) (.word 863#64)) (.word 863#64) (v# 1))
     (.let_ "X" (.isub (.iadd (v# 3) (.word 0x10000000000000#64)) (.shl (v# 2) 52))
     (.let_ "sh" (.isub (.word 926#64) (v# 1))

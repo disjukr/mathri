@@ -178,8 +178,8 @@ def shellIR (neg big fin : Exp [.u32, .f32] .f32) : Exp [.f32] .f32 :=
 /-- `mathri_exp2m1f_cr`, with the exceptions `E` behind the perfect hash `H`. -/
 def crIR (E : List (Nat × Nat)) (H : ExHash) : Exp [.f32] .f32 :=
   .note (.rem "Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the") <|
-  .note (.rem "midpoint of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1") <|
-  .note (.rem "overflows") <|
+  .note (.rem "midpoint of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1") <|
+  .note (.rem "rounds to it") <|
   shellIR (.rnd (.opq64 (.f64 wNeg)))
     (.ite (.eq (v# 0) (.word (BitVec.ofNat 32 wHi))) (.rnd (.opq64 (.f64 wTop)))
       (.rnd (.opq64 (.f64 wBig))))

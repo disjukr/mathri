@@ -51,7 +51,7 @@ def specialE (s c : Fn1D) : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
           (.note (.rem "x NaN.") <| pairE (v# 2) (.ite (isZeroE (v# 1)) (v# 1) (v# 2))))))
     (.note (.rem "y infinite or NaN.") <|
     .ite (isNInfE (v# 1)) (.note (.rem "x = -inf: +0 and +0.") <| pairE (.f32 0) (.f32 0))
-      (.note (.rem "y - y is NaN and raises invalid for an infinite y.") <|
+      (.note (.rem "y - y is NaN.") <|
       .let_ "d" (.sub (v# 0) (v# 0)) (pairE (.ite (isFinE (v# 2)) (v# 0) (v# 2)) (v# 0))))
 
 /-- `cexpf` on the certified `exp`, `sin` and `cos`. -/

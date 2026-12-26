@@ -48,7 +48,7 @@ def ppExactTanIR : Exp [.u32, .f64, .f64, .u64, .u64, .f64] .f64 :=
   .ite (.eq (.and (.shr (v# 0) 6) (.word 1#32)) (.word 0#32))
     (.note (.rem "n even: a zero, its sign that of x, flipped when n/2 is odd.") <|
     .ofBits64 (.shl (.iadd (.shr (v# 4) 63) (.zext (.and (.shr (v# 0) 7) (.word 1#32)))) 63))
-    (.note (.rem "n odd: a pole, the infinity of sign bit (i >> 7) & 1, with divide-by-zero.") <|
+    (.note (.rem "n odd: a pole, the infinity of sign bit (i >> 7) & 1.") <|
     .flag .divByZero (.f64 0)
       (.ofBits64 (.iadd (.word 0x7ff0000000000000#64)
         (.shl (.zext (.and (.shr (v# 0) 7) (.word 1#32))) 63))))

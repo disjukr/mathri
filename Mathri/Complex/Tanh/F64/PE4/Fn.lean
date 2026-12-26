@@ -67,7 +67,7 @@ def mainE (s c sh ch : Fn1D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
 
 /-- `y` infinite (invalid) or NaN, `x` finite. -/
 def yE : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
-  .note (.rem "y infinite or NaN, x finite: NaN, invalid for an infinite y; re = x where x = +-0.") <|
+  .note (.rem "y infinite or NaN, x finite: NaN; re = x where x = +-0.") <|
   pairE (.ite (isZero64E (v# 1)) (v# 1) (.f64 0x7ff8000000000000)) (nan64E (v# 0))
 
 /-- The sign of `sin y · cos y`. -/

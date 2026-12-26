@@ -94,7 +94,7 @@ def atanpiColdIR (D : ArcAccData) (z : Bool := false) : Exp [.u64] .f64 :=
     -- [ux, ax, ux], then [r, ux, ax, ux]
     (.let_ "ux" (v# 1) (.let_ "r"
         (.note
-          (.rem "|x| < 2^-60: x/pi (atanpi(x) up to a relative x^2/3), with the underflow flag.")
+          (.rem "|x| < 2^-60: x/pi (atanpi(x) up to a relative x^2/3).")
         (tinyIR z _)) (.flag .underflow (v# 0) (v# 0))))
     (.let_ "ux" (v# 1)
         (.note

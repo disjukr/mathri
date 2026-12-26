@@ -47,7 +47,7 @@ def mainE (h a : Fn2D) (l e s c : Fn1D) : Exp [.u64, .f32, .f32] (.tup [.f32, .f
 
 /-- Both parts at `±0 ± i0`. -/
 def zeroE : Exp [.u64, .f32, .f32] (.tup [.f32, .f32]) :=
-  .note (.rem "+-0 +- i0: infinity and divide-by-zero for n < 0, else zero") <|
+  .note (.rem "+-0 +- i0: infinity for n < 0, else zero") <|
   .ite (negN (v# 0)) (pairE (.flag .divByZero (v# 2) (.f32 0x7f800000)) (.neg (v# 1)))
     (pairE (.f32 0) (v# 1))
 

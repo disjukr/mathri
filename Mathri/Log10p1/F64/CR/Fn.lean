@@ -81,7 +81,7 @@ def crIR (nf : Bool) (W : L64Words) (accP accN accS accSub accT : (Γ : List Ty)
       (.let_ "r" (.ite (.ult (v# 0) (.word 0x0030000000000000#64)) (.let_ "ux" (v# 1) (accSub _))
           (.let_ "ux" (v# 1) (accT _)))
         -- [r, ax, ux, x]: underflow on r, or on x when r = ±0 (x subnormal then)
-        (.note (.rem "Flag underflow and inexact; test x instead of r when r is +-0.") <|
+        (.note (.rem "The result; where it is +-0, x is what tells a tiny input.") <|
          .flag .underflow
           (.ite (.eq (.and (.bits64 (v# 0)) (.word 0x7fffffffffffffff#64)) (.word 0#64))
           (v# 3) (v# 0)) (v# 0))))
@@ -113,13 +113,13 @@ def crIR (nf : Bool) (W : L64Words) (accP accN accS accSub accT : (Γ : List Ty)
               (.let_ "ux" (v# 6) (accN _))))
           (v# 1))))))
         -- x ≥ 2^1020: the accurate path, flagged inexact (the fast path's T/X would underflow)
-        (.note (.rem "\nx >= 2^1020: the accurate path, flagged inexact (else") <|
+        (.note (.rem "\nx >= 2^1020: the accurate path (else") <|
          .note (.rem "the fast path's T/X/ln 10 would underflow).") <|
          .let_ "r" (.let_ "ux" (v# 1) (accP _)) (.flag .underflow (v# 0) (v# 0)))))
       (.note (.rem "+inf gives +inf, a NaN gives NaN.") <|
        .ite (.eq (v# 1) (.word 0x7ff0000000000000#64)) (v# 2)
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))
-    (.note (.rem "\nx = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.") <|
+    (.note (.rem "\nx = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.") <|
      .ite (.eq (v# 1) (.word 0xbff0000000000000#64))
       (.flag .divByZero (.f64 0) (.ofBits64 (.word 0xfff0000000000000#64)))
       (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))))

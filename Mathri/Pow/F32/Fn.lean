@@ -423,7 +423,7 @@ def powrfIR (mag : ∀ {Γ' : List Ty}, Exp Γ' .u32 → Exp Γ' .f64 → Exp Γ
   (.let_ "ax" (.and (v# 1) (.word 0x7fffffff#32))
   (.let_ "ay" (.and (v# 1) (.word 0x7fffffff#32))
   -- [ay, ax, uy, ux, y, x]
-  (.note (.rem "NaN arguments give NaN; so does x < 0 (not -0), raising invalid.") <|
+  (.note (.rem "NaN arguments give NaN; so does x < 0 (not -0).") <|
   .ite (.ult (.word 0x7f800000#32) (v# 1)) (.ofBits (.word 0x7fc00000#32))
   (.ite (.ult (.word 0x7f800000#32) (v# 0)) (.ofBits (.word 0x7fc00000#32))
   (.ite (.ult (.word 0x80000000#32) (v# 3)) (.flag .invalid (v# 5) (.ofBits (.word 0x7fc00000#32)))

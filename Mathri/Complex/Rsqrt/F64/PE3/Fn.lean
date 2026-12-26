@@ -43,7 +43,7 @@ def mainE (h : Fn2D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
 
 /-- Finite arguments: the pole at 0 apart. -/
 def finE (h : Fn2D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
-  .note (.rem "the pole at 0 gives (+inf, -y) and raises divide-by-zero") <|
+  .note (.rem "the pole at 0 gives (+inf, -y)") <|
   .ite (.ite (isZero64E (v# 1)) (isZero64E (v# 0)) (.bconst false))
     (pairE (.flag .divByZero (v# 1) (.f64 0x7ff0000000000000)) (.neg64 (v# 0))) (mainE h)
 

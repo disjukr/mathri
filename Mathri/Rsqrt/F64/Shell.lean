@@ -39,7 +39,7 @@ def rsOfKer64 (ker : Exp [.u64, .f64] .f64) : Exp [.f64] .f64 :=
   .let_ "w" (.bits64 (v# 0))
   (.ite (.ult (.isub (v# 0) (.word 1#64)) (.word 0x7fefffffffffffff#64))
     ker
-    (.note (.rem "+-0 gives +-inf (divide by zero), +inf +0, x < 0 and NaN give NaN (invalid).") <|
+    (.note (.rem "+-0 gives +-inf, +inf +0, x < 0 and NaN give NaN.") <|
     .ite (.eq (.shl (v# 0) 1) (.word 0#64))
       (.flag .divByZero (v# 1)
         (.ofBits64 (.or (.and (v# 0) (.word 0x8000000000000000#64)) (.word 0x7ff0000000000000#64))))

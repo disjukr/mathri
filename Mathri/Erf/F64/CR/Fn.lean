@@ -107,8 +107,7 @@ def ecrG (K : Exp [.u64, .u64, .f64] (.tup [.f64, .f64])) (B : Exp [.f64] .f64)
       (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 wTiny64)))
         -- [r, ax, ux, x]: underflow on a subnormal r (`erf x` is never exact there)
         (.note (.rem
-            "\nTiny |x|: +-0 as they are, else the accurate path, which raises underflow \
-                when\nits result is subnormal") <|
+            "\nTiny |x|: +-0 as they are, else the accurate path") <|
          .ite (.eq (v# 0) (.word 0#64)) (v# 2)
           (.let_ "r" (accCallG B (v# 2)) (.flag .underflow (v# 0) (v# 0))))
         -- Ziv's test: [l, s, ax, ux, x]; ek: [ek, l, s, …]; ec: [ec, ek, l, s, …];

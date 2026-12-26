@@ -162,8 +162,8 @@ def atanhfIRW (W : L64Words) : Exp [.f32] .f32 :=
       (.flag .underflow (v# 2) (v# 2))
       (.ofBits (.xor (.bits (F32.rndWIR (atanhKerIR W)))
         (.and (.var (.succ .zero)) (.word 0x80000000#32)))))
-    (.note (.rem "\n|x| = 1: inf with the sign of x, raising divide-by-zero; |x| > 1 or NaN:") <|
-    .note (.rem "quiet NaN, raising invalid unless x is a NaN") <|
+    (.note (.rem "\n|x| = 1: inf with the sign of x; |x| > 1 or NaN:") <|
+    .note (.rem "quiet NaN") <|
     .ite (.ult (.var .zero) (.word 0x3f800001#32))
       (.flag .divByZero (.f32 0)
         (.ofBits (.xor (.word 0x7f800000#32) (.and (.var (.succ .zero)) (.word 0x80000000#32)))))
@@ -177,8 +177,8 @@ def acoshfIRW (W : L64Words) : Exp [.f32] .f32 :=
   .let_ "ux" (.bits (.var .zero))
   (.ite (.ult (.isub (.var .zero) (.word 0x3f800000#32)) (.word 0x40000000#32))
     (F32.rndWIR (acoshKerIR W))
-    (.note (.rem "\nx = +inf returns +inf; x < 1 or NaN returns a quiet NaN (invalid unless x") <|
-    .note (.rem "is a NaN)") <|
+    (.note (.rem "\nx = +inf returns +inf; x < 1 or NaN returns") <|
+    .note (.rem "a quiet NaN") <|
     .ite (.ult (.isub (.var .zero) (.word 0x3f800000#32)) (.word 0x40000001#32))
       (.ofBits (.word 0x7f800000#32))
       (.flag .invalid (v# 1) (.ofBits (.word 0x7fc00000#32)))))

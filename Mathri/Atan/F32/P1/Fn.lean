@@ -213,7 +213,7 @@ def atanKIR : Exp [.u32, .u32, .f32] .f32 :=
 
 /-- The shell of `asinf` around a kernel on `[ax, ux, x]`. -/
 def asinfIR (ker : Exp [.u32, .u32, .f32] .f32) : Exp [.f32] .f32 :=
-  .note (.rem "asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  .note (.rem "asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
       of x; else NaN.") <|
   .let_ "ux" (.bits (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffff#32))
@@ -237,7 +237,7 @@ def acosfIR (ker : Exp [.u32, .u32, .f32] .f32) : Exp [.f32] .f32 :=
 
 /-- The shell of `atanf`. -/
 def atanfIR (ker : Exp [.u32, .u32, .f32] .f32) : Exp [.f32] .f32 :=
-  .note (.rem "atanf: |x| < 2^-12 returns x (underflow flag); below 2^24 the kernel with the
+  .note (.rem "atanf: |x| < 2^-12 returns x; below 2^24 the kernel with the
       sign of x; from 2^24 on (inf included) +-pi/2; NaN gives NaN.") <|
   .let_ "ux" (.bits (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffff#32))

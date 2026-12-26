@@ -67,7 +67,7 @@ def specialE (s c : Fn1D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
         (.note (.rem "x NaN.") <| pairE (v# 1) (orZeroE (v# 0) (v# 1)))))
     (.note (.rem "y infinite or NaN.") <|
     .ite (isNInf64E (v# 1)) (.note (.rem "x = -inf: +0 and +0.") <| pairE (.f64 0) (.f64 0))
-      (.note (.rem "y - y is NaN and raises invalid for an infinite y.") <|
+      (.note (.rem "y - y is NaN.") <|
       .let_ "d" (.sub64 (v# 0) (v# 0)) (pairE (.ite (isFin64E (v# 2)) (v# 0) (v# 2)) (v# 0))))
 
 /-- `cexp` on the certified `exp`, `sin` and `cos`. -/

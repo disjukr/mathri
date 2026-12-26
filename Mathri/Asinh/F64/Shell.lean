@@ -77,7 +77,7 @@ def atanhS (tiny : Nat) (K : Binary64 → Binary64) (x : Binary64) : Binary64 :=
 def asinhSIR (tiny : Nat) (KIR : Exp [.f64, .u64, .u64, .f64] .f64) : Exp [.f64] .f64 :=
   -- [ux, x], then [ax, ux, x]
   .note (.rem "asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-      own result (underflow flag); infinity and NaN return x.") <|
+      own result; infinity and NaN return x.") <|
   .let_ "ux" (.bits64 (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffffffffffff#64))
   (.ite (.ult (v# 0) (.word 0x7ff0000000000000#64))

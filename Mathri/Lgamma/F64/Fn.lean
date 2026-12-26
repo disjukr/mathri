@@ -52,7 +52,7 @@ def lgIR (nf : Bool) (L : L64Words) (mname pname qname tname : String) : Exp [.f
   .note (.rem "b = the bits of x, a = the bits of |x|") <|
   .let_ "b" (.bits64 (v# 0)) <|
   .let_ "a" (.and (v# 0) (.word 0x7fffffffffffffff#64)) <|
-  .note (.rem "\n|x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|") <|
+  .note (.rem "\n|x| < 2^-56: +inf at zero, else -log|x|") <|
   .ite (.ult (v# 0) (.word 0x3c70000000000000#64))
     (.ite (.eq (v# 0) (.word 0#64))
       (.flag .divByZero (.f64 0) (.ofBits64 (.word 0x7ff0000000000000#64)))

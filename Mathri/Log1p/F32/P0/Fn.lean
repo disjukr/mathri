@@ -140,7 +140,7 @@ def log1pfP0IR (ker : ∀ {Γ : List Ty}, Exp (.f32 :: Γ) .f64) : Exp [.f32] .f
     (.note (.rem "\n|x| < 2^-25: x itself.") <|
      .ite (.ult (v# 1) (.word 0x33000000#32))
       (v# 3)
-      (.note (.rem "\n+inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.") <|
+      (.note (.rem "\n+inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.") <|
        .ite (.eq (v# 2) (.word 0x7f800000#32))
         (.ofBits (.word 0x7f800000#32))
         (.ite (.eq (v# 2) (.word 0xbf800000#32))

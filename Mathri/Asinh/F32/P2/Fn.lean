@@ -175,7 +175,7 @@ def a2AsinhIR (P : LQ32Words) : Exp [.f32] .f32 :=
   (.let_ "sm" (.expect (.ult (v# 1) (.word 0x45800000#32)) true)
   -- as: [sm, a, ax, x]
   (.note (.rem "a < 2^12: u = a + a^2/(1 + sqrt(1 + a^2)) and 1 + u = vh + vl (a large a runs") <|
-  .note (.rem "this arm on 0, so no flag is raised)") <|
+  .note (.rem "this arm on 0)") <|
   .let_ "as" (.ite (v# 0) (v# 1) (.f32 wZero32))
   -- uu: [as, sm, a, ax, x]
   (.let_ "uu" (.fma (v# 0) (.div (v# 0) (.add (.f32 wOne32) (.sqrt (.fma (v# 0) (v# 0)

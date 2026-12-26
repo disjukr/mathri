@@ -202,7 +202,7 @@ def asinhfIRB : Exp [.f32] .f32 :=
   .let_ "ux" (.bits (.var .zero))
   (.let_ "ax" (.and (.var .zero) (.word 0x7fffffff#32))
   (.ite (.ult (.var .zero) (.word 0x7f800000#32))
-    (.note (.rem "\nfinite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)") <|
+    (.note (.rem "\nfinite x: |x| < 2^-12 returns x") <|
     .ite (.ult (.var .zero) (.word 0x39800000#32))
       (.flag .underflow (v# 2) (v# 2))
       (.ofBits (.xor (.bits (.abs (F32.rndBIR (asinhKerGIR ker))))
@@ -219,12 +219,12 @@ def atanhfIRB : Exp [.f32] .f32 :=
   .let_ "ux" (.bits (.var .zero))
   (.let_ "ax" (.and (.var .zero) (.word 0x7fffffff#32))
   (.ite (.ult (.var .zero) (.word 0x3f800000#32))
-    (.note (.rem "\n|x| < 1: |x| < 2^-12 returns x (underflow raised for a subnormal x)") <|
+    (.note (.rem "\n|x| < 1: |x| < 2^-12 returns x") <|
     .ite (.ult (.var .zero) (.word 0x39800000#32))
       (.flag .underflow (v# 2) (v# 2))
       (.ofBits (.xor (.bits (.abs (F32.rndBIR (atanhKerGIR ker))))
         (.and (.var (.succ .zero)) (.word 0x80000000#32)))))
-    (.note (.rem "\n|x| = 1: inf with the sign of x, raising divide-by-zero; |x| > 1 or NaN:") <|
+    (.note (.rem "\n|x| = 1: inf with the sign of x; |x| > 1 or NaN:") <|
     .note (.rem "quiet NaN") <|
     .ite (.ult (.var .zero) (.word 0x3f800001#32))
       (.flag .divByZero (.f32 0)

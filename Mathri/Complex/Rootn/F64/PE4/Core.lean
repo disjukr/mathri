@@ -103,7 +103,7 @@ def mainE (h a : Fn2D) (g : Fn2ND) (s c : Fn1D) : Exp [.u64, .f64, .f64] (.tup [
 
 /-- Both parts at `±0 ± i0`. -/
 def zeroE : Exp [.u64, .f64, .f64] (.tup [.f64, .f64]) :=
-  .note (.rem "+-0 +- i0: infinity and divide-by-zero for n < 0, else zero") <|
+  .note (.rem "+-0 +- i0: infinity for n < 0, else zero") <|
   .ite (negN (v# 0)) (pairE (.flag .divByZero (v# 2) (.f64 0x7ff0000000000000)) (.neg64 (v# 1)))
     (pairE (.f64 0) (v# 1))
 

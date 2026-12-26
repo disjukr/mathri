@@ -62,7 +62,7 @@ def mainE (s c sh ch : Fn1D) : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
 
 /-- `y` infinite (invalid) or NaN, `x` finite. -/
 def yE : Exp [.f32, .f32] (.tup [.f32, .f32]) :=
-  .note (.rem "y infinite or NaN, x finite: NaN, invalid for an infinite y; re = x where x = +-0.") <|
+  .note (.rem "y infinite or NaN, x finite: NaN; re = x where x = +-0.") <|
   pairE (.ite (isZeroE (v# 1)) (v# 1) (.f32 0x7fc00000)) (nanE (v# 0))
 
 /-- `x = ±∞`. -/

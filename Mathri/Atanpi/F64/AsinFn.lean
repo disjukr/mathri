@@ -53,7 +53,7 @@ def asp64IR (fm : Bool) : Exp [.f64] .f64 :=
       (.note (.rem "2^-26 <= |x| < 1: double-double asin(|x|), times 1/pi, with the sign of x.") <|
       a64SgnIR (.let_ "a" (.ofBits64 (v# 0)) (a64SumIR (ap64MulSIR fm (sqAsinCRIR fm)))) (v# 1)))
     (.ite (.ult (v# 0) (.word 0x3ff0000000000001#64)) (a64SgnIR (.f64 wHalf64) (v# 1))
-      (.note (.rem "Outside [-1, 1], or NaN: NaN, with invalid.")
+      (.note (.rem "Outside [-1, 1], or NaN: NaN.")
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))))
 
 /-- `acospi`. -/
@@ -69,7 +69,7 @@ def acp64IR (fm : Bool) : Exp [.f64] .f64 :=
           (.ofBits64 (v# 1))) (a64SumIR (ap64MulSIR fm (sqAcosCRIR fm))))))
     (.ite (.ult (v# 0) (.word 0x3ff0000000000001#64))
       (.ite (.ult (v# 1) (.word 0x8000000000000000#64)) (.f64 wZero64) (.f64 wOne64))
-      (.note (.rem "Outside [-1, 1], or NaN: NaN, with invalid.")
+      (.note (.rem "Outside [-1, 1], or NaN: NaN.")
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))))
 
 /-! ## The programs compute the models -/

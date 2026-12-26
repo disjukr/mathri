@@ -119,7 +119,7 @@ def specialE : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
   .note (.rem "+0 + i0 at x = -inf, and at y = +-inf for finite x") <|
   .ite vanishE (pairE (.f64 0) (.f64 0))
     (.ite (andE (isPInf64E (v# 1)) (isFin64E (v# 0))) (pairE (.f64 wInf) (.f64 wNaN))
-      (.note (.rem "everything else is NaN, raising invalid") <|
+      (.note (.rem "everything else is NaN") <|
         .let_ "q" (.flag .invalid (.mul64 (v# 1) (v# 0)) (.f64 wNaN)) (pairE (v# 0) (v# 0))))
 
 /-- `x` and `y` are finite and `y ≠ 0`. -/

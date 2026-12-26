@@ -132,7 +132,7 @@ def log1pfCRIR (W : CPWords) (E : List (Nat × Nat)) (H : ExHash) : Exp [.f32] .
      .ite (.ult (v# 1) (.word 0x33000000#32))
       (.rnd (.mul64 (.ext (v# 3))
         (.ite (.ult (v# 2) (.word 0x80000000#32)) (.f64 wTp) (.f64 wTinyAt))))
-      (.note (.rem "\n+inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.") <|
+      (.note (.rem "\n+inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.") <|
        .ite (.eq (v# 2) (.word 0x7f800000#32))
         (.ofBits (.word 0x7f800000#32))
         (.ite (.eq (v# 2) (.word 0xbf800000#32))

@@ -58,7 +58,7 @@ def sinhSpecial64 (s c : Fn1D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
       (.note (.rem "y finite, x infinite or NaN: x*cos y and x*x*sin y, infinities or NaN.") <|
         pairE (.mul64 (v# 1) (call1 c (v# 0)))
           (.mul64 (.mul64 (v# 1) (v# 1)) (call1 s (v# 0)))))
-    (.note (.rem "y infinite or NaN: y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y infinite or NaN: y - y is NaN.") <|
     .let_ "d" (.sub64 (v# 0) (v# 0))
       (pairE (.ite (isZero64E (v# 2)) (v# 2) (.ite (isFin64E (v# 2)) (v# 0) (v# 2))) (v# 0)))
 
@@ -72,7 +72,7 @@ def coshSpecial64 (s c : Fn1D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
       (.note (.rem "y finite, x infinite or NaN: x*x*cos y and x*sin y, infinities or NaN.") <|
         pairE (.mul64 (.mul64 (v# 1) (v# 1)) (call1 c (v# 0)))
           (.mul64 (v# 1) (call1 s (v# 0)))))
-    (.note (.rem "y infinite or NaN: y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y infinite or NaN: y - y is NaN.") <|
     .let_ "d" (.sub64 (v# 0) (v# 0))
       (pairE (.ite (isFin64E (v# 2)) (v# 0) (.mul64 (v# 2) (v# 2)))
         (.ite (isZero64E (v# 2)) (v# 2) (v# 0))))

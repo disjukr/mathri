@@ -40,7 +40,7 @@ def rsInIR : Exp [.f64] (.tup [.f64, .f64]) :=
   .let_ "w" (.bits64 (v# 0))
   (.ite (.ult (.isub (v# 0) (.word 1#64)) (.word 0x7fefffffffffffff#64))
     rsKerInIR
-    (.note (.rem "+-0: [+-inf, +-inf] (divide by zero), +inf: [+0, +0], else NaN (invalid).") <|
+    (.note (.rem "+-0: [+-inf, +-inf], +inf: [+0, +0], else NaN.") <|
     .ite (.eq (.shl (v# 0) 1) (.word 0#64))
       (.flag .divByZero (v# 1)
         (.let_ "r"

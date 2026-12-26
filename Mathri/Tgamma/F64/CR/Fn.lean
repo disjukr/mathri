@@ -38,7 +38,7 @@ theorem tgRnIR_eval {Γ : List Ty} (s : Exp (.u64 :: Γ) .u64) (n : Exp Γ .u64)
 /-- The end of the accurate path of `_cr` in `[s, n, …]`, with the underflow flag of a result below
 the least normal. -/
 def tgCrFin {Γ : List Ty} : Exp (.u64 :: .u64 :: Γ) .f64 :=
-  .note (.rem "Round the cell to nearest even, add the sign; flag underflow below 2^-1022.") <|
+  .note (.rem "Round the cell to nearest even, add the sign.") <|
   .let_ "w" (.iadd (.shr (.iadd (v# 1) (.and (v# 1) (.word 1#64))) 1) (v# 0)) <|
   .ite (.ult (.and (v# 0) (.word 0x7fffffffffffffff#64)) (.word 0x0010000000000000#64))
     (.flag .underflow (.f64 1) (.ofBits64 (v# 0))) (.ofBits64 (v# 0))
@@ -95,7 +95,7 @@ def tgCrProg (nf : Bool) : Exp [.f64] .f64 :=
             (tgBadIR (v# 2))))
         (.flag .overflow (.f64 0x7fe0000000000000)
           (.ofBits64 (.word 0x7ff0000000000000#64)))))
-    (.note (.rem "-inf gives NaN (invalid); +inf and NaN give x + x.") <|
+    (.note (.rem "-inf gives NaN; +inf and NaN give x + x.") <|
      .ite (.eq (v# 1) (.word 0xfff0000000000000#64)) (tgBadIR (v# 2)) (.add64 (v# 2) (v# 2)))
 
 /-- The C function. -/

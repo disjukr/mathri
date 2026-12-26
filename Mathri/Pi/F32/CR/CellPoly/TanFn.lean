@@ -69,7 +69,7 @@ def ptKerIR {Γ : List Ty} (P : PCPoly) (r : Exp Γ .f64) (r' : Exp (.f64 :: Γ)
 def ptBranchIR {Γ : List Ty} (P : PCPoly) :
     Exp (.u32 :: .u32 :: .f64 :: .f64 :: Γ) .f32 :=
   .note (.rem "\ntan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x);") <|
-  .note (.rem "rc = 0: an infinity, with divide-by-zero (an odd multiple of 1/2).") <|
+  .note (.rem "rc = 0: an infinity (an odd multiple of 1/2).") <|
   .ite (.lt64 (.f64 0) (v# 3))
     (.ite (.lt64 (.f64 0) (v# 2))
       (.rnd (.let_ "q" (.div64 (ptKerIR P (v# 3) (v# 4)) (ptKerIR P (v# 2) (v# 3)))

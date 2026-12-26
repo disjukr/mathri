@@ -56,7 +56,7 @@ def finE (e m : Fn1D) (x0 : ℕ) : Exp [.f64, .f64, .f64, .f64] (.tup [.f64, .f6
 def badE : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
   .ite (isNInf64E (v# 1))
     (.note (.rem "x = -inf: -1 and +0.") <| pairE (.f64 0xbff0000000000000) (.f64 0))
-    (.note (.rem "y - y is NaN and raises invalid for an infinite y.") <|
+    (.note (.rem "y - y is NaN.") <|
     .let_ "d" (.sub64 (v# 0) (v# 0)) (pairE (.ite (isFin64E (v# 2)) (v# 0) (v# 2)) (v# 0)))
 
 /-- The program; `ang` computes the cosine and the sine of the angle from `y = v# 0`. -/
