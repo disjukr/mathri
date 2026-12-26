@@ -966,13 +966,14 @@ MATHRI_GRID64(MATHRI_DECL64, atanh)
    within 2^N ulp of x^y, or +-inf where a value within 2^N ulp of x^y is beyond the largest finite
    binary64, and mathri_pow_cr(x, y) is x^y correctly rounded to nearest-even (+-inf from the
    overflow threshold up); zeros, infinities, NaN and x < 0 with y not an integer follow ISO C
-   Annex F. Unless y is an integer from -180 to 13113, where searches of the hardest cases exist,
-   mathri_pow_cr may find that it cannot round x^y: it then reports the call on stderr and exits.
-   mathri_pow_cr runs mathri_pow_cr (Lean: Mathri.Pow.F64.CR.LnInst.pow_cr (axiom: Mathri.TMD.pow_tmd)),
+   Annex F. Unless y is an integer from -180 to 13113 or |y| > 2^53, where searches of the
+   hardest cases exist, mathri_pow_cr may find that it cannot round x^y: it then reports the call
+   on stderr and exits.
+   mathri_pow_cr runs mathri_pow_cr (Lean: Mathri.Pow.F64.CR.LnInst.pow_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)),
    mathri_pow_p0..p11 run mathri_pow_p0 (Lean: Mathri.Pow.F64.P0.FsInst.pow_p0),
    mathri_pow_p12..p24 run mathri_pow_p12 (Lean: Mathri.Pow.F64.P12.LiteInst.pow_p12),
    mathri_pow_p25..p51 run mathri_pow_p25 (Lean: Mathri.Pow.F64.P25.Inst.pow_p25).
-   Without hardware FMA: mathri_pow_cr runs mathri_pow_cr (Lean: Mathri.Pow.F64.NoFma.pow_cr (axiom: Mathri.TMD.pow_tmd)),
+   Without hardware FMA: mathri_pow_cr runs mathri_pow_cr (Lean: Mathri.Pow.F64.NoFma.pow_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)),
    mathri_pow_p0..p11 run mathri_pow_p0 (Lean: Mathri.Pow.F64.NoFma.pow_p0),
    mathri_pow_p12..p24 run mathri_pow_p12 (Lean: Mathri.Pow.F64.NoFma.pow_p12),
    mathri_pow_p25..p51 run mathri_pow_p25 (Lean: Mathri.Pow.F64.NoFma.pow_p25).
@@ -982,14 +983,14 @@ MATHRI_GRID64(MATHRI_DECL64_2, pow)
 /* pown: for finite binary64 x != 0 and any int64_t n, mathri_pown_pN(x, n) is within 2^N ulp
    of x^n, or +-inf where a value within 2^N ulp of x^n is beyond the largest finite binary64, and
    mathri_pown_cr(x, n) is x^n correctly rounded to nearest-even (+-inf from the overflow
-   threshold up); n = 0, zeros, infinities and NaN follow ISO C Annex F (F.10.4.6). Outside
-   -180 <= n <= 13113, where no search of the hardest cases exists, mathri_pown_cr may find that
-   it cannot round x^n: it then reports the call on stderr and exits.
-   mathri_pown_cr runs mathri_pown_cr (Lean: Mathri.Pow.F64.CR.LnInst.pown_cr (axiom: Mathri.TMD.pow_tmd)),
+   threshold up); n = 0, zeros, infinities and NaN follow ISO C Annex F (F.10.4.6). For
+   -2^53 <= n < -180 and 13113 < n <= 2^53, where no search of the hardest cases exists,
+   mathri_pown_cr may find that it cannot round x^n: it then reports the call on stderr and exits.
+   mathri_pown_cr runs mathri_pown_cr (Lean: Mathri.Pow.F64.CR.LnInst.pown_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)),
    mathri_pown_p0..p11 run mathri_pown_p0 (Lean: Mathri.Pow.F64.P0.FsInst.pown_p0),
    mathri_pown_p12..p24 run mathri_pown_p12 (Lean: Mathri.Pow.F64.P12.LiteInst.pown_p12),
    mathri_pown_p25..p51 run mathri_pown_p25 (Lean: Mathri.Pow.F64.P25.Inst.pown_p25).
-   Without hardware FMA: mathri_pown_cr runs mathri_pown_cr (Lean: Mathri.Pow.F64.NoFma.pown_cr (axiom: Mathri.TMD.pow_tmd)),
+   Without hardware FMA: mathri_pown_cr runs mathri_pown_cr (Lean: Mathri.Pow.F64.NoFma.pown_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)),
    mathri_pown_p0..p11 run mathri_pown_p0 (Lean: Mathri.Pow.F64.NoFma.pown_p0),
    mathri_pown_p12..p24 run mathri_pown_p12 (Lean: Mathri.Pow.F64.NoFma.pown_p12),
    mathri_pown_p25..p51 run mathri_pown_p25 (Lean: Mathri.Pow.F64.NoFma.pown_p25).
@@ -1000,12 +1001,12 @@ MATHRI_GRID64(MATHRI_DECL64_n, pown)
    e^(y log x), or +inf where a value within 2^N ulp of x^y is beyond the largest finite binary64,
    and mathri_powr_cr(x, y) is x^y correctly rounded to nearest-even (+inf from the overflow
    threshold up); zeros, infinities, NaN and x < 0 follow ISO C Annex F (F.10.4.7). Unless y is
-   an integer from -180 to 13113, mathri_powr_cr may fail as mathri_pow_cr does.
-   mathri_powr_cr runs mathri_powr_cr (Lean: Mathri.Pow.F64.CR.LnInst.powr_cr (axiom: Mathri.TMD.pow_tmd)),
+   an integer from -180 to 13113 or |y| > 2^53, mathri_powr_cr may fail as mathri_pow_cr does.
+   mathri_powr_cr runs mathri_powr_cr (Lean: Mathri.Pow.F64.CR.LnInst.powr_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)),
    mathri_powr_p0..p11 run mathri_powr_p0 (Lean: Mathri.Pow.F64.P0.FsInst.powr_p0),
    mathri_powr_p12..p24 run mathri_powr_p12 (Lean: Mathri.Pow.F64.P12.LiteInst.powr_p12),
    mathri_powr_p25..p51 run mathri_powr_p25 (Lean: Mathri.Pow.F64.P25.Inst.powr_p25).
-   Without hardware FMA: mathri_powr_cr runs mathri_powr_cr (Lean: Mathri.Pow.F64.NoFma.powr_cr (axiom: Mathri.TMD.pow_tmd)),
+   Without hardware FMA: mathri_powr_cr runs mathri_powr_cr (Lean: Mathri.Pow.F64.NoFma.powr_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)),
    mathri_powr_p0..p11 run mathri_powr_p0 (Lean: Mathri.Pow.F64.NoFma.powr_p0),
    mathri_powr_p12..p24 run mathri_powr_p12 (Lean: Mathri.Pow.F64.NoFma.powr_p12),
    mathri_powr_p25..p51 run mathri_powr_p25 (Lean: Mathri.Pow.F64.NoFma.powr_p25).
@@ -2137,8 +2138,8 @@ mathri_f32x16_in mathri_powrf_in_x16(mathri_f32x16 x, mathri_f32x16 y);
    [lo, hi] with lo <= x^y <= hi, lo = hi exactly when x^y is a binary64, and no finite binary64
    strictly between them ([largest finite, +-inf] beyond it, [0, 2^-1074] below the least
    subnormal, the signs of x^y), unless the run fails, which it does not for y an integer from
-   -180 to 13113; every other input gives the value of ISO C Annex F at both ends.
-   mathri_pow_in runs mathri_pow_in (Lean: Mathri.Pow.F64.IN.FsInst.pow_in (axiom: Mathri.TMD.pow_in_tmd)).
+   -180 to 13113 or |y| > 2^53; every other input gives the value of ISO C Annex F at both ends.
+   mathri_pow_in runs mathri_pow_in (Lean: Mathri.Pow.F64.IN.FsInst.pow_in (axiom: Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd)).
    The versions _x2/_x4/_x8 run the same program lane by lane. */
 mathri_f64_in mathri_pow_in(double x, double y);
 #ifdef MATHRI_VEC128
@@ -2153,9 +2154,9 @@ mathri_f64x8_in mathri_pow_in_x8(mathri_f64x8 x, mathri_f64x8 y);
 
 /* pown_in: for finite binary64 x != 0 and any int64_t n, mathri_pown_in(x, n) is a strict
    enclosure [lo, hi] of x^n, as mathri_pow_in's, unless the run fails, which it does not for
-   -180 <= n <= 13113; n = 0, zeros, infinities and NaN give the value of ISO C Annex F (F.10.4.6)
-   at both ends.
-   mathri_pown_in runs mathri_pown_in (Lean: Mathri.Pow.F64.IN.FsInst.pown_in (axiom: Mathri.TMD.pow_in_tmd)).
+   -180 <= n <= 13113 or |n| > 2^53; n = 0, zeros, infinities and NaN give the value of ISO C
+   Annex F (F.10.4.6) at both ends.
+   mathri_pown_in runs mathri_pown_in (Lean: Mathri.Pow.F64.IN.FsInst.pown_in (axiom: Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd)).
    The versions _x2/_x4/_x8 run the same program lane by lane. */
 mathri_f64_in mathri_pown_in(double x, int64_t n);
 #ifdef MATHRI_VEC128
@@ -2170,8 +2171,8 @@ mathri_f64x8_in mathri_pown_in_x8(mathri_f64x8 x, mathri_i64x8 n);
 
 /* powr_in: for finite binary64 x > 0 and y, mathri_powr_in(x, y) is a strict enclosure [lo, hi] of
    x^y, as mathri_pow_in's, unless the run fails, which it does not for y an integer from -180 to
-   13113; every other input gives the value of ISO C Annex F (F.10.4.7) at both ends.
-   mathri_powr_in runs mathri_powr_in (Lean: Mathri.Pow.F64.IN.FsInst.powr_in (axiom: Mathri.TMD.pow_in_tmd)).
+   13113 or |y| > 2^53; every other input gives the value of ISO C Annex F (F.10.4.7) at both ends.
+   mathri_powr_in runs mathri_powr_in (Lean: Mathri.Pow.F64.IN.FsInst.powr_in (axiom: Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd)).
    The versions _x2/_x4/_x8 run the same program lane by lane. */
 mathri_f64_in mathri_powr_in(double x, double y);
 #ifdef MATHRI_VEC128

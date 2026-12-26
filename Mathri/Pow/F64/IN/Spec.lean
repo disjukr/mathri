@@ -1,6 +1,7 @@
 /-
 **`pow_in` and `powr_in` enclose `x^y` strictly** where a run does not fail, with no axiom, and no
-run with `y` an integer from `-180` to `13113` fails (axiom `Mathri.TMD.pow_in_tmd`), in the model:
+run with `y` an integer from `-180` to `13113`, or `|y| > 2^53`, fails (axioms
+`Mathri.TMD.pow_in_tmd` and `Mathri.TMD.pown_in_tmd`), in the model:
 the shells around the core's ends (`Mathri.Pow.powGI_dom_at`, `Mathri.Pow.powGI_ends`), the core's
 word an enclosure of `|x|^y` where it does not fail (`Mathri.Pow.pcMagInW_in`), with the interval
 accurate path and its exact check (`Mathri.Pow.pcAcIn_in`, `Mathri.Pow.pcAcIn_nf`).
@@ -53,8 +54,28 @@ theorem pcMagInM_in {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     pcMagInW_in hL hE (pcAcIn_in_ref _ hL hDL hD hRn hLin href) h1 h2 h3 h4 hf
 
 set_option maxRecDepth 100000 in
-/-- **The core does not fail** on finite `x > 0` and finite `y` in `PowNFy` (axiom
-`Mathri.TMD.pow_in_tmd`). -/
+/-- **The steps from `th`, `tl` on do not fail** where the accurate path does not (`pcBody_nf`). -/
+theorem pcBodyIn_nf {E : E64Words} {th tl : Binary64} {X : ℝ} {acF : Bool} (fth : Fin64 th)
+    (hcr : |X - val th| ≤ 1 / 2 ^ 40 * |val th| + 1 / 2 ^ 90)
+    (hAc : |X| ≤ 1100 → acF = false) : pcBodyInFails nf E acF th tl = false := by
+  obtain ⟨⟨fa, va⟩, ⟨fb, vb⟩, -, -⟩ := pcConst_spec
+  unfold pcBodyInFails
+  by_cases c1 : val th < 1025
+  · rw [ite_eq_left ((lt_dec fth fa).2 (by rw [va]; exact c1))]
+    by_cases c2 : -1076 < val th
+    · rw [ite_eq_left ((lt_dec fb fth).2 (by rw [vb]; exact c2))]
+      have hF : acF = false := by
+        refine hAc ?_
+        have h3 : |val th| ≤ 1076 := abs_le.2 ⟨by linarith only [c2], by linarith only [c1]⟩
+        obtain ⟨h4, h5⟩ := abs_le.1 hcr
+        rw [abs_le]; constructor <;> linarith only [c1, c2, h3, h4, h5]
+      simp only [hF, ite_self]
+    · rw [ite_eq_right fun h => c2 (by have := (lt_dec fb fth).1 h; rwa [vb] at this)]
+  · rw [ite_eq_right fun h => c1 (by have := (lt_dec fth fa).1 h; rwa [va] at this)]
+
+set_option maxRecDepth 100000 in
+/-- **The core does not fail** on finite `x > 0` and finite `y` in `PowNFy` (axioms
+`Mathri.TMD.pow_in_tmd` and `Mathri.TMD.pown_in_tmd`). -/
 theorem pcMagInM_nf {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (hL : L64Inst L c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9) (E : E64Words) {DL : L64AccData}
     (hDL : L64AccOK L DL = true) {D : PAccData} (hD : PAccOK D) (hRn : D.Rn = DL.Rn)
@@ -83,21 +104,9 @@ theorem pcMagInM_nf {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
       have h2 : wordAbs 0x43f0000000000000 = 2 ^ 64 := by unfold wordAbs; norm_num
       rw [h2] at h1; exact h1.le
     obtain ⟨fth, hcr⟩ := pd_crude hL hx hpos fy hy
-    obtain ⟨⟨fa, va⟩, ⟨fb, vb⟩, -, -⟩ := pcConst_spec
-    unfold pcBodyInFails
-    by_cases c1 : val (pdTh nf L ax y) < 1025
-    · rw [ite_eq_left ((lt_dec fth fa).2 (by rw [va]; exact c1))]
-      by_cases c2 : -1076 < val (pdTh nf L ax y)
-      · rw [ite_eq_left ((lt_dec fb fth).2 (by rw [vb]; exact c2))]
-        have hF : pcAcInFails (fun w => ExecFloat.Binary.ofNatBits w) acc ax y = false := by
-          refine hAc ax y hx hpos fy hyN hbe1 hbe2 ?_
-          have h3 : |val (pdTh nf L ax y)| ≤ 1076 :=
-            abs_le.2 ⟨by linarith only [c2], by linarith only [c1]⟩
-          obtain ⟨h4, h5⟩ := abs_le.1 hcr
-          rw [abs_le]; constructor <;> linarith only [c1, c2, h3, h4, h5]
-        simp only [hF, ite_self]
-      · rw [ite_eq_right fun h => c2 (by have := (lt_dec fb fth).1 h; rwa [vb] at this)]
-    · rw [ite_eq_right fun h => c1 (by have := (lt_dec fth fa).1 h; rwa [va] at this)]
+    exact pcBodyIn_nf fth (hcr.trans (by
+      linarith only [abs_nonneg (val (pdTh nf L ax y))]))
+      (hAc ax y hx hpos fy hyN hbe1 hbe2)
   · rfl
 
 /-- **`pow_in`'s model encloses `x^y` strictly** where it does not fail; no run with `y` in

@@ -11,8 +11,9 @@ nonzero `x` and the word of `n ≠ 0`:
 The accurate path of the second case is the cold C function `pown_accurate_in(W, n, ax, nh, nl)`:
 the word of `acc` (`pow_accurate_in_int`, the integer path, shared with `pow_in`)
 when it is an enclosure, or, when
-it names a binary64 near `x^n` (top bit set), a failure that reports `|x|`, `nh` and `nl`: no axiom
-reaches `|n| > 2^53`.
+it names a binary64 near `x^n` (top bit set), a failure that reports `|x|`, `nh` and `nl`: no `x^n`
+is a binary64 there but `1`, for `x = 1`, which is answered before. No run reaches that failure, by
+the axiom `Mathri.TMD.pown_in_tmd` (`Mathri.Pow.pownGI_in`).
 
 The models are `pncMagInW`, `pncMagInFails`; `pncMagInWIR_eval`, `pncMagInWIR_fails` prove that the
 program computes them.

@@ -231,12 +231,12 @@ def pzPownCR {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
         pznRun L T C.fn.run x n := fun x n => pznFastIR_eval L T slowName C.fn.body x n
     have hfl : ∀ x n, Fn2ND.fails ⟨"mathri_pown_cr", pznFastIR L T slowName C.fn.body⟩ x n =
         pznFails L T C.fn.fails x n := fun x n => pznFastIR_fails L T slowName C.fn.body x n
-    refine ⟨fun x n fx hx0 hf => ?_, ?_, fun x n h1 h2 => ?_⟩
+    refine ⟨fun x n fx hx0 hf => ?_, ?_, fun x n hn => ?_⟩
     · rw [hev]; rw [hfl] at hf
       exact pzn_exact hL hord hT (fun h => C.sound.1 x n fx hx0 h) hf
     · rw [show Fn2ND.run ⟨"mathri_pown_cr", pznFastIR L T slowName C.fn.body⟩ =
           pznRun L T C.fn.run from funext fun x => funext fun n => hev x n]
       exact pzn_ends C.sound.2.1
-    · rw [hfl]; exact pzn_noFail (C.sound.2.2 x n h1 h2)
+    · rw [hfl]; exact pzn_noFail (C.sound.2.2 x n hn)
 
 end Mathri.Pow.F64.LnCR

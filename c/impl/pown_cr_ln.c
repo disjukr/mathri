@@ -3,7 +3,7 @@
 #include "../internal.h"
 
 /* mathri_impl_pown_cr_ln: mathri_pown_cr_ln, correctly rounded (work version).
-   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_ln (axiom: Mathri.TMD.pow_tmd)
+   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_ln (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)
    Only with hardware FMA (MATHRI_FMA). */
 #if MATHRI_FMA
 MATHRI_RM_RETRYNI2(static MATHRI_NOINLINE MATHRI_UNUSED, double, int64_t, mathri_impl_pown_cr_ln__n)

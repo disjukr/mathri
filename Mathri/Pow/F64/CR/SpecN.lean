@@ -6,8 +6,9 @@ The correctly rounded binary64 `pown` (`pownIR` around the core `pncCallIR`):
   `n = nh + nl` (`pn_crude`, `pn_t`) meet the bounds of `pow`'s steps from `th`, `tl` on
   (`pcBody_cr`), and the accurate path on `Y = |n|`, `E = 1075 (+ 2048)` rounds where it decides
   (`paAccYE_spec`);
-* `pownCR_noFail`: no run with `-180 ≤ n ≤ 13113` fails, by `pow`'s `Mathri.TMD.pow_tmd`
-  (`pcMag_nf`). For any other `n` no search backs an axiom: a run fails where the accurate path
+* `pownCR_noFail`: no run with `n` in `PownNFn` fails: for `-180 ≤ n ≤ 13113` by `pow`'s
+  `Mathri.TMD.pow_tmd` (`pcMag_nf`), for `|n| > 2^53` by `Mathri.TMD.pown_tmd` (`pow_big_mid`,
+  `pncAc_nf`). For any other `n` no search backs an axiom: a run fails where the accurate path
   cannot decide.
 -/
 module
@@ -177,6 +178,33 @@ private theorem pncAc_ok (pool : ℕ → Binary32) {W : L64Words} {c1h c1l c2h c
   show RN64 (ExecFloat.Binary.ofNatBits (ow _).toNat) _
   rwa [ow_toNat hlt]
 
+/-! ## No failure for `|n| > 2^53` -/
+
+set_option maxRecDepth 100000 in
+/-- **`pown`'s accurate path does not fail** on its domain for `|n| > 2^53`. -/
+private theorem pncAc_nf (pool : ℕ → Binary32) {W : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
+    (hI : L64Inst W c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9) {DL : L64AccData}
+    (hDL : L64AccOK W DL = true) {D : PAccData} (hD : PAccOK D) (hRn : D.Rn = DL.Rn)
+    (hLin : paLinOK D = true) {ax n : BitVec 64} (hx : Fin64 (ofW64 ax))
+    (hpos : 0 < val (ofW64 ax)) (hn : 2 ^ 53 < |n.toInt|)
+    (hyL : |(n.toInt : ℝ) * Real.logb 2 (val (ofW64 ax))| ≤ 1100) :
+    pncAcFails pool (paAccIR D [.u64, .u64, .u64]) (pcWW ax) n = false := by
+  obtain ⟨e1, -, -, e4⟩ := pncYE n
+  have hy64 : |(n.toInt : ℝ)| < 2 ^ 64 := by
+    have h1 := BitVec.toInt_lt (x := n)
+    have h2 := BitVec.le_toInt (x := n)
+    have : |n.toInt| < 2 ^ 64 := by rw [abs_lt]; constructor <;> push_cast at h1 h2 <;> omega
+    rw [← Int.cast_abs]; exact_mod_cast this
+  have hne : paAccYE D (l64AccW (ofW64 ax)) (pncY n).toNat (pncE n).toNat ≠ paUnd := fun hu => by
+    obtain ⟨m, hm, h⟩ := paAccYE_und hI hDL hD hRn hx hpos e1 e4 hy64 hyL hu
+    rw [Real.rpow_intCast] at h
+    exact pow_big_mid hx hpos hn (by simpa using BitVec.le_toInt (x := n))
+      (by simpa using BitVec.toInt_lt (x := n)) hm h
+  have hlt := (paAccYE_spec hI hDL hD hRn hx hpos e1 e4 hy64 hyL hne).1
+  unfold pncAcFails
+  rw [pncAccF_eq pool hI hDL hD hRn hLin n hx hpos hyL]
+  exact decide_eq_false fun h => hne ((ow_und hlt).1 h)
+
 /-! ## The core -/
 
 set_option maxRecDepth 100000 in
@@ -309,7 +337,8 @@ theorem pownCR_exact {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (pownGF_mag hf hxf hx0 hn)
   exact ⟨hm, (zpow_pos h2 _).ne', hc⟩
 
-/-- **No run with `-180 ≤ n ≤ 13113` fails**, by the axiom `Mathri.TMD.pow_tmd`. -/
+/-- **No run with `n` in `PownNFn` fails**, by the axioms `Mathri.TMD.pow_tmd` and
+`Mathri.TMD.pown_tmd`. -/
 theorem pownCR_noFail {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (hI : L64Inst L c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9) (E : E64Words) {DL : L64AccData}
     (hDL : L64AccOK L DL = true) {D : PAccData} (hD : PAccOK D) (hRn : D.Rn = DL.Rn)
@@ -318,19 +347,25 @@ theorem pownCR_noFail {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ
     (href : PaRef (fun w => ExecFloat.Binary.ofNatBits w) D acc)
     (hacc : ∀ ρ, acc.failsP (fun w => ExecFloat.Binary.ofNatBits w) ρ = false)
     (x : Binary64) {n : BitVec 64}
-    (hn1 : -180 ≤ n.toInt) (hn2 : n.toInt ≤ 13113) :
+    (hnN : PownNFn n.toInt) :
     (pownIR (fun ax n => pncCallIR nf name powName acc pxIR
       (paAccIR D [.u64, .u64, .u64]) L E ax n)).failsP
       (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) = false := by
   rw [pownIR_fails (pncCallIR_fok name powName hacc _ (paAccIR_nf D) L E)]
   refine pownGF_nf (fun ax hx hpos => ?_) x
   unfold pncMagFails
+  rcases hnN with ⟨hn1, hn2⟩ | hn
+  swap
+  · rw [ite_eq_right fun h => absurd ((pncSmall_iff n).1 h) (not_le.2 hn)]
+    obtain ⟨fh, fl, hsum, hnl, hrel, hnh⟩ := pn_split n
+    obtain ⟨fth, hcr⟩ := pn_crude hI hx hpos fh fl hnh hnl hrel
+    exact pcBody_nf fth hcr fun hX => pncAc_nf _ hI hDL hD hRn hLin hx hpos hn (by rwa [← hsum])
   have hn : |n.toInt| ≤ 2 ^ 53 := abs_le.2 ⟨by omega, by omega⟩
   rw [ite_eq_left ((pncSmall_iff n).2 hn)]
   obtain ⟨fy, vy⟩ := cvt64_small hn
   exact pcMag_nf hI E
     (pcAc_nf_ref _ hI hDL hD hRn hLin
       (fun ax y hx hpos fy hy0 hm => pxIR_nf _ ax y hx hpos fy hy0 hm) href)
-    hx hpos fy ⟨n.toInt, vy, hn1, hn2⟩
+    hx hpos fy (.inl ⟨n.toInt, vy, hn1, hn2⟩)
 
 end Mathri.Pow

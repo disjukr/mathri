@@ -163,11 +163,11 @@ def powIn : InFamily IR.Fn2DI where
    [lo, hi] with lo <= x^y <= hi, lo = hi exactly when x^y is a binary64, and no finite binary64
    strictly between them ([largest finite, +-inf] beyond it, [0, 2^-1074] below the least
    subnormal, the signs of x^y), unless the run fails, which it does not for y an integer from
-   -180 to 13113; every other input gives the value of ISO C Annex F at both ends."
-  mayFail := some "y not an integer from -180 to 13113"
+   -180 to 13113 or |y| > 2^53; every other input gives the value of ISO C Annex F at both ends."
+  mayFail := some "|y| <= 2^53, y not an integer from -180 to 13113"
 
 def ofPowIn (c n : CertifiedPowIn) : InImpl powIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.pow_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-- The interval version of `powr`. -/
 def powrIn : InFamily IR.Fn2DI where
@@ -176,11 +176,11 @@ def powrIn : InFamily IR.Fn2DI where
   promise f := PowrSpec64In f.run f.fails
   doc := "for finite binary64 x > 0 and y, mathri_powr_in(x, y) is a strict enclosure [lo, hi] of
    x^y, as mathri_pow_in's, unless the run fails, which it does not for y an integer from -180 to
-   13113; every other input gives the value of ISO C Annex F (F.10.4.7) at both ends."
-  mayFail := some "y not an integer from -180 to 13113"
+   13113 or |y| > 2^53; every other input gives the value of ISO C Annex F (F.10.4.7) at both ends."
+  mayFail := some "|y| <= 2^53, y not an integer from -180 to 13113"
 
 def ofPowrIn (c n : CertifiedPowrIn) : InImpl powrIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.pow_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-- The interval version of `pown`. -/
 def pownIn : InFamily IR.Fn2NDI where
@@ -189,12 +189,12 @@ def pownIn : InFamily IR.Fn2NDI where
   promise f := PownSpec64In f.run f.fails
   doc := "for finite binary64 x != 0 and any int64_t n, mathri_pown_in(x, n) is a strict
    enclosure [lo, hi] of x^n, as mathri_pow_in's, unless the run fails, which it does not for
-   -180 <= n <= 13113; n = 0, zeros, infinities and NaN give the value of ISO C Annex F (F.10.4.6)
-   at both ends."
-  mayFail := some "n outside -180 to 13113"
+   -180 <= n <= 13113 or |n| > 2^53; n = 0, zeros, infinities and NaN give the value of ISO C
+   Annex F (F.10.4.6) at both ends."
+  mayFail := some "n from -2^53 to -181 or from 13114 to 2^53"
 
 def ofPownIn (c n : CertifiedPownIn) : InImpl pownIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.pow_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-- The promise of `mathri_pow_<acc>`. -/
 def powPromise (f : IR.Fn2D) : Acc → Prop
@@ -217,16 +217,17 @@ def pow : Family IR.Fn2D where
    within 2^N ulp of x^y, or +-inf where a value within 2^N ulp of x^y is beyond the largest finite
    binary64, and mathri_pow_cr(x, y) is x^y correctly rounded to nearest-even (+-inf from the
    overflow threshold up); zeros, infinities, NaN and x < 0 with y not an integer follow ISO C
-   Annex F. Unless y is an integer from -180 to 13113, where searches of the hardest cases exist,
-   mathri_pow_cr may find that it cannot round x^y: it then reports the call on stderr and exits."
-  mayFail := some "y not an integer from -180 to 13113"
+   Annex F. Unless y is an integer from -180 to 13113 or |y| > 2^53, where searches of the
+   hardest cases exist, mathri_pow_cr may find that it cannot round x^y: it then reports the call
+   on stderr and exits."
+  mayFail := some "|y| <= 2^53, y not an integer from -180 to 13113"
 
 def ofPow (c : CertifiedPow) : Impl pow :=
   ⟨c.fn, .p c.p, c.theorem_, none,
     ⟨fun x y hd _ => c.sound.1 x y hd, c.sound.2, fun x y _ => c.noFail x y⟩, none⟩
 
 def ofPowCR (c : CertifiedPowCR) : Impl pow :=
-  ⟨c.fn, .cr, c.theorem_, some "Mathri.TMD.pow_tmd", c.sound, none⟩
+  ⟨c.fn, .cr, c.theorem_, some "Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd", c.sound, none⟩
 
 /-- The promise of `mathri_powr_<acc>`. -/
 def powrPromise (f : IR.Fn2D) : Acc → Prop
@@ -249,18 +250,18 @@ def powr : Family IR.Fn2D where
    e^(y log x), or +inf where a value within 2^N ulp of x^y is beyond the largest finite binary64,
    and mathri_powr_cr(x, y) is x^y correctly rounded to nearest-even (+inf from the overflow
    threshold up); zeros, infinities, NaN and x < 0 follow ISO C Annex F (F.10.4.7). Unless y is
-   an integer from -180 to 13113, mathri_powr_cr may fail as mathri_pow_cr does."
-  mayFail := some "y not an integer from -180 to 13113"
+   an integer from -180 to 13113 or |y| > 2^53, mathri_powr_cr may fail as mathri_pow_cr does."
+  mayFail := some "|y| <= 2^53, y not an integer from -180 to 13113"
 
 def ofPowr (c : CertifiedPowr) : Impl powr :=
   ⟨c.fn, .p c.p, c.theorem_, none,
     ⟨fun x y hd _ => c.sound.1 x y hd, c.sound.2, fun x y _ => c.noFail x y⟩, none⟩
 
 def ofPowrCR (c : CertifiedPowrCR) : Impl powr :=
-  ⟨c.fn, .cr, c.theorem_, some "Mathri.TMD.pow_tmd", c.sound, none⟩
+  ⟨c.fn, .cr, c.theorem_, some "Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd", c.sound, none⟩
 
 /-- The promise of `mathri_pown_<acc>`: where a run does not fail, and a run fails only outside
-`-180 ≤ n ≤ 13113`. -/
+`PownNFn`. -/
 def pownPromise (f : IR.Fn2ND) : Acc → Prop
   | .cr => PownSpec64CR f.run f.fails
   | .p n => PownSpec64F f.run f.fails n
@@ -280,16 +281,16 @@ def pown : Family IR.Fn2ND where
   doc := "for finite binary64 x != 0 and any int64_t n, mathri_pown_pN(x, n) is within 2^N ulp
    of x^n, or +-inf where a value within 2^N ulp of x^n is beyond the largest finite binary64, and
    mathri_pown_cr(x, n) is x^n correctly rounded to nearest-even (+-inf from the overflow
-   threshold up); n = 0, zeros, infinities and NaN follow ISO C Annex F (F.10.4.6). Outside
-   -180 <= n <= 13113, where no search of the hardest cases exists, mathri_pown_cr may find that
-   it cannot round x^n: it then reports the call on stderr and exits."
-  mayFail := some "n outside -180 to 13113"
+   threshold up); n = 0, zeros, infinities and NaN follow ISO C Annex F (F.10.4.6). For
+   -2^53 <= n < -180 and 13113 < n <= 2^53, where no search of the hardest cases exists,
+   mathri_pown_cr may find that it cannot round x^n: it then reports the call on stderr and exits."
+  mayFail := some "n from -2^53 to -181 or from 13114 to 2^53"
 
 def ofPown (c : CertifiedPown) : Impl pown :=
   ⟨c.fn, .p c.p, c.theorem_, none,
-    ⟨fun x n hf h0 _ => c.sound.1 x n hf h0, c.sound.2, fun x n _ _ => c.noFail x n⟩, none⟩
+    ⟨fun x n hf h0 _ => c.sound.1 x n hf h0, c.sound.2, fun x n _ => c.noFail x n⟩, none⟩
 
 def ofPownCR (c : CertifiedPownCR) : Impl pown :=
-  ⟨c.fn, .cr, c.theorem_, some "Mathri.TMD.pow_tmd", c.sound, none⟩
+  ⟨c.fn, .cr, c.theorem_, some "Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd", c.sound, none⟩
 
 end Mathri.Pow

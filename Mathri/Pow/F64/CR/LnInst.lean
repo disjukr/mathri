@@ -11,7 +11,8 @@
 natural-logarithm fast path of `pow_p0` (`Mathri.Pow.F64.LnCR.pzFastIR`, `pznFastIR`) and the last stage.
 
 As there, that a run that does not fail is correctly rounded rests on no axiom; that no run with
-`y` (`n`) an integer from `-180` to `13113` fails, on `Mathri.TMD.pow_tmd`.
+`y` (`n`) an integer from `-180` to `13113` fails, on `Mathri.TMD.pow_tmd`, and that none with
+`|y| > 2^53` (`|n| > 2^53`) does, on `Mathri.TMD.pown_tmd`.
 -/
 module
 
@@ -129,9 +130,9 @@ def pownSlow : CertifiedPownCR where
               Log2.F64.Data.W Exp2.F64.Data.W) x n
         rw [funext₂ h]
         exact pownG_ends _,
-      fun x n h1 h2 =>
+      fun x n hn =>
         pownCR_noFail Log2.F64.Inst.inst _ Log2.F64.Inst.accOK AccData.ok rn lin _ _
-        (crAcc_ref false) (crAcc_nf false) x h1 h2⟩
+        (crAcc_ref false) (crAcc_nf false) x hn⟩
 
 /-- `mathri_pown_cr` with FMA: the fast path, otherwise `pown_cr_slow`. -/
 def pown_cr : CertifiedPownCR :=

@@ -2,7 +2,8 @@
 The correctly rounded binary64 `powr`: `powr`'s shell (`powrIR`) around the core of `pow_cr`. A run
 fails only in the core's branch (`powrGF`, `powrIR_fails`), so the core's theorems carry over: a
 run that does not fail rounds correctly with no axiom (`powrCR_exact`), and no run with `y` an
-integer from `-180` to `13113` fails, by the axiom `Mathri.TMD.pow_tmd` (`powrCR_noFail`).
+integer from `-180` to `13113`, or `|y| > 2^53`, fails, by the axioms `Mathri.TMD.pow_tmd` and
+`Mathri.TMD.pown_tmd` (`powrCR_noFail`).
 -/
 module
 
@@ -130,7 +131,8 @@ theorem powrCR_exact {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 
   rw [powrIR_eval (pcCallIR_ok name _ _ L E)]
   exact powr_cr_exact hI hE (pcAc_ok_ref _ hI hDL hD hRn hLin (fun ax y => px_ex _ ax y) href) hf hd
 
-/-- **No run of the program with `y` in `PowNFy` fails**, by the axiom `Mathri.TMD.pow_tmd`:
+/-- **No run of the program with `y` in `PowNFy` fails**, by the axioms `Mathri.TMD.pow_tmd` and
+`Mathri.TMD.pown_tmd`:
 `powr`'s shell around the core's call with an accurate path of `PaRef` and the exact path
 `pxIR`. -/
 theorem powrCR_noFail {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}

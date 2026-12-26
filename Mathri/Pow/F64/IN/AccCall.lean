@@ -1,8 +1,8 @@
 /-
 The interval accurate path as the core calls it (`pcAcInW` around the word program `paAccInIR` and
 the exact check `pxvIR`) encloses `x^y` strictly on its domain where it does not fail, with no
-axiom (`pcAcIn_in`), and does not fail for `y` an integer from `-180` to `13113` (`pcAcIn_nf`, on
-the axiom `Mathri.TMD.pow_in_tmd`).
+axiom (`pcAcIn_in`), and does not fail for `y` an integer from `-180` to `13113` or `|y| > 2^53`
+(`pcAcIn_nf`, on the axioms `Mathri.TMD.pow_in_tmd` and `Mathri.TMD.pown_in_tmd`).
 
 * `pcAccF_eqIn`: the program's word is `paAccIn`'s (`PPre` as for `pow_cr`, `Mathri.Pow.pcAccF_eq`);
 * `pcAcIn_word`: `paOutIn_spec` and `paOutIn_near` on `paAcc_nearW`'s bound;
@@ -23,6 +23,7 @@ import Mathri.Pow.F64.IN.ExactSound
 import Mathri.Pow.F64.IN.ExactMid
 import Mathri.Pow.F64.CR.ExactSpec
 import Mathri.Pow.F64.ZpowFar
+import Mathri.Pow.F64.BigN
 import Mathri.F64.Class
 
 @[expose] public section
@@ -159,12 +160,63 @@ theorem pcAcIn_in (pool : ℕ → Binary32) {W : L64Words} {c1h c1l c2h c2l c3 c
     rw [ht]
     exact w1 (by omega)
 
+/-- **No finite binary64 lies within `2^-248·x^n` of `x^n`** for a 64-bit `n` with `|n| > 2^53` and
+`x ≠ 1`: by the axiom `Mathri.TMD.pown_in_tmd` where `x^n` is in its range, which holds near a positive
+binary64. -/
+theorem pow_big_val {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x) (h1 : val x ≠ 1)
+    {n : ℤ} (hn : 2 ^ 53 < |n|) (hn1 : -2 ^ 63 ≤ n) (hn2 : n < 2 ^ 63) {z : Binary64} (hz : Fin64 z) :
+    ¬ |val x ^ n - val z| < val x ^ n / 2 ^ 248 := by
+  intro h
+  have hs : 0 < val x ^ n := zpow_pos hpos _
+  have hz0 : 0 < val z := by
+    have q : val x ^ n / 2 ^ 248 ≤ val x ^ n := div_le_self hs.le (by norm_num)
+    linarith only [(abs_lt.1 h).2, q]
+  obtain ⟨hzv, -⟩ := px_word z hz
+  rw [abs_of_pos hz0] at hzv
+  have hw := word_fin hz
+  have hr : (2 : ℝ) ^ (-1075 : ℤ) ≤ val z ∧ val z ≤ (2 : ℝ) ^ (1024 : ℤ) := by
+    have hM : pxMn (ExecFloat.Binary.toNatBits z) < 2 ^ 53 := by unfold pxMn; split_ifs <;> omega
+    have hE : pxEn (ExecFloat.Binary.toNatBits z) ≤ 2046 := by unfold pxEn; split_ifs <;> omega
+    have hM0 : pxMn (ExecFloat.Binary.toNatBits z) ≠ 0 := fun h0 => by
+      rw [h0, Nat.cast_zero, zero_mul] at hzv; exact hz0.ne' hzv
+    rw [hzv]
+    generalize pxMn (ExecFloat.Binary.toNatBits z) = M at hM hM0
+    generalize pxEn (ExecFloat.Binary.toNatBits z) = e at hE
+    constructor
+    · calc (2 : ℝ) ^ (-1075 : ℤ) ≤ 2 ^ ((e : ℤ) - 1075) := zpow_le_zpow_right₀ one_le_two (by omega)
+        _ ≤ M * (2 : ℝ) ^ ((e : ℤ) - 1075) := le_mul_of_one_le_left (zpow_pos two_pos _).le
+            (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hM0)
+    · calc M * (2 : ℝ) ^ ((e : ℤ) - 1075) ≤ 2 ^ (53 : ℤ) * (2 : ℝ) ^ (971 : ℤ) :=
+            mul_le_mul (by exact_mod_cast hM.le) (zpow_le_zpow_right₀ one_le_two (by omega))
+              (zpow_pos two_pos _).le (zpow_pos two_pos _).le
+        _ = 2 ^ (1024 : ℤ) := (zpow_add₀ two_ne_zero 53 971).symm
+  obtain ⟨r1, r2⟩ := pow_near_range hpos hr.1 hr.2 h
+  exact absurd h (not_lt.2 (Mathri.TMD.pown_in_tmd x hx hpos h1 _ hn hn1 hn2 r1 r2 z hz))
+
 /-- A binary64 within `2^-248·x^y` of `x^y` is `x^y`, for `y` in `PowNFy`: by `zpow_far54` for
-`-3 ≤ y ≤ 4`, by the axiom otherwise. -/
-theorem pow_in_mid {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x) {y : ℝ} (hyN : PowNFy y)
+`-3 ≤ y ≤ 4`, by the axioms otherwise. -/
+theorem pow_in_mid {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x) {y : ℝ} (hy : OnGrid y)
+    (hyN : PowNFy y)
     (hyL : |y * Real.logb 2 (val x)| ≤ 1100) {z : Binary64} (hz : Fin64 z)
     (hnear : |val x ^ y - val z| < val x ^ y / 2 ^ 248) : val x ^ y = val z := by
-  obtain ⟨n, rfl, h1, h2⟩ := hyN
+  wlog hs1 : val x ≠ 1 ∨ y = 1 generalizing y
+  · -- `1^y = 1^1`
+    have e : val x = 1 := not_not.1 (not_or.1 hs1).1
+    have := @this 1 ⟨1, 0, by norm_num, by norm_num, by norm_num⟩
+      (.inl ⟨1, by norm_num, by norm_num, by norm_num⟩) (by rw [e]; norm_num)
+      (by rw [e, Real.one_rpow] at hnear ⊢; exact hnear) (.inr rfl)
+    rw [e, Real.one_rpow] at this ⊢; exact this
+  rcases hyN with ⟨n, rfl, h1, h2⟩ | hbig
+  swap
+  · have h1 : val x ≠ 1 := hs1.resolve_right fun h => by rw [h] at hbig; norm_num at hbig
+    obtain ⟨n, rfl⟩ := big_int hy hbig
+    rw [Real.rpow_intCast] at hnear
+    have hb := big_lt (onGrid_val hx) hpos h1 hyL
+    rw [← Int.cast_abs] at hb hbig
+    have hb' : |n| < 2 ^ 63 := by exact_mod_cast hb
+    obtain ⟨b1, b2⟩ := abs_lt.1 hb'
+    exact absurd hnear (pow_big_val hx hpos h1 (by exact_mod_cast hbig) b1.le b2 hz)
+  clear hs1
   rw [Real.rpow_intCast] at hnear ⊢
   by_cases hs : -3 ≤ n ∧ n ≤ 4
   · obtain ⟨hzv, -⟩ := px_word z hz
@@ -203,7 +255,7 @@ theorem pcAcIn_nf (pool : ℕ → Binary32) {W : L64Words}
   by_cases h : 2 ^ 63 ≤ aw.toNat
   · obtain ⟨l1, -, l3⟩ := w2 h
     have hz := fin_of_word l1
-    have heq := pow_in_mid hx hpos hyN hyL hz l3
+    have heq := pow_in_mid hx hpos (onGrid_val fy) hyN hyL hz l3
     have hy0 : val y ≠ 0 := fun h0 => by
       have := word_zero fy h0
       have := toNatBits_lt64 y

@@ -123,6 +123,20 @@ theorem paOut_und {R ie' : ℕ} {s : ℝ} (hR : R < 2 ^ 256)
     have hs' : |s - N * c| < 64 * c := hs
     linarith only [htri, hs', hd, h128]
 
+/-- `paAcc_und` on any `Y`, `E` (`pown` for `|n| > 2^53`). -/
+theorem paAccYE_und {W : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
+    (hI : Mathri.Log2.L64Inst W c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9)
+    {DL : Mathri.Log2.L64AccData} (hDL : Mathri.Log2.L64AccOK W DL = true) {D : PAccData}
+    (hD : PAccOK D) (hRn : D.Rn = DL.Rn) {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x)
+    {Y E : ℕ} {yv : ℝ} (hbe2 : E % 2048 ≤ 1086)
+    (hyv : yv = (if E / 2048 % 2 = 1 then -1 else 1) * (Y : ℝ) *
+      (2 : ℝ) ^ (((E % 2048 : ℕ) : ℤ) - 1075))
+    (hy64 : |yv| < 2 ^ 64) (hyL : |yv * Real.logb 2 (val x)| ≤ 1100)
+    (hu : paAccYE D (Mathri.Log2.l64AccW x) Y E = paUnd) :
+    ∃ m, IsMid64 m ∧ |val x ^ yv - m| < val x ^ yv / 2 ^ 248 :=
+  have h := paAccYE_near hI hDL hD hRn hx hpos hbe2 hyv hy64 hyL
+  paOut_und h.1 h.2 hu
+
 /-- **Where the accurate path cannot decide, `x^y` is near a midpoint.** -/
 theorem paAcc_und {W : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (hI : Mathri.Log2.L64Inst W c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9)

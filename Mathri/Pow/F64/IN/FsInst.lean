@@ -1,8 +1,8 @@
 /-
 `mathri_pow_in`, `mathri_powr_in` and `mathri_pown_in` with FMA: the kernel of `pow_cr`'s fast path with
 the neighbour test (`Mathri.Pow.F64.Fs.powIn`, …), and the programs of `Mathri.Pow.F64.IN.Inst` behind
-it, in a cold call. The axiom `Mathri.TMD.pow_in_tmd` serves only those, and only to prove that no run
-with `y` (`n`) an integer from `-180` to `13113` fails.
+it, in a cold call. The axioms `Mathri.TMD.pow_in_tmd` and `Mathri.TMD.pown_in_tmd` serve only those,
+and only to prove that no run with `y` (`n`) an integer from `-180` to `13113`, or beyond `±2^53`, fails.
 -/
 module
 

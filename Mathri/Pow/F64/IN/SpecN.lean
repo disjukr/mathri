@@ -1,13 +1,14 @@
 /-
 **`pown_in` encloses `x^n` strictly** where a run does not fail, with no axiom, and no run with
-`-180 ≤ n ≤ 13113` fails (axiom `Mathri.TMD.pow_in_tmd`), in the model:
+`n` in `PownNFn` fails (axioms `Mathri.TMD.pow_in_tmd` for `-180 ≤ n ≤ 13113` and
+`Mathri.TMD.pown_in_tmd` for `|n| > 2^53`), in the model:
 
 * `|n| ≤ 2^53`: `pow_in`'s core on the exact `RN(n)` (`Mathri.Pow.pcMagInM_in`, and
   `Mathri.Pow.pcMagInM_nf` for no failure);
 * otherwise `pown_cr`'s `th`, `tl` from the split `n = nh + nl` (`pn_crude`, `pn_t`) meet the bounds
   of `pow_in`'s steps from `th`, `tl` on (`Mathri.Pow.pcBodyIn_in`), and the interval accurate path
   on `Y = |n|`, `E = 1075 (+ 2048)` encloses `x^n` where it does not fail (`paOutIn_spec`, with no
-  axiom).
+  axiom), and does not fail for `x ≠ 1` (`pncAcIn_nf`).
 -/
 module
 
@@ -100,6 +101,45 @@ private theorem pncAcIn_in (pool : ℕ → Binary32) {W : L64Words}
   rw [← pd_rpow hpos]
   exact (paOutIn_spec hR hs).1 h63
 
+set_option maxRecDepth 100000 in
+/-- **`pown_in`'s accurate path does not fail** on its domain for `|n| > 2^53` and `x ≠ 1`. -/
+private theorem pncAcIn_nf (pool : ℕ → Binary32) {W : L64Words}
+    {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
+    (hI : L64Inst W c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9) {DL : L64AccData}
+    (hDL : L64AccOK W DL = true) {D : PAccData} (hD : PAccOK D) (hRn : D.Rn = DL.Rn)
+    (hLin : paLinOK D = true) {ax n : BitVec 64} (hx : Fin64 (ofW64 ax))
+    (hpos : 0 < val (ofW64 ax)) (h1 : val (ofW64 ax) ≠ 1) (hn : 2 ^ 53 < |n.toInt|)
+    (hyL : |(n.toInt : ℝ) * Real.logb 2 (val (ofW64 ax))| ≤ 1100) :
+    pncAcInFails pool (paAccInIR D [.u64, .u64, .u64]) (pcWW ax) n = false := by
+  obtain ⟨e1, -, -, e4⟩ := pncYE n
+  obtain ⟨hR, hs⟩ := paAccYE_near hI hDL hD hRn hx hpos e1 e4 (n_abs64 n) hyL
+  have h63 : paAccInYE D (l64AccW (ofW64 ax)) (pncY n).toNat (pncE n).toNat < 2 ^ 63 := by
+    by_contra hc
+    obtain ⟨l1, l2⟩ := paOutIn_near hR hs (not_lt.1 hc)
+    rw [Real.rpow_intCast] at l2
+    exact pow_big_val hx hpos h1 hn (by simpa using BitVec.le_toInt (x := n))
+      (by simpa using BitVec.toInt_lt (x := n)) (fin_of_word l1) l2
+  unfold pncAcInFails
+  rw [pncAccInF_eq pool hI hDL hD hRn hLin n hx hpos hyL]
+  refine decide_eq_false ?_
+  rw [ow_toNat (h63.trans (by norm_num)), show (0x7fffffffffffffff#64).toNat = 2 ^ 63 - 1 from rfl]
+  omega
+
+/-- Only the word `0x3ff0000000000000` is that of `1`. -/
+private theorem val_ne_one {ax : BitVec 64} (hx : Fin64 (ofW64 ax)) (hpos : 0 < val (ofW64 ax))
+    (h : ax ≠ 0x3ff0000000000000#64) : val (ofW64 ax) ≠ 1 := by
+  have hw : ExecFloat.Binary.toNatBits (ofW64 ax) = ax.toNat := toNatBits_ofW64 ax
+  have h63 : ax.toNat < 2 ^ 63 := by
+    by_contra hc
+    exact absurd ((val_word_sign _ hx).2.1 (by rw [hw]; exact not_lt.1 hc)) (not_le.2 hpos)
+  have hc := word_cmp hx (c := 0x3ff0000000000000) (by norm_num)
+  rw [hw, Nat.mod_eq_of_lt h63, abs_of_pos hpos,
+    show wordAbs 0x3ff0000000000000 = 1 by unfold wordAbs; norm_num] at hc
+  rcases lt_trichotomy ax.toNat 0x3ff0000000000000 with g | g | g
+  · exact (hc.1 g).ne
+  · exact absurd (BitVec.eq_of_toNat_eq g) h
+  · exact (hc.2.2 g).ne'
+
 /-! ## The core -/
 
 set_option maxRecDepth 100000 in
@@ -171,8 +211,8 @@ abbrev pncMagInF (nf : Bool) (L : L64Words) (E : E64Words) (accP : Exp [.u64, .u
   pncMagInFails nf L E (pcMagInF nf L E accP)
     (pncAcInFails (fun w => ExecFloat.Binary.ofNatBits w) (paAccInIR D [.u64, .u64, .u64]))
 
-/-- **`pown_in`'s model encloses `x^n` strictly** where it does not fail; no run with
-`-180 ≤ n ≤ 13113` fails. -/
+/-- **`pown_in`'s model encloses `x^n` strictly** where it does not fail; no run with `n` in
+`PownNFn` fails. -/
 theorem pownGI_in {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (hL : L64Inst L c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9)
     {E : E64Words} {c1 c2 c3 c4 : ℚ} (hE : E64Inst E c1 c2 c3 c4) {DL : L64AccData}
@@ -182,16 +222,26 @@ theorem pownGI_in {L : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     PownSpec64In (fun x n => ((pownGI (pncMagInM nf L E accP D) x n).1,
       (pownGI (pncMagInM nf L E accP D) x n).2.1))
       (pownGF (pncMagInF nf L E accP D)) := by
-  refine ⟨fun x n hxf hx0 hf => ?_, (pownGI_ends _).1, (pownGI_ends _).2, fun x n hn1 hn2 => ?_⟩
+  refine ⟨fun x n hxf hx0 hf => ?_, (pownGI_ends _).1, (pownGI_ends _).2, fun x n hnN => ?_⟩
   · exact pownGI_dom_at _ (fun hn h1 h2 =>
       pncMagInW_in hL hE hDL hD hRn hLin href hn h1 h2 (pownGF_mag hf hxf hx0 hn)) hxf hx0
   · refine pownGF_nf (fun ax hx hpos => ?_) x
     show pncMagInFails _ _ _ _ _ _ _ = false
-    have hs : |n.toInt| ≤ 2 ^ 53 := abs_le.2 ⟨by omega, by omega⟩
     unfold pncMagInFails
+    rcases hnN with ⟨hn1, hn2⟩ | hn
+    swap
+    · rw [ite_eq_right fun h => absurd ((pncSmall_iff n).1 h) (not_le.2 hn)]
+      by_cases h1 : ax = 0x3ff0000000000000#64
+      · rw [ite_eq_left (decide_eq_true h1)]
+      rw [ite_eq_right (by simpa using h1)]
+      obtain ⟨fh, fl, hsum, hnl, hrel, hnh⟩ := pn_split n
+      obtain ⟨fth, hcr⟩ := pn_crude hL hx hpos fh fl hnh hnl hrel
+      exact pcBodyIn_nf fth hcr fun hX =>
+        pncAcIn_nf _ hL hDL hD hRn hLin hx hpos (val_ne_one hx hpos h1) hn (by rwa [← hsum])
+    have hs : |n.toInt| ≤ 2 ^ 53 := abs_le.2 ⟨by omega, by omega⟩
     rw [ite_eq_left ((pncSmall_iff n).2 hs)]
     obtain ⟨fy, vy⟩ := cvt64_small hs
-    exact pcMagInM_nf hL E hDL hD hRn hLin href hx hpos fy ⟨n.toInt, vy, hn1, hn2⟩
+    exact pcMagInM_nf hL E hDL hD hRn hLin href hx hpos fy (.inl ⟨n.toInt, vy, hn1, hn2⟩)
 
 /-! ## The program -/
 

@@ -2938,8 +2938,8 @@ def dirs64Of2 : List Dir64Of2 :=
 
 /-- The binary64 families of two arguments whose `mathri_<func>_cr` takes the directed rounding
 modes from a strict interval version that may fail (`Mathri.Dir64Of2F`), in the order of the C:
-`pow` and `powr` where `y` is not an integer from `-180` to `13113`, where a run that returns is
-correctly rounded and a run that cannot decide aborts in `mathri_fail`. -/
+`pow` and `powr` where `|y| ≤ 2^53` and `y` is not an integer from `-180` to `13113`, where a run that
+returns is correctly rounded and a run that cannot decide aborts in `mathri_fail`. -/
 def dirs64Of2F : List Dir64Of2F :=
   [⟨"pow", .mk Pow.powR, fun vx vy => vx ≠ 0 ∧ (0 < vx ∨ Pow.IsInt vy), Pow.powIn,
      Pow.ofPowIn Pow.F64.IN.FsInst.pow_in Pow.F64.NoFma.pow_in,
@@ -2950,9 +2950,9 @@ def dirs64Of2F : List Dir64Of2F :=
 
 /-- The binary64 families of a float and an integer whose `mathri_<func>_cr` takes the directed
 rounding modes from a strict interval version that may fail (`Mathri.Dir64N`), in the order of the
-C: `pown` for `n` outside `-180` to `13113`, `rootn` for `n` outside `-4` to `4` and `compoundn`
-outside its `CompoundnNF64`, where a run that returns is correctly rounded and a run that cannot
-decide aborts in `mathri_fail`. -/
+C: `pown` for `n` from `-2^53` to `-181` or from `13114` to `2^53`, `rootn` for `n` outside `-4` to
+`4` and `compoundn` outside its `CompoundnNF64`, where a run that returns is correctly rounded and a
+run that cannot decide aborts in `mathri_fail`. -/
 def dirs64N : List Dir64N :=
   [⟨"pown", .mk fun x n => x ^ n, fun vx _ => vx ≠ 0, Pow.pownIn,
      Pow.ofPownIn Pow.F64.IN.FsInst.pown_in Pow.F64.NoFma.pown_in,

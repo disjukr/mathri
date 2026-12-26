@@ -325,12 +325,12 @@ def pown (S : Stage) (slowName thm : String) (C : CertifiedPownCR) : CertifiedPo
         S.stageNRun id C.fn.run x n := fun x n => S.stageNIR_eval slowName C.fn.body x n
     have hfl : ∀ x n, Fn2ND.fails ⟨"mathri_pown_cr", S.stageNIR slowName C.fn.body⟩ x n =
         S.stageNRun (fun _ => false) C.fn.fails x n := fun x n => S.stageNIR_fails slowName C.fn.body x n
-    refine ⟨fun x n fx hx0 hf => ?_, ?_, fun x n h1 h2 => ?_⟩
+    refine ⟨fun x n fx hx0 hf => ?_, ?_, fun x n hn => ?_⟩
     · rw [hev]; rw [hfl] at hf; exact exactN (fun h => C.sound.1 x n fx hx0 h) hf
     · rw [show Fn2ND.run ⟨"mathri_pown_cr", S.stageNIR slowName C.fn.body⟩ =
           S.stageNRun id C.fn.run from funext fun x => funext fun n => hev x n]
       exact endsN C.sound.2.1
-    · rw [hfl]; unfold stageNRun; split_ifs <;> first | rfl | exact C.sound.2.2 x n h1 h2
+    · rw [hfl]; unfold stageNRun; split_ifs <;> first | rfl | exact C.sound.2.2 x n hn
 
 end Stage
 

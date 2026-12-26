@@ -4,13 +4,14 @@ The correctly rounded binary64 `pow` and `powr`: `mathri_pow_cr` and `mathri_pow
 `log2_cr` (`Mathri.Log2.F64.Inst`), the kernel of `exp2` (`Mathri.Exp2.F64.Inst`), the accurate
 path of `Mathri.Pow.F64.CR.AccData` and the exact path `pxIR`. It can fail (`Mathri.IR.Exp.fail`):
 a run that does not fail is correctly rounded with no axiom; that no run with `y` an integer from
-`-180` to `13113` fails rests on the axiom `Mathri.TMD.pow_tmd` (`Mathri.Pow.PowNF64`).
+`-180` to `13113`, or `|y| > 2^53`, fails rests on the axioms `Mathri.TMD.pow_tmd` and
+`Mathri.TMD.pown_tmd` (`Mathri.Pow.PowNF64`).
 
 And `mathri_pown_cr` (`Mathri.Pow.pownIR` around `pncCallIR`, the C function `pown_core_cr`): for
 `|n| ≤ 2^53`, `pow`'s core on `n` as a binary64; otherwise `pow`'s steps from the split exponent
 on, with the accurate path on `Y = |n|`. A run that does not fail is correctly rounded with no
-axiom; that no run with `-180 ≤ n ≤ 13113` fails rests on `Mathri.TMD.pow_tmd`. For any other `n`
-a run may fail.
+axiom; that no run with `-180 ≤ n ≤ 13113` fails rests on `Mathri.TMD.pow_tmd`, and that none with
+`|n| > 2^53` does on `Mathri.TMD.pown_tmd`. For any other `n` a run may fail.
 
 The core's accurate path (`crAcc`) is the double-double mid path (`Mathri.Pow.paAccMid`, the C
 function `pow_mid`) and, where its Ziv test fails, the 320-bit integer path `pow_accurate_int`;
@@ -182,8 +183,8 @@ def pownCR (nf : Bool) (thm : String) : CertifiedPownCR :=
               Log2.F64.Data.W Exp2.F64.Data.W) x n
         rw [funext₂ h]
         exact pownG_ends _,
-      fun x n h1 h2 => pownCR_noFail Log2.F64.Inst.inst _ Log2.F64.Inst.accOK AccData.ok rn lin _ _
-        (crAcc_ref nf) (crAcc_nf nf) x h1 h2⟩
+      fun x n hn => pownCR_noFail Log2.F64.Inst.inst _ Log2.F64.Inst.accOK AccData.ok rn lin _ _
+        (crAcc_ref nf) (crAcc_nf nf) x hn⟩
 
 def pow_cr : CertifiedPowCR := powCR false "Mathri.Pow.F64.CR.Inst.pow_cr"
 def powr_cr : CertifiedPowrCR := powrCR false "Mathri.Pow.F64.CR.Inst.powr_cr"

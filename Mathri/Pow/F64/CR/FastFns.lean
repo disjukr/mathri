@@ -216,7 +216,7 @@ def pownCR (name slowName thm : String) (C : CertifiedPownCR) (nf : Bool := fals
     have hf : ∀ x n, Fn2ND.fails ⟨name, front1x pownGz is0 (.f64 0x3ff0000000000000) ((pownRed T nf).cr E nf) slowName
         C.fn.body⟩ x n = _ := fun x n => front1x_fails pownGz slowName rfl _ ((pownRed T nf).cr_nf E nf) is0 rfl _ rfl
           C.fn.body _
-    refine ⟨fun x n fx hx hF => ?_, pownEnds_patch C.sound.2.1 fun x n => ?_, fun x n h1 h2 => ?_⟩
+    refine ⟨fun x n fx hx hF => ?_, pownEnds_patch C.sound.2.1 fun x n => ?_, fun x n hn => ?_⟩
     · rw [hf] at hF; rw [e]
       split_ifs at hF ⊢ with h1 h
       · rw [is0_iff h1.2, show (0#64).toInt = 0 from rfl, zpow_zero]
@@ -235,7 +235,7 @@ def pownCR (name slowName thm : String) (C : CertifiedPownCR) (nf : Bool := fals
     · rw [hf]; split_ifs
       · rfl
       · rfl
-      · exact C.sound.2.2 x n h1 h2
+      · exact C.sound.2.2 x n hn
 
 /-! ## The interval versions -/
 
@@ -379,7 +379,7 @@ def pownIn (name slowName thm : String) (C : CertifiedPownIn) (nf : Bool := fals
       · exact .inr (pownG'_dom h4.1)
       · exact .inl rfl
     refine ⟨fun x n fx hx hF => ?_, ends (g := Prod.fst) (fun _ => rfl) c2,
-      ends (g := Prod.snd) (fun _ => rfl) c3, fun x n h1 h2 => ?_⟩
+      ends (g := Prod.snd) (fun _ => rfl) c3, fun x n hn => ?_⟩
     · rw [hf] at hF
       unfold Fn2NDI.run Exp.eval
       simp only [e]
@@ -395,6 +395,6 @@ def pownIn (name slowName thm : String) (C : CertifiedPownIn) (nf : Bool := fals
       · have := Red.enc_spec nf (pownRed_ok hT nf) hE hE' h4.1 h4.2
         rwa [pownRed_X (pownG'_dom h4.1).2.1] at this
       · exact c1 x n fx hx hF
-    · rw [hf]; split_ifs <;> first | rfl | exact c4 x n h1 h2
+    · rw [hf]; split_ifs <;> first | rfl | exact c4 x n hn
 
 end Mathri.Pow.F64.Fs

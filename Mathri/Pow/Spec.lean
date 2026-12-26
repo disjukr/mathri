@@ -301,13 +301,13 @@ def PowDom64 (x y : Binary64) : Prop :=
 def PowSpec64 (f : Binary64 → Binary64 → Binary64) (p : ℤ) : Prop :=
   (∀ x y, PowDom64 x y → Close64 (f x y) (powR (F64.val x) (F64.val y)) p) ∧ PowEnds64 f
 
-/-- The exponents on which no run of the correctly rounded binary64 `pow`, `powr` and `pown`
-fails: the integers from `-180` to `13113`. Searches of the hardest cases cover `x^n` there
-(`Mathri.TMD.pow_tmd`), and `-3 ≤ n ≤ 4` by an argument on the grid (`Mathri.Pow.zpow_far54`);
-no search covers any other exponent. -/
-def PowNFy (r : ℝ) : Prop := ∃ n : ℤ, r = n ∧ -180 ≤ n ∧ n ≤ 13113
+/-- The exponents on which no run of the correctly rounded binary64 `pow` and `powr` fails: the
+integers from `-180` to `13113`, and every `y` with `|y| > 2^53`, an integer too. Searches of the hardest
+cases cover `x^n` for both (`Mathri.TMD.pow_tmd`, `Mathri.TMD.pown_tmd`), but for `-3 ≤ n ≤ 4`, settled
+by an argument on the grid (`Mathri.Pow.zpow_far54`); no search covers any other exponent. -/
+def PowNFy (r : ℝ) : Prop := (∃ n : ℤ, r = n ∧ -180 ≤ n ∧ n ≤ 13113) ∨ 2 ^ 53 < |r|
 
-/-- No run of a binary64 `pow` or `powr` with `y` an integer from `-180` to `13113` fails. -/
+/-- No run of a binary64 `pow` or `powr` with `y` in `PowNFy` fails. -/
 def PowNF64 (fails : Binary64 → Binary64 → Bool) : Prop :=
   ∀ x y, PowNFy (F64.val y) → fails x y = false
 
@@ -352,9 +352,13 @@ def PownEnds64 (f : Binary64 → BitVec 64 → Binary64) : Prop :=
 def PownSpec64 (f : Binary64 → BitVec 64 → Binary64) (p : ℤ) : Prop :=
   (∀ x n, F64.Fin64 x → F64.val x ≠ 0 → Close64 (f x n) (F64.val x ^ n.toInt) p) ∧ PownEnds64 f
 
-/-- No run of a binary64 `pown` with `-180 ≤ n ≤ 13113` fails (`PowNFy`). -/
+/-- The exponents on which no run of the correctly rounded binary64 `pown` fails, those of
+`PowNFy` (on the same axioms). No search covers the others, `-2^53 ≤ n < -180` and `13113 < n ≤ 2^53`. -/
+def PownNFn (n : ℤ) : Prop := (-180 ≤ n ∧ n ≤ 13113) ∨ 2 ^ 53 < |n|
+
+/-- No run of a binary64 `pown` with `n` in `PownNFn` fails. -/
 def PownNF64 (fails : Binary64 → BitVec 64 → Bool) : Prop :=
-  ∀ x n, -180 ≤ n.toInt → n.toInt ≤ 13113 → fails x n = false
+  ∀ x n, PownNFn n.toInt → fails x n = false
 
 /-- A binary64 `pown` that may fail outside `PownNF64`: within `2^p` ulp where a run does not
 fail. -/
@@ -380,7 +384,7 @@ structure CertifiedPow where
 
 /-- A correctly rounded binary64 `pow`. It can fail (`Mathri.IR.Exp.fail`) where no search backs a
 TMD axiom: `sound` says that a run that does not fail is correctly rounded (with no axiom), and
-that no run with `y` an integer from `-180` to `13113` fails (on `Mathri.TMD.pow_tmd`). -/
+that no run with `y` in `PowNFy` fails (on `Mathri.TMD.pow_tmd` and `Mathri.TMD.pown_tmd`). -/
 structure CertifiedPowCR where
   fn : Mathri.IR.Fn2D
   theorem_ : String
@@ -404,7 +408,7 @@ structure CertifiedPown where
 
 /-- A correctly rounded binary64 `pown`. It can fail (`Mathri.IR.Exp.fail`) where no search backs
 a TMD axiom: `sound` says that a run that does not fail is correctly rounded (with no axiom), and
-that no run with `-180 ≤ n ≤ 13113` fails (on `pow`'s). -/
+that no run with `n` in `PownNFn` fails (on `Mathri.TMD.pow_tmd` and `Mathri.TMD.pown_tmd`). -/
 structure CertifiedPownCR where
   fn : Mathri.IR.Fn2ND
   theorem_ : String
@@ -421,7 +425,7 @@ structure CertifiedPowrCR where
 /-- The interval version of `pow`: where a run does not fail, on its domain a strict enclosure of
 `x^y` (`Mathri.F64.EnclX`; `[largest finite, +∞]` above it, `[+0, 2^-1074]` below the least
 subnormal, negated and swapped for a negative `x^y`); elsewhere both ends are the special value of
-Annex F. No run with `y` an integer from `-180` to `13113` fails. -/
+Annex F. No run with `y` in `PowNFy` fails. -/
 def PowSpec64In (f : Binary64 → Binary64 → Binary64 × Binary64)
     (fails : Binary64 → Binary64 → Bool) :
     Prop :=
@@ -438,7 +442,7 @@ def PowrSpec64In (f : Binary64 → Binary64 → Binary64 × Binary64)
     PowrEnds64 (fun x y => (f x y).1) ∧ PowrEnds64 (fun x y => (f x y).2) ∧ PowNF64 fails
 
 /-- The interval version of `pown`, as `PowSpec64In`, on finite `x ≠ 0` where a run does not fail;
-no run with `-180 ≤ n ≤ 13113` fails. -/
+no run with `n` in `PownNFn` fails. -/
 def PownSpec64In (f : Binary64 → BitVec 64 → Binary64 × Binary64)
     (fails : Binary64 → BitVec 64 → Bool) : Prop :=
   (∀ x n, F64.Fin64 x → F64.val x ≠ 0 → fails x n = false →
@@ -447,7 +451,7 @@ def PownSpec64In (f : Binary64 → BitVec 64 → Binary64 × Binary64)
 
 /-- An interval binary64 `pow`. It can fail (`Mathri.IR.Exp.fail`) where no search backs a TMD
 axiom: `sound` says that a run that does not fail encloses `x^y` (with no axiom), and that no run
-with `y` an integer from `-180` to `13113` fails (on `Mathri.TMD.pow_in_tmd`). -/
+with `y` in `PowNFy` fails (on `Mathri.TMD.pow_in_tmd` and `Mathri.TMD.pown_in_tmd`). -/
 structure CertifiedPowIn where
   fn : Mathri.IR.Fn2DI
   theorem_ : String
@@ -459,7 +463,8 @@ structure CertifiedPowrIn where
   theorem_ : String
   sound : PowrSpec64In fn.run fn.fails
 
-/-- An interval binary64 `pown`, as `CertifiedPowIn`: no run with `-180 ≤ n ≤ 13113` fails. -/
+/-- An interval binary64 `pown`, as `CertifiedPowIn`: no run with `n` in `PownNFn` fails (on
+`Mathri.TMD.pow_in_tmd` and `Mathri.TMD.pown_in_tmd`). -/
 structure CertifiedPownIn where
   fn : Mathri.IR.Fn2NDI
   theorem_ : String

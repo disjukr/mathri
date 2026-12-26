@@ -828,8 +828,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_nofma_ful
 }
 
 /* mathri_impl_pown_in: mathri_pown_in, an enclosure.
-   Lean: Mathri.Pow.F64.IN.FsInst.pown_in (axiom: Mathri.TMD.pow_in_tmd)
-   Without hardware FMA: an FMA-free program, Lean: Mathri.Pow.F64.NoFma.pown_in (axiom: Mathri.TMD.pow_in_tmd) */
+   Lean: Mathri.Pow.F64.IN.FsInst.pown_in (axiom: Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd)
+   Without hardware FMA: an FMA-free program, Lean: Mathri.Pow.F64.NoFma.pown_in (axiom: Mathri.TMD.pow_in_tmd, Mathri.TMD.pown_in_tmd) */
 #if MATHRI_FMA
 MATHRI_RM_RETRYRNI2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64_in, double, int64_t, mathri_impl_pown_in__n)
 static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64_in mathri_impl_pown_in__n(const char *mathri_fn, double x, int64_t n) {

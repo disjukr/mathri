@@ -1,8 +1,9 @@
 /-
-**No run of the correctly rounded binary64 `pow` with `y` an integer from `-180` to `13113`
-fails** (`powCR_noFail`, `Mathri.Pow.PowNFy`): where the accurate path returns `paUnd`, `x^y` lies
-within `2^-248·x^y` of a midpoint (`paAcc_und`), so it is that midpoint, by the axiom
-`Mathri.TMD.pow_tmd` or, for `-3 ≤ y ≤ 4`, by `zpow_far54`; and the exact path takes every midpoint
+**No run of the correctly rounded binary64 `pow` with `y` an integer from `-180` to `13113`, or
+`|y| > 2^53`, fails** (`powCR_noFail`, `Mathri.Pow.PowNFy`): where the accurate path returns `paUnd`,
+`x^y` lies within `2^-248·x^y` of a midpoint (`paAcc_und`), so it is that midpoint, by the axiom
+`Mathri.TMD.pow_tmd`, for `-3 ≤ y ≤ 4` by `zpow_far54`, or for `|y| > 2^53`, where `y` is an integer, by
+the axiom `Mathri.TMD.pown_tmd` (`pow_big_mid`); and the exact path takes every midpoint
 (`px_mid`). The core consults the accurate path only on its domain (`pcCore_nf`), and the shell
 calls the core only on finite `x > 0`, `y ≠ 0` (`powGF_nf`). For any other `y` nothing excludes a
 run that fails.
@@ -14,6 +15,7 @@ public import Mathri.Pow.F64.CR.Und
 public import Mathri.Pow.F64.CR.Mid
 import Mathri.Pow.F64.P0.Spec
 import Mathri.Pow.F64.ZpowFar
+import Mathri.Pow.F64.BigN
 
 @[expose] public section
 
@@ -35,6 +37,27 @@ def PcAcNF (acF : BitVec 64 → Binary64 → Bool) : Prop :=
     |val y * Real.logb 2 (val (ofW64 ax))| ≤ 1100 → acF ax y = false
 
 set_option maxRecDepth 100000 in
+/-- **The steps from `th`, `tl` on do not fail** where the accurate path does not: they reach it only
+for `|X| ≤ 1100`. -/
+theorem pcBody_nf {E : E64Words} {th tl : Binary64} {X : ℝ} {acF : Bool} (fth : Fin64 th)
+    (hcr : |X - val th| ≤ 1 / 2 ^ 40 * |val th| + 1 / 2 ^ 90)
+    (hAc : |X| ≤ 1100 → acF = false) : pcBodyFails nf E acF th tl = false := by
+  obtain ⟨⟨fa, va⟩, ⟨fb, vb⟩, -, -⟩ := pcConst_spec
+  unfold pcBodyFails
+  by_cases c1 : val th < 1025
+  · rw [ite_eq_left ((lt_dec fth fa).2 (by rw [va]; exact c1))]
+    by_cases c2 : -1076 < val th
+    · rw [ite_eq_left ((lt_dec fb fth).2 (by rw [vb]; exact c2))]
+      have hF : acF = false := by
+        refine hAc ?_
+        have h3 : |val th| ≤ 1076 := abs_le.2 ⟨by linarith only [c2], by linarith only [c1]⟩
+        obtain ⟨h4, h5⟩ := abs_le.1 hcr
+        rw [abs_le]; constructor <;> linarith only [c1, c2, h3, h4, h5]
+      simp only [hF, ite_self]
+    · rw [ite_eq_right fun h => c2 (by have := (lt_dec fb fth).1 h; rwa [vb] at this)]
+  · rw [ite_eq_right fun h => c1 (by have := (lt_dec fth fa).1 h; rwa [va] at this)]
+
+set_option maxRecDepth 100000 in
 /-- **The core does not fail** on `|y| < 2^64` where the accurate path does not. -/
 private theorem pcCore_nf {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (hL : Mathri.Log2.L64Inst L c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9) (E : E64Words)
@@ -54,21 +77,9 @@ private theorem pcCore_nf {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c
     have h2 : wordAbs 0x43f0000000000000 = 2 ^ 64 := by unfold wordAbs; norm_num
     rw [h2] at h1; exact h1.le
   obtain ⟨fth, hcr⟩ := pd_crude hL hx hpos fy hy
-  obtain ⟨⟨fa, va⟩, ⟨fb, vb⟩, -, -⟩ := pcConst_spec
-  unfold pcBodyFails
-  by_cases c1 : val (pdTh nf L ax y) < 1025
-  · rw [ite_eq_left ((lt_dec fth fa).2 (by rw [va]; exact c1))]
-    by_cases c2 : -1076 < val (pdTh nf L ax y)
-    · rw [ite_eq_left ((lt_dec fb fth).2 (by rw [vb]; exact c2))]
-      have hF : acF ax y = false := by
-        refine hAc ax y hx hpos fy hyN hbe1 hbe2 ?_
-        have h3 : |val (pdTh nf L ax y)| ≤ 1076 :=
-          abs_le.2 ⟨by linarith only [c2], by linarith only [c1]⟩
-        obtain ⟨h4, h5⟩ := abs_le.1 hcr
-        rw [abs_le]; constructor <;> linarith only [c1, c2, h3, h4, h5]
-      simp only [hF, ite_self]
-    · rw [ite_eq_right fun h => c2 (by have := (lt_dec fb fth).1 h; rwa [vb] at this)]
-  · rw [ite_eq_right fun h => c1 (by have := (lt_dec fth fa).1 h; rwa [va] at this)]
+  exact pcBody_nf fth (hcr.trans (by
+    linarith only [abs_nonneg (val (pdTh nf L ax y))]))
+    (hAc ax y hx hpos fy hyN hbe1 hbe2)
 
 /-- **The whole core does not fail** on finite `x > 0` and finite `y` in `PowNFy`. -/
 theorem pcMag_nf {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
@@ -82,13 +93,83 @@ theorem pcMag_nf {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c
     exact pcCore_nf hL E hAc hx hpos fy hyN (by rw [ax_toNatD] at hs; exact hs)
   · rw [ite_eq_right (by simp only [hs, decide_false, Bool.false_eq_true, not_false_eq_true])]
 
+/-- A midpoint lies between `2^-1075` and `2^1024`. -/
+private theorem mid_range {m : ℝ} (hm : IsMid64 m) :
+    (2 : ℝ) ^ (-1075 : ℤ) ≤ m ∧ m ≤ (2 : ℝ) ^ (1024 : ℤ) := by
+  obtain ⟨P, eb, hP, heb, -, rfl⟩ := hm
+  constructor
+  · calc (2 : ℝ) ^ (-1075 : ℤ) ≤ 2 ^ ((eb : ℤ) - 1075) :=
+          zpow_le_zpow_right₀ one_le_two (by omega)
+      _ ≤ (2 * P + 1 : ℕ) * (2 : ℝ) ^ ((eb : ℤ) - 1075) :=
+          le_mul_of_one_le_left (zpow_pos two_pos _).le (by exact_mod_cast (by omega : 1 ≤ 2 * P + 1))
+  · calc (2 * P + 1 : ℕ) * (2 : ℝ) ^ ((eb : ℤ) - 1075) ≤ 2 ^ (54 : ℤ) * (2 : ℝ) ^ (970 : ℤ) :=
+          mul_le_mul (by
+            have : 2 * P + 1 ≤ 2 ^ 54 := by omega
+            exact_mod_cast this) (zpow_le_zpow_right₀ one_le_two (by omega))
+            (zpow_pos two_pos _).le (zpow_pos two_pos _).le
+      _ = 2 ^ (1024 : ℤ) := (zpow_add₀ two_ne_zero 54 970).symm
+
+/-- `1` is no midpoint. -/
+private theorem one_not_mid : ¬ IsMid64 1 := by
+  rintro ⟨P, eb, hP, -, hn, h⟩
+  have hc : ∀ z : ℤ, (2 : ℝ) ^ (z - 1075) * 2 ^ (1075 - z) = 1 := fun z => by
+    rw [← zpow_add₀ two_ne_zero]; simp
+  rcases le_or_gt 1075 eb with he | he
+  · have h1 : (1 : ℝ) ≤ 2 ^ ((eb : ℤ) - 1075) := one_le_zpow₀ one_le_two (by omega)
+    have h2 : (2 : ℝ) ≤ (2 * P + 1 : ℕ) := by
+      exact_mod_cast (by omega : 2 ≤ 2 * P + 1)
+    linarith only [mul_le_mul h2 h1 zero_le_one (by positivity), h]
+  · have h1 : ((2 * P + 1 : ℕ) : ℝ) = (2 ^ (1075 - eb) : ℕ) := by
+      have h2 := congrArg (· * (2 : ℝ) ^ (1075 - (eb : ℤ))) h
+      simp only [one_mul, mul_assoc, hc, mul_one] at h2
+      rw [← h2, show (1075 : ℤ) - eb = ((1075 - eb : ℕ) : ℤ) by omega, zpow_natCast]
+      push_cast; rfl
+    have h3 : 2 * P + 1 = 2 ^ (1075 - eb) := by exact_mod_cast h1
+    have h4 : 2 ∣ 2 ^ (1075 - eb) := dvd_pow_self 2 (by omega)
+    omega
+
+/-- No midpoint lies within `2^-248` of `1`. -/
+private theorem one_far_mid {m : ℝ} (hm : IsMid64 m) : ¬ |1 - m| < 1 / 2 ^ 248 := by
+  intro h
+  obtain ⟨P, eb, hP, he, hn', rfl⟩ := hm
+  have hQ : |((2 * P + 1 : ℕ) : ℤ)| < 2 ^ 54 := by
+    rw [abs_of_nonneg (by positivity)]
+    exact_mod_cast (by omega : 2 * P + 1 < 2 ^ 54)
+  have h2 := zpow_far54 (x := 1) ⟨1, 0, by norm_num, by norm_num, by norm_num⟩ one_pos (n := 1)
+    (by norm_num) (by norm_num) hQ (f := (eb : ℤ) - 1075) (by rw [one_zpow, Int.cast_natCast]; exact h)
+  rw [one_zpow, Int.cast_natCast] at h2
+  exact one_not_mid ⟨P, eb, hP, he, hn', h2⟩
+
+/-- **No midpoint lies within `2^-248·x^n` of `x^n`** for a 64-bit `n` with `|n| > 2^53`: by the axiom
+`Mathri.TMD.pown_tmd` where `x ≠ 1` and `x^n` is in its range, which holds near a midpoint. -/
+theorem pow_big_mid {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x) {n : ℤ}
+    (hn : 2 ^ 53 < |n|) (hn1 : -2 ^ 63 ≤ n) (hn2 : n < 2 ^ 63) {m : ℝ} (hm : IsMid64 m) :
+    ¬ |val x ^ n - m| < val x ^ n / 2 ^ 248 := by
+  intro h
+  by_cases h1 : val x = 1
+  · rw [h1, one_zpow] at h; exact one_far_mid hm h
+  · obtain ⟨r1, r2⟩ := pow_near_range hpos (mid_range hm).1 (mid_range hm).2 h
+    exact absurd h (not_lt.2 (Mathri.TMD.pown_tmd x hx hpos h1 _ hn hn1 hn2 r1 r2 m hm))
+
 set_option maxRecDepth 100000 in
 /-- A midpoint within `2^-248·x^y` of `x^y` is `x^y`, for `y` in `PowNFy`: by `zpow_far54` for
-`-3 ≤ y ≤ 4`, by the axiom otherwise. -/
-theorem pow_nf_mid {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x) {y : ℝ} (hyN : PowNFy y)
+`-3 ≤ y ≤ 4`, by the axioms otherwise. -/
+theorem pow_nf_mid {x : Binary64} (hx : Fin64 x) (hpos : 0 < val x) {y : ℝ} (hy : OnGrid y)
+    (hyN : PowNFy y)
     (hyL : |y * Real.logb 2 (val x)| ≤ 1100) {m : ℝ} (hm : IsMid64 m)
     (hnear : |val x ^ y - m| < val x ^ y / 2 ^ 248) : val x ^ y = m := by
-  obtain ⟨n, rfl, h1, h2⟩ := hyN
+  rcases hyN with ⟨n, rfl, h1, h2⟩ | hbig
+  swap
+  · obtain ⟨n, rfl⟩ := big_int hy hbig
+    rw [Real.rpow_intCast] at hnear ⊢
+    by_cases h1 : val x = 1
+    · rw [h1, one_zpow] at hnear
+      exact absurd hnear (one_far_mid hm)
+    · have hb := big_lt (onGrid_val hx) hpos h1 hyL
+      rw [← Int.cast_abs] at hb hbig
+      have hb' : |n| < 2 ^ 63 := by exact_mod_cast hb
+      obtain ⟨b1, b2⟩ := abs_lt.1 hb'
+      exact absurd hnear (pow_big_mid hx hpos (by exact_mod_cast hbig) b1.le b2 hm)
   rw [Real.rpow_intCast] at hnear ⊢
   by_cases hs : -3 ≤ n ∧ n ≤ 4
   · obtain ⟨P, eb, hP, -, -, rfl⟩ := hm
@@ -121,7 +202,7 @@ theorem pcAc_nf (pool : ℕ → Binary32) {W : Mathri.Log2.L64Words}
       rw [hu]; rfl
     rw [ite_eq_left (decide_eq_true e)]
     obtain ⟨m, hm, hnear⟩ := paAcc_und hI hDL hD hRn hx hpos fy hbe1 hbe2 hyL hu
-    have heq := pow_nf_mid hx hpos hyN hyL hm hnear
+    have heq := pow_nf_mid hx hpos (onGrid_val fy) hyN hyL hm hnear
     have hy0 : val y ≠ 0 := fun h => by
       have := word_zero fy h
       have := toNatBits_lt64 y
@@ -192,7 +273,8 @@ theorem powGF_nf {magF : BitVec 64 → Binary64 → Bool} {x y : Binary64}
     simp only [decide_eq_true_eq] at *
     exact key ‹_› ‹_› ‹_› ‹_› ‹_›
 
-/-- **No run of the program with `y` in `PowNFy` fails**, by the axiom `Mathri.TMD.pow_tmd`:
+/-- **No run of the program with `y` in `PowNFy` fails**, by the axioms `Mathri.TMD.pow_tmd` and
+`Mathri.TMD.pown_tmd`:
 `pow`'s shell around the core's call with an accurate path `acc` of `PaRef` and the exact path
 `pxIR`. -/
 theorem powCR_noFail {L : Mathri.Log2.L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}

@@ -6,7 +6,8 @@ the kernels of `log2_cr` and `exp2` and the accurate path of `Mathri.Pow.F64.CR.
 interval output (`pow_accurate_in_int`, behind the double-double mid path `pow_mid_in`,
 `Mathri.Pow.paAccInMid`) and the exact check (`pow_exact_in`). A run that returns encloses `x^y`
 with no axiom; it may fail where `y` (or `n`) is not an integer from `-180` to
-`13113`, and does not fail where it is (axiom `Mathri.TMD.pow_in_tmd`).
+`13113`, and does not fail where it is (axiom `Mathri.TMD.pow_in_tmd`), nor beyond `±2^53`
+(axiom `Mathri.TMD.pown_in_tmd`).
 
 The FMA-free variants (`pow_inNoFma`, …) run the same steps with the operations of
 `Mathri.Pow.F64.Ops` without FMA, in the cores `pow_core_in_nofma` and `pown_core_in_nofma`.

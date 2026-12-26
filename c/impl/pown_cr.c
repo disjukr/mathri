@@ -552,8 +552,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_pown_cr_nofma_ful
 }
 
 /* mathri_impl_pown_cr: mathri_pown_cr, correctly rounded.
-   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr (axiom: Mathri.TMD.pow_tmd)
-   Without hardware FMA: an FMA-free program, Lean: Mathri.Pow.F64.NoFma.pown_cr (axiom: Mathri.TMD.pow_tmd)
+   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)
+   Without hardware FMA: an FMA-free program, Lean: Mathri.Pow.F64.NoFma.pown_cr (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd)
    In the directed rounding modes: the end of mathri_pown_in the mode selects, Lean: Mathri.Dir64N.isRound (pown in Mathri.Registry.dirs64N) */
 #if MATHRI_FMA
 MATHRI_RM_DIRNI2(static MATHRI_NOINLINE MATHRI_UNUSED, double, int64_t, mathri_impl_pown_cr__n, mathri_pown_in, mathri_f64_in, (n & 1) == 0 ? mathri_pown_in(mathri_fabs(x), n / 2).lo >= 0x1p512 : n > -0x20000000000000 && n < 0x20000000000000 ? mathri_pow_in(mathri_fabs(x), (double)n * 0.5).lo >= 0x1p512 : /* an odd |n| > 2^53: overflow but at the only two x^n in (DBL_MAX, 2^1024) (MathriEmit.dirOverflow, tests/pown_window.c) */ !((mathri_fabs(x) == 0x1.fffffffffffffp-1 && n == -6393154322601327475LL) || (mathri_fabs(x) == 0x1.ffffffffffffbp-1 && n == -1278630864520265211LL)))
@@ -760,7 +760,7 @@ MATHRI_IMPL double mathri_impl_pown_cr(double x, int64_t n) {
 #endif
 
 /* mathri_impl_pown_cr, lane by lane on 2 lanes.
-   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_spmd (axiom: Mathri.TMD.pow_tmd) */
+   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_spmd (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd) */
 #if MATHRI_FMA
 MATHRI_RM_DIRVNI2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x2, mathri_i64x2, mathri_i64x2, mathri_impl_pown_cr_x2__n, mathri_pown_in_x2, mathri_f64x2_in)
 static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x2 mathri_impl_pown_cr_x2__n(const char *mathri_fn, mathri_f64x2 x, mathri_i64x2 n) {
@@ -1038,7 +1038,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_pown_cr_x2(mathri_f64x2 x, mathri_i64x2 n) 
 #endif
 
 /* mathri_impl_pown_cr, lane by lane on 4 lanes.
-   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_spmd (axiom: Mathri.TMD.pow_tmd) */
+   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_spmd (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd) */
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
 MATHRI_RM_DIRVNI2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x4, mathri_i64x4, mathri_i64x4, mathri_impl_pown_cr_x4__n, mathri_pown_in_x4, mathri_f64x4_in)
@@ -1318,7 +1318,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_pown_cr_x4(mathri_f64x4 x, mathri_i64x4 n) 
 #endif
 
 /* mathri_impl_pown_cr, lane by lane on 8 lanes.
-   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_spmd (axiom: Mathri.TMD.pow_tmd) */
+   Lean: Mathri.Pow.F64.CR.LnInst.pown_cr_spmd (axiom: Mathri.TMD.pow_tmd, Mathri.TMD.pown_tmd) */
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
 MATHRI_RM_DIRVNI2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x8, mathri_i64x8, mathri_i64x8, mathri_impl_pown_cr_x8__n, mathri_pown_in_x8, mathri_f64x8_in)
