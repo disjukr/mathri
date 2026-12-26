@@ -8,14 +8,14 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 |---|---|---|---|---|---|
 | CORE-MATH `exp10m1` | [-π/2, π/2] | 76.8 / 30.1 | 76.8 / 30.2 | 76.8 / 30.2 | 76.7 / 30.2 |
 | | All (log-uniform) | 37.9 / 20.6 | 37.7 / 20.5 | 37.7 / 20.5 | 37.8 / 20.6 |
-| `mathri_exp10m1_cr` | [-π/2, π/2] | 46.7 / 10.9<br>(53.1 / 13.2) | 164 / 164<br>(166 / 167) | 165 / 165<br>(169 / 168) | 178 / 179<br>(181 / 181) |
-| | All (log-uniform) | 102 / 81.1<br>(105 / 82.3) | 240 / 238<br>(243 / 240) | 240 / 237<br>(243 / 242) | 245 / 243<br>(248 / 244) |
-| `mathri_exp10m1_cr_x2` | [-π/2, π/2] | 57.3 / 10.2<br>(59.7 / 11.5) | 167 / 84.1<br>(168 / 85.1) | 167 / 84.1<br>(168 / 84.3) | 170 / 83.5<br>(172 / 85.2) |
-| | All (log-uniform) | 221 / 91.0<br>(224 / 91.3) | 322 / 162<br>(324 / 163) | 323 / 162<br>(326 / 164) | 326 / 163<br>(329 / 165) |
-| `mathri_exp10m1_cr_x4` | [-π/2, π/2] | 87.4 / 10.9<br>(92.8 / 12.6) | 217 / 52.3<br>(223 / 54.1) | 218 / 52.5<br>(224 / 54.5) | 228 / 54.9<br>(235 / 56.7) |
-| | All (log-uniform) | 396 / 85.0<br>(396 / 86.5) | 501 / 123<br>(502 / 123) | 503 / 123<br>(504 / 123) | 513 / 126<br>(514 / 126) |
-| `mathri_exp10m1_cr_x8` | [-π/2, π/2] | 109 / 10.6<br>(120 / 12.0) | 254 / 30.3<br>(268 / 32.1) | 256 / 30.8<br>(269 / 32.6) | 267 / 32.3<br>(283 / 34.2) |
-| | All (log-uniform) | 689 / 84.0<br>(712 / 86.2) | 830 / 103<br>(858 / 106) | 833 / 103<br>(859 / 106) | 843 / 104<br>(873 / 108) |
+| `mathri_exp10m1_cr` | [-π/2, π/2] | 46.7 / 10.9<br>(53.2 / 13.2) | 164 / 164<br>(167 / 169) | 165 / 165<br>(169 / 170) | 178 / 178<br>(180 / 181) |
+| | All (log-uniform) | 42.5 / 19.8<br>(105 / 82.0) | 239 / 238<br>(243 / 239) | 240 / 238<br>(243 / 241) | 245 / 242<br>(248 / 244) |
+| `mathri_exp10m1_cr_x2` | [-π/2, π/2] | 56.8 / 10.3<br>(59.7 / 11.4) | 167 / 84.1<br>(168 / 85.2) | 167 / 84.1<br>(168 / 84.3) | 170 / 83.4<br>(172 / 85.2) |
+| | All (log-uniform) | 68.3 / 23.9<br>(223 / 91.3) | 322 / 162<br>(324 / 163) | 323 / 162<br>(326 / 164) | 326 / 164<br>(328 / 165) |
+| `mathri_exp10m1_cr_x4` | [-π/2, π/2] | 87.4 / 10.8<br>(92.7 / 12.6) | 217 / 52.5<br>(224 / 54.0) | 218 / 52.6<br>(224 / 54.3) | 228 / 55.0<br>(235 / 56.3) |
+| | All (log-uniform) | 126 / 22.5<br>(397 / 86.5) | 502 / 123<br>(503 / 123) | 504 / 123<br>(504 / 124) | 513 / 126<br>(514 / 126) |
+| `mathri_exp10m1_cr_x8` | [-π/2, π/2] | 113 / 10.8<br>(119 / 12.0) | 260 / 31.1<br>(269 / 32.1) | 262 / 31.7<br>(269 / 32.6) | 275 / 32.1<br>(283 / 34.3) |
+| | All (log-uniform) | 215 / 23.4<br>(712 / 86.5) | 836 / 103<br>(855 / 106) | 837 / 103<br>(858 / 106) | 851 / 104<br>(871 / 108) |
 | `mathri_exp10m1_p0` | [-π/2, π/2] | 41.7 / 6.4<br>(49.1 / 8.1) | 125 / 126<br>(135 / 134) | 125 / 126<br>(135 / 134) | 125 / 126<br>(135 / 134) |
 | | All (log-uniform) | 44.2 / 19.0<br>(44.3 / 19.0) | 127 / 128<br>(126 / 126) | 127 / 128<br>(126 / 127) | 127 / 128<br>(126 / 126) |
 | `mathri_exp10m1_p0_x2` | [-π/2, π/2] | 49.0 / 5.8<br>(53.0 / 7.0) | 134 / 67.8<br>(137 / 69.9) | 134 / 67.8<br>(137 / 70.1) | 134 / 67.7<br>(137 / 70.0) |
@@ -52,6 +52,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 On `|x| ≤ 0.003` (the polynomial path only), an earlier standalone harness gave `mathri_exp10m1_p0` 47.7 / 6.7 cycles, `_x8` 5.5 per element, with FMA or without.
 
 ## The fast paths
+
+The tiny and the huge inputs of `_cr` with FMA take a rounding test on `c·x` or a constant result, chosen by selects, in front of the slow path ([optimizing.md](optimizing.md#inputs-of-every-magnitude), `Mathri/Exp10m1/F64/CR/Trivial.lean`, `QuickInst.lean`).
 
 Each program begins with one short kernel in plain binary64 (`Mathri/Exp10m1/F64/Ker.lean`, `Quick.lean`), and ends as `expm1`'s: [expm1.md](expm1.md#the-fast-paths), with the ranges and the widths of the tests. With FMA the kernel is
 

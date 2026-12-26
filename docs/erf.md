@@ -16,14 +16,14 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | | All (log-uniform) | 34.0 / 19.4 | 33.9 / 19.5 | 33.9 / 19.4 | 33.9 / 19.5 |
 | GSL `gsl_sf_erf` | [-π/2, π/2] | 90.4 / 33.9 | 90.4 / 33.3 | 90.4 / 33.4 | 90.4 / 32.8 |
 | | All (log-uniform) | 37.8 / 21.8 | 37.9 / 21.6 | 37.9 / 21.5 | 37.8 / 21.5 |
-| `mathri_erf_cr` | [-π/2, π/2] | 53.2 / 17.8<br>(58.9 / 19.4) | 80.7 / 22.5<br>(101 / 24.5) | 80.6 / 22.5<br>(101 / 24.4) | 80.5 / 22.6<br>(101 / 24.4) |
-| | All (log-uniform) | 133 / 101<br>(132 / 101) | 133 / 101<br>(133 / 101) | 133 / 101<br>(133 / 101) | 133 / 101<br>(133 / 101) |
-| `mathri_erf_cr_x2` | [-π/2, π/2] | 72.1 / 16.4<br>(79.0 / 19.8) | 103 / 23.7<br>(125 / 26.6) | 104 / 23.7<br>(125 / 26.6) | 104 / 23.7<br>(125 / 26.6) |
-| | All (log-uniform) | 253 / 104<br>(253 / 104) | 247 / 100<br>(247 / 100) | 247 / 100<br>(247 / 100) | 247 / 100<br>(247 / 100) |
-| `mathri_erf_cr_x4` | [-π/2, π/2] | 116 / 15.6<br>(125 / 18.8) | 149 / 25.3<br>(168 / 27.7) | 149 / 25.4<br>(168 / 27.6) | 149 / 25.2<br>(168 / 27.7) |
-| | All (log-uniform) | 473 / 104<br>(472 / 105) | 438 / 102<br>(438 / 103) | 439 / 102<br>(439 / 103) | 438 / 102<br>(438 / 103) |
-| `mathri_erf_cr_x8` | [-π/2, π/2] | 154 / 15.3<br>(169 / 18.1) | 226 / 24.6<br>(237 / 25.9) | 225 / 24.6<br>(236 / 25.8) | 225 / 24.6<br>(237 / 25.9) |
-| | All (log-uniform) | 864 / 106<br>(869 / 106) | 842 / 104<br>(844 / 104) | 840 / 104<br>(844 / 104) | 842 / 104<br>(844 / 105) |
+| `mathri_erf_cr` | [-π/2, π/2] | 53.3 / 17.9<br>(58.9 / 19.4) | 80.8 / 22.6<br>(101 / 24.5) | 80.8 / 22.6<br>(101 / 24.5) | 80.6 / 22.6<br>(101 / 24.7) |
+| | All (log-uniform) | 39.4 / 16.0<br>(133 / 101) | 133 / 101<br>(133 / 101) | 133 / 101<br>(133 / 101) | 133 / 101<br>(133 / 101) |
+| `mathri_erf_cr_x2` | [-π/2, π/2] | 72.4 / 16.6<br>(78.9 / 19.8) | 104 / 23.8<br>(125 / 26.6) | 103 / 23.7<br>(125 / 26.6) | 104 / 23.7<br>(125 / 26.6) |
+| | All (log-uniform) | 57.7 / 20.1<br>(254 / 104) | 247 / 100<br>(247 / 100) | 247 / 100<br>(247 / 100) | 247 / 100<br>(247 / 100) |
+| `mathri_erf_cr_x4` | [-π/2, π/2] | 116 / 15.7<br>(125 / 18.8) | 149 / 25.6<br>(168 / 27.9) | 149 / 25.4<br>(168 / 28.0) | 149 / 25.4<br>(168 / 27.8) |
+| | All (log-uniform) | 105 / 18.2<br>(471 / 105) | 438 / 102<br>(438 / 103) | 438 / 102<br>(438 / 103) | 438 / 102<br>(438 / 103) |
+| `mathri_erf_cr_x8` | [-π/2, π/2] | 162 / 15.9<br>(169 / 18.1) | 231 / 25.4<br>(237 / 26.0) | 231 / 25.4<br>(237 / 26.0) | 230 / 25.4<br>(236 / 26.1) |
+| | All (log-uniform) | 182 / 19.9<br>(868 / 106) | 847 / 105<br>(843 / 104) | 847 / 105<br>(843 / 105) | 847 / 105<br>(844 / 104) |
 | `mathri_erf_p0` | [-π/2, π/2] | 50.1 / 13.0<br>(55.7 / 13.9) | 81.3 / 12.9<br>(100 / 14.8) | 81.3 / 12.9<br>(100 / 14.8) | 81.3 / 12.9<br>(100 / 14.8) |
 | | All (log-uniform) | 26.1 / 4.5<br>(26.2 / 4.5) | 33.4 / 19.2<br>(33.6 / 19.2) | 33.3 / 19.2<br>(33.6 / 19.3) | 33.4 / 19.2<br>(33.6 / 19.2) |
 | `mathri_erf_p0_x2` | [-π/2, π/2] | 65.9 / 11.1<br>(71.9 / 13.8) | 95.2 / 14.7<br>(116 / 17.1) | 95.2 / 14.7<br>(116 / 17.1) | 95.2 / 14.8<br>(116 / 17.1) |
@@ -135,6 +135,8 @@ Data and certificates come from [`tools/gen_erf64cr.py`](../tools/gen_erf64cr.py
 With FMA, `mathri_erf_p0` and `mathri_erf_cr` run variants (`Mathri.Erf.F64.P0.GenFma`, `Mathri.Erf.F64.CR.GenFma`; the kernel in `Mathri/Erf/F64/Fma/`) with the same promises, the same certificates and the same axiom. The head of a cell computes `p1 = z·c1h` and its error `pe = fma(z, c1h, -p1)` exactly (`Mathri.Erf.hddF`, `twoProd400`) instead of splitting `z`, and the tail `c1l + z·Q_i(z)` takes one `fma` per Horner step (`Mathri.Exp10m1.hornerFM`), within the bound of the two-rounding scheme (`hornerFM_err`). The small path's head has `c0 = 0` (`hddF_spec0`). `mathri_erf_p0_any` (`Mathri.Erf.F64.P0.GenFma.alt`) runs the FMA kernel too. The accurate path, the tiny path and the rounding test are those of the FMA-free program; on the M4 the latency drops by 14–18% (scalar and `_x2`).
 
 ## The first stage of `_cr`
+
+The tiny and the huge inputs of `_cr` with FMA take a rounding test on `c·x` or a constant result, chosen by selects, in front of the slow path ([optimizing.md](optimizing.md#inputs-of-every-magnitude), `Mathri/Erf/F64/CR/Trivial.lean`, `QuickInst.lean`).
 
 `mathri_erf_cr` in round-to-nearest first tries one table row and a rounding test, for `2^-30 ≤ a = |x| < 95.5/16` (`Mathri.Erf.F64.CR.Row.Gen` with FMA, written by [`tools/gen_erf_row.py`](../tools/gen_erf_row.py)):
 

@@ -8,14 +8,14 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 |---|---|---|---|---|---|
 | CORE-MATH `exp2m1` | [-π/2, π/2] | 77.0 / 30.4 | 77.2 / 30.4 | 77.2 / 30.4 | 77.2 / 30.3 |
 | | All (log-uniform) | 37.4 / 21.1 | 37.6 / 21.1 | 37.6 / 21.2 | 37.5 / 21.2 |
-| `mathri_exp2m1_cr` | [-π/2, π/2] | 49.2 / 13.9<br>(49.1 / 15.7) | 167 / 167<br>(168 / 168) | 167 / 168<br>(167 / 167) | 180 / 181<br>(180 / 180) |
-| | All (log-uniform) | 55.3 / 41.0<br>(55.6 / 41.0) | 184 / 181<br>(184 / 182) | 178 / 180<br>(186 / 182) | 184 / 187<br>(192 / 190) |
-| `mathri_exp2m1_cr_x2` | [-π/2, π/2] | 63.4 / 13.9<br>(64.3 / 14.9) | 171 / 86.7<br>(174 / 87.9) | 173 / 87.2<br>(173 / 87.9) | 176 / 87.5<br>(177 / 88.4) |
-| | All (log-uniform) | 106 / 42.5<br>(107 / 42.5) | 208 / 106<br>(208 / 107) | 208 / 106<br>(209 / 107) | 215 / 109<br>(216 / 109) |
-| `mathri_exp2m1_cr_x4` | [-π/2, π/2] | 101 / 14.1<br>(104 / 15.6) | 235 / 56.7<br>(238 / 58.1) | 236 / 56.5<br>(238 / 58.0) | 246 / 59.4<br>(249 / 60.1) |
-| | All (log-uniform) | 200 / 42.4<br>(213 / 42.9) | 325 / 77.9<br>(316 / 75.7) | 325 / 78.1<br>(317 / 76.0) | 334 / 80.5<br>(326 / 78.4) |
-| `mathri_exp2m1_cr_x8` | [-π/2, π/2] | 137 / 13.9<br>(148 / 15.3) | 288 / 34.8<br>(304 / 36.5) | 289 / 35.1<br>(304 / 36.9) | 303 / 36.6<br>(318 / 38.5) |
-| | All (log-uniform) | 373 / 44.5<br>(375 / 44.8) | 495 / 61.0<br>(511 / 62.7) | 498 / 61.3<br>(511 / 63.0) | 511 / 62.8<br>(523 / 64.4) |
+| `mathri_exp2m1_cr` | [-π/2, π/2] | 49.2 / 13.9<br>(49.1 / 15.7) | 167 / 167<br>(167 / 167) | 168 / 168<br>(167 / 167) | 180 / 181<br>(181 / 181) |
+| | All (log-uniform) | 35.4 / 13.5<br>(55.6 / 41.1) | 184 / 182<br>(184 / 182) | 185 / 182<br>(185 / 183) | 191 / 189<br>(192 / 190) |
+| `mathri_exp2m1_cr_x2` | [-π/2, π/2] | 63.5 / 13.9<br>(64.3 / 14.9) | 172 / 86.6<br>(174 / 87.9) | 172 / 87.0<br>(173 / 88.0) | 174 / 87.0<br>(177 / 88.4) |
+| | All (log-uniform) | 52.8 / 18.0<br>(107 / 42.4) | 208 / 106<br>(209 / 107) | 208 / 106<br>(210 / 107) | 215 / 108<br>(217 / 109) |
+| `mathri_exp2m1_cr_x4` | [-π/2, π/2] | 101 / 14.2<br>(105 / 15.5) | 233 / 56.2<br>(238 / 58.1) | 234 / 56.5<br>(238 / 58.2) | 244 / 59.4<br>(249 / 60.1) |
+| | All (log-uniform) | 93.2 / 16.2<br>(213 / 42.7) | 324 / 77.8<br>(316 / 75.9) | 325 / 78.1<br>(317 / 76.1) | 334 / 80.5<br>(326 / 78.4) |
+| `mathri_exp2m1_cr_x8` | [-π/2, π/2] | 139 / 14.2<br>(148 / 15.4) | 290 / 34.9<br>(305 / 36.6) | 290 / 35.4<br>(306 / 37.0) | 304 / 36.9<br>(321 / 38.6) |
+| | All (log-uniform) | 148 / 16.4<br>(374 / 44.5) | 497 / 61.0<br>(513 / 63.0) | 498 / 61.3<br>(513 / 63.2) | 510 / 62.7<br>(527 / 64.8) |
 | `mathri_exp2m1_p0` | [-π/2, π/2] | 41.1 / 6.4<br>(41.7 / 7.1) | 124 / 126<br>(125 / 127) | 124 / 126<br>(125 / 127) | 124 / 126<br>(125 / 128) |
 | | All (log-uniform) | 22.5 / 18.2<br>(22.6 / 18.2) | 106 / 107<br>(107 / 107) | 106 / 107<br>(106 / 108) | 106 / 107<br>(106 / 107) |
 | `mathri_exp2m1_p0_x2` | [-π/2, π/2] | 48.4 / 5.8<br>(49.8 / 6.4) | 132 / 66.2<br>(132 / 67.1) | 132 / 66.2<br>(132 / 67.2) | 132 / 66.2<br>(132 / 67.2) |
@@ -58,6 +58,8 @@ An earlier scratch run in round-to-nearest put CORE-MATH's `cr_exp2m1` (no SPMD 
 Three programs: `mathri_exp2m1_p9` (within 2^9 ulp, no axiom, which serves `p9` … `p51`; without FMA [`mathri_exp2m1_p10`](#p10) serves the scalar functions from `p10` on), `mathri_exp2m1_p0` (faithful, no axiom) and `mathri_exp2m1_cr` (correctly rounded to nearest under `Mathri.TMD.exp2m1_tmd`). All use FMA; without it each runs its own FMA-free program, proved separately. All are round-to-nearest programs: in another mode the C guard runs them in round-to-nearest, but `mathri_exp2m1_cr` takes the directed modes from the interval version `mathri_exp2m1_in` (strict enclosures under `Mathri.TMD.exp2m1_in_tmd`, with FMA and without; [`_in`](#_in-directed-rounding-modes)).
 
 ### The fast paths
+
+The tiny and the huge inputs of `_cr` with FMA take a rounding test on `c·x` or a constant result, chosen by selects, in front of the slow path ([optimizing.md](optimizing.md#inputs-of-every-magnitude), `Mathri/Exp2m1/F64/CR/Trivial.lean`, `QuickInst.lean`).
 
 Each begins with one short kernel in plain binary64 (`Ker.lean`, `Quick.lean`), and ends as `expm1`'s: [expm1.md](expm1.md#the-fast-paths), with the ranges and the widths of the tests. With FMA the kernel is
 
