@@ -2,7 +2,7 @@
 
 `mathri_complex.h` declares the complex versions of the real functions under their ISO C names: those of `<complex.h>`, and the names C23 reserves for it (7.33.1). A value is a `float _Complex` or a `double _Complex`; the header is C99, not C++.
 
-The least `N` each has (every larger one exists as well), with its timing as in the README, latency / throughput in core cycles of an Apple M4 on typical inputs, beside the best of the libraries, each marked by the library it comes from: ᵃ Apple's libm, ᵍ glibc, ᵐ musl and ˢ GSL (binary64 only). [timings.md](timings.md) says how they were measured, and [complex-timings.md](complex-timings.md) has all of them.
+The least `N` each has (every larger one exists as well), with its timing as in the README, latency / throughput in core cycles of an Apple M4 on typical inputs, beside the best of the libraries, each marked by the library it comes from: ᵃ Apple's libm, ᵍ glibc, ᵐ musl, ˢ GSL (binary64 only) and ᵏ Cephes. [timings.md](timings.md) says how they were measured, and [complex-timings.md](complex-timings.md) has all of them.
 
 <!-- table: tools/complex_table.py -->
 | Function | Best libm (`f`) | binary32 (`f`) | Best libm | binary64 |
@@ -45,7 +45,7 @@ The least `N` each has (every larger one exists as well), with its timing as in 
 | `ctan` | 124ᵃ / 37.7ᵃ | `_pe0`: 80.0 / 46.7 | 123ᵃ / 39.6ᵃ | `_pe4`: 74.0 / 46.6 |
 | `ctanh` | 119ᵃ / 36.6ᵃ | `_pe0`: 80.1 / 46.8 | 118ᵃ / 37.8ᵃ | `_pe4`: 74.3 / 46.1 |
 | `ctanpi` | — | `_pe0`: 96.5 / 58.5 | — | `_pe5`: 99.5 / 63.5 |
-| `ctgamma` | — | `_pn0k`: 289 / 191 | — | `_pn8k`: 282 / 189 |
+| `ctgamma` | 726ᵏ / 650ᵏ | `_pn0k`: 289 / 191 | 1042ᵏ / 991ᵏ | `_pn8k`: 282 / 189 |
 <!-- end -->
 
 `crootn(z, n)` takes an `int64_t n`, as `rootn` does.

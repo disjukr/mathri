@@ -75,7 +75,8 @@ Mathri is built from `c/` with `-O3 -DMATHRI_IMPLS=1` (`c/Makefile` adds `-std=c
 `-O3 -std=gnu99 -ffp-contract=off -fno-math-errno`, all with Apple clang 21.0.0 (clang-2100.3.34.2) on
 macOS 27.0.1, whose default target is `-mcpu=apple-m1`. A Mathri cell of `docs/` gives the program with
 FMA and, in parentheses, its FMA-free variant (— where that build has no such program); the tables of
-functions give the FMA build alone, in round-to-nearest. All timings were taken on 2026-12-26.
+functions give the FMA build alone, in round-to-nearest. All timings were taken on 2026-12-26, but for
+Cephes', on 2026-12-27.
 
 `tools/bench_table.sh OUTDIR` runs the twelve builds (Mathri with and without FMA and the libraries, in four
 modes), `tools/doc_tables.py --import OUTDIR` puts their timings into the files below, and
@@ -126,10 +127,12 @@ in `claims.tsv` says that its authors hold it to be.
 **`claims.tsv`** (`tools/libm_claims.py`) has the errors, in ulps, that the documentation or the source of the
 library gives, for each mode. `kind` is `cr` (correctly rounded, in this mode), `stated` (a bound or a worst
 case), `tested` (the largest error the authors recorded in their tests, which is no bound: glibc's
-`libm-test-ulps`, in whole ulps, where 0 stands for a function without an entry; and LLVM-libc's "1 ULP") or
-`none`. Apple says nothing, GSL only that its elliptic integrals have a relative error of about
-2·10<sup>-16</sup>, and musl gives numbers for 14 functions. CORE-MATH is left out: all of its functions
-are correctly rounded. So is Mathri: the names of its functions say it, and the theorems prove it.
+`libm-test-ulps`, in whole ulps, where 0 stands for a function without an entry; LLVM-libc's "1 ULP"; and the
+peak relative errors in the comments of Cephes, as the most ulps they can be) or `none`. Apple says nothing, GSL
+only that its elliptic integrals have a relative error of about 2·10<sup>-16</sup>, and musl gives numbers for
+14 functions. Cephes' numbers for the complex functions, relative to the modulus, and for `lgam`, partly
+absolute, are left out. CORE-MATH has no rows: all of its functions are correctly rounded. So is Mathri: the
+names of its functions say it, and the theorems prove it.
 
 **`accuracy.tsv`** (`tests/bench_accuracy.c`, `tools/libm_accuracy.py`) has the errors measured on the
 2<sup>18</sup> inputs of each domain above, in the four modes. The error is the distance from the exact value
@@ -150,12 +153,12 @@ round-to-nearest are of the wrong kind. glibc's recorded errors are exceeded for
 
 A library's cell is one timing, of a build for a target with FMA, as every AArch64 is: compare it with
 Mathri's timing with FMA, not with the one in parentheses. A docs table lists, before the programs
-of each function, the rows of the libraries that have it: Apple, glibc, musl, LLVM-libc, CORE-MATH, then
-GSL. In a column **Best libm** each is marked: ᵃ Apple, ᶜ CORE-MATH, ᵍ glibc, ᴸ LLVM-libc, ᵐ musl, ˢ GSL. The
-column compares speed alone: of these only CORE-MATH (and LLVM-libc for most of its
-functions) promises correct rounding, and GSL's errors can be many ulps.
+of each function, the rows of the libraries that have it: Apple, glibc, musl, LLVM-libc, CORE-MATH, GSL,
+then Cephes. In a column **Best libm** each is marked: ᵃ Apple, ᶜ CORE-MATH, ᵍ glibc, ᴸ LLVM-libc, ᵐ musl, ˢ GSL,
+ᵏ Cephes. The column compares speed alone: of these only CORE-MATH (and LLVM-libc for most of its
+functions) promises correct rounding, and the errors of GSL and Cephes can be many ulps.
 
-musl, LLVM-libc, GSL and CORE-MATH are static libraries that `tools/bench_libs.sh` downloads and builds, with
+musl, LLVM-libc, GSL, Cephes and CORE-MATH are static libraries that `tools/bench_libs.sh` downloads and builds, with
 the same Apple clang, for the same default target and with `-O3`, whatever their own default is, so that they
 differ from Mathri in the source only.
 
@@ -222,9 +225,31 @@ the same inputs and counts differently), so they need not match CORE-MATH's publ
 The [GNU Scientific Library](https://www.gnu.org/software/gsl/) 2.9, with its error handler off. It is here for
 the special functions, but also has some functions of ISO C, real and complex: the function `gsl_sf_<f>`
 where there is one, else that of `gsl_math.h`. A row gives the name. All are binary64: a
-binary32 special function, which no other library here has, is compared with the binary64 one, its result
+binary32 special function is compared with the binary64 one, its result
 rounded to binary32. `pown` is compared with `gsl_pow_int`, whose `n` is an `int`, on the typical domain
 only. GSL calls the system's libm (Apple's) for the elementary functions.
+
+### Cephes
+
+The [Cephes](https://www.netlib.org/cephes/) library of Stephen L. Moshier, from the archives `cmath`, `single`, `cprob`,
+`ellf`, `misc` and `c9x-complex` of netlib (which carry no version; `tools/bench_libs.sh` has their checksums).
+Every external name gets the prefix `cephes_`, so that its functions call each other and not the system's. `sqrt`
+is the instruction, as its makefile takes assembly for it; `floor`, `frexp` and `ldexp` are Cephes' own, in C.
+Its `mtherr`, which prints a line for every error, is replaced by one that prints nothing. `ANSIC` is defined for
+every file: `chbevlf.c` lacks it, and `i0f`, `i1f` and `rgammaf` are wrong without it.
+
+A row gives Cephes' name. Some functions are called through a wrapper: `comp_ellint_1` and `comp_ellint_2` are `ellpk`
+and `ellpe` of `1 - k²`, `trigammaf` is `zetaf(2, x)`, `expint_e1f` is `expnf(1, x)`, `hypotf` is `cabsf`, and `shif`,
+`fresnel_sf` and `fresnel_cf` are one of the two results of `shichif` and `fresnlf`. Left out are:
+
+- on the log-uniform domain, `pown` (`powi`, whose `n` is an `int`) and `tgammaf`: `gammaf` never returns for
+  `x ≥ 2^24`, which it reduces by subtracting 1;
+- `spence` and `ei`, which are not defined on the whole domain of `dilogf` and `expintf`;
+- `cacosh`, which is `i·acos(z)`, on half of the plane another branch than C's.
+
+The timings on the log-uniform domain flatter Cephes where it gives up on large arguments: `sin`, `cos` and `tan`
+return 0 beyond 2<sup>30</sup> (`sinf` and `cosf` from 2<sup>24</sup>, `tanf` beyond 8192), `sindg`, `cosdg` and `tandg` beyond
+10<sup>14</sup> (from 2<sup>24</sup> in binary32). `accuracy.tsv` has these errors.
 
 ## The machine
 
