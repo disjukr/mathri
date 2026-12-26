@@ -22,10 +22,10 @@ variable {c : Cfg} {ρ : ℝ} {a b r : AV} {z w Z W : ℝ}
 
 /-! ## Rounding -/
 
-private theorem S_zpow : S = 2 ^ (256 : ℤ) := by rw [S_eq]; norm_cast
+theorem S_zpow : S = 2 ^ (256 : ℤ) := by rw [S_eq]; norm_cast
 
 /-- `ρ^p` is `0` with `p > 0`, or not tiny. -/
-private theorem pow_low (ok : c.Ok ρ) {p : Nat} (hp : 256 + c.L * p ≤ 900) :
+theorem pow_low (ok : c.Ok ρ) {p : Nat} (hp : 256 + c.L * p ≤ 900) :
     (ρ ^ p = 0) ∨ (2 : ℝ) ^ (-644 : ℤ) ≤ ρ ^ p := by
   rcases Nat.eq_zero_or_pos p with rfl | hp0
   · right; rw [pow_zero]; exact zpow_le_one_of_nonpos₀ (by norm_num) (by norm_num)
@@ -110,7 +110,7 @@ private theorem two_pow_1200 : (2 : ℝ) ^ (1200 : ℕ) = 2 ^ (944 : ℤ) * S :=
   rw [S_zpow, ← zpow_add₀ (by norm_num), ← zpow_natCast]; norm_num
 
 /-- The value is below `2^944`. -/
-private theorem size_le (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hB : a.m + a.e ≤ 2 ^ 1200) :
+theorem size_le (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hB : a.m + a.e ≤ 2 ^ 1200) :
     |z| ≤ 2 ^ (944 : ℤ) := by
   have h1 := h.val_le
   have h2 : ((a.m : ℝ) + a.e) ≤ 2 ^ (1200 : ℕ) := by exact_mod_cast hB
@@ -120,7 +120,7 @@ private theorem size_le (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hB : a.m + a.e ≤ 
   rw [two_pow_1200] at h2
   exact le_of_mul_le_mul_right (by linarith only [h1, h2, h3]) S_pos
 
-private theorem pow944 : (2 : ℝ) ^ (944 : ℤ) ≤ 2 ^ (1023 : ℤ) :=
+theorem pow944 : (2 : ℝ) ^ (944 : ℤ) ≤ 2 ^ (1023 : ℤ) :=
   zpow_le_zpow_right₀ (by norm_num) (by norm_num)
 
 private theorem delta_spec (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hL : 256 + c.L * a.p ≤ 900) :
@@ -343,7 +343,7 @@ private theorem split_holds (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hr : a.rnd c = 
   · simp
 
 /-- A value is zero or at least `2^-low`. -/
-private theorem low_holds (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hl : a.low c ≤ 900) :
+theorem low_holds (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hl : a.low c ≤ 900) :
     z = 0 ∨ (2 : ℝ) ^ (-(a.low c : ℤ)) ≤ |z| := by
   have hS := S_pos
   have grid : a.g < 1074 → z = 0 ∨ (2 : ℝ) ^ (-(a.g : ℤ)) ≤ |z| := fun hg => by
@@ -387,7 +387,7 @@ private theorem low_holds (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hl : a.low c ≤ 
 
 /-! ## Operands -/
 
-private theorem goods_get : ∀ {as : List AV} {xs : List Binary64} {Xs : List ℝ}, Goods ρ as xs Xs →
+theorem goods_get : ∀ {as : List AV} {xs : List Binary64} {Xs : List ℝ}, Goods ρ as xs Xs →
     ∀ {i : Nat} {a : AV}, as[i]? = some a → a.Good ρ (xs.getD i (word 0)) (Xs.getD i 0)
   | a :: as, x :: xs, X :: Xs, h, 0, _, hi => by
     simp only [List.getElem?_cons_zero, Option.some.injEq] at hi
@@ -397,7 +397,7 @@ private theorem goods_get : ∀ {as : List AV} {xs : List Binary64} {Xs : List �
     exact goods_get h.2 hi
   | [], _, _, _, _, _, hi => by simp at hi
 
-private theorem word_zero : Fin64 (word 0) ∧ val (word 0) = 0 := by
+theorem word_zero : Fin64 (word 0) ∧ val (word 0) = 0 := by
   have := of_decodes (w := 0) (q := 0) (by decide +kernel)
   exact ⟨this.1, by rw [this.2]; norm_num⟩
 
@@ -479,7 +479,7 @@ theorem cstE_good {w e : Nat} (h : cstE w e = some a) {X : ℝ} (hX : |val (word
     rwa [mul_one] at this
   · exact hX
 
-private theorem arg_good {as : List AV} {xs : List Binary64} {Xs : List ℝ} (h : Goods ρ as xs Xs)
+theorem arg_good {as : List AV} {xs : List Binary64} {Xs : List ℝ} (h : Goods ρ as xs Xs)
     {x : Arg} (hx : x.av as = some a) : a.Good ρ (x.get xs) (x.ideal Xs) := by
   cases x with
   | v i => exact goods_get h hx
@@ -492,7 +492,7 @@ private theorem arg_good {as : List AV} {xs : List Binary64} {Xs : List ℝ} (h 
 
 /-! ## Operations -/
 
-private theorem sum2_cond (ok : c.Ok ρ) (ha : a.Holds ρ z Z) (hb : b.Holds ρ w W)
+theorem sum2_cond (ok : c.Ok ρ) (ha : a.Holds ρ z Z) (hb : b.Holds ρ w W)
     (h : a.zero ∨ b.zero ∨ (b.lower c (a.com b)).m + (b.lower c (a.com b)).e +
       (a.lower c (a.com b)).e + 1 ≤ (a.lower c (a.com b)).l) (hL : 256 + c.L * a.com b ≤ 900) :
     z = 0 ∨ w = 0 ∨ (|w| ≤ |z| ∧ (2 : ℝ) ^ (-1000 : ℤ) ≤ |z|) := by
@@ -602,7 +602,7 @@ theorem op_good (ok : c.Ok ρ) {as rs : List AV} {xs : List Binary64} {Xs : List
     obtain ⟨H1, H2⟩ := split_holds ok Hp hr (mul_val fs)
     exact ⟨⟨ft, by rw [vt]; exact H1⟩, ⟨fs, H2⟩, trivial⟩
 
-private theorem goods_append : ∀ {as bs : List AV} {xs ys : List Binary64} {Xs Ys : List ℝ},
+theorem goods_append : ∀ {as bs : List AV} {xs ys : List Binary64} {Xs Ys : List ℝ},
     Goods ρ as xs Xs → Goods ρ bs ys Ys → Goods ρ (as ++ bs) (xs ++ ys) (Xs ++ Ys)
   | [], _, [], _, [], _, _, h => h
   | _ :: _, _, _ :: _, _, _ :: _, _, h, h' => ⟨h.1, goods_append h.2 h'⟩

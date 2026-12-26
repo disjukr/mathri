@@ -3244,6 +3244,7 @@ public import Mathri.IR.LinNoFail
 public import Mathri.IR.SL
 public import Mathri.IR.SL.Bound
 public import Mathri.IR.SL.Exact
+public import Mathri.IR.SL.Mode
 public import Mathri.IR.SL.Sound
 public import Mathri.Log.F32.CR.CellPoly.Err
 public import Mathri.Log.F32.CR.CellPoly.Gen
