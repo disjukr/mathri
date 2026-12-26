@@ -14,7 +14,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_asin_p0_full_nf(double x
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
   const double kd1 = k_f64[1];
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const uint64_t ux = mathri_bits64(x);
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x3ff0000000000000)) {

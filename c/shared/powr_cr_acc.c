@@ -10,7 +10,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_powr_cr_acc(const char *
   const uint64_t uy = mathri_bits64(y);
   const uint64_t ax = mathri_low64(ux, 63);
   const uint64_t ay = mathri_low64(uy, 63);
-  // NaN arguments give NaN; x < 0 is invalid
+  // NaN arguments give NaN; x < 0 gives NaN
   if (UINT64_C(0x7ff0000000000000) < ax) {
     return mathri_double(UINT64_C(0x7ff8000000000000));
   } else {
@@ -23,7 +23,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_powr_cr_acc(const char *
       } else {
         // yneg: sign of y. yz: y = +-0
 
-        // x = +-0: invalid for y = 0, +inf for y < 0, else +0
+        // x = +-0: NaN for y = 0, +inf for y < 0, else +0
         if (ax == 0) {
           if (ay == 0) {
             mathri_flag_invalid_d(x);
@@ -41,7 +41,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_powr_cr_acc(const char *
             }
           }
         } else {
-          // x = +inf: invalid for y = 0, +0 for y < 0, else +inf
+          // x = +inf: NaN for y = 0, +0 for y < 0, else +inf
           if (ax == UINT64_C(0x7ff0000000000000)) {
             if (ay == 0) {
               mathri_flag_invalid_d(x);
@@ -63,7 +63,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_powr_cr_acc(const char *
                   return mathri_double(v0);
                 }
               } else {
-                // y = +-inf: invalid for x = 1, else +inf or +0 by x < 1 and the sign of y
+                // y = +-inf: NaN for x = 1, else +inf or +0 by x < 1 and the sign of y
                 if (ax == UINT64_C(0x3ff0000000000000)) {
                   mathri_flag_invalid_d(x);
                   return mathri_double(UINT64_C(0x7ff8000000000000));

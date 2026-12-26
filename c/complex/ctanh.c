@@ -71,7 +71,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_ctanh_pe4(double x, double 
         return (struct mathri_c64){ mathri_seld_ltd(x, 0.0, -0x1p0, 0x1p0), v7 };
       }
     } else {
-      // y infinite or NaN, x finite: NaN, invalid for an infinite y; re = x where x = +-0.
+      // y infinite or NaN, x finite: NaN; re = x where x = +-0.
       double v11;
       if (mathri_expect(mathri_abits64(x) == 0, 1)) {
         v11 = x;

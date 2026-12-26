@@ -62,7 +62,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_compoundnf_p0_full(float 
       }
     }
   } else {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     if (n == 0) {
       if (ux - 0xbf800001 < 0x40000000) {
         mathri_flag_invalid_f(x);
@@ -71,7 +71,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_compoundnf_p0_full(float 
         return mathri_float(0x3f800000);
       }
     } else {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       if (ux == 0xbf800000) {
         if (UINT64_C(0x7fffffffffffffff) < n) {
           mathri_flag_divbyzero_f(0.0f);
@@ -80,8 +80,8 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_compoundnf_p0_full(float 
           return mathri_float(0);
         }
       } else {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         if (ux == 0x7f800000) {
           return mathri_self_lt64(UINT64_C(0x7fffffffffffffff), n, mathri_float(0), mathri_float(0x7f800000));
         } else {

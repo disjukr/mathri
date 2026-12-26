@@ -27,7 +27,7 @@ MATHRI_IMPL double mathri_impl_asinh_p1(double x) {
   const double kd9 = k_f64[9];
   const double kd10 = k_f64[10];
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const uint64_t ux = mathri_bits64(x);
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x7ff0000000000000)) {
@@ -203,7 +203,7 @@ MATHRI_IMPL double mathri_impl_asinh_p1(double x) {
   const double kd9 = k_f64[9];
   const double kd10 = k_f64[10];
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const uint64_t ux = mathri_bits64(x);
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x7ff0000000000000)) {
@@ -314,7 +314,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_asinh_p1_x2(mathri_f64x2 x) {
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const mv_u64x2 ux = mv_bits_f64x2(xv);
   const mv_u64x2 ax = mv_and_u64x2(ux, k_u64x2[7]);
   const mv_mdx2 v0 = mv_ult_u64x2(ax, k_u64x2[0]);
@@ -486,7 +486,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_asinh_p1_x2(mathri_f64x2 x) {
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const mv_u64x2 ux = mv_bits_f64x2(xv);
   const mv_u64x2 ax = mv_and_u64x2(ux, k_u64x2[8]);
   const mv_mdx2 v0 = mv_ult_u64x2(ax, k_u64x2[0]);
@@ -606,7 +606,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_asinh_p1_x4(mathri_f64x4 x) {
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const mv_u64x4 ux = mv_bits_f64x4(xv);
   const mv_u64x4 ax = mv_and_u64x4(ux, k_u64x4[7]);
   const mv_mdx4 v0 = mv_ult_u64x4(ax, k_u64x4[0]);
@@ -778,7 +778,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_asinh_p1_x4(mathri_f64x4 x) {
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const mv_u64x4 ux = mv_bits_f64x4(xv);
   const mv_u64x4 ax = mv_and_u64x4(ux, k_u64x4[8]);
   const mv_mdx4 v0 = mv_ult_u64x4(ax, k_u64x4[0]);
@@ -899,7 +899,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_asinh_p1_x8(mathri_f64x8 x) {
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const mv_u64x8 ux = mv_bits_f64x8(xv);
   const mv_u64x8 ax = mv_and_u64x8(ux, k_u64x8[7]);
   const mv_mdx8 v0 = mv_ult_u64x8(ax, k_u64x8[0]);
@@ -1071,7 +1071,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_asinh_p1_x8(mathri_f64x8 x) {
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   // asinh is odd: the kernel on a = |x|, with the sign of x put back. A tiny x is its
-  // own result (underflow flag); infinity and NaN return x.
+  // own result; infinity and NaN return x.
   const mv_u64x8 ux = mv_bits_f64x8(xv);
   const mv_u64x8 ax = mv_and_u64x8(ux, k_u64x8[8]);
   const mv_mdx8 v0 = mv_ult_u64x8(ax, k_u64x8[0]);

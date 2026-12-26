@@ -78,7 +78,7 @@ MATHRI_IMPL double mathri_impl_rsqrt_cr_int(double x) {
     // the last place of b: bh + t is in the rounding cell of 1/sqrt(m).
     return mathri_double(((Eb - 1) << 52) + (b >> 1)) + mathri_i2d(((b & 1) << 1) + side) * mathri_double((Eb - 54) << 52);
   } else {
-    // +-0 gives +-inf (divide by zero), +inf +0, x < 0 and NaN give NaN (invalid).
+    // +-0 gives +-inf, +inf +0, x < 0 and NaN give NaN.
     if ((w << 1) == 0) {
       mathri_flag_divbyzero_d(x);
       return mathri_double((w & UINT64_C(0x8000000000000000)) | UINT64_C(0x7ff0000000000000));
@@ -182,7 +182,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_rsqrt_cr_int_x2(mathri_f64x2 x) {
     v30 = mv_add_f64x2(mv_ofbits_u64x2(mv_add_u64x2(mv_shl_u64x2(mv_sub_u64x2(Eb, k_u64x2[0]), 52), mv_shr_u64x2(b, 1))), mv_mul_f64x2(mv_cvtd_u64x2(mv_add_u64x2(mv_shl_u64x2(mv_and_u64x2(b, k_u64x2[0]), 1), side)), mv_ofbits_u64x2(mv_shl_u64x2(mv_sub_u64x2(Eb, k_u64x2[2]), 52))));
   }
   if (mv_any_mdx2(v2)) {
-    // +-0 gives +-inf (divide by zero), +inf +0, x < 0 and NaN give NaN (invalid).
+    // +-0 gives +-inf, +inf +0, x < 0 and NaN give NaN.
     const mv_mdx2 v23 = mv_eq_u64x2(mv_shl_u64x2(w, 1), k_u64x2[10]);
     const mv_mdx2 v25 = mv_andn_mdx2(v2, v23);
     mv_f64x2 v29 = mv_zero_f64x2();
@@ -286,7 +286,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_rsqrt_cr_int_x4(mathri_f64x4 x) {
     v30 = mv_add_f64x4(mv_ofbits_u64x4(mv_add_u64x4(mv_shl_u64x4(mv_sub_u64x4(Eb, k_u64x4[0]), 52), mv_shr_u64x4(b, 1))), mv_mul_f64x4(mv_cvtd_u64x4(mv_add_u64x4(mv_shl_u64x4(mv_and_u64x4(b, k_u64x4[0]), 1), side)), mv_ofbits_u64x4(mv_shl_u64x4(mv_sub_u64x4(Eb, k_u64x4[2]), 52))));
   }
   if (mv_any_mdx4(v2)) {
-    // +-0 gives +-inf (divide by zero), +inf +0, x < 0 and NaN give NaN (invalid).
+    // +-0 gives +-inf, +inf +0, x < 0 and NaN give NaN.
     const mv_mdx4 v23 = mv_eq_u64x4(mv_shl_u64x4(w, 1), k_u64x4[10]);
     const mv_mdx4 v25 = mv_andn_mdx4(v2, v23);
     mv_f64x4 v29 = mv_zero_f64x4();
@@ -391,7 +391,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_rsqrt_cr_int_x8(mathri_f64x8 x) {
     v30 = mv_add_f64x8(mv_ofbits_u64x8(mv_add_u64x8(mv_shl_u64x8(mv_sub_u64x8(Eb, k_u64x8[0]), 52), mv_shr_u64x8(b, 1))), mv_mul_f64x8(mv_cvtd_u64x8(mv_add_u64x8(mv_shl_u64x8(mv_and_u64x8(b, k_u64x8[0]), 1), side)), mv_ofbits_u64x8(mv_shl_u64x8(mv_sub_u64x8(Eb, k_u64x8[2]), 52))));
   }
   if (mv_any_mdx8(v2)) {
-    // +-0 gives +-inf (divide by zero), +inf +0, x < 0 and NaN give NaN (invalid).
+    // +-0 gives +-inf, +inf +0, x < 0 and NaN give NaN.
     const mv_mdx8 v23 = mv_eq_u64x8(mv_shl_u64x8(w, 1), k_u64x8[10]);
     const mv_mdx8 v25 = mv_andn_mdx8(v2, v23);
     mv_f64x8 v29 = mv_zero_f64x8();

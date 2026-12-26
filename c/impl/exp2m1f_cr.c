@@ -20,7 +20,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_exp2m1f_cr_slow(fl
   const double kd11 = k_f64[11];
   const double kd12 = k_f64[12];
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const uint32_t ux = mathri_bits(x);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   if ((ux & 0x7fffffff) < 0x7f800000) {
@@ -101,7 +101,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_exp2m1f_cr_cell(fl
   const double kd11 = k_f64[11];
   const double kd12 = k_f64[12];
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const uint32_t ux = mathri_bits(x);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   if ((ux & 0x7fffffff) < 0x7f800000) {
@@ -252,7 +252,7 @@ MATHRI_IMPL float mathri_impl_exp2m1f_cr(float x) {
     }
   } else {
     // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-    // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+    // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
     const uint32_t ux_1 = mathri_bits(x);
     // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
     if ((ux_1 & 0x7fffffff) < 0x7f800000) {
@@ -432,7 +432,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_exp2m1f_cr_x4(mathri_f32x4 x) {
   }
   if (mv_any_mx4(v5)) {
     // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-    // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+    // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
     const mv_u32x4 ux_1 = mv_bits_f32x4(xv);
     // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
     const mv_mx4 v16 = mv_ult_u32x4(mv_and_u32x4(ux_1, k_u32x4[0]), k_u32x4[4]);
@@ -636,7 +636,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_exp2m1f_cr_x8(mathri_f32x8 x) {
   }
   if (mv_any_mx8(v5)) {
     // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-    // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+    // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
     const mv_u32x8 ux_1 = mv_bits_f32x8(xv);
     // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
     const mv_mx8 v16 = mv_ult_u32x8(mv_and_u32x8(ux_1, k_u32x8[0]), k_u32x8[4]);
@@ -841,7 +841,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_exp2m1f_cr_x16(mathri_f32x16 x) {
   }
   if (mv_any_mx16(v5)) {
     // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-    // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+    // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
     const mv_u32x16 ux_1 = mv_bits_f32x16(xv);
     // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
     const mv_mx16 v16 = mv_ult_u32x16(mv_and_u32x16(ux_1, k_u32x16[0]), k_u32x16[4]);

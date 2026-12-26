@@ -54,8 +54,9 @@ MATHRI_IMPL float mathri_impl_tgammaf_cr_all(float x) {
     const uint64_t z = mathri_tab_tgammaf_cr_exc_val[(ux * 0x4dffe299) >> 21];
     return mathri_d2f(mathri_double(z));
   } else {
-    // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-    // (invalid); +inf gives +inf; NaN gives NaN.
+    // Special values: +-0 gives +-inf; a negative integer or -inf
+    // gives NaN;
+    // +inf gives +inf; NaN gives NaN.
     if ((ux & 0x7fffffff) < 0x7f800000) {
       if ((ux & 0x7fffffff) == 0) {
         mathri_flag_divbyzero_f(mathri_float(0));
@@ -362,8 +363,9 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tgammaf_cr_all_x4(mathri_f32x4 x) {
     v179 = mv_rnd_f64x4(mv_ofbits_u64x4(z));
   }
   if (mv_any_mx4(v2)) {
-    // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-    // (invalid); +inf gives +inf; NaN gives NaN.
+    // Special values: +-0 gives +-inf; a negative integer or -inf
+    // gives NaN;
+    // +inf gives +inf; NaN gives NaN.
     const mv_mx4 v3 = mv_ult_u32x4(mv_and_u32x4(ux, k_u32x4[1]), k_u32x4[2]);
     const mv_mx4 v4 = mv_and_mx4(v2, v3);
     const mv_mx4 v5 = mv_andn_mx4(v2, v3);
@@ -611,8 +613,9 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tgammaf_cr_all_x8(mathri_f32x8 x) {
     v179 = mv_rnd_f64x8(mv_ofbits_u64x8(z));
   }
   if (mv_any_mx8(v2)) {
-    // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-    // (invalid); +inf gives +inf; NaN gives NaN.
+    // Special values: +-0 gives +-inf; a negative integer or -inf
+    // gives NaN;
+    // +inf gives +inf; NaN gives NaN.
     const mv_mx8 v3 = mv_ult_u32x8(mv_and_u32x8(ux, k_u32x8[1]), k_u32x8[2]);
     const mv_mx8 v4 = mv_and_mx8(v2, v3);
     const mv_mx8 v5 = mv_andn_mx8(v2, v3);
@@ -861,8 +864,9 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tgammaf_cr_all_x16(mathri_f32x16 x) {
     v179 = mv_rnd_f64x16(mv_ofbits_u64x16(z));
   }
   if (mv_any_mx16(v2)) {
-    // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-    // (invalid); +inf gives +inf; NaN gives NaN.
+    // Special values: +-0 gives +-inf; a negative integer or -inf
+    // gives NaN;
+    // +inf gives +inf; NaN gives NaN.
     const mv_mx16 v3 = mv_ult_u32x16(mv_and_u32x16(ux, k_u32x16[1]), k_u32x16[2]);
     const mv_mx16 v4 = mv_and_mx16(v2, v3);
     const mv_mx16 v5 = mv_andn_mx16(v2, v3);

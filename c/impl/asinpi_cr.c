@@ -268,7 +268,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_asinpi_rest(doubl
     if (ax < UINT64_C(0x3ff0000000000001)) {
       return mathri_flipsignd(0x1p-1, ux);
     } else {
-      // Outside [-1, 1], or NaN: NaN, with invalid.
+      // Outside [-1, 1], or NaN: NaN.
       mathri_flag_invalid_d(x);
       return mathri_double(UINT64_C(0x7ff8000000000000));
     }
@@ -441,7 +441,7 @@ MATHRI_IMPL double mathri_impl_asinpi_cr(double x) {
     if (ax < UINT64_C(0x3ff0000000000001)) {
       return mathri_flipsignd(0x1p-1, ux);
     } else {
-      // Outside [-1, 1], or NaN: NaN, with invalid.
+      // Outside [-1, 1], or NaN: NaN.
       mathri_flag_invalid_d(x);
       return mathri_double(UINT64_C(0x7ff8000000000000));
     }

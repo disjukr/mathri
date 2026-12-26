@@ -31,7 +31,7 @@ MATHRI_IMPL double mathri_impl_log2p1_cr_base2(double x) {
   // Small |x| take their own arm, finite x > -1 the main one. +inf is returned, -1 gives
   // -inf, and x < -1 or NaN give NaN.
   if (ax < UINT64_C(0x3c30000000000000)) {
-    // |x| < 2^-60: the integer accurate path decides; raise underflow.
+    // |x| < 2^-60: the integer accurate path decides.
     const double r = mathri_log2p1_accurate_small(ux);
     mathri_flag_underflow_d(r);
     return r;
@@ -167,7 +167,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_log2p1_cr_base2_x2(mathri_f64x2 x) {
   const mv_mdx2 v2 = mv_not_mdx2(v0);
   mv_f64x2 v73 = mv_zero_f64x2();
   if (mv_any_mdx2(v1)) {
-    // |x| < 2^-60: the integer accurate path decides; raise underflow.
+    // |x| < 2^-60: the integer accurate path decides.
     uint64_t v3[2];
     mv_store_u64x2(v3, ux);
     double v5[2] = {0};
@@ -384,7 +384,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_log2p1_cr_base2_x4(mathri_f64x4 x) {
   const mv_mdx4 v2 = mv_not_mdx4(v0);
   mv_f64x4 v73 = mv_zero_f64x4();
   if (mv_any_mdx4(v1)) {
-    // |x| < 2^-60: the integer accurate path decides; raise underflow.
+    // |x| < 2^-60: the integer accurate path decides.
     uint64_t v3[4];
     mv_store_u64x4(v3, ux);
     double v5[4] = {0};
@@ -602,7 +602,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_log2p1_cr_base2_x8(mathri_f64x8 x) {
   const mv_mdx8 v2 = mv_not_mdx8(v0);
   mv_f64x8 v73 = mv_zero_f64x8();
   if (mv_any_mdx8(v1)) {
-    // |x| < 2^-60: the integer accurate path decides; raise underflow.
+    // |x| < 2^-60: the integer accurate path decides.
     uint64_t v3[8];
     mv_store_u64x8(v3, ux);
     double v5[8] = {0};

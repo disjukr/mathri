@@ -47,8 +47,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_atanhf_cr_slow(flo
       const double y = (mathri_fma(kd_, kd1, mathri_double(mathri_tab_atanhf_log_hi[(uint32_t)(vb >> 45) & 127])) + (mathri_fma(kd_, kd2, mathri_double(mathri_tab_atanhf_log_lo[(uint32_t)(vb >> 45) & 127])) + mathri_fma(r2, mathri_fma(r4, mathri_fma(r_1, kd3, kd4), mathri_fma(r2, mathri_fma(r_1, kd5, kd6), mathri_fma(r_1, kd7, kd8))), r_1))) * 0x1p-1;
       return mathri_d2f(mathri_negd_lt32(ax, ux, y));
     } else {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       if (ax == 0x3f800000) {
         return x / 0.0f;
       } else {
@@ -167,8 +167,8 @@ MATHRI_IMPL float mathri_impl_atanhf_cr(float x) {
       const double y = (kd_ * kd1 + mathri_double(mathri_tab_atanhf_log_hi[(uint32_t)(vb >> 45) & 127]) + (kd_ * kd2 + mathri_double(mathri_tab_atanhf_log_lo[(uint32_t)(vb >> 45) & 127]) + (r + r2 * (kd3 + r_1 * kd4 + r2 * (kd5 + r_1 * kd6) + r4 * (kd7 + r_1 * kd8))))) * 0x1p-1;
       return mathri_d2f(mathri_negd_lt32(ax, ux, y));
     } else {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       if (ax == 0x3f800000) {
         return x / 0.0f;
       } else {
@@ -235,8 +235,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_atanhf_cr_x4(mathri_f32x4 x) {
       v12 = mv_rnd_f64x4(mv_sel_f64x4(v6, mv_neg_f64x4(y), y));
     }
     if (mv_any_mx4(v5)) {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       const mv_mx4 v9 = mv_eq_u32x4(ax, k_u32x4[1]);
       v12 = mv_sel_f32x4(v3, v12, mv_sel_f32x4(v9, mv_div_f32x4(xv, k_f32x4[0]), mv_ofbits_u32x4(k_u32x4[3])));
     }
@@ -296,8 +296,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_atanhf_cr_x4(mathri_f32x4 x) {
       v12 = mv_rnd_f64x4(mv_sel_f64x4(v6, mv_neg_f64x4(y), y));
     }
     if (mv_any_mx4(v5)) {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       const mv_mx4 v9 = mv_eq_u32x4(ax, k_u32x4[1]);
       v12 = mv_sel_f32x4(v3, v12, mv_sel_f32x4(v9, mv_div_f32x4(xv, k_f32x4[0]), mv_ofbits_u32x4(k_u32x4[3])));
     }
@@ -363,8 +363,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_atanhf_cr_x8(mathri_f32x8 x) {
       v12 = mv_rnd_f64x8(mv_sel_f64x8(v6, mv_neg_f64x8(y), y));
     }
     if (mv_any_mx8(v5)) {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       const mv_mx8 v9 = mv_eq_u32x8(ax, k_u32x8[1]);
       v12 = mv_sel_f32x8(v3, v12, mv_sel_f32x8(v9, mv_div_f32x8(xv, k_f32x8[0]), mv_ofbits_u32x8(k_u32x8[3])));
     }
@@ -424,8 +424,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_atanhf_cr_x8(mathri_f32x8 x) {
       v12 = mv_rnd_f64x8(mv_sel_f64x8(v6, mv_neg_f64x8(y), y));
     }
     if (mv_any_mx8(v5)) {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       const mv_mx8 v9 = mv_eq_u32x8(ax, k_u32x8[1]);
       v12 = mv_sel_f32x8(v3, v12, mv_sel_f32x8(v9, mv_div_f32x8(xv, k_f32x8[0]), mv_ofbits_u32x8(k_u32x8[3])));
     }
@@ -492,8 +492,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_atanhf_cr_x16(mathri_f32x16 x) {
       v12 = mv_rnd_f64x16(mv_sel_f64x16(v6, mv_neg_f64x16(y), y));
     }
     if (mv_any_mx16(v5)) {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       const mv_mx16 v9 = mv_eq_u32x16(ax, k_u32x16[1]);
       v12 = mv_sel_f32x16(v3, v12, mv_sel_f32x16(v9, mv_div_f32x16(xv, k_f32x16[0]), mv_ofbits_u32x16(k_u32x16[3])));
     }
@@ -553,8 +553,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_atanhf_cr_x16(mathri_f32x16 x) {
       v12 = mv_rnd_f64x16(mv_sel_f64x16(v6, mv_neg_f64x16(y), y));
     }
     if (mv_any_mx16(v5)) {
-      // |x| = 1: x/0 gives the infinity and raises divide-by-zero; |x| > 1 or NaN: quiet NaN,
-      // raising invalid unless x is a NaN
+      // |x| = 1: x/0 gives the infinity; |x| > 1 or
+      // NaN: quiet NaN
       const mv_mx16 v9 = mv_eq_u32x16(ax, k_u32x16[1]);
       v12 = mv_sel_f32x16(v3, v12, mv_sel_f32x16(v9, mv_div_f32x16(xv, k_f32x16[0]), mv_ofbits_u32x16(k_u32x16[3])));
     }

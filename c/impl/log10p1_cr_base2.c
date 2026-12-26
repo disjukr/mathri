@@ -52,7 +52,7 @@ MATHRI_IMPL double mathri_impl_log10p1_cr_base2(double x) {
         const double v1 = mathri_log10p1_accurate_tiny(ux_2);
         r = v1;
       }
-      // Flag underflow and inexact; test x instead of r when r is +-0.
+      // The result; where it is +-0, x is what tells a tiny input.
       mathri_flag_underflow_d(mathri_seld_eq64(mathri_abits64(r), 0, x, r));
       return r;
     }
@@ -154,7 +154,7 @@ MATHRI_IMPL double mathri_impl_log10p1_cr_base2(double x) {
               return lb;
             }
           } else {
-            // x >= 2^1020: the accurate path, flagged inexact (else
+            // x >= 2^1020: the accurate path (else
             // the fast path's T/X/ln 10 would underflow).
             const uint64_t ux_6 = ux;
             const double r_2 = mathri_log10p1_accurate(ux_6);
@@ -172,7 +172,7 @@ MATHRI_IMPL double mathri_impl_log10p1_cr_base2(double x) {
         }
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.
+      // x = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.
       if (ux == UINT64_C(0xbff0000000000000)) {
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0xfff0000000000000));
@@ -251,7 +251,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_log10p1_cr_base2_x2(mathri_f64x2 x) {
         const mv_f64x2 v20 = mv_load_f64x2(v17);
         r = mv_seld_f64x2(v6, r, v20);
       }
-      // Flag underflow and inexact; test x instead of r when r is +-0.
+      // The result; where it is +-0, x is what tells a tiny input.
       v22 = mv_seld_f64x2(v3, v22, r);
     }
     v98 = v22;
@@ -431,7 +431,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_log10p1_cr_base2_x2(mathri_f64x2 x) {
             v88 = v81;
           }
           if (mv_any_mdx2(v34)) {
-            // x >= 2^1020: the accurate path, flagged inexact (else
+            // x >= 2^1020: the accurate path (else
             // the fast path's T/X/ln 10 would underflow).
             const mv_u64x2 ux_6 = ux;
             uint64_t v82[2];
@@ -461,7 +461,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_log10p1_cr_base2_x2(mathri_f64x2 x) {
       v97 = v93;
     }
     if (mv_any_mdx2(v25)) {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.
+      // x = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.
       const mv_mdx2 v94 = mv_eq_u64x2(ux, k_u64x2[3]);
       v97 = mv_seld_f64x2(v23, v97, mv_seld_f64x2(v94, mv_ofbits_u64x2(k_u64x2[14]), mv_ofbits_u64x2(k_u64x2[13])));
     }
@@ -538,7 +538,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_log10p1_cr_base2_x4(mathri_f64x4 x) {
         const mv_f64x4 v20 = mv_load_f64x4(v17);
         r = mv_seld_f64x4(v6, r, v20);
       }
-      // Flag underflow and inexact; test x instead of r when r is +-0.
+      // The result; where it is +-0, x is what tells a tiny input.
       v22 = mv_seld_f64x4(v3, v22, r);
     }
     v98 = v22;
@@ -718,7 +718,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_log10p1_cr_base2_x4(mathri_f64x4 x) {
             v88 = v81;
           }
           if (mv_any_mdx4(v34)) {
-            // x >= 2^1020: the accurate path, flagged inexact (else
+            // x >= 2^1020: the accurate path (else
             // the fast path's T/X/ln 10 would underflow).
             const mv_u64x4 ux_6 = ux;
             uint64_t v82[4];
@@ -748,7 +748,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_log10p1_cr_base2_x4(mathri_f64x4 x) {
       v97 = v93;
     }
     if (mv_any_mdx4(v25)) {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.
+      // x = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.
       const mv_mdx4 v94 = mv_eq_u64x4(ux, k_u64x4[3]);
       v97 = mv_seld_f64x4(v23, v97, mv_seld_f64x4(v94, mv_ofbits_u64x4(k_u64x4[14]), mv_ofbits_u64x4(k_u64x4[13])));
     }
@@ -826,7 +826,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_log10p1_cr_base2_x8(mathri_f64x8 x) {
         const mv_f64x8 v20 = mv_load_f64x8(v17);
         r = mv_seld_f64x8(v6, r, v20);
       }
-      // Flag underflow and inexact; test x instead of r when r is +-0.
+      // The result; where it is +-0, x is what tells a tiny input.
       v22 = mv_seld_f64x8(v3, v22, r);
     }
     v98 = v22;
@@ -1006,7 +1006,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_log10p1_cr_base2_x8(mathri_f64x8 x) {
             v88 = v81;
           }
           if (mv_any_mdx8(v34)) {
-            // x >= 2^1020: the accurate path, flagged inexact (else
+            // x >= 2^1020: the accurate path (else
             // the fast path's T/X/ln 10 would underflow).
             const mv_u64x8 ux_6 = ux;
             uint64_t v82[8];
@@ -1036,7 +1036,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_log10p1_cr_base2_x8(mathri_f64x8 x) {
       v97 = v93;
     }
     if (mv_any_mdx8(v25)) {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.
+      // x = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.
       const mv_mdx8 v94 = mv_eq_u64x8(ux, k_u64x8[3]);
       v97 = mv_seld_f64x8(v23, v97, mv_seld_f64x8(v94, mv_ofbits_u64x8(k_u64x8[14]), mv_ofbits_u64x8(k_u64x8[13])));
     }

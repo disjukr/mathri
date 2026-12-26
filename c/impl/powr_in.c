@@ -13,7 +13,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_slow_r ma
   const uint64_t uy = mathri_bits64(y);
   const uint64_t ax = mathri_low64(ux, 63);
   const uint64_t ay = mathri_low64(uy, 63);
-  // NaN arguments give NaN; x < 0 is invalid
+  // NaN arguments give NaN; x < 0 gives NaN
   if (UINT64_C(0x7ff0000000000000) < ax) {
     const double z = mathri_double(UINT64_C(0x7ff8000000000000));
     return (struct mathri_powr_in_slow_r){ z, z };
@@ -29,7 +29,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_slow_r ma
       } else {
         // yneg: sign of y. yz: y = +-0
 
-        // x = +-0: invalid for y = 0, +inf for y < 0, else +0
+        // x = +-0: NaN for y = 0, +inf for y < 0, else +0
         if (ax == 0) {
           if (ay == 0) {
             mathri_flag_invalid_d(x);
@@ -51,7 +51,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_slow_r ma
             }
           }
         } else {
-          // x = +inf: invalid for y = 0, +0 for y < 0, else +inf
+          // x = +inf: NaN for y = 0, +0 for y < 0, else +inf
           if (ax == UINT64_C(0x7ff0000000000000)) {
             if (ay == 0) {
               mathri_flag_invalid_d(x);
@@ -82,7 +82,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_slow_r ma
                   return (struct mathri_powr_in_slow_r){ mathri_seld(neg, mathri_double(hi | UINT64_C(0x8000000000000000)), mathri_double(lo)), mathri_seld(neg, mathri_double(lo | UINT64_C(0x8000000000000000)), mathri_double(hi)) };
                 }
               } else {
-                // y = +-inf: invalid for x = 1, else +inf or +0 by x < 1 and the sign of y
+                // y = +-inf: NaN for x = 1, else +inf or +0 by x < 1 and the sign of y
                 if (ax == UINT64_C(0x3ff0000000000000)) {
                   mathri_flag_invalid_d(x);
                   const double z_12 = mathri_double(UINT64_C(0x7ff8000000000000));
@@ -231,7 +231,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_nofma_slo
   const uint64_t uy = mathri_bits64(y);
   const uint64_t ax = mathri_low64(ux, 63);
   const uint64_t ay = mathri_low64(uy, 63);
-  // NaN arguments give NaN; x < 0 is invalid
+  // NaN arguments give NaN; x < 0 gives NaN
   if (UINT64_C(0x7ff0000000000000) < ax) {
     const double z = mathri_double(UINT64_C(0x7ff8000000000000));
     return (struct mathri_powr_in_nofma_slow_r){ z, z };
@@ -247,7 +247,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_nofma_slo
       } else {
         // yneg: sign of y. yz: y = +-0
 
-        // x = +-0: invalid for y = 0, +inf for y < 0, else +0
+        // x = +-0: NaN for y = 0, +inf for y < 0, else +0
         if (ax == 0) {
           if (ay == 0) {
             mathri_flag_invalid_d(x);
@@ -269,7 +269,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_nofma_slo
             }
           }
         } else {
-          // x = +inf: invalid for y = 0, +0 for y < 0, else +inf
+          // x = +inf: NaN for y = 0, +0 for y < 0, else +inf
           if (ax == UINT64_C(0x7ff0000000000000)) {
             if (ay == 0) {
               mathri_flag_invalid_d(x);
@@ -300,7 +300,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_powr_in_nofma_slo
                   return (struct mathri_powr_in_nofma_slow_r){ mathri_seld(neg, mathri_double(hi | UINT64_C(0x8000000000000000)), mathri_double(lo)), mathri_seld(neg, mathri_double(lo | UINT64_C(0x8000000000000000)), mathri_double(hi)) };
                 }
               } else {
-                // y = +-inf: invalid for x = 1, else +inf or +0 by x < 1 and the sign of y
+                // y = +-inf: NaN for x = 1, else +inf or +0 by x < 1 and the sign of y
                 if (ax == UINT64_C(0x3ff0000000000000)) {
                   mathri_flag_invalid_d(x);
                   const double z_12 = mathri_double(UINT64_C(0x7ff8000000000000));

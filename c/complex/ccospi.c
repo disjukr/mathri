@@ -29,7 +29,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_ccoshpi_special_r
       return (struct mathri_ccoshpi_special_r){ v0, v1 };
     }
   } else {
-    // y infinite or NaN: y - y is NaN and raises invalid for an infinite y.
+    // y infinite or NaN: y - y is NaN.
     const double d = y - y;
     double v4;
     if (mathri_abits64(x) < UINT64_C(0x7ff0000000000000)) {

@@ -610,6 +610,6 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_expf_p20_x16(mathri_f32x16 x) {
 #endif
 
 /* The public names that run it. */
-MATHRI_THUNK32(expf, p20, expf_p20)
-MATHRI_THUNK32(expf, p21, expf_p20)
-MATHRI_THUNK32(expf, p22, expf_p20)
+MATHRI_THUNKV32(expf, p20, expf_p20)
+MATHRI_THUNKV32(expf, p21, expf_p20)
+MATHRI_THUNKV32(expf, p22, expf_p20)

@@ -180,7 +180,7 @@ static MATHRI_UNUSED struct mathri_clog_pe3_parts_r mathri_clog_pe3_parts(double
       const double au = mathri_negd_ltd(u, 0.0, u);
       const double ay = mathri_negd_ltd(y, 0.0, y);
       const double m = mathri_maxd(au, ay);
-      // scale by the larger magnitude so that the squares neither overflow nor underflow
+      // m = max(|u|, |y|); if it is huge or tiny, scale first so that the squares stay in range
       double v12;
       if (kd0 < m) {
         const double v0 = mathri_clog_norm(u * kd1, y * kd1);
@@ -269,7 +269,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_cexp_special_r ma
       // x = -inf: +0 and +0.
       return (struct mathri_cexp_special_r){ 0.0, 0.0 };
     } else {
-      // y - y is NaN and raises invalid for an infinite y.
+      // y - y is NaN.
       const double d = y - y;
       return (struct mathri_cexp_special_r){ mathri_seld_lt64(mathri_abits64(x), UINT64_C(0x7ff0000000000000), d, x), d };
     }

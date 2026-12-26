@@ -67,7 +67,7 @@ static MATHRI_UNUSED struct mathri_catanh_pe4_parts_r mathri_catanh_pe4_parts(do
             // the cuts: the imaginary part is half of pi with the sign of y
             return (struct mathri_catanh_pe4_parts_r){ re, mathri_seld_lt64(UINT64_C(0x7fffffffffffffff), mathri_bits64(y), kd0, kd1) };
           } else {
-            // the poles x = +-1: a signed infinity, raising divide-by-zero
+            // the poles x = +-1: a signed infinity
             mathri_flag_divbyzero_d(y);
             return (struct mathri_catanh_pe4_parts_r){ mathri_seld_ltd(x, 0.0, mathri_double(UINT64_C(0xfff0000000000000)), mathri_double(UINT64_C(0x7ff0000000000000))), y };
           }
@@ -181,9 +181,9 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_catan_pe4(double x, double 
   MATHRI_RM_ENTRY(mathri_impl_catan_pe4, x, y);
   // atan z from atanh of (y, x), the parts of its result exchanged
   const struct mathri_catanh_pe4_parts_r res = mathri_catanh_pe4_parts(y, x);
-  const double re = res.r0;
-  const double im = res.r1;
-  return (struct mathri_c64){ im, re };
+  const double im = res.r0;
+  const double re = res.r1;
+  return (struct mathri_c64){ re, im };
 }
 
 MATHRI_CGRID64_pe4(MATHRI_CDEF64, catan, mathri_impl_catan_pe4)

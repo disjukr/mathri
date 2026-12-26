@@ -57,7 +57,7 @@ static MATHRI_UNUSED struct mathri_cacos_parts_parts_r mathri_cacos_parts_parts(
   const struct mathri_casin_core_r res = mathri_casin_core(mathri_fabs(u), v);
   const double N = res.r0;
   const double I_ = res.r1;
-  // the real part is atan2(N, u), with the sign of u
+  // the real part is atan2(N, u), above pi/2 for u < 0
   const double v0 = mathri_atan2_cr(N, u);
   return (struct mathri_cacos_parts_parts_r){ mathri_fabs(v0), mathri_fabs(I_) };
 }
@@ -135,7 +135,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_cacos_pe4(double x, double 
     v0 = 0;
   }
   if (mathri_expect(v0, 1)) {
-    // magnitudes for |y|; Re keeps the sign of x, Im takes the sign of -y
+    // both parts for |y|, nonnegative; then Im takes the sign of -y
     const struct mathri_cacos_parts_parts_r res = mathri_cacos_parts_parts(x, mathri_fabs(y));
     const double re = res.r0;
     const double im = res.r1;

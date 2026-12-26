@@ -514,7 +514,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_gam64_lg_freez(do
   const uint64_t b = mathri_bits64(x);
   const uint64_t a = mathri_low64(b, 63);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   if (a < UINT64_C(0x3c70000000000000)) {
     if (a == 0) {
       mathri_flag_divbyzero_d(0.0);
@@ -617,7 +617,7 @@ static MATHRI_UNUSED double mathri_gam64_lg_free(double x) {
   const uint64_t b = mathri_bits64(x);
   const uint64_t a = mathri_low64(b, 63);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   if (a < UINT64_C(0x3c70000000000000)) {
     if (a == 0) {
       mathri_flag_divbyzero_d(0.0);
@@ -1196,7 +1196,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_gam64_lg_freez_no
   const uint64_t b = mathri_bits64(x);
   const uint64_t a = mathri_low64(b, 63);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   if (a < UINT64_C(0x3c70000000000000)) {
     if (a == 0) {
       mathri_flag_divbyzero_d(0.0);
@@ -1297,7 +1297,7 @@ static MATHRI_UNUSED double mathri_gam64_lg_free_nofma(double x) {
   const uint64_t b = mathri_bits64(x);
   const uint64_t a = mathri_low64(b, 63);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   if (a < UINT64_C(0x3c70000000000000)) {
     if (a == 0) {
       mathri_flag_divbyzero_d(0.0);
@@ -1860,7 +1860,7 @@ static MATHRI_UNUSED mv_f64x2 mathri_gam64_lg_free_x2(mv_f64x2 x, mv_mx2 act) {
   const mv_u64x2 b = mv_bits_f64x2(x);
   const mv_u64x2 a = mv_and_u64x2(b, k_u64x2[7]);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   const mv_mdx2 v0 = mv_ult_u64x2(a, k_u64x2[0]);
   const mv_mdx2 v1 = mv_and_mdx2(mv_widen_mx2(act), v0);
   const mv_mdx2 v2 = mv_andn_mdx2(mv_widen_mx2(act), v0);
@@ -2486,7 +2486,7 @@ static MATHRI_UNUSED mv_f64x2 mathri_gam64_lg_free_nofma_x2(mv_f64x2 x, mv_mx2 a
   const mv_u64x2 b = mv_bits_f64x2(x);
   const mv_u64x2 a = mv_and_u64x2(b, k_u64x2[7]);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   const mv_mdx2 v0 = mv_ult_u64x2(a, k_u64x2[0]);
   const mv_mdx2 v1 = mv_and_mdx2(mv_widen_mx2(act), v0);
   const mv_mdx2 v2 = mv_andn_mdx2(mv_widen_mx2(act), v0);
@@ -3079,7 +3079,7 @@ static MATHRI_UNUSED mv_f64x4 mathri_gam64_lg_free_x4(mv_f64x4 x, mv_mx4 act) {
   const mv_u64x4 b = mv_bits_f64x4(x);
   const mv_u64x4 a = mv_and_u64x4(b, k_u64x4[7]);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   const mv_mdx4 v0 = mv_ult_u64x4(a, k_u64x4[0]);
   const mv_mdx4 v1 = mv_and_mdx4(mv_widen_mx4(act), v0);
   const mv_mdx4 v2 = mv_andn_mdx4(mv_widen_mx4(act), v0);
@@ -3705,7 +3705,7 @@ static MATHRI_UNUSED mv_f64x4 mathri_gam64_lg_free_nofma_x4(mv_f64x4 x, mv_mx4 a
   const mv_u64x4 b = mv_bits_f64x4(x);
   const mv_u64x4 a = mv_and_u64x4(b, k_u64x4[7]);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   const mv_mdx4 v0 = mv_ult_u64x4(a, k_u64x4[0]);
   const mv_mdx4 v1 = mv_and_mdx4(mv_widen_mx4(act), v0);
   const mv_mdx4 v2 = mv_andn_mdx4(mv_widen_mx4(act), v0);
@@ -4298,7 +4298,7 @@ static MATHRI_UNUSED mv_f64x8 mathri_gam64_lg_free_x8(mv_f64x8 x, mv_mx8 act) {
   const mv_u64x8 b = mv_bits_f64x8(x);
   const mv_u64x8 a = mv_and_u64x8(b, k_u64x8[7]);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   const mv_mdx8 v0 = mv_ult_u64x8(a, k_u64x8[0]);
   const mv_mdx8 v1 = mv_and_mdx8(mv_widen_mx8(act), v0);
   const mv_mdx8 v2 = mv_andn_mdx8(mv_widen_mx8(act), v0);
@@ -4924,7 +4924,7 @@ static MATHRI_UNUSED mv_f64x8 mathri_gam64_lg_free_nofma_x8(mv_f64x8 x, mv_mx8 a
   const mv_u64x8 b = mv_bits_f64x8(x);
   const mv_u64x8 a = mv_and_u64x8(b, k_u64x8[7]);
 
-  // |x| < 2^-56: +inf at zero (divide-by-zero), else -log|x|
+  // |x| < 2^-56: +inf at zero, else -log|x|
   const mv_mdx8 v0 = mv_ult_u64x8(a, k_u64x8[0]);
   const mv_mdx8 v1 = mv_and_mdx8(mv_widen_mx8(act), v0);
   const mv_mdx8 v2 = mv_andn_mdx8(mv_widen_mx8(act), v0);

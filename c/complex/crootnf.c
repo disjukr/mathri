@@ -154,7 +154,7 @@ static MATHRI_NOINLINE struct mathri_c32 mathri_impl_crootnf_pe0(float x, float 
             v1 = 0;
           }
           if (v1) {
-            // +-0 +- i0: infinity and divide-by-zero for n < 0, else zero
+            // +-0 +- i0: infinity for n < 0, else zero
             if (UINT64_C(0x7fffffffffffffff) < n_u) {
               mathri_flag_divbyzero_f(x);
               return (struct mathri_c32){ mathri_float(0x7f800000), -y };

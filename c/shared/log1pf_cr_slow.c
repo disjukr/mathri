@@ -50,7 +50,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_log1pf_cr_slow(float x) {
     if (ax < 0x33000000) {
       return mathri_d2f(mathri_f2d(x) * mathri_seld_pos32(ux, kd7, kd8));
     } else {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       if (ux == 0x7f800000) {
         return mathri_float(0x7f800000);
       } else {

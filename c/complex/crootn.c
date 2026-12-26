@@ -105,7 +105,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_crootn_pe4(double x, double
           v1 = 0;
         }
         if (v1) {
-          // +-0 +- i0: infinity and divide-by-zero for n < 0, else zero
+          // +-0 +- i0: infinity for n < 0, else zero
           if (UINT64_C(0x7fffffffffffffff) < n_u) {
             mathri_flag_divbyzero_d(x);
             return (struct mathri_c64){ mathri_double(UINT64_C(0x7ff0000000000000)), -y };

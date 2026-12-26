@@ -110,7 +110,7 @@ static MATHRI_NOINLINE struct mathri_c32 mathri_impl_cacosf_pe0(float x, float y
     v0 = 0;
   }
   if (mathri_expect(v0, 1)) {
-    // magnitudes for |y|; Re keeps the sign of x, Im takes the sign of -y
+    // both parts for |y|, nonnegative; then Im takes the sign of -y
     const struct mathri_cacosf_parts_parts_r res = mathri_cacosf_parts_parts(mathri_f2d(x), mathri_fabs(mathri_f2d(y)));
     const double re = res.r0;
     const double im = res.r1;

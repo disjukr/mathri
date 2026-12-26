@@ -107,7 +107,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_tanpif_cr_slow(flo
           const uint32_t sgC = ((uint32_t)mathri_bits64(s_2) & 1) ^ mathri_bit32(v < 0.0);
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           if (0.0 < rs) {
             if (0.0 < rc) {
               const double s_3 = rs * rs;
@@ -291,7 +291,7 @@ MATHRI_IMPL float mathri_impl_tanpif_cr(float x) {
           const uint32_t sgC = ((uint32_t)mathri_bits64(s_2) & 1) ^ mathri_bit32(v < 0.0);
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           if (0.0 < rs) {
             if (0.0 < rc) {
               const double s_3 = rs * rs;
@@ -447,7 +447,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tanpif_cr_x4(mathri_f32x4 x) {
           const mv_u32x4 sgC = mv_xor_u32x4(mv_and_u32x4(mv_trunc_u64x4(mv_bits_f64x4(s_2)), k_u32x4[1]), mv_sel_u32x4(v39, k_u32x4[1], k_u32x4[5]));
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           const mv_mdx4 v23 = mv_lt_f64x4(k_f64x4[1], rs);
           const mv_mx4 v34 = mv_narrow_mdx4(v23);
           const mv_mdx4 v24 = mv_and_mdx4(mv_widen_mx4(v21), v23);
@@ -605,7 +605,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tanpif_cr_x4(mathri_f32x4 x) {
           const mv_u32x4 sgC = mv_xor_u32x4(mv_and_u32x4(mv_trunc_u64x4(mv_bits_f64x4(s_2)), k_u32x4[1]), mv_sel_u32x4(v39, k_u32x4[1], k_u32x4[5]));
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           const mv_mdx4 v23 = mv_lt_f64x4(k_f64x4[1], rs);
           const mv_mx4 v34 = mv_narrow_mdx4(v23);
           const mv_mdx4 v24 = mv_and_mdx4(mv_widen_mx4(v21), v23);
@@ -769,7 +769,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tanpif_cr_x8(mathri_f32x8 x) {
           const mv_u32x8 sgC = mv_xor_u32x8(mv_and_u32x8(mv_trunc_u64x8(mv_bits_f64x8(s_2)), k_u32x8[1]), mv_sel_u32x8(v39, k_u32x8[1], k_u32x8[5]));
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           const mv_mdx8 v23 = mv_lt_f64x8(k_f64x8[1], rs);
           const mv_mx8 v34 = mv_narrow_mdx8(v23);
           const mv_mdx8 v24 = mv_and_mdx8(mv_widen_mx8(v21), v23);
@@ -927,7 +927,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tanpif_cr_x8(mathri_f32x8 x) {
           const mv_u32x8 sgC = mv_xor_u32x8(mv_and_u32x8(mv_trunc_u64x8(mv_bits_f64x8(s_2)), k_u32x8[1]), mv_sel_u32x8(v39, k_u32x8[1], k_u32x8[5]));
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           const mv_mdx8 v23 = mv_lt_f64x8(k_f64x8[1], rs);
           const mv_mx8 v34 = mv_narrow_mdx8(v23);
           const mv_mdx8 v24 = mv_and_mdx8(mv_widen_mx8(v21), v23);
@@ -1092,7 +1092,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanpif_cr_x16(mathri_f32x16 x) {
           const mv_u32x16 sgC = mv_xor_u32x16(mv_and_u32x16(mv_trunc_u64x16(mv_bits_f64x16(s_2)), k_u32x16[1]), mv_sel_u32x16(v39, k_u32x16[1], k_u32x16[5]));
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           const mv_mdx16 v23 = mv_lt_f64x16(k_f64x16[1], rs);
           const mv_mx16 v34 = mv_narrow_mdx16(v23);
           const mv_mdx16 v24 = mv_and_mdx16(mv_widen_mx16(v21), v23);
@@ -1250,7 +1250,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanpif_cr_x16(mathri_f32x16 x) {
           const mv_u32x16 sgC = mv_xor_u32x16(mv_and_u32x16(mv_trunc_u64x16(mv_bits_f64x16(s_2)), k_u32x16[1]), mv_sel_u32x16(v39, k_u32x16[1], k_u32x16[5]));
 
           // tan = +-ker(rs)/ker(rc), ker(r) = r*P(r^2). rs = 0: a zero (integer x); rc = 0: an
-          // infinity, with divide-by-zero (an odd multiple of 1/2).
+          // infinity (an odd multiple of 1/2).
           const mv_mdx16 v23 = mv_lt_f64x16(k_f64x16[1], rs);
           const mv_mx16 v34 = mv_narrow_mdx16(v23);
           const mv_mdx16 v24 = mv_and_mdx16(mv_widen_mx16(v21), v23);

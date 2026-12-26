@@ -25,7 +25,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log2p1_slow(doubl
   // Small |x| take their own arm, finite x > -1 the main one. +inf is returned, -1 gives
   // -inf, and x < -1 or NaN give NaN.
   if (ax < UINT64_C(0x3c30000000000000)) {
-    // |x| < 2^-60: the integer accurate path decides; raise underflow.
+    // |x| < 2^-60: the integer accurate path decides.
     const double r = mathri_log2p1_accurate_small(ux);
     mathri_flag_underflow_d(r);
     return r;
@@ -170,7 +170,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log2p1_slow_nf(do
   // Small |x| take their own arm, finite x > -1 the main one. +inf is returned, -1 gives
   // -inf, and x < -1 or NaN give NaN.
   if (ax < UINT64_C(0x3c30000000000000)) {
-    // |x| < 2^-60: the integer accurate path decides; raise underflow.
+    // |x| < 2^-60: the integer accurate path decides.
     const double r = mathri_log2p1_accurate_small(ux);
     mathri_flag_underflow_d(r);
     return r;

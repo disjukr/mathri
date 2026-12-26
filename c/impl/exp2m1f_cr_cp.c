@@ -25,7 +25,7 @@ MATHRI_IMPL float mathri_impl_exp2m1f_cr_cp(float x) {
   const double kd11 = k_f64[11];
   const double kd12 = k_f64[12];
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const uint32_t ux = mathri_bits(x);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   if ((ux & 0x7fffffff) < 0x7f800000) {
@@ -105,7 +105,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_exp2m1f_cr_cp_x4(mathri_f32x4 x) {
   const mv_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const mv_u32x4 ux = mv_bits_f32x4(xv);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   const mv_mx4 v0 = mv_ult_u32x4(mv_and_u32x4(ux, k_u32x4[0]), k_u32x4[1]);
@@ -208,7 +208,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_exp2m1f_cr_cp_x8(mathri_f32x8 x) {
   const mv_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const mv_u32x8 ux = mv_bits_f32x8(xv);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   const mv_mx8 v0 = mv_ult_u32x8(mv_and_u32x8(ux, k_u32x8[0]), k_u32x8[1]);
@@ -312,7 +312,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_exp2m1f_cr_cp_x16(mathri_f32x16 x) {
   const mv_u64x16 *k_u64x16 = mv_u64x16_k;
   MATHRI_OPAQUE(k_u64x16);
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const mv_u32x16 ux = mv_bits_f32x16(xv);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   const mv_mx16 v0 = mv_ult_u32x16(mv_and_u32x16(ux, k_u32x16[0]), k_u32x16[1]);

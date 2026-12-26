@@ -155,7 +155,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_cexp2_pe3(double x, double 
       // x = -inf: +0 and +0.
       return (struct mathri_c64){ 0.0, 0.0 };
     } else {
-      // y - y is NaN and raises invalid for an infinite y.
+      // y - y is NaN.
       const double d = y - y;
       return (struct mathri_c64){ mathri_seld_lt64(mathri_abits64(x), UINT64_C(0x7ff0000000000000), d, x), d };
     }

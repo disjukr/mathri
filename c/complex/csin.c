@@ -17,7 +17,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_csinh_special_r m
       return (struct mathri_csinh_special_r){ x * v0, x * x * v1 };
     }
   } else {
-    // y infinite or NaN: y - y is NaN and raises invalid for an infinite y.
+    // y infinite or NaN: y - y is NaN.
     const double d = y - y;
     return (struct mathri_csinh_special_r){ mathri_seld_eq64(mathri_abits64(x), 0, x, mathri_seld_lt64(mathri_abits64(x), UINT64_C(0x7ff0000000000000), d, x)), d };
   }

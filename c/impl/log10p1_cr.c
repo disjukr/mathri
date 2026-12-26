@@ -46,7 +46,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log10p1_slow(doub
         const double v1 = mathri_log10p1_accurate_tiny(ux_2);
         r = v1;
       }
-      // Flag underflow and inexact; test x instead of r when r is +-0.
+      // The result; where it is +-0, x is what tells a tiny input.
       mathri_flag_underflow_d(mathri_seld_eq64(mathri_abits64(r), 0, x, r));
       return r;
     }
@@ -155,7 +155,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log10p1_slow(doub
               return lb;
             }
           } else {
-            // x >= 2^1020: the accurate path, flagged inexact (else
+            // x >= 2^1020: the accurate path (else
             // the fast path's T/X/ln 10 would underflow).
             const uint64_t ux_6 = ux;
             const double r_2 = mathri_log10p1_accurate(ux_6);
@@ -173,7 +173,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log10p1_slow(doub
         }
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.
+      // x = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.
       if (ux == UINT64_C(0xbff0000000000000)) {
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0xfff0000000000000));
@@ -230,7 +230,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log10p1_slow_nf(d
         const double v1 = mathri_log10p1_accurate_tiny(ux_2);
         r = v1;
       }
-      // Flag underflow and inexact; test x instead of r when r is +-0.
+      // The result; where it is +-0, x is what tells a tiny input.
       mathri_flag_underflow_d(mathri_seld_eq64(mathri_abits64(r), 0, x, r));
       return r;
     }
@@ -369,7 +369,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log10p1_slow_nf(d
               return lb;
             }
           } else {
-            // x >= 2^1020: the accurate path, flagged inexact (else
+            // x >= 2^1020: the accurate path (else
             // the fast path's T/X/ln 10 would underflow).
             const uint64_t ux_6 = ux;
             const double r_2 = mathri_log10p1_accurate(ux_6);
@@ -387,7 +387,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log10p1_slow_nf(d
         }
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and NaNs of negative sign: NaN.
+      // x = -1: -inf. x < -1, -inf and NaNs of negative sign: NaN.
       if (ux == UINT64_C(0xbff0000000000000)) {
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0xfff0000000000000));

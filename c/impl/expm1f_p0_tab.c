@@ -44,7 +44,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_expm1f_p0_slow(flo
       uint32_t v0;
       if (E < 897) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
         const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
         const uint64_t sh = 926 - c;
@@ -92,7 +92,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_expm1f_p0_slow(flo
         uint32_t v1;
         if (E_1 < 897) {
           // Below 2^-126 (subnormal float): shift the significand X right by sh with
-          // round-half-even. Raises underflow.
+          // round-half-even.
           const uint64_t c_1 = mathri_sel64_lt64(E_1, 863, 863, E_1);
           const uint64_t X_1 = A_1 + UINT64_C(0x10000000000000) - (E_1 << 52);
           const uint64_t sh_1 = 926 - c_1;
@@ -169,7 +169,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_expm1f_p0_nf_slow(
       uint32_t v0;
       if (E < 897) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
         const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
         const uint64_t sh = 926 - c;
@@ -216,7 +216,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_expm1f_p0_nf_slow(
         uint32_t v1;
         if (E_1 < 897) {
           // Below 2^-126 (subnormal float): shift the significand X right by sh with
-          // round-half-even. Raises underflow.
+          // round-half-even.
           const uint64_t c_1 = mathri_sel64_lt64(E_1, 863, 863, E_1);
           const uint64_t X_1 = A_1 + UINT64_C(0x10000000000000) - (E_1 << 52);
           const uint64_t sh_1 = 926 - c_1;

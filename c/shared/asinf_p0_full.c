@@ -15,7 +15,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_asinf_p0_full(float x) {
   const double kd5 = k_f64[5];
   const double kd6 = k_f64[6];
   const double kd7 = k_f64[7];
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const uint32_t ux = mathri_bits(x);

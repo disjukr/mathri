@@ -70,7 +70,7 @@ static MATHRI_UNUSED struct mathri_crsqrt_parts64_parts_r mathri_crsqrt_parts64_
 struct mathri_crsqrt_special_r { double r0; double r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_crsqrt_special_r mathri_crsqrt_special(double x, double y) {
   MATHRI_FP_EXCEPT
-  // an infinite part gives (+0, -0 with the sign of y)
+  // an infinite part gives (+0, +-0 with the sign opposite to that of y)
   int v0;
   if (mathri_abits64(x) == UINT64_C(0x7ff0000000000000)) {
     v0 = 1;
@@ -96,7 +96,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_crsqrt_pe3(double x, double
     v0 = 0;
   }
   if (mathri_expect(v0, 1)) {
-    // the pole at 0 gives (+inf, -y) and raises divide-by-zero
+    // the pole at 0 gives (+inf, -y)
     int v1;
     if (mathri_abits64(x) == 0) {
       v1 = mathri_abits64(y) == 0;

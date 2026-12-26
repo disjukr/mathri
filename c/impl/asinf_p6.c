@@ -19,7 +19,7 @@ MATHRI_IMPL float mathri_impl_asinf_p6(float x) {
   const float kf2 = k_f32[2];
   const float kf3 = k_f32[3];
   const float kf4 = k_f32[4];
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const uint32_t ux = mathri_bits(x);
   const uint32_t ax = ux & 0x7fffffff;
@@ -66,7 +66,7 @@ MATHRI_IMPL float mathri_impl_asinf_p6(float x) {
   const float kf2 = k_f32[2];
   const float kf3 = k_f32[3];
   const float kf4 = k_f32[4];
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const uint32_t ux = mathri_bits(x);
   const uint32_t ax = ux & 0x7fffffff;
@@ -114,7 +114,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinf_p6_x4(mathri_f32x4 x) {
   static const mv_f32x4 mv_f32x4_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f32x4)) = {MV_K_f32x4(0x1.06db04p-4f), MV_K_f32x4(0x1.266818p-4f), MV_K_f32x4(0x1.559cd8p-3f), MV_K_f32x4(0x1p0f), MV_K_f32x4(0x1p-1f), MV_K_f32x4(0.0f), MV_K_f32x4(0x1.ffffe8p-5f), MV_K_f32x4(0x1.821fb6p0f), MV_K_f32x4(-0x1p1f)};
   const mv_f32x4 *k_f32x4 = mv_f32x4_k;
   MATHRI_OPAQUE(k_f32x4);
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
   const mv_u32x4 ax = mv_and_u32x4(ux, k_u32x4[5]);
@@ -164,7 +164,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinf_p6_x4(mathri_f32x4 x) {
   static const mv_f32x4 mv_f32x4_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f32x4)) = {MV_K_f32x4(0x1.06db04p-4f), MV_K_f32x4(0x1.266818p-4f), MV_K_f32x4(0x1.559cd8p-3f), MV_K_f32x4(0x1p0f), MV_K_f32x4(0x1p-1f), MV_K_f32x4(0.0f), MV_K_f32x4(0x1.ffffe8p-5f), MV_K_f32x4(0x1.821fb6p0f), MV_K_f32x4(-0x1p1f)};
   const mv_f32x4 *k_f32x4 = mv_f32x4_k;
   MATHRI_OPAQUE(k_f32x4);
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
   const mv_u32x4 ax = mv_and_u32x4(ux, k_u32x4[5]);
@@ -218,7 +218,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinf_p6_x8(mathri_f32x8 x) {
   static const mv_f32x8 mv_f32x8_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f32x8)) = {MV_K_f32x8(0x1.06db04p-4f), MV_K_f32x8(0x1.266818p-4f), MV_K_f32x8(0x1.559cd8p-3f), MV_K_f32x8(0x1p0f), MV_K_f32x8(0x1p-1f), MV_K_f32x8(0.0f), MV_K_f32x8(0x1.ffffe8p-5f), MV_K_f32x8(0x1.821fb6p0f), MV_K_f32x8(-0x1p1f)};
   const mv_f32x8 *k_f32x8 = mv_f32x8_k;
   MATHRI_OPAQUE(k_f32x8);
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
   const mv_u32x8 ax = mv_and_u32x8(ux, k_u32x8[5]);
@@ -268,7 +268,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinf_p6_x8(mathri_f32x8 x) {
   static const mv_f32x8 mv_f32x8_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f32x8)) = {MV_K_f32x8(0x1.06db04p-4f), MV_K_f32x8(0x1.266818p-4f), MV_K_f32x8(0x1.559cd8p-3f), MV_K_f32x8(0x1p0f), MV_K_f32x8(0x1p-1f), MV_K_f32x8(0.0f), MV_K_f32x8(0x1.ffffe8p-5f), MV_K_f32x8(0x1.821fb6p0f), MV_K_f32x8(-0x1p1f)};
   const mv_f32x8 *k_f32x8 = mv_f32x8_k;
   MATHRI_OPAQUE(k_f32x8);
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
   const mv_u32x8 ax = mv_and_u32x8(ux, k_u32x8[5]);
@@ -323,7 +323,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinf_p6_x16(mathri_f32x16 x) {
   static const mv_f32x16 mv_f32x16_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f32x16)) = {MV_K_f32x16(0x1.06db04p-4f), MV_K_f32x16(0x1.266818p-4f), MV_K_f32x16(0x1.559cd8p-3f), MV_K_f32x16(0x1p0f), MV_K_f32x16(0x1p-1f), MV_K_f32x16(0.0f), MV_K_f32x16(0x1.ffffe8p-5f), MV_K_f32x16(0x1.821fb6p0f), MV_K_f32x16(-0x1p1f)};
   const mv_f32x16 *k_f32x16 = mv_f32x16_k;
   MATHRI_OPAQUE(k_f32x16);
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const mv_u32x16 ux = mv_bits_f32x16(xv);
   const mv_u32x16 ax = mv_and_u32x16(ux, k_u32x16[5]);
@@ -373,7 +373,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinf_p6_x16(mathri_f32x16 x) {
   static const mv_f32x16 mv_f32x16_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f32x16)) = {MV_K_f32x16(0x1.06db04p-4f), MV_K_f32x16(0x1.266818p-4f), MV_K_f32x16(0x1.559cd8p-3f), MV_K_f32x16(0x1p0f), MV_K_f32x16(0x1p-1f), MV_K_f32x16(0.0f), MV_K_f32x16(0x1.ffffe8p-5f), MV_K_f32x16(0x1.821fb6p0f), MV_K_f32x16(-0x1p1f)};
   const mv_f32x16 *k_f32x16 = mv_f32x16_k;
   MATHRI_OPAQUE(k_f32x16);
-  // asinf: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is |kernel| with the sign
+  // asinf: |x| < 2^-12 returns x; |x| <= 1 is |kernel| with the sign
   // of x; else NaN.
   const mv_u32x16 ux = mv_bits_f32x16(xv);
   const mv_u32x16 ax = mv_and_u32x16(ux, k_u32x16[5]);

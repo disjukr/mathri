@@ -27,7 +27,7 @@ static MATHRI_UNUSED struct mathri_catanhpif_pe0_parts_r mathri_catanhpif_pe0_pa
             // the cuts: the imaginary part is 1/2 with the sign of y
             return (struct mathri_catanhpif_pe0_parts_r){ re, mathri_self_lt32(0x7fffffff, mathri_bits(y), -0x1p-1f, 0x1p-1f) };
           } else {
-            // the poles x = +-1: a signed infinity, raising divide-by-zero
+            // the poles x = +-1: a signed infinity
             mathri_flag_divbyzero_f(y);
             return (struct mathri_catanhpif_pe0_parts_r){ mathri_self_ltf(x, 0.0f, mathri_float(0xff800000), mathri_float(0x7f800000)), y };
           }
@@ -110,9 +110,9 @@ static MATHRI_NOINLINE struct mathri_c32 mathri_impl_catanpif_pe0(float x, float
   MATHRI_RM_ENTRY(mathri_impl_catanpif_pe0, x, y);
   // atan z / pi from atanh of (y, x) over pi, the parts of its result exchanged
   const struct mathri_catanhpif_pe0_parts_r res = mathri_catanhpif_pe0_parts(y, x);
-  const float re = res.r0;
-  const float im = res.r1;
-  return (struct mathri_c32){ im, re };
+  const float im = res.r0;
+  const float re = res.r1;
+  return (struct mathri_c32){ re, im };
 }
 
 MATHRI_CGRID32_pe0(MATHRI_CDEF32, catanpif, mathri_impl_catanpif_pe0)

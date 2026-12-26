@@ -629,16 +629,16 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_exp2f_p6_x16(mathri_f32x16 x) {
 
 /* The public names that run it. */
 #if MATHRI_FMA
-MATHRI_THUNK32(exp2f, p6, exp2f_p6)
-MATHRI_THUNK32(exp2f, p7, exp2f_p6)
-MATHRI_THUNK32(exp2f, p8, exp2f_p6)
-MATHRI_THUNK32(exp2f, p9, exp2f_p6)
-MATHRI_THUNK32(exp2f, p10, exp2f_p6)
-MATHRI_THUNK32(exp2f, p11, exp2f_p6)
-MATHRI_THUNK32(exp2f, p12, exp2f_p6)
-MATHRI_THUNK32(exp2f, p13, exp2f_p6)
-MATHRI_THUNK32(exp2f, p14, exp2f_p6)
-MATHRI_THUNK32(exp2f, p15, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p6, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p7, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p8, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p9, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p10, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p11, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p12, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p13, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p14, exp2f_p6)
+MATHRI_THUNKV32(exp2f, p15, exp2f_p6)
 #endif
 #if !MATHRI_FMA
 MATHRI_THUNKV32(exp2f, p6, exp2f_p6)

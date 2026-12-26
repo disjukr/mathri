@@ -150,7 +150,7 @@ static MATHRI_NOINLINE struct mathri_c32 mathri_impl_cexp10f_pe0(float x, float 
       // x = -inf: +0 and +0.
       return (struct mathri_c32){ 0.0f, 0.0f };
     } else {
-      // y - y is NaN and raises invalid for an infinite y.
+      // y - y is NaN.
       const float d = y - y;
       return (struct mathri_c32){ mathri_self_lt32(mathri_bits(x) & 0x7fffffff, 0x7f800000, d, x), d };
     }

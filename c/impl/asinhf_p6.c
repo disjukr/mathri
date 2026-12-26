@@ -42,7 +42,7 @@ MATHRI_IMPL float mathri_impl_asinhf_p6(float x) {
     const uint32_t ax = mathri_bits(x) & 0x7fffffff;
     const float a = mathri_float(ax);
     const int lg = mathri_expect(ax < 0x45800000, 1);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const float as = mathri_self_lt32(ax, 0x3e800000, a, 0.0f);
     // odd polynomial a + a^3*Q(a^2)
     const float t = as * as;
@@ -88,7 +88,7 @@ MATHRI_IMPL float mathri_impl_asinhf_p6(float x) {
     const uint32_t ux = mathri_bits(x);
     const uint32_t ax_1 = ux & 0x7fffffff;
     if (ax_1 < 0x7f800000) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       if (ax_1 < 0x39800000) {
         mathri_flag_underflow_f(x);
         return x;
@@ -129,7 +129,7 @@ MATHRI_IMPL float mathri_impl_asinhf_p6(float x) {
           uint32_t v4;
           if (E < 897) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
             const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
             const uint64_t sh = 926 - c;
@@ -191,7 +191,7 @@ MATHRI_IMPL float mathri_impl_asinhf_p6(float x) {
     const float a = mathri_float(ax);
     const int sm = mathri_expect(ax < 0x3e800000, 0);
     const int lg = mathri_expect(ax < 0x45800000, 1);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     float as;
     if (sm) {
       as = a;
@@ -247,7 +247,7 @@ MATHRI_IMPL float mathri_impl_asinhf_p6(float x) {
     const uint32_t ux = mathri_bits(x);
     const uint32_t ax_1 = ux & 0x7fffffff;
     if (ax_1 < 0x7f800000) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       if (ax_1 < 0x39800000) {
         mathri_flag_underflow_f(x);
         return x;
@@ -289,7 +289,7 @@ MATHRI_IMPL float mathri_impl_asinhf_p6(float x) {
           uint32_t v6;
           if (E < 897) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
             const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
             const uint64_t sh = 926 - c;
@@ -347,7 +347,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinhf_p6_x4(mathri_f32x4 x) {
     const mv_f32x4 a = mv_ofbits_u32x4(ax);
     const mv_mx4 sm = mv_ult_u32x4(ax, k_u32x4[9]);
     const mv_mx4 lg = mv_ult_u32x4(ax, k_u32x4[8]);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const mv_f32x4 as = mv_sel_f32x4(sm, a, k_f32x4[10]);
     // odd polynomial a + a^3*Q(a^2)
     const mv_f32x4 t = mv_mul_f32x4(as, as);
@@ -383,7 +383,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinhf_p6_x4(mathri_f32x4 x) {
     const mv_mx4 v15 = mv_andn_mx4(v2, v13);
     mv_f32x4 v36 = mv_zero_f32x4();
     if (mv_any_mx4(v14)) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       const mv_mx4 v16 = mv_ult_u32x4(ax_1, k_u32x4[1]);
       const mv_mx4 v18 = mv_andn_mx4(v14, v16);
       mv_f32x4 v32 = mv_zero_f32x4();
@@ -431,7 +431,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinhf_p6_x4(mathri_f32x4 x) {
           mv_u32x4 v29 = mv_zero_u32x4();
           if (mv_any_mdx4(v23)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx4 v25 = mv_ult_u64x4(E, k_u64x4[5]);
             const mv_u64x4 c = mv_seld_u64x4(v25, k_u64x4[5], E);
             const mv_u64x4 X = mv_sub_u64x4(mv_add_u64x4(A, k_u64x4[4]), mv_shl_u64x4(E, 52));
@@ -484,7 +484,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinhf_p6_x4(mathri_f32x4 x) {
     const mv_f32x4 a = mv_ofbits_u32x4(ax);
     const mv_mx4 sm = mv_ult_u32x4(ax, k_u32x4[9]);
     const mv_mx4 lg = mv_ult_u32x4(ax, k_u32x4[8]);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const mv_f32x4 as = mv_sel_f32x4(sm, a, k_f32x4[11]);
     // odd polynomial a + a^3*Q(a^2)
     const mv_f32x4 t = mv_mul_f32x4(as, as);
@@ -520,7 +520,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinhf_p6_x4(mathri_f32x4 x) {
     const mv_mx4 v15 = mv_andn_mx4(v2, v13);
     mv_f32x4 v36 = mv_zero_f32x4();
     if (mv_any_mx4(v14)) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       const mv_mx4 v16 = mv_ult_u32x4(ax_1, k_u32x4[1]);
       const mv_mx4 v18 = mv_andn_mx4(v14, v16);
       mv_f32x4 v32 = mv_zero_f32x4();
@@ -569,7 +569,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinhf_p6_x4(mathri_f32x4 x) {
           mv_u32x4 v29 = mv_zero_u32x4();
           if (mv_any_mdx4(v23)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx4 v25 = mv_ult_u64x4(E, k_u64x4[5]);
             const mv_u64x4 c = mv_seld_u64x4(v25, k_u64x4[5], E);
             const mv_u64x4 X = mv_sub_u64x4(mv_add_u64x4(A, k_u64x4[4]), mv_shl_u64x4(E, 52));
@@ -626,7 +626,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinhf_p6_x8(mathri_f32x8 x) {
     const mv_f32x8 a = mv_ofbits_u32x8(ax);
     const mv_mx8 sm = mv_ult_u32x8(ax, k_u32x8[9]);
     const mv_mx8 lg = mv_ult_u32x8(ax, k_u32x8[8]);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const mv_f32x8 as = mv_sel_f32x8(sm, a, k_f32x8[10]);
     // odd polynomial a + a^3*Q(a^2)
     const mv_f32x8 t = mv_mul_f32x8(as, as);
@@ -662,7 +662,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinhf_p6_x8(mathri_f32x8 x) {
     const mv_mx8 v15 = mv_andn_mx8(v2, v13);
     mv_f32x8 v36 = mv_zero_f32x8();
     if (mv_any_mx8(v14)) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       const mv_mx8 v16 = mv_ult_u32x8(ax_1, k_u32x8[1]);
       const mv_mx8 v18 = mv_andn_mx8(v14, v16);
       mv_f32x8 v32 = mv_zero_f32x8();
@@ -710,7 +710,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinhf_p6_x8(mathri_f32x8 x) {
           mv_u32x8 v29 = mv_zero_u32x8();
           if (mv_any_mdx8(v23)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx8 v25 = mv_ult_u64x8(E, k_u64x8[5]);
             const mv_u64x8 c = mv_seld_u64x8(v25, k_u64x8[5], E);
             const mv_u64x8 X = mv_sub_u64x8(mv_add_u64x8(A, k_u64x8[4]), mv_shl_u64x8(E, 52));
@@ -763,7 +763,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinhf_p6_x8(mathri_f32x8 x) {
     const mv_f32x8 a = mv_ofbits_u32x8(ax);
     const mv_mx8 sm = mv_ult_u32x8(ax, k_u32x8[9]);
     const mv_mx8 lg = mv_ult_u32x8(ax, k_u32x8[8]);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const mv_f32x8 as = mv_sel_f32x8(sm, a, k_f32x8[11]);
     // odd polynomial a + a^3*Q(a^2)
     const mv_f32x8 t = mv_mul_f32x8(as, as);
@@ -799,7 +799,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinhf_p6_x8(mathri_f32x8 x) {
     const mv_mx8 v15 = mv_andn_mx8(v2, v13);
     mv_f32x8 v36 = mv_zero_f32x8();
     if (mv_any_mx8(v14)) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       const mv_mx8 v16 = mv_ult_u32x8(ax_1, k_u32x8[1]);
       const mv_mx8 v18 = mv_andn_mx8(v14, v16);
       mv_f32x8 v32 = mv_zero_f32x8();
@@ -848,7 +848,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinhf_p6_x8(mathri_f32x8 x) {
           mv_u32x8 v29 = mv_zero_u32x8();
           if (mv_any_mdx8(v23)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx8 v25 = mv_ult_u64x8(E, k_u64x8[5]);
             const mv_u64x8 c = mv_seld_u64x8(v25, k_u64x8[5], E);
             const mv_u64x8 X = mv_sub_u64x8(mv_add_u64x8(A, k_u64x8[4]), mv_shl_u64x8(E, 52));
@@ -906,7 +906,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_p6_x16(mathri_f32x16 x) {
     const mv_f32x16 a = mv_ofbits_u32x16(ax);
     const mv_mx16 sm = mv_ult_u32x16(ax, k_u32x16[9]);
     const mv_mx16 lg = mv_ult_u32x16(ax, k_u32x16[8]);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const mv_f32x16 as = mv_sel_f32x16(sm, a, k_f32x16[10]);
     // odd polynomial a + a^3*Q(a^2)
     const mv_f32x16 t = mv_mul_f32x16(as, as);
@@ -942,7 +942,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_p6_x16(mathri_f32x16 x) {
     const mv_mx16 v15 = mv_andn_mx16(v2, v13);
     mv_f32x16 v36 = mv_zero_f32x16();
     if (mv_any_mx16(v14)) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       const mv_mx16 v16 = mv_ult_u32x16(ax_1, k_u32x16[1]);
       const mv_mx16 v18 = mv_andn_mx16(v14, v16);
       mv_f32x16 v32 = mv_zero_f32x16();
@@ -990,7 +990,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_p6_x16(mathri_f32x16 x) {
           mv_u32x16 v29 = mv_zero_u32x16();
           if (mv_any_mdx16(v23)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx16 v25 = mv_ult_u64x16(E, k_u64x16[5]);
             const mv_u64x16 c = mv_seld_u64x16(v25, k_u64x16[5], E);
             const mv_u64x16 X = mv_sub_u64x16(mv_add_u64x16(A, k_u64x16[4]), mv_shl_u64x16(E, 52));
@@ -1043,7 +1043,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_p6_x16(mathri_f32x16 x) {
     const mv_f32x16 a = mv_ofbits_u32x16(ax);
     const mv_mx16 sm = mv_ult_u32x16(ax, k_u32x16[9]);
     const mv_mx16 lg = mv_ult_u32x16(ax, k_u32x16[8]);
-    // a < 1/4: odd polynomial (run on 0 for other a, so no flag is raised)
+    // a < 1/4: odd polynomial (run on 0 for other a)
     const mv_f32x16 as = mv_sel_f32x16(sm, a, k_f32x16[11]);
     // odd polynomial a + a^3*Q(a^2)
     const mv_f32x16 t = mv_mul_f32x16(as, as);
@@ -1079,7 +1079,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_p6_x16(mathri_f32x16 x) {
     const mv_mx16 v15 = mv_andn_mx16(v2, v13);
     mv_f32x16 v36 = mv_zero_f32x16();
     if (mv_any_mx16(v14)) {
-      // finite x: |x| < 2^-12 returns x (underflow raised for a subnormal x)
+      // finite x: |x| < 2^-12 returns x
       const mv_mx16 v16 = mv_ult_u32x16(ax_1, k_u32x16[1]);
       const mv_mx16 v18 = mv_andn_mx16(v14, v16);
       mv_f32x16 v32 = mv_zero_f32x16();
@@ -1128,7 +1128,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_p6_x16(mathri_f32x16 x) {
           mv_u32x16 v29 = mv_zero_u32x16();
           if (mv_any_mdx16(v23)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx16 v25 = mv_ult_u64x16(E, k_u64x16[5]);
             const mv_u64x16 c = mv_seld_u64x16(v25, k_u64x16[5], E);
             const mv_u64x16 X = mv_sub_u64x16(mv_add_u64x16(A, k_u64x16[4]), mv_shl_u64x16(E, 52));

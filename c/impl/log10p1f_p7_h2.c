@@ -119,7 +119,7 @@ MATHRI_IMPL float mathri_impl_log10p1f_p7_h2(float x) {
           uint32_t v0;
           if (E < 897) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
             const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
             const uint64_t sh = 926 - c;
@@ -138,7 +138,7 @@ MATHRI_IMPL float mathri_impl_log10p1f_p7_h2(float x) {
         return x + x;
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1 and -NaN: quiet NaN.
+      // x = -1: -inf. x < -1 and -NaN: quiet NaN.
       if (ux == 0xbf800000) {
         return x / 0.0f;
       } else {
@@ -259,7 +259,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_log10p1f_p7_h2_x4(mathri_f32x4 x) {
           mv_u32x4 v25 = mv_zero_u32x4();
           if (mv_any_mdx4(v19)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx4 v21 = mv_ult_u64x4(E, k_u64x4[5]);
             const mv_u64x4 c = mv_seld_u64x4(v21, k_u64x4[5], E);
             const mv_u64x4 X = mv_sub_u64x4(mv_add_u64x4(A, k_u64x4[4]), mv_shl_u64x4(E, 52));
@@ -276,7 +276,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_log10p1f_p7_h2_x4(mathri_f32x4 x) {
       v42 = v38;
     }
     if (mv_any_mx4(v11)) {
-      // x = -1: -inf, divide-by-zero. x < -1 and -NaN: quiet NaN.
+      // x = -1: -inf. x < -1 and -NaN: quiet NaN.
       const mv_mx4 v39 = mv_eq_u32x4(ux, k_u32x4[5]);
       v42 = mv_sel_f32x4(v9, v42, mv_sel_f32x4(v39, mv_div_f32x4(xv, k_f32x4[11]), mv_ofbits_u32x4(k_u32x4[11])));
     }
@@ -397,7 +397,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_log10p1f_p7_h2_x8(mathri_f32x8 x) {
           mv_u32x8 v25 = mv_zero_u32x8();
           if (mv_any_mdx8(v19)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx8 v21 = mv_ult_u64x8(E, k_u64x8[5]);
             const mv_u64x8 c = mv_seld_u64x8(v21, k_u64x8[5], E);
             const mv_u64x8 X = mv_sub_u64x8(mv_add_u64x8(A, k_u64x8[4]), mv_shl_u64x8(E, 52));
@@ -414,7 +414,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_log10p1f_p7_h2_x8(mathri_f32x8 x) {
       v42 = v38;
     }
     if (mv_any_mx8(v11)) {
-      // x = -1: -inf, divide-by-zero. x < -1 and -NaN: quiet NaN.
+      // x = -1: -inf. x < -1 and -NaN: quiet NaN.
       const mv_mx8 v39 = mv_eq_u32x8(ux, k_u32x8[5]);
       v42 = mv_sel_f32x8(v9, v42, mv_sel_f32x8(v39, mv_div_f32x8(xv, k_f32x8[11]), mv_ofbits_u32x8(k_u32x8[11])));
     }
@@ -536,7 +536,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_log10p1f_p7_h2_x16(mathri_f32x16 x) {
           mv_u32x16 v25 = mv_zero_u32x16();
           if (mv_any_mdx16(v19)) {
             // Below 2^-126 (subnormal float): shift the significand X right by sh with
-            // round-half-even. Raises underflow.
+            // round-half-even.
             const mv_mdx16 v21 = mv_ult_u64x16(E, k_u64x16[5]);
             const mv_u64x16 c = mv_seld_u64x16(v21, k_u64x16[5], E);
             const mv_u64x16 X = mv_sub_u64x16(mv_add_u64x16(A, k_u64x16[4]), mv_shl_u64x16(E, 52));
@@ -553,7 +553,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_log10p1f_p7_h2_x16(mathri_f32x16 x) {
       v42 = v38;
     }
     if (mv_any_mx16(v11)) {
-      // x = -1: -inf, divide-by-zero. x < -1 and -NaN: quiet NaN.
+      // x = -1: -inf. x < -1 and -NaN: quiet NaN.
       const mv_mx16 v39 = mv_eq_u32x16(ux, k_u32x16[5]);
       v42 = mv_sel_f32x16(v9, v42, mv_sel_f32x16(v39, mv_div_f32x16(xv, k_f32x16[11]), mv_ofbits_u32x16(k_u32x16[11])));
     }

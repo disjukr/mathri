@@ -264,7 +264,7 @@ MATHRI_IMPL double mathri_impl_asin_p10(double x) {
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
   const double kd1 = k_f64[1];
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const uint64_t ux = mathri_bits64(x);
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x3ff0000000000000)) {
@@ -308,7 +308,7 @@ MATHRI_IMPL double mathri_impl_asin_p10(double x) {
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
   const double kd1 = k_f64[1];
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const uint64_t ux = mathri_bits64(x);
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x3ff0000000000000)) {
@@ -356,7 +356,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_asin_p10_x2(mathri_f64x2 x) {
   static const mv_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x2)) = {MV_K_f64x2(0.0), MV_K_f64x2(0x1.1a62633145c07p-54), MV_K_f64x2(0x1.921fb54442d18p0), MV_K_f64x2(-0x1p1), MV_K_f64x2(0x1p0), MV_K_f64x2(0x1p-1)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const mv_u64x2 ux = mv_bits_f64x2(xv);
   const mv_u64x2 ax = mv_and_u64x2(ux, k_u64x2[6]);
   const mv_mdx2 v0 = mv_ult_u64x2(ax, k_u64x2[0]);
@@ -405,7 +405,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_asin_p10_x2(mathri_f64x2 x) {
   static const mv_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x2)) = {MV_K_f64x2(0.0), MV_K_f64x2(0x1.1a62633145c07p-54), MV_K_f64x2(0x1.921fb54442d18p0), MV_K_f64x2(-0x1p1), MV_K_f64x2(0x1p0), MV_K_f64x2(0x1p-1)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const mv_u64x2 ux = mv_bits_f64x2(xv);
   const mv_u64x2 ax = mv_and_u64x2(ux, k_u64x2[6]);
   const mv_mdx2 v0 = mv_ult_u64x2(ax, k_u64x2[0]);
@@ -458,7 +458,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_asin_p10_x4(mathri_f64x4 x) {
   static const mv_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x4)) = {MV_K_f64x4(0.0), MV_K_f64x4(0x1.1a62633145c07p-54), MV_K_f64x4(0x1.921fb54442d18p0), MV_K_f64x4(-0x1p1), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1p-1)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const mv_u64x4 ux = mv_bits_f64x4(xv);
   const mv_u64x4 ax = mv_and_u64x4(ux, k_u64x4[6]);
   const mv_mdx4 v0 = mv_ult_u64x4(ax, k_u64x4[0]);
@@ -507,7 +507,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_asin_p10_x4(mathri_f64x4 x) {
   static const mv_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x4)) = {MV_K_f64x4(0.0), MV_K_f64x4(0x1.1a62633145c07p-54), MV_K_f64x4(0x1.921fb54442d18p0), MV_K_f64x4(-0x1p1), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1p-1)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const mv_u64x4 ux = mv_bits_f64x4(xv);
   const mv_u64x4 ax = mv_and_u64x4(ux, k_u64x4[6]);
   const mv_mdx4 v0 = mv_ult_u64x4(ax, k_u64x4[0]);
@@ -561,7 +561,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_asin_p10_x8(mathri_f64x8 x) {
   static const mv_f64x8 mv_f64x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x8)) = {MV_K_f64x8(0.0), MV_K_f64x8(0x1.1a62633145c07p-54), MV_K_f64x8(0x1.921fb54442d18p0), MV_K_f64x8(-0x1p1), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1p-1)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const mv_u64x8 ux = mv_bits_f64x8(xv);
   const mv_u64x8 ax = mv_and_u64x8(ux, k_u64x8[6]);
   const mv_mdx8 v0 = mv_ult_u64x8(ax, k_u64x8[0]);
@@ -610,7 +610,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_asin_p10_x8(mathri_f64x8 x) {
   static const mv_f64x8 mv_f64x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x8)) = {MV_K_f64x8(0.0), MV_K_f64x8(0x1.1a62633145c07p-54), MV_K_f64x8(0x1.921fb54442d18p0), MV_K_f64x8(-0x1p1), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1p-1)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN (invalid).
+  // |x| < 2^-26 gives x, |x| = 1 gives +-pi/2, |x| > 1 gives NaN.
   const mv_u64x8 ux = mv_bits_f64x8(xv);
   const mv_u64x8 ax = mv_and_u64x8(ux, k_u64x8[6]);
   const mv_mdx8 v0 = mv_ult_u64x8(ax, k_u64x8[0]);

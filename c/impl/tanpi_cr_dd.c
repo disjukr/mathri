@@ -35,7 +35,7 @@ MATHRI_IMPL double mathri_impl_tanpi_cr_dd(double x) {
         // n even: a zero, its sign that of x, flipped when n/2 is odd.
         return mathri_double(((ux >> 63) + ((i >> 7) & 1)) << 63);
       } else {
-        // n odd: a pole, the infinity of sign bit (i >> 7) & 1, with divide-by-zero.
+        // n odd: a pole, the infinity of sign bit (i >> 7) & 1.
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0x7ff0000000000000) + ((uint64_t)((i >> 7) & 1) << 63));
       }

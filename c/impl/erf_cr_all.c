@@ -28,8 +28,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED double mathri_impl_erf_cr_all__n(const char
   if (ax < UINT64_C(0x7ff0000000000000)) {
     if (ax < UINT64_C(0x4017c00000000000)) {
       if (ax < UINT64_C(0x3e10000000000000)) {
-        // Tiny |x|: +-0 as they are, else the accurate path, which raises underflow when
-        // its result is subnormal
+        // Tiny |x|: +-0 as they are, else the accurate path
         if (ax == 0) {
           return x;
         } else {
@@ -143,8 +142,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x2 mathri_impl_erf_cr_all_x2__n(c
       const mv_mdx2 v8 = mv_andn_mdx2(v4, v6);
       mv_f64x2 v37 = mv_zero_f64x2();
       if (mv_any_mdx2(v7)) {
-        // Tiny |x|: +-0 as they are, else the accurate path, which raises underflow when
-        // its result is subnormal
+        // Tiny |x|: +-0 as they are, else the accurate path
         const mv_mdx2 v9 = mv_eq_u64x2(ax, k_u64x2[3]);
         const mv_mdx2 v11 = mv_andn_mdx2(v7, v9);
         mv_f64x2 v18 = mv_zero_f64x2();
@@ -304,8 +302,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x4 mathri_impl_erf_cr_all_x4__n(c
       const mv_mdx4 v8 = mv_andn_mdx4(v4, v6);
       mv_f64x4 v37 = mv_zero_f64x4();
       if (mv_any_mdx4(v7)) {
-        // Tiny |x|: +-0 as they are, else the accurate path, which raises underflow when
-        // its result is subnormal
+        // Tiny |x|: +-0 as they are, else the accurate path
         const mv_mdx4 v9 = mv_eq_u64x4(ax, k_u64x4[3]);
         const mv_mdx4 v11 = mv_andn_mdx4(v7, v9);
         mv_f64x4 v18 = mv_zero_f64x4();
@@ -466,8 +463,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x8 mathri_impl_erf_cr_all_x8__n(c
       const mv_mdx8 v8 = mv_andn_mdx8(v4, v6);
       mv_f64x8 v37 = mv_zero_f64x8();
       if (mv_any_mdx8(v7)) {
-        // Tiny |x|: +-0 as they are, else the accurate path, which raises underflow when
-        // its result is subnormal
+        // Tiny |x|: +-0 as they are, else the accurate path
         const mv_mdx8 v9 = mv_eq_u64x8(ax, k_u64x8[3]);
         const mv_mdx8 v11 = mv_andn_mdx8(v7, v9);
         mv_f64x8 v18 = mv_zero_f64x8();

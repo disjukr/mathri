@@ -9,7 +9,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_powrf_p0_slow(floa
   const uint32_t uy = mathri_bits(y);
   const uint32_t ax = ux & 0x7fffffff;
   const uint32_t ay = uy & 0x7fffffff;
-  // NaN arguments give NaN; so does x < 0 (not -0), raising invalid.
+  // NaN arguments give NaN; so does x < 0 (not -0).
   if (0x7f800000 < ax) {
     return mathri_float(0x7fc00000);
   } else {

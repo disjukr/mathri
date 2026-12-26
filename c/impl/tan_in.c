@@ -1358,7 +1358,7 @@ static MATHRI_UNUSED struct mathri_tan_in_full_r mathri_tan_in_full(double x) {
     const uint64_t m = 0 - (wc >> 63);
     return (struct mathri_tan_in_full_r){ mathri_double(wc - ((dn ^ m) - m)), mathri_double(wc + (((nz - dn) ^ m) - m)) };
   } else {
-    // NaN or infinite x: [NaN, NaN], with the invalid flag.
+    // NaN or infinite x: [NaN, NaN].
     mathri_flag_invalid_d(x);
     return (struct mathri_tan_in_full_r){ mathri_double(UINT64_C(0x7ff8000000000000)), mathri_double(UINT64_C(0x7ff8000000000000)) };
   }
@@ -1663,7 +1663,7 @@ static MATHRI_UNUSED struct mathri_tan_in_nf_full_r mathri_tan_in_nf_full(double
     const uint64_t m = 0 - (wc >> 63);
     return (struct mathri_tan_in_nf_full_r){ mathri_double(wc - ((dn ^ m) - m)), mathri_double(wc + (((nz - dn) ^ m) - m)) };
   } else {
-    // NaN or infinite x: [NaN, NaN], with the invalid flag.
+    // NaN or infinite x: [NaN, NaN].
     mathri_flag_invalid_d(x);
     return (struct mathri_tan_in_nf_full_r){ mathri_double(UINT64_C(0x7ff8000000000000)), mathri_double(UINT64_C(0x7ff8000000000000)) };
   }

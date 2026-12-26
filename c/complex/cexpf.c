@@ -43,7 +43,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_cexpf_special_r m
       // x = -inf: +0 and +0.
       return (struct mathri_cexpf_special_r){ 0.0f, 0.0f };
     } else {
-      // y - y is NaN and raises invalid for an infinite y.
+      // y - y is NaN.
       const float d = y - y;
       return (struct mathri_cexpf_special_r){ mathri_self_lt32(mathri_bits(x) & 0x7fffffff, 0x7f800000, d, x), d };
     }

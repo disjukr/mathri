@@ -47,7 +47,7 @@ static MATHRI_UNUSED struct mathri_ctanhf_pe0_parts_r mathri_ctanhf_pe0_parts(fl
         return (struct mathri_ctanhf_pe0_parts_r){ mathri_self_ltf(x, 0.0f, -0x1p0f, 0x1p0f), v4 };
       }
     } else {
-      // y infinite or NaN, x finite: NaN, invalid for an infinite y; re = x where x = +-0.
+      // y infinite or NaN, x finite: NaN; re = x where x = +-0.
       float v7;
       if (mathri_expect((mathri_bits(x) & 0x7fffffff) == 0, 1)) {
         v7 = x;

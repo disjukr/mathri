@@ -707,7 +707,7 @@ MATHRI_IMPL float mathri_impl_compoundnf_p14(float x, int64_t n) {
       }
     }
   } else {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     if (n_u == 0) {
       if (ux - 0xbf800001 < 0x40000000) {
         mathri_flag_invalid_f(x);
@@ -716,7 +716,7 @@ MATHRI_IMPL float mathri_impl_compoundnf_p14(float x, int64_t n) {
         return mathri_float(0x3f800000);
       }
     } else {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       if (ux == 0xbf800000) {
         if (UINT64_C(0x7fffffffffffffff) < n_u) {
           mathri_flag_divbyzero_f(0.0f);
@@ -725,8 +725,8 @@ MATHRI_IMPL float mathri_impl_compoundnf_p14(float x, int64_t n) {
           return mathri_float(0);
         }
       } else {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         if (ux == 0x7f800000) {
           return mathri_self_lt64(UINT64_C(0x7fffffffffffffff), n_u, mathri_float(0), mathri_float(0x7f800000));
         } else {
@@ -758,7 +758,7 @@ MATHRI_IMPL float mathri_impl_compoundnf_p14(float x, int64_t n) {
       }
     }
   } else {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     if (n_u == 0) {
       if (ux - 0xbf800001 < 0x40000000) {
         mathri_flag_invalid_f(x);
@@ -767,7 +767,7 @@ MATHRI_IMPL float mathri_impl_compoundnf_p14(float x, int64_t n) {
         return mathri_float(0x3f800000);
       }
     } else {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       if (ux == 0xbf800000) {
         if (UINT64_C(0x7fffffffffffffff) < n_u) {
           mathri_flag_divbyzero_f(0.0f);
@@ -776,8 +776,8 @@ MATHRI_IMPL float mathri_impl_compoundnf_p14(float x, int64_t n) {
           return mathri_float(0);
         }
       } else {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         if (ux == 0x7f800000) {
           return mathri_self_lt64(UINT64_C(0x7fffffffffffffff), n_u, mathri_float(0), mathri_float(0x7f800000));
         } else {
@@ -830,7 +830,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_compoundnf_p14_x4(mathri_f32x4 x, mathri_i6
     v37 = v12;
   }
   if (mv_any_mx4(v2)) {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     const mv_mdx4 v13 = mv_eq_u64x4(nv, k_u64x4[0]);
     const mv_mx4 v35 = mv_narrow_mdx4(v13);
     const mv_mdx4 v14 = mv_and_mdx4(mv_widen_mx4(v2), v13);
@@ -841,7 +841,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_compoundnf_p14_x4(mathri_f32x4 x, mathri_i6
       v36 = mv_sel_f32x4(v16, mv_ofbits_u32x4(k_u32x4[6]), mv_ofbits_u32x4(k_u32x4[3]));
     }
     if (mv_any_mdx4(v15)) {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       const mv_mx4 v19 = mv_eq_u32x4(ux, k_u32x4[7]);
       const mv_mx4 v20 = mv_and_mx4(mv_narrow_mdx4(v15), v19);
       const mv_mx4 v21 = mv_andn_mx4(mv_narrow_mdx4(v15), v19);
@@ -852,8 +852,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_compoundnf_p14_x4(mathri_f32x4 x, mathri_i6
         v34 = mv_sel_f32x4(v25, mv_ofbits_u32x4(k_u32x4[0]), mv_ofbits_u32x4(k_u32x4[2]));
       }
       if (mv_any_mx4(v21)) {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         const mv_mx4 v26 = mv_eq_u32x4(ux, k_u32x4[0]);
         const mv_mx4 v27 = mv_and_mx4(v21, v26);
         mv_f32x4 v33 = mv_zero_f32x4();
@@ -910,7 +910,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_compoundnf_p14_x4(mathri_f32x4 x, mathri_i6
     v37 = v12;
   }
   if (mv_any_mx4(v2)) {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     const mv_mdx4 v13 = mv_eq_u64x4(nv, k_u64x4[0]);
     const mv_mx4 v35 = mv_narrow_mdx4(v13);
     const mv_mdx4 v14 = mv_and_mdx4(mv_widen_mx4(v2), v13);
@@ -921,7 +921,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_compoundnf_p14_x4(mathri_f32x4 x, mathri_i6
       v36 = mv_sel_f32x4(v16, mv_ofbits_u32x4(k_u32x4[6]), mv_ofbits_u32x4(k_u32x4[3]));
     }
     if (mv_any_mdx4(v15)) {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       const mv_mx4 v19 = mv_eq_u32x4(ux, k_u32x4[7]);
       const mv_mx4 v20 = mv_and_mx4(mv_narrow_mdx4(v15), v19);
       const mv_mx4 v21 = mv_andn_mx4(mv_narrow_mdx4(v15), v19);
@@ -932,8 +932,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_compoundnf_p14_x4(mathri_f32x4 x, mathri_i6
         v34 = mv_sel_f32x4(v25, mv_ofbits_u32x4(k_u32x4[0]), mv_ofbits_u32x4(k_u32x4[2]));
       }
       if (mv_any_mx4(v21)) {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         const mv_mx4 v26 = mv_eq_u32x4(ux, k_u32x4[0]);
         const mv_mx4 v27 = mv_and_mx4(v21, v26);
         mv_f32x4 v33 = mv_zero_f32x4();
@@ -994,7 +994,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_compoundnf_p14_x8(mathri_f32x8 x, mathri_i6
     v37 = v12;
   }
   if (mv_any_mx8(v2)) {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     const mv_mdx8 v13 = mv_eq_u64x8(nv, k_u64x8[0]);
     const mv_mx8 v35 = mv_narrow_mdx8(v13);
     const mv_mdx8 v14 = mv_and_mdx8(mv_widen_mx8(v2), v13);
@@ -1005,7 +1005,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_compoundnf_p14_x8(mathri_f32x8 x, mathri_i6
       v36 = mv_sel_f32x8(v16, mv_ofbits_u32x8(k_u32x8[6]), mv_ofbits_u32x8(k_u32x8[3]));
     }
     if (mv_any_mdx8(v15)) {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       const mv_mx8 v19 = mv_eq_u32x8(ux, k_u32x8[7]);
       const mv_mx8 v20 = mv_and_mx8(mv_narrow_mdx8(v15), v19);
       const mv_mx8 v21 = mv_andn_mx8(mv_narrow_mdx8(v15), v19);
@@ -1016,8 +1016,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_compoundnf_p14_x8(mathri_f32x8 x, mathri_i6
         v34 = mv_sel_f32x8(v25, mv_ofbits_u32x8(k_u32x8[0]), mv_ofbits_u32x8(k_u32x8[2]));
       }
       if (mv_any_mx8(v21)) {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         const mv_mx8 v26 = mv_eq_u32x8(ux, k_u32x8[0]);
         const mv_mx8 v27 = mv_and_mx8(v21, v26);
         mv_f32x8 v33 = mv_zero_f32x8();
@@ -1074,7 +1074,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_compoundnf_p14_x8(mathri_f32x8 x, mathri_i6
     v37 = v12;
   }
   if (mv_any_mx8(v2)) {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     const mv_mdx8 v13 = mv_eq_u64x8(nv, k_u64x8[0]);
     const mv_mx8 v35 = mv_narrow_mdx8(v13);
     const mv_mdx8 v14 = mv_and_mdx8(mv_widen_mx8(v2), v13);
@@ -1085,7 +1085,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_compoundnf_p14_x8(mathri_f32x8 x, mathri_i6
       v36 = mv_sel_f32x8(v16, mv_ofbits_u32x8(k_u32x8[6]), mv_ofbits_u32x8(k_u32x8[3]));
     }
     if (mv_any_mdx8(v15)) {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       const mv_mx8 v19 = mv_eq_u32x8(ux, k_u32x8[7]);
       const mv_mx8 v20 = mv_and_mx8(mv_narrow_mdx8(v15), v19);
       const mv_mx8 v21 = mv_andn_mx8(mv_narrow_mdx8(v15), v19);
@@ -1096,8 +1096,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_compoundnf_p14_x8(mathri_f32x8 x, mathri_i6
         v34 = mv_sel_f32x8(v25, mv_ofbits_u32x8(k_u32x8[0]), mv_ofbits_u32x8(k_u32x8[2]));
       }
       if (mv_any_mx8(v21)) {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         const mv_mx8 v26 = mv_eq_u32x8(ux, k_u32x8[0]);
         const mv_mx8 v27 = mv_and_mx8(v21, v26);
         mv_f32x8 v33 = mv_zero_f32x8();
@@ -1159,7 +1159,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_compoundnf_p14_x16(mathri_f32x16 x, mathri
     v37 = v12;
   }
   if (mv_any_mx16(v2)) {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     const mv_mdx16 v13 = mv_eq_u64x16(nv, k_u64x16[0]);
     const mv_mx16 v35 = mv_narrow_mdx16(v13);
     const mv_mdx16 v14 = mv_and_mdx16(mv_widen_mx16(v2), v13);
@@ -1170,7 +1170,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_compoundnf_p14_x16(mathri_f32x16 x, mathri
       v36 = mv_sel_f32x16(v16, mv_ofbits_u32x16(k_u32x16[6]), mv_ofbits_u32x16(k_u32x16[3]));
     }
     if (mv_any_mdx16(v15)) {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       const mv_mx16 v19 = mv_eq_u32x16(ux, k_u32x16[7]);
       const mv_mx16 v20 = mv_and_mx16(mv_narrow_mdx16(v15), v19);
       const mv_mx16 v21 = mv_andn_mx16(mv_narrow_mdx16(v15), v19);
@@ -1181,8 +1181,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_compoundnf_p14_x16(mathri_f32x16 x, mathri
         v34 = mv_sel_f32x16(v25, mv_ofbits_u32x16(k_u32x16[0]), mv_ofbits_u32x16(k_u32x16[2]));
       }
       if (mv_any_mx16(v21)) {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         const mv_mx16 v26 = mv_eq_u32x16(ux, k_u32x16[0]);
         const mv_mx16 v27 = mv_and_mx16(v21, v26);
         mv_f32x16 v33 = mv_zero_f32x16();
@@ -1239,7 +1239,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_compoundnf_p14_x16(mathri_f32x16 x, mathri
     v37 = v12;
   }
   if (mv_any_mx16(v2)) {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     const mv_mdx16 v13 = mv_eq_u64x16(nv, k_u64x16[0]);
     const mv_mx16 v35 = mv_narrow_mdx16(v13);
     const mv_mdx16 v14 = mv_and_mdx16(mv_widen_mx16(v2), v13);
@@ -1250,7 +1250,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_compoundnf_p14_x16(mathri_f32x16 x, mathri
       v36 = mv_sel_f32x16(v16, mv_ofbits_u32x16(k_u32x16[6]), mv_ofbits_u32x16(k_u32x16[3]));
     }
     if (mv_any_mdx16(v15)) {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       const mv_mx16 v19 = mv_eq_u32x16(ux, k_u32x16[7]);
       const mv_mx16 v20 = mv_and_mx16(mv_narrow_mdx16(v15), v19);
       const mv_mx16 v21 = mv_andn_mx16(mv_narrow_mdx16(v15), v19);
@@ -1261,8 +1261,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_compoundnf_p14_x16(mathri_f32x16 x, mathri
         v34 = mv_sel_f32x16(v25, mv_ofbits_u32x16(k_u32x16[0]), mv_ofbits_u32x16(k_u32x16[2]));
       }
       if (mv_any_mx16(v21)) {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         const mv_mx16 v26 = mv_eq_u32x16(ux, k_u32x16[0]);
         const mv_mx16 v27 = mv_and_mx16(v21, v26);
         mv_f32x16 v33 = mv_zero_f32x16();

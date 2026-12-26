@@ -31,7 +31,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_gam64_tgcr_acc(do
   const uint64_t s = res.r0;
   const uint64_t n = res.r1;
   const uint64_t s_1 = s;
-  // Round the cell to nearest even, add the sign; flag underflow below 2^-1022.
+  // Round the cell to nearest even, add the sign.
   const uint64_t w = ((n + (n & 1)) >> 1) + s_1;
   if (mathri_expect(mathri_low64(w, 63) < UINT64_C(0x10000000000000), 0)) {
     mathri_flag_underflow_d(kd0);
@@ -159,7 +159,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_gam64_tg_slow(dou
       }
     }
   } else {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     if (b == UINT64_C(0xfff0000000000000)) {
       mathri_flag_invalid_d(x);
       return mathri_double(UINT64_C(0x7ff8000000000000));
@@ -248,7 +248,7 @@ static MATHRI_UNUSED double mathri_gam64_tg_wide(double x) {
       }
     }
   } else {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     if (b == UINT64_C(0xfff0000000000000)) {
       mathri_flag_invalid_d(x);
       return mathri_double(UINT64_C(0x7ff8000000000000));
@@ -269,7 +269,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_gam64_tgcr_acc_no
   const uint64_t s = res.r0;
   const uint64_t n = res.r1;
   const uint64_t s_1 = s;
-  // Round the cell to nearest even, add the sign; flag underflow below 2^-1022.
+  // Round the cell to nearest even, add the sign.
   const uint64_t w = ((n + (n & 1)) >> 1) + s_1;
   if (mathri_expect(mathri_low64(w, 63) < UINT64_C(0x10000000000000), 0)) {
     mathri_flag_underflow_d(kd0);
@@ -394,7 +394,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_gam64_tg_slow_nof
       }
     }
   } else {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     if (b == UINT64_C(0xfff0000000000000)) {
       mathri_flag_invalid_d(x);
       return mathri_double(UINT64_C(0x7ff8000000000000));
@@ -481,7 +481,7 @@ static MATHRI_UNUSED double mathri_gam64_tg_wide_nofma(double x) {
       }
     }
   } else {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     if (b == UINT64_C(0xfff0000000000000)) {
       mathri_flag_invalid_d(x);
       return mathri_double(UINT64_C(0x7ff8000000000000));
@@ -671,7 +671,7 @@ static MATHRI_UNUSED mv_f64x2 mathri_gam64_tg_wide_x2(mv_f64x2 x, mv_mx2 act) {
     v41 = v37;
   }
   if (mv_any_mdx2(v2)) {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     const mv_mdx2 v38 = mv_eq_u64x2(b, k_u64x2[12]);
     v41 = mv_seld_f64x2(v0, v41, mv_seld_f64x2(v38, mv_ofbits_u64x2(k_u64x2[11]), mv_add_f64x2(x, x)));
   }
@@ -856,7 +856,7 @@ static MATHRI_UNUSED mv_f64x2 mathri_gam64_tg_wide_nofma_x2(mv_f64x2 x, mv_mx2 a
     v41 = v37;
   }
   if (mv_any_mdx2(v2)) {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     const mv_mdx2 v38 = mv_eq_u64x2(b, k_u64x2[12]);
     v41 = mv_seld_f64x2(v0, v41, mv_seld_f64x2(v38, mv_ofbits_u64x2(k_u64x2[11]), mv_add_f64x2(x, x)));
   }
@@ -1043,7 +1043,7 @@ static MATHRI_UNUSED mv_f64x4 mathri_gam64_tg_wide_x4(mv_f64x4 x, mv_mx4 act) {
     v41 = v37;
   }
   if (mv_any_mdx4(v2)) {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     const mv_mdx4 v38 = mv_eq_u64x4(b, k_u64x4[12]);
     v41 = mv_seld_f64x4(v0, v41, mv_seld_f64x4(v38, mv_ofbits_u64x4(k_u64x4[11]), mv_add_f64x4(x, x)));
   }
@@ -1228,7 +1228,7 @@ static MATHRI_UNUSED mv_f64x4 mathri_gam64_tg_wide_nofma_x4(mv_f64x4 x, mv_mx4 a
     v41 = v37;
   }
   if (mv_any_mdx4(v2)) {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     const mv_mdx4 v38 = mv_eq_u64x4(b, k_u64x4[12]);
     v41 = mv_seld_f64x4(v0, v41, mv_seld_f64x4(v38, mv_ofbits_u64x4(k_u64x4[11]), mv_add_f64x4(x, x)));
   }
@@ -1415,7 +1415,7 @@ static MATHRI_UNUSED mv_f64x8 mathri_gam64_tg_wide_x8(mv_f64x8 x, mv_mx8 act) {
     v41 = v37;
   }
   if (mv_any_mdx8(v2)) {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     const mv_mdx8 v38 = mv_eq_u64x8(b, k_u64x8[12]);
     v41 = mv_seld_f64x8(v0, v41, mv_seld_f64x8(v38, mv_ofbits_u64x8(k_u64x8[11]), mv_add_f64x8(x, x)));
   }
@@ -1600,7 +1600,7 @@ static MATHRI_UNUSED mv_f64x8 mathri_gam64_tg_wide_nofma_x8(mv_f64x8 x, mv_mx8 a
     v41 = v37;
   }
   if (mv_any_mdx8(v2)) {
-    // -inf gives NaN (invalid); +inf and NaN give x + x.
+    // -inf gives NaN; +inf and NaN give x + x.
     const mv_mdx8 v38 = mv_eq_u64x8(b, k_u64x8[12]);
     v41 = mv_seld_f64x8(v0, v41, mv_seld_f64x8(v38, mv_ofbits_u64x8(k_u64x8[11]), mv_add_f64x8(x, x)));
   }

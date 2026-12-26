@@ -21,7 +21,7 @@ MATHRI_IMPL float mathri_impl_asinf_p0_any(float x) {
   const double kd4 = k_f64[4];
   const double kd5 = k_f64[5];
   const double kd6 = k_f64[6];
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const uint32_t ux = mathri_bits(x);
@@ -72,7 +72,7 @@ MATHRI_IMPL float mathri_impl_asinf_p0_any(float x) {
       uint32_t v0;
       if (E < 897) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
         const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
         const uint64_t sh = 926 - c;
@@ -102,7 +102,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinf_p0_any_x4(mathri_f32x4 x) {
   static const mv_f64x4 mv_f64x4_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1.5555555555555p-2), MV_K_f64x4(0x1.999999999999ap-3), MV_K_f64x4(-0x1.2492492492492p-3), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1.8p52), MV_K_f64x4(0x1p-6), MV_K_f64x4(0x1p6), MV_K_f64x4(0x1.921fb54442d18p0)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
@@ -164,7 +164,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinf_p0_any_x4(mathri_f32x4 x) {
       mv_u32x4 v13 = mv_zero_u32x4();
       if (mv_any_mdx4(v7)) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const mv_mdx4 v9 = mv_ult_u64x4(E, k_u64x4[5]);
         const mv_u64x4 c = mv_seld_u64x4(v9, k_u64x4[5], E);
         const mv_u64x4 X = mv_sub_u64x4(mv_add_u64x4(A, k_u64x4[4]), mv_shl_u64x4(E, 52));
@@ -193,7 +193,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinf_p0_any_x8(mathri_f32x8 x) {
   static const mv_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1.5555555555555p-2), MV_K_f64x8(0x1.999999999999ap-3), MV_K_f64x8(-0x1.2492492492492p-3), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1.8p52), MV_K_f64x8(0x1p-6), MV_K_f64x8(0x1p6), MV_K_f64x8(0x1.921fb54442d18p0)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
@@ -255,7 +255,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinf_p0_any_x8(mathri_f32x8 x) {
       mv_u32x8 v13 = mv_zero_u32x8();
       if (mv_any_mdx8(v7)) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const mv_mdx8 v9 = mv_ult_u64x8(E, k_u64x8[5]);
         const mv_u64x8 c = mv_seld_u64x8(v9, k_u64x8[5], E);
         const mv_u64x8 X = mv_sub_u64x8(mv_add_u64x8(A, k_u64x8[4]), mv_shl_u64x8(E, 52));
@@ -285,7 +285,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinf_p0_any_x16(mathri_f32x16 x) {
   static const mv_f64x16 mv_f64x16_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x16)) = {MV_K_f64x16(-0x1.5555555555555p-2), MV_K_f64x16(0x1.999999999999ap-3), MV_K_f64x16(-0x1.2492492492492p-3), MV_K_f64x16(0x1p0), MV_K_f64x16(0x1.8p52), MV_K_f64x16(0x1p-6), MV_K_f64x16(0x1p6), MV_K_f64x16(0x1.921fb54442d18p0)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x16 ux = mv_bits_f32x16(xv);
@@ -347,7 +347,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinf_p0_any_x16(mathri_f32x16 x) {
       mv_u32x16 v13 = mv_zero_u32x16();
       if (mv_any_mdx16(v7)) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const mv_mdx16 v9 = mv_ult_u64x16(E, k_u64x16[5]);
         const mv_u64x16 c = mv_seld_u64x16(v9, k_u64x16[5], E);
         const mv_u64x16 X = mv_sub_u64x16(mv_add_u64x16(A, k_u64x16[4]), mv_shl_u64x16(E, 52));

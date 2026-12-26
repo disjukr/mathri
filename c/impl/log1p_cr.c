@@ -132,7 +132,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log1p_slow(double
         }
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.
+      // x = -1: -inf. x < -1, -inf and -NaN: NaN.
       if (ux == UINT64_C(0xbff0000000000000)) {
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0xfff0000000000000));
@@ -297,7 +297,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log1p_slow_nf(dou
         }
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.
+      // x = -1: -inf. x < -1, -inf and -NaN: NaN.
       if (ux == UINT64_C(0xbff0000000000000)) {
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0xfff0000000000000));

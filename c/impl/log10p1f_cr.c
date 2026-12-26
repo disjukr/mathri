@@ -124,8 +124,8 @@ MATHRI_IMPL float mathri_impl_log10p1f_cr(float x) {
       return x + x;
     }
   } else {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     if (ux == 0xbf800000) {
       return x / 0.0f;
     } else {
@@ -232,8 +232,8 @@ MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_log10p1f_cr_x4(mathri_f32x4 x) {
     v31 = v27;
   }
   if (mv_any_mx4(v2)) {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     const mv_mx4 v28 = mv_eq_u32x4(ux, k_u32x4[0]);
     v31 = mv_sel_f32x4(v0, v31, mv_sel_f32x4(v28, mv_div_f32x4(xv, k_f32x4[0]), mv_ofbits_u32x4(k_u32x4[9])));
   }
@@ -332,8 +332,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_log10p1f_cr_x4(mathri_f32x4 x) {
     v31 = v27;
   }
   if (mv_any_mx4(v2)) {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     const mv_mx4 v28 = mv_eq_u32x4(ux, k_u32x4[0]);
     v31 = mv_sel_f32x4(v0, v31, mv_sel_f32x4(v28, mv_div_f32x4(xv, k_f32x4[0]), mv_ofbits_u32x4(k_u32x4[9])));
   }
@@ -438,8 +438,8 @@ MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_log10p1f_cr_x8(mathri_f32x8 x) {
     v31 = v27;
   }
   if (mv_any_mx8(v2)) {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     const mv_mx8 v28 = mv_eq_u32x8(ux, k_u32x8[0]);
     v31 = mv_sel_f32x8(v0, v31, mv_sel_f32x8(v28, mv_div_f32x8(xv, k_f32x8[0]), mv_ofbits_u32x8(k_u32x8[9])));
   }
@@ -538,8 +538,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_log10p1f_cr_x8(mathri_f32x8 x) {
     v31 = v27;
   }
   if (mv_any_mx8(v2)) {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     const mv_mx8 v28 = mv_eq_u32x8(ux, k_u32x8[0]);
     v31 = mv_sel_f32x8(v0, v31, mv_sel_f32x8(v28, mv_div_f32x8(xv, k_f32x8[0]), mv_ofbits_u32x8(k_u32x8[9])));
   }
@@ -645,8 +645,8 @@ MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_log10p1f_cr_x16(mathri_f32x16 x) {
     v31 = v27;
   }
   if (mv_any_mx16(v2)) {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     const mv_mx16 v28 = mv_eq_u32x16(ux, k_u32x16[0]);
     v31 = mv_sel_f32x16(v0, v31, mv_sel_f32x16(v28, mv_div_f32x16(xv, k_f32x16[0]), mv_ofbits_u32x16(k_u32x16[9])));
   }
@@ -745,8 +745,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_log10p1f_cr_x16(mathri_f32x16 x) {
     v31 = v27;
   }
   if (mv_any_mx16(v2)) {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     const mv_mx16 v28 = mv_eq_u32x16(ux, k_u32x16[0]);
     v31 = mv_sel_f32x16(v0, v31, mv_sel_f32x16(v28, mv_div_f32x16(xv, k_f32x16[0]), mv_ofbits_u32x16(k_u32x16[9])));
   }

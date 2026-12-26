@@ -68,7 +68,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_catanh_pe4(double x, double
             // the cuts: the imaginary part is half of pi with the sign of y
             return (struct mathri_c64){ re, mathri_seld_lt64(UINT64_C(0x7fffffffffffffff), mathri_bits64(y), kd0, kd1) };
           } else {
-            // the poles x = +-1: a signed infinity, raising divide-by-zero
+            // the poles x = +-1: a signed infinity
             mathri_flag_divbyzero_d(y);
             return (struct mathri_c64){ mathri_seld_ltd(x, 0.0, mathri_double(UINT64_C(0xfff0000000000000)), mathri_double(UINT64_C(0x7ff0000000000000))), y };
           }

@@ -22,7 +22,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_exp2m1f_p0_tab_dir
   // Overflow in every rounding mode: the largest finite value
   // is a result only in its place, so return +inf instead.
   // Correctly rounded 2^x - 1 in the current rounding mode. At x = 128 round the midpoint
-  // of the cell of 2^128 - 1, so overflow is raised only if 2^128 - 1 overflows
+  // of the cell of 2^128 - 1, so the result is +inf only if 2^128 - 1 rounds to it
   const uint32_t ux = mathri_bits(x);
   // x finite: separate results for x >= 128 (overflow) and x < -25 (near -1)
   float y;

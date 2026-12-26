@@ -16,7 +16,8 @@ MATHRI_IMPL double mathri_impl_hypot_cr_tab(double x, double y) {
   const double kd0 = k_f64[0];
   const double kd1 = k_f64[1];
   const double kd2 = k_f64[2];
-  // Infinities and NaN, told by integer tests (no flag on a NaN), take the full program.
+  // Infinities and NaN, told by integer tests, take the full
+  // program.
   if (mathri_abits64(x) < UINT64_C(0x7ff0000000000000)) {
     if (mathri_abits64(y) < UINT64_C(0x7ff0000000000000)) {
       // Fast correctly rounded hypot of finite x, y. X = max(|x|, |y|), Y = min(|x|, |y|).
@@ -77,7 +78,8 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_hypot_cr_tab_x2(mathri_f64x2 x, mathri_f64x
   static const mv_f64x2 mv_f64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p400), MV_K_f64x2(0x1p-400), MV_K_f64x2(0x1p-61)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
-  // Infinities and NaN, told by integer tests (no flag on a NaN), take the full program.
+  // Infinities and NaN, told by integer tests, take the full
+  // program.
   const mv_mdx2 v0 = mv_ult_u64x2(mv_and_u64x2(mv_bits_f64x2(xv), k_u64x2[0]), k_u64x2[1]);
   const mv_mdx2 v1 = v0;
   const mv_mdx2 v2 = mv_not_mdx2(v0);
@@ -242,7 +244,8 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_hypot_cr_tab_x4(mathri_f64x4 x, mathri_f64x
   static const mv_f64x4 mv_f64x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1p400), MV_K_f64x4(0x1p-400), MV_K_f64x4(0x1p-61)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  // Infinities and NaN, told by integer tests (no flag on a NaN), take the full program.
+  // Infinities and NaN, told by integer tests, take the full
+  // program.
   const mv_mdx4 v0 = mv_ult_u64x4(mv_and_u64x4(mv_bits_f64x4(xv), k_u64x4[0]), k_u64x4[1]);
   const mv_mdx4 v1 = v0;
   const mv_mdx4 v2 = mv_not_mdx4(v0);
@@ -408,7 +411,8 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_hypot_cr_tab_x8(mathri_f64x8 x, mathri_f64x
   static const mv_f64x8 mv_f64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p400), MV_K_f64x8(0x1p-400), MV_K_f64x8(0x1p-61)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  // Infinities and NaN, told by integer tests (no flag on a NaN), take the full program.
+  // Infinities and NaN, told by integer tests, take the full
+  // program.
   const mv_mdx8 v0 = mv_ult_u64x8(mv_and_u64x8(mv_bits_f64x8(xv), k_u64x8[0]), k_u64x8[1]);
   const mv_mdx8 v1 = v0;
   const mv_mdx8 v2 = mv_not_mdx8(v0);

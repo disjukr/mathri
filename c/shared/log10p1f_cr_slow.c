@@ -79,8 +79,8 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_log10p1f_cr_slow(float x)
       return x + x;
     }
   } else {
-    // x = -1: -inf, divide-by-zero. x < -1 and NaNs of negative sign: quiet NaN, invalid
-    // unless x is a NaN.
+    // x = -1: -inf. x < -1 and NaNs of negative sign:
+    // quiet NaN.
     if (ux == 0xbf800000) {
       return x / 0.0f;
     } else {

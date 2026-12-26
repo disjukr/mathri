@@ -93,7 +93,7 @@ MATHRI_IMPL float mathri_impl_log1pf_cr(float x) {
     if (ax < 0x33000000) {
       return mathri_d2f(mathri_f2d(x) * mathri_seld_pos32(ux, kd7, kd8));
     } else {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       if (ux == 0x7f800000) {
         return mathri_float(0x7f800000);
       } else {
@@ -182,7 +182,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_log1pf_cr_x4(mathri_f32x4 x) {
       v23 = mv_rnd_f64x4(mv_mul_f64x4(mv_ext_f32x4(xv), mv_sel_f64x4(v13, k_f64x4[9], k_f64x4[10])));
     }
     if (mv_any_mx4(v12)) {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       const mv_mx4 v16 = mv_eq_u32x4(ux, k_u32x4[6]);
       const mv_mx4 v18 = mv_andn_mx4(v12, v16);
       mv_f32x4 v22 = mv_zero_f32x4();
@@ -267,7 +267,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_log1pf_cr_x4(mathri_f32x4 x) {
       v23 = mv_rnd_f64x4(mv_mul_f64x4(mv_ext_f32x4(xv), mv_sel_f64x4(v13, k_f64x4[9], k_f64x4[10])));
     }
     if (mv_any_mx4(v12)) {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       const mv_mx4 v16 = mv_eq_u32x4(ux, k_u32x4[6]);
       const mv_mx4 v18 = mv_andn_mx4(v12, v16);
       mv_f32x4 v22 = mv_zero_f32x4();
@@ -358,7 +358,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_log1pf_cr_x8(mathri_f32x8 x) {
       v23 = mv_rnd_f64x8(mv_mul_f64x8(mv_ext_f32x8(xv), mv_sel_f64x8(v13, k_f64x8[9], k_f64x8[10])));
     }
     if (mv_any_mx8(v12)) {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       const mv_mx8 v16 = mv_eq_u32x8(ux, k_u32x8[6]);
       const mv_mx8 v18 = mv_andn_mx8(v12, v16);
       mv_f32x8 v22 = mv_zero_f32x8();
@@ -443,7 +443,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_log1pf_cr_x8(mathri_f32x8 x) {
       v23 = mv_rnd_f64x8(mv_mul_f64x8(mv_ext_f32x8(xv), mv_sel_f64x8(v13, k_f64x8[9], k_f64x8[10])));
     }
     if (mv_any_mx8(v12)) {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       const mv_mx8 v16 = mv_eq_u32x8(ux, k_u32x8[6]);
       const mv_mx8 v18 = mv_andn_mx8(v12, v16);
       mv_f32x8 v22 = mv_zero_f32x8();
@@ -535,7 +535,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_log1pf_cr_x16(mathri_f32x16 x) {
       v23 = mv_rnd_f64x16(mv_mul_f64x16(mv_ext_f32x16(xv), mv_sel_f64x16(v13, k_f64x16[9], k_f64x16[10])));
     }
     if (mv_any_mx16(v12)) {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       const mv_mx16 v16 = mv_eq_u32x16(ux, k_u32x16[6]);
       const mv_mx16 v18 = mv_andn_mx16(v12, v16);
       mv_f32x16 v22 = mv_zero_f32x16();
@@ -620,7 +620,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_log1pf_cr_x16(mathri_f32x16 x) {
       v23 = mv_rnd_f64x16(mv_mul_f64x16(mv_ext_f32x16(xv), mv_sel_f64x16(v13, k_f64x16[9], k_f64x16[10])));
     }
     if (mv_any_mx16(v12)) {
-      // +inf, then x = -1 (-inf, divide-by-zero), then NaN: x < -1 or x is a NaN.
+      // +inf, then x = -1 (-inf), then NaN: x < -1 or x is a NaN.
       const mv_mx16 v16 = mv_eq_u32x16(ux, k_u32x16[6]);
       const mv_mx16 v18 = mv_andn_mx16(v12, v16);
       mv_f32x16 v22 = mv_zero_f32x16();

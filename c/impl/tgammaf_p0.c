@@ -46,8 +46,9 @@ MATHRI_IMPL float mathri_impl_tgammaf_p0(float x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const uint32_t ux = mathri_bits(x);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   if ((ux & 0x7fffffff) < 0x7f800000) {
     if ((ux & 0x7fffffff) == 0) {
       mathri_flag_divbyzero_f(mathri_float(0));
@@ -285,7 +286,7 @@ MATHRI_IMPL float mathri_impl_tgammaf_p0(float x) {
             uint32_t v8;
             if (E < 897) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
               const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
               const uint64_t sh = 926 - c;
@@ -392,8 +393,9 @@ MATHRI_IMPL float mathri_impl_tgammaf_p0(float x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const uint32_t ux = mathri_bits(x);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   if ((ux & 0x7fffffff) < 0x7f800000) {
     if ((ux & 0x7fffffff) == 0) {
       mathri_flag_divbyzero_f(mathri_float(0));
@@ -631,7 +633,7 @@ MATHRI_IMPL float mathri_impl_tgammaf_p0(float x) {
             uint32_t v8;
             if (E < 897) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
               const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
               const uint64_t sh = 926 - c;
@@ -716,8 +718,9 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tgammaf_p0_x4(mathri_f32x4 x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   const mv_mx4 v0 = mv_ult_u32x4(mv_and_u32x4(ux, k_u32x4[0]), k_u32x4[1]);
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
@@ -884,7 +887,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tgammaf_p0_x4(mathri_f32x4 x) {
             mv_u32x4 v56 = mv_zero_u32x4();
             if (mv_any_mdx4(v50)) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const mv_mdx4 v52 = mv_ult_u64x4(E, k_u64x4[5]);
               const mv_u64x4 c = mv_seld_u64x4(v52, k_u64x4[5], E);
               const mv_u64x4 X = mv_sub_u64x4(mv_add_u64x4(A, k_u64x4[4]), mv_shl_u64x4(E, 52));
@@ -983,8 +986,9 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tgammaf_p0_x4(mathri_f32x4 x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   const mv_mx4 v0 = mv_ult_u32x4(mv_and_u32x4(ux, k_u32x4[0]), k_u32x4[1]);
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
@@ -1151,7 +1155,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tgammaf_p0_x4(mathri_f32x4 x) {
             mv_u32x4 v56 = mv_zero_u32x4();
             if (mv_any_mdx4(v50)) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const mv_mdx4 v52 = mv_ult_u64x4(E, k_u64x4[5]);
               const mv_u64x4 c = mv_seld_u64x4(v52, k_u64x4[5], E);
               const mv_u64x4 X = mv_sub_u64x4(mv_add_u64x4(A, k_u64x4[4]), mv_shl_u64x4(E, 52));
@@ -1254,8 +1258,9 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tgammaf_p0_x8(mathri_f32x8 x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   const mv_mx8 v0 = mv_ult_u32x8(mv_and_u32x8(ux, k_u32x8[0]), k_u32x8[1]);
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
@@ -1422,7 +1427,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tgammaf_p0_x8(mathri_f32x8 x) {
             mv_u32x8 v56 = mv_zero_u32x8();
             if (mv_any_mdx8(v50)) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const mv_mdx8 v52 = mv_ult_u64x8(E, k_u64x8[5]);
               const mv_u64x8 c = mv_seld_u64x8(v52, k_u64x8[5], E);
               const mv_u64x8 X = mv_sub_u64x8(mv_add_u64x8(A, k_u64x8[4]), mv_shl_u64x8(E, 52));
@@ -1521,8 +1526,9 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tgammaf_p0_x8(mathri_f32x8 x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   const mv_mx8 v0 = mv_ult_u32x8(mv_and_u32x8(ux, k_u32x8[0]), k_u32x8[1]);
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
@@ -1689,7 +1695,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tgammaf_p0_x8(mathri_f32x8 x) {
             mv_u32x8 v56 = mv_zero_u32x8();
             if (mv_any_mdx8(v50)) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const mv_mdx8 v52 = mv_ult_u64x8(E, k_u64x8[5]);
               const mv_u64x8 c = mv_seld_u64x8(v52, k_u64x8[5], E);
               const mv_u64x8 X = mv_sub_u64x8(mv_add_u64x8(A, k_u64x8[4]), mv_shl_u64x8(E, 52));
@@ -1793,8 +1799,9 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tgammaf_p0_x16(mathri_f32x16 x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const mv_u32x16 ux = mv_bits_f32x16(xv);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   const mv_mx16 v0 = mv_ult_u32x16(mv_and_u32x16(ux, k_u32x16[0]), k_u32x16[1]);
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
@@ -1961,7 +1968,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tgammaf_p0_x16(mathri_f32x16 x) {
             mv_u32x16 v56 = mv_zero_u32x16();
             if (mv_any_mdx16(v50)) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const mv_mdx16 v52 = mv_ult_u64x16(E, k_u64x16[5]);
               const mv_u64x16 c = mv_seld_u64x16(v52, k_u64x16[5], E);
               const mv_u64x16 X = mv_sub_u64x16(mv_add_u64x16(A, k_u64x16[4]), mv_shl_u64x16(E, 52));
@@ -2060,8 +2067,9 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tgammaf_p0_x16(mathri_f32x16 x) {
   // tgammaf: ux = bits of x, ax = bits of |x|. Special values, then the binary64 kernel.
   const mv_u32x16 ux = mv_bits_f32x16(xv);
 
-  // Special values: +-0 gives +-inf (divide-by-zero); a negative integer or -inf gives NaN
-  // (invalid); +inf gives +inf; NaN gives NaN.
+  // Special values: +-0 gives +-inf; a negative integer or -inf
+  // gives NaN;
+  // +inf gives +inf; NaN gives NaN.
   const mv_mx16 v0 = mv_ult_u32x16(mv_and_u32x16(ux, k_u32x16[0]), k_u32x16[1]);
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
@@ -2228,7 +2236,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tgammaf_p0_x16(mathri_f32x16 x) {
             mv_u32x16 v56 = mv_zero_u32x16();
             if (mv_any_mdx16(v50)) {
               // Below 2^-126 (subnormal float): shift the significand X right by sh with
-              // round-half-even. Raises underflow.
+              // round-half-even.
               const mv_mdx16 v52 = mv_ult_u64x16(E, k_u64x16[5]);
               const mv_u64x16 c = mv_seld_u64x16(v52, k_u64x16[5], E);
               const mv_u64x16 X = mv_sub_u64x16(mv_add_u64x16(A, k_u64x16[4]), mv_shl_u64x16(E, 52));

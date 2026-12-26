@@ -19,7 +19,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_atanpi_accurate(u
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x3c30000000000000)) {
     const uint64_t ux_1 = ux;
-    // |x| < 2^-60: x/pi (atanpi(x) up to a relative x^2/3), with the underflow flag.
+    // |x| < 2^-60: x/pi (atanpi(x) up to a relative x^2/3).
 
     // x/pi for |x| < 2^-60, in integers: |x| = K * 2^e0, P = K * floor(2^192/pi). Fields of
     // x: ix = |x|, sg = sign, E = exponent, M = 53-bit significand (2 limbs).

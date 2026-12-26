@@ -22,7 +22,7 @@ MATHRI_IMPL float mathri_impl_asinf_p0(float x) {
   const double kd5 = k_f64[5];
   const double kd6 = k_f64[6];
   const double kd7 = k_f64[7];
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const uint32_t ux = mathri_bits(x);
@@ -78,7 +78,7 @@ MATHRI_IMPL float mathri_impl_asinf_p0(float x) {
   const double kd5 = k_f64[5];
   const double kd6 = k_f64[6];
   const double kd7 = k_f64[7];
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const uint32_t ux = mathri_bits(x);
@@ -139,7 +139,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinf_p0_x4(mathri_f32x4 x) {
   static const mv_f64x4 mv_f64x4_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1p1), MV_K_f64x4(0x1.921fb54442d18p0), MV_K_f64x4(0x1.347c88cfa128fp-5), MV_K_f64x4(0x1.4277a737e5e2ep-8), MV_K_f64x4(0x1.a12eed3a34178p-6), MV_K_f64x4(0x1.eb25baa2c590dp-6), MV_K_f64x4(0x1.6def4a7ac922p-5), MV_K_f64x4(0x1.333271c2999dap-4), MV_K_f64x4(0x1.5555555555555p-3), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1p-1)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
@@ -195,7 +195,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_asinf_p0_x4(mathri_f32x4 x) {
   static const mv_f64x4 mv_f64x4_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1p1), MV_K_f64x4(0x1.921fb54442d18p0), MV_K_f64x4(0x1.347c88cfa128fp-5), MV_K_f64x4(0x1.a12eed3a34178p-6), MV_K_f64x4(0x1.4277a737e5e2ep-8), MV_K_f64x4(0x1.6def4a7ac922p-5), MV_K_f64x4(0x1.eb25baa2c590dp-6), MV_K_f64x4(0x1.5555555555555p-3), MV_K_f64x4(0x1.333271c2999dap-4), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1p-1)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x4 ux = mv_bits_f32x4(xv);
@@ -262,7 +262,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinf_p0_x8(mathri_f32x8 x) {
   static const mv_f64x8 mv_f64x8_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1p1), MV_K_f64x8(0x1.921fb54442d18p0), MV_K_f64x8(0x1.347c88cfa128fp-5), MV_K_f64x8(0x1.4277a737e5e2ep-8), MV_K_f64x8(0x1.a12eed3a34178p-6), MV_K_f64x8(0x1.eb25baa2c590dp-6), MV_K_f64x8(0x1.6def4a7ac922p-5), MV_K_f64x8(0x1.333271c2999dap-4), MV_K_f64x8(0x1.5555555555555p-3), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1p-1)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
@@ -318,7 +318,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_asinf_p0_x8(mathri_f32x8 x) {
   static const mv_f64x8 mv_f64x8_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1p1), MV_K_f64x8(0x1.921fb54442d18p0), MV_K_f64x8(0x1.347c88cfa128fp-5), MV_K_f64x8(0x1.a12eed3a34178p-6), MV_K_f64x8(0x1.4277a737e5e2ep-8), MV_K_f64x8(0x1.6def4a7ac922p-5), MV_K_f64x8(0x1.eb25baa2c590dp-6), MV_K_f64x8(0x1.5555555555555p-3), MV_K_f64x8(0x1.333271c2999dap-4), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1p-1)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x8 ux = mv_bits_f32x8(xv);
@@ -386,7 +386,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinf_p0_x16(mathri_f32x16 x) {
   static const mv_f64x16 mv_f64x16_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x16)) = {MV_K_f64x16(-0x1p1), MV_K_f64x16(0x1.921fb54442d18p0), MV_K_f64x16(0x1.347c88cfa128fp-5), MV_K_f64x16(0x1.4277a737e5e2ep-8), MV_K_f64x16(0x1.a12eed3a34178p-6), MV_K_f64x16(0x1.eb25baa2c590dp-6), MV_K_f64x16(0x1.6def4a7ac922p-5), MV_K_f64x16(0x1.333271c2999dap-4), MV_K_f64x16(0x1.5555555555555p-3), MV_K_f64x16(0x1p0), MV_K_f64x16(0x1p-1)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x16 ux = mv_bits_f32x16(xv);
@@ -442,7 +442,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinf_p0_x16(mathri_f32x16 x) {
   static const mv_f64x16 mv_f64x16_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x16)) = {MV_K_f64x16(-0x1p1), MV_K_f64x16(0x1.921fb54442d18p0), MV_K_f64x16(0x1.347c88cfa128fp-5), MV_K_f64x16(0x1.a12eed3a34178p-6), MV_K_f64x16(0x1.4277a737e5e2ep-8), MV_K_f64x16(0x1.6def4a7ac922p-5), MV_K_f64x16(0x1.eb25baa2c590dp-6), MV_K_f64x16(0x1.5555555555555p-3), MV_K_f64x16(0x1.333271c2999dap-4), MV_K_f64x16(0x1p0), MV_K_f64x16(0x1p-1)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  // asinf in any rounding mode: |x| < 2^-12 returns x (underflow flag); |x| <= 1 is
+  // asinf in any rounding mode: |x| < 2^-12 returns x; |x| <= 1 is
   // the kernel on |x|; else NaN.
   // abs before the sign is put back: a kernel result of -0 then gives +0.
   const mv_u32x16 ux = mv_bits_f32x16(xv);

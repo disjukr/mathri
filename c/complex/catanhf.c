@@ -29,7 +29,7 @@ static MATHRI_NOINLINE struct mathri_c32 mathri_impl_catanhf_pe0(float x, float 
             // the cuts: the imaginary part is half of pi with the sign of y
             return (struct mathri_c32){ re, mathri_self_lt32(0x7fffffff, mathri_bits(y), kf0, kf1) };
           } else {
-            // the poles x = +-1: a signed infinity, raising divide-by-zero
+            // the poles x = +-1: a signed infinity
             mathri_flag_divbyzero_f(y);
             return (struct mathri_c32){ mathri_self_ltf(x, 0.0f, mathri_float(0xff800000), mathri_float(0x7f800000)), y };
           }

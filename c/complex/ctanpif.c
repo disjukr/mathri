@@ -32,7 +32,7 @@ static MATHRI_UNUSED struct mathri_ctanhpif_pe0_parts_r mathri_ctanhpif_pe0_part
         v0 = 0;
       }
       if (v0) {
-        // A pole, x = +-0 and cos pi*y = 0: the infinity of the sign of sin pi*y; divide-by-zero.
+        // A pole, x = +-0 and cos pi*y = 0: the infinity of the sign of sin pi*y.
         mathri_flag_divbyzero_f(x);
         return (struct mathri_ctanhpif_pe0_parts_r){ x, mathri_self_ltd(s, 0.0, mathri_float(0xff800000), mathri_float(0x7f800000)) };
       } else {
@@ -55,7 +55,7 @@ static MATHRI_UNUSED struct mathri_ctanhpif_pe0_parts_r mathri_ctanhpif_pe0_part
         return (struct mathri_ctanhpif_pe0_parts_r){ v1, v2 };
       }
     } else {
-      // y infinite or NaN, x finite: NaN, invalid for an infinite y; re = x where x = +-0.
+      // y infinite or NaN, x finite: NaN; re = x where x = +-0.
       float v8;
       if (mathri_expect((mathri_bits(x) & 0x7fffffff) == 0, 1)) {
         v8 = x;

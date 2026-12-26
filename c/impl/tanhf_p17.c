@@ -29,8 +29,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_tanhf_p17_slow(flo
   const uint32_t ux = mathri_bits(x);
   const uint32_t ax = ux & 0x7fffffff;
   if (ax < 0x41200000) {
-    // Raise underflow from the rounded result: for a subnormal x the conversion alone may be
-    // exact.
+    // The kernel, rounded to binary32, with the sign of x.
     // Last rounding to float: the plain conversion in round-to-nearest, else the rounding on
     // the bits.
     // ep ~ e^a and en ~ e^-a.
@@ -95,7 +94,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_tanhf_p17_slow(flo
       uint32_t v0;
       if (E < 897) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
         const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
         const uint64_t sh = 926 - c;
@@ -149,8 +148,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_tanhf_p17_nf_slow(
   const uint32_t ux = mathri_bits(x);
   const uint32_t ax = ux & 0x7fffffff;
   if (ax < 0x41200000) {
-    // Raise underflow from the rounded result: for a subnormal x the conversion alone may be
-    // exact.
+    // The kernel, rounded to binary32, with the sign of x.
     // Last rounding to float: the plain conversion in round-to-nearest, else the rounding on
     // the bits.
     // ep ~ e^a and en ~ e^-a.
@@ -213,7 +211,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_tanhf_p17_nf_slow(
       uint32_t v0;
       if (E < 897) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
         const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
         const uint64_t sh = 926 - c;

@@ -47,8 +47,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_acoshf_cr_slow(flo
       return mathri_d2f(mathri_fma(kd_, kd0, mathri_double(mathri_tab_atanhf_log_hi[(uint32_t)(vb >> 45) & 127])) + (mathri_fma(kd_, kd1, mathri_double(mathri_tab_atanhf_log_lo[(uint32_t)(vb >> 45) & 127])) + mathri_fma(r2, mathri_fma(r4, mathri_fma(r_1, kd2, kd3), mathri_fma(r2, mathri_fma(r_1, kd4, kd5), mathri_fma(r_1, kd6, kd7))), r_1)));
     }
   } else {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     if (ax == 0x3f800000) {
       return 0.0f;
     } else {
@@ -146,8 +146,8 @@ MATHRI_IMPL float mathri_impl_acoshf_cr(float x) {
       return mathri_d2f(kd_ * kd0 + mathri_double(mathri_tab_atanhf_log_hi[(uint32_t)(vb >> 45) & 127]) + (kd_ * kd1 + mathri_double(mathri_tab_atanhf_log_lo[(uint32_t)(vb >> 45) & 127]) + (r + r2 * (kd2 + r_1 * kd3 + r2 * (kd4 + r_1 * kd5) + r4 * (kd6 + r_1 * kd7)))));
     }
   } else {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     if (ax == 0x3f800000) {
       return 0.0f;
     } else {
@@ -223,8 +223,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_acoshf_cr_x4(mathri_f32x4 x) {
     v17 = v9;
   }
   if (mv_any_mx4(v2)) {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     const mv_mx4 v10 = mv_eq_u32x4(ax, k_u32x4[4]);
     const mv_mx4 v12 = mv_andn_mx4(v2, v10);
     mv_f32x4 v16 = mv_zero_f32x4();
@@ -295,8 +295,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_acoshf_cr_x4(mathri_f32x4 x) {
     v17 = v9;
   }
   if (mv_any_mx4(v2)) {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     const mv_mx4 v10 = mv_eq_u32x4(ax, k_u32x4[4]);
     const mv_mx4 v12 = mv_andn_mx4(v2, v10);
     mv_f32x4 v16 = mv_zero_f32x4();
@@ -373,8 +373,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_acoshf_cr_x8(mathri_f32x8 x) {
     v17 = v9;
   }
   if (mv_any_mx8(v2)) {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     const mv_mx8 v10 = mv_eq_u32x8(ax, k_u32x8[4]);
     const mv_mx8 v12 = mv_andn_mx8(v2, v10);
     mv_f32x8 v16 = mv_zero_f32x8();
@@ -445,8 +445,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_acoshf_cr_x8(mathri_f32x8 x) {
     v17 = v9;
   }
   if (mv_any_mx8(v2)) {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     const mv_mx8 v10 = mv_eq_u32x8(ax, k_u32x8[4]);
     const mv_mx8 v12 = mv_andn_mx8(v2, v10);
     mv_f32x8 v16 = mv_zero_f32x8();
@@ -524,8 +524,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_acoshf_cr_x16(mathri_f32x16 x) {
     v17 = v9;
   }
   if (mv_any_mx16(v2)) {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     const mv_mx16 v10 = mv_eq_u32x16(ax, k_u32x16[4]);
     const mv_mx16 v12 = mv_andn_mx16(v2, v10);
     mv_f32x16 v16 = mv_zero_f32x16();
@@ -596,8 +596,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_acoshf_cr_x16(mathri_f32x16 x) {
     v17 = v9;
   }
   if (mv_any_mx16(v2)) {
-    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN: quiet NaN, raising invalid unless x
-    // is a NaN
+    // x = 1 gives +0; x = +inf gives +inf; x < 1 or NaN:
+    // quiet NaN
     const mv_mx16 v10 = mv_eq_u32x16(ax, k_u32x16[4]);
     const mv_mx16 v12 = mv_andn_mx16(v2, v10);
     mv_f32x16 v16 = mv_zero_f32x16();

@@ -131,7 +131,7 @@ MATHRI_IMPL double mathri_impl_log1p_cr_base2(double x) {
         }
       }
     } else {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.
+      // x = -1: -inf. x < -1, -inf and -NaN: NaN.
       if (ux == UINT64_C(0xbff0000000000000)) {
         mathri_flag_divbyzero_d(0.0);
         return mathri_double(UINT64_C(0xfff0000000000000));
@@ -321,7 +321,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_log1p_cr_base2_x2(mathri_f64x2 x) {
       v61 = v57;
     }
     if (mv_any_mdx2(v5)) {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.
+      // x = -1: -inf. x < -1, -inf and -NaN: NaN.
       const mv_mdx2 v58 = mv_eq_u64x2(ux, k_u64x2[1]);
       v61 = mv_seld_f64x2(v3, v61, mv_seld_f64x2(v58, mv_ofbits_u64x2(k_u64x2[12]), mv_ofbits_u64x2(k_u64x2[11])));
     }
@@ -509,7 +509,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_log1p_cr_base2_x4(mathri_f64x4 x) {
       v61 = v57;
     }
     if (mv_any_mdx4(v5)) {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.
+      // x = -1: -inf. x < -1, -inf and -NaN: NaN.
       const mv_mdx4 v58 = mv_eq_u64x4(ux, k_u64x4[1]);
       v61 = mv_seld_f64x4(v3, v61, mv_seld_f64x4(v58, mv_ofbits_u64x4(k_u64x4[12]), mv_ofbits_u64x4(k_u64x4[11])));
     }
@@ -698,7 +698,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_log1p_cr_base2_x8(mathri_f64x8 x) {
       v61 = v57;
     }
     if (mv_any_mdx8(v5)) {
-      // x = -1: -inf, divide-by-zero. x < -1, -inf and -NaN: NaN.
+      // x = -1: -inf. x < -1, -inf and -NaN: NaN.
       const mv_mdx8 v58 = mv_eq_u64x8(ux, k_u64x8[1]);
       v61 = mv_seld_f64x8(v3, v61, mv_seld_f64x8(v58, mv_ofbits_u64x8(k_u64x8[12]), mv_ofbits_u64x8(k_u64x8[11])));
     }

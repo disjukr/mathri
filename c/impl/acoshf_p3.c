@@ -56,7 +56,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_acoshf_p0_full(flo
       uint32_t v0;
       if (E < 897) {
         // Below 2^-126 (subnormal float): shift the significand X right by sh with
-        // round-half-even. Raises underflow.
+        // round-half-even.
         const uint64_t c = mathri_sel64_lt64(E, 863, 863, E);
         const uint64_t X = A + UINT64_C(0x10000000000000) - (E << 52);
         const uint64_t sh = 926 - c;

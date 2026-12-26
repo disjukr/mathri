@@ -85,7 +85,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_rsqrt_in_slow_r m
       return (struct mathri_rsqrt_in_slow_r){ mathri_double(k + s1 + v0), mathri_double(k + (1 - s1) + v0) };
     }
   } else {
-    // +-0: [+-inf, +-inf] (divide by zero), +inf: [+0, +0], else NaN (invalid).
+    // +-0: [+-inf, +-inf], +inf: [+0, +0], else NaN.
     if ((w << 1) == 0) {
       mathri_flag_divbyzero_d(x);
       const double r = mathri_double((w & UINT64_C(0x8000000000000000)) | UINT64_C(0x7ff0000000000000));
@@ -183,7 +183,7 @@ static MATHRI_UNUSED struct mathri_rsqrt_in_dir_r mathri_rsqrt_in_dir(double x) 
       return (struct mathri_rsqrt_in_dir_r){ mathri_double(k + s1 + v0), mathri_double(k + (1 - s1) + v0) };
     }
   } else {
-    // +-0: [+-inf, +-inf] (divide by zero), +inf: [+0, +0], else NaN (invalid).
+    // +-0: [+-inf, +-inf], +inf: [+0, +0], else NaN.
     if ((w << 1) == 0) {
       mathri_flag_divbyzero_d(x);
       const double r = mathri_double((w & UINT64_C(0x8000000000000000)) | UINT64_C(0x7ff0000000000000));
@@ -310,7 +310,7 @@ static MATHRI_UNUSED struct mathri_rsqrt_in_dir_x2_r mathri_rsqrt_in_dir_x2(mv_f
     v40 = v8;
   }
   if (mv_any_mdx2(v2)) {
-    // +-0: [+-inf, +-inf] (divide by zero), +inf: [+0, +0], else NaN (invalid).
+    // +-0: [+-inf, +-inf], +inf: [+0, +0], else NaN.
     const mv_mdx2 v29 = mv_eq_u64x2(mv_shl_u64x2(w, 1), k_u64x2[2]);
     const mv_mdx2 v30 = mv_and_mdx2(v2, v29);
     const mv_mdx2 v31 = mv_andn_mdx2(v2, v29);
@@ -455,7 +455,7 @@ static MATHRI_UNUSED struct mathri_rsqrt_in_dir_x4_r mathri_rsqrt_in_dir_x4(mv_f
     v40 = v8;
   }
   if (mv_any_mdx4(v2)) {
-    // +-0: [+-inf, +-inf] (divide by zero), +inf: [+0, +0], else NaN (invalid).
+    // +-0: [+-inf, +-inf], +inf: [+0, +0], else NaN.
     const mv_mdx4 v29 = mv_eq_u64x4(mv_shl_u64x4(w, 1), k_u64x4[2]);
     const mv_mdx4 v30 = mv_and_mdx4(v2, v29);
     const mv_mdx4 v31 = mv_andn_mdx4(v2, v29);
@@ -600,7 +600,7 @@ static MATHRI_UNUSED struct mathri_rsqrt_in_dir_x8_r mathri_rsqrt_in_dir_x8(mv_f
     v40 = v8;
   }
   if (mv_any_mdx8(v2)) {
-    // +-0: [+-inf, +-inf] (divide by zero), +inf: [+0, +0], else NaN (invalid).
+    // +-0: [+-inf, +-inf], +inf: [+0, +0], else NaN.
     const mv_mdx8 v29 = mv_eq_u64x8(mv_shl_u64x8(w, 1), k_u64x8[2]);
     const mv_mdx8 v30 = mv_and_mdx8(v2, v29);
     const mv_mdx8 v31 = mv_andn_mdx8(v2, v29);

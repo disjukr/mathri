@@ -226,7 +226,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_compoundn_p0_full(double
       }
     }
   } else {
-    // n = 0: 1, but NaN (invalid) for x < -1.
+    // n = 0: 1, but NaN for x < -1.
     if (n == 0) {
       if (ux - UINT64_C(0xbff0000000000001) < UINT64_C(0x4000000000000000)) {
         mathri_flag_invalid_d(x);
@@ -235,7 +235,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_compoundn_p0_full(double
         return mathri_double(UINT64_C(0x3ff0000000000000));
       }
     } else {
-      // x = -1: +inf with divide-by-zero for n < 0, +0 for n > 0.
+      // x = -1: +inf for n < 0, +0 for n > 0.
       if (ux == UINT64_C(0xbff0000000000000)) {
         if (UINT64_C(0x7fffffffffffffff) < n) {
           mathri_flag_divbyzero_d(0.0);
@@ -244,8 +244,8 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_compoundn_p0_full(double
           return mathri_double(0);
         }
       } else {
-        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise x < -1 or NaN: NaN (invalid unless x
-        // is NaN).
+        // x = +inf: +0 for n < 0, +inf for n > 0. Otherwise
+        // x < -1 or NaN: NaN.
         if (ux == UINT64_C(0x7ff0000000000000)) {
           return mathri_seld_lt64(UINT64_C(0x7fffffffffffffff), n, mathri_double(0), mathri_double(UINT64_C(0x7ff0000000000000)));
         } else {

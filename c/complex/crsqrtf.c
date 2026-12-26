@@ -24,7 +24,7 @@ static MATHRI_UNUSED struct mathri_csqrt_parts_parts_r mathri_csqrt_parts_parts(
 struct mathri_crsqrtf_special_r { float r0; float r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_crsqrtf_special_r mathri_crsqrtf_special(float x, float y) {
   MATHRI_FP_EXCEPT
-  // an infinite part gives (+0, -0 with the sign of y)
+  // an infinite part gives (+0, +-0 with the sign opposite to that of y)
   int v0;
   if ((mathri_bits(x) & 0x7fffffff) == 0x7f800000) {
     v0 = 1;
@@ -50,7 +50,7 @@ static MATHRI_NOINLINE struct mathri_c32 mathri_impl_crsqrtf_pe0(float x, float 
     v0 = 0;
   }
   if (mathri_expect(v0, 1)) {
-    // the pole at 0 gives (+inf, -y) and raises divide-by-zero
+    // the pole at 0 gives (+inf, -y)
     int v1;
     if ((mathri_bits(x) & 0x7fffffff) == 0) {
       v1 = (mathri_bits(y) & 0x7fffffff) == 0;

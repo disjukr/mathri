@@ -183,7 +183,7 @@ static MATHRI_NOINLINE struct mathri_c64 mathri_impl_clog2_pe3(double x, double 
       const double au = mathri_negd_ltd(u, 0.0, u);
       const double ay = mathri_negd_ltd(y, 0.0, y);
       const double m = mathri_maxd(au, ay);
-      // scale by the larger magnitude so that the squares neither overflow nor underflow
+      // m = max(|u|, |y|); if it is huge or tiny, scale first so that the squares stay in range
       double v12;
       if (kd0 < m) {
         const double v0 = mathri_clog_norm(u * kd1, y * kd1);
