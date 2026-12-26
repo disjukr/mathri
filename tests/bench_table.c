@@ -3,7 +3,8 @@
  * SPMD versions included, and of other libraries. tools/bench_table.sh builds and runs it, and
  * docs/timings.md tells the method.
  *
- *   bench_table [FILTER]     the functions whose names (or whose family's) contain FILTER
+ *   bench_table [FILTER]     the functions whose names (or whose family's) contain FILTER, or one of several
+ *                            separated by commas
  *   bench_table --domains    the domains of every family instead: `function domain set`
  *
  * One binary times either Mathri or, with -DMATHRI_BENCH_LIBS, the libraries: the system's libm, and those
@@ -456,6 +457,14 @@ static void add(prog p){ static size_t cap; if(nprogs==cap){ cap=cap?2*cap:4096;
 static void add_impls(const mathri_impl *t, unsigned n){
   for(unsigned k=0;k<n;k++) add((prog){"mathri",t[k].func,t[k].name,t[k].bits,t[k].lanes,t[k].args,t[k].acc==-2?INTERVAL:REAL,t[k].max_abs,t[k].fn}); }
 #endif
+/* whether the name or the function of p contains one of the parts of filt, separated by commas */
+static int picked(const prog *p,const char *filt){
+  for(;;){ size_t n=strcspn(filt,","); char part[64];
+    if(n>=sizeof part){ fprintf(stderr,"filter too long: %s\n",filt); exit(2); }
+    memcpy(part,filt,n); part[n]=0;
+    if(strstr(p->name,part) || strstr(p->func,part)) return 1;
+    if(!filt[n]) return 0;
+    filt+=n+1; } }
 int main(int argc, char **argv){
   const char *filt=argc>1?argv[1]:"";
 #ifdef MATHRI_BENCH_LIBS
@@ -477,7 +486,7 @@ int main(int argc, char **argv){
       for(size_t j=k;j<nprogs;j++){ const prog *p=&progs[j];
         if(strcmp(p->func,q->func)) continue;
         done[j]=1;
-        if(domains || !(strstr(p->name,filt) || strstr(p->func,filt))) continue;
+        if(domains || !picked(p,filt)) continue;
         if(d==LOGU && p->max_abs!=0) continue; /* nothing is promised on all of the domain */
         if(!have){ inputs(p,d); have=1; }
         if(p->args==1) run1(p,d); else if(p->args==2) run2(p,d); else run3(p,d); } } }

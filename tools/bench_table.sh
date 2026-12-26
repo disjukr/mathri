@@ -11,7 +11,8 @@
 #   OUTDIR/merged.tsv    `library family function config domain latency throughput`, core cycles, the
 #                        minimum over the runs, for tools/doc_tables.py;
 #   OUTDIR/domains.tsv   `family domain set`.
-# FILTER (bench_table's argument) times only the functions whose names contain it; "" for all.
+# FILTER (bench_table's argument) times only the functions whose names contain it, or one of several separated
+# by commas; "" for all.
 # OUTDIR/progress.log tells which run is going; the raw runs are kept as OUTDIR/<config>.run<i>.txt (with the
 # times in ns too); the libraries and binaries are deleted at the end unless KEEP=1. CC (default cc) is the
 # compiler, XCFLAGS more flags (e.g. -mcpu=apple-m1 on Linux, the tuning of macOS' Clang); JOBS limits make -j
