@@ -8,6 +8,7 @@ module
 public import Mathri.Registry.Base
 public import Mathri.Special.Ndtri.F32.CR.Gen
 public import Mathri.Special.Ndtri.F64.P3.Gen
+public import Mathri.Special.Ndtri.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -16,6 +17,8 @@ namespace Mathri.Registry
 open Mathri.Special
 
 def ndtriEntries : Entries where
+  -- what `mathri_ndtri_p3` runs outside round-to-nearest
+  altModes64 := [Ndtri.F64.AnyMode.p3]
   fams := [
     { F := Ndtri.ndtrif
       ladder := [prog Ndtri.ofNdtrifCR Ndtri.F32.CR.Gen.cr]

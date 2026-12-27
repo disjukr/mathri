@@ -7,7 +7,7 @@ module
 
 public import Mathri.Registry.Base
 public import Mathri.Special.Erfinv.F32.CR.Gen
-public import Mathri.Special.Erfinv.F64.P2.Gen
+public import Mathri.Special.Erfinv.F64.P2.Inst
 
 @[expose] public section
 
@@ -23,12 +23,14 @@ def erfinvEntries : Entries where
       work := [prog Erfinv.ofErfinvf Erfinv.F32.P0.Gen.p0]
       workNoFma := [prog Erfinv.ofErfinvf Erfinv.F32.P0.Gen.p0] },
     { F := Erfinv.erfinv64
-      ladder := [prog Erfinv.ofErfinv Erfinv.F64.P2.Gen.p2]
-      ladderNoFma := [prog Erfinv.ofErfinv Erfinv.F64.P2.Gen.p2]
+      ladder := [prog Erfinv.ofErfinv Erfinv.F64.P2.Inst.erfinv]
+      ladderNoFma := [prog Erfinv.ofErfinv Erfinv.F64.P2.Inst.erfinv]
       minP := 2 }]
   inFams := [⟨Erfinv.erfinvfIn, Erfinv.ofErfinvfIn Erfinv.F32.CR.Gen.certifiedIn⟩]
   dirs32 := [⟨"erfinvf", .mk FloatLib.Numerics.erfInv, fun v => |v| < 1, Erfinv.erfinvfIn,
     Erfinv.ofErfinvfIn Erfinv.F32.CR.Gen.certifiedIn,
     fun _ h x hx hd => by rw [Erased.out_mk]; exact h.1 x hx hd⟩]
+  -- `mathri_erfinv_p2` is proved in every mode: the other modes run a copy of it, with no mode set
+  altModes64 := [Erfinv.F64.P2.Inst.erfinvAlt]
 
 end Mathri.Registry

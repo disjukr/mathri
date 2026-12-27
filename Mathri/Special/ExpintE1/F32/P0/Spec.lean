@@ -20,6 +20,7 @@ import FloatLib.Tactic.FloatDecide
 
 namespace Mathri.Special.ExpintE1
 
+open Mathri.IR (Mode)
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 open Mathri.F32 (inf32 ninf32 zero32)
 
@@ -46,12 +47,12 @@ private theorem rnd_near {y : Binary64} {F : ℝ} (hF : 0 < F) (hF2 : F ≤ 2 ^ 
 
 /-- **The kernel**, by the word of `x > 0`: near `E₁(x)`, or `2^-200` where `E₁(x)` is at most
 `2^-149`. -/
-theorem valF_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x : Binary32}
+theorem valF_spec (m : Mode) {L : Binary64 → Binary64} (hL : Mathri.Special.F32.LogAt L) {x : Binary32}
     (hx : F32.Fin32 x) (hp : 0 < F32.val x) (hsg : ExecFloat.Binary.toNatBits x < 2 ^ 31) :
-    (Fin64 (valF L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) ∧
-      |val (valF L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) - expintE1R (F32.val x)| ≤
+    (Fin64 (valF m L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) ∧
+      |val (valF m L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) - expintE1R (F32.val x)| ≤
         1 / 2 ^ 26 * expintE1R (F32.val x) ∧ expintE1R (F32.val x) ≤ 2 ^ 120) ∨
-    (valF L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = f64w wTiny ∧
+    (valF m L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = f64w wTiny ∧
       expintE1R (F32.val x) ≤ 1 / 2 ^ 149) := by
   have hU : (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)).toNat = ExecFloat.Binary.toNatBits x := by
     rw [BitVec.toNat_ofNat]; omega
@@ -76,7 +77,7 @@ theorem valF_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x
     unfold wFar at h1
     have h4 := (hcmp 0x40800000 (by norm_num)).1 h1.le
     rw [wa_far] at h4
-    obtain ⟨f, e⟩ := near_spec hL hx hp h4
+    obtain ⟨f, e⟩ := near_spec m hL hx hp h4
     exact ⟨f, e, e1_le hx hp h4⟩
   · rw [ite_eq_right h1]
     unfold wFar at h1
@@ -88,7 +89,7 @@ theorem valF_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x
       unfold wEnd at h2
       have h5 := (hcmp 0x43000000 (by norm_num)).1 h2.le
       rw [wa_end] at h5
-      obtain ⟨f, e⟩ := large_spec hx h4 h5
+      obtain ⟨f, e⟩ := large_spec m hx h4 h5
       refine ⟨f, e, ?_⟩
       refine (expintE1R_le hp).trans ((div_le_self (Real.exp_pos _).le (by linarith only [h4])).trans ?_)
       exact (Real.exp_le_one_iff.2 (by linarith only [hp])).trans (by norm_num)
@@ -100,7 +101,7 @@ theorem valF_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x
       exact ⟨rfl, tail_real h5⟩
 
 /-- **Every finite positive input.** -/
-theorem e1F_fin {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x : Binary32}
+theorem e1F_fin {L : Binary64 → Binary64} (hL : Mathri.Special.F32.LogAt L) {x : Binary32}
     (hx : F32.Fin32 x) (hp : 0 < F32.val x) :
     F32.Fin32 (e1F L x) ∧ |F32.val (e1F L x) - expintE1R (F32.val x)| ≤
       F32.ulp (expintE1R (F32.val x)) := by
@@ -120,7 +121,7 @@ theorem e1F_fin {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x :
   dsimp only
   rw [ite_eq_right hnz, hU, ite_eq_left (by
     have := F32.fin_ax hx; rwa [F32.ax_toNat, Nat.mod_eq_of_lt hsg] at this)]
-  rcases valF_spec hL hx hp hsg with ⟨f, e, b⟩ | ⟨e, b⟩
+  rcases valF_spec .nearest hL hx hp hsg with ⟨f, e, b⟩ | ⟨e, b⟩
   · exact rnd_near hE b f e
   · rw [e]
     have hz : rndM .nearest (f64w wTiny) = ExecFloat.Binary.ofNatBits 0x00000000 := by
@@ -194,6 +195,6 @@ theorem e1Fn_spec {L : Mathri.IR.Fn1D} (hL : Mathri.Log.LogSpec64 L.run 1) (name
   rw [show (e1Fn L name).run = e1F L.run from funext (e1Fn_run L name)]
   refine ⟨fun x hx hp => ?_, e1F_ends L.run⟩
   rw [zpow_zero, one_mul]
-  exact e1F_fin hL hx hp
+  exact e1F_fin (.of_spec hL) hx hp
 
 end Mathri.Special.ExpintE1

@@ -8,6 +8,7 @@ public import Mathri.Registry.Base
 public import Mathri.Special.CompEllint2.Promise
 public import Mathri.Special.CompEllint2.F32.P0.Gen
 public import Mathri.Special.CompEllint2.F64.P16.Gen
+public import Mathri.Special.CompEllint2.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -25,5 +26,7 @@ def compEllint2Entries : Entries where
       ladder := [prog CompEllint2.ofE CompEllint2.F64.P16.Gen.certified]
       ladderNoFma := [prog CompEllint2.ofE CompEllint2.F64.P16.Gen.certified]
       minP := 16 }]
+  -- what `mathri_comp_ellint_2_p16` runs outside round-to-nearest
+  altModes64 := [CompEllint2.F64.AnyMode.p16]
 
 end Mathri.Registry

@@ -9,6 +9,7 @@ public import Mathri.Registry.Base
 public import Mathri.Special.Sec.Promise
 public import Mathri.Special.Sec.F32.IN.Gen
 public import Mathri.Special.Sec.F64.P0.Gen
+public import Mathri.Special.Sec.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -29,6 +30,8 @@ def sec : Fam where
 /-- `secf` and `sec`. -/
 def secEntries : Entries where
   fams := [secf, sec]
+  -- what `mathri_sec_p0` runs outside round-to-nearest
+  altModes64 := [Sec.F64.AnyMode.p0]
   inFams := [⟨Sec.secfIn, Sec.ofSecfIn Sec.F32.IN.Gen.certified⟩]
   dirs32 := [⟨"secf", .mk Mathri.Special.Sec.secR, fun _ => True, Sec.secfIn, Sec.ofSecfIn Sec.F32.IN.Gen.certified,
     fun _ h x hx _ => by rw [Erased.out_mk]; exact h.1 x hx⟩]

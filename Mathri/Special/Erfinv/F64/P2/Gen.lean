@@ -1,6 +1,7 @@
 /-
-`mathri_erfinv_p2`: the binary64 `erf⁻¹` within 4 ulp, with no axiom and no FMA (the same program
-in both ladders).
+A binary64 `erf⁻¹` within 4 ulp in round-to-nearest, on `Mathri.Special.Erfinv.F64.Tail`, with no axiom
+and no FMA: the program that `mathri_erfinvf_p0` runs in binary64. (`mathri_erfinv_p2` is
+`Mathri.Special.Erfinv.F64.P2.Inst`.)
 
 `|x| < 1/2` takes the center, else the tail takes `1 - |x|`, exact, and `x`'s sign goes back in.
 -/
@@ -149,14 +150,5 @@ def body : IR.Exp [.f64] .f64 := erfinvBody Data.T Data.Z logIR
 
 theorem run_eq (x : Binary64) : (⟨"mathri_erfinv_p2", body⟩ : IR.Fn1D).run x = F x :=
   erfinvBody_eval Data.T Data.Z logIR x
-
-/-- `mathri_erfinv_p2`. -/
-def p2 : CertifiedErfinv where
-  fn := ⟨"mathri_erfinv_p2", body⟩
-  p := 2
-  theorem_ := "Mathri.Special.Erfinv.F64.P2.Gen.p2"
-  sound := by
-    rw [show (⟨"mathri_erfinv_p2", body⟩ : IR.Fn1D).run = F from funext run_eq]
-    exact ⟨fun _ fx h => F_close fx h, F_ends⟩
 
 end Mathri.Special.Erfinv.F64.P2.Gen

@@ -42,25 +42,25 @@ def wC : Nat := 0x3fe2000000000000
 def wBig : Nat := 0x4c70000000000000
 
 /-- The series. -/
-def serM (L : Binary64 → Binary64) (za : Binary64) : Binary64 :=
-  add64M .nearest
-    (mul64M .nearest (mul64M .nearest za (f64w w30))
-      (hornerM .nearest (mul64M .nearest za (f64w wm5)) S))
-    (add64M .nearest (f64w wG) (L za))
+def serM (m : Mode) (L : Binary64 → Binary64) (za : Binary64) : Binary64 :=
+  add64M m
+    (mul64M m (mul64M m za (f64w w30))
+      (hornerM m (mul64M m za (f64w wm5)) S))
+    (add64M m (f64w wG) (L za))
 
 /-- Around the zero. -/
-def zeroM (za : Binary64) : Binary64 :=
-  mul64M .nearest (sub64M .nearest (sub64M .nearest za (f64w wZH)) (f64w wZL))
-    (hornerM .nearest (sub64M .nearest (mul64M .nearest za (f64w wFour)) (f64w w32)) R)
+def zeroM (m : Mode) (za : Binary64) : Binary64 :=
+  mul64M m (sub64M m (sub64M m za (f64w wZH)) (f64w wZL))
+    (hornerM m (sub64M m (mul64M m za (f64w wFour)) (f64w w32)) R)
 
 /-- The binary64 value on `x > 0`, from its word `ux`. -/
-noncomputable def posM (L : Binary64 → Binary64) (ux : BitVec 32) : Binary64 :=
-  let za := extM .nearest (ExecFloat.Binary.ofNatBits ux.toNat)
+noncomputable def posM (m : Mode) (L : Binary64 → Binary64) (ux : BitVec 32) : Binary64 :=
+  let za := extM m (ExecFloat.Binary.ofNatBits ux.toNat)
   if ux.toNat < wFar then
-    if ux.toNat < wQuarter then serM L za
-    else if ux.toNat < wHalf then zeroM za
-    else serM L za
-  else if ux.toNat < wOver then farM .nearest w12 wC P za (Mathri.Exp.expE T512 .nearest za)
+    if ux.toNat < wQuarter then serM m L za
+    else if ux.toNat < wHalf then zeroM m za
+    else serM m L za
+  else if ux.toNat < wOver then farM m w12 wC P za (Mathri.Exp.expE T512 m za)
   else f64w wBig
 
 /-- The model of `mathri_expintf_p0`. -/
@@ -69,17 +69,17 @@ noncomputable def eiF (L : Binary64 → Binary64) (x : Binary32) : Binary32 :=
   let ax := ux &&& 0x7fffffff#32
   if ax = 0#32 then ExecFloat.Binary.ofNatBits (0xff800000#32).toNat
   else if ax.toNat < (0x7f800000#32).toNat then
-    if ux.toNat < 0x80000000 then rndM .nearest (posM L ux)
-    else rndM .nearest (-(Mathri.Special.ExpintE1.valF L ax))
+    if ux.toNat < 0x80000000 then rndM .nearest (posM .nearest L ux)
+    else rndM .nearest (-(Mathri.Special.ExpintE1.valF .nearest L ax))
   else if ux = 0x7f800000#32 then ExecFloat.Binary.ofNatBits (0x7f800000#32).toNat
   else if ux = 0xff800000#32 then ExecFloat.Binary.ofNatBits (0x80000000#32).toNat
   else ExecFloat.Binary.ofNatBits (0x7fc00000#32).toNat
 
 /-- `serM`, on `[za, …]`. -/
-def serIR (L : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+def serIR (L : Fn1D) (nm : String := "expintf_log") {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .let_ "" (.mul64 (v# 0) (.f64 wm5)) <|
   .add64 (.mul64 (.mul64 (v# 1) (.f64 w30)) (hornerIR (v# 0) S))
-    (.add64 (.f64 wG) (call1 "expintf_log" L (v# 1)))
+    (.add64 (.f64 wG) (call1 nm L (v# 1)))
 
 /-- `zeroM`, on `[za, …]`. -/
 def zeroIR {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
@@ -87,12 +87,12 @@ def zeroIR {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .mul64 (.sub64 (.sub64 (v# 1) (.f64 wZH)) (.f64 wZL)) (hornerIR (v# 0) R)
 
 /-- `posM`, on `[ux, …]`. -/
-def posIR (L : Fn1D) {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
+def posIR (L : Fn1D) (nm : String := "expintf_log") {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
   -- za: [za, ux, …]
   .let_ "" (.ext (.ofBits (v# 0))) <|
   .ite (.ult (v# 1) (.word (BitVec.ofNat 32 wFar)))
-    (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wQuarter))) (serIR L)
-      (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wHalf))) zeroIR (serIR L)))
+    (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wQuarter))) (serIR L nm)
+      (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wHalf))) zeroIR (serIR L nm)))
     (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wOver)))
       (.let_ "" (Mathri.Exp.expEIR T512) (farIR w12 wC P))
       (.opq64 (.f64 wBig)))

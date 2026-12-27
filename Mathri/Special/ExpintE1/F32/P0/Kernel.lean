@@ -7,6 +7,7 @@ module
 
 public import Mathri.Special.ExpintE1.F32.P0.Cert
 public import Mathri.Log.Spec
+public import Mathri.Special.F32.LogAt
 import Mathri.F64.Mode
 import Mathri.F64.EFT
 import Mathri.F64.Word
@@ -149,11 +150,11 @@ private theorem hu : u = 1 / 2 ^ 53 := by norm_num [u]
 private theorem hη : 2 * η ≤ 1 / 2 ^ 700 := by norm_num [η]
 
 /-- The `log` of a binary32. -/
-private theorem log_err {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {z : Binary64}
+private theorem log_err {L : Binary64 → Binary64} (hL : Mathri.Special.F32.LogAt L) {z : Binary64}
     (zf : Fin64 z) (h0 : 1 / 2 ^ 149 ≤ val z) (h4 : val z ≤ 4) :
-    Fin64 (L z) ∧ |val (L z) - Real.log (val z)| ≤ 1 / 2 ^ 44 ∧ |Real.log (val z)| ≤ 120 := by
+    Fin64 (L z) ∧ |val (L z) - Real.log (val z)| ≤ 1 / 2 ^ 42 ∧ |Real.log (val z)| ≤ 120 := by
   have hz : 0 < val z := lt_of_lt_of_le (by positivity) h0
-  obtain ⟨f, e⟩ := hL.1 z zf hz
+  obtain ⟨f, e⟩ := hL z zf h0
   have hb : |Real.log (val z)| ≤ 120 := by
     have l2 : Real.log 2 ≤ 7 / 10 := by
       have := Real.log_two_lt_d9; norm_num at this ⊢; linarith only [this]
@@ -165,29 +166,32 @@ private theorem log_err {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L
     push_cast at a1 a2
     rw [abs_le]; constructor <;> linarith only [a1, a2, l2, l0]
   refine ⟨f, e.trans ?_, hb⟩
-  by_cases hv : Real.log (val z) = 0
-  · rw [hv]
-    have h := F64.ulp_le_of_lt (v := 1) (E := 1) (by norm_num) (by norm_num) (by norm_num)
-    have h1 : F64.ulp 0 ≤ 1 / 2 ^ 52 := by
-      have : F64.ulp 0 = 1 / 2 ^ 1074 := by
-        unfold F64.ulp
-        rw [Formats.BinaryInterchange.Model.ulpAt_zero, fmt_minSub, bpow_two]; norm_num
-      rw [this]; norm_num
-    norm_num at h1 ⊢; linarith only [h1]
-  · have h := F64.ulp_le_of_lt (E := 7) hv (by norm_num)
-      (by have : (2 : ℝ) ^ (7 : ℤ) = 128 := by norm_num
-          rw [this]; linarith only [hb])
-    have h2 : (2 : ℝ) ^ ((7 : ℤ) - 53) = 1 / 2 ^ 46 := by norm_num
-    rw [h2] at h
-    norm_num at h ⊢; linarith only [h]
+  have key : F64.ulp (Real.log (val z)) ≤ 1 / 2 ^ 46 := by
+    by_cases hv : Real.log (val z) = 0
+    · rw [hv]
+      have h := F64.ulp_le_of_lt (v := 1) (E := 1) (by norm_num) (by norm_num) (by norm_num)
+      have h1 : F64.ulp 0 ≤ 1 / 2 ^ 52 := by
+        have : F64.ulp 0 = 1 / 2 ^ 1074 := by
+          unfold F64.ulp
+          rw [Formats.BinaryInterchange.Model.ulpAt_zero, fmt_minSub, bpow_two]; norm_num
+        rw [this]; norm_num
+      norm_num at h1 ⊢; linarith only [h1]
+    · have h := F64.ulp_le_of_lt (E := 7) hv (by norm_num)
+        (by have : (2 : ℝ) ^ (7 : ℤ) = 128 := by norm_num
+            rw [this]; linarith only [hb])
+      have h2 : (2 : ℝ) ^ ((7 : ℤ) - 53) = 1 / 2 ^ 46 := by norm_num
+      rw [h2] at h
+      norm_num at h ⊢; linarith only [h]
+  norm_num at key ⊢
+  linarith only [key]
 
 /-- **Below `4`.** -/
-theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a : Binary32}
+theorem near_spec (m : Mode) {L : Binary64 → Binary64} (hL : Mathri.Special.F32.LogAt L) {a : Binary32}
     (ha : F32.Fin32 a) (hp : 0 < F32.val a) (h4 : F32.val a ≤ 4) :
-    Fin64 (nearM L (extM .nearest a)) ∧
-      |val (nearM L (extM .nearest a)) - expintE1R (F32.val a)| ≤
+    Fin64 (nearM m L (extM m a)) ∧
+      |val (nearM m L (extM m a)) - expintE1R (F32.val a)| ≤
         1 / 2 ^ 26 * expintE1R (F32.val a) := by
-  obtain ⟨zf, zv⟩ := extM_spec .nearest ha
+  obtain ⟨zf, zv⟩ := extM_spec m ha
   have hmin : 1 / 2 ^ 149 ≤ F32.val a := by
     have := F32.min_le_abs_val ha hp.ne'
     rw [abs_of_pos hp] at this
@@ -212,7 +216,7 @@ theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a
   have eW : b * (1 / 8) = b / 8 := by ring
   have hW0 : 0 < b / 8 := by positivity
   have hW1 : b / 8 ≤ 1 / 2 := by linarith only [h4]
-  obtain ⟨wf, we⟩ := mulM_exact (m := .nearest) zf cf
+  obtain ⟨wf, we⟩ := mulM_exact (m := m) zf cf
     (by rw [zv, cv, eW, abs_of_pos hW0, h1023]; exact hW1.trans (by norm_num))
     (by rw [zv, cv, eW]
         obtain ⟨mm, ee, he, hm, hee⟩ := F32.onGrid_val ha
@@ -221,13 +225,13 @@ theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a
         rw [this]
         exact onGrid_of_int _ _ (by omega) (by omega))
   rw [zv, cv, eW] at we
-  change Fin64 (mul64M .nearest (extM .nearest a) (f64w wEighth)) at wf
-  change val (mul64M .nearest (extM .nearest a) (f64w wEighth)) = _ at we
-  set w := mul64M .nearest (extM .nearest a) (f64w wEighth)
+  change Fin64 (mul64M m (extM m a) (f64w wEighth)) at wf
+  change val (mul64M m (extM m a) (f64w wEighth)) = _ at we
+  set w := mul64M m (extM m a) (f64w wEighth)
   have hWR : |b / 8| ≤ ((1 / 2 : ℚ) : ℝ) := by rw [abs_of_pos hW0]; push_cast; exact hW1
   -- H
   obtain ⟨Q1, Q2, Q3, -, Q5, Q6⟩ := Q_ok
-  obtain ⟨Hf, He⟩ := Erf.hornerM_HornerErr .nearest (R := 1 / 2) (by norm_num) (by norm_num) wf
+  obtain ⟨Hf, He⟩ := Erf.hornerM_HornerErr m (R := 1 / 2) (by norm_num) (by norm_num) wf
     (by rw [we]; exact hWR) (forall₂_dq Q1)
     (fun c hc => of_decide_eq_true (List.all_eq_true.1 Q2 c hc)) (by decide)
   rw [hornerR_eq_pv, we] at He
@@ -240,7 +244,7 @@ theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a
   rw [pv_padd, pv_psmul, Rat.cast_neg, Rat.cast_one] at hD
   set p := pv (Q.map dq) (b / 8)
   set q := pv serT (b / 8)
-  set H := hornerM .nearest w Q
+  set H := hornerM m w Q
   have hH : |val H - q| ≤ 1 / 2 ^ 40 := by
     have h1 := He.trans Q3'
     obtain ⟨a1, a2⟩ := abs_le.1 h1
@@ -254,12 +258,12 @@ theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a
   -- t = a·H
   have hbH : |b * val H| ≤ 4 * 17 := by
     rw [abs_mul, abs_of_pos hp]; exact mul_le_mul h4 hHb (abs_nonneg _) (by norm_num)
-  obtain ⟨tf, te⟩ := mulM_err (m := .nearest) zf Hf
+  obtain ⟨tf, te⟩ := mulM_err (m := m) zf Hf
     (by rw [zv, h1023]; exact hbH.trans (by norm_num))
   rw [zv, hu] at te
-  change Fin64 (mul64M .nearest (extM .nearest a) H) at tf
-  change |val (mul64M .nearest (extM .nearest a) H) - _| ≤ _ at te
-  set t := mul64M .nearest (extM .nearest a) H
+  change Fin64 (mul64M m (extM m a) H) at tf
+  change |val (mul64M m (extM m a) H) - _| ≤ _ at te
+  set t := mul64M m (extM m a) H
   have htb : |val t - b * val H| ≤ 1 / 2 ^ 45 := by linarith only [te, hbH, hη']
   have hbq : |b * val H - b * q| ≤ 4 * (1 / 2 ^ 40) := by
     rw [← mul_sub, abs_mul, abs_of_pos hp]; exact mul_le_mul h4 hH (abs_nonneg _) (by norm_num)
@@ -269,26 +273,26 @@ theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a
     linarith only [this, htb, hbH, hs]
   -- s = Γ + t
   have hsb : |dq wG + val t| ≤ 70 := (abs_add_le _ _).trans (by linarith only [g1, htB])
-  obtain ⟨sf, se⟩ := addM_err (m := .nearest) gf tf
+  obtain ⟨sf, se⟩ := addM_err (m := m) gf tf
     (by rw [show val (f64w wG) = _ from gv, h1023]; exact hsb.trans (by norm_num))
   rw [show val (f64w wG) = _ from gv, hu] at se
-  change Fin64 (add64M .nearest (f64w wG) t) at sf
-  change |val (add64M .nearest (f64w wG) t) - _| ≤ _ at se
-  set s := add64M .nearest (f64w wG) t
+  change Fin64 (add64M m (f64w wG) t) at sf
+  change |val (add64M m (f64w wG) t) - _| ≤ _ at se
+  set s := add64M m (f64w wG) t
   have hse : |val s - (dq wG + val t)| ≤ 1 / 2 ^ 45 := by linarith only [se, hsb, hη']
   -- y = s - l
-  have hyb : |val s - val (L (extM .nearest a))| ≤ 200 := by
+  have hyb : |val s - val (L (extM m a))| ≤ 200 := by
     have h1 := abs_sub_abs_le_abs_sub (val s) (dq wG + val t)
-    have h2 := abs_sub_abs_le_abs_sub (val (L (extM .nearest a))) (Real.log b)
-    have h3 := abs_sub (val s) (val (L (extM .nearest a)))
+    have h2 := abs_sub_abs_le_abs_sub (val (L (extM m a))) (Real.log b)
+    have h3 := abs_sub (val s) (val (L (extM m a)))
     have hs : (1 : ℝ) / 2 ^ 45 ≤ 1 := by norm_num
-    have hs2 : (1 : ℝ) / 2 ^ 44 ≤ 1 := by norm_num
+    have hs2 : (1 : ℝ) / 2 ^ 42 ≤ 1 := by norm_num
     linarith only [h1, h2, h3, hse, hsb, Le, Lb, hs, hs2]
-  obtain ⟨yf, ye⟩ := subM_err (m := .nearest) sf Lf (hyb.trans (by rw [h1023]; norm_num))
+  obtain ⟨yf, ye⟩ := subM_err (m := m) sf Lf (hyb.trans (by rw [h1023]; norm_num))
   rw [hu] at ye
   refine ⟨yf, ?_⟩
-  change |val (sub64M .nearest s (L (extM .nearest a))) - _| ≤ _ at ye
-  have hye : |val (sub64M .nearest s (L (extM .nearest a))) - (val s - val (L (extM .nearest a)))| ≤
+  change |val (sub64M m s (L (extM m a))) - _| ≤ _ at ye
+  have hye : |val (sub64M m s (L (extM m a))) - (val s - val (L (extM m a)))| ≤
       1 / 2 ^ 44 := by linarith only [ye, hyb, hη']
   obtain ⟨a1, a2⟩ := abs_le.1 hye
   obtain ⟨b1, b2⟩ := abs_le.1 hse
@@ -296,7 +300,7 @@ theorem near_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {a
   obtain ⟨d1, d2⟩ := abs_le.1 hbq
   obtain ⟨e1, e2⟩ := abs_le.1 Le
   obtain ⟨f1, f2⟩ := abs_le.1 hr
-  have hfin : (1 : ℝ) / 2 ^ 44 + 1 / 2 ^ 45 + 1 / 2 ^ 45 + 4 * (1 / 2 ^ 40) + 1 / 2 ^ 44 + 1 / 2 ^ 37 ≤
+  have hfin : (1 : ℝ) / 2 ^ 42 + 1 / 2 ^ 45 + 1 / 2 ^ 45 + 4 * (1 / 2 ^ 40) + 1 / 2 ^ 44 + 1 / 2 ^ 37 ≤
       1 / 2 ^ 26 * (1 / 2 ^ 10) := by norm_num
   rw [abs_le]
   constructor <;> linarith only [a1, a2, b1, b2, c1, c2, d1, d2, e1, e2, f1, f2, hfin, hge]
@@ -331,16 +335,16 @@ theorem e1_le {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.val a) (h4 : F32.v
 private theorem qconst : dq wK = 7 / 2 ∧ dq wC = 7 / 16 := by decide +kernel
 
 /-- **From `4` on.** -/
-theorem large_spec {a : Binary32} (ha : F32.Fin32 a) (h4 : 4 ≤ F32.val a) (h128 : F32.val a ≤ 128) :
-    let y := farM .nearest wK wC P (extM .nearest a) (Mathri.Exp.expE T512 .nearest (-extM .nearest a))
+theorem large_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (h4 : 4 ≤ F32.val a) (h128 : F32.val a ≤ 128) :
+    let y := farM m wK wC P (extM m a) (Mathri.Exp.expE T512 m (-extM m a))
     Fin64 y ∧ |val y - expintE1R (F32.val a)| ≤ 1 / 2 ^ 26 * expintE1R (F32.val a) := by
   intro y
-  obtain ⟨zf, zv⟩ := extM_spec .nearest ha
+  obtain ⟨zf, zv⟩ := extM_spec m ha
   set b := F32.val a
   have hb0 : 0 < b := by linarith only [h4]
   have nf := neg_fin zf
-  have nv : val (-extM .nearest a) = -b := by rw [val_neg zf, zv]
-  obtain ⟨Ef, Ee, -⟩ := Mathri.Exp.expE_spec tab512OK .nearest nf
+  have nv : val (-extM m a) = -b := by rw [val_neg zf, zv]
+  obtain ⟨Ef, Ee, -⟩ := Mathri.Exp.expE_spec tab512OK m nf
     (by rw [nv, abs_neg, abs_of_pos hb0]; linarith only [h128])
   rw [nv] at Ee
   have hw1 : 0 < 7 / 2 / b := by positivity
@@ -357,7 +361,7 @@ theorem large_spec {a : Binary32} (ha : F32.Fin32 a) (h4 : 4 ≤ F32.val a) (h12
   obtain ⟨q1, q2⟩ := qconst
   have q1' : (dq wK : ℝ) = 7 / 2 := by rw [q1]; norm_num
   have q2' : (dq wC : ℝ) = 7 / 16 := by rw [q2]; norm_num
-  obtain ⟨yf, ye⟩ := far_err P_ok .nearest ha (by linarith only [h4]) (by linarith only [h128]) Ef
+  obtain ⟨yf, ye⟩ := far_err P_ok m ha (by linarith only [h4]) (by linarith only [h128]) Ef
     hX1 hX2 Ee (by rw [q1', q2', abs_le]; constructor <;> linarith only [hw1, hw2])
   rw [q1', q2'] at ye
   refine ⟨yf, ?_⟩

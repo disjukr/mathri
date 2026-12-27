@@ -21,6 +21,7 @@ import FloatLib.Tactic.FloatDecide
 
 namespace Mathri.Special.Expint
 
+open Mathri.IR (Mode)
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 open Mathri.F32 (inf32 ninf32 zero32)
 open Mathri.Special.ExpintE1 (expintE1R)
@@ -64,13 +65,15 @@ private theorem word_cmp {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x)
     · exact (h.2.1 h'.symm).ge
 
 /-- **The kernel for `x > 0`.** -/
-theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x : Binary32}
+theorem pos_spec (m : Mode) {L : Binary64 → Binary64} (hL : Mathri.Special.F32.LogAt L) {x : Binary32}
     (hx : F32.Fin32 x) (hp : 0 < F32.val x) (hsg : ExecFloat.Binary.toNatBits x < 2 ^ 31) :
-    (Fin64 (posM L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) ∧
-      |val (posM L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) - expintR (F32.val x)| ≤
+    (ExecFloat.Binary.toNatBits x < wOver ∧
+      Fin64 (posM m L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) ∧
+      |val (posM m L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))) - expintR (F32.val x)| ≤
         1 / 2 ^ 26 * |expintR (F32.val x)| ∧
       (1 + 1 / 2 ^ 25) * |expintR (F32.val x)| ≤ F32.maxR) ∨
-    (posM L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = f64w wBig ∧
+    (¬ ExecFloat.Binary.toNatBits x < wOver ∧
+      posM m L (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = f64w wBig ∧
       2 ^ 128 ≤ expintR (F32.val x)) := by
   have hcmp := word_cmp hx hp hsg
   have hU : (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)).toNat = ExecFloat.Binary.toNatBits x := by
@@ -84,6 +87,7 @@ theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x 
   rw [hU, ExecFloat.Binary.ofNatBits_toNatBits]
   by_cases h1 : ExecFloat.Binary.toNatBits x < wFar
   · left
+    refine ⟨lt_trans h1 (by unfold wFar wOver; norm_num), ?_⟩
     rw [ite_eq_left h1]
     unfold wFar at h1
     have h12 := (hcmp 0x41400000 (by norm_num)).1 h1.le
@@ -93,7 +97,7 @@ theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x 
       unfold wQuarter at h2
       have h3 := (hcmp 0x3e800000 (by norm_num)).1 h2.le
       rw [wa_quarter] at h3
-      obtain ⟨f, e, b⟩ := ser_spec hL hx hp h12 (Or.inl h3)
+      obtain ⟨f, e, b⟩ := ser_spec m hL hx hp h12 (Or.inl h3)
       exact ⟨f, e, small b⟩
     · rw [ite_eq_right h2]
       unfold wQuarter at h2
@@ -104,13 +108,13 @@ theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x 
         unfold wHalf at h4
         have h5 := (hcmp 0x3f000000 (by norm_num)).1 h4.le
         rw [wa_half] at h5
-        obtain ⟨f, e, b⟩ := zero_spec32 hx h3 h5
+        obtain ⟨f, e, b⟩ := zero_spec32 m hx h3 h5
         exact ⟨f, e, small b⟩
       · rw [ite_eq_right h4]
         unfold wHalf at h4
         have h5 := (hcmp 0x3f000000 (by norm_num)).2 (by omega)
         rw [wa_half] at h5
-        obtain ⟨f, e, b⟩ := ser_spec hL hx hp h12 (Or.inr h5)
+        obtain ⟨f, e, b⟩ := ser_spec m hL hx hp h12 (Or.inr h5)
         exact ⟨f, e, small b⟩
   · rw [ite_eq_right h1]
     unfold wFar at h1
@@ -118,11 +122,12 @@ theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x 
     rw [wa_far] at h12
     by_cases h2 : ExecFloat.Binary.toNatBits x < wOver
     · left
+      refine ⟨h2, ?_⟩
       rw [ite_eq_left h2]
       unfold wOver at h2
       have h3 := (hcmp 0x42ba7e8f (by norm_num)).1 (by omega)
       rw [wa_last] at h3
-      obtain ⟨f, e⟩ := large_spec hx h12 (h3.trans (by norm_num))
+      obtain ⟨f, e⟩ := large_spec m hx h12 (h3.trans (by norm_num))
       have hge := abs_ei_ge hp
       have h0 : 0 ≤ expintR (F32.val x) := by
         have hz0 := zq_mem
@@ -134,6 +139,7 @@ theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x 
       rw [abs_of_nonneg h0]
       exact ⟨f, e, expintR_under hp h3⟩
     · right
+      refine ⟨h2, ?_⟩
       rw [ite_eq_right h2]
       unfold wOver at h2
       have h3 := (hcmp 0x42ba7e90 (by norm_num)).2 (by omega)
@@ -141,7 +147,7 @@ theorem pos_spec {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x 
       exact ⟨rfl, expintR_over h3⟩
 
 /-- **Every finite nonzero input.** -/
-theorem eiF_fin {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x : Binary32}
+theorem eiF_fin {L : Binary64 → Binary64} (hL : Mathri.Special.F32.LogAt L) {x : Binary32}
     (hx : F32.Fin32 x) (hx0 : F32.val x ≠ 0) :
     (expintR (F32.val x) < 2 ^ 128 → F32.Fin32 (eiF L x) ∧
       |F32.val (eiF L x) - expintR (F32.val x)| ≤ F32.ulp (expintR (F32.val x))) ∧
@@ -162,7 +168,7 @@ theorem eiF_fin {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x :
   by_cases hs : ExecFloat.Binary.toNatBits x < 0x80000000
   · rw [ite_eq_left hs]
     have hp : 0 < F32.val x := lt_of_le_of_ne (s1 hs) hx0.symm
-    rcases pos_spec hL hx hp (by omega) with ⟨f, e, b⟩ | ⟨e, b⟩
+    rcases pos_spec .nearest hL hx hp (by omega) with ⟨-, f, e, b⟩ | ⟨-, e, b⟩
     · refine ⟨fun _ => rnd_near b f e, fun h => ?_⟩
       have hm : F32.maxR < 2 ^ 128 := by rw [F32.maxR, F32.posMax_eq]; norm_num
       linarith only [h, b, hm, le_abs_self (expintR (F32.val x)), abs_nonneg (expintR (F32.val x))]
@@ -186,7 +192,7 @@ theorem eiF_fin {L : Binary64 → Binary64} (hL : Mathri.Log.LogSpec64 L 1) {x :
       apply BitVec.eq_of_toNat_eq
       rw [F32.word_abs_toNat _ hw, BitVec.toNat_ofNat, F32.toNatBits_abs32]; omega
     rw [hF, hmask]
-    rcases Mathri.Special.ExpintE1.valF_spec hL haf hap h31 with ⟨f, e, b⟩ | ⟨e, b⟩
+    rcases Mathri.Special.ExpintE1.valF_spec .nearest hL haf hap h31 with ⟨f, e, b⟩ | ⟨e, b⟩
     · refine rnd_near ?_ (neg_fin f) ?_
       · rw [abs_neg, abs_of_pos hE]
         have hm : (1 + 1 / 2 ^ 25 : ℝ) * 2 ^ 120 ≤ F32.maxR := by
@@ -243,8 +249,8 @@ theorem eiF_ends (L : Binary64 → Binary64) : ExpintEnds32 (eiF L) := by
 theorem eiFn_spec {L : Mathri.IR.Fn1D} (hL : Mathri.Log.LogSpec64 L.run 1) (name : String) :
     ExpintSpec32 (eiFn L name).run 0 := by
   rw [show (eiFn L name).run = eiF L.run from funext (eiFn_run L name)]
-  refine ⟨fun x hx h0 hl => ?_, fun x hx h0 h => (eiF_fin hL hx h0).2 h, eiF_ends L.run⟩
+  refine ⟨fun x hx h0 hl => ?_, fun x hx h0 h => (eiF_fin (.of_spec hL) hx h0).2 h, eiF_ends L.run⟩
   rw [zpow_zero, one_mul]
-  exact (eiF_fin hL hx h0).1 hl
+  exact (eiF_fin (.of_spec hL) hx h0).1 hl
 
 end Mathri.Special.Expint

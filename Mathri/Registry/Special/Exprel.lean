@@ -10,10 +10,14 @@ module
 public import Mathri.Registry.Base
 public import Mathri.Special.Exprel.Promise
 public import Mathri.Special.Exprel.F32.P0.Inst
+public import Mathri.Special.Exprel.F32.P0.Any
+public import Mathri.Special.Exprel.F32.P0.AnyLp
+public import Mathri.Special.Exprel.F32.P0.AnyEx
 public import Mathri.Special.Exprel.F32.CR.Inst
 public import Mathri.Special.Exprel.F32.IN.Inst
 public import Mathri.Special.Exprel.F64.Promise
 public import Mathri.Special.Exprel.F64.Inst
+public import Mathri.Special.Exprel.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -26,7 +30,9 @@ def exprelEntries : Entries where
   fams := [
     { F := Exprel.exprelf
       ladder := [prog Exprel.ofExprelf Exprel.F32.P0.Inst.exprelf_p0]
-      ladderNoFma := [prog Exprel.ofExprelf Exprel.F32.P0.Inst.exprelf_p0] },
+      ladderNoFma := [prog Exprel.ofExprelf Exprel.F32.P0.Inst.exprelf_p0]
+      work := [prog Exprel.ofExprelf Exprel.F32.P0.AnyEx.certified]
+      workNoFma := [prog Exprel.ofExprelf Exprel.F32.P0.AnyEx.certified] },
     { F := Exprel.log1mexpf
       ladder := [prog Exprel.ofLog1mexpf Exprel.F32.P0.Inst.log1mexpf_p0,
         prog Exprel.ofLog1mexpfCR Exprel.F32.CR.Inst.log1mexpf_cr]
@@ -34,10 +40,14 @@ def exprelEntries : Entries where
         prog Exprel.ofLog1mexpfCR Exprel.F32.CR.Inst.log1mexpf_cr] },
     { F := Exprel.log1pmxf
       ladder := [prog Exprel.ofLog1pmxf Exprel.F32.P0.Inst.log1pmxf_p0]
-      ladderNoFma := [prog Exprel.ofLog1pmxf Exprel.F32.P0.Inst.log1pmxf_p0] },
+      ladderNoFma := [prog Exprel.ofLog1pmxf Exprel.F32.P0.Inst.log1pmxf_p0]
+      work := [prog Exprel.ofLog1pmxf Exprel.F32.P0.AnyLp.certified]
+      workNoFma := [prog Exprel.ofLog1pmxf Exprel.F32.P0.AnyLp.certified] },
     { F := Exprel.sqrt1pm1f
       ladder := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Inst.sqrt1pm1f_p0]
-      ladderNoFma := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Inst.sqrt1pm1f_p0] },
+      ladderNoFma := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Inst.sqrt1pm1f_p0]
+      work := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Any.certified]
+      workNoFma := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Any.certified] },
     { F := Exprel.exprel64
       ladder := [prog Exprel.ofExprel Exprel.F64.Inst.exprel_p3]
       ladderNoFma := [prog Exprel.ofExprel Exprel.F64.Inst.exprel_p3]
@@ -50,6 +60,11 @@ def exprelEntries : Entries where
       ladder := [prog Exprel.ofSqrt1pm1 Exprel.F64.Inst.sqrt1pm1_p2]
       ladderNoFma := [prog Exprel.ofSqrt1pm1 Exprel.F64.Inst.sqrt1pm1_p2]
       minP := 2 }]
+  -- what `mathri_sqrt1pm1_p2` runs outside round-to-nearest
+  altModes64 := [Exprel.F64.AnyMode.p2]
+  -- what `mathri_exprelf_p0`, `mathri_log1pmxf_p0` and `mathri_sqrt1pm1f_p0` run outside round-to-nearest
+  anyModes32 := [Exprel.F32.P0.AnyEx.alt, Exprel.F32.P0.AnyLp.alt, Exprel.F32.P0.Any.alt]
+  altModes32 := [Exprel.F32.P0.AnyEx.altP0, Exprel.F32.P0.AnyLp.altP0, Exprel.F32.P0.Any.altP0]
   inFams := [⟨Exprel.log1mexpfIn, Exprel.ofLog1mexpfIn Exprel.F32.IN.Inst.log1mexpf_in⟩]
   dirs32 := [
     ⟨"log1mexpf", .mk Exprel.log1mexp, fun v => v < 0, Exprel.log1mexpfIn,

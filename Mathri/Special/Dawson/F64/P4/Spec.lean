@@ -49,10 +49,10 @@ private theorem near_pos {a : ℝ} (h0 : 0 ≤ a) (h1 : a ≤ 1 / 2 ^ 27) :
   linarith only [h, h2, hU, h3, h0]
 
 /-- The kernel, on a positive `a` with the word `A`. -/
-private theorem kerM_spec {a : Binary64} (fa : Fin64 a) {A : ℕ} (hA64 : A < 2 ^ 63)
+private theorem kerM_spec (m : Mode) {a : Binary64} (fa : Fin64 a) {A : ℕ} (hA64 : A < 2 ^ 63)
     (hA : val a = wordAbs A) (h27 : w27 ≤ A) :
-    Fin64 (kerM Q words a (BitVec.ofNat 64 A)) ∧
-      |val (kerM Q words a (BitVec.ofNat 64 A)) - dawsonR (val a)| ≤
+    Fin64 (kerM m Q words a (BitVec.ofNat 64 A)) ∧
+      |val (kerM m Q words a (BitVec.ofNat 64 A)) - dawsonR (val a)| ≤
         2 ^ (4 : ℤ) * ulp (dawsonR (val a)) := by
   have hAn : (BitVec.ofNat 64 A).toNat = A := by rw [BitVec.toNat_ofNat]; omega
   have e1 : wordAbs w27 = 1 / 2 ^ 27 := by unfold wordAbs w27; norm_num
@@ -67,29 +67,29 @@ private theorem kerM_spec {a : Binary64} (fa : Fin64 a) {A : ℕ} (hA64 : A < 2 
   rw [hAn]
   by_cases h1 : A < w716
   · rw [ite_eq_left h1]
-    obtain ⟨f, e⟩ := small64_spec fa hlo (by rw [hA, ← e2]; exact (sp64_lt h52 h1).le)
+    obtain ⟨f, e⟩ := small64_spec m fa hlo (by rw [hA, ← e2]; exact (sp64_lt h52 h1).le)
     exact ⟨f, close4 hF e⟩
   rw [ite_eq_right h1]
   by_cases h2 : A < wCells
   · rw [ite_eq_left h2]
-    obtain ⟨f, e⟩ := cells64_spec fa hA (not_lt.1 h1) h2
+    obtain ⟨f, e⟩ := cells64_spec m fa hA (not_lt.1 h1) h2
     exact ⟨f, close4 hF (e.trans (mul_le_mul_of_nonneg_right (by norm_num) hF.le))⟩
   rw [ite_eq_right h2]
   by_cases h3 : A < w230
   · rw [ite_eq_left h3]
-    obtain ⟨f, e⟩ := far64_spec fa
+    obtain ⟨f, e⟩ := far64_spec m fa
       (by rw [hA, ← e3]; exact sp64_le (by unfold wCells; norm_num) (not_lt.1 h2))
       (by rw [hA, ← e4]; exact (sp64_lt h52 h3).le)
     exact ⟨f, close4 hF e⟩
   · rw [ite_eq_right h3]
-    exact huge64_spec fa (by rw [hA, ← e4]; exact sp64_le (by unfold w230; norm_num) (not_lt.1 h3))
+    exact huge64_spec m fa (by rw [hA, ← e4]; exact sp64_le (by unfold w230; norm_num) (not_lt.1 h3))
 
 private theorem ulp_neg' (v : ℝ) : ulp (-v) = ulp v := by
   unfold ulp Formats.BinaryInterchange.Model.ulpAt; simp
 
 /-- **Every finite input.** -/
-theorem daF_fin {x : Binary64} (hx : Fin64 x) : Fin64 (daF Q words x) ∧
-    |val (daF Q words x) - dawsonR (val x)| ≤ 2 ^ (4 : ℤ) * ulp (dawsonR (val x)) := by
+theorem daM_fin (m : Mode) {x : Binary64} (hx : Fin64 x) : Fin64 (daM m Q words x) ∧
+    |val (daM m Q words x) - dawsonR (val x)| ≤ 2 ^ (4 : ℤ) * ulp (dawsonR (val x)) := by
   have hlt := sp64_fin_lt hx
   have hw := toNatBits_lt64 x
   have hsg := val_word_sign x hx
@@ -97,7 +97,7 @@ theorem daF_fin {x : Binary64} (hx : Fin64 x) : Fin64 (daF Q words x) ∧
   have hB : (bits64 x &&& 0x7fffffffffffffff#64) = BitVec.ofNat 64 A :=
     BitVec.eq_of_toNat_eq (by rw [word64_abs_toNat, BitVec.toNat_ofNat]; omega)
   have hAn : (BitVec.ofNat 64 A).toNat = A := by rw [BitVec.toNat_ofNat]; omega
-  unfold daF
+  unfold daM
   dsimp only
   rw [hB, hAn, sp64_bits, ite_eq_left (by omega : A < 0x7ff0000000000000)]
   -- the odd symmetry
@@ -121,10 +121,10 @@ theorem daF_fin {x : Binary64} (hx : Fin64 x) : Fin64 (daF Q words x) ∧
   by_cases hs : ExecFloat.Binary.toNatBits x < 0x8000000000000000
   · rw [ite_eq_left hs]
     rw [abs_of_nonneg (hsg.1 hs)] at hv
-    exact kerM_spec hx (by omega) hv (not_lt.1 h1)
+    exact kerM_spec m hx (by omega) hv (not_lt.1 h1)
   · rw [ite_eq_right hs]
     rw [abs_of_nonpos (hsg.2.1 (by omega)), ← val_neg hx] at hv
-    obtain ⟨f, e⟩ := kerM_spec (neg_fin hx) (by omega) hv (not_lt.1 h1)
+    obtain ⟨f, e⟩ := kerM_spec m (neg_fin hx) (by omega) hv (not_lt.1 h1)
     refine ⟨neg_fin f, odd ?_⟩
     rw [val_neg f, neg_neg]
     rwa [val_neg hx] at e
@@ -133,24 +133,24 @@ theorem daF_fin {x : Binary64} (hx : Fin64 x) : Fin64 (daF Q words x) ∧
 theorem daFn_spec (name : String) : DawsonSpec64 (daFn Q words name).run 4 := by
   have e : (daFn Q words name).run = daF Q words := funext fun x => daFn_run Q words name x
   rw [e]
-  refine ⟨fun x hx => daF_fin hx, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
+  refine ⟨fun x hx => daM_fin .nearest hx, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
   · have h := sp64_nan_word hx
-    unfold daF
+    unfold daF daM
     dsimp only
     rw [word64_abs_toNat,
       ite_eq_right (by omega : ¬ ExecFloat.Binary.toNatBits x % 2 ^ 63 < 0x7ff0000000000000),
       ite_eq_right (by omega : ¬ ExecFloat.Binary.toNatBits x % 2 ^ 63 = 0x7ff0000000000000)]
     decide
-  · unfold daF inf64
+  · unfold daF daM inf64
     dsimp only
     rw [word64_abs_toNat, sp64_bits, sp64_inf_val]
     rfl
-  · unfold daF ninf64
+  · unfold daF daM ninf64
     dsimp only
     rw [word64_abs_toNat, sp64_bits, sp64_ninf_val]
     rfl
   · have hz := sp64_zero hx h0
-    unfold daF
+    unfold daF daM
     dsimp only
     rw [word64_abs_toNat, hz, ite_eq_left (by norm_num), ite_eq_left (by unfold w27; norm_num)]
 

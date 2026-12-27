@@ -1,7 +1,8 @@
 /-
 The kernel of the binary64 `dawson` (`Mathri.Special.Dawson.kerM`) below `2^30`: within `2^-49·F(a)`. The
 certificates are those of `dawsonf` (`Mathri.Special.Dawson.F32.Cert`), whose cells hold for every binary64
-offset; new here are the cell's index and offset from a binary64 `a` and the rounding of `a·a`.
+offset; new here are the cell's index and offset from a binary64 `a` and the rounding of `a·a`. All of it in
+every rounding mode.
 -/
 module
 
@@ -16,12 +17,14 @@ import Mathri.Special.Erfcx.F32.Asym
 import Mathri.Erf.F32.Kernel
 import Mathri.F64.Word
 import Mathri.F64.Scale
+import Mathri.F64.ModeDiv
 
 @[expose] public section
 
 namespace Mathri.Special.Dawson
 
 open Mathri.F64 Mathri.Real FloatLib.Floats FloatLib.Numerics
+open Mathri.IR (Mode)
 open Mathri.Exp10m1 (hornerM hornerR hornerE)
 open Mathri.Erf (dq isFinW forall₂_dq hornerR_eq_pv erfIdx erfTab erfIdx_toNat div_bracket)
 open Mathri.Erfc (erfcTabM erfcTabG)
@@ -34,6 +37,11 @@ set_option exponentiation.threshold 1074
 private theorem h1023 : (2 : ℝ) ^ (1023 : ℤ) = 2 ^ 1023 := by norm_cast
 private theorem hu : u = 1 / 2 ^ 53 := by norm_num [u]
 private theorem hη : η ≤ 1 / 2 ^ 200 := Erfcx.hη1000.trans (by norm_num)
+
+private theorem one_le_big : (1 : ℝ) ≤ 2 ^ (1023 : ℤ) := by rw [h1023]; exact one_le_pow₀ (by norm_num)
+
+private theorem two_pow_le_big (n : ℕ) (h : n ≤ 1023) : (2 : ℝ) ^ n ≤ 2 ^ (1023 : ℤ) := by
+  rw [h1023]; exact pow_le_pow_right₀ (by norm_num) h
 
 /-! ## The cells -/
 
@@ -84,10 +92,10 @@ private theorem idx_nat {A : ℕ} (h1 : w716 ≤ A) (h2 : A < wCells) :
   omega
 
 /-- **The cells**: within `2^-50·F(a)`. -/
-theorem cells64_spec {a : Binary64} (fa : Fin64 a) {A : ℕ} (hA : val a = wordAbs A) (h1 : w716 ≤ A)
+theorem cells64_spec (m : Mode) {a : Binary64} (fa : Fin64 a) {A : ℕ} (hA : val a = wordAbs A) (h1 : w716 ≤ A)
     (h2 : A < wCells) :
-    Fin64 (erfcTabM .nearest words a (erfIdx (idxW (BitVec.ofNat 64 A)))) ∧
-      |val (erfcTabM .nearest words a (erfIdx (idxW (BitVec.ofNat 64 A)))) - dawsonR (val a)| ≤
+    Fin64 (erfcTabM m words a (erfIdx (idxW (BitVec.ofNat 64 A)))) ∧
+      |val (erfcTabM m words a (erfIdx (idxW (BitVec.ofNat 64 A)))) - dawsonR (val a)| ≤
         1 / 2 ^ 50 * dawsonR (val a) := by
   obtain ⟨s, q, hE1, hE2, hs, hq, hq7, hq160, hidx⟩ := idx_nat h1 h2
   unfold erfcTabM erfcTabG
@@ -129,14 +137,14 @@ theorem cells64_spec {a : Binary64} (fa : Fin64 a) {A : ℕ} (hA : val a = wordA
     have g3 : ((|n - (2 * q + 1) * 2 ^ 49| : ℤ) : ℝ) ≤ 2 ^ 49 := by exact_mod_cast g2
     have g4 : |n - (2 * (q : ℤ) + 1) * 2 ^ 49| ≤ 2 ^ 49 := by exact_mod_cast g3
     exact lt_of_le_of_lt g4 (by norm_num)
-  obtain ⟨hf, hv⟩ := subM_exact (m := .nearest) fa cf
+  obtain ⟨hf, hv⟩ := subM_exact (m := m) fa cf
     (by rw [hcv]; exact hh.trans (by norm_num))
     (by rw [hcv, hk]; exact onGrid_of_int _ _ hkb (by norm_num))
   rw [hcv] at hv
   obtain ⟨rf, re, -⟩ := poly_spec (by omega : q - 7 < 154)
-    (fun j hj => (F32.Cert.cells_ok (by omega)).1) (F32.Cert.cells_ok (by omega)).2 .nearest hf
+    (fun j hj => (F32.Cert.cells_ok (by omega)).1) (F32.Cert.cells_ok (by omega)).2 m hf
     (by rw [hv]; exact hh)
-  have hca : (ctr (q - 7) : ℝ) + val (ExecFloat.Binary.sub a (f64w cw) .nearest) = x := by
+  have hca : (ctr (q - 7) : ℝ) + val (ExecFloat.Binary.sub a (f64w cw) m) = x := by
     rw [hv]; unfold ctr; push_cast [Nat.cast_sub hq7]; ring
   rw [hca] at re
   exact ⟨rf, re⟩
@@ -152,29 +160,29 @@ private theorem small_enc : hornerE (1 / 5) (Q.map dq) +
 private theorem small_low : pvL (1 / 5) (Q.map dq) ≤ 6 / 7 := by decide +kernel
 
 /-- **`2^-27 ≤ a ≤ 7/16`.** -/
-theorem small64_spec {a : Binary64} (fa : Fin64 a) (hlo : 1 / 2 ^ 27 ≤ val a) (hhi : val a ≤ 7 / 16) :
-    Fin64 (mul64M .nearest a (hornerM .nearest (mul64M .nearest a a) Q)) ∧
-      |val (mul64M .nearest a (hornerM .nearest (mul64M .nearest a a) Q)) - dawsonR (val a)| ≤
+theorem small64_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (hlo : 1 / 2 ^ 27 ≤ val a) (hhi : val a ≤ 7 / 16) :
+    Fin64 (mul64M m a (hornerM m (mul64M m a a) Q)) ∧
+      |val (mul64M m a (hornerM m (mul64M m a a) Q)) - dawsonR (val a)| ≤
         1 / 2 ^ 49 * dawsonR (val a) := by
   set A := val a with hA
   have hA0 : 0 < A := lt_of_lt_of_le (by positivity) hlo
   have hw0 : 0 ≤ A * A := mul_self_nonneg A
   have hw1 : A * A ≤ 49 / 256 := by nlinarith only [hhi, hA0]
   have hη := hη
-  obtain ⟨wf, we⟩ := mulN fa fa (by
-    rw [← hA, abs_of_nonneg hw0]; exact (hw1.trans (by norm_num)).trans big_le_posMax)
+  obtain ⟨wf, we⟩ := mulM_err m fa fa (by
+    rw [← hA, abs_of_nonneg hw0]; exact hw1.trans (le_trans (by norm_num) one_le_big))
   rw [← hA, abs_of_nonneg hw0, hu] at we
-  set w := ExecFloat.Binary.mul a a .nearest
-  have we' : |val w - A * A| ≤ 1 / 2 ^ 55 := by
-    have : (1 : ℝ) / 2 ^ 53 * (49 / 256) + 1 / 2 ^ 200 ≤ 1 / 2 ^ 55 := by norm_num
+  set w := ExecFloat.Binary.mul a a m
+  have we' : |val w - A * A| ≤ 1 / 2 ^ 54 := by
+    have : 2 * (1 / 2 ^ 53 : ℝ) * (49 / 256) + 2 * (1 / 2 ^ 200) ≤ 1 / 2 ^ 54 := by norm_num
     linarith only [we, hw1, hη, this]
   have hwR : |val w| ≤ ((1 / 5 : ℚ) : ℝ) := by
     have := abs_sub_abs_le_abs_sub (val w) (A * A)
     rw [abs_of_nonneg hw0] at this
-    push_cast; linarith only [this, we', hw1, show (1 : ℝ) / 2 ^ 55 ≤ 1 / 1000 by norm_num]
+    push_cast; linarith only [this, we', hw1, show (1 : ℝ) / 2 ^ 54 ≤ 1 / 1000 by norm_num]
   have hAR : |A * A| ≤ ((1 / 5 : ℚ) : ℝ) := by
     rw [abs_of_nonneg hw0]; push_cast; linarith only [hw1]
-  obtain ⟨Sf, Se⟩ := Erf.hornerM_HornerErr .nearest (R := 1 / 5) (by norm_num) (by norm_num) wf hwR
+  obtain ⟨Sf, Se⟩ := Erf.hornerM_HornerErr m (R := 1 / 5) (by norm_num) (by norm_num) wf hwR
     (forall₂_dq Q_fin) (by decide +kernel) (by decide)
   rw [hornerR_eq_pv] at Se
   have hser := abs_small_sub_le 12 (X := 7 / 16) hA0.le (by push_cast; exact hhi)
@@ -204,12 +212,12 @@ theorem small64_spec {a : Binary64} (fa : Fin64 a) (hlo : 1 / 2 ^ 27 ≤ val a) 
   have hc12 : (0 : ℝ) ≤ 2 * |(smallC 12 : ℝ)| * (7 / 16) ^ (2 * 12 + 2) := by positivity
   push_cast at he hser hc Se hL2 hQ2
   rw [neg_one_mul, ← sub_eq_add_neg] at hc
-  set S := hornerM .nearest w Q
+  set S := hornerM m w Q
   set F := dawsonR A
   have h1 : |A * val S - F| ≤ A * (9 / 4 / 2 ^ 52) := by
     have t1 := abs_sub_le (A * val S) (A * pv (smallL (12 + 1)) (A * A)) F
     have t2 : |A * val S - A * pv (smallL (12 + 1)) (A * A)| ≤
-        A * (hornerE (1 / 5) (Q.map dq) + 1 / 2 ^ 55 +
+        A * (hornerE (1 / 5) (Q.map dq) + 1 / 2 ^ 54 +
           pabs (padd (Q.map dq) (psmul (-1) (smallL 13))) (1 / 5)) := by
       rw [← mul_sub, abs_mul, abs_of_pos hA0]
       refine mul_le_mul_of_nonneg_left ?_ hA0.le
@@ -234,13 +242,12 @@ theorem small64_spec {a : Binary64} (fa : Fin64 a) (hlo : 1 / 2 ^ 27 ≤ val a) 
     have := mul_le_mul_of_nonneg_left (show val S ≤ 6 / 5 by linarith only [s2]) hA0.le
     linarith only [this]
   have hASa : |A * val S| = A * val S := abs_of_nonneg (by linarith only [hAS0, hA0])
-  obtain ⟨yf, ye⟩ := mulN fa Sf (by
+  obtain ⟨yf, ye⟩ := mulM_err m fa Sf (by
     rw [← hA, hASa]
-    exact le_trans (by linarith only [hAS1, hhi])
-      ((by norm_num : (1 : ℝ) ≤ 2 ^ (1023 : ℤ)).trans big_le_posMax))
+    exact le_trans (by linarith only [hAS1, hhi]) one_le_big)
   rw [← hA, hASa, hu] at ye
   refine ⟨yf, ?_⟩
-  have t := abs_sub_le (val (mul64M .nearest a S)) (A * val S) F
+  have t := abs_sub_le (val (mul64M m a S)) (A * val S) F
   have hF : 3 / 4 * A ≤ F := by
     have := (abs_le.1 h1).2; norm_num at this; linarith only [this, hAS0, hA0]
   have hη2 : η ≤ 1 / 2 ^ 60 * A := by
@@ -286,23 +293,24 @@ private theorem far_one {r : ℝ} (h0 : 0 ≤ r) (h : r ≤ 317 / 1000) :
   exact h.trans (mul_le_mul_of_nonneg_left hl h0)
 
 /-- `(1/2)/a`. -/
-private theorem half_div {a : Binary64} (fa : Fin64 a) (h : 1 ≤ val a) :
-    Fin64 (div64M .nearest (f64w wHalf) a) ∧
-      |val (div64M .nearest (f64w wHalf) a) - 1 / 2 / val a| ≤ 1 / 2 ^ 53 * (1 / 2 / val a) + η := by
+private theorem half_div (m : Mode) {a : Binary64} (fa : Fin64 a) (h : 1 ≤ val a) :
+    Fin64 (div64M m (f64w wHalf) a) ∧
+      |val (div64M m (f64w wHalf) a) - 1 / 2 / val a| ≤
+        1 / 2 ^ 52 * (1 / 2 / val a) + 2 * η := by
   obtain ⟨pf, pv'⟩ := half_spec
   have ha0 : 0 < val a := by linarith only [h]
   have hq : 0 < 1 / 2 / val a := by positivity
   have hq1 : 1 / 2 / val a ≤ 1 := by rw [div_le_one ha0]; linarith only [h]
-  obtain ⟨f, e⟩ := divN pf fa ha0.ne' (by
-    rw [pv', abs_of_pos hq, h1023]; exact hq1.trans (by norm_num))
+  obtain ⟨f, e⟩ := divM_err m pf fa ha0.ne' (by
+    rw [pv', abs_of_pos hq]; exact hq1.trans one_le_big)
   rw [pv', abs_of_pos hq, hu] at e
-  exact ⟨f, e⟩
+  exact ⟨f, e.trans (le_of_eq (by ring))⟩
 
 /-- **`10.0625 ≤ a ≤ 2^30`.** -/
-theorem far64_spec {x : Binary64} (fx : Fin64 x) (hlo : 161 / 16 ≤ val x) (hhi : val x ≤ 2 ^ 30) :
-    Fin64 (farM .nearest x) ∧
-      |val (farM .nearest x) - dawsonR (val x)| ≤ 1 / 2 ^ 49 * dawsonR (val x) := by
-  obtain ⟨tf, te⟩ := half_div fx (by linarith only [hlo])
+theorem far64_spec (m : Mode) {x : Binary64} (fx : Fin64 x) (hlo : 161 / 16 ≤ val x) (hhi : val x ≤ 2 ^ 30) :
+    Fin64 (farM m x) ∧
+      |val (farM m x) - dawsonR (val x)| ≤ 1 / 2 ^ 49 * dawsonR (val x) := by
+  obtain ⟨tf, te⟩ := half_div m fx (by linarith only [hlo])
   have hη := hη
   unfold farM
   set a := val x with ha
@@ -311,11 +319,13 @@ theorem far64_spec {x : Binary64} (fx : Fin64 x) (hlo : 161 / 16 ≤ val x) (hhi
   have hs1 : 101 ≤ a * a := by nlinarith only [hlo]
   have hs2 : a * a ≤ 2 ^ 60 := by
     have := mul_le_mul hhi hhi ha0.le (by positivity); norm_num at this ⊢; linarith only [this]
-  obtain ⟨sf, se⟩ := mulN fx fx (by
-    rw [← ha, abs_of_pos hsq]; exact (hs2.trans (by norm_num)).trans big_le_posMax)
+  obtain ⟨sf, se⟩ := mulM_err m fx fx (by
+    rw [← ha, abs_of_pos hsq]
+    exact hs2.trans (le_trans (le_of_eq (by norm_num)) (two_pow_le_big 60 (by norm_num))))
   rw [← ha, abs_of_pos hsq, hu] at se
-  set s := ExecFloat.Binary.mul x x .nearest
-  have se' : |val s - a * a| ≤ 101 / 100 / 2 ^ 53 * (a * a) := by
+  set s := ExecFloat.Binary.mul x x m
+  have se' : |val s - a * a| ≤ 201 / 100 / 2 ^ 53 * (a * a) := by
+    generalize η = z at se hη ⊢
     norm_num at se hη ⊢; linarith only [se, hη, hs1]
   obtain ⟨p1, p2⟩ := abs_le.1 se'
   have hs3 : 10095 / 100 ≤ val s := by norm_num at p1 ⊢; linarith only [p1, hs1]
@@ -327,26 +337,27 @@ theorem far64_spec {x : Binary64} (fx : Fin64 x) (hlo : 161 / 16 ≤ val x) (hhi
   have hq0 : 0 < 32 / val s := by positivity
   have hq1 : 32 / val s ≤ 3171 / 10000 := by
     rw [div_le_iff₀ hs0]; linarith only [hs3]
-  have hd : |32 / val s - 32 / (a * a)| ≤ 101 / 100 / 2 ^ 53 * (3171 / 10000) := by
+  have hd : |32 / val s - 32 / (a * a)| ≤ 201 / 100 / 2 ^ 53 * (3171 / 10000) := by
     have e : 32 / val s - 32 / (a * a) = -(val s - a * a) / (a * a) * (32 / val s) := by
       field_simp; ring
     rw [e, abs_mul, abs_div, abs_neg, abs_of_pos hsq, abs_of_pos hq0]
     refine mul_le_mul ?_ hq1 hq0.le (by positivity)
     rw [div_le_iff₀ hsq]; exact se'
-  obtain ⟨vf, ve⟩ := divN cf sf hs0.ne' (by
-    rw [cv, abs_of_pos hq0, h1023]; exact hq1.trans (by norm_num))
+  obtain ⟨vf, ve⟩ := divM_err m cf sf hs0.ne' (by
+    rw [cv, abs_of_pos hq0]; exact hq1.trans (le_trans (by norm_num) one_le_big))
   rw [cv, abs_of_pos hq0, hu] at ve
-  set v := ExecFloat.Binary.div (f64w w32) s .nearest
-  have ve' : |val v - 32 / (a * a)| ≤ 1 / 2 ^ 53 := by
+  set v := ExecFloat.Binary.div (f64w w32) s m
+  have ve' : |val v - 32 / (a * a)| ≤ 1 / 2 ^ 52 := by
     have h3 := abs_sub_le (val v) (32 / val s) (32 / (a * a))
+    generalize η = z at hd ve hη ⊢
     norm_num at h3 hd ve hη ⊢; linarith only [h3, hd, ve, hη, hq1]
   have hvR : |val v| ≤ ((318 / 1000 : ℚ) : ℝ) := by
     have := abs_sub_abs_le_abs_sub (val v) (32 / (a * a))
     rw [abs_of_pos hv0] at this
-    push_cast; linarith only [this, ve', hv1, show (1 : ℝ) / 2 ^ 53 ≤ 1 / 1000 by norm_num]
+    push_cast; linarith only [this, ve', hv1, show (1 : ℝ) / 2 ^ 52 ≤ 1 / 1000 by norm_num]
   have hVR : |32 / (a * a)| ≤ ((318 / 1000 : ℚ) : ℝ) := by
     rw [abs_of_pos hv0]; push_cast; linarith only [hv1]
-  obtain ⟨Sf, Se⟩ := Erf.hornerM_HornerErr .nearest (R := 318 / 1000) (by norm_num) (by norm_num) vf
+  obtain ⟨Sf, Se⟩ := Erf.hornerM_HornerErr m (R := 318 / 1000) (by norm_num) (by norm_num) vf
     hvR (forall₂_dq asymP_fin) (by decide +kernel) (by decide)
   rw [hornerR_eq_pv] at Se
   have hc := abs_pv_le hvR (padd (asymP.map dq) (psmul (-1) (asymL 13)))
@@ -357,7 +368,7 @@ theorem far64_spec {x : Binary64} (fx : Fin64 x) (hlo : 161 / 16 ≤ val x) (hhi
   have hL2 := mul_le_mul ve' hLb far_low0 (by positivity)
   have hser := far_series hlo
   rw [pow_two] at hser
-  set S := hornerM .nearest v asymP
+  set S := hornerM m v asymP
   set G := 2 * a * dawsonR a with hG
   have hSG : |val S - G| ≤ 3 / 2 ^ 52 := by
     have t1 := abs_sub_le (val S) (pv (asymL 13) (val v)) G
@@ -383,35 +394,49 @@ theorem far64_spec {x : Binary64} (fx : Fin64 x) (hlo : 161 / 16 ≤ val x) (hhi
     calc (1 : ℝ) / 2 ^ 31 = 1 / 2 / 2 ^ 30 := by norm_num
       _ ≤ _ := div_le_div_of_nonneg_left (by norm_num) ha0 hhi
   have hT1 : 1 / 2 / a ≤ 1 := by rw [div_le_one ha0]; linarith only [hlo]
-  have te' : |val (div64M .nearest (f64w wHalf) x) - 1 / 2 / a| ≤ 1 / 2 ^ 52 * (1 / 2 / a) := by
+  have te' : |val (div64M m (f64w wHalf) x) - 1 / 2 / a| ≤ 1 / 2 ^ 51 * (1 / 2 / a) := by
     generalize 1 / 2 / a = T at *
+    generalize η = z at te hη ⊢
     norm_num at te hη hTlo ⊢; linarith only [te, hη, hTlo]
-  set t := div64M .nearest (f64w wHalf) x
-  have hTG : 1 / 2 ^ 1000 ≤ 1 / 2 / a * G := by
-    have := mul_le_mul hTlo hG1 (by norm_num) hT0.le
-    exact le_trans (by norm_num) this
+  set t := div64M m (f64w wHalf) x
   have hpn := Erfcx.prod_near hT0 hG0 (by positivity) (by positivity) (by norm_num) (by norm_num) te'
     hSrel
-  obtain ⟨yf, ye⟩ := mulN tf Sf (by
-    have h3 := abs_sub_abs_le_abs_sub (val t * val S) (1 / 2 / a * G)
-    rw [abs_of_pos (mul_pos hT0 hG0)] at h3
-    have h4 : 1 / 2 / a * G ≤ 1 * 2 := mul_le_mul hT1 (by linarith only [hG2]) hG0.le (by norm_num)
-    have h5 : (1 / 2 ^ 52 + 31 / 10 / 2 ^ 52 + 1 / 2 ^ 98) * (1 / 2 / a * G) ≤ 1 * (1 * 2) :=
-      mul_le_mul (by norm_num) h4 (mul_pos hT0 hG0).le (by norm_num)
-    exact le_trans (by linarith only [h3, h4, h5, hpn])
-      (le_trans (by norm_num : (4 : ℝ) ≤ 2 ^ (1023 : ℤ)) big_le_posMax))
-  have hy := Erfcx.mul_rel hT0 hG0 (by positivity) (by positivity) (by norm_num) (by norm_num) te'
-    hSrel ye hTG
+  have h4 : 1 / 2 / a * G ≤ 1 * 2 := mul_le_mul hT1 (by linarith only [hG2]) hG0.le (by norm_num)
+  have h5 : (1 / 2 ^ 51 + 31 / 10 / 2 ^ 52 + 1 / 2 ^ 98) * (1 / 2 / a * G) ≤
+      11 / 2 / 2 ^ 52 * (1 / 2 / a * G) :=
+    mul_le_mul_of_nonneg_right (by norm_num) (mul_pos hT0 hG0).le
+  have h6 := hpn.trans h5
+  have h3 : |val t * val S| ≤ (1 + 11 / 2 / 2 ^ 52) * (1 / 2 / a * G) := by
+    have h := abs_sub_abs_le_abs_sub (val t * val S) (1 / 2 / a * G)
+    rw [abs_of_pos (mul_pos hT0 hG0)] at h
+    linarith only [h, h6]
+  have h7 : (1 + 11 / 2 / 2 ^ 52 : ℝ) * (1 / 2 / a * G) ≤ 2 * (1 * 2) :=
+    mul_le_mul (by norm_num) h4 (mul_pos hT0 hG0).le (by norm_num)
+  obtain ⟨yf, ye⟩ := mulM_err m tf Sf (h3.trans (h7.trans (le_trans (by norm_num : (2 : ℝ) * (1 * 2) ≤
+    2 ^ 2) (two_pow_le_big 2 (by norm_num)))))
   have e : 1 / 2 / a * G = dawsonR a := by rw [hG]; field_simp
-  rw [e] at hy
-  exact ⟨yf, hy.trans (mul_le_mul_of_nonneg_right (by norm_num) (dawsonR_pos ha0).le)⟩
+  have hTG' : 1 / 2 ^ 32 ≤ 1 / 2 / a * G :=
+    le_trans (by norm_num) (mul_le_mul hTlo hG1 (by norm_num) hT0.le)
+  rw [e] at h3 h6 hTG'
+  refine ⟨yf, ?_⟩
+  have hF := dawsonR_pos ha0
+  generalize dawsonR a = F at h3 h6 hTG' hF ⊢
+  have hη2 : η ≤ 1 / 2 ^ 70 * F := by
+    refine hη.trans (le_trans ?_ (mul_le_mul_of_nonneg_left hTG' (by positivity)))
+    norm_num
+  have t := abs_sub_le (val (mul64M m t S)) (val t * val S) F
+  have ye' := ye.trans (add_le_add (mul_le_mul_of_nonneg_left h3 (by positivity)) le_rfl)
+  rw [hu] at ye'
+  generalize η = z at *
+  norm_num at ye' h6 hη2 ⊢
+  linarith only [t, ye', h6, hη2, hF]
 
 /-- **`2^30 ≤ a`**, where the result may be subnormal. -/
-theorem huge64_spec {x : Binary64} (fx : Fin64 x) (h : 2 ^ 30 ≤ val x) :
-    Fin64 (div64M .nearest (f64w wHalf) x) ∧
-      |val (div64M .nearest (f64w wHalf) x) - dawsonR (val x)| ≤
+theorem huge64_spec (m : Mode) {x : Binary64} (fx : Fin64 x) (h : 2 ^ 30 ≤ val x) :
+    Fin64 (div64M m (f64w wHalf) x) ∧
+      |val (div64M m (f64w wHalf) x) - dawsonR (val x)| ≤
         2 ^ (4 : ℤ) * ulp (dawsonR (val x)) := by
-  obtain ⟨tf, te⟩ := half_div fx (le_trans (by norm_num) h)
+  obtain ⟨tf, te⟩ := half_div m fx (le_trans (by norm_num) h)
   refine ⟨tf, ?_⟩
   set a := val x
   have ha0 : 0 < a := lt_of_lt_of_le (by positivity) h
@@ -440,7 +465,7 @@ theorem huge64_spec {x : Binary64} (fx : Fin64 x) (h : 2 ^ 30 ≤ val x) :
     rw [show η = 2 ^ (-1075 : ℤ) from rfl, show (-1074 : ℤ) = -1075 + 1 by norm_num,
       zpow_add₀ (by norm_num)]; ring
   rw [← hη2] at u2
-  have t := abs_sub_le (val (div64M .nearest (f64w wHalf) x)) (1 / 2 / a) F
+  have t := abs_sub_le (val (div64M m (f64w wHalf) x)) (1 / 2 / a) F
   rw [show (2 : ℝ) ^ (4 : ℤ) = 16 by norm_num]
   have hη0 : 0 ≤ η := by positivity
   generalize η = z at *

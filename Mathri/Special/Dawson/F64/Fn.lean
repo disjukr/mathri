@@ -36,23 +36,26 @@ def idxW (ax : BitVec 64) : BitVec 32 := ((ax >>> 29) - 0x1c0000000#64).setWidth
 
 /-! ## The model -/
 
-/-- The kernel, on `a` of word `ax`. -/
-def kerM (Q : List Nat) (W : ErfcWords) (a : Binary64) (ax : BitVec 64) : Binary64 :=
-  if ax.toNat < w716 then mul64M .nearest a (hornerM .nearest (mul64M .nearest a a) Q)
-  else if ax.toNat < wCells then erfcTabM .nearest W a (erfIdx (idxW ax))
-  else if ax.toNat < w230 then farM .nearest a
-  else div64M .nearest (f64w wHalf) a
+/-- The kernel, on `a` of word `ax`, in the mode `m`. -/
+def kerM (m : Mode) (Q : List Nat) (W : ErfcWords) (a : Binary64) (ax : BitVec 64) : Binary64 :=
+  if ax.toNat < w716 then mul64M m a (hornerM m (mul64M m a a) Q)
+  else if ax.toNat < wCells then erfcTabM m W a (erfIdx (idxW ax))
+  else if ax.toNat < w230 then farM m a
+  else div64M m (f64w wHalf) a
 
-/-- The model of `mathri_dawson_p4`. -/
-def daF (Q : List Nat) (W : ErfcWords) (x : Binary64) : Binary64 :=
+/-- The model of `mathri_dawson_p4` in the mode `m`. -/
+def daM (m : Mode) (Q : List Nat) (W : ErfcWords) (x : Binary64) : Binary64 :=
   let ux := bits64 x
   let ax := ux &&& 0x7fffffffffffffff#64
   if ax.toNat < 0x7ff0000000000000 then
     if ax.toNat < w27 then x
-    else if ux.toNat < 0x8000000000000000 then kerM Q W x ax else -(kerM Q W (-x) ax)
+    else if ux.toNat < 0x8000000000000000 then kerM m Q W x ax else -(kerM m Q W (-x) ax)
   else if ax.toNat = 0x7ff0000000000000 then
     (if ux.toNat < 0x8000000000000000 then f64w 0 else f64w 0x8000000000000000)
   else f64w 0x7ff8000000000000
+
+/-- The model in round-to-nearest. -/
+def daF (Q : List Nat) (W : ErfcWords) (x : Binary64) : Binary64 := daM .nearest Q W x
 
 /-! ## The program -/
 
@@ -64,15 +67,15 @@ def kerIR (Q : List Nat) (W : ErfcWords) {Γ : List Ty} : Exp (.f64 :: .u64 :: �
       (.let_ "" (.trunc (.isub (.shr (v# 1) 29) (.word 0x1c0000000#64))) (.let_ "" (v# 1) (cellIR W)))
       (.ite (.ult (v# 1) (.word (BitVec.ofNat 64 w230))) farIR (.div64 (.f64 wHalf) (v# 0))))
 
-theorem farIR_evalM {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
-    (farIR (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
-      farM .nearest a := by
+theorem farIR_evalM (m : Mode) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
+    (farIR (Γ := Γ)).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
+      farM m a := by
   simp only [farIR, farM, Exp.evalM, Env.get, hornerIR_evalM, f64w]
 
-theorem kerIR_evalM (Q : List Nat) (W : ErfcWords) {Γ : List Ty} (a : Binary64) (ax : BitVec 64)
-    (ρ : Env Γ) :
-    (kerIR Q W).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ax ρ)) =
-      kerM Q W a ax := by
+theorem kerIR_evalM (m : Mode) (Q : List Nat) (W : ErfcWords) {Γ : List Ty} (a : Binary64)
+    (ax : BitVec 64) (ρ : Env Γ) :
+    (kerIR Q W).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ax ρ)) =
+      kerM m Q W a ax := by
   unfold kerIR kerM idxW
   simp only [Exp.evalM, Env.get, cellIR_evalM, farIR_evalM, hornerIR_evalM, decide_eq_true_eq,
     show (BitVec.ofNat 64 w716).toNat = w716 from rfl,
@@ -96,13 +99,17 @@ def daIR (Q : List Nat) (W : ErfcWords) : Exp [.f64] .f64 :=
 
 def daFn (Q : List Nat) (W : ErfcWords) (name : String) : Fn1D := ⟨name, daIR Q W⟩
 
-/-- **The program is the model.** -/
-theorem daFn_run (Q : List Nat) (W : ErfcWords) (name : String) (x : Binary64) :
-    (daFn Q W name).run x = daF Q W x := by
-  rw [← Fn1D.runM_nearest]
-  unfold daFn Fn1D.runM daIR daF
+/-- **The program is the model**, in every mode. -/
+theorem daFn_runM (m : Mode) (Q : List Nat) (W : ErfcWords) (name : String) (x : Binary64) :
+    (daFn Q W name).runM m x = daM m Q W x := by
+  unfold daFn Fn1D.runM daIR daM
   simp only [Exp.evalM, Env.get, kerIR_evalM, decide_eq_true_eq, BitVec.toNat_eq, BitVec.toNat_ofNat,
     Nat.reducePow, Nat.reduceMod, show (BitVec.ofNat 64 w27).toNat = w27 from rfl]
   split_ifs <;> rfl
+
+theorem daFn_run (Q : List Nat) (W : ErfcWords) (name : String) (x : Binary64) :
+    (daFn Q W name).run x = daF Q W x := by
+  rw [← Fn1D.runM_nearest]
+  exact daFn_runM .nearest Q W name x
 
 end Mathri.Special.Dawson

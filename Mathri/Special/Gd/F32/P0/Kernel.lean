@@ -29,6 +29,7 @@ import Mathri.Exp.F32.Inst
 
 namespace Mathri.Special.Gd
 
+open Mathri.IR (Mode)
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 open Mathri.F32 (wordOf)
 
@@ -69,6 +70,13 @@ private theorem err_num {y z : ℝ} (h : |y - z| ≤ 2 * u * |z| + 2 * η) (hz :
   linarith only [h, h1, h3, h4]
 
 /-- `|x|` in binary64. -/
+theorem absKM_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) :
+    Fin64 (absKM m (wordOf x &&& 0x7fffffff#32)) ∧
+      val (absKM m (wordOf x &&& 0x7fffffff#32)) = |F32.val x| := by
+  obtain ⟨f, v, -⟩ := Mathri.Atan.ofWM_spec m hx
+  exact ⟨f, v⟩
+
+/-- The least nonzero `|x|`. -/
 theorem absK_spec {x : Binary32} (hx : F32.Fin32 x) :
     Fin64 (absK (wordOf x &&& 0x7fffffff#32)) ∧
       val (absK (wordOf x &&& 0x7fffffff#32)) = |F32.val x| := by
@@ -94,6 +102,16 @@ theorem ge32 {x : Binary32} (hx : F32.Fin32 x)
     0x42000000 < ExecFloat.Binary.toNatBits x % 2 ^ 31) with h | h
   · exact (hc.2.1 h).ge
   · exact (hc.2.2 h).le
+
+/-- `sinh a`, relatively. -/
+private theorem shKM_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
+    (h : |F32.val x| < 32) :
+    Fin64 (Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S (wordOf x &&& 0x7fffffff#32)) ∧
+      |val (Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S (wordOf x &&& 0x7fffffff#32)) - Real.sinh (|F32.val x|)| ≤
+        1 / 2 ^ 41 * Real.sinh (|F32.val x|) := by
+  obtain ⟨f, e, -⟩ := Mathri.Sinh.sinhKerM_spec m Mathri.Sinh.F32.Inst.inst
+    Mathri.Exp.F32.Inst.poly63 hx (by linarith only [h, show (32 : ℝ) ≤ 11719932 / 131072 by norm_num]) h0
+  exact ⟨f, e⟩
 
 /-- `sinh a`, relatively. -/
 private theorem shK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
@@ -510,26 +528,26 @@ private theorem lc_big {a : ℝ} (h : 32 ≤ a) :
   exact ⟨l1, by linarith only [l2, h2]⟩
 
 /-- **The kernel of `logcoshf`.** -/
-theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
-    Fin64 (lcK (wordOf x &&& 0x7fffffff#32)) ∧
-      |val (lcK (wordOf x &&& 0x7fffffff#32)) - Real.log (Real.cosh |F32.val x|)| ≤
+theorem lcKM_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
+    Fin64 (lcKM m (wordOf x &&& 0x7fffffff#32)) ∧
+      |val (lcKM m (wordOf x &&& 0x7fffffff#32)) - Real.log (Real.cosh |F32.val x|)| ≤
         1 / 2 ^ 25 * Real.log (Real.cosh |F32.val x|) := by
   have ha0 := abs_pos.2 h0
   have hhu : ∀ {z : ℝ}, 1 / 2 ^ 900 ≤ z → 1 / 2 ^ 900 ≤ |z| := fun h => h.trans (le_abs_self _)
-  unfold lcK
+  unfold lcKM
   rw [F32.ax_toNat, show (0x42000000#32).toNat = 0x42000000 from rfl,
     show (0x3f20000000000000#64).toNat = 0x3f20000000000000 from rfl]
   by_cases h2 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x42000000
   · rw [ite_eq_left h2]
     have hlt := lt32 hx h2
-    obtain ⟨sf, se⟩ := shK_spec hx h0 hlt
+    obtain ⟨sf, se⟩ := shKM_spec m hx h0 hlt
     have hσ : 1 / 2 ^ 149 ≤ Real.sinh (|F32.val x|) :=
       (abs_ge hx h0).trans (Real.self_le_sinh_iff.2 ha0.le)
     have hσ0 : 0 < Real.sinh (|F32.val x|) := lt_of_lt_of_le (by positivity) hσ
     have hσ1 := sinh_le hlt
     have hL := logcosh_eq |F32.val x|
     set σ := Real.sinh (|F32.val x|)
-    set s := shK (wordOf x &&& 0x7fffffff#32)
+    set s := Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S (wordOf x &&& 0x7fffffff#32)
     obtain ⟨s1, s2⟩ := abs_le.1 se
     have hslo : 1 / 2 ^ 150 ≤ val s := by norm_num at s1 hσ ⊢; linarith only [s1, hσ]
     have hshi : val s ≤ 2 ^ 64 := by norm_num at s2 hσ1 ⊢; linarith only [s2, hσ1]
@@ -538,12 +556,12 @@ theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
       le_trans (by norm_num) (mul_le_mul hslo hslo (by positivity) hs0.le)
     have hss1 : val s * val s ≤ 2 ^ 128 :=
       (mul_le_mul hshi hshi hs0.le (by positivity)).trans (by norm_num)
-    obtain ⟨wf, we⟩ := mulM_err .nearest sf sf (by
+    obtain ⟨wf, we⟩ := mulM_err m sf sf (by
       rw [abs_of_pos (mul_pos hs0 hs0)]; exact hss1.trans (by norm_num))
     replace we := err_num we (hhu (le_trans (by norm_num) hss))
-    change Fin64 (mul64M .nearest s s) at wf
-    change |val (mul64M .nearest s s) - _| ≤ _ at we
-    set w := mul64M .nearest s s
+    change Fin64 (mul64M m s s) at wf
+    change |val (mul64M m s s) - _| ≤ _ at we
+    set w := mul64M m s s
     have hr := sq_rel hσ se we
     rw [abs_of_pos (mul_pos hs0 hs0)] at we
     obtain ⟨w1, w2⟩ := abs_le.1 we
@@ -559,27 +577,27 @@ theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
     · rw [ite_eq_left h3]
       have hw1 := (Mathri.Special.Ndtr.mag_lt wf hw0.le (by norm_num) hwa (by rw [e1]; exact h3)).le
       obtain ⟨qf, qv⟩ := quart_spec
-      obtain ⟨f1, d1⟩ := mulM_err .nearest wf qf (by
+      obtain ⟨f1, d1⟩ := mulM_err m wf qf (by
         rw [qv, abs_of_pos (by positivity)]; norm_num at hw1 ⊢; linarith only [hw1])
       rw [qv] at d1
       replace d1 := err_num d1 (hhu (by norm_num at hwlo ⊢; linarith only [hwlo]))
-      change |val (mul64M .nearest w (f64w wQuart)) - _| ≤ _ at d1
-      change Fin64 (mul64M .nearest w (f64w wQuart)) at f1
-      set q := mul64M .nearest w (f64w wQuart)
+      change |val (mul64M m w (f64w wQuart)) - _| ≤ _ at d1
+      change Fin64 (mul64M m w (f64w wQuart)) at f1
+      set q := mul64M m w (f64w wQuart)
       have d1' := d1
       rw [abs_of_pos (show 0 < val w * (1 / 4) by positivity)] at d1'
       obtain ⟨q1, q2⟩ := abs_le.1 d1'
       have hq0 : 0 ≤ val q := by norm_num at q1; linarith only [q1, hw0]
       have hq1 : val q ≤ 1 / 4 := by norm_num at q2 hw1; linarith only [q2, hw1, hw0]
-      obtain ⟨f2, d2⟩ := subM_err .nearest hf f1 (by
+      obtain ⟨f2, d2⟩ := subM_err m hf f1 (by
         rw [hv, abs_of_nonneg (by linarith only [hq1])]
         exact le_trans (by linarith only [hq0] : _ ≤ (1 : ℝ)) (by norm_num))
       rw [hv] at d2
       replace d2 := err_num d2 (hhu (le_trans (by norm_num : (1 : ℝ) / 2 ^ 900 ≤ 1 / 4)
         (by linarith only [hq1])))
-      change |val (sub64M .nearest (f64w wHalf) q) - _| ≤ _ at d2
-      change Fin64 (sub64M .nearest (f64w wHalf) q) at f2
-      set r := sub64M .nearest (f64w wHalf) q
+      change |val (sub64M m (f64w wHalf) q) - _| ≤ _ at d2
+      change Fin64 (sub64M m (f64w wHalf) q) at f2
+      set r := sub64M m (f64w wHalf) q
       have d2' := d2
       rw [abs_of_pos (show 0 < 1 / 2 - val q by linarith only [hq1])] at d2'
       obtain ⟨r1, r2⟩ := abs_le.1 d2'
@@ -589,25 +607,25 @@ theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
         mul_le_mul hwlo hr0 (by norm_num) hw0.le
       have hwr1 : val w * val r ≤ 2 ^ 130 * 1 :=
         mul_le_mul hwhi hr1 (by linarith only [hr0]) (by positivity)
-      obtain ⟨f3, d3⟩ := mulM_err .nearest wf f2 (by
+      obtain ⟨f3, d3⟩ := mulM_err m wf f2 (by
         rw [abs_of_pos (lt_of_lt_of_le (by positivity) hwr)]; exact hwr1.trans (by norm_num))
       replace d3 := err_num d3 (hhu (le_trans (by norm_num) hwr))
       exact ⟨f3, lc_small hU hr hw0 hw1 d1 d2 d3 hL⟩
     · rw [ite_eq_right h3]
       have hw1 := Mathri.Special.Ndtr.le_mag wf hw0.le (by norm_num) hwa (by rw [e1]; omega)
-      obtain ⟨lf, le'⟩ := Mathri.Asinh.lpM_spec .nearest Mathri.Log2.F64.Inst.inst
+      obtain ⟨lf, le'⟩ := Mathri.Asinh.lpM_spec m Mathri.Log2.F64.Inst.inst
         Mathri.Log2.F64.Inst.pinst wf hw1 hwhi
-      change Fin64 (lpK w) at lf
-      change |val (lpK w) - _| ≤ _ at le'
+      change Fin64 (Mathri.Asinh.lpM m Mathri.Log2.F64.Data.W w) at lf
+      change |val (Mathri.Asinh.lpM m Mathri.Log2.F64.Data.W w) - _| ≤ _ at le'
       have hl1 := Mathri.Asinh.log1p_ge14 hw1
       have hl2 : Real.log (1 + val w) ≤ 2 ^ 130 := by
         have := Real.log_le_sub_one_of_pos (show 0 < 1 + val w by linarith only [hw0])
         linarith only [this, hwhi]
       obtain ⟨l1, l2⟩ := abs_le.1 le'
-      have hb1 : 1 / 2 ^ 15 ≤ val (lpK w) := by norm_num at l1 hl1 ⊢; linarith only [l1, hl1]
-      have hb2 : val (lpK w) ≤ 2 ^ 131 := by norm_num at l2 hl2 ⊢; linarith only [l2, hl2]
-      have hb0 : 0 < val (lpK w) := lt_of_lt_of_le (by positivity) hb1
-      obtain ⟨f3, d3⟩ := mulM_err .nearest lf hf (by
+      have hb1 : 1 / 2 ^ 15 ≤ val (Mathri.Asinh.lpM m Mathri.Log2.F64.Data.W w) := by norm_num at l1 hl1 ⊢; linarith only [l1, hl1]
+      have hb2 : val (Mathri.Asinh.lpM m Mathri.Log2.F64.Data.W w) ≤ 2 ^ 131 := by norm_num at l2 hl2 ⊢; linarith only [l2, hl2]
+      have hb0 : 0 < val (Mathri.Asinh.lpM m Mathri.Log2.F64.Data.W w) := lt_of_lt_of_le (by positivity) hb1
+      obtain ⟨f3, d3⟩ := mulM_err m lf hf (by
         rw [hv, abs_of_pos (by positivity)]
         exact le_trans (by linarith only [hb2, hb0] : _ ≤ (2 : ℝ) ^ 131) (by norm_num))
       rw [hv] at d3
@@ -616,7 +634,7 @@ theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
       exact ⟨f3, lc_main hU hr hw1 le' d3 hL⟩
   · rw [ite_eq_right h2]
     have h32 := ge32 hx h2
-    obtain ⟨af, av⟩ := absK_spec hx
+    obtain ⟨af, av⟩ := absKM_spec m hx
     obtain ⟨lf, le'⟩ := ln2_spec
     have hmax : |F32.val x| ≤ 2 ^ 128 := (F32.abs_val_lt x hx).le.trans_eq (by norm_num)
     obtain ⟨b1, b2⟩ := lc_big h32
@@ -626,7 +644,7 @@ theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
     obtain ⟨l1, l2⟩ := abs_le.1 le'
     norm_num at l1 l2 g1 g2 b2
     have hd : 0 < |F32.val x| - val (f64w wLn2) := by linarith only [h32, l2, g2]
-    obtain ⟨f3, d3⟩ := subM_err .nearest af lf (by
+    obtain ⟨f3, d3⟩ := subM_err m af lf (by
       rw [av, abs_of_pos hd]
       exact le_trans (by linarith only [hmax, l1, g1] : _ ≤ (2 : ℝ) ^ 128) (by norm_num))
     rw [av] at d3
@@ -634,18 +652,18 @@ theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
       (by linarith only [h32, l2, g2])))
     refine ⟨f3, ?_⟩
     rw [abs_of_pos hd] at d3
-    change |val (sub64M .nearest (absK (wordOf x &&& 0x7fffffff#32)) (f64w wLn2)) - _| ≤ _ at d3
+    change |val (sub64M m (absKM m (wordOf x &&& 0x7fffffff#32)) (f64w wLn2)) - _| ≤ _ at d3
     obtain ⟨d1, d2⟩ := abs_le.1 d3
-    generalize val (sub64M .nearest (absK (wordOf x &&& 0x7fffffff#32)) (f64w wLn2)) = y at d1 d2 ⊢
+    generalize val (sub64M m (absKM m (wordOf x &&& 0x7fffffff#32)) (f64w wLn2)) = y at d1 d2 ⊢
     norm_num at d1 d2 ⊢
     exact abs_le.2 ⟨by linarith only [d1, d2, l1, l2, g1, g2, b1, b2, h32],
       by linarith only [d1, d2, l1, l2, g1, g2, b1, b2, h32]⟩
 
 /-- The kernel of `logcoshf` is in the binary32 range. -/
-theorem lcK_max {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
-    |val (lcK (wordOf x &&& 0x7fffffff#32))| ≤ F32.maxR := by
+theorem lcKM_max (m : Mode) {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
+    |val (lcKM m (wordOf x &&& 0x7fffffff#32))| ≤ F32.maxR := by
   by_cases h2 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x42000000
-  · refine small_max (Real.log_nonneg (Real.one_le_cosh _)) ?_ (lcK_spec hx h0).2
+  · refine small_max (Real.log_nonneg (Real.one_le_cosh _)) ?_ (lcKM_spec m hx h0).2
     have h3 : Real.cosh |F32.val x| ≤ Real.exp |F32.val x| := by
       rw [Real.cosh_eq]
       have := Real.exp_le_exp.2 (show -|F32.val x| ≤ |F32.val x| by
@@ -655,10 +673,10 @@ theorem lcK_max {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
     rw [Real.log_exp] at h4
     have := lt32 hx h2
     exact (h4.trans this.le).trans (by norm_num)
-  · unfold lcK
+  · unfold lcKM
     rw [F32.ax_toNat, show (0x42000000#32).toNat = 0x42000000 from rfl, ite_eq_right h2]
     have h32 := ge32 hx h2
-    obtain ⟨af, av⟩ := absK_spec hx
+    obtain ⟨af, av⟩ := absKM_spec m hx
     obtain ⟨lf, le'⟩ := ln2_spec
     have hm := F32.abs_val_le_max hx
     have g1 := Real.log_two_gt_d9
@@ -666,19 +684,28 @@ theorem lcK_max {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
     obtain ⟨l1, l2⟩ := abs_le.1 le'
     norm_num at l1 l2 g1 g2
     have hmax : |F32.val x| ≤ 2 ^ 128 := (F32.abs_val_lt x hx).le.trans_eq (by norm_num)
-    obtain ⟨-, v⟩ := subM_spec .nearest af lf (by
+    obtain ⟨-, v⟩ := subM_spec m af lf (by
       rw [av, abs_of_pos (by linarith only [h32, l2, g2])]
       exact le_trans (by linarith only [hmax, l1, g1] : _ ≤ (2 : ℝ) ^ 128) (by norm_num))
     rw [av] at v
     have m1 := Model.roundAt_mono fmt (show |F32.val x| - val (f64w wLn2) ≤ |F32.val x| by
-      linarith only [l1, g1]) .nearest
+      linarith only [l1, g1]) m
     have m2 := Model.roundAt_mono fmt (show 0 ≤ |F32.val x| - val (f64w wLn2) by
-      linarith only [l2, g2, h32]) .nearest
+      linarith only [l2, g2, h32]) m
     have ga : OnGrid |F32.val x| := by have := Mathri.F64.onGrid_val af; rwa [av] at this
-    rw [roundAtM_of_onGrid .nearest ga, ← v] at m1
-    rw [roundAtM_of_onGrid .nearest onGrid_zero, ← v] at m2
-    rw [show val (sub64M .nearest (absK (wordOf x &&& 0x7fffffff#32)) (f64w wLn2)) = _ from rfl,
+    rw [roundAtM_of_onGrid m ga, ← v] at m1
+    rw [roundAtM_of_onGrid m onGrid_zero, ← v] at m2
+    rw [show val (sub64M m (absKM m (wordOf x &&& 0x7fffffff#32)) (f64w wLn2)) = _ from rfl,
       abs_of_nonneg m2]
     exact m1.trans hm
+
+/-- The kernel of `logcoshf` in round-to-nearest. -/
+theorem lcK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
+    Fin64 (lcK (wordOf x &&& 0x7fffffff#32)) ∧
+      |val (lcK (wordOf x &&& 0x7fffffff#32)) - Real.log (Real.cosh |F32.val x|)| ≤
+        1 / 2 ^ 25 * Real.log (Real.cosh |F32.val x|) := lcKM_spec .nearest hx h0
+
+theorem lcK_max {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
+    |val (lcK (wordOf x &&& 0x7fffffff#32))| ≤ F32.maxR := lcKM_max .nearest hx h0
 
 end Mathri.Special.Gd

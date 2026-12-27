@@ -67,20 +67,20 @@ private theorem tail64 {a : ℝ} (h : 77 / 2 ≤ a) : ndtr (-a) ≤ 2 ^ (-1074 :
   linarith only [h3, h5]
 
 /-- The small path: `1/2 ± e` within `2^-50`, and `Φ(-a) ≥ 1/4`. -/
-private theorem small64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 60 ≤ val a)
-    (h2 : val a ≤ 64) (hz : val (a * f64w wK) ≤ 7 / 16) :
-    let e := erfSmall .nearest (a * f64w wK) * f64w wHalf64
-    (Fin64 (f64w wHalf64 + e) ∧ |val (f64w wHalf64 + e) - ndtr (val a)| ≤ 1 / 2 ^ 50) ∧
-    (Fin64 (f64w wHalf64 - e) ∧ |val (f64w wHalf64 - e) - ndtr (-val a)| ≤ 1 / 2 ^ 50) ∧
+private theorem small64_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 60 ≤ val a)
+    (h2 : val a ≤ 64) (hz : val (mul64M m a (f64w wK)) ≤ 7 / 16) :
+    let e := mul64M m (erfSmall m (mul64M m a (f64w wK))) (f64w wHalf64)
+    (Fin64 (add64M m (f64w wHalf64) e) ∧ |val (add64M m (f64w wHalf64) e) - ndtr (val a)| ≤ 1 / 2 ^ 50) ∧
+    (Fin64 (sub64M m (f64w wHalf64) e) ∧ |val (sub64M m (f64w wHalf64) e) - ndtr (-val a)| ≤ 1 / 2 ^ 50) ∧
       1 / 4 ≤ ndtr (-val a) := by
   intro e
   have ha0 : 0 < val a := lt_of_lt_of_le (by norm_num) h1
-  obtain ⟨zf, ze, z0, -, z2⟩ := z_spec fa h1 h2
-  obtain ⟨yf, ye⟩ := erfSmall_spec .nearest zf (by
+  obtain ⟨zf, ze, z0, -, z2⟩ := z_spec m fa h1 h2
+  obtain ⟨yf, ye⟩ := erfSmall_spec m zf (by
     have : (1 : ℝ) / 2 ^ 149 ≤ 1 / 2 ^ 60 * (7 / 10) := by norm_num
     linarith only [z2, h1, this]) hz
-  set z := a * f64w wK
-  set y := erfSmall .nearest z
+  set z := mul64M m a (f64w wK)
+  set y := erfSmall m z
   have hB : (Erf.erfB : ℝ) = 1 / 2 ^ 50 := by unfold Erf.erfB; push_cast; ring
   rw [hB] at ye
   have hpi := two_div_sqrt_pi
@@ -98,15 +98,15 @@ private theorem small64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 60 ≤ 
     have := abs_sub_abs_le_abs_sub (val y) (erf (val z))
     rw [abs_of_nonneg hF0] at this; linarith only [this, ye, hF4]
   obtain ⟨hhf, hhv⟩ := half64_spec
-  obtain ⟨ef, ee, eb⟩ := rm_mul (B := 1) .nearest yf hhf hya (by rw [hhv]; norm_num [abs_le])
+  obtain ⟨ef, ee, eb⟩ := rm_mul (B := 1) m yf hhf hya (by rw [hhv]; norm_num [abs_le])
     (by norm_num)
   rw [hhv] at ee
   have hbig : (4 : ℝ) ≤ 2 ^ (1023 : ℤ) := by norm_num
   have ea : |val e| ≤ 3 := le_trans eb (by norm_num)
   obtain ⟨e1, e2⟩ := abs_le.1 ea
-  obtain ⟨af, ae⟩ := addM_err (m := .nearest) hhf (b := e) ef (by
+  obtain ⟨af, ae⟩ := addM_err (m := m) hhf (b := e) ef (by
     rw [hhv]; exact le_trans (abs_le.2 ⟨by linarith only [e1], by linarith only [e2]⟩) hbig)
-  obtain ⟨bf, be⟩ := subM_err (m := .nearest) hhf (b := e) ef (by
+  obtain ⟨bf, be⟩ := subM_err (m := m) hhf (b := e) ef (by
     rw [hhv]; exact le_trans (abs_le.2 ⟨by linarith only [e2], by linarith only [e1]⟩) hbig)
   rw [hhv] at ae be
   rw [show (1 / 2 : ℝ) - val e = 1 / 2 + -1 * val e by ring] at be
@@ -143,21 +143,21 @@ private theorem wa2 : wordAbs 0x3c30000000000000 = 1 / 2 ^ 60 := by unfold wordA
 private theorem wa3 : wordAbs 0x3fdc000000000000 = 7 / 16 := by unfold wordAbs; norm_num
 
 /-- The result `r` itself. -/
-private theorem neg_real {F e E U : ℝ} (hF : 0 < F) (h : E ≤ 26 / 2 ^ 53 * F + e)
-    (hg : 1 / 2 ^ 53 * F ≤ U) (hu : 2 * e ≤ U) : E ≤ 2 ^ (5 : ℤ) * U := by
+private theorem neg_real {F e E U : ℝ} (h : E ≤ 31 / 2 ^ 53 * F + e)
+    (hg : 1 / 2 ^ 53 * F ≤ U) (hu : e ≤ U) : E ≤ 2 ^ (5 : ℤ) * U := by
   norm_num at h hg ⊢
-  linarith only [hF, h, hg, hu]
+  linarith only [h, hg, hu]
 
 /-- `1 - r` for `G = Φ(-a) ≤ 1/2`. -/
 private theorem pos_bound {G r e : ℝ} (hG : 0 < G) (hG1 : G ≤ 1 / 2)
-    (he : e ≤ 1 / 2 ^ 70) (h : |r - G| ≤ 26 / 2 ^ 53 * G + e) : |1 - r| ≤ 1 + 1 / 2 ^ 70 := by
+    (he : e ≤ 1 / 2 ^ 70) (h : |r - G| ≤ 31 / 2 ^ 53 * G + e) : |1 - r| ≤ 1 + 1 / 2 ^ 70 := by
   obtain ⟨r1, r2⟩ := abs_le.1 h
   norm_num at he r1 r2 ⊢
   exact abs_le.2 ⟨by linarith only [r2, hG, hG1, he], by linarith only [r1, hG, he]⟩
 
 private theorem pos_real {G r d e U : ℝ} (hG : 0 < G) (hG1 : G ≤ 1 / 2)
-    (he : e ≤ 1 / 2 ^ 70) (h : |r - G| ≤ 26 / 2 ^ 53 * G + e)
-    (hd : |d - (1 - r)| ≤ 2 * (1 / 2 ^ 53) * |1 - r| + 2 * e) (hg : 1 / 2 ^ 53 * (1 - G) ≤ U) :
+    (he : e ≤ 1 / 2 ^ 70) (h : |r - G| ≤ 31 / 2 ^ 53 * G + e)
+    (hd : |d - (1 - r)| ≤ 2 * (1 / 2 ^ 53) * |1 - r| + 2 * e) (hg : 1 / 2 ^ 53 ≤ U) :
     |d - (1 - G)| ≤ 2 ^ (5 : ℤ) * U := by
   have hb := pos_bound hG hG1 he h
   obtain ⟨r1, r2⟩ := abs_le.1 h
@@ -167,8 +167,9 @@ private theorem pos_real {G r d e U : ℝ} (hG : 0 < G) (hG1 : G ≤ 1 / 2)
     by linarith only [r1, r2, hG, hG1, he, hb, d1, d2, hg]⟩
 
 /-- **Every finite input.** -/
-private theorem fin64_spec {x : Binary64} (hx : Fin64 x) :
-    Fin64 (ndtr64F x) ∧ |val (ndtr64F x) - ndtr (val x)| ≤ 2 ^ (5 : ℤ) * ulp (ndtr (val x)) := by
+private theorem fin64_spec (m : Mode) {x : Binary64} (hx : Fin64 x) :
+    Fin64 (ndtr64M m x) ∧
+      |val (ndtr64M m x) - ndtr (val x)| ≤ 2 ^ (5 : ℤ) * ulp (ndtr (val x)) := by
   obtain ⟨fa, va, wa⟩ := mag_spec hx
   have hsg := val_word_sign x hx
   have hf : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 0x7ff0000000000000 := by
@@ -183,7 +184,7 @@ private theorem fin64_spec {x : Binary64} (hx : Fin64 x) :
   have c5 : (0x7ff0000000000001#64).toNat = 0x7ff0000000000001 := rfl
   have hax : (bits64 x &&& 0x7fffffffffffffff#64).toNat = ExecFloat.Binary.toNatBits x % 2 ^ 63 :=
     ax_toNat x
-  unfold ndtr64F
+  unfold ndtr64M
   dsimp only
   rw [hax, hux, c1, c2, c3, c4, c5]
   set a := f64w (ExecFloat.Binary.toNatBits x % 2 ^ 63) with had
@@ -234,18 +235,18 @@ private theorem fin64_spec {x : Binary64} (hx : Fin64 x) :
         · linarith only [h7, h8]
     · rw [ite_eq_right h2]
       have h3 := le_mag fa ha0 (by norm_num) wa2 (by rw [wa']; omega)
-      obtain ⟨zf, ze, z0, z1, z2⟩ := z_spec fa h3 (by linarith only [ha2])
-      have hzb : (bits64 (a * f64w wK)).toNat = ExecFloat.Binary.toNatBits (a * f64w wK) :=
+      obtain ⟨zf, ze, z0, z1, z2⟩ := z_spec m fa h3 (by linarith only [ha2])
+      have hzb : (bits64 (mul64M m a (f64w wK))).toNat = ExecFloat.Binary.toNatBits (mul64M m a (f64w wK)) :=
         sp64_bits _
-      have hw63 : ExecFloat.Binary.toNatBits (a * f64w wK) < 2 ^ 63 := by
+      have hw63 : ExecFloat.Binary.toNatBits (mul64M m a (f64w wK)) < 2 ^ 63 := by
         by_contra h
         have := (val_word_sign _ zf).2.1 (by omega); linarith only [this, z0]
       rw [hzb]
-      by_cases h4 : ExecFloat.Binary.toNatBits (a * f64w wK) < 0x3fdc000000000000
+      by_cases h4 : ExecFloat.Binary.toNatBits (mul64M m a (f64w wK)) < 0x3fdc000000000000
       · -- the small path
         rw [ite_eq_left h4]
         have h5 := mag_lt zf z0.le (by norm_num) wa3 (by rw [Nat.mod_eq_of_lt hw63]; exact h4)
-        obtain ⟨⟨f1, b1⟩, ⟨f2, b2⟩, b3⟩ := small64_spec fa h3 (by linarith only [ha2]) h5.le
+        obtain ⟨⟨f1, b1⟩, ⟨f2, b2⟩, b3⟩ := small64_spec m fa h3 (by linarith only [ha2]) h5.le
         rcases hs with ⟨hp, e⟩ | ⟨hp, e⟩ <;> rw [e]
         · rw [ite_eq_left hp]; exact ⟨f1, ulp_abs (by linarith only [hge]) b1⟩
         · rw [ite_eq_right hp]; exact ⟨f2, ulp_abs b3 b2⟩
@@ -253,27 +254,30 @@ private theorem fin64_spec {x : Binary64} (hx : Fin64 x) :
         rw [ite_eq_right h4]
         have h5 := le_mag zf z0.le (by norm_num) wa3 (by rw [Nat.mod_eq_of_lt hw63]; omega)
         have h6 : 1 / 2 ^ 28 ≤ val a := by norm_num at h5 ⊢; linarith only [h5, z1]
-        obtain ⟨rf, re⟩ := big64_spec fa h6 ha2.le h5 (by omega)
-        set r := big64 a (a * f64w wK)
+        obtain ⟨rf, re⟩ := big64_spec m fa h6 ha2.le h5 (by omega)
+        set r := big64M m a (mul64M m a (f64w wK))
         have hG0 := ndtr_pos (-val a)
         rcases hs with ⟨hp, e⟩ | ⟨hp, e⟩ <;> rw [e]
         · rw [ite_eq_left hp]
           obtain ⟨of', ov⟩ := one64
-          have hη1 : η ≤ 1 / 2 ^ 70 := by norm_num [η]
-          obtain ⟨df, de⟩ := subM_err (m := .nearest) of' (b := r) rf (by
+          have hη1 : 2 * η ≤ 1 / 2 ^ 70 := by norm_num [η]
+          obtain ⟨df, de⟩ := subM_err (m := m) of' (b := r) rf (by
             rw [ov]; exact (pos_bound hG0 hle hη1 re).trans (by norm_num))
           rw [ov, show u = 1 / 2 ^ 53 by norm_num [u]] at de
+          have hη2 : 2 * η ≤ 2 * (2 * η) := by
+            have : 0 ≤ η := by unfold η; positivity
+            linarith only [this]
           have hN : ndtr (val a) = 1 - ndtr (-val a) := by rw [ndtr_neg]; ring
-          have hg := ulp_ge (ndtr (val a))
-          rw [abs_of_pos (by linarith only [hge]),
-            show (2 : ℝ) ^ (-53 : ℤ) = 1 / 2 ^ 53 by norm_num] at hg
+          have hg := ulp_ge_pow (v := ndtr (val a)) (E := -1) (by
+            rw [abs_of_pos (by linarith only [hge])]; norm_num; linarith only [hge])
+          rw [show (2 : ℝ) ^ ((-1 : ℤ) - 52) = 1 / 2 ^ 53 by norm_num] at hg
           rw [hN] at hg ⊢
-          exact ⟨df, pos_real hG0 hle hη1 re de (by linarith only [hg])⟩
+          exact ⟨df, pos_real hG0 hle hη1 re (de.trans (add_le_add_right hη2 _)) hg⟩
         · rw [ite_eq_right hp]
           have hg := ulp_ge (ndtr (-val a))
           rw [abs_of_pos hG0, show (2 : ℝ) ^ (-53 : ℤ) = 1 / 2 ^ 53 by norm_num] at hg
           rw [e, hη] at hu0
-          exact ⟨rf, neg_real hG0 re (by linarith only [hg]) hu0⟩
+          exact ⟨rf, neg_real re (by linarith only [hg]) hu0⟩
   · -- the tail
     rw [ite_eq_right h1, ite_eq_left (by omega)]
     have h3 := le_mag fa ha0 (by norm_num) wa1 (by rw [wa']; omega)
@@ -296,18 +300,25 @@ private theorem fin64_spec {x : Binary64} (hx : Fin64 x) :
 /-- **`mathri_ndtr_p5`**: within `2^5` ulp of `Φ(x)`. -/
 theorem p5_spec (name : String) : Spec64 (⟨name, ndtr64IR⟩ : IR.Fn1D).run 5 := by
   refine ⟨fun x hx => ?_, fun x hx => ?_, ?_, ?_⟩
-  · rw [ndtr64IR_run]; exact fin64_spec hx
+  · rw [ndtr64IR_run]; exact fin64_spec .nearest hx
   · rw [ndtr64IR_run]
     have hn := sp64_nan_word hx
     have hax : (bits64 x &&& 0x7fffffffffffffff#64).toNat =
       ExecFloat.Binary.toNatBits x % 2 ^ 63 := ax_toNat x
     have c1 : (0x4043400000000000#64).toNat = 0x4043400000000000 := rfl
     have c5 : (0x7ff0000000000001#64).toNat = 0x7ff0000000000001 := rfl
-    unfold ndtr64F
+    unfold ndtr64F ndtr64M
     dsimp only
     rw [hax, c1, c5, ite_eq_right (by omega), ite_eq_right (by omega)]
     decide +kernel
   · rw [ndtr64IR_run]; decide +kernel
   · rw [ndtr64IR_run]; decide +kernel
+
+/-- `mathri_ndtr_p5` in every mode, on finite inputs. -/
+theorem p5_fin_mode (name : String) (m : Mode) {x : Binary64} (hx : Fin64 x) :
+    Fin64 ((⟨name, ndtr64IR⟩ : IR.Fn1D).runM m x) ∧
+      |val ((⟨name, ndtr64IR⟩ : IR.Fn1D).runM m x) - ndtr (val x)| ≤
+        2 ^ (5 : ℤ) * ulp (ndtr (val x)) := by
+  rw [ndtr64IR_runM]; exact fin64_spec m hx
 
 end Mathri.Special.Ndtr

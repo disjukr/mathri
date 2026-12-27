@@ -6,6 +6,7 @@ module
 public import Mathri.Registry.Base
 public import Mathri.Special.Sincpi.Promise
 public import Mathri.Special.Sincpi.F32.P0.Gen
+public import Mathri.Special.Sincpi.F32.P0.Any
 public import Mathri.Special.Sincpi.F32.CR.Gen
 public import Mathri.Special.Sincpi.F32.IN.Gen
 public import Mathri.Special.Sincpi.F64.P0.Gen
@@ -23,6 +24,8 @@ def sincpif : Fam where
     prog Sincpi.ofSincpifCR Sincpi.F32.CR.Gen.certified]
   ladderNoFma := [prog Sincpi.ofSincpif Sincpi.F32.P0.Gen.certified,
     prog Sincpi.ofSincpifCR Sincpi.F32.CR.Gen.certified]
+  work := [prog Sincpi.ofSincpif Sincpi.F32.P0.Any.certified]
+  workNoFma := [prog Sincpi.ofSincpif Sincpi.F32.P0.Any.certified]
 
 /-- `mathri_sincpi_*`: one program, with no FMA. -/
 def sincpi : Fam where
@@ -32,6 +35,9 @@ def sincpi : Fam where
 
 def sincpiEntries : Entries where
   fams := [sincpif, sincpi]
+  -- what `mathri_sincpif_p0` runs outside round-to-nearest
+  anyModes32 := [Sincpi.F32.P0.Any.alt]
+  altModes32 := [Sincpi.F32.P0.Any.altP0]
   inFams := [⟨Sincpi.sincpifIn, Sincpi.ofSincpifIn Sincpi.F32.IN.Gen.certified⟩]
   dirs32 := [⟨"sincpif", .mk Sincpi.sincpiR, fun _ => True, Sincpi.sincpifIn,
     Sincpi.ofSincpifIn Sincpi.F32.IN.Gen.certified,

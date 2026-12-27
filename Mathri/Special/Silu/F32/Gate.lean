@@ -144,14 +144,20 @@ theorem gateFn_runM {core : Exp [.bool, .u32, .u32, .f32] .f64}
   simp only [Exp.evalM, Env.get, decide_eq_true_eq, cpExcIR_evalM m hok, gateYIR_evalM hc]
   rfl
 
-/-- `gateEnds`, on the binary64 in front of the context. The two tests of `|v| < 2^-149` come
-last, on results named before. -/
+/-- `gateEnds`, on the binary64 in front of the context. Both pairs of ends are computed and the
+choice is a select: the sign of `v` follows that of `x`, which a branch would not predict. -/
 def gateEndsIR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
-  .ite (.lt64 (v# 0) (.f64 w149))
-    (.ite (.lt64 (.f64 wM149) (v# 0))
-      (.ite (.lt64 (.f64 0) (v# 0)) (endsWIR 0#32 1#32) (endsWIR 0x80000001#32 0x80000000#32))
-      tail2IR)
-    tail2IR
+  .note (.rem "Below 2^-149 the ends are fixed; both pairs are computed, then selected.") <|
+  .unpack (ts := [.f32, .f32]) (names := ["lv", "hv"]) tail2IR
+    -- ctx: [hv, lv, v, …], then each name in front
+    (.let_ "s0" (.ite (.lt64 (.f64 0) (v# 2)) (.ofBits (.word 0#32)) (.ofBits (.word 0x80000001#32))) <|
+     .let_ "s1" (.ite (.lt64 (.f64 0) (v# 3)) (.ofBits (.word 1#32)) (.ofBits (.word 0x80000000#32))) <|
+     -- above -2^-149
+     .let_ "t0" (.ite (.lt64 (.f64 wM149) (v# 4)) (v# 1) (v# 3)) <|
+     .let_ "t1" (.ite (.lt64 (.f64 wM149) (v# 5)) (v# 1) (v# 3)) <|
+     -- below 2^-149
+     .tcons (.ite (.lt64 (v# 6) (.f64 w149)) (v# 1) (v# 5))
+       (.tcons (.ite (.lt64 (v# 6) (.f64 w149)) (v# 0) (v# 4)) .tnil))
 
 /-- The MathriIR of the interval program. -/
 def gateInIR (core : Exp [.bool, .u32, .u32, .f32] .f64) (wB wE : Nat) (X : List (Nat × Nat))
@@ -177,8 +183,14 @@ theorem gateInFn_runM {core : Exp [.bool, .u32, .u32, .f32] .f64}
     (x : Binary32) :
     (gateInFn core wB wE X H name).runM m x =
       ((gateInF m C wB wE X x).1, (gateInF m C wB wE X x).2.1) := by
-  unfold gateInFn Fn1I.runM gateInIR gateInF gateEndsIR gateEnds
-  simp only [Exp.evalM, Env.get, decide_eq_true_eq, erfcZIR_evalM m hok, gateYIR_evalM hc,
-    tail2IR_evalM, endsWIR, endsW]
+  have ends : ∀ {Γ : List Ty} (v : Binary64) (ρ : Env Γ),
+      gateEndsIR.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons v ρ) = gateEnds m v := by
+    intro Γ v ρ
+    unfold gateEndsIR gateEnds
+    simp only [Exp.evalM, Env.get, Env.pushT, List.reverseAux, tail2IR_evalM, endsW]
+    split_ifs <;> first | rfl | (simp_all)
+  unfold gateInFn Fn1I.runM gateInIR gateInF
+  simp only [Exp.evalM, Env.get, decide_eq_true_eq, erfcZIR_evalM m hok, gateYIR_evalM hc, ends,
+    endsWIR, endsW]
 
 end Mathri.Special.Silu

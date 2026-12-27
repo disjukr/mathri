@@ -34,32 +34,38 @@ open Mathri.Exp10m1 (hornerIR_evalM)
 def wQuart : Nat := 0x3fd0000000000000
 
 /-- `Φ(-a)` from `a` and `z ≈ a/√2`. -/
-noncomputable def big64 (a z : Binary64) : Binary64 :=
-  let P := c64CellM .nearest Erfc.F64.Data.words (bits64 z)
-  let E := expE T512 .nearest (-((sqDD a).1 * f64w wQuart))
-  let C := P.1 + (P.2 - P.1 * ((sqDD a).2 * f64w wHalf64))
-  E * C * f64w wHalf64 * E
+noncomputable def big64M (m : Mode) (a z : Binary64) : Binary64 :=
+  let P := c64CellM m Erfc.F64.Data.words (bits64 z)
+  let E := expE T512 m (-(mul64M m (sqDDM m a).1 (f64w wQuart)))
+  let C := add64M m P.1 (sub64M m P.2 (mul64M m P.1 (mul64M m (sqDDM m a).2 (f64w wHalf64))))
+  mul64M m (mul64M m (mul64M m E C) (f64w wHalf64)) E
 
-/-- The function on `x`. -/
-noncomputable def ndtr64F (x : Binary64) : Binary64 :=
+/-- The function on `x`, in the mode `m`. -/
+noncomputable def ndtr64M (m : Mode) (x : Binary64) : Binary64 :=
   let ux := bits64 x
   let ax := ux &&& 0x7fffffffffffffff#64
   let a := f64w ax.toNat
   if ax.toNat < (0x4043400000000000#64).toNat then
     if ax.toNat < (0x3c30000000000000#64).toNat then f64w wHalf64
     else
-      let z := a * f64w wK
+      let z := mul64M m a (f64w wK)
       if (bits64 z).toNat < (0x3fdc000000000000#64).toNat then
-        let e := erfSmall .nearest z * f64w wHalf64
-        if ux.toNat < (0x8000000000000000#64).toNat then f64w wHalf64 + e else f64w wHalf64 - e
+        let e := mul64M m (erfSmall m z) (f64w wHalf64)
+        if ux.toNat < (0x8000000000000000#64).toNat then add64M m (f64w wHalf64) e else sub64M m (f64w wHalf64) e
       else
-        let r := big64 a z
-        if ux.toNat < (0x8000000000000000#64).toNat then f64w 0x3ff0000000000000 - r else r
+        let r := big64M m a z
+        if ux.toNat < (0x8000000000000000#64).toNat then sub64M m (f64w 0x3ff0000000000000) r else r
   else if ax.toNat < (0x7ff0000000000001#64).toNat then
     if ux.toNat < (0x8000000000000000#64).toNat then f64w 0x3ff0000000000000 else f64w 0
   else f64w (0x7ff8000000000000#64).toNat
 
 /-! ## The program -/
+
+/-- `Φ(-a)` in round-to-nearest. -/
+noncomputable def big64 (a z : Binary64) : Binary64 := big64M .nearest a z
+
+/-- The function in round-to-nearest. -/
+noncomputable def ndtr64F (x : Binary64) : Binary64 := ndtr64M .nearest x
 
 /-- `big64`, in the context `[z, a, …]`. -/
 def big64IR {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
@@ -91,31 +97,25 @@ def ndtr64IR : Exp [.f64] .f64 :=
       (.ite (.ult (v# 1) (.word 0x8000000000000000#64)) (.f64 0x3ff0000000000000) (.f64 0))
       (.ofBits64 (.word 0x7ff8000000000000#64)))
 
-set_option linter.unusedTactic false in
-private theorem evalM_nearest (pool : Nat → Binary32) {Γ : List Ty} {t : Ty} (e : Exp Γ t)
-    (ρ : Env Γ) : e.evalM .nearest pool ρ = e.evalP pool ρ := by
-  induction e with
-  | _ => simp_all [Exp.evalM, Exp.evalP] <;> rfl
+/-- **The program is the model**, in every mode. -/
+theorem ndtr64IR_runM (name : String) (m : Mode) (x : Binary64) :
+    (⟨name, ndtr64IR⟩ : Fn1D).runM m x = ndtr64M m x := by
+  have h1 : ∀ (pool : Nat → Binary32) {Γ : List Ty} (a : Binary64) (ρ : Env Γ),
+      (sqDDIR (Γ := Γ)).evalM m pool (.cons a ρ) = ((sqDDM m a).1, (sqDDM m a).2, ()) :=
+    fun pool _ a ρ => by
+      simp only [sqDDIR, Exp.evalM, dkPCall_evalM, Env.get]
+      rfl
+  have h4 : ∀ (pool : Nat → Binary32) {Γ : List Ty} (z : Binary64) (ρ : Env Γ),
+      (erfSmallIR (Γ := Γ)).evalM m pool (.cons z ρ) = erfSmall m z := fun pool _ z ρ => by
+    simp only [erfSmallIR, Exp.evalM, Env.get, hornerIR_evalM]
+    rfl
+  unfold Fn1D.runM ndtr64IR big64IR ndtr64M big64M
+  simp only [Exp.evalM, h1, h4, c64CellIR_evalM, expEIR_evalM, Env.pushT, List.reverseAux, Env.get,
+    decide_eq_true_eq]
 
 /-- **The program is the model.** -/
 theorem ndtr64IR_run (name : String) (x : Binary64) :
     (⟨name, ndtr64IR⟩ : Fn1D).run x = ndtr64F x := by
-  have h1 := sqDDIR_Eval
-  unfold PairIR.Eval at h1
-  have h2 : ∀ (pool : Nat → Binary32) {Γ : List Ty} (w : BitVec 64) (ρ : Env Γ),
-      (c64CellIR Erfc.F64.Data.words).evalP pool (.cons w ρ) =
-        ((c64CellM .nearest Erfc.F64.Data.words w).1,
-          (c64CellM .nearest Erfc.F64.Data.words w).2, ()) := fun pool _ w ρ => by
-    rw [← evalM_nearest]; exact c64CellIR_evalM _ _ _ _ _
-  have h3 : ∀ (pool : Nat → Binary32) {Γ : List Ty} (y : Binary64) (ρ : Env Γ),
-      (expEIR T512).evalP pool (.cons y ρ) = expE T512 .nearest y := fun pool _ y ρ => by
-    rw [← evalM_nearest]; exact expEIR_evalM _ _ _ _ _
-  have h4 : ∀ (pool : Nat → Binary32) {Γ : List Ty} (z : Binary64) (ρ : Env Γ),
-      (erfSmallIR (Γ := Γ)).evalP pool (.cons z ρ) = erfSmall .nearest z := fun pool _ z ρ => by
-    rw [← evalM_nearest]
-    simp only [erfSmallIR, Exp.evalM, Env.get, hornerIR_evalM]
-    rfl
-  unfold Fn1D.run ndtr64IR big64IR ndtr64F big64
-  simp only [Exp.evalP, h1, h2, h3, h4, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq]
+  rw [← Fn1D.runM_nearest, ndtr64IR_runM]; rfl
 
 end Mathri.Special.Ndtr

@@ -64,15 +64,22 @@ noncomputable def gdK (ax : BitVec 32) : Binary64 :=
     else sub64M .nearest (f64w wPI2) (atK (div64M .nearest (f64w wOne) (shK ax)))
   else f64w wPI2
 
-/-- `log(cosh a)` on the word of `a`. -/
-noncomputable def lcK (ax : BitVec 32) : Binary64 :=
+/-- `|x|` in binary64, in `m`. -/
+noncomputable def absKM (m : Mode) (ax : BitVec 32) : Binary64 :=
+  extM m (ExecFloat.Binary.ofNatBits ax.toNat)
+
+/-- `log(cosh a)` on the word of `a`, every operation rounding in `m`. -/
+noncomputable def lcKM (m : Mode) (ax : BitVec 32) : Binary64 :=
   if ax.toNat < (0x42000000#32).toNat then
-    if (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (mul64M .nearest (shK ax) (shK ax)))).toNat <
+    if (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (mul64M m ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax)) ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax))))).toNat <
         (0x3f20000000000000#64).toNat then
-      mul64M .nearest (mul64M .nearest (shK ax) (shK ax)) (sub64M .nearest (f64w wHalf)
-        (mul64M .nearest (mul64M .nearest (shK ax) (shK ax)) (f64w wQuart)))
-    else mul64M .nearest (lpK (mul64M .nearest (shK ax) (shK ax))) (f64w wHalf)
-  else sub64M .nearest (absK ax) (f64w wLn2)
+      mul64M m (mul64M m ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax)) ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax))) (sub64M m (f64w wHalf)
+        (mul64M m (mul64M m ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax)) ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax))) (f64w wQuart)))
+    else mul64M m (Mathri.Asinh.lpM m Mathri.Log2.F64.Data.W (mul64M m ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax)) ((Mathri.Sinh.sinhKerM m Mathri.Sinh.F32.Inst.S ax)))) (f64w wHalf)
+  else sub64M m (absKM m ax) (f64w wLn2)
+
+/-- `log(cosh a)` in round-to-nearest. -/
+noncomputable abbrev lcK (ax : BitVec 32) : Binary64 := lcKM .nearest ax
 
 /-! ## The programs -/
 
@@ -104,9 +111,9 @@ theorem gdKIR_evalM {Γ : List Ty} (ax : BitVec 32) (ρ : Env Γ) :
     decide_eq_true_eq]
   rfl
 
-theorem lcKIR_evalM {Γ : List Ty} (ax : BitVec 32) (ρ : Env Γ) :
-    lcKIR.evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons ax ρ) = lcK ax := by
-  unfold lcKIR lcK
+theorem lcKIR_evalM (m : Mode) {Γ : List Ty} (ax : BitVec 32) (ρ : Env Γ) :
+    lcKIR.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons ax ρ) = lcKM m ax := by
+  unfold lcKIR lcKM
   simp only [Exp.evalM, Env.get, Mathri.Sinh.sinhKerIR_evalM, Mathri.Asinh.lpIR_evalM,
     decide_eq_true_eq]
   rfl

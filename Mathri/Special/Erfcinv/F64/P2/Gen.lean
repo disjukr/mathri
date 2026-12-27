@@ -1,8 +1,8 @@
 /-
-`mathri_erfcinv_p2`: the binary64 `erfc⁻¹` within 4 ulp, with no axiom and no FMA (the same program
-in both ladders), on the kernels of `erfinv` (`Mathri.Special.Erfinv.F64.Tail`): the tail of `x` below
-`1/2`, the center of `1 - x` up to `3/2`, minus the tail of `2 - x` above; both differences are
-exact.
+A binary64 `erfc⁻¹` within 4 ulp in round-to-nearest, with no axiom and no FMA, on the kernels of `erfinv`
+(`Mathri.Special.Erfinv.F64.Tail`): the program that `mathri_erfcinvf_p0` runs in binary64, and the shell
+that `ndtri` shares. (`mathri_erfcinv_p2` is `Mathri.Special.Erfinv.F64.P2.Inst`.) The tail of `x` below
+`1/2`, the center of `1 - x` up to `3/2`, minus the tail of `2 - x` above; both differences are exact.
 -/
 module
 
@@ -106,14 +106,5 @@ def body : Exp [.f64] .f64 := invIR 0x3fe0000000000000 0x3ff8000000000000 0x4000
 theorem run_eq (x : Binary64) : (⟨"mathri_erfcinv_p2", body⟩ : Fn1D).run x = F x :=
   invIR_eval (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun _ _ => rfl)
     (fun _ _ => cenBody_eval Erfinv.F64.Data.Z _ _) (fun _ _ => rfl) x
-
-/-- `mathri_erfcinv_p2`. -/
-def p2 : CertifiedErfcinv where
-  fn := ⟨"mathri_erfcinv_p2", body⟩
-  p := 2
-  theorem_ := "Mathri.Special.Erfcinv.F64.P2.Gen.p2"
-  sound := by
-    rw [show (⟨"mathri_erfcinv_p2", body⟩ : Fn1D).run = F from funext run_eq]
-    exact ⟨fun _ fx h0 h2 => F_close fx h0 h2, F_ends⟩
 
 end Mathri.Special.Erfcinv.F64.P2.Gen

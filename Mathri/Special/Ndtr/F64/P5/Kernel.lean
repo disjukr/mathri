@@ -48,7 +48,7 @@ private theorem rel_mul {x X y Y a b : ℝ} (hX : 0 ≤ X) (hY : 0 ≤ Y) (ha : 
   linarith only [h, t1, t2]
 
 private theorem rel_rnd {z w W c t : ℝ} (hW : 0 ≤ W) (h1 : |w - W| ≤ c * W)
-    (h2 : |z - w| ≤ 1 / 2 ^ 53 * |w| + t) : |z - W| ≤ (c + 1 / 2 ^ 53 * (1 + c)) * W + t := by
+    (h2 : |z - w| ≤ 1 / 2 ^ 52 * |w| + t) : |z - W| ≤ (c + 1 / 2 ^ 52 * (1 + c)) * W + t := by
   have hw := abs_sub_abs_le_abs_sub w W
   rw [abs_of_nonneg hW] at hw
   have h := abs_sub_le z w W
@@ -56,23 +56,27 @@ private theorem rel_rnd {z w W c t : ℝ} (hW : 0 ≤ W) (h1 : |w - W| ≤ c * W
 
 /-! ## `z ≈ a/√2` -/
 
-theorem z_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 60 ≤ val a) (h2 : val a ≤ 64) :
-    Fin64 (a * f64w wK) ∧ |val (a * f64w wK) - val a / √2| ≤ 3 / 2 ^ 53 * val (a * f64w wK) ∧
-      0 < val (a * f64w wK) ∧ val (a * f64w wK) ≤ val a * (70711 / 100000) ∧
-      val a * (7 / 10) ≤ val (a * f64w wK) := by
+theorem z_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 60 ≤ val a)
+    (h2 : val a ≤ 64) :
+    Fin64 (mul64M m a (f64w wK)) ∧
+      |val (mul64M m a (f64w wK)) - val a / √2| ≤ 3 / 2 ^ 53 * val (mul64M m a (f64w wK)) ∧
+      0 < val (mul64M m a (f64w wK)) ∧ val (mul64M m a (f64w wK)) ≤ val a * (70711 / 100000) ∧
+      val a * (7 / 10) ≤ val (mul64M m a (f64w wK)) := by
   have ha0 : 0 < val a := lt_of_lt_of_le (by norm_num) h1
   obtain ⟨kf, kv⟩ := k_spec
   have hp : 0 < val a * (6369051672525773 / 2 ^ 53) := by positivity
-  obtain ⟨tf, -, te⟩ := op_mul fa kf (by
+  obtain ⟨tf, te⟩ := mulM_err m fa kf (by
     rw [kv, abs_of_pos hp]
-    have : (64 : ℝ) ≤ 2 ^ 1000 := by norm_num
+    have : (64 : ℝ) ≤ 2 ^ (1023 : ℤ) := by norm_num
     linarith only [this, h2])
-  rw [kv, abs_of_pos hp] at te
-  have h1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 180 := by norm_num
+  rw [kv, abs_of_pos hp, show 2 * u = 1 / 2 ^ 52 by norm_num [u]] at te
+  change Fin64 (mul64M m a (f64w wK)) at tf
+  change |val (mul64M m a (f64w wK)) - val a * (6369051672525773 / 2 ^ 53)| ≤ _ at te
+  have h1000 : 2 * η ≤ 1 / 2 ^ 180 := by norm_num [η]
   have hk := inv_sqrt2
   have h3 : |val a * (6369051672525773 / 2 ^ 53) - val a * (1 / √2)| ≤ val a * (1 / 2 ^ 54) := by
     rw [← mul_sub, abs_mul, abs_of_pos ha0]; exact mul_le_mul_of_nonneg_left hk ha0.le
-  have h4 := abs_sub_le (val (a * f64w wK)) (val a * (6369051672525773 / 2 ^ 53)) (val a * (1 / √2))
+  have h4 := abs_sub_le (val (mul64M m a (f64w wK))) (val a * (6369051672525773 / 2 ^ 53)) (val a * (1 / √2))
   obtain ⟨t1, t2⟩ := abs_le.1 te
   norm_num at t1 t2 h1 h1000
   refine ⟨tf, ?_, ?_, ?_, ?_⟩
@@ -91,18 +95,19 @@ private theorem quart_spec : Fin64 (f64w wQuart) ∧ val (f64w wQuart) = 1 / 4 :
   exact ⟨f, by unfold f64w; rw [v]; norm_num⟩
 
 /-- A quarter of a binary64 `2^-100 ≤ p` is exact. -/
-private theorem quart_exact {p : Binary64} (fp : Fin64 p) (h0 : 1 / 2 ^ 100 ≤ val p)
+private theorem quart_exact (m : Mode) {p : Binary64} (fp : Fin64 p) (h0 : 1 / 2 ^ 100 ≤ val p)
     (h1 : val p ≤ 2 ^ 100) :
-    Fin64 (p * f64w wQuart) ∧ val (p * f64w wQuart) = val p / 4 := by
+    Fin64 (mul64M m p (f64w wQuart)) ∧ val (mul64M m p (f64w wQuart)) = val p / 4 := by
   obtain ⟨hf, hv⟩ := quart_spec
   have hp0 : 0 < val p := lt_of_lt_of_le (by positivity) h0
   have hb : |val p * val (f64w wQuart)| ≤ 2 ^ (1023 : ℤ) := by
     rw [hv, abs_of_pos (by positivity)]
     have : (2 : ℝ) ^ 100 ≤ 2 ^ (1023 : ℤ) := by norm_num
     linarith only [this, h1, hp0]
-  have f := mul_fin fp hf hb
+  obtain ⟨f, fv⟩ := mulM_spec m fp hf hb
   refine ⟨f, ?_⟩
-  rw [mul_val f, hv]
+  change val (mul64M m p (f64w wQuart)) = _ at fv
+  rw [fv, hv]
   obtain ⟨n, e, hp, hn, he⟩ := onGrid_val fp
   have he' : -1072 ≤ e := by
     by_contra hc
@@ -118,25 +123,25 @@ private theorem quart_exact {p : Binary64} (fp : Fin64 p) (h0 : 1 / 2 ^ 100 ≤ 
     rw [hp, show (n : ℝ) * 2 ^ e * (1 / 4) = n * 2 ^ (e - 2) by
       rw [zpow_sub₀ (by norm_num)]; norm_num; ring]
     exact onGrid_of_int n _ hn (by omega)
-  rw [Formats.BinaryInterchange.Model.roundAt_of_genericFormat fmt ((onGrid_iff _).2 hg)]
+  rw [Formats.BinaryInterchange.Model.roundAt_of_genericFormat fmt ((onGrid_iff _).2 hg) m]
   ring
 
 /-- `C = Ph + (Pl - Ph·(e/2))` against `X·e^(-e/2)`, on reals. -/
 private theorem c_real {H L X Xt q g h k C : ℝ} (hH0 : 1 / 2 ^ 8 ≤ H)
     (hL : |L| ≤ H / 512) (hX : 0 < X) (hP : |H + L - X| ≤ 1 / 2 ^ 57 * X)
-    (hXt : |Xt - X| ≤ 12 / 2 ^ 53 * X) (hq : |q| ≤ 1 / 2 ^ 43)
-    (hg : |g - q| ≤ 1 / 2 ^ 53 * |q| + 1 / 2 ^ 1000)
-    (hh : |h - H * g| ≤ 1 / 2 ^ 53 * |H * g| + 1 / 2 ^ 1000)
-    (hk : |k - (L - h)| ≤ 1 / 2 ^ 53 * |L - h| + 1 / 2 ^ 1000)
-    (hC : |C - (H + k)| ≤ 1 / 2 ^ 53 * |H + k| + 1 / 2 ^ 1000) :
-    |C - Xt * Real.exp (-q)| ≤ 17 / 2 ^ 53 * (Xt * Real.exp (-q)) := by
+    (hXt : |Xt - X| ≤ 12 / 2 ^ 53 * X) (hq : |q| ≤ 1 / 2 ^ 42)
+    (hg : |g - q| ≤ 1 / 2 ^ 52 * |q| + 1 / 2 ^ 1000)
+    (hh : |h - H * g| ≤ 1 / 2 ^ 52 * |H * g| + 1 / 2 ^ 1000)
+    (hk : |k - (L - h)| ≤ 1 / 2 ^ 52 * |L - h| + 1 / 2 ^ 1000)
+    (hC : |C - (H + k)| ≤ 1 / 2 ^ 52 * |H + k| + 1 / 2 ^ 1000) :
+    |C - Xt * Real.exp (-q)| ≤ 21 / 2 ^ 53 * (Xt * Real.exp (-q)) := by
   have h1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 110 := by norm_num
   have hHp : 0 < H := lt_of_lt_of_le (by norm_num) hH0
-  have hga : |g| ≤ 1 / 2 ^ 42 := by
+  have hga : |g| ≤ 1 / 2 ^ 41 := by
     have := abs_sub_abs_le_abs_sub g q; linarith only [this, hg, hq, h1000]
-  have hHg : |H * g| ≤ H * (1 / 2 ^ 42) := by
+  have hHg : |H * g| ≤ H * (1 / 2 ^ 41) := by
     rw [abs_mul, abs_of_pos hHp]; exact mul_le_mul_of_nonneg_left hga hHp.le
-  have hha : |h| ≤ H * (1 / 2 ^ 41) := by
+  have hha : |h| ≤ H * (1 / 2 ^ 40) := by
     have := abs_sub_abs_le_abs_sub h (H * g); linarith only [this, hh, hHg, h1000, hH0]
   have hLh : |L - h| ≤ H / 500 := by
     have := abs_sub L h; linarith only [this, hL, hha, hHp]
@@ -149,7 +154,7 @@ private theorem c_real {H L X Xt q g h k C : ℝ} (hH0 : 1 / 2 ^ 8 ≤ H)
   have hHq : |H * g - H * q| ≤ H * (1 / 2 ^ 90) := by
     rw [← mul_sub, abs_mul, abs_of_pos hHp]
     exact mul_le_mul_of_nonneg_left (by linarith only [hg, hq, h1000]) hHp.le
-  have h1 : |C - (H + L - H * q)| ≤ H * (11 / 10 / 2 ^ 53) := by
+  have h1 : |C - (H + L - H * q)| ≤ H * (22 / 10 / 2 ^ 53) := by
     rw [show C - (H + L - H * q) = (C - (H + k)) + (k - (L - h)) + -(h - H * g) +
       -(H * g - H * q) by ring]
     have a1 := abs_add_le ((C - (H + k)) + (k - (L - h)) + -(h - H * g)) (-(H * g - H * q))
@@ -166,14 +171,14 @@ private theorem c_real {H L X Xt q g h k C : ℝ} (hH0 : 1 / 2 ^ 8 ≤ H)
     rw [abs_of_pos hX] at a2
     rw [abs_of_pos hHp, abs_neg, sub_neg_eq_add] at a3
     linarith only [a1, a2, a3, hP, hL, hX]
-  have h2 : |(H + L - H * q) - X * (1 - q)| ≤ X * (3 / 2 ^ 53) := by
+  have h2 : |(H + L - H * q) - X * (1 - q)| ≤ X * (6 / 2 ^ 53) := by
     rw [show (H + L - H * q) - X * (1 - q) = (H + L - X) - (H - X) * q by ring]
     have a1 := abs_sub (H + L - X) ((H - X) * q)
-    have a2 : |(H - X) * q| ≤ X * (1 / 400) * (1 / 2 ^ 43) := by
+    have a2 : |(H - X) * q| ≤ X * (1 / 400) * (1 / 2 ^ 42) := by
       rw [abs_mul]; exact mul_le_mul hHX hq (abs_nonneg _) (by positivity)
     linarith only [a1, a2, hP, hX]
   -- `1 - q` against `e^(-q)`, `X` against `Xt`
-  have he : |Real.exp (-q) - 1 + q| ≤ 1 / 2 ^ 86 := by
+  have he : |Real.exp (-q) - 1 + q| ≤ 1 / 2 ^ 84 := by
     have h3 := Real.abs_exp_sub_one_sub_id_le (x := -q) (by rw [abs_neg]; linarith only [hq])
     rw [sub_neg_eq_add] at h3
     refine h3.trans ?_
@@ -183,14 +188,14 @@ private theorem c_real {H L X Xt q g h k C : ℝ} (hH0 : 1 / 2 ^ 8 ≤ H)
     exact h4.trans (by norm_num)
   obtain ⟨q1, q2⟩ := abs_le.1 hq
   obtain ⟨d1, d2⟩ := abs_le.1 he
-  have h3 : |X * (1 - q) - X * Real.exp (-q)| ≤ X * (1 / 2 ^ 86) := by
+  have h3 : |X * (1 - q) - X * Real.exp (-q)| ≤ X * (1 / 2 ^ 84) := by
     rw [← mul_sub, abs_mul, abs_of_pos hX, abs_sub_comm,
       show Real.exp (-q) - (1 - q) = Real.exp (-q) - 1 + q by ring]
     exact mul_le_mul_of_nonneg_left he hX.le
   have hDp := Real.exp_pos (-q)
-  have hD : Real.exp (-q) ≤ 1 + 1 / 2 ^ 42 := by linarith only [d2, q1]
-  have hD1 : 1 - 1 / 2 ^ 42 ≤ Real.exp (-q) := by linarith only [d1, q2]
-  have h4 : |X * Real.exp (-q) - Xt * Real.exp (-q)| ≤ X * (12 / 2 ^ 53 * (1 + 1 / 2 ^ 42)) := by
+  have hD : Real.exp (-q) ≤ 1 + 1 / 2 ^ 41 := by linarith only [d2, q1]
+  have hD1 : 1 - 1 / 2 ^ 41 ≤ Real.exp (-q) := by linarith only [d1, q2]
+  have h4 : |X * Real.exp (-q) - Xt * Real.exp (-q)| ≤ X * (12 / 2 ^ 53 * (1 + 1 / 2 ^ 41)) := by
     rw [← sub_mul, abs_mul, abs_of_pos hDp, abs_sub_comm]
     refine (mul_le_mul hXt hD hDp.le (by positivity)).trans (le_of_eq (by ring))
   have hG : X * (1 - 1 / 2 ^ 40) ≤ Xt * Real.exp (-q) := by
@@ -209,15 +214,17 @@ private theorem c_real {H L X Xt q g h k C : ℝ} (hH0 : 1 / 2 ^ 8 ≤ H)
   · linarith only [p2, r2, u2, w2, hG, hHX', hX]
 
 set_option maxHeartbeats 1000000 in
-/-- **`Φ(-a)`** for `z ≥ 7/16`, `a < 38.5`: a relative `26·2^-53`, and half the least subnormal. -/
-theorem big64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
-    (h2 : val a ≤ 77 / 2) (hz : 7 / 16 ≤ val (a * f64w wK))
-    (hzw : 0x3fdc000000000000 ≤ ExecFloat.Binary.toNatBits (a * f64w wK)) :
-    Fin64 (big64 a (a * f64w wK)) ∧ |val (big64 a (a * f64w wK)) - ndtr (-val a)| ≤
-      26 / 2 ^ 53 * ndtr (-val a) + η := by
+/-- **`Φ(-a)`** for `z ≥ 7/16`, `a < 38.5`: in every mode, a relative `31·2^-53`, and the
+least subnormal. -/
+theorem big64_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
+    (h2 : val a ≤ 77 / 2) (hz : 7 / 16 ≤ val (mul64M m a (f64w wK)))
+    (hzw : 0x3fdc000000000000 ≤ ExecFloat.Binary.toNatBits (mul64M m a (f64w wK))) :
+    Fin64 (big64M m a (mul64M m a (f64w wK))) ∧
+      |val (big64M m a (mul64M m a (f64w wK))) - ndtr (-val a)| ≤
+        31 / 2 ^ 53 * ndtr (-val a) + 2 * η := by
   have ha0 : 0 < val a := lt_of_lt_of_le (by norm_num) h1
-  obtain ⟨zf, ze, z0, z1, -⟩ := z_spec fa (le_trans (by norm_num) h1) (by linarith only [h2])
-  set z := a * f64w wK with hzd
+  obtain ⟨zf, ze, z0, z1, -⟩ := z_spec m fa (le_trans (by norm_num) h1) (by linarith only [h2])
+  set z := mul64M m a (f64w wK) with hzd
   have hzhi : val z < 109 / 4 := by linarith only [z1, h2]
   -- the word of `z`
   have hw63 : ExecFloat.Binary.toNatBits z < 2 ^ 63 := by
@@ -228,38 +235,38 @@ theorem big64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
       (by unfold wordAbs; norm_num : wordAbs 0x403b400000000000 = 109 / 4)
       (by rw [Nat.mod_eq_of_lt hw63]; omega)
     linarith only [this, hzhi]
-  obtain ⟨P1, P2, P3, P4, P5, P6⟩ := c64Cell_spec .nearest zf (Nat.mod_eq_of_lt hw63) hzw hw2
+  obtain ⟨P1, P2, P3, P4, P5, P6⟩ := c64Cell_spec m zf (Nat.mod_eq_of_lt hw63) hzw hw2
   rw [abs_of_pos z0] at P3
-  unfold big64
+  unfold big64M add64M sub64M mul64M
   dsimp only
   rw [show bits64 z = BitVec.ofNat 64 (ExecFloat.Binary.toNatBits z) from rfl]
-  set Ph := (c64CellM .nearest Erfc.F64.Data.words
+  set Ph := (c64CellM m Erfc.F64.Data.words
     (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits z))).1
-  set Pl := (c64CellM .nearest Erfc.F64.Data.words
+  set Pl := (c64CellM m Erfc.F64.Data.words
     (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits z))).2
   -- `a² = p + e`
-  obtain ⟨g1, g2, e1, e2⟩ := sqDD_spec fa h1 (by linarith only [h2])
-  set p := (sqDD a).1
-  set e := (sqDD a).2
+  obtain ⟨g1, g2, e1, e2⟩ := sqDDM_spec m fa h1 (by linarith only [h2])
+  set p := (sqDDM m a).1
+  set e := (sqDDM m a).2
   have h1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 120 := by norm_num
   have hs : val a ^ 2 ≤ 5929 / 4 := by
     have := pow_le_pow_left₀ ha0.le h2 2; norm_num at this ⊢; linarith only [this]
   have hl : 1 / 2 ^ 56 ≤ val a ^ 2 := by
     have := pow_le_pow_left₀ (by norm_num) h1 2; norm_num at this ⊢; linarith only [this]
-  have he : |val e| ≤ 1 / 2 ^ 42 := by linarith only [e2, hs, h1000]
-  have he' : |val e| ≤ 1 / 2 ^ 53 * val a ^ 2 + 1 / 2 ^ 120 := by linarith only [e2, h1000]
+  have he : |val e| ≤ 1 / 2 ^ 41 := by linarith only [e2, hs, h1000]
+  have he' : |val e| ≤ 1 / 2 ^ 52 * val a ^ 2 + 1 / 2 ^ 120 := by linarith only [e2, h1000]
   have hp1 : 1 / 2 ^ 57 ≤ val p := by
     have := (abs_le.1 he').2; norm_num at this hl ⊢; linarith only [this, hl, e1]
   have hp2 : val p ≤ 1483 := by
     have := (abs_le.1 he).1; norm_num at this ⊢; linarith only [this, hs, e1]
   -- `E`
-  obtain ⟨q1, q2⟩ := quart_exact g1 (le_trans (by norm_num) hp1) (hp2.trans (by norm_num))
-  have nv : val (-(p * f64w wQuart)) = -(val p / 4) := by rw [val_neg q1, q2]
+  obtain ⟨q1, q2⟩ := quart_exact m g1 (le_trans (by norm_num) hp1) (hp2.trans (by norm_num))
+  have nv : val (-(ExecFloat.Binary.mul p (f64w wQuart) m)) = -(val p / 4) := by rw [val_neg q1, q2]
   have hp0 : 0 ≤ val p / 4 := by linarith only [hp1, show (0 : ℝ) ≤ 1 / 2 ^ 57 by positivity]
-  obtain ⟨E1, E2, E3⟩ := expE_spec tab512OK .nearest (neg_fin q1) (by
+  obtain ⟨E1, E2, E3⟩ := expE_spec tab512OK m (neg_fin q1) (by
     rw [nv, abs_neg, abs_of_nonneg hp0]; linarith only [hp2])
   rw [nv] at E2 E3
-  set E := expE T512 .nearest (-(p * f64w wQuart))
+  set E := expE T512 m (-(ExecFloat.Binary.mul p (f64w wQuart) m))
   set W := Real.exp (-(val p / 4)) with hWd
   have hW0 : 0 < W := Real.exp_pos _
   have hW1 : W ≤ 1 := Real.exp_le_one_iff.2 (by linarith only [hp0])
@@ -283,43 +290,53 @@ theorem big64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
       (by norm_num) (by norm_num) (by rw [abs_sub_comm]; exact ze)
     rw [show val z + (val a / √2 - val z) = val a / √2 by ring] at this
     linarith only [this]
-  have big : (100 : ℝ) ≤ 2 ^ 1000 := by norm_num
+  have big : (100 : ℝ) ≤ 2 ^ (1023 : ℤ) := by norm_num
+  have hη : 2 * η ≤ 1 / 2 ^ 1000 := by norm_num [η]
+  have hu : 2 * u = 1 / 2 ^ 52 := by norm_num [u]
   have hPh0 : 0 < val Ph := lt_of_lt_of_le (by norm_num) P5
   obtain ⟨hf, hv⟩ := half64_spec
-  have hea : |val e * (1 / 2)| ≤ 1 / 2 ^ 43 := by
+  have hea : |val e * (1 / 2)| ≤ 1 / 2 ^ 42 := by
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [he]
-  obtain ⟨f1, -, k1⟩ := op_mul g2 hf (by rw [hv]; exact hea.trans (le_trans (by norm_num) big))
+  obtain ⟨f1, k1⟩ := mulM_err m g2 hf (by rw [hv]; exact hea.trans (le_trans (by norm_num) big))
   rw [hv] at k1
-  have b1 : |val (e * f64w wHalf64)| ≤ 1 := by
-    have := abs_sub_abs_le_abs_sub (val (e * f64w wHalf64)) (val e * (1 / 2))
+  replace k1 := k1.trans (add_le_add_right hη _)
+  rw [hu] at k1
+  have b1 : |val (ExecFloat.Binary.mul e (f64w wHalf64) m)| ≤ 1 := by
+    have := abs_sub_abs_le_abs_sub (val (ExecFloat.Binary.mul e (f64w wHalf64) m)) (val e * (1 / 2))
     linarith only [this, k1, hea, h1000]
-  have b2 : |val Ph * val (e * f64w wHalf64)| ≤ 1 := by
+  have b2 : |val Ph * val (ExecFloat.Binary.mul e (f64w wHalf64) m)| ≤ 1 := by
     rw [abs_mul, abs_of_pos hPh0]
     have := mul_le_mul P6 b1 (abs_nonneg _) (by norm_num); linarith only [this]
-  obtain ⟨f2, -, k2⟩ := op_mul P1 f1 (b2.trans (le_trans (by norm_num) big))
-  have b3 : |val (Ph * (e * f64w wHalf64))| ≤ 3 := by
-    have := abs_sub_abs_le_abs_sub (val (Ph * (e * f64w wHalf64)))
-      (val Ph * val (e * f64w wHalf64))
+  obtain ⟨f2, k2⟩ := mulM_err m P1 f1 (b2.trans (le_trans (by norm_num) big))
+  replace k2 := k2.trans (add_le_add_right hη _)
+  rw [hu] at k2
+  have b3 : |val (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m)| ≤ 3 := by
+    have := abs_sub_abs_le_abs_sub (val (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m))
+      (val Ph * val (ExecFloat.Binary.mul e (f64w wHalf64) m))
     linarith only [this, k2, b2, h1000]
   have b4 : |val Pl| ≤ 1 := by linarith only [P4, P6]
-  have b5 : |val Pl - val (Ph * (e * f64w wHalf64))| ≤ 4 := by
-    have := abs_sub (val Pl) (val (Ph * (e * f64w wHalf64))); linarith only [this, b3, b4]
-  obtain ⟨f3, -, k3⟩ := op_sub P2 f2 (b5.trans (le_trans (by norm_num) big))
-  have b6 : |val (Pl - Ph * (e * f64w wHalf64))| ≤ 5 := by
-    have := abs_sub_abs_le_abs_sub (val (Pl - Ph * (e * f64w wHalf64)))
-      (val Pl - val (Ph * (e * f64w wHalf64)))
+  have b5 : |val Pl - val (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m)| ≤ 4 := by
+    have := abs_sub (val Pl) (val (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m)); linarith only [this, b3, b4]
+  obtain ⟨f3, k3⟩ := subM_err (m := m) P2 f2 (b5.trans (le_trans (by norm_num) big))
+  replace k3 := k3.trans (add_le_add_right hη _)
+  rw [hu] at k3
+  have b6 : |val (ExecFloat.Binary.sub Pl (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m) m)| ≤ 5 := by
+    have := abs_sub_abs_le_abs_sub (val (ExecFloat.Binary.sub Pl (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m) m))
+      (val Pl - val (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m))
     linarith only [this, k3, b5, h1000]
-  have b7 : |val Ph + val (Pl - Ph * (e * f64w wHalf64))| ≤ 6 := by
-    have := abs_add_le (val Ph) (val (Pl - Ph * (e * f64w wHalf64)))
+  have b7 : |val Ph + val (ExecFloat.Binary.sub Pl (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m) m)| ≤ 6 := by
+    have := abs_add_le (val Ph) (val (ExecFloat.Binary.sub Pl (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m) m))
     rw [abs_of_pos hPh0] at this; linarith only [this, b6, P6]
-  obtain ⟨f4, -, k4⟩ := op_add P1 f3 (b7.trans (le_trans (by norm_num) big))
+  obtain ⟨f4, k4⟩ := addM_err (m := m) P1 f3 (b7.trans (le_trans (by norm_num) big))
+  replace k4 := k4.trans (add_le_add_right hη _)
+  rw [hu] at k4
   have hC := c_real P5 P4 hX0 P3 hXt hea k1 k2 k3 k4
-  set C := Ph + (Pl - Ph * (e * f64w wHalf64))
+  set C := ExecFloat.Binary.add Ph (ExecFloat.Binary.sub Pl (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m) m) m
   set Q := Xt * Real.exp (-(val e * (1 / 2))) with hQd
   have hXt0 : 0 < Xt := erfcx_pos _
   have hQ0 : 0 < Q := mul_pos hXt0 (Real.exp_pos _)
   have hCa : |val C| ≤ 7 := by
-    have := abs_sub_abs_le_abs_sub (val C) (val Ph + val (Pl - Ph * (e * f64w wHalf64)))
+    have := abs_sub_abs_le_abs_sub (val C) (val Ph + val (ExecFloat.Binary.sub Pl (ExecFloat.Binary.mul Ph (ExecFloat.Binary.mul e (f64w wHalf64) m) m) m))
     linarith only [this, k4, b7, h1000]
   have hQl : 1 / 2 ^ 9 ≤ Q := by
     have a1 : Real.exp (-(val e * (1 / 2))) ≥ 9 / 10 := by
@@ -343,34 +360,61 @@ theorem big64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
   have c1 : |val E * val C| ≤ 14 := by
     rw [abs_mul]
     have := mul_le_mul hEa hCa (abs_nonneg _) (by norm_num); linarith only [this]
-  obtain ⟨m1, -, m2⟩ := op_mul E1 f4 (c1.trans (le_trans (by norm_num) big))
+  obtain ⟨m1, m2⟩ := mulM_err m E1 f4 (c1.trans (le_trans (by norm_num) big))
+  replace m2 := m2.trans (add_le_add_right hη _)
+  rw [hu] at m2
   have hWQ0 : 0 < W * Q := mul_pos hW0 hQ0
   have r2 := rel_rnd hWQ0.le r1 m2
-  have r3 : |val (E * C) - W * Q| ≤ 207 / 10 / 2 ^ 53 * (W * Q) := by
+  have r3 : |val (ExecFloat.Binary.mul E C m) - W * Q| ≤ 256 / 10 / 2 ^ 53 * (W * Q) := by
     norm_num at r2 htiny ⊢; linarith only [r2, htiny, hWQ0]
-  have c2 : |val (E * C)| ≤ 15 := by
-    have := abs_sub_abs_le_abs_sub (val (E * C)) (val E * val C)
+  have c2 : |val (ExecFloat.Binary.mul E C m)| ≤ 15 := by
+    have := abs_sub_abs_le_abs_sub (val (ExecFloat.Binary.mul E C m)) (val E * val C)
     linarith only [this, m2, c1, h1000]
-  obtain ⟨m3, -, m4⟩ := op_mul m1 hf (by
-    rw [hv, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [c2, big])
-  rw [hv] at m4
-  have r4 : |val (E * C) * (1 / 2) - W * Q / 2| ≤ 207 / 10 / 2 ^ 53 * (W * Q / 2) := by
-    rw [show val (E * C) * (1 / 2) - W * Q / 2 = (val (E * C) - W * Q) * (1 / 2) by ring, abs_mul,
+  -- halving is exact: `E·C` is far from the subnormal range
+  have hsmall : (1 : ℝ) / 2 ^ 600 ≤ W * Q := le_trans (by norm_num) hWQ
+  have hhalf : val (ExecFloat.Binary.mul (ExecFloat.Binary.mul E C m) (f64w wHalf64) m) =
+      val (ExecFloat.Binary.mul E C m) * (1 / 2) ∧
+      Fin64 (ExecFloat.Binary.mul (ExecFloat.Binary.mul E C m) (f64w wHalf64) m) := by
+    have hlow : (1 : ℝ) / 2 ^ 700 ≤ val (ExecFloat.Binary.mul E C m) := by
+      have h := (abs_le.1 r3).1
+      have h7 : (1 : ℝ) / 2 ^ 700 ≤ 1 / 2 * (1 / 2 ^ 600) := by norm_num
+      norm_num at h h7 hsmall ⊢; linarith only [h, h7, hsmall]
+    obtain ⟨f, v⟩ := mulM_spec m m1 hf (by
+      rw [hv, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [c2, big])
+    refine ⟨?_, f⟩
+    obtain ⟨n, k, hp, hn, he⟩ := onGrid_val m1
+    rw [v, hv]
+    have hk : -1073 ≤ k := by
+      by_contra hc
+      have h2 : |val (ExecFloat.Binary.mul E C m)| < 2 ^ 53 * 2 ^ (-1073 : ℤ) := by
+        rw [hp, abs_mul, abs_of_pos (zpow_pos (by norm_num : (0 : ℝ) < 2) k)]
+        have a1 : |(n : ℝ)| < 2 ^ 53 := by exact_mod_cast hn
+        have a2 : (2 : ℝ) ^ k ≤ 2 ^ (-1073 : ℤ) := zpow_le_zpow_right₀ (by norm_num) (by omega)
+        exact mul_lt_mul a1 a2 (zpow_pos (by norm_num) _) (by norm_num)
+      rw [abs_of_pos (lt_of_lt_of_le (by positivity) hlow)] at h2
+      have h3 : (2 : ℝ) ^ 53 * 2 ^ (-1073 : ℤ) ≤ 1 / 2 ^ 700 := by norm_num
+      exact absurd (h2.trans_le h3) (not_lt.2 hlow)
+    have hg : OnGrid (val (ExecFloat.Binary.mul E C m) * (1 / 2)) := by
+      rw [hp, show (n : ℝ) * 2 ^ k * (1 / 2) = n * 2 ^ (k - 1) by
+        rw [zpow_sub₀ (by norm_num)]; norm_num; ring]
+      exact onGrid_of_int n _ hn (by omega)
+    rw [Formats.BinaryInterchange.Model.roundAt_of_genericFormat fmt ((onGrid_iff _).2 hg) m]
+  obtain ⟨m4, m3⟩ := hhalf
+  have r6 : |val (ExecFloat.Binary.mul (ExecFloat.Binary.mul E C m) (f64w wHalf64) m) - W * Q / 2| ≤
+      256 / 10 / 2 ^ 53 * (W * Q / 2) := by
+    rw [m4, show val (ExecFloat.Binary.mul E C m) * (1 / 2) - W * Q / 2 =
+      (val (ExecFloat.Binary.mul E C m) - W * Q) * (1 / 2) by ring, abs_mul,
       abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     linarith only [r3]
-  have r5 := rel_rnd (by positivity) r4 m4
-  have r6 : |val (E * C * f64w wHalf64) - W * Q / 2| ≤ 218 / 10 / 2 ^ 53 * (W * Q / 2) := by
-    norm_num at r5 htiny ⊢; linarith only [r5, htiny, hWQ0]
   have r7 := rel_mul (by positivity : 0 ≤ W * Q / 2) hW0.le (by norm_num) r6 E2
-  have c3 : |val (E * C * f64w wHalf64)| ≤ 9 := by
-    have := abs_sub_abs_le_abs_sub (val (E * C * f64w wHalf64)) (val (E * C) * (1 / 2))
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at this m4
-    linarith only [this, m4, c2, h1000]
-  have c4 : |val (E * C * f64w wHalf64) * val E| ≤ 2 ^ (1023 : ℤ) := by
+  set D := ExecFloat.Binary.mul (ExecFloat.Binary.mul E C m) (f64w wHalf64) m
+  have c3 : |val D| ≤ 9 := by
+    rw [m4, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [c2]
+  have c4 : |val D * val E| ≤ 2 ^ (1023 : ℤ) := by
     rw [abs_mul]
     have := mul_le_mul c3 hEa (abs_nonneg _) (by norm_num)
     exact this.trans (by norm_num)
-  have ff := mul_fin m3 E1 c4
+  obtain ⟨ff, hl'⟩ := mulM_err m m3 E1 c4
   refine ⟨ff, ?_⟩
   have hG : ndtr (-val a) = W * Q / 2 * W := by
     rw [ndtr_neg_eq, hQd, hWd, ← hXtd]
@@ -378,8 +422,7 @@ theorem big64_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
         Real.exp (-(val e * (1 / 2))) := by
       rw [← Real.exp_add, ← Real.exp_add]; congr 1; linarith only [e1]
     rw [this]; ring
-  have hl' := roundAt_err (val (E * C * f64w wHalf64) * val E)
-  rw [← mul_val ff, show u = 1 / 2 ^ 53 by norm_num [u]] at hl'
+  rw [hu] at hl'
   have hG0 : 0 < W * Q / 2 * W := by positivity
   have r8 := rel_rnd hG0.le r7 hl'
   rw [hG]

@@ -7,6 +7,7 @@ module
 public import Mathri.Registry.Base
 public import Mathri.Special.BesselI.Promise
 public import Mathri.Special.BesselI.F32.P0.Inst
+public import Mathri.Special.BesselI.F32.P0.Any
 public import Mathri.Special.BesselI.F32.CR.Inst
 public import Mathri.Special.BesselI.F32.IN.Inst
 
@@ -22,6 +23,8 @@ def i0f : Fam where
   ladder := [prog BesselI.ofI0f BesselI.F32.P0.Inst.i0f_p0, prog BesselI.ofI0fCR BesselI.F32.CR.Inst.i0f_cr]
   ladderNoFma := [prog BesselI.ofI0f BesselI.F32.P0.Inst.i0f_p0NoFma,
     prog BesselI.ofI0fCR BesselI.F32.CR.Inst.i0f_crNoFma]
+  work := [prog BesselI.ofI0f (BesselI.F32.P0.Any.i0Cert true)]
+  workNoFma := [prog BesselI.ofI0f (BesselI.F32.P0.Any.i0Cert false)]
 
 /-- `mathri_i1f_*`. -/
 def i1f : Fam where
@@ -29,9 +32,16 @@ def i1f : Fam where
   ladder := [prog BesselI.ofI1f BesselI.F32.P0.Inst.i1f_p0, prog BesselI.ofI1fCR BesselI.F32.CR.Inst.i1f_cr]
   ladderNoFma := [prog BesselI.ofI1f BesselI.F32.P0.Inst.i1f_p0NoFma,
     prog BesselI.ofI1fCR BesselI.F32.CR.Inst.i1f_crNoFma]
+  work := [prog BesselI.ofI1f (BesselI.F32.P0.Any.i1Cert true)]
+  workNoFma := [prog BesselI.ofI1f (BesselI.F32.P0.Any.i1Cert false)]
 
 def besselIEntries : Entries where
   fams := [i0f, i1f]
+  -- what `mathri_i0f_p0` and `mathri_i1f_p0` run outside round-to-nearest
+  anyModes32 := [BesselI.F32.P0.Any.i0Alt true, BesselI.F32.P0.Any.i1Alt true]
+  anyModes32NoFma := [BesselI.F32.P0.Any.i0Alt false, BesselI.F32.P0.Any.i1Alt false]
+  altModes32 := [BesselI.F32.P0.Any.i0AltFma, BesselI.F32.P0.Any.i1AltFma]
+  altModes32NoFma := [BesselI.F32.P0.Any.i0AltNoFma, BesselI.F32.P0.Any.i1AltNoFma]
   inFams := [
     ⟨BesselI.i0fIn, BesselI.ofI0fIn BesselI.F32.IN.Inst.i0f_in BesselI.F32.IN.Inst.i0f_inNoFma⟩,
     ⟨BesselI.i1fIn, BesselI.ofI1fIn BesselI.F32.IN.Inst.i1f_in BesselI.F32.IN.Inst.i1f_inNoFma⟩]

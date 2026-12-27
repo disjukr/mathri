@@ -6,6 +6,7 @@ module
 public import Mathri.Registry.Base
 public import Mathri.Special.Ndtr.F32.IN.Gen
 public import Mathri.Special.Ndtr.F64.P5.Gen
+public import Mathri.Special.Ndtr.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -39,5 +40,7 @@ def ndtrEntries : Entries where
   inFams := [⟨Ndtr.ndtrfIn, Ndtr.of32In Ndtr.F32.IN.Gen.certified⟩]
   crModes32 := [ndtrfModes]
   anyModesIn := [Ndtr.F32.IN.Gen.any]
+  -- what `mathri_ndtr_p5` runs outside round-to-nearest
+  altModes64 := [Ndtr.F64.AnyMode.p5]
 
 end Mathri.Registry

@@ -26,7 +26,7 @@ def ir : Exp [.f32] .f32 := shIR sh lcKIR
 
 private theorem run_eq (name : String) (x : Binary32) :
     (⟨name, ir⟩ : Fn1).run x = shF sh (fun x => lcK (wordOf x &&& 0x7fffffff#32)) x :=
-  shIR_run sh (fun _ => lcKIR_evalM _ _) name x
+  shIR_run sh (fun _ => lcKIR_evalM .nearest _ _) name x
 
 private theorem at_zero (name : String) :
     (⟨name, ir⟩ : Fn1).run F32.zero32 = F32.zero32 ∧

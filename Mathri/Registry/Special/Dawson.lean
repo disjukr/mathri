@@ -8,6 +8,7 @@ public import Mathri.Special.Dawson.F32.P0.Gen
 public import Mathri.Special.Dawson.F32.CR.Gen
 public import Mathri.Special.Dawson.F32.IN.Gen
 public import Mathri.Special.Dawson.F64.P4.Gen
+public import Mathri.Special.Dawson.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -43,5 +44,7 @@ def dawsonEntries : Entries where
       exact (Dawson.F32.CR.Gen.spec m).1 x hx fun e => h0 (by rw [e, Dawson.dawsonR_zero]),
     "Mathri.Special.Dawson.F32.CR.Gen.spec"⟩]
   anyModesIn := [Dawson.F32.IN.Gen.any]
+  -- what `mathri_dawson_p4` runs outside round-to-nearest
+  altModes64 := [Dawson.F64.AnyMode.p4]
 
 end Mathri.Registry

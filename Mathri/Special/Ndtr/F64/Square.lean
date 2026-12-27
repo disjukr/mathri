@@ -6,6 +6,8 @@ module
 
 public import Mathri.Special.Ndtr.F64.ExpDD
 public import Mathri.F64.TwoProd
+public import Mathri.F64.TwoProdM
+import Mathri.F64.Mode
 import Mathri.F64.TwoSum
 import Mathri.F64.EFT
 import Mathri.F64.Scale
@@ -28,6 +30,10 @@ theorem half64_spec : Fin64 (f64w wHalf64) ∧ val (f64w wHalf64) = 1 / 2 := by
 
 /-- `a² = p + e`: the pair. -/
 def sqDD (a : Binary64) : Binary64 × Binary64 := (a * a, dkP a a (a * a))
+
+/-- `sqDD` in the mode `m`. -/
+noncomputable def sqDDM (m : Mode) (a : Binary64) : Binary64 × Binary64 :=
+  (mul64M m a a, dkPM m a a (mul64M m a a))
 
 /-- `sqDD` as a program, `a` on top of the context. -/
 def sqDDIR : PairIR := fun {_} =>
@@ -63,6 +69,30 @@ theorem sqDD_spec {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a) (h2 
     rw [v]; ring
   · show |val (dkP a a (a * a))| ≤ _
     rw [v, pow_two]; exact e
+
+/-- **`a² = p + e` exactly in every mode**, with `|e| ≤ 2^-52·a² + 2^-1000`. -/
+theorem sqDDM_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
+    (h2 : val a ≤ 64) :
+    Fin64 (sqDDM m a).1 ∧ Fin64 (sqDDM m a).2 ∧ val (sqDDM m a).1 + val (sqDDM m a).2 = val a ^ 2 ∧
+      |val (sqDDM m a).2| ≤ 1 / 2 ^ 52 * val a ^ 2 + 1 / 2 ^ 1000 := by
+  have ha0 : 0 < val a := lt_of_lt_of_le (by norm_num) h1
+  have hlo : (2 : ℝ) ^ (-484 : ℤ) ≤ |val a| := by
+    rw [abs_of_pos ha0]; exact le_trans (by norm_num) h1
+  have hhi : |val a| ≤ 2 ^ (500 : ℤ) := by
+    rw [abs_of_pos ha0]; exact h2.trans (by norm_num)
+  have hs : val a * val a ≤ 4096 := by
+    have := mul_le_mul h2 h2 ha0.le (by norm_num); linarith only [this]
+  have hs0 : 0 ≤ val a * val a := mul_self_nonneg _
+  obtain ⟨f1, f2, v⟩ := dkPM_spec m fa fa (.inr hlo) hhi (.inr hlo) hhi
+  obtain ⟨-, e⟩ := mulM_err m fa fa (by
+    rw [abs_of_nonneg hs0]; exact hs.trans (by norm_num))
+  rw [abs_of_nonneg hs0, abs_sub_comm, show 2 * u = 1 / 2 ^ 52 by norm_num [u]] at e
+  have hη : 2 * η ≤ 1 / 2 ^ 1000 := by norm_num [η]
+  refine ⟨f1, f2, ?_, ?_⟩
+  · show val (ExecFloat.Binary.mul a a m) + val (dkPM m a a (ExecFloat.Binary.mul a a m)) = _
+    rw [v]; ring
+  · show |val (dkPM m a a (ExecFloat.Binary.mul a a m))| ≤ _
+    rw [v, pow_two]; exact e.trans (add_le_add_right hη _)
 
 /-- `a` against a word: strictly below, and from it up. -/
 theorem mag_lt {a : Binary64} (fa : Fin64 a) (h0 : 0 ≤ val a) {c : ℕ} (hc : 2 ^ 52 ≤ c) {v : ℝ}

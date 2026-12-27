@@ -9,6 +9,7 @@ public import Mathri.Registry.Base
 public import Mathri.Special.Csc.Promise
 public import Mathri.Special.Csc.F32.IN.Gen
 public import Mathri.Special.Csc.F64.P0.Gen
+public import Mathri.Special.Csc.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -29,6 +30,8 @@ def csc : Fam where
 /-- `cscf` and `csc`. -/
 def cscEntries : Entries where
   fams := [cscf, csc]
+  -- what `mathri_csc_p0` runs outside round-to-nearest
+  altModes64 := [Csc.F64.AnyMode.p0]
   inFams := [⟨Csc.cscfIn, Csc.ofCscfIn Csc.F32.IN.Gen.certified⟩]
   dirs32 := [⟨"cscf", .mk Mathri.Special.Csc.cscR, fun v => v ≠ 0, Csc.cscfIn, Csc.ofCscfIn Csc.F32.IN.Gen.certified,
     fun _ h x hx hd => by rw [Erased.out_mk]; exact h.1 x hx hd⟩]

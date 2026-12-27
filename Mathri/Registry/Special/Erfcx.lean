@@ -7,6 +7,7 @@ public import Mathri.Registry.Base
 public import Mathri.Special.Erfcx.F32.CR.Gen
 public import Mathri.Special.Erfcx.F32.IN.Gen
 public import Mathri.Special.Erfcx.F64.P3.Gen
+public import Mathri.Special.Erfcx.F64.P3.NoFma
 
 @[expose] public section
 
@@ -28,12 +29,13 @@ def erfcxfCRMode : CRMode32 :=
       rw [Erased.out_mk]; exact (Erfcx.F32.CR.Gen.spec m).1 x hx,
     "Mathri.Special.Erfcx.F32.CR.Gen.spec"⟩
 
-/-- `erfcx`: one program within 8 ulp, with no FMA, on every target. It is proved in
-round-to-nearest, which the C sets for the call. -/
+/-- `erfcx` within 8 ulp, with no FMA in either program. The FMA ladder's is proved in
+round-to-nearest and runs the FMA-free one in the other modes (`altModes64`); the FMA-free one is
+proved in every mode. -/
 def erfcxFam : Fam where
   F := Erfcx.erfcx64
   ladder := [prog Erfcx.ofErfcx Erfcx.F64.P3.Gen.p3]
-  ladderNoFma := [prog Erfcx.ofErfcx Erfcx.F64.P3.Gen.p3]
+  ladderNoFma := [prog Erfcx.ofErfcx Erfcx.F64.P3.NoFma.p3]
   minP := 3
 
 /-- What this module registers. -/
@@ -42,5 +44,8 @@ def erfcxEntries : Entries where
   inFams := [⟨Erfcx.erfcxfIn, Erfcx.ofErfcxfIn Erfcx.F32.IN.Gen.certified⟩]
   crModes32 := [erfcxfCRMode]
   anyModesIn := [Erfcx.F32.IN.Gen.any]
+  -- what `mathri_erfcx_p3` runs outside round-to-nearest, with and without FMA
+  altModes64 := [Erfcx.F64.P3.NoFma.altFma]
+  altModes64NoFma := [Erfcx.F64.P3.NoFma.alt]
 
 end Mathri.Registry

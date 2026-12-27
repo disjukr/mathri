@@ -11,6 +11,8 @@ public import Mathri.Special.Logistic.Promise
 public import Mathri.Special.Logistic.F32.CR.Inst
 public import Mathri.Special.Logistic.F32.IN.Inst
 public import Mathri.Special.Logistic.F64.P2.Inst
+public import Mathri.Special.Logistic.F64.AnyMode.NoFma
+public import Mathri.Special.Logistic.F64.AnyMode.NoFmaLogit
 
 @[expose] public section
 
@@ -20,6 +22,8 @@ open Mathri Mathri.Special
 
 /-- The registrations. -/
 def logisticEntries : Entries where
+  -- what `mathri_logistic_p2` runs outside round-to-nearest
+  altModes64 := [Logistic.F64.AnyMode.p2, Logistic.F64.AnyMode.lt2]
   fams := [
     { F := Logistic.logisticf
       ladder := [prog Logistic.ofLogisticfCR Logistic.F32.CR.Inst.logisticf_cr]
