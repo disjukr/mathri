@@ -7,7 +7,7 @@ far, the latest first (operand `i` is the `i`-th latest, as a de Bruijn index).
   they compute what `run` computes;
 * `sl% [x, y] { a := x * y; b := fma(a, -x, 0x3ff0000000000000); (s, e) := a + b; … }`: a list with
   names instead of indices; `(s, e)` are a sum or a product and its rounding error (`Op.sum2`,
-  `Op.prod2`).
+  `Op.prod2`; without FMA, `(p, e) := dk(a, b)`, `Op.dek2`).
 
 `Mathri.IR.SL.Bound` bounds the rounding errors of such a list by computation.
 -/
@@ -15,12 +15,14 @@ module
 
 public import Mathri.IR
 public import Mathri.F64.Ops
+public import Mathri.F64.TwoProd
 
 @[expose] public section
 
 namespace Mathri.IR.SL
 
 open FloatLib.Floats
+open Mathri.F64 (dkP dkPCall dkPCall_eval)
 
 /-- An operand: a value computed before or its negation, by its index, or a constant word. -/
 inductive Arg where
@@ -39,6 +41,8 @@ inductive Op where
   | sum2 (a b : Arg)
   /-- TwoProd, two values: `p = RN(a·b)`, then `fma(a, b, -p)`, the latest. -/
   | prod2 (a b : Arg)
+  /-- TwoProd without FMA, two values: `p = RN(a·b)`, then its error by Dekker's product, the latest. -/
+  | dek2 (a b : Arg)
   deriving Repr, DecidableEq
 
 /-! ## The values -/
@@ -61,6 +65,7 @@ def Op.eval : Op → List Binary64 → List Binary64
   | .sum2 a b, xs => [b.get xs - ((a.get xs + b.get xs) - a.get xs), a.get xs + b.get xs]
   | .prod2 a b, xs =>
     [ExecFloat.Binary.fma (a.get xs) (b.get xs) (-(a.get xs * b.get xs)), a.get xs * b.get xs]
+  | .dek2 a b, xs => [dkP (a.get xs) (b.get xs) (a.get xs * b.get xs), a.get xs * b.get xs]
 
 /-- The values after the operations, the latest first. -/
 def run : List Op → List Binary64 → List Binary64
@@ -76,7 +81,7 @@ def Ctx (Γ : List Ty) : Nat → List Ty
 
 /-- The number of values an operation gives. -/
 def Op.outs : Op → Nat
-  | .sum2 _ _ | .prod2 _ _ => 2
+  | .sum2 _ _ | .prod2 _ _ | .dek2 _ _ => 2
   | .mul _ _ | .add _ _ | .sub _ _ | .fma _ _ _ | .div _ _ => 1
 
 /-- `n` variables more, one at a time, so that contexts reduce. -/
@@ -128,6 +133,8 @@ def Op.ir {Γ : List Ty} {t : Ty} (n : Nat) :
       (.let_ "" (.sub64 (b.up.ir (n + 1)) (.sub64 (varIR (n + 1) 0) (a.up.ir (n + 1)))) k)
   | .prod2 a b, k => .let_ "" (.mul64 (a.ir n) (b.ir n))
       (.let_ "" (.fma64 (a.up.ir (n + 1)) (b.up.ir (n + 1)) (.neg64 (varIR (n + 1) 0))) k)
+  | .dek2 a b, k => .let_ "" (.mul64 (a.ir n) (b.ir n))
+      (.let_ "" (dkPCall (a.up.ir (n + 1)) (b.up.ir (n + 1)) (varIR (n + 1) 0)) k)
 
 /-- The operations as nested `let`s around `body`. -/
 def compile {Γ : List Ty} {t : Ty} : (os : List Op) → (n : Nat) → Exp (Ctx Γ (after os n)) t →
@@ -146,6 +153,8 @@ def Op.env {Γ : List Ty} (n : Nat) (ρ : Env (Ctx Γ n)) : (o : Op) → Env (Ct
       (.cons (a.get (vals n ρ) + b.get (vals n ρ)) ρ)
   | .prod2 a b => .cons (ExecFloat.Binary.fma (a.get (vals n ρ)) (b.get (vals n ρ))
       (-(a.get (vals n ρ) * b.get (vals n ρ)))) (.cons (a.get (vals n ρ) * b.get (vals n ρ)) ρ)
+  | .dek2 a b => .cons (dkP (a.get (vals n ρ)) (b.get (vals n ρ)) (a.get (vals n ρ) * b.get (vals n ρ)))
+      (.cons (a.get (vals n ρ) * b.get (vals n ρ)) ρ)
 
 /-- The environment after the operations. -/
 def runEnv {Γ : List Ty} : (os : List Op) → (n : Nat) → Env (Ctx Γ n) → Env (Ctx Γ (after os n))
@@ -205,6 +214,13 @@ private theorem Op.ir_eval {Γ : List Ty} {t : Ty} (pool : Nat → Binary32) (n 
       (.cons (ExecFloat.Binary.fma p q (-(a.get (vals n ρ) * b.get (vals n ρ))))
         (.cons (a.get (vals n ρ) * b.get (vals n ρ)) ρ)))
       (a.up_eval pool n ρ _) (b.up_eval pool n ρ _)
+  | dek2 a b =>
+    simp only [Op.ir, Exp.evalP, Arg.ir_eval, Op.env]
+    refine congrArg (fun z : Binary64 => k.evalP pool
+      (.cons z (.cons (a.get (vals n ρ) * b.get (vals n ρ)) ρ))) ?_
+    refine (dkPCall_eval _ _ _ pool _).trans ?_
+    exact congrArg₂ (fun p q : Binary64 => dkP p q (a.get (vals n ρ) * b.get (vals n ρ)))
+      (a.up_eval pool n ρ _) (b.up_eval pool n ρ _)
   | _ => simp only [Op.ir, Exp.evalP, Arg.ir_eval, Op.env]; rfl
 
 /-- **The program computes what `run` computes.** -/
@@ -249,6 +265,7 @@ declare_syntax_cat sl_let
 syntax ident " := " sl_op ";" : sl_let
 syntax "(" ident ", " ident ")" " := " sl_arg " + " sl_arg ";" : sl_let
 syntax "(" ident ", " ident ")" " := " sl_arg " * " sl_arg ";" : sl_let
+syntax "(" ident ", " ident ")" " := " "dk(" sl_arg ", " sl_arg ")" ";" : sl_let
 /-- The operations on the inputs in brackets, the first of which is the earliest value. -/
 syntax "sl% " "[" ident,* "]" " { " sl_let* " }" : term
 
@@ -286,6 +303,9 @@ macro_rules
         names := e.getId :: s.getId :: names
       | `(sl_let| ($s:ident, $e:ident) := $a:sl_arg * $b:sl_arg;) =>
         os := os.push (← `(Op.prod2 $(← g a) $(← g b)))
+        names := e.getId :: s.getId :: names
+      | `(sl_let| ($s:ident, $e:ident) := dk($a:sl_arg, $b:sl_arg);) =>
+        os := os.push (← `(Op.dek2 $(← g a) $(← g b)))
         names := e.getId :: s.getId :: names
       | _ => Macro.throwUnsupported
     `(([$os,*] : List Op))

@@ -43,6 +43,8 @@ noncomputable def Op.ideal : Op → List Binary64 → List ℝ → List ℝ
     [a.ideal Xs + b.ideal Xs - val (a.get xs + b.get xs), val (a.get xs + b.get xs)]
   | .prod2 a b, xs, Xs =>
     [a.ideal Xs * b.ideal Xs - val (a.get xs * b.get xs), val (a.get xs * b.get xs)]
+  | .dek2 a b, xs, Xs =>
+    [a.ideal Xs * b.ideal Xs - val (a.get xs * b.get xs), val (a.get xs * b.get xs)]
 
 /-- The ideals after the operations, the latest first. -/
 noncomputable def irun : List Op → List Binary64 → List ℝ → List ℝ
@@ -135,6 +137,9 @@ def Arg.av (as : List AV) : Arg → Option AV
   | .v i | .n i => as[i]?
   | .c w => cst w
 
+/-- A factor of Dekker's product: `0` or in `[2^-484, 2^500]`. -/
+def AV.dekOK (c : Cfg) (a : AV) : Bool := (a.zero || a.low c ≤ 484) && a.m + a.e ≤ 2 ^ 756
+
 /-- The bounds of the values of an operation, the latest first. -/
 def Op.av (c : Cfg) (as : List AV) : Op → Option (List AV)
   | .mul a b => do return [← ((← a.av as).mulX (← b.av as)).rnd c]
@@ -156,6 +161,11 @@ def Op.av (c : Cfg) (as : List AV) : Op → Option (List AV)
     let r ← (a.mulX b).rnd c
     if (a.mulX b).m + (a.mulX b).e ≤ 2 ^ 1200 ∧ (a.zero ∨ b.zero ∨ a.low c + b.low c ≤ 900) then
       some ((a.mulX b).split r) else none
+  | .dek2 x y => do
+    let a ← x.av as
+    let b ← y.av as
+    let r ← (a.mulX b).rnd c
+    if a.dekOK c ∧ b.dekOK c then some ((a.mulX b).split r) else none
 
 /-- The bounds after the operations, the latest first. -/
 def absRun (c : Cfg) : List Op → List AV → Option (List AV)

@@ -12,6 +12,7 @@ public import Mathri.Promise.CR64
 public import Mathri.Promise.Dir64F
 public import Mathri.Promise.AltDir64
 public import Mathri.Promise.Try
+public import Mathri.Promise.TryIn
 
 @[expose] public section
 
@@ -131,6 +132,7 @@ structure Entries where
   dirs32N : List Dir32N := []
   dirs64 : List Dir64 := []
   altDirs64 : List AltDir64 := []
+  altDirs64NoFma : List AltDir64 := []
   dirs64Of2 : List Dir64Of2 := []
   dirs64Of2F : List Dir64Of2F := []
   dirs64N : List Dir64N := []
@@ -139,6 +141,8 @@ structure Entries where
   crModes32Spmd : List CRMode32 := []
   crModes32SpmdNoFma : List CRMode32 := []
   anyModesIn : List AnyModeIn := []
+  altInsNoFma : List AnyModeIn := []
+  tryInsNoFma : List TryIn := []
   anyModes32 : List AnyMode32 := []
   anyModes32Of2 : List AnyMode32Of2 := []
   anyModes32NoFma : List AnyMode32 := []
@@ -154,6 +158,11 @@ structure Entries where
   tryModes : List TryMode := []
   tryModesNoFma : List TryMode := []
   tryDirs : List TryDir := []
+  tryDirsNoFma : List TryDir := []
+  /-- The FMA-free programs whose SPMD versions, on this many lanes or more, change the rounding mode on
+  AArch64 in place of running the program of the caller's mode: one change, shared by the lanes, costs less
+  there than what that program costs more. By C name, without `mathri_`. -/
+  switchLanesNoFma : List (String × Nat) := []
 
 /-- The registrations of several modules, in order. -/
 def Entries.join (l : List Entries) : Entries where
@@ -164,6 +173,7 @@ def Entries.join (l : List Entries) : Entries where
   dirs32N := l.flatMap (·.dirs32N)
   dirs64 := l.flatMap (·.dirs64)
   altDirs64 := l.flatMap (·.altDirs64)
+  altDirs64NoFma := l.flatMap (·.altDirs64NoFma)
   dirs64Of2 := l.flatMap (·.dirs64Of2)
   dirs64Of2F := l.flatMap (·.dirs64Of2F)
   dirs64N := l.flatMap (·.dirs64N)
@@ -172,6 +182,8 @@ def Entries.join (l : List Entries) : Entries where
   crModes32Spmd := l.flatMap (·.crModes32Spmd)
   crModes32SpmdNoFma := l.flatMap (·.crModes32SpmdNoFma)
   anyModesIn := l.flatMap (·.anyModesIn)
+  altInsNoFma := l.flatMap (·.altInsNoFma)
+  tryInsNoFma := l.flatMap (·.tryInsNoFma)
   anyModes32 := l.flatMap (·.anyModes32)
   anyModes32Of2 := l.flatMap (·.anyModes32Of2)
   anyModes32NoFma := l.flatMap (·.anyModes32NoFma)
@@ -187,5 +199,7 @@ def Entries.join (l : List Entries) : Entries where
   tryModes := l.flatMap (·.tryModes)
   tryModesNoFma := l.flatMap (·.tryModesNoFma)
   tryDirs := l.flatMap (·.tryDirs)
+  tryDirsNoFma := l.flatMap (·.tryDirsNoFma)
+  switchLanesNoFma := l.flatMap (·.switchLanesNoFma)
 
 end Mathri.Registry

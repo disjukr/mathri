@@ -22,6 +22,7 @@ import Mathri.F64.EFT
 import Mathri.F64.Mode
 import Mathri.F64.ModeDD
 import Mathri.F64.ModeDiv
+public import Mathri.F64.TwoProdM
 import Mathri.F64.Err
 
 @[expose] public section
@@ -49,6 +50,9 @@ def Op.evalM (m : Mode) : Op → List Binary64 → List Binary64
   | .prod2 a b, xs =>
     [ExecFloat.Binary.fma (a.get xs) (b.get xs) (-(ExecFloat.Binary.mul (a.get xs) (b.get xs) m)) m,
       ExecFloat.Binary.mul (a.get xs) (b.get xs) m]
+  | .dek2 a b, xs =>
+    [dkPM m (a.get xs) (b.get xs) (ExecFloat.Binary.mul (a.get xs) (b.get xs) m),
+      ExecFloat.Binary.mul (a.get xs) (b.get xs) m]
 
 /-- The values after the operations in the mode `m`, the latest first. -/
 def runM (m : Mode) : List Op → List Binary64 → List Binary64
@@ -70,6 +74,9 @@ def Op.envM {Γ : List Ty} (m : Mode) (n : Nat) (ρ : Env (Ctx Γ n)) :
       (.cons (ExecFloat.Binary.add (a.get (vals n ρ)) (b.get (vals n ρ)) m) ρ)
   | .prod2 a b => .cons (ExecFloat.Binary.fma (a.get (vals n ρ)) (b.get (vals n ρ))
         (-(ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m)) m)
+      (.cons (ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m) ρ)
+  | .dek2 a b => .cons (dkPM m (a.get (vals n ρ)) (b.get (vals n ρ))
+        (ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m))
       (.cons (ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m) ρ)
 
 /-- The environment after the operations in the mode `m`. -/
@@ -133,6 +140,14 @@ private theorem Op.ir_evalM {Γ : List Ty} {t : Ty} (m : Mode) (pool : Nat → B
           (-(ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m)) m)
         (.cons (ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m) ρ)))
       (a.up_evalM m pool n ρ _) (b.up_evalM m pool n ρ _)
+  | dek2 a b =>
+    simp only [Op.ir, Exp.evalM, Arg.ir_evalM, Op.envM]
+    refine congrArg (fun z : Binary64 => k.evalM m pool
+      (.cons z (.cons (ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m) ρ))) ?_
+    refine (dkPCall_evalM m _ _ _ pool _).trans ?_
+    exact congrArg₂ (fun p q : Binary64 =>
+        dkPM m p q (ExecFloat.Binary.mul (a.get (vals n ρ)) (b.get (vals n ρ)) m))
+      (a.up_evalM m pool n ρ _) (b.up_evalM m pool n ρ _)
   | _ => simp only [Op.ir, Exp.evalM, Arg.ir_evalM, Op.envM]; rfl
 
 /-- **The program computes in the mode `m` what `runM m` computes.** -/
@@ -170,6 +185,9 @@ noncomputable def Op.idealM (m : Mode) : Op → List Binary64 → List ℝ → L
     [a.ideal Xs + b.ideal Xs - val (ExecFloat.Binary.add (a.get xs) (b.get xs) m),
       val (ExecFloat.Binary.add (a.get xs) (b.get xs) m)]
   | .prod2 a b, xs, Xs =>
+    [a.ideal Xs * b.ideal Xs - val (ExecFloat.Binary.mul (a.get xs) (b.get xs) m),
+      val (ExecFloat.Binary.mul (a.get xs) (b.get xs) m)]
+  | .dek2 a b, xs, Xs =>
     [a.ideal Xs * b.ideal Xs - val (ExecFloat.Binary.mul (a.get xs) (b.get xs) m),
       val (ExecFloat.Binary.mul (a.get xs) (b.get xs) m)]
   | .mul a b, _, Xs => [a.ideal Xs * b.ideal Xs]
@@ -218,6 +236,11 @@ def Op.avM (c : Cfg) (as : List AV) : Op → Option (List AV)
     let r ← (a.mulX b).rndM c
     if (a.mulX b).m + (a.mulX b).e ≤ 2 ^ 1200 ∧ (a.zero ∨ b.zero ∨ a.low c + b.low c ≤ 900) then
       some ((a.mulX b).split r) else none
+  | .dek2 x y => do
+    let a ← x.av as
+    let b ← y.av as
+    let r ← (a.mulX b).rndM c
+    if a.dekOK c ∧ b.dekOK c then some ((a.mulX b).split r) else none
 
 /-- The bounds after the operations in any mode, the latest first. -/
 def absRunM (c : Cfg) : List Op → List AV → Option (List AV)
@@ -463,6 +486,13 @@ private theorem fast2sumM {x y : Binary64} (fx : Fin64 x) (fy : Fin64 y)
     rw [v1, abs_le]; constructor <;> linarith only [a1.1, a1.2, big, one])
   exact ⟨fs, vs, f2, by rw [v2, v1]; congr 1; ring⟩
 
+private theorem dek_size {x y : ℝ} (hx : |x| ≤ 2 ^ (500 : ℤ)) (hy : |y| ≤ 2 ^ (500 : ℤ)) :
+    |x * y| ≤ 2 ^ (1023 : ℤ) := by
+  rw [abs_mul]
+  refine (mul_le_mul hx hy (abs_nonneg _) (two_zpow_pos _).le).trans ?_
+  rw [← zpow_add₀ (by norm_num)]
+  exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
+
 /-- TwoProd in any mode, of zeros or of values whose exponents add up to at least `-900`. -/
 private theorem twoProdMx {x y : Binary64} (fx : Fin64 x) (fy : Fin64 y) {i j : Nat}
     (hij : i + j ≤ 900) (hx : val x = 0 ∨ (2 : ℝ) ^ (-(i : ℤ)) ≤ |val x|)
@@ -610,6 +640,19 @@ theorem op_goodM (ok : c.Ok ρ) {as rs : List AV} {xs : List Binary64} {Xs : Lis
       · exact twoProdM0 m fa fb (by rw [(Ha.of_zero h0).1, zero_mul])
       · exact twoProdM0 m fa fb (by rw [(Hb.of_zero h0).1, mul_zero])
       · exact twoProdMx m fa fb hl (low_holds ok Ha (by omega)) (low_holds ok Hb (by omega)) hz)
+    obtain ⟨H1, H2⟩ := splitM_holds m ok Hp hr vs
+    exact ⟨⟨ft, by rw [vt]; exact H1⟩, ⟨fs, H2⟩, trivial⟩
+  case dek2 x y =>
+    obtain ⟨a, ha, b, hb, r, hr, hc⟩ := hr
+    split_ifs at hc with hc'
+    obtain rfl := Option.some.inj hc
+    obtain ⟨fa, Ha⟩ := arg_good h ha
+    obtain ⟨fb, Hb⟩ := arg_good h hb
+    obtain ⟨a0, a1⟩ := dekOK_holds ok Ha hc'.1
+    obtain ⟨b0, b1⟩ := dekOK_holds ok Hb hc'.2
+    obtain ⟨fs, ft, vt⟩ := dkPM_spec m fa fb a0 a1 b0 b1
+    have Hp := mulX_holds ok Ha Hb
+    have vs := (mulM_spec m fa fb (dek_size a1 b1)).2
     obtain ⟨H1, H2⟩ := splitM_holds m ok Hp hr vs
     exact ⟨⟨ft, by rw [vt]; exact H1⟩, ⟨fs, H2⟩, trivial⟩
 

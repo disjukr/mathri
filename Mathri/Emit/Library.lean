@@ -98,6 +98,11 @@ structure Prog where
   /-- The fast path run in the caller's mode before the interval version of `dir` (with hardware
   FMA), and the theorem (`Mathri.Registry.altDirs64`, `tryDirs`). -/
   altDir64 : Option (String × String) := none
+  /-- The same for the FMA-free program (`Mathri.Registry.altDirs64NoFma`, `tryDirsNoFma`). -/
+  nfAltDir64 : Option (String × String) := none
+  /-- The program that the FMA-free interval version runs outside round-to-nearest, with no change of mode,
+  and the theorem (`Mathri.Registry.altInsNoFma`). -/
+  nfAltIn : Option (String × String) := none
   /-- The theorem that the correctly rounded program rounds in every mode itself
   (`Mathri.Registry.crModes32`): it is printed without the guard and without a cold path. -/
   crMode : Option String := none
@@ -526,14 +531,16 @@ def dirRefs : List DirRef :=
 
 /-- Whether the interval version `g` runs in every mode without its guard
 (`Mathri.Registry.anyModesIn`, `withAnyIn`): with hardware FMA, and without (no FMA-free variant
-of its own, or one that an entry of `anyModesIn` proves too). -/
+of its own, one that an entry of `anyModesIn` proves too, or one that runs another program outside
+round-to-nearest, `Mathri.Registry.altInsNoFma`). Not those of `Mathri.Registry.tryInsNoFma`: the inputs that
+a fast path of `_cr` leaves would try the same kernel again. -/
 def inAnyDir (g : String) : Bool × Bool :=
   let fma := reg.anyModesIn.any fun a => a.F.progs.name a.fn == g
   let nf := fma && reg.inFams.any fun φ => φ.F.progs.name φ.impl.fn == g &&
     match φ.impl.nf with
     | none => true
     | some v => reg.anyModesIn.any fun a => a.F.progs.name a.fn == g && a.implThm == v.theorem_
-  (fma, nf)
+  (fma, nf || reg.altInsNoFma.any fun a => a.F.progs.name a.fn == g)
 
 /-- `p` with the directed modes of `d`, when it is the correctly rounded program of `d`'s family.
 A program that can fail (`mathri_atan2_cr`) takes them too when it has two arguments: they run only
@@ -637,7 +644,9 @@ def withCR (p : Prog) : Except String Prog := do
             its own not in Registry.crModes32SpmdNoFma"
         | none, some _ => throw s!"{p.name}: in Registry.crModes32SpmdNoFma without an FMA-free \
             SPMD program of its own"
-      pure (some (anyCode p.name c, fun L => anyCode p.name (v L), nt), some t', nvcrMode)
+      -- `withFirst64` has replaced the guard
+      let drop (c : Code) := if p.nfAltDir64.isSome then c else anyCode p.name c
+      pure (some (drop c, fun L => drop (v L), nt), some t', nvcrMode)
     | some _, none => throw s!"{p.name}: rounding in every mode with an FMA-free variant not in \
       Registry.crModes32NoFma"
     | none, some _ => throw s!"{p.name}: in Registry.crModes32NoFma without an FMA-free variant"
@@ -722,8 +731,9 @@ def withAnyIn (p : Prog) : Except String Prog := do
                         anyMode := some a.theorem_ }
   if let some (c, v, t) := p.nf then
     if let some n := rs.find? (·.implThm == t) then
-      q := { q with nf := some (anyCode p.name c, fun L => anyCode p.name (v L), t),
-                    nfAnyMode := some n.theorem_ }
+      -- `withAltIn` has replaced the guard
+      let drop (c : Code) := if p.nfAltIn.isSome then c else anyCode p.name c
+      q := { q with nf := some (drop c, fun L => drop (v L), t), nfAnyMode := some n.theorem_ }
   for r in rs do
     if r.implThm != p.theorem_ && p.nf.map (·.2.2) != some r.implThm then
       throw s!"{p.name}: an interval version proved in every mode is not one printed"
@@ -859,6 +869,22 @@ inductive AltOn where
   | range (lo b : BitVec 64)
   /-- Its result is not NaN (`Mathri.TryMode`, `Mathri.TryDir`). -/
   | notNaN
+  /-- The lower end it gives is not NaN (`Mathri.TryIn`). -/
+  | notNaNIn
+  /-- Every argument (`Mathri.Registry.altInsNoFma`). -/
+  | all
+  /-- First on `|x|`'s word in `[lo, b)`, then, where the result is NaN, the program itself, which needs no
+  guard (`Mathri.Registry.crModes64`); only when `x`'s word, or a lane's, is below `w`. -/
+  | first (lo b w : BitVec 64)
+
+/-- The interval program under another name. -/
+def InKind.rename : {Fn : Type} → InKind Fn → Fn → String → Fn
+  | _, .f32, f, n => { f with name := n }
+  | _, .f64, f, n => { f with name := n }
+  | _, .f32x2, f, n => { f with name := n }
+  | _, .f64x2, f, n => { f with name := n }
+  | _, .f32n, f, n => { f with name := n }
+  | _, .f64n, f, n => { f with name := n }
 
 /-- The program under another name. -/
 def rename : {Fn : Type} → Kind Fn → Fn → String → Fn
@@ -888,42 +914,55 @@ structure Alt64Ref where
   dom : AltOn
   theorem_ : String
 
-def Alt64Ref.of (a : AltMode64) : Alt64Ref :=
+def Alt64Ref.of (any : String → String) (a : AltMode64) : Alt64Ref :=
   let n := a.F.progs.name a.impl.fn
-  let g := rename .f64 a.alt (anyName n)
+  let g := rename .f64 a.alt (any n)
   { name := n, implThm := a.impl.theorem_, acc := a.impl.acc, is64 := true, sig := .one,
-    altName := anyName n, fma := Kind.hasFma .f64 g, code := printFn .f64 g,
-    vcode := printVec .f64 g, dom := .below a.bound, theorem_ := a.theorem_ }
+    altName := any n, fma := Kind.hasFma .f64 g, code := printFn .f64 g,
+    vcode := printVec .f64 g,
+    dom := if a.bound == wEvery64 then .all else .below a.bound, theorem_ := a.theorem_ }
 
-def Alt64Ref.ofTry (a : TryMode) : Alt64Ref :=
+def Alt64Ref.ofTry (any : String → String) (a : TryMode) : Alt64Ref :=
   let k := a.F.progs
   let n := k.name a.impl.fn
-  let g := rename k a.alt (anyName n)
+  let g := rename k a.alt (any n)
   { name := n, implThm := a.impl.theorem_, acc := a.impl.acc, is64 := k.is64,
-    sig := Sig.of k.arity k.intArg, altName := anyName n, fma := k.hasFma g, code := printFn k g, vcode := printVec k g,
+    sig := Sig.of k.arity k.intArg, altName := any n, fma := k.hasFma g, code := printFn k g, vcode := printVec k g,
     dom := .notNaN, theorem_ := a.theorem_ }
 
-def alt64Refs : List Alt64Ref := reg.altModes64.map .of ++ reg.tryModes.map .ofTry
+def alt64Refs : List Alt64Ref := reg.altModes64.map (.of anyName) ++ reg.tryModes.map (.ofTry anyName)
 
-def alt64NfRefs : List Alt64Ref := reg.altModes64NoFma.map .of ++ reg.tryModesNoFma.map .ofTry
+/-- `any` names the program that runs outside round-to-nearest. -/
+def alt64NfRefsNamed (any : String → String) : List Alt64Ref :=
+  reg.altModes64NoFma.map (.of any) ++ reg.tryModesNoFma.map (.ofTry any)
+
+def alt64NfRefs : List Alt64Ref := alt64NfRefsNamed anyName
 
 /-- `c` (the program `n`, or its SPMD version on `L` lanes) with another program than its own behind the
 rounding-mode guard: outside round-to-nearest it runs `a`'s program, printed after it, guard-free, on the
 arguments `a.dom` says, and `n`'s `__rn` on the others. `MATHRI_RM_ALT64` in place of the guard chooses
 between the two calls; the choices that look at a result, or at lanes, are a function `__try`, which
 `MATHRI_RM_ALT64V`, `MATHRI_RM_ALTDIR64` or `MATHRI_RM_TRY` defines after `__rn`, so that round-to-nearest
-does not save registers for them. `a`'s program is then inlined there (`MATHRI_IMPL_TRY`). -/
-def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) : Code := fun fs => do
+does not save registers for them. `a`'s program is then inlined there (`MATHRI_IMPL_TRY`). On the lanes of
+`Entries.switchLanesNoFma` (`nf`) `MATHRI_RM_ENTRY_SWITCH` leaves the choice between `__rn` and it to the
+target. -/
+def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) (nf : Bool := false) : Code := fun fs => do
   let (p, fs1) ← c fs
   let (g, fs2) ← anyCode a.altName (match L with | none => a.code | some L => a.vcode L) fs1
   let gname := implName a.altName ++ (L.map (s!"_x{·}")).getD ""
   let hex (w : BitVec 64) := s!"UINT64_C(0x{String.ofList (Nat.toDigits 16 w.toNat)})"
-  let ty := match L with | none => rtyOf a.is64 | some L => vtyOf a.is64 L
+  let ty := (match L with | none => if a.dom matches .notNaNIn then (if a.is64 then "mathri_f64" else "mathri_f32")
+                                    else rtyOf a.is64
+                          | some L => vtyOf a.is64 L) ++ if a.dom matches .notNaNIn then "_in" else ""
   let f := implName n
   let some gdecl := (g.defn.splitOn "\n").find? (·.startsWith "MATHRI_IMPL ")
     | throw s!"{n}: no definition of {gname}"
   let some params := (gdecl.splitOn "(")[1]? | throw s!"{n}: {gdecl}"
   let params := (params.splitOn ")").headD ""
+  let switch := match L with
+    | none => false
+    | some L => nf && reg.switchLanesNoFma.any fun (m, l) => l ≤ L && s!"mathri_{m}" == n
+  if switch && (a.dom matches .first ..) then throw s!"{n}: in switchLanesNoFma, but right in every mode"
   let pre := "  MATHRI_RM_ENTRY("
   let mut out : Array String := #[]
   let mut k := 0
@@ -931,27 +970,45 @@ def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) : Code := 
   -- where `__rn` is defined, by the macro before the program
   let mut at_ : Option Nat := none
   for l in p.defn.splitOn "\n" do
+    -- nothing runs `__rn`
+    if (a.dom matches .all | .first ..) && !switch && l.startsWith "MATHRI_RM_RETRY" then continue
     if l.startsWith "MATHRI_RM_" then at_ := some out.size
     if l.startsWith pre then
       -- `MATHRI_RM_ENTRY(f, args);`, the first of `args` the name of a program that can fail
       let f' :: args := ((l.drop pre.length).dropEnd 2).toString.splitOn ", " | throw s!"{n}: {l}"
       let gargs := ", ".intercalate (args.filter (· != "mathri_fn"))
       let params := (if args.contains "mathri_fn" then "const char *mathri_fn, " else "") ++ params
+      -- the scalar program that takes a lane left undecided, and its arguments there
+      let f1 (L : Nat) := f'.replace s!"_x{L}" ""
+      let args1 := ", ".intercalate (args.map fun x => if x == "mathri_fn" then x else s!"{x}[mathri_i]")
       let args := ", ".intercalate args
-      if !(a.dom matches .notNaN) && args != "x" then
+      -- `first` calls nothing but `a`'s program: one that can fail stays as it is behind it
+      let one := if a.dom matches .first .. then gargs else args
+      if !(a.dom matches .notNaN | .notNaNIn | .all) && one != "x" then
         throw s!"{n}: a guard of a program of one argument expected"
       let try? := match a.dom, L with
-        | .below _, none => none
+        | .below _, none | .all, _ | .first .., _ => none
         | .below b, some L => some s!"MATHRI_RM_ALT64V({f}, {gname}, {hex b}, {L})"
         | .range lo b, none => some s!"MATHRI_RM_ALTDIR64({f}, {gname}, {hex lo}, {hex b})"
         | .range lo b, some L => some s!"MATHRI_RM_ALTDIR64V({f}, {gname}, {hex lo}, {hex b}, {L})"
         | .notNaN, none => some s!"MATHRI_RM_TRY({ty}, {f'}, ({params}), ({args}), {gname}, ({gargs}))"
         | .notNaN, some L =>
-          some s!"MATHRI_RM_TRYV({ty}, {L}, {f'}, ({params}), ({args}), {gname}, ({gargs}))"
+          some s!"MATHRI_RM_TRYV({ty}, {L}, {f'}, ({params}), ({args}), {gname}, ({gargs}), {f1 L}, ({args1}))"
+        | .notNaNIn, none => some s!"MATHRI_RM_TRYI({ty}, {f'}, ({params}), ({args}), {gname}, ({gargs}))"
+        | .notNaNIn, some L =>
+          some s!"MATHRI_RM_TRYIV({ty}, {L}, {f'}, ({params}), ({args}), {gname}, ({gargs}), \
+            {if a.is64 then "mathri_f64" else "mathri_f32"}_in, {f1 L}, ({args1}))"
       match a.dom, try?, at_ with
+      | .all, _, _ => out := out.push <| if switch then s!"  MATHRI_RM_ENTRY_SWITCH({f'}, {gname}, {gargs});"
+          else s!"  MATHRI_RM_ALT({gname}, {gargs});"
+      | .first lo b w, _, _ =>
+        out := out.push <| match L with
+          | none => s!"  MATHRI_RM_FIRST64({gname}, {hex lo}, {hex (min b w)}, x);"
+          | some L => s!"  MATHRI_RM_FIRST64V({gname}, {hex lo}, {hex b}, {hex (min b w)}, {L}, x);"
       | .below b, none, _ => out := out.push s!"  MATHRI_RM_ALT64({f}, {gname}, {hex b}, x);"
       | _, some t, some i =>
-        out := (out.insertIdx! (i + 1) t).push s!"  MATHRI_RM_ENTRY_TRY({f'}, {args});"
+        out := (out.insertIdx! (i + 1) t).push <|
+          if switch then s!"  MATHRI_RM_ENTRY_SWITCH({f'}, {f'}__try, {args});" else s!"  MATHRI_RM_ENTRY_TRY({f'}, {args});"
         tried := true
       | _, _, _ => throw s!"{n}: no macro of the rounding-mode guard"
       k := k + 1
@@ -977,9 +1034,13 @@ that program's SPMD versions. The FMA-free program does the same with an entry o
 `Mathri.Registry.altModes64NoFma` or `tryModesNoFma`. -/
 def withAlt64 (p : Prog) : Except String Prog := do
   let a? := if p.when == .nofma then none else alt64Refs.find? (·.name == p.name)
-  let n? := alt64NfRefs.find? (·.name == p.name)
+  -- a fallback of `altModes32` may have the name `anyName` and is no `static` function
+  let n? := (alt64NfRefsNamed (if p.alt.isSome then (anyName · ++ "_nf") else anyName)).find? (·.name == p.name)
   if a?.isNone && n?.isNone then return p
-  if p.ival || p.dir.isSome || p.alt.isSome || p.anyMode.isSome || p.crMode.isSome then
+  -- the FMA-free program may take one where the program with FMA has a fallback of `altModes32` (`withAlt`)
+  let other := if a?.isNone && p.nf.isSome then p.nfAlt.isSome || p.nfAnyMode.isSome
+    else p.alt.isSome || p.anyMode.isSome
+  if p.ival || p.dir.isSome || other || p.crMode.isSome then
     throw s!"{p.name}: a program for part of the domain outside round-to-nearest, with no need of it"
   for r in a?.toList ++ n?.toList do
     if r.is64 != p.is64 || r.sig != p.sig then
@@ -1000,45 +1061,120 @@ def withAlt64 (p : Prog) : Except String Prog := do
       if n.implThm != p.theorem_ then
         throw s!"{p.name}: the FMA-free program run outside round-to-nearest is not the one printed"
       q := { q with code := alt64Code p.name n none p.code,
-                    vcode := fun L => alt64Code p.name n (some L) (p.vcode L),
+                    vcode := fun L => alt64Code p.name n (some L) (p.vcode L) true,
                     alt64 := some (implName n.altName, n.theorem_) }
     | _, some (c, v, t) =>
       if n.implThm != t then
         throw s!"{p.name}: the FMA-free program run outside round-to-nearest is not the one printed"
       q := { q with nf := some (alt64Code p.name n none c,
-                                fun L => alt64Code p.name n (some L) (v L), t),
+                                fun L => alt64Code p.name n (some L) (v L) true, t),
                     nfAlt64 := some (implName n.altName, n.theorem_) }
     | _, none =>
       throw s!"{p.name}: in Registry.altModes64NoFma, but the same program in both ladders"
   return q
 
-/-- The entries of `Mathri.Registry.altDirs64` and `tryDirs`, `name` the family. -/
-def altDirRefs (name : String) : List Alt64Ref :=
+/-- Entries of `Mathri.AltDir64` and `Mathri.TryDir`, `name` the family. -/
+def altDirRefsOf (ds : List AltDir64) (ts : List TryDir) (name : String) : List Alt64Ref :=
   let n := anyName name
-  reg.altDirs64.map (fun a =>
+  ds.map (fun a =>
     let g := rename .f64 a.alt n
     { name := a.func, implThm := "", acc := .cr, is64 := true, sig := .one, altName := n,
       fma := Kind.hasFma .f64 g, code := printFn .f64 g, vcode := printVec .f64 g, dom := .range a.lo a.bound,
       theorem_ := a.theorem_ }) ++
-  reg.tryDirs.map fun a =>
+  ts.map fun a =>
     let g := rename a.k a.alt n
     { name := a.func, implThm := "", acc := .cr, is64 := a.k.is64, sig := Sig.of a.k.arity a.k.intArg,
       altName := n, fma := a.k.hasFma g, code := printFn a.k g, vcode := printVec a.k g, dom := .notNaN,
       theorem_ := a.theorem_ }
 
-/-- `p` with the fast path of `Mathri.Registry.altDirs64` or `tryDirs` for its directed modes (`withDir`): the
+/-- The entries of `Mathri.Registry.altDirs64` and `tryDirs`, `name` the family. -/
+def altDirRefs (name : String) : List Alt64Ref := altDirRefsOf reg.altDirs64 reg.tryDirs name
+
+/-- The entries of `Mathri.Registry.altDirs64NoFma` and `tryDirsNoFma`. -/
+def altDirNfRefs (name : String) : List Alt64Ref := altDirRefsOf reg.altDirs64NoFma reg.tryDirsNoFma name
+
+/-- `p` with the fast paths of `Mathri.Registry.altDirs64` or `tryDirs` for its directed modes (`withDir`): the
 program with hardware FMA and its SPMD versions run it first outside round-to-nearest, and take the interval
-version where it returns NaN (`alt64Code`). The FMA-free program keeps the interval version alone. -/
+version where it returns NaN (`alt64Code`). The FMA-free program does the same with an entry of
+`altDirs64NoFma` or `tryDirsNoFma`; without one it keeps the interval version alone. -/
 def withAltDir64 (p : Prog) : Except String Prog := do
   let some (g, _) := p.dir | return p
-  let some a := (altDirRefs p.name).find? (fun a => s!"mathri_{a.name}_in" == g) | return p
-  if a.is64 != p.is64 || a.sig != p.sig || p.acc != .cr || p.when == .nofma ||
-      (p.when == .any && p.nf.isNone) then
-    throw s!"{p.name}: a fast path for the directed modes of a program that is not correctly rounded, of \
-      the same arguments and with an FMA-free program of its own"
-  return { p with code := alt64Code p.name a none p.code,
+  let find (l : List Alt64Ref) := l.find? (fun a => s!"mathri_{a.name}_in" == g)
+  let a? := find (altDirRefs p.name)
+  let n? := find (altDirNfRefs p.name)
+  for a in a?.toList ++ n?.toList do
+    if a.is64 != p.is64 || a.sig != p.sig || p.acc != .cr then
+      throw s!"{p.name}: a fast path for the directed modes of a program that is not correctly rounded, of \
+        the same arguments"
+  let mut q := p
+  if let some a := a? then
+    if p.when == .nofma || (p.when == .any && p.nf.isNone) then
+      throw s!"{p.name}: a fast path for the directed modes, with FMA, of a program without an FMA-free one"
+    q := { q with code := alt64Code p.name a none p.code,
                   vcode := fun L => alt64Code p.name a (some L) (p.vcode L),
                   altDir64 := some (implName a.altName, a.theorem_) }
+  if let some a := n? then
+    if a.fma then throw s!"{p.name}: an FMA-free fast path for the directed modes that uses FMA"
+    if let some (c, v, t) := p.nf then
+      q := { q with nf := some (alt64Code p.name a none c, fun L => alt64Code p.name a (some L) (v L) true, t),
+                    nfAltDir64 := some (implName a.altName, a.theorem_) }
+    else if p.when == .nofma then
+      q := { q with code := alt64Code p.name a none p.code,
+                    vcode := fun L => alt64Code p.name a (some L) (p.vcode L) true,
+                    nfAltDir64 := some (implName a.altName, a.theorem_) }
+  return q
+
+/-- The entry of `Mathri.Registry.altDirs64NoFma` that the FMA-free program of `p` tries first, when `p` is a
+program of `Mathri.Registry.crModes64NoFma`: right in every mode by itself, it has no interval version to
+take the inputs that the entry leaves (`withAltDir64`). -/
+def first64Of (p : Prog) : Option Alt64Ref :=
+  if p.nf.isSome && p.dir.isNone && cr64Names.contains p.name && crNfRefs.any (·.1 == p.name) then
+    reg.altDirs64NoFma.findSome? fun d =>
+      if s!"mathri_{d.func}_cr" == p.name then
+        (altDirRefsOf [d] [] p.name).head?.map ({ · with dom := .first d.lo d.bound d.worth })
+      else none
+  else none
+
+/-- `p`, checked by `withCR`, whose FMA-free program tries the entry `first64Of p` first in the directed
+modes: `alt64Code` in place of the guard that `withCR` drops. -/
+def withFirst64 (p : Prog) : Except String Prog := do
+  let some a := first64Of p | return p
+  if a.fma then throw s!"{p.name}: an FMA-free fast path for the directed modes that uses FMA"
+  let some (c, v, t) := p.nf | return p
+  return { p with nf := some (alt64Code p.name a none c, fun L => alt64Code p.name a (some L) (v L) true, t),
+                  nfAltDir64 := some (implName a.altName, a.theorem_) }
+
+/-- An entry of `Mathri.Registry.altInsNoFma` or `tryInsNoFma`: the program and its theorem. -/
+structure AltInRef where
+  {Fn : Type}
+  k : InKind Fn
+  fn : Fn
+  dom : AltOn
+  theorem_ : String
+
+def altInRefs : List AltInRef :=
+  reg.altInsNoFma.map (fun a => ⟨a.F.progs, a.fn, .all, a.theorem_⟩) ++
+    reg.tryInsNoFma.map fun a => ⟨a.F.progs, a.fn, .notNaNIn, a.theorem_⟩
+
+/-- The FMA-free interval version `p` with the program of an entry of `Mathri.Registry.altInsNoFma` outside
+round-to-nearest, in place of the rounding-mode guard: another program of the family that encloses in every
+mode, where the one of round-to-nearest is the faster there. An entry of `Mathri.Registry.tryInsNoFma` does
+it but for the arguments it leaves to the change of mode. -/
+def withAltIn (p : Prog) : Except String Prog := do
+  let some ⟨k, fn, dom, thm⟩ := altInRefs.find? (fun a => a.k.name a.fn == p.name) | return p
+  if k.hasFma fn then throw s!"{p.name}: in Registry.altInsNoFma or tryInsNoFma with a program that uses FMA"
+  if k.hasFail fn != p.fails then throw s!"{p.name}: in Registry.altInsNoFma, one program can fail, one not"
+  if !p.ival then
+    throw s!"{p.name}: in Registry.altInsNoFma or tryInsNoFma, but no interval version"
+  let g := InKind.rename k fn (anyName p.name)
+  let r : Alt64Ref := { name := p.name, implThm := "", acc := .cr, is64 := k.is64, sig := Sig.of k.arity k.intArg,
+                        altName := anyName p.name, fma := false, code := printInFn k g, vcode := printInVec k g,
+                        dom, theorem_ := thm }
+  let alt := some (implName r.altName, thm)
+  -- the same program with and without FMA: two, as the one with FMA may have a guard of its own
+  let (c, v, t) := p.nf.getD (p.code, p.vcode, p.theorem_)
+  return { p with nf := some (alt64Code p.name r none c, fun L => alt64Code p.name r (some L) (v L) true, t),
+                  naxiom := if p.nf.isSome then p.naxiom else p.axiom_, nfAltIn := alt }
 
 /-- The program of an interval version, checked to have its name and no `fail` node. -/
 def progOfIn {Fn : Type} (F : InFamily Fn) (i : InImpl F) : Except String Prog := do
@@ -1715,7 +1851,7 @@ def check : IO (Option Checked) := do
       | .ok es => pure es
       | .error e => fail e; pure []
     for (work, nwork, m?, n?) in entries do
-      match progOf φ.F work nwork m? n? >>= (withDir · d) >>= withAltDir64 >>= withCR >>= withAny >>= withAlt >>= withAlt64 with
+      match progOf φ.F work nwork m? n? >>= (withDir · d) >>= withAltDir64 >>= withFirst64 >>= withCR >>= withAny >>= withAlt >>= withAlt64 with
       | .ok p =>
         -- the processors with a public name that runs it
         let runs (l : List (Registry.Rung φ.F)) := (φ.progsOf l).any fun r =>
@@ -1743,6 +1879,10 @@ def check : IO (Option Checked) := do
   for a in altDirRefs "" do
     if !progs.any (fun q => q.altDir64.isSome && q.dir.map (·.1) == some s!"mathri_{a.name}_in") then
       fail s!"Registry.altDirs64, tryDirs: {a.name} reaches no program"
+  for a in altDirNfRefs "" do
+    if !progs.any (fun q => q.nfAltDir64.isSome &&
+        (q.dir.map (·.1) == some s!"mathri_{a.name}_in" || q.name == s!"mathri_{a.name}_cr")) then
+      fail s!"Registry.altDirs64NoFma, tryDirsNoFma: {a.name} reaches no program"
   -- every entry of `crModes32Spmd` reaches the SPMD versions of a program
   for (n, _, _) in crSpmdRefs do
     if !progs.any (fun q => q.vcrMode.isSome && q.name == n) then
@@ -1820,13 +1960,23 @@ def check : IO (Option Checked) := do
   -- the interval versions
   let mut ins : Array (Prog × String) := #[]
   for φ in reg.inFams do
-    match progOfIn φ.F φ.impl >>= withAnyIn with
+    match progOfIn φ.F φ.impl >>= withAltIn >>= withAnyIn with
     | .ok p => progs := progs.push p; ins := ins.push (p, φ.F.doc)
     | .error e => fail e
   -- every entry of `anyModesIn` reaches an interval version
   for a in inAnyRefs do
     if !progs.any (fun q => q.ival && q.anyMode.isSome && q.name == a.name) then
       fail s!"Registry.anyModesIn: {a.name} reaches no program"
+  for a in reg.altInsNoFma do
+    if !progs.any (fun q => q.nfAltIn.isSome && q.name == a.F.progs.name a.fn) then
+      fail s!"Registry.altInsNoFma: {a.F.progs.name a.fn} reaches no program"
+  let nfAlts := (alt64NfRefs.map (·.name)) ++ altInRefs.map (fun a => a.k.name a.fn) ++
+    progs.toList.filterMap fun p => if p.nfAltDir64.isSome then some p.name else none
+  for (n, _) in reg.switchLanesNoFma do
+    if !nfAlts.contains s!"mathri_{n}" then fail s!"Registry.switchLanesNoFma: {n} is no program of another mode's"
+  for a in reg.tryInsNoFma do
+    if !progs.any (fun q => q.nfAltIn.isSome && q.name == a.F.progs.name a.fn) then
+      fail s!"Registry.tryInsNoFma: {a.F.progs.name a.fn} reaches no program"
   let names := progs.map (·.name)
   for n in names do
     if (names.filter (· == n)).size > 1 then fail s!"{n}: two programs of that name"
@@ -1887,7 +2037,9 @@ def emit (base : System.FilePath) : IO UInt32 := do
   let mut implRow := ""
   -- the programs with an error: all are reported before giving up
   let mut bad := 0
+  let mut said ← IO.monoMsNow
   for p in progs do
+    let t0 ← IO.monoMsNow
     let mut text := s!"/* {implName p.name}: {p.name}, {promStr p}" ++
       (match p.M with | some M => s!" on |x| <= {ratStr M}" | none => "") ++
       s!"{if p.work && p.nwork then " (work version)" else if p.work then " (work version with hardware FMA)"
@@ -1909,6 +2061,12 @@ def emit (base : System.FilePath) : IO UInt32 := do
        | none => "") ++
       (match p.altDir64 with
        | some (g, t) => s!"\n   Before it, with hardware FMA: {g} in the caller's mode, on the inputs it covers, unless it returns NaN, Lean: {t}"
+       | none => "") ++
+      (match p.nfAltDir64 with
+       | some (g, t) => s!"\n   Before it, without hardware FMA: {g} in the caller's mode, on the inputs it covers, unless it returns NaN, Lean: {t}"
+       | none => "") ++
+      (match p.nfAltIn with
+       | some (g, t) => s!"\n   Without hardware FMA, in the directed rounding modes: {g}, without a change of mode, Lean: {t}"
        | none => "") ++
       (match p.crMode with
        | some t => s!"\n   In the directed rounding modes: correctly rounded in that mode, by the same program without the rounding-mode guard{if p.nfCrMode.isSome then " (with hardware FMA)" else ""}, Lean: {t}"
@@ -1961,6 +2119,12 @@ def emit (base : System.FilePath) : IO UInt32 := do
         refs := refs ++ r
       | .error e => IO.eprintln s!"{p.name} (x{L}): {e}"; bad := bad + 1
     texts := texts.push (text, refs)
+    -- more than a second for one program is a fault of the printer: name it; and the progress every minute
+    let t1 ← IO.monoMsNow
+    if t1 - t0 > 1000 then IO.eprintln s!"{p.name}: printed in {t1 - t0} ms"
+    if t1 - said > 60000 then
+      IO.eprintln s!"{texts.size} of {progs.size} programs printed"
+      said := t1
     implDecl := implDecl ++ implDecls p
     implRow := implRow ++ implRows p
     let req := match p.when with | .fma => "fma" | .nofma => "nofma" | .any => "any"

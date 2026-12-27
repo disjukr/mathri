@@ -9,6 +9,7 @@ import Mathri.F64.Bits
 import Mathri.F64.EFT
 import Mathri.F64.Err
 import Mathri.F64.ModeDD
+import Mathri.F64.TwoProdM
 
 @[expose] public section
 
@@ -479,6 +480,24 @@ theorem cstE_good {w e : Nat} (h : cstE w e = some a) {X : ℝ} (hX : |val (word
     rwa [mul_one] at this
   · exact hX
 
+/-- The factors that `AV.dekOK` admits. -/
+theorem dekOK_holds (ok : c.Ok ρ) (h : a.Holds ρ z Z) (hd : a.dekOK c = true) :
+    (z = 0 ∨ (2 : ℝ) ^ (-484 : ℤ) ≤ |z|) ∧ |z| ≤ 2 ^ (500 : ℤ) := by
+  simp only [AV.dekOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hd
+  obtain ⟨h0, h1⟩ := hd
+  refine ⟨?_, ?_⟩
+  · rcases h0 with h0 | h0
+    · exact .inl (h.of_zero h0).1
+    · exact (low_holds ok h (by omega)).imp_right fun hl =>
+        (zpow_le_zpow_right₀ (by norm_num) (by omega)).trans hl
+  · have h2 := h.val_le
+    have h3 : ((a.m : ℝ) + a.e) ≤ 2 ^ (756 : ℕ) := by exact_mod_cast h1
+    have h4 : ((a.m : ℝ) + a.e) * ρ ^ a.p ≤ (a.m + a.e) * 1 :=
+      mul_le_mul_of_nonneg_left (pow_le_one₀ ok.nonneg ok.le_one)
+        (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    rw [show (2 : ℝ) ^ (756 : ℕ) = 2 ^ (500 : ℤ) * S by rw [S_zpow, ← zpow_add₀ (by norm_num)]; norm_cast] at h3
+    exact le_of_mul_le_mul_right (by linarith only [h2, h3, h4]) S_pos
+
 theorem arg_good {as : List AV} {xs : List Binary64} {Xs : List ℝ} (h : Goods ρ as xs Xs)
     {x : Arg} (hx : x.av as = some a) : a.Good ρ (x.get xs) (x.ideal Xs) := by
   cases x with
@@ -600,6 +619,20 @@ theorem op_good (ok : c.Ok ρ) {as rs : List AV} {xs : List Binary64} {Xs : List
       · exact twoProd0 fa fb (by rw [(Hb.of_zero h0).1, mul_zero])
       · exact twoProd fa fb hl (low_holds ok Ha (by omega)) (low_holds ok Hb (by omega)) hz
     obtain ⟨H1, H2⟩ := split_holds ok Hp hr (mul_val fs)
+    exact ⟨⟨ft, by rw [vt]; exact H1⟩, ⟨fs, H2⟩, trivial⟩
+  case dek2 x y =>
+    obtain ⟨a, ha, b, hb, r, hr, hc⟩ := hr
+    split_ifs at hc with hc'
+    obtain rfl := Option.some.inj hc
+    obtain ⟨fa, Ha⟩ := arg_good h ha
+    obtain ⟨fb, Hb⟩ := arg_good h hb
+    obtain ⟨a0, a1⟩ := dekOK_holds ok Ha hc'.1
+    obtain ⟨b0, b1⟩ := dekOK_holds ok Hb hc'.2
+    obtain ⟨fs, ft, vt⟩ : Fin64 (x.get xs * y.get xs) ∧ Fin64 (dkP (x.get xs) (y.get xs) (x.get xs * y.get xs)) ∧
+        val (dkP (x.get xs) (y.get xs) (x.get xs * y.get xs)) =
+          val (x.get xs) * val (y.get xs) - val (x.get xs * y.get xs) :=
+      dkPM_spec .nearest fa fb a0 a1 b0 b1
+    obtain ⟨H1, H2⟩ := split_holds ok (mulX_holds ok Ha Hb) hr (mul_val fs)
     exact ⟨⟨ft, by rw [vt]; exact H1⟩, ⟨fs, H2⟩, trivial⟩
 
 theorem goods_append : ∀ {as bs : List AV} {xs ys : List Binary64} {Xs Ys : List ℝ},

@@ -25,6 +25,10 @@ def alt64Cond (b : BitVec 64) (x : Binary64) : Prop :=
 instance (b : BitVec 64) (x : Binary64) : Decidable (alt64Cond b x) := by
   unfold alt64Cond; infer_instance
 
+/-- The bound of a program that takes every input: the word of no `|x|` reaches it. The printer then leaves
+the test out (`MATHRI_RM_ALT`), and `f__rn` with it. -/
+def wEvery64 : BitVec 64 := 0xffffffffffffffff#64
+
 /-- What a binary64 program `f` does behind `MATHRI_RM_ALT64(f, g, b, x)` in the mode `m`. -/
 def IR.Fn1D.runAlt64 (f g : IR.Fn1D) (b : BitVec 64) (m : IR.Mode) (x : Binary64) : Binary64 :=
   if m ≠ .nearest ∧ alt64Cond b x then g.runM m x else f.run x
