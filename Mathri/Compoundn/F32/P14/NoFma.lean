@@ -2,12 +2,15 @@
 `mathri_compoundnf_p14` without FMA: within `2^14` ulp with no axiom, all in binary32 on the fast
 path (`Mathri.Compoundn.czCore`). The `log2(1 + x)` kernel is the FMA-free fast path of
 `log2p1f_p6` (`Mathri.Log1p.l1pn32Fast`, within `2^6` ulp), the `2^r` kernel that of the FMA-free
-`powf_p9` (`Mathri.Pow.F32.NoFma.ExpCert`); the other inputs run the faithful FMA-free core of
-`compoundnf_p0`.
+`powf_p9` (`Mathri.Pow.F32.NoFma.ExpCert`); the other inputs run `compoundnf_p14_f64`
+(`Mathri.Compoundn.F32.NoFma`, in binary64), called once and on vectors
+(`Mathri.Compoundn.czCoreIR1`): this program serves the SPMD versions.
 -/
 module
 
 public import Mathri.Compoundn.F32.PnSpec
+public import Mathri.Compoundn.F32.PnLanes
+public import Mathri.Compoundn.F32.NoFma
 public import Mathri.Compoundn.F32.P0.Inst
 public import Mathri.Log2p1.F32.P6.Data
 public import Mathri.Pow.F32.P9.NoFma
@@ -35,18 +38,7 @@ theorem log_rel : CzLog Lg (2 ^ (6 : ℤ) * 2 ^ (-23 : ℤ)) :=
     rw [Log2.baseL_true] at this
     simpa using this
 
-/-- The faithful FMA-free core of `compoundnf_p0`, on `(x, n)`, in the context `[n, x]`. -/
-def slowIR : Exp [.u64, .f32] .u32 :=
-  cmMagIR "compoundnf_log2p1_nofma" "compoundnf_ker_nofma" W C (pwE2CoreIR Exp2.F32.Inst.W)
-
-theorem slow_ok (x : Binary32) (n : BitVec 64) :
-    slowIR.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) =
-      cmMag W C (pwE2Core Exp2.F32.Inst.W) x n :=
-  cmCallIR_ok "compoundnf_core_nofma" "compoundnf_log2p1_nofma" "compoundnf_ker_nofma" W C
-    (ec := fun {Γ} => pwE2CoreIR (Γ := Γ) Exp2.F32.Inst.W) (ecF := pwE2Core Exp2.F32.Inst.W)
-    (fun sb r ρ => pwE2CoreIR_eval _ _ sb r ρ) (Γ := [.u64, .f32]) (v# 1) (v# 0)
-    (.cons n (.cons x .nil))
-
+/-- The faithful FMA-free core of `compoundnf_p0`, for the fast path's bound. -/
 theorem slow_spec (x : Binary32) (n : BitVec 64) (hd : CompoundnDom32 x n) :
     (cmMag W C (pwE2Core Exp2.F32.Inst.W) x n).toNat < 2 ^ 31 ∧
       Close32 (ofW32 (cmMag W C (pwE2Core Exp2.F32.Inst.W) x n)) ((1 + val x) ^ n.toInt) 0 :=
@@ -59,13 +51,15 @@ theorem bound : PzBoundT (1 / 2 ^ 22) (2 ^ (6 : ℤ) * 2 ^ (-23 : ℤ)) Pow.F32.
   pzBoundT14 (by positivity) (by norm_num) (by unfold Pow.F32.NoFma.ExpCert.ε; positivity)
     Pow.F32.NoFma.ExpCert.ε_le8 (by unfold Pow.F32.NoFma.ExpCert.ε; norm_num)
 
-/-- The core, as the C function `compoundnf_core_p14_nofma`. -/
+/-- The core, as the C function `compoundnf_core_p14_nofma`, around `compoundnf_p14_f64`. -/
 def mag {Γ : List Ty} (x : Exp Γ .f32) (n : Exp Γ .u64) : Exp Γ .u32 :=
-  czCallIR (l1pn32FastIR Log2p1.F32.P6.Data.P2) (e2mKIR Pow.F32.NoFma.ExpCert.cw)
-    "compoundnf_core_p14_nofma" "compoundnf_core_p14_nofma_slow" slowIR x n
+  czCallIR1 (l1pn32FastIR Log2p1.F32.P6.Data.P2) (e2mKIR Pow.F32.NoFma.ExpCert.cw)
+    "compoundnf_core_p14_nofma" "compoundnf_p14_nf_clamp"
+    Compoundn.F32.NoFma.compoundnf_p14_f64.fn.body x n
 
-theorem mag_ok : CmMagOK mag (czCore Lg Pow.F32.P9.NoFma.K (cmMag W C (pwE2Core Exp2.F32.Inst.W))) :=
-  czCallIR_ok lg_ok Pow.F32.P9.NoFma.ker_ok _ _ slow_ok
+theorem mag_ok : CmMagOK mag (czCore Lg Pow.F32.P9.NoFma.K
+    (czMag Compoundn.F32.NoFma.compoundnf_p14_f64.fn.run)) :=
+  czCallIR1_ok lg_ok Pow.F32.P9.NoFma.ker_ok _ _ (fun _ _ => rfl)
 
 /-- `mathri_compoundnf_p14` without FMA. -/
 def compoundnf_p14 : CertifiedCompoundnf where
@@ -74,9 +68,12 @@ def compoundnf_p14 : CertifiedCompoundnf where
   theorem_ := "Mathri.Compoundn.F32.P14.NoFma.compoundnf_p14"
   sound := by
     have h : (⟨"mathri_compoundnf_p14", cmfIR mag⟩ : Fn2N).run =
-        cmfG (czCore Lg Pow.F32.P9.NoFma.K (cmMag W C (pwE2Core Exp2.F32.Inst.W))) :=
+        cmfG (czCore Lg Pow.F32.P9.NoFma.K
+          (czMag Compoundn.F32.NoFma.compoundnf_p14_f64.fn.run)) :=
       funext fun x => funext fun n => by simp only [Fn2N.run, Exp.eval]; exact cmfIR_eval mag_ok x n
     rw [h]
-    exact compoundnf_pn log_rel Pow.F32.NoFma.ExpCert.ker_ok bound slow_spec
+    exact compoundnSpec32_czMag
+      (fun _ _ hd => czCore_spec log_rel Pow.F32.NoFma.ExpCert.ker_ok bound slow_spec hd)
+      Compoundn.F32.NoFma.compoundnf_p14_f64.sound
 
 end Mathri.Compoundn.F32.P14.NoFma

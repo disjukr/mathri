@@ -9,6 +9,7 @@ bounds of every mode (`Mathri.IR.SL.absRunM`).
 module
 
 public import Mathri.Pow.F64.AnyMode.Fn
+import Mathri.Pow.F64.AnyMode.NoFma.Red
 public import Mathri.Pow.F64.CR.FastLog
 public import Mathri.IR.SL.Mode
 import Mathri.Pow.F64.CR.FastPoly
@@ -33,12 +34,12 @@ set_option exponentiation.threshold 2000
 /-! ## The reduction -/
 
 /-- **The reduction is exact in every mode.** -/
-theorem red_m (m : Mode) {T : List (BitVec 64)} (hT : ddTabOK T = true) {x : Binary64} (hx : Fin64
+theorem red_m (m : Mode) (f : Bool) {T : List (BitVec 64)} (hT : ddTabOK T = true) {x : Binary64} (hx : Fin64
     x)
     (h : (2 : ℝ) ^ (-1022 : ℤ) ≤ val x) :
-    Fin64 (rM m T x) ∧ val (rM m T x) = val (ddIn T x).1 ∧ Fin64 (s0M m T x) ∧
+    Fin64 (rM m f T x) ∧ val (rM m f T x) = val (ddIn T x).1 ∧ Fin64 (s0M m T x) ∧
       val (s0M m T x) = val (ddIn T x).2.1 ∧ llM T x = (ddIn T x).2.2 := by
-  obtain ⟨fz, fR, z1, z2, hw, hg, -⟩ := ddIn_z hT hx h
+  obtain ⟨fz, fR, z1, z2, hw, hg, N, vR, hN⟩ := ddIn_z hT hx h
   obtain ⟨q, -, hq, -, hqn, -, -, -, -, -, -, -, -, fr, -, -, -, fs, -, -, -, fk, -⟩ :=
       ddIn_row hT hx h
   have fM : Fin64 (d64 wM1) ∧ val (d64 wM1) = -1 := by
@@ -48,8 +49,15 @@ theorem red_m (m : Mode) {T : List (BitVec 64)} (hT : ddTabOK T = true) {x : Bin
   have er : val (zOf x) * val (rowOf T x) + val (d64 wM1) = val (zOf x) * val (rowOf T x) - 1 := by
     rw [fM.2]; ring
   have big : |val (zOf x) * val (rowOf T x) - 1| ≤ 2 ^ (1023 : ℤ) := hw.trans (by norm_num)
-  obtain ⟨frm, vrm⟩ := fmaM_val m fz fR fM.1 (by rw [er]; exact big)
-  rw [er, roundAtM_of_onGrid m hg] at vrm
+  obtain ⟨frm, vrm⟩ : Fin64 (rM m f T x) ∧ val (rM m f T x) = val (zOf x) * val (rowOf T x) - 1 := by
+    change Fin64 (spM m f (zOf x) (rowOf T x) (d64 wM1)) ∧ val (spM m f (zOf x) (rowOf T x) (d64 wM1)) = _
+    cases f
+    · obtain ⟨g1, v1⟩ := spM_val m fz fR fM.1 (le_trans (by norm_num) z1) (z2.trans (by norm_num)) vR hN fM.2
+        (by rw [er]; exact hg)
+      exact ⟨g1, v1.trans er⟩
+    · obtain ⟨g1, v1⟩ := fmaM_val m fz fR fM.1 (by rw [er]; exact big)
+      rw [er, roundAtM_of_onGrid m hg] at v1
+      exact ⟨g1, v1⟩
   have vrn : val (ddIn T x).1 = val (zOf x) * val (rowOf T x) - 1 := by
     have e : (ddIn T x).1 = ExecFloat.Binary.fma (zOf x) (rowOf T x) (d64 wM1) := rfl
     have f := fr
@@ -194,33 +202,62 @@ private theorem chkM_spec (md : Mode) {c : SL.Cfg} {ρ : ℝ} (ok : c.Ok ρ) {os
 /-- `ll` around `1`, as `InLm` allows it. -/
 private def aWm : SL.AV := ⟨2 ^ 206, 0, 0, 1, 1074⟩
 
-/-- The certificates: around `1`, where `s0 = 0`, then elsewhere. -/
-private structure CertM : Prop where
-  c0 : chkM cfg fsOps [aWm, aZ, aR] 0 0 (3 * 2 ^ 254) 0 (2 ^ 204 + 2 ^ 198) = true
-  c5 : chkM cfg fsOps [aWm, aZ, aR] 5 2 (2 ^ 256 + 2 ^ 204) 0 (2 ^ 204 + 2 ^ 198) = true
-  c6 : chkM cfg fsOps [aWm, aZ, aR] 6 1 (2 ^ 208) 0 (2 ^ 158) = true
-  c9 : chkM cfg fsOps [aWm, aZ, aR] 9 1 (145 * 2 ^ 256 / 100) (144 * 2 ^ 256 / 100) 0 = true
-  n0 : chkM cfg fsOps [aT, aS, aR] 0 0 (3 * 2 ^ 254) 0 (2 ^ 204 + 2 ^ 198) = true
-  n5 : chkM cfg fsOps [aT, aS, aR] 5 2 (2 ^ 256 + 2 ^ 204) 0 (2 ^ 204 + 2 ^ 198) = true
-  n6 : chkM cfg fsOps [aT, aS, aR] 6 0 (2 ^ 216) 0 (2 ^ 165) = true
-  n9 : chkM cfg fsOps [aT, aS, aR] 9 0 (1101 * 2 ^ 256) (2 ^ 246) 0 = true
+/-- Without FMA: `fsOps` with Dekker's product and a product and a sum for each `fma`. -/
+private def fsOpsNM : List SL.Op := sl% [r, s0, ll] {
+  (ph, pe) := dk(r, 0x3ff71547652b82fe);
+  g := r * 0x3c7777d0ffda0d24;
+  f := g + ll;
+  (sh, b) := s0 + ph;
+  a := pe + f;
+  w := a + b;
+  r2 := r * r;
+  p1 := r * 0x3fca61877a79616a;
+  q1 := p1 + 0xbfcec71d56381d83;
+  p2 := r * 0x3fd2776c50edc88e;
+  q2 := p2 + 0xbfd7154765297520;
+  p3 := r * 0x3fdec709dc3a03fe;
+  q3 := p3 + 0xbfe71547652b82fe;
+  p4 := r2 * q1;
+  q4 := p4 + q2;
+  p5 := r2 * q4;
+  q := p5 + q3;
+}
 
-private theorem certM : CertM := by constructor <;> decide +kernel
+private def opsM (f : Bool) : List SL.Op := if f then fsOps else fsOpsNM
+/-- The places of `r²`, `w` and `sh`. -/
+private def i5 (f : Bool) : ℕ := if f then 5 else 10
+private def i6 (f : Bool) : ℕ := if f then 6 else 11
+private def i9 (f : Bool) : ℕ := if f then 9 else 14
+
+/-- The certificates: around `1`, where `s0 = 0`, then elsewhere. -/
+private structure CertM (f : Bool) : Prop where
+  c0 : chkM cfg (opsM f) [aWm, aZ, aR] 0 0 (3 * 2 ^ 254) 0 (2 ^ 204 + 2 ^ 198) = true
+  c5 : chkM cfg (opsM f) [aWm, aZ, aR] (i5 f) 2 (2 ^ 256 + 2 ^ 204) 0 (2 ^ 204 + 2 ^ 198) = true
+  c6 : chkM cfg (opsM f) [aWm, aZ, aR] (i6 f) 1 (2 ^ 208) 0 (2 ^ 158) = true
+  c9 : chkM cfg (opsM f) [aWm, aZ, aR] (i9 f) 1 (145 * 2 ^ 256 / 100) (144 * 2 ^ 256 / 100) 0 = true
+  n0 : chkM cfg (opsM f) [aT, aS, aR] 0 0 (3 * 2 ^ 254) 0 (2 ^ 204 + 2 ^ 198) = true
+  n5 : chkM cfg (opsM f) [aT, aS, aR] (i5 f) 2 (2 ^ 256 + 2 ^ 204) 0 (2 ^ 204 + 2 ^ 198) = true
+  n6 : chkM cfg (opsM f) [aT, aS, aR] (i6 f) 0 (2 ^ 216) 0 (2 ^ 165) = true
+  n9 : chkM cfg (opsM f) [aT, aS, aR] (i9 f) 0 (1101 * 2 ^ 256) (2 ^ 246) 0 = true
+
+private theorem certM (f : Bool) : CertM f := by cases f <;> constructor <;> decide +kernel
 
 private theorem cw (w : ℕ) (q : ℚ) (h : decodes w q = true) : val (SL.word w) = q :=
     (of_decodes h).2
 
 attribute [local irreducible] SL.runM in
 /-- The ideals: `sh + w` is the sum without the quadratic part. -/
-private theorem idealM (md : Mode) (xs : List Binary64) (ll s0 r : ℝ) :
-    (SL.irunM md fsOps xs [ll, s0, r]).getD 0 0 = fQ r ∧
-      (SL.irunM md fsOps xs [ll, s0, r]).getD 5 0 = r * r ∧
-      (SL.irunM md fsOps xs [ll, s0, r]).getD 9 0 + (SL.irunM md fsOps xs [ll, s0, r]).getD 6 0 =
+private theorem idealM (md : Mode) (f : Bool) (xs : List Binary64) (ll s0 r : ℝ) :
+    (SL.irunM md (opsM f) xs [ll, s0, r]).getD 0 0 = fQ r ∧
+      (SL.irunM md (opsM f) xs [ll, s0, r]).getD (i5 f) 0 = r * r ∧
+      (SL.irunM md (opsM f) xs [ll, s0, r]).getD (i9 f) 0 +
+          (SL.irunM md (opsM f) xs [ll, s0, r]).getD (i6 f) 0 =
         s0 + ll + r * (3248660424278399 / 2251799813685248 +
           1651415998432073 / 81129638414606681695789005144064) := by
-  simp only [fsOps, SL.irunM, SL.Op.idealM, SL.Arg.ideal, List.cons_append, List.nil_append,
+  cases f <;>
+  simp only [opsM, i5, i6, i9, Bool.false_eq_true, ite_true, ite_false, fsOpsNM, fsOps, SL.irunM, SL.Op.idealM, SL.Arg.ideal, List.cons_append, List.nil_append,
     List.getD_cons_zero, List.getD_cons_succ]
-  rw [cw 0x3ff71547652b82fe (3248660424278399 / 2251799813685248) (by decide +kernel),
+  all_goals simp only [cw 0x3ff71547652b82fe (3248660424278399 / 2251799813685248) (by decide +kernel),
     cw 0x3c7777d0ffda0d24 (1651415998432073 / 81129638414606681695789005144064) (by decide +kernel),
     cw 0xbfe71547652b82fe (-3248660424278399 / 4503599627370496) (by decide +kernel),
     cw 0x3fdec709dc3a03fe (4331547232371199 / 9007199254740992) (by decide +kernel),
@@ -228,29 +265,31 @@ private theorem idealM (md : Mode) (xs : List Binary64) (ll s0 r : ℝ) :
     cw 0x3fd2776c50edc88e (2598928339362887 / 9007199254740992) (by decide +kernel),
     cw 0xbfcec71d56381d83 (-8663178115816835 / 36028797018963968) (by decide +kernel),
     cw 0x3fca61877a79616a (3712791948865717 / 18014398509481984) (by decide +kernel)]
-  unfold fQ
-  push_cast
-  exact ⟨by ring, trivial, by ring⟩
+  all_goals
+    unfold fQ
+    push_cast
+    exact ⟨by ring, trivial, by ring⟩
 
 /-- What the logarithm gives: `sh + lo` for `L`, and `m2` for `sh + lo`. -/
-structure LogOK (L r : ℝ) (sh lo m2 : Binary64) : Prop where
+structure LogOK (f : Bool) (L r : ℝ) (sh lo m2 : Binary64) : Prop where
   fsh : Fin64 sh
   flo : Fin64 lo
   fm : Fin64 m2
   s1 : 1 / 2 ^ 62 ≤ |val sh|
   s2 : |val sh| ≤ 1101
   lo_le : |val lo| ≤ |val sh| / 2 ^ 7
-  err : |val sh + val lo - L| ≤ 6 / 2 ^ 53 * r ^ 2 + |val sh| / 2 ^ 79
+  err : |val sh + val lo - L| ≤ (if f then 6 else 76 / 10) / 2 ^ 53 * r ^ 2 + |val sh| / 2 ^ 79
   sq_le : r ^ 2 ≤ 10 / 7 * |val lo| + |val sh| / 2 ^ 28
   m2_near : |val m2 - (val sh + val lo)| ≤ 22 / 10000 * |val lo| + |val sh| / 2 ^ 28
 
 /-- `lo` against `r²·fQ r + W`, and `r²` against `lo`; `Z` is what `lo` rounds more without FMA. -/
-private theorem base {r sh W r2 q w lo : ℝ} (hr : |r| ≤ 3 / 1024) (h0 : 1 / 2 ^ 62 ≤ |sh|)
+private theorem base {r sh W r2 q w lo Z : ℝ} (hr : |r| ≤ 3 / 1024) (h0 : 1 / 2 ^ 62 ≤ |sh|)
     (hrr : r ^ 2 ≤ |sh| / 100) (hW : |W| ≤ |sh| / 2 ^ 30) (hw : |w - W| ≤ |sh| / 2 ^ 81)
     (h2 : |r2 - r ^ 2| ≤ (1 / 2 ^ 52 + 1 / 2 ^ 58) * r ^ 2) (hq : |q - fQ r| ≤ 1 / 2 ^ 52 +
         1 / 2 ^ 58)
-    (hlo : |lo - (r2 * q + w)| ≤ 1 / 4503599627370496 * |r2 * q + w| + 1 / 2 ^ 200) :
-    |lo - (r ^ 2 * fQ r + W)| ≤ 5 / 2 ^ 53 * r ^ 2 + |sh| / 2 ^ 80 ∧ |lo| ≤ |sh| / 2 ^ 7 ∧
+    (hlo : |lo - (r2 * q + w)| ≤ 1 / 4503599627370496 * |r2 * q + w| +
+      Z / 4503599627370496 * |r2 * q| + 1 / 2 ^ 200) (hZ : 0 ≤ Z) (hZ1 : Z ≤ 1001 / 1000) :
+    |lo - (r ^ 2 * fQ r + W)| ≤ (5 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 + |sh| / 2 ^ 80 ∧ |lo| ≤ |sh| / 2 ^ 7 ∧
       r ^ 2 ≤ 10 / 7 * |lo| + |sh| / 2 ^ 28 := by
   have hs := abs_nonneg sh
   have sq0 := sq_nonneg r
@@ -268,12 +307,25 @@ private theorem base {r sh W r2 q w lo : ℝ} (hr : |r| ≤ 3 / 1024) (h0 : 1 / 
   have T := abs_add_le (r2 * q) w
   have T1 := abs_le_of_sub M
   have T2 := abs_le_of_sub hw
-  have E : |lo - (r ^ 2 * fQ r + W)| ≤ 5 / 2 ^ 53 * r ^ 2 + |sh| / 2 ^ 80 := by
+  have Zq : Z / 4503599627370496 * |r2 * q| ≤ 3 / 2 * Z / 2 ^ 53 * r ^ 2 := by
+    have h2' := abs_le_of_sub h2
+    rw [abs_of_nonneg sq0] at h2'
+    have rq : |r2 * q| ≤ 726 / 1000 * r ^ 2 := by
+      refine (pm (h2'.trans (show r ^ 2 + (1 / 2 ^ 52 + 1 / 2 ^ 58) * r ^ 2 ≤ 1001 / 1000 * r ^ 2 by
+        linarith only [sq0])) q1).trans (by linarith only [sq0])
+    have := mul_le_mul_of_nonneg_left rq (show 0 ≤ Z / 4503599627370496 by positivity)
+    have e : Z / 4503599627370496 * (726 / 1000 * r ^ 2) = 1452 / 1000 * (Z / 2 ^ 53 * r ^ 2) := by
+      norm_num; ring
+    have zr : 0 ≤ Z / 2 ^ 53 * r ^ 2 := by positivity
+    have e2 : 3 / 2 * Z / 2 ^ 53 * r ^ 2 = 3 / 2 * (Z / 2 ^ 53 * r ^ 2) := by ring
+    linarith only [this, e, zr, e2]
+  have E : |lo - (r ^ 2 * fQ r + W)| ≤ (5 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 + |sh| / 2 ^ 80 := by
     have a := abs_add_le (lo - (r2 * q + w)) ((r2 * q - r ^ 2 * fQ r) + (w - W))
     rw [show lo - (r2 * q + w) + ((r2 * q - r ^ 2 * fQ r) + (w - W)) = lo - (r ^ 2 * fQ r + W) by
         ring] at a
     have b := abs_add_le (r2 * q - r ^ 2 * fQ r) (w - W)
-    linarith only [a, b, hlo, hw, hW, M, N, T, T1, T2, h0, sq0, hs]
+    have e : (5 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 = 5 / 2 ^ 53 * r ^ 2 + 3 / 2 * Z / 2 ^ 53 * r ^ 2 := by ring
+    linarith only [a, b, hlo, hw, hW, M, N, T, T1, T2, h0, sq0, hs, Zq, e]
   -- `lo` is about `-0.72·r²`
   have G := abs_le_of_sub E
   have G1 := abs_add_le (r ^ 2 * fQ r) W
@@ -284,11 +336,14 @@ private theorem base {r sh W r2 q w lo : ℝ} (hr : |r| ≤ 3 / 1024) (h0 : 1 / 
   have G3 := abs_sub (lo - W) (lo - (r ^ 2 * fQ r + W))
   rw [show lo - W - (lo - (r ^ 2 * fQ r + W)) = r ^ 2 * fQ r by ring] at G3
   have G4 := abs_sub lo W
-  have R : r ^ 2 ≤ 10 / 7 * |lo| + |sh| / 2 ^ 28 := by linarith only [G2, G3, G4, E, hW, sq0, hs]
-  exact ⟨E, by linarith only [G, G1, N, hW, hrr, hs, sq0], R⟩
+  have E' : (5 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 ≤ 7 / 2 ^ 53 * r ^ 2 :=
+    mul_le_mul_of_nonneg_right (by
+      rw [div_le_div_iff_of_pos_right (by positivity)]; linarith only [hZ1]) sq0
+  have R : r ^ 2 ≤ 10 / 7 * |lo| + |sh| / 2 ^ 28 := by linarith only [G2, G3, G4, E, E', hW, sq0, hs]
+  exact ⟨E, by linarith only [G, G1, N, E', hW, hrr, hs, sq0], R⟩
 
 /-- The real-number part, for both kinds of cells. -/
-private theorem real {L r s sh W r2 q w lo m : ℝ} (hr : |r| ≤ 3 / 1024) (h0 : 1 / 2 ^ 62 ≤ |sh|)
+private theorem real {L r s sh W r2 q w lo m Z : ℝ} (hr : |r| ≤ 3 / 1024) (h0 : 1 / 2 ^ 62 ≤ |sh|)
     (hrs : |r| ≤ 4 * |sh|) (hrr : r ^ 2 ≤ |sh| / 100)
     (I : sh + W = s + r * (3248660424278399 / 2251799813685248 +
       1651415998432073 / 81129638414606681695789005144064))
@@ -296,17 +351,22 @@ private theorem real {L r s sh W r2 q w lo m : ℝ} (hr : |r| ≤ 3 / 1024) (h0 
         |sh| / 2 ^ 30)
     (hw : |w - W| ≤ |sh| / 2 ^ 81) (h2 : |r2 - r ^ 2| ≤ (1 / 2 ^ 52 + 1 / 2 ^ 58) * r ^ 2)
     (hq : |q - fQ r| ≤ 1 / 2 ^ 52 + 1 / 2 ^ 58)
-    (hlo : |lo - (r2 * q + w)| ≤ 1 / 4503599627370496 * |r2 * q + w| + 1 / 2 ^ 200)
+    (hlo : |lo - (r2 * q + w)| ≤ 1 / 4503599627370496 * |r2 * q + w| +
+      Z / 4503599627370496 * |r2 * q| + 1 / 2 ^ 200) (hZ : 0 ≤ Z) (hZ1 : Z ≤ 1001 / 1000)
     (hm : |m - (r2 * (-3248660424278399 / 4503599627370496) + sh)| ≤
-      1 / 4503599627370496 * |r2 * (-3248660424278399 / 4503599627370496) + sh| + 1 / 2 ^ 200) :
-    |lo| ≤ |sh| / 2 ^ 7 ∧ |sh + lo - L| ≤ 6 / 2 ^ 53 * r ^ 2 + |sh| / 2 ^ 79 ∧
+      1 / 4503599627370496 * |r2 * (-3248660424278399 / 4503599627370496) + sh| +
+      1001 / 1000 / 4503599627370496 * |r2 * (-3248660424278399 / 4503599627370496)| + 1 / 2 ^ 200) :
+    |lo| ≤ |sh| / 2 ^ 7 ∧ |sh + lo - L| ≤ (6 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 + |sh| / 2 ^ 79 ∧
       r ^ 2 ≤ 10 / 7 * |lo| + |sh| / 2 ^ 28 ∧ |m - (sh + lo)| ≤ 22 / 10000 * |lo| + |sh| / 2 ^ 28 :=
           by
   have hs := abs_nonneg sh
   have sq0 := sq_nonneg r
   have hF := fQ_near hr
   have hP := fQ_spec hr
-  obtain ⟨E, lo1, R⟩ := base hr h0 hrr hW hw h2 hq hlo
+  obtain ⟨E, lo1, R⟩ := base hr h0 hrr hW hw h2 hq hlo hZ hZ1
+  have E' : (5 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 ≤ 7 / 2 ^ 53 * r ^ 2 :=
+    mul_le_mul_of_nonneg_right (by
+      rw [div_le_div_iff_of_pos_right (by positivity)]; linarith only [hZ1]) sq0
   set c : ℝ := -3248660424278399 / 4503599627370496 with hc
   have c1 : |c| ≤ 7214 / 10000 := by rw [hc, abs_le]; constructor <;> norm_num
   clear_value c
@@ -325,7 +385,8 @@ private theorem real {L r s sh W r2 q w lo m : ℝ} (hr : |r| ≤ 3 / 1024) (h0 
         1651415998432073 / 81129638414606681695789005144064 - 1 / Real.log 2))
     have d := abs_add_le (s + Real.logb 2 (1 + r) - L) (r * (3248660424278399 / 2251799813685248 +
         1651415998432073 / 81129638414606681695789005144064 - 1 / Real.log 2))
-    linarith only [a, b, d, E, hP, hL, hC, hrs, hs, sq0]
+    have e : (6 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 = (5 + 3 / 2 * Z) / 2 ^ 53 * r ^ 2 + 1 / 2 ^ 53 * r ^ 2 := by ring
+    linarith only [a, b, d, E, hP, hL, hC, hrs, hs, sq0, e]
   · have p1 := pm h2 c1
     have p2 := pm (le_of_eq (abs_of_nonneg sq0) : |r ^ 2| ≤ r ^ 2) (by rw [abs_sub_comm]; exact hF :
         |c - fQ r| ≤ 142 / 100000)
@@ -341,20 +402,24 @@ private theorem real {L r s sh W r2 q w lo m : ℝ} (hr : |r| ≤ 3 / 1024) (h0 
     rw [show (r2 - r ^ 2) * c + r ^ 2 * c + sh = r2 * c + sh by ring] at f
     have g := abs_add_le ((r2 - r ^ 2) * c) (r ^ 2 * c)
     have t1 : |r2 * c + sh| ≤ 2 * |sh| := by linarith only [f, g, p1, p3, hrr, hs, sq0]
-    have t2 : |m - (r2 * c + sh)| ≤ |sh| / 2 ^ 50 := by linarith only [hm, t1, h0, hrr]
+    have tx : |r2 * c| ≤ |sh| := by
+      have g' := g
+      rw [show (r2 - r ^ 2) * c + r ^ 2 * c = r2 * c by ring] at g'
+      linarith only [p1, p3, g', hrr, hs, sq0]
+    have t2 : |m - (r2 * c + sh)| ≤ |sh| / 2 ^ 50 := by linarith only [hm, t1, tx, h0, hrr]
     have t3 : |(r2 - r ^ 2) * c + r ^ 2 * (c - fQ r)| ≤ 1421 / 1000000 * r ^ 2 := by
       linarith only [d, p1, p2, sq0]
     have t4 : |lo - (r ^ 2 * fQ r + W) + W| ≤ 1 / 1000000 * r ^ 2 + |sh| / 2 ^ 29 := by
-      linarith only [e, E, hW, sq0, hs]
+      linarith only [e, E, E', hW, sq0, hs]
     linarith only [a, b, t2, t3, t4, R, hs, abs_nonneg lo]
 
 /-- What both cases share, from the bounds of `q`, `r²`, `w` and `sh`. -/
-private theorem log_fin (md : Mode) {L s : ℝ} {r s0 ll : Binary64} {W : ℝ} (hr : |val r| ≤ 3 / 1024)
-    (fq : Fin64 (lQ md r)) (f2 : Fin64 (lR2 md r)) (fw : Fin64 (lW md r s0 ll))
+private theorem log_fin (md : Mode) (f : Bool) {L s : ℝ} {r s0 ll : Binary64} {W : ℝ} (hr : |val r| ≤ 3 / 1024)
+    (fq : Fin64 (lQ md f r)) (f2 : Fin64 (lR2 md r)) (fw : Fin64 (lW md f r s0 ll))
     (fsh : Fin64 (lSh md r s0))
-    (eq : |val (lQ md r) - fQ (val r)| ≤ 1 / 2 ^ 52 + 1 / 2 ^ 58) (bq : |fQ (val r)| ≤ 3 / 4)
+    (eq : |val (lQ md f r) - fQ (val r)| ≤ 1 / 2 ^ 52 + 1 / 2 ^ 58) (bq : |fQ (val r)| ≤ 3 / 4)
     (e2 : |val (lR2 md r) - val r ^ 2| ≤ (1 / 2 ^ 52 + 1 / 2 ^ 58) * val r ^ 2)
-    (ew : |val (lW md r s0 ll) - W| ≤ |val (lSh md r s0)| / 2 ^ 81)
+    (ew : |val (lW md f r s0 ll) - W| ≤ |val (lSh md r s0)| / 2 ^ 81)
     (bW : |W| ≤ |val (lSh md r s0)| / 2 ^ 30) (s1 : 1 / 2 ^ 62 ≤ |val (lSh md r s0)|)
     (s2 : |val (lSh md r s0)| ≤ 1101) (hrs : |val r| ≤ 4 * |val (lSh md r s0)|)
     (hrr : val r ^ 2 ≤ |val (lSh md r s0)| / 100)
@@ -362,7 +427,7 @@ private theorem log_fin (md : Mode) {L s : ℝ} {r s0 ll : Binary64} {W : ℝ} (
       1651415998432073 / 81129638414606681695789005144064))
     (hL : |s + Real.logb 2 (1 + val r) - L| ≤
       |val (lSh md r s0)| / 2 ^ 81 + 75 / 100 / 2 ^ 53 * val r ^ 2) :
-    LogOK L (val r) (lSh md r s0) (lLo md r s0 ll) (kM md r s0) := by
+    LogOK f L (val r) (lSh md r s0) (lLo md f r s0 ll) (kM md f r s0) := by
   have hr0 := abs_nonneg (val r)
   have hsq : |val r| ^ 2 = val r ^ 2 := sq_abs _
   have sq1 : val r ^ 2 ≤ 3 / 1024 * |val r| := by
@@ -374,8 +439,8 @@ private theorem log_fin (md : Mode) {L s : ℝ} {r s0 ll : Binary64} {W : ℝ} (
     have := abs_le_of_sub e2
     rw [abs_of_nonneg (sq_nonneg (val r))] at this
     linarith only [this, sq1, hr]
-  have bq' : |val (lQ md r)| ≤ 1 := by have := abs_le_of_sub eq; linarith only [this, bq]
-  have bw : |val (lW md r s0 ll)| ≤ 1 := by
+  have bq' : |val (lQ md f r)| ≤ 1 := by have := abs_le_of_sub eq; linarith only [this, bq]
+  have bw : |val (lW md f r s0 ll)| ≤ 1 := by
     have := abs_le_of_sub ew; linarith only [this, bW, s2]
   have c1 : |val (d64 wC2)| ≤ 1 := by rw [fc.2, abs_of_neg (by norm_num)]; norm_num
   have big : ∀ a b c : ℝ, |a| ≤ 1 → |b| ≤ 1 → |c| ≤ 1101 → |a * b + c| ≤ 2 ^ (1023 : ℤ) := by
@@ -389,14 +454,37 @@ private theorem log_fin (md : Mode) {L s : ℝ} {r s0 ll : Binary64} {W : ℝ} (
     refine (roundAtM_err md z).trans (add_le_add (le_of_eq ?_) ?_)
     · rw [u]; norm_num
     · rw [η]; norm_num
-  obtain ⟨fl, vl⟩ := fmaM_val md f2 fq fw (big _ _ _ b2 bq' (bw.trans (by norm_num)))
-  obtain ⟨fm, vm⟩ := fmaM_val md f2 fc.1 fsh (big _ _ _ b2 c1 s2)
-  have el := err (val (lR2 md r) * val (lQ md r) + val (lW md r s0 ll))
-  have em := err (val (lR2 md r) * val (d64 wC2) + val (lSh md r s0))
-  rw [← vl] at el
-  rw [← vm, fc.2] at em
-  obtain ⟨a, b, c, d⟩ := real hr s1 hrs hrr I hL bW ew e2 eq el em
-  exact ⟨fsh, fl, fm, s1, s2, a, b, c, d⟩
+  obtain ⟨fm, em, -⟩ := maM_err md f f2 fc.1 fsh b2 c1 s2 (by norm_num)
+  have em' : |val (kM md f r s0) - (val (lR2 md r) * (-3248660424278399 / 4503599627370496) +
+      val (lSh md r s0))| ≤ 1 / 4503599627370496 * |val (lR2 md r) * (-3248660424278399 / 4503599627370496) +
+        val (lSh md r s0)| + 1001 / 1000 / 4503599627370496 *
+        |val (lR2 md r) * (-3248660424278399 / 4503599627370496)| + 1 / 2 ^ 200 := by
+    rw [fc.2] at em
+    refine em.trans (add_le_add (le_of_eq (by norm_num)) ?_)
+    exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+  obtain ⟨fl, el⟩ : Fin64 (lLo md f r s0 ll) ∧ |val (lLo md f r s0 ll) -
+      (val (lR2 md r) * val (lQ md f r) + val (lW md f r s0 ll))| ≤
+      1 / 4503599627370496 * |val (lR2 md r) * val (lQ md f r) + val (lW md f r s0 ll)| +
+      (if f then 0 else 1001 / 1000) / 4503599627370496 * |val (lR2 md r) * val (lQ md f r)| +
+      1 / 2 ^ 200 := by
+    have small : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 200 :=
+      one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+    cases f with
+    | true =>
+      obtain ⟨g, v⟩ := fmaM_val md f2 fq fw (big _ _ _ b2 bq' (bw.trans (by norm_num)))
+      refine ⟨g, ?_⟩
+      have e := err (val (lR2 md r) * val (lQ md true r) + val (lW md true r s0 ll))
+      rw [← v] at e
+      rw [ite_eq_left rfl, zero_div, zero_mul, add_zero]; exact e
+    | false =>
+      obtain ⟨g, e, -⟩ := maM_err md false f2 fq fw b2 bq' bw (by norm_num)
+      refine ⟨g, ?_⟩
+      rw [ite_eq_right Bool.false_ne_true]
+      refine e.trans (add_le_add (add_le_add (le_of_eq (by norm_num)) (le_of_eq (by norm_num))) small)
+  obtain ⟨a, b, c, d⟩ := real hr s1 hrs hrr I hL bW ew e2 eq el (by split <;> norm_num)
+    (by split <;> norm_num) em'
+  refine ⟨fsh, fl, fm, s1, s2, a, b.trans (add_le_add_left (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)) _), c, d⟩
+  cases f <;> norm_num
 
 /-- `Mathri.Pow.F64.Fs.InL` with room for a low part computed in another mode, as the reduction of
 `rootn` does. -/
@@ -424,8 +512,8 @@ theorem _root_.Mathri.Pow.F64.Fs.InL.toM {L : ℝ} {r s0 ll : Binary64} (H : InL
   · exact .inr ⟨g, b1, b2, b3, b4.trans (by linarith only [b])⟩
 
 /-- **The logarithm, in every mode.** -/
-theorem log_spec (md : Mode) {L : ℝ} {r s0 ll : Binary64} (H : InLm L r s0 ll) :
-    LogOK L (val r) (lSh md r s0) (lLo md r s0 ll) (kM md r s0) := by
+theorem log_spec (md : Mode) (f : Bool) {L : ℝ} {r s0 ll : Binary64} (H : InLm L r s0 ll) :
+    LogOK f L (val r) (lSh md r s0) (lLo md f r s0 ll) (kM md f r s0) := by
   obtain ⟨fr, fs, ftl, hr, ⟨n, hn⟩, rge, cs⟩ := H
   have hr0 := abs_nonneg (val r)
   have ok : cfg.Ok |val r| := by
@@ -439,14 +527,14 @@ theorem log_spec (md : Mode) {L : ℝ} {r s0 ll : Binary64} (H : InLm L r s0 ll)
         rw [div_le_iff₀ (by positivity)] at h; exact h
   have gr : SL.AV.Good |val r| aR r (val r) := SL.good_exact fr (by push_cast; norm_num)
     (by push_cast; norm_num) hr0 (fun _ => ⟨n, by rw [hn]; field_simp⟩)
-  obtain ⟨i0, i5, i9⟩ := idealM md [ll, s0, r] (val ll) (val s0) (val r)
+  obtain ⟨i0, i5', i9'⟩ := idealM md f [ll, s0, r] (val ll) (val s0) (val r)
   have hsq : |val r| ^ 2 = val r ^ 2 := sq_abs _
   have sq1 : val r ^ 2 ≤ 3 / 1024 * |val r| := by
     rw [← hsq, sq]; exact mul_le_mul_of_nonneg_right hr hr0
-  have e0 : (SL.runM md fsOps [ll, s0, r]).getD 0 (SL.word 0) = lQ md r := rfl
-  have e5 : (SL.runM md fsOps [ll, s0, r]).getD 5 (SL.word 0) = lR2 md r := rfl
-  have e6 : (SL.runM md fsOps [ll, s0, r]).getD 6 (SL.word 0) = lW md r s0 ll := rfl
-  have e9 : (SL.runM md fsOps [ll, s0, r]).getD 9 (SL.word 0) = lSh md r s0 := rfl
+  have e0 : (SL.runM md (opsM f) [ll, s0, r]).getD 0 (SL.word 0) = lQ md f r := by cases f <;> rfl
+  have e5 : (SL.runM md (opsM f) [ll, s0, r]).getD (i5 f) (SL.word 0) = lR2 md r := by cases f <;> rfl
+  have e6 : (SL.runM md (opsM f) [ll, s0, r]).getD (i6 f) (SL.word 0) = lW md f r s0 ll := by cases f <;> rfl
+  have e9 : (SL.runM md (opsM f) [ll, s0, r]).getD (i9 f) (SL.word 0) = lSh md r s0 := by cases f <;> rfl
   rcases cs with ⟨z1, rne, z2, e⟩ | ⟨⟨k, hk⟩, b1, b2, b3, b4⟩
   · have gz : ∀ {v : Binary64}, Fin64 v → val v = 0 → SL.AV.Good |val r| aZ v (val v) :=
       fun f h => SL.good_exact f (by rw [h]; simp) (by rw [h]; simp) hr0
@@ -455,31 +543,31 @@ theorem log_spec (md : Mode) {L : ℝ} {r s0 ll : Binary64} (H : InLm L r s0 ll)
       ⟨SL.good_exact ftl (by push_cast; rw [pow_one]; exact z2.trans (le_of_eq (by ring))) (by
           simp) hr0
         (by norm_num), gz fs z1, gr, trivial⟩
-    obtain ⟨f0, a1, -, a2⟩ := chkM_spec md ok G certM.c0
-    obtain ⟨f5, -, -, a5⟩ := chkM_spec md ok G certM.c5
-    obtain ⟨f6, a6, -, a7⟩ := chkM_spec md ok G certM.c6
-    obtain ⟨f9, a8, a9, a10⟩ := chkM_spec md ok G certM.c9
+    obtain ⟨f0, a1, -, a2⟩ := chkM_spec md ok G (certM f).c0
+    obtain ⟨f5, -, -, a5⟩ := chkM_spec md ok G (certM f).c5
+    obtain ⟨f6, a6, -, a7⟩ := chkM_spec md ok G (certM f).c6
+    obtain ⟨f9, a8, a9, a10⟩ := chkM_spec md ok G (certM f).c9
     rw [i0] at a1 a2
-    rw [i5] at a5
+    rw [i5'] at a5
     rw [e0] at f0 a2; rw [e5] at f5 a5; rw [e6] at f6 a7; rw [e9] at f9 a10
-    generalize (SL.irunM md fsOps [ll, s0, r] [val ll, val s0, val r]).getD 6 0 = W at *
-    generalize (SL.irunM md fsOps [ll, s0, r] [val ll, val s0, val r]).getD 9 0 = Sh at *
+    generalize (SL.irunM md (opsM f) [ll, s0, r] [val ll, val s0, val r]).getD (i6 f) 0 = W at *
+    generalize (SL.irunM md (opsM f) [ll, s0, r] [val ll, val s0, val r]).getD (i9 f) 0 = Sh at *
     simp only [pow_one, pow_zero, mul_one, Nat.cast_zero, zero_div, zero_mul]
       at a1 a2 a6 a7 a8 a9 a10
     have eS : val (lSh md r s0) = Sh := by have := abs_nonpos_iff.1 a10; linarith only [this]
     have rg := rge.resolve_left rne
-    rw [← eS] at a8 a9 i9
+    rw [← eS] at a8 a9 i9'
     have a8' : |val (lSh md r s0)| ≤ 145 / 100 * |val r| :=
       a8.trans (mul_le_mul_of_nonneg_right (by norm_num) hr0)
     have a9' : 143 / 100 * |val r| ≤ |val (lSh md r s0)| :=
       le_trans (mul_le_mul_of_nonneg_right (by norm_num) hr0) a9
     have a6' : |W| ≤ 1 / 2 ^ 48 * |val r| := a6.trans (mul_le_mul_of_nonneg_right (by norm_num) hr0)
-    have a7' : |val (lW md r s0 ll) - W| ≤ 1 / 2 ^ 98 * |val r| :=
+    have a7' : |val (lW md f r s0 ll) - W| ≤ 1 / 2 ^ 98 * |val r| :=
       a7.trans (mul_le_mul_of_nonneg_right (by norm_num) hr0)
-    refine log_fin md hr f0 f5 f6 f9 (a2.trans (by norm_num)) (a1.trans (by norm_num)) ?_ (W := W)
+    refine log_fin md f hr f0 f5 f6 f9 (a2.trans (by norm_num)) (a1.trans (by norm_num)) ?_ (W := W)
       (by linarith only [a7', a9', hr0]) (by linarith only [a6', a9', hr0])
       (by linarith only [a9', rg]) (by linarith only [a8', hr]) (by linarith only [a9', hr0])
-      (by linarith only [sq1, a9', hr0]) i9 ?_
+      (by linarith only [sq1, a9', hr0]) i9' ?_
     · rw [show val r ^ 2 = val r * val r by ring] at hsq ⊢
       rw [hsq] at a5
       exact a5.trans (mul_le_mul_of_nonneg_right (by norm_num) (mul_self_nonneg _))
@@ -493,25 +581,25 @@ theorem log_spec (md : Mode) {L : ℝ} {r s0 ll : Binary64} (H : InLm L r s0 ll)
       rw [pow_zero, mul_one]
       refine le_trans ?_ b1
       norm_num
-    obtain ⟨f0, a1, -, a2⟩ := chkM_spec md ok G certM.n0
-    obtain ⟨f5, -, -, a5⟩ := chkM_spec md ok G certM.n5
-    obtain ⟨f6, a6, -, a7⟩ := chkM_spec md ok G certM.n6
-    obtain ⟨f9, a8, a9, a10⟩ := chkM_spec md ok G certM.n9
+    obtain ⟨f0, a1, -, a2⟩ := chkM_spec md ok G (certM f).n0
+    obtain ⟨f5, -, -, a5⟩ := chkM_spec md ok G (certM f).n5
+    obtain ⟨f6, a6, -, a7⟩ := chkM_spec md ok G (certM f).n6
+    obtain ⟨f9, a8, a9, a10⟩ := chkM_spec md ok G (certM f).n9
     rw [i0] at a1 a2
-    rw [i5] at a5
+    rw [i5'] at a5
     rw [e0] at f0 a2; rw [e5] at f5 a5; rw [e6] at f6 a7; rw [e9] at f9 a10
-    generalize (SL.irunM md fsOps [ll, s0, r] [val ll, val s0, val r]).getD 6 0 = W at *
-    generalize (SL.irunM md fsOps [ll, s0, r] [val ll, val s0, val r]).getD 9 0 = Sh at *
+    generalize (SL.irunM md (opsM f) [ll, s0, r] [val ll, val s0, val r]).getD (i6 f) 0 = W at *
+    generalize (SL.irunM md (opsM f) [ll, s0, r] [val ll, val s0, val r]).getD (i9 f) 0 = Sh at *
     simp only [pow_zero, mul_one, Nat.cast_zero, zero_div] at a1 a2 a6 a7 a8 a9 a10
     have eS : val (lSh md r s0) = Sh := by have := abs_nonpos_iff.1 a10; linarith only [this]
-    rw [← eS] at a8 a9 i9
+    rw [← eS] at a8 a9 i9'
     have a9' : 1 / 2 ^ 10 ≤ |val (lSh md r s0)| := le_trans (by norm_num) a9
     have a6' : |W| ≤ 1 / 2 ^ 40 := a6.trans (by norm_num)
-    have a7' : |val (lW md r s0 ll) - W| ≤ 1 / 2 ^ 91 := a7.trans (by norm_num)
-    refine log_fin md hr f0 f5 f6 f9 (a2.trans (by norm_num)) (a1.trans (by norm_num)) ?_ (W := W)
+    have a7' : |val (lW md f r s0 ll) - W| ≤ 1 / 2 ^ 91 := a7.trans (by norm_num)
+    refine log_fin md f hr f0 f5 f6 f9 (a2.trans (by norm_num)) (a1.trans (by norm_num)) ?_ (W := W)
       (by linarith only [a7', a9']) (by linarith only [a6', a9'])
       (by linarith only [a9']) (a8.trans (by norm_num)) (by linarith only [a9', hr])
-      (by linarith only [sq1, a9', hr]) i9
+      (by linarith only [sq1, a9', hr]) i9'
       (by linarith only [b4, a9'])
     rw [show val r ^ 2 = val r * val r by ring] at hsq ⊢
     rw [hsq] at a5

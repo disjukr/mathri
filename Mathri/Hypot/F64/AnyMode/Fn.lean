@@ -66,8 +66,9 @@ noncomputable def anKi (wa : BitVec 64) : Binary64 :=
 noncomputable def anC (wa wb : BitVec 64) : BitVec 64 :=
   if wb.toNat < (wa - 0x03c0000000000000#64).toNat then wb else wa - 0x03c0000000000000#64
 
-/-- The function with the ending `e` of the double-double. -/
-noncomputable def anG (e : Mode → Binary64 → Binary64 → Binary64) (m : Mode) (x y : Binary64) :
+/-- The function with the kernel `k` and the ending `e` of its double-double (`anKer` with FMA,
+`Mathri.Hypot.F64.AnyMode.NoFma.anKerNf` without). -/
+noncomputable def anG (k : Mode → Binary64 → Binary64 → Binary64 × Binary64) (e : Mode → Binary64 → Binary64 → Binary64) (m : Mode) (x y : Binary64) :
     Binary64 :=
   let wa := anHi x y
   let wb := anLo x y
@@ -76,7 +77,7 @@ noncomputable def anG (e : Mode → Binary64 → Binary64 → Binary64) (m : Mod
       ExecFloat.Binary.add (ExecFloat.Binary.ofNatBits wa.toNat)
         (ExecFloat.Binary.ofNatBits (anC wa wb).toNat) m
     else
-      let hl := anKer m (ExecFloat.Binary.mul (ExecFloat.Binary.ofNatBits wa.toNat) (anK wa) m)
+      let hl := k m (ExecFloat.Binary.mul (ExecFloat.Binary.ofNatBits wa.toNat) (anK wa) m)
         (ExecFloat.Binary.mul (ExecFloat.Binary.ofNatBits wb.toNat) (anK wa) m)
       ExecFloat.Binary.mul (e m hl.1 hl.2) (anKi wa) m
   else ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat
@@ -85,11 +86,11 @@ noncomputable def anG (e : Mode → Binary64 → Binary64 → Binary64) (m : Mod
 def wAnE : Nat := 0x3c00000000000000
 
 /-- The faithful function, or NaN. -/
-noncomputable def anF : Mode → Binary64 → Binary64 → Binary64 := anG fixDD
+noncomputable def anF : Mode → Binary64 → Binary64 → Binary64 := anG anKer fixDD
 
 /-- The rounded function, or NaN. -/
 noncomputable def anCR : Mode → Binary64 → Binary64 → Binary64 :=
-  anG fun m => zivDD m (ExecFloat.Binary.ofNatBits wAnE)
+  anG anKer fun m => zivDD m (ExecFloat.Binary.ofNatBits wAnE)
 
 /-! ## The programs -/
 
@@ -127,8 +128,11 @@ theorem anCall_evalM {Γ : List Ty} {t : Ty} (A B : Exp Γ .f64) (body : Exp (.f
   congrArg (fun p : Binary64 × Binary64 × Unit => body.evalM m pool (.cons p.2.1 (.cons p.1 ρ)))
     (anKerIR_evalM m pool (A.evalM m pool ρ) (B.evalM m pool ρ))
 
-/-- The program with the ending `e`, on `[y, x]`. -/
-def anIR (e : {Γ : List Ty} → Exp (.f64 :: .f64 :: Γ) .f64) : Exp [.f64, .f64] .f64 :=
+/-- A call of a kernel on `A` and `B`, then a body on `[l, h, …]`. -/
+abbrev KerCall := {Γ : List Ty} → {t : Ty} → Exp Γ .f64 → Exp Γ .f64 → Exp (.f64 :: .f64 :: Γ) t → Exp Γ t
+
+/-- The program with the kernel `ker` and the ending `e`, on `[y, x]`. -/
+def anIR (ker : KerCall) (e : {Γ : List Ty} → Exp (.f64 :: .f64 :: Γ) .f64) : Exp [.f64, .f64] .f64 :=
   .note (.rem "In the caller's rounding mode. wa >= wb are the words of |x|, |y|.") <|
     .let_ "wx" (.and (.bits64 (v# 1)) (.word 0x7fffffffffffffff#64))
   (.let_ "wy" (.and (.bits64 (v# 1)) (.word 0x7fffffffffffffff#64))
@@ -154,13 +158,13 @@ def anIR (e : {Γ : List Ty} → Exp (.f64 :: .f64 :: Γ) .f64) : Exp [.f64, .f6
                 (.f64 0x3ff0000000000000)) (.f64 0x6570000000000000))
           (.let_ "A" (.mul64 (.ofBits64 (v# 3)) (v# 1))
           (.let_ "B" (.mul64 (.ofBits64 (v# 3)) (v# 2))
-            (anCall (v# 1) (v# 0)
+            (ker (v# 1) (v# 0)
               (.let_ "r" e
                 (.mul64 (v# 0) (v# 5)))))))))
        (.ofBits64 (.word 0x7ff8000000000000#64)))))))
 
 /-- The faithful program. -/
-def anFn : Fn2D := ⟨"mathri_hypot_p0_any", anIR fixDDIR⟩
+def anFn : Fn2D := ⟨"mathri_hypot_p0_any", anIR anCall fixDDIR⟩
 
 theorem anFn_runM (m : Mode) (x y : Binary64) : anFn.runM m x y = anF m x y := by
   unfold anFn Fn2D.runM anF anG anIR
@@ -169,7 +173,7 @@ theorem anFn_runM (m : Mode) (x y : Binary64) : anFn.runM m x y = anF m x y := b
   rfl
 
 /-- The rounded program. -/
-def anCRFn : Fn2D := ⟨"mathri_hypot_cr_any", anIR (zivDDIR wAnE)⟩
+def anCRFn : Fn2D := ⟨"mathri_hypot_cr_any", anIR anCall (zivDDIR wAnE)⟩
 
 theorem anCRFn_runM (m : Mode) (x y : Binary64) : anCRFn.runM m x y = anCR m x y := by
   unfold anCRFn Fn2D.runM anCR anG anIR

@@ -94,11 +94,11 @@ def SignW (s : Binary64) : Prop := s = f64w wOne ∨ s = f64w wMOne
 private theorem cst {w : ℕ} {q : ℚ} (h : decodes w q = true) :
     Fin64 (f64w w) ∧ val (f64w w) = (q : ℝ) := of_decodes h
 
-private theorem ovf_val : Fin64 (f64w wOvf) ∧ val (f64w wOvf) = 128 + 1 / 2 ^ 6 := by
+theorem ovf_val : Fin64 (f64w wOvf) ∧ val (f64w wOvf) = 128 + 1 / 2 ^ 6 := by
   have := cst (w := wOvf) (q := 8193 / 64) (by decide +kernel)
   refine ⟨this.1, this.2.trans ?_⟩; norm_num
 
-private theorem und_val : Fin64 (f64w wUnd) ∧ val (f64w wUnd) = -150 - 1 / 2 ^ 6 := by
+theorem und_val : Fin64 (f64w wUnd) ∧ val (f64w wUnd) = -150 - 1 / 2 ^ 6 := by
   have := cst (w := wUnd) (q := -9601 / 64) (by decide +kernel)
   refine ⟨this.1, this.2.trans ?_⟩; norm_num
 
@@ -106,23 +106,23 @@ private theorem top_val : Fin64 (f64w wTop) ∧ val (f64w wTop) = 2 ^ 128 * (1 -
   have := cst (w := wTop) (q := 2 ^ 128 - 2 ^ 108) (by decide +kernel)
   refine ⟨this.1, this.2.trans ?_⟩; push_cast; norm_num
 
-private theorem lo_val : Fin64 (f64w wLoE) ∧ val (f64w wLoE) = 1 - 1 / 2 ^ 37 := by
+theorem lo_val : Fin64 (f64w wLoE) ∧ val (f64w wLoE) = 1 - 1 / 2 ^ 37 := by
   have := cst (w := wLoE) (q := 1 - 1 / 2 ^ 37) (by decide +kernel)
   refine ⟨this.1, this.2.trans ?_⟩; push_cast; ring
 
-private theorem hi_val : Fin64 (f64w wHiE) ∧ val (f64w wHiE) = 1 + 1 / 2 ^ 37 := by
+theorem hi_val : Fin64 (f64w wHiE) ∧ val (f64w wHiE) = 1 + 1 / 2 ^ 37 := by
   have := cst (w := wHiE) (q := 1 + 1 / 2 ^ 37) (by decide +kernel)
   refine ⟨this.1, this.2.trans ?_⟩; push_cast; ring
 
 /-- From `t ≥ 128 + 2^-6`, the exponent is at least `128`. -/
-private theorem big_X {t X : ℝ} (h : |t - X| ≤ 1 / 2 ^ 45 * |X|) (ht : 128 + 1 / 2 ^ 6 ≤ t) :
+theorem big_X {t X : ℝ} (h : |t - X| ≤ 1 / 2 ^ 45 * |X|) (ht : 128 + 1 / 2 ^ 6 ≤ t) :
     128 ≤ X := by
   obtain ⟨a, b⟩ := abs_le.1 h
   rcases le_total 0 X with h0 | h0
   · rw [abs_of_nonneg h0] at a b; norm_num at a b ht ⊢; linarith only [a, b, ht]
   · rw [abs_of_nonpos h0] at a b; norm_num at a b ht ⊢; linarith only [a, b, ht, h0]
 
-private theorem small_X {t X : ℝ} (h : |t - X| ≤ 1 / 2 ^ 45 * |X|) (ht : t < -150 - 1 / 2 ^ 6) :
+theorem small_X {t X : ℝ} (h : |t - X| ≤ 1 / 2 ^ 45 * |X|) (ht : t < -150 - 1 / 2 ^ 6) :
     X < -150 := by
   obtain ⟨a, b⟩ := abs_le.1 h
   rcases le_total 0 X with h0 | h0
@@ -130,7 +130,7 @@ private theorem small_X {t X : ℝ} (h : |t - X| ≤ 1 / 2 ^ 45 * |X|) (ht : t <
   · rw [abs_of_nonpos h0] at a b; norm_num at a b ht ⊢; linarith only [a, b, ht, h0]
 
 /-- Between the two, `E` is within `2^-38` of `2^X`, relatively to it. -/
-private theorem mid_E (m : Mode) {t : Binary64} {X : ℝ} (ft : Fin64 t)
+theorem mid_E (m : Mode) {t : Binary64} {X : ℝ} (ft : Fin64 t)
     (h : |val t - X| ≤ 1 / 2 ^ 45 * |X|) (hlo : -150 - 1 / 2 ^ 6 ≤ val t)
     (hhi : val t < 128 + 1 / 2 ^ 6) :
     Fin64 (expM m t) ∧ |val (expM m t) - (2 : ℝ) ^ X| ≤ 1 / 2 ^ 38 * (2 : ℝ) ^ X ∧
@@ -302,18 +302,13 @@ private theorem sign_big (m : Mode) {s : Binary64} (hs : SignW s) {v : ℝ} (hv 
       push_cast at this; exact this.2
     rw [e, neg_one_mul, h]; exact neg_big m hv
 
-/-- Within `2^-29` of `0`, `2^X` rounds like the representative of its side of `1`. -/
-private theorem tiny_spec (m : Mode) {t s : Binary64} {X : ℝ} (ft : Fin64 t) (hs : SignW s)
-    (X0 : X ≠ 0) (XB : |X| ≤ 2 ^ 140) (h : |val t - X| ≤ 1 / 2 ^ 45 * |X|)
-    (c : mul64M m t t < f64w wSqT) :
-    F32.IsRound m (val s * (2 : ℝ) ^ X)
-      (if t < f64w 0 then rndM m (mul64M m (f64w wDn) s)
-        else rndM m (mul64M m (f64w wUp) s)) := by
+/-- Where `t·t` is below `2^-60`, `2^X` is next to `1`, on the side of the sign of `t`. -/
+theorem tiny_near (m : Mode) {t : Binary64} {X : ℝ} (ft : Fin64 t) (X0 : X ≠ 0)
+    (XB : |X| ≤ 2 ^ 140) (h : |val t - X| ≤ 1 / 2 ^ 45 * |X|) (c : mul64M m t t < f64w wSqT) :
+    |(2 : ℝ) ^ X - 1| < 1 / 2 ^ 27 ∧ (t < f64w 0 ↔ X < 0) := by
   have hq := cst (w := wSqT) (q := 1 / 2 ^ 60) (by decide +kernel)
   have h0 := cst (w := 0) (q := 0) (by decide +kernel)
-  have hd := cst (w := wDn) (q := 1 - 1 / 2 ^ 40) (by decide +kernel)
-  have hu := cst (w := wUp) (q := 1 + 1 / 2 ^ 40) (by decide +kernel)
-  push_cast at hq h0 hd hu
+  push_cast at hq h0
   -- `|t| < 2^-30`
   have tb : |val t| < 1 / 2 ^ 30 := by
     by_contra g
@@ -354,6 +349,23 @@ private theorem tiny_spec (m : Mode) {t s : Binary64} {X : ℝ} (ft : Fin64 t) (
     · rw [abs_of_neg hX] at a b; exact ⟨fun _ => hX, fun _ => by linarith only [b, hX]⟩
     · rw [abs_of_pos hX] at a b
       exact ⟨fun g => by linarith only [a, g, hX], fun g => absurd hX (not_lt.2 g.le)⟩
+  refine ⟨near, ?_⟩
+  rw [lt_iff ft h0.1, h0.2]
+  exact sgn
+
+/-- Within `2^-29` of `0`, `2^X` rounds like the representative of its side of `1`. -/
+private theorem tiny_spec (m : Mode) {t s : Binary64} {X : ℝ} (ft : Fin64 t) (hs : SignW s)
+    (X0 : X ≠ 0) (XB : |X| ≤ 2 ^ 140) (h : |val t - X| ≤ 1 / 2 ^ 45 * |X|)
+    (c : mul64M m t t < f64w wSqT) :
+    F32.IsRound m (val s * (2 : ℝ) ^ X)
+      (if t < f64w 0 then rndM m (mul64M m (f64w wDn) s)
+        else rndM m (mul64M m (f64w wUp) s)) := by
+  have hd := cst (w := wDn) (q := 1 - 1 / 2 ^ 40) (by decide +kernel)
+  have hu := cst (w := wUp) (q := 1 + 1 / 2 ^ 40) (by decide +kernel)
+  push_cast at hd hu
+  obtain ⟨near, sgn⟩ := tiny_near m ft X0 XB h c
+  obtain ⟨n1, n2⟩ := abs_lt.1 near
+  have p := Mathri.Real.two_rpow_pos X
   have big : ∀ v : ℝ, v ≤ 2 → v ≤ F32.maxR := fun v hv =>
     hv.trans ((show (2 : ℝ) ≤ 2 ^ 128 * (1 - 1 / 2 ^ 20) by norm_num).trans maxR_ge)
   have g0 : F32.g25 (127 * 2 ^ 24) = 1 := by unfold F32.g25; norm_num
@@ -362,9 +374,7 @@ private theorem tiny_spec (m : Mode) {t s : Binary64} {X : ℝ} (ft : Fin64 t) (
   have gm1 : 127 * 2 ^ 24 - 1 + 1 = 127 * 2 ^ 24 := by norm_num
   by_cases g : t < f64w 0
   · rw [ite_eq_left g]
-    have gv := (lt_iff ft h0.1).1 g
-    rw [h0.2] at gv
-    have hX := sgn.1 gv
+    have hX := sgn.1 g
     have below : (2 : ℝ) ^ X < 1 := by
       have := Mathri.Real.two_rpow_lt hX; rwa [Real.rpow_zero] at this
     refine sign_cell m (127 * 2 ^ 24 - 1) hd.1 hs ?_ ?_ (by rw [hd.2]; exact big _ (by norm_num))
@@ -374,8 +384,7 @@ private theorem tiny_spec (m : Mode) {t s : Binary64} {X : ℝ} (ft : Fin64 t) (
     · rw [gm]; linarith only [n1]
     · rw [gm1, g0]; exact below
   · rw [ite_eq_right g]
-    have hX : 0 < X := lt_of_le_of_ne (not_lt.1 fun c' => g ((lt_iff ft h0.1).2 (by
-      rw [h0.2]; exact sgn.2 c'))) X0.symm
+    have hX : 0 < X := lt_of_le_of_ne (not_lt.1 fun c' => g (sgn.2 c')) X0.symm
     have above : 1 < (2 : ℝ) ^ X := by
       have := Mathri.Real.two_rpow_lt hX; rwa [Real.rpow_zero] at this
     refine sign_cell m (127 * 2 ^ 24) hu.1 hs ?_ ?_ (by rw [hu.2]; exact big _ (by norm_num))
@@ -384,6 +393,75 @@ private theorem tiny_spec (m : Mode) {t s : Binary64} {X : ℝ} (ft : Fin64 t) (
     · rw [g1, hu.2]; norm_num
     · rw [g0]; exact above
     · rw [g1]; linarith only [n2]
+
+/-- The ends `E·(1 ∓ 2^-37)` of the middle range bracket `2^X`. -/
+theorem mid_ends (m : Mode) {t : Binary64} {X : ℝ} (ft : Fin64 t)
+    (h : |val t - X| ≤ 1 / 2 ^ 45 * |X|) (hlo : -150 - 1 / 2 ^ 6 ≤ val t)
+    (hhi : val t < 128 + 1 / 2 ^ 6) :
+    Fin64 (mul64M m (expM m t) (f64w wLoE)) ∧ Fin64 (mul64M m (expM m t) (f64w wHiE)) ∧
+      (2 : ℝ) ^ X / 2 ≤ val (mul64M m (expM m t) (f64w wLoE)) ∧
+      val (mul64M m (expM m t) (f64w wLoE)) ≤ (2 : ℝ) ^ X ∧
+      (2 : ℝ) ^ X ≤ val (mul64M m (expM m t) (f64w wHiE)) ∧
+      val (mul64M m (expM m t) (f64w wHiE)) ≤ 2 * (2 : ℝ) ^ X ∧ (2 : ℝ) ^ (-152 : ℝ) ≤ (2 : ℝ) ^ X := by
+  have pX := Mathri.Real.two_rpow_pos X
+  obtain ⟨fl, vl⟩ := lo_val
+  obtain ⟨fh, vh⟩ := hi_val
+  obtain ⟨fE, eE, lE⟩ := mid_E m ft h hlo hhi
+  have Xtop : X ≤ 130 := by
+    obtain ⟨a, b⟩ := abs_le.1 h
+    norm_num at hhi
+    rcases le_total 0 X with h0 | h0
+    · rw [abs_of_nonneg h0] at a b; norm_num at a b; linarith only [a, b, hhi, h0]
+    · linarith only [h0]
+  generalize expM m t = E at fE eE ⊢
+  have lE' := lE
+  generalize hv : (2 : ℝ) ^ X = v at eE lE pX ⊢
+  have v0 : (1 : ℝ) / 2 ^ 152 ≤ v := le_trans (le_of_eq (by
+    rw [show (-152 : ℝ) = ((-152 : ℤ) : ℝ) by norm_num, Real.rpow_intCast, zpow_neg, one_div]
+    norm_num)) lE
+  obtain ⟨e1, e2⟩ := abs_le.1 eE
+  have Ep : 0 < val E := by linarith only [e1, pX]
+  have Eb : val E ≤ 2 * v := by linarith only [e2, pX]
+  have hu : 2 * u = 1 / 2 ^ 52 := by norm_num [u]
+  have hη : 2 * η ≤ v / 2 ^ 100 := by
+    have : (η : ℝ) ≤ 1 / 2 ^ 900 := by
+      unfold η
+      rw [one_div, ← zpow_natCast, ← zpow_neg]
+      exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
+    have := div_le_div_of_nonneg_right v0 (by positivity : (0 : ℝ) ≤ 2 ^ 100)
+    norm_num at this ⊢
+    linarith only [this]
+  have mulE : ∀ c : Binary64, Fin64 c → 0 ≤ val c → val c ≤ 2 → val E * val c ≤ 2 ^ 200 →
+      Fin64 (mul64M m E c) ∧
+        |val (mul64M m E c) - val E * val c| ≤ 1 / 2 ^ 52 * (val E * val c) + v / 2 ^ 100 := by
+    intro c fc c0 c2 hb
+    have pr : 0 ≤ val E * val c := mul_nonneg Ep.le c0
+    obtain ⟨f, e⟩ := mulM_err m fE fc (by
+      rw [abs_of_nonneg pr]; exact hb.trans (by
+        rw [show (2 : ℝ) ^ (1023 : ℤ) = 2 ^ (1023 : ℕ) by norm_cast]
+        exact pow_le_pow_right₀ (by norm_num) (by norm_num)))
+    rw [hu, abs_of_nonneg pr] at e
+    exact ⟨f, e.trans (add_le_add le_rfl hη)⟩
+  have Etop : val E ≤ 2 ^ 150 := by
+    have : v ≤ 2 ^ 130 := by
+      rw [← hv]
+      refine (Real.rpow_le_rpow_of_exponent_le (by norm_num) Xtop).trans (by norm_num)
+    linarith only [Eb, this, (by norm_num : (2 : ℝ) * 2 ^ 130 ≤ 2 ^ 150)]
+  obtain ⟨f2, m2⟩ := mulE _ fh (by rw [vh]; norm_num) (by rw [vh]; norm_num) (by
+    rw [vh]; norm_num at Etop ⊢; linarith only [Etop])
+  obtain ⟨f1, m1⟩ := mulE _ fl (by rw [vl]; norm_num) (by rw [vl]; norm_num) (by
+    rw [vl]; norm_num at Etop ⊢; linarith only [Etop, Ep])
+  set a1 := mul64M m E (f64w wLoE) with ha1
+  set a2 := mul64M m E (f64w wHiE) with ha2
+  rw [vl] at m1
+  rw [vh] at m2
+  obtain ⟨l1, l2⟩ := abs_le.1 m1
+  obtain ⟨h1, h2⟩ := abs_le.1 m2
+  have av : val a1 ≤ v := by norm_num at l2 e2 ⊢; linarith only [l2, e2, pX, Eb]
+  have va : v ≤ val a2 := by norm_num at h1 e1 ⊢; linarith only [h1, e1, pX, Eb]
+  have a10 : v / 2 ≤ val a1 := by norm_num at l1 e1 ⊢; linarith only [l1, e1, pX, Eb]
+  have a2u : val a2 ≤ 2 * v := by norm_num at h2 e2 ⊢; linarith only [h2, e2, pX, Eb]
+  exact ⟨f1, f2, a10, av, va, a2u, hv ▸ lE'⟩
 
 /-- **The faithful ending.** -/
 theorem pnM_spec (m : Mode) {t : Binary64} {X : ℝ} {p : ℤ} (hp : 0 ≤ p) (ft : Fin64 t)
@@ -480,42 +558,10 @@ theorem crM_spec (m : Mode) {t s : Binary64} {X : ℝ} {fb : Binary32} (ft : Fin
     · rw [ite_eq_right c2]
       have c2' : -150 - 1 / 2 ^ 6 ≤ val t := by
         rw [← vu]; exact le_of_not_gt fun g => c2 ((lt_iff ft fu).2 g)
-      obtain ⟨fE, eE, lE⟩ := mid_E m ft h c2' c1'
+      obtain ⟨f1, f2, b1, av, va, -, -⟩ := mid_ends m ft h c2' c1'
       dsimp only
-      have Xtop : X ≤ 130 := by
-        obtain ⟨a, b⟩ := abs_le.1 h
-        norm_num at c1'
-        rcases le_total 0 X with h0 | h0
-        · rw [abs_of_nonneg h0] at a b; norm_num at a b; linarith only [a, b, c1', h0]
-        · linarith only [h0]
-      generalize expM m t = E at fE eE ⊢
-      generalize hv : (2 : ℝ) ^ X = v at eE lE pX hfb ⊢
-      have v0 : (1 : ℝ) / 2 ^ 152 ≤ v := le_trans (le_of_eq (by
-        rw [show (-152 : ℝ) = ((-152 : ℤ) : ℝ) by norm_num, Real.rpow_intCast, zpow_neg, one_div]
-        norm_num)) lE
-      obtain ⟨e1, e2⟩ := abs_le.1 eE
-      have Ep : 0 < val E := by linarith only [e1, pX]
-      have Eb : val E ≤ 2 * v := by linarith only [e2, pX]
-      have hu : 2 * u = 1 / 2 ^ 52 := by norm_num [u]
-      have hη : 2 * η ≤ v / 2 ^ 100 := by
-        have : (η : ℝ) ≤ 1 / 2 ^ 900 := by
-          unfold η
-          rw [one_div, ← zpow_natCast, ← zpow_neg]
-          exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
-        have := div_le_div_of_nonneg_right v0 (by positivity : (0 : ℝ) ≤ 2 ^ 100)
-        norm_num at this ⊢
-        linarith only [this]
-      have mulE : ∀ c : Binary64, Fin64 c → 0 ≤ val c → val c ≤ 2 → val E * val c ≤ 2 ^ 200 →
-          Fin64 (mul64M m E c) ∧
-            |val (mul64M m E c) - val E * val c| ≤ 1 / 2 ^ 52 * (val E * val c) + v / 2 ^ 100 := by
-        intro c fc c0 c2 hb
-        have pr : 0 ≤ val E * val c := mul_nonneg Ep.le c0
-        obtain ⟨f, e⟩ := mulM_err m fE fc (by
-          rw [abs_of_nonneg pr]; exact hb.trans (by
-            rw [show (2 : ℝ) ^ (1023 : ℤ) = 2 ^ (1023 : ℕ) by norm_cast]
-            exact pow_le_pow_right₀ (by norm_num) (by norm_num)))
-        rw [hu, abs_of_nonneg pr] at e
-        exact ⟨f, e.trans (add_le_add le_rfl hη)⟩
+      generalize expM m t = E at f1 f2 b1 av va ⊢
+      generalize hv : (2 : ℝ) ^ X = v at b1 av va pX hfb ⊢
       by_cases c3 : mul64M m E (f64w wHiE) < f64w wTop
       swap
       · rw [ite_eq_right c3]; exact hfb
@@ -523,27 +569,11 @@ theorem crM_spec (m : Mode) {t s : Binary64} {X : ℝ} {fb : Binary32} (ft : Fin
       by_cases c5 : E < f64w wSub
       · rw [ite_eq_left c5]; exact hfb
       rw [ite_eq_right c5]
-      -- `E` is small: `t` is below `129`
-      have Etop : val E ≤ 2 ^ 150 := by
-        have : v ≤ 2 ^ 130 := by
-          rw [← hv]
-          refine (Real.rpow_le_rpow_of_exponent_le (by norm_num) Xtop).trans (by norm_num)
-        linarith only [Eb, this, (by norm_num : (2 : ℝ) * 2 ^ 130 ≤ 2 ^ 150)]
-      obtain ⟨f2, m2⟩ := mulE _ fh (by rw [vh]; norm_num) (by rw [vh]; norm_num) (by
-        rw [vh]; norm_num at Etop ⊢; linarith only [Etop])
-      obtain ⟨f1, m1⟩ := mulE _ fl (by rw [vl]; norm_num) (by rw [vl]; norm_num) (by
-        rw [vl]; norm_num at Etop ⊢; linarith only [Etop, Ep])
       have c3' := (lt_iff f2 fT).1 c3
       rw [vT] at c3'
       set a1 := mul64M m E (f64w wLoE) with ha1
       set a2 := mul64M m E (f64w wHiE) with ha2
-      rw [vl] at m1
-      rw [vh] at m2
-      obtain ⟨l1, l2⟩ := abs_le.1 m1
-      obtain ⟨h1, h2⟩ := abs_le.1 m2
-      have av : val a1 ≤ v := by norm_num at l2 e2 ⊢; linarith only [l2, e2, pX, Eb]
-      have va : v ≤ val a2 := by norm_num at h1 e1 ⊢; linarith only [h1, e1, pX, Eb]
-      have a10 : 0 < val a1 := by norm_num at l1 e1 ⊢; linarith only [l1, e1, pX, Eb]
+      have a10 : 0 < val a1 := by linarith only [b1, pX]
       have a2m : val a2 ≤ F32.maxR := c3'.le.trans maxR_ge
       have vm : v ≤ F32.maxR := va.trans a2m
       by_cases c4 : BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (rndM m (mul64M m a1 s))) =

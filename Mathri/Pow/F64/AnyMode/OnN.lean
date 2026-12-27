@@ -89,12 +89,13 @@ theorem xPos_spec {r : Binary64} (h : xPos.evalM m consts (.cons r (.cons n (.co
 
 end
 
-/-- A positive binary64 is itself rounded, in every mode. -/
-theorem isRound_self (m : Mode) {x : Binary64} (fx : Fin64 x) (x0 : 0 < val x) : IsRound m (val x) x := by
+/-- A nonzero binary64 is itself rounded, in every mode. -/
+theorem isRound_self (m : Mode) {x : Binary64} (fx : Fin64 x) (x0 : val x ≠ 0) :
+    IsRound m (val x) x := by
   have e : Model.roundAt fmt (val x) m = val x := roundAtM_of_onGrid m (onGrid_val fx)
   unfold IsRound
   rw [e, ite_eq_left (show |val x| ≤ maxR from Model.abs_toReal_le_posMaxFinite_of_isFinite _ fx)]
-  exact ⟨fx, rfl, fun h => absurd h x0.ne'⟩
+  exact ⟨fx, rfl, fun h => absurd h x0⟩
 
 theorem oneE_spec (m : Mode) (r x : Binary64) (n : BitVec 64) :
     oneE.evalM m consts (.cons r (.cons n (.cons x .nil))) = ExecFloat.Binary.ofNatBits 0x3ff0000000000000 :=
@@ -105,7 +106,7 @@ theorem isRound_one (m : Mode) :
   have h := of_decodes (w := 0x3ff0000000000000) (q := 1) (by decide +kernel)
   have v : val (ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) = 1 := by
     rw [h.2]; norm_num
-  have := isRound_self m h.1 (by rw [v]; exact one_pos)
+  have := isRound_self m h.1 (by rw [v]; exact one_ne_zero)
   rwa [v] at this
 
 end Mathri.Pow.F64.AnyMode

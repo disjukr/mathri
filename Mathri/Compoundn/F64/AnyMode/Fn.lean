@@ -14,6 +14,7 @@ import Mathri.Pow.F64.CR.FastPoly
 import Mathri.F64.Err
 import Mathri.F64.ModeDD
 import Mathri.F64.ModeDiv
+public import Mathri.F64.ProdM
 import Mathri.F64.FastSum
 import Mathri.F64.EFT
 import Mathri.Real.Log2
@@ -34,7 +35,7 @@ set_option exponentiation.threshold 2000
 /-! ## The values -/
 
 section
-variable (m : Mode) (T : List (BitVec 64)) (x : Binary64)
+variable (m : Mode) (f : Bool) (T : List (BitVec 64)) (x : Binary64)
 
 /-- `1 + x` in the mode. -/
 noncomputable def xM : Binary64 := ExecFloat.Binary.add (d64 w1) x m
@@ -44,36 +45,41 @@ noncomputable def tM : Binary64 :=
     (ExecFloat.Binary.sub (xM m x) (if x < d64 w1 then d64 w1 else x) m) m
 noncomputable def tqM : Binary64 := ExecFloat.Binary.div (tM m x) (xM m x) m
 /-- `r`: `x` itself around `1`. -/
-noncomputable def rC : Binary64 := if cnO (xM m x) then x else rM m T (xM m x)
+noncomputable def rC : Binary64 := if cnO (xM m x) then x else rM m f T (xM m x)
 /-- The low part, with `t/(X·log 2)`. -/
 noncomputable def llC : Binary64 :=
   if cnO (xM m x) then d64 0
-  else ExecFloat.Binary.fma (tqM m x) (d64 wC1h) (llM T (xM m x)) m
+  else Mathri.F64.maM m f (tqM m x) (d64 wC1h) (llM T (xM m x))
 
 end
 
 /-! ## The program -/
 
-/-- NaN outside the guard of the fast path of `compoundn`; else `X = 1 + x`, `t/X`, the reduction
-of `X` and the kernel. -/
-def compoundnIR (T E : List (BitVec 64))
+/-- `X = 1 + x`, `t/X`, the reduction of `X` and the kernel, on `[n, x]`, ending with `fin`, or with `out`
+out of the kernel's range. -/
+def cnRedIR (f : Bool) (T E : List (BitVec 64)) {τ : Ty}
+    (fin : (Δ : List Ty) → Exp (.f64 :: .f64 :: .f64 :: Δ) τ)
+    (out : (Δ : List Ty) → Exp (.f64 :: .f64 :: Δ) τ) : Exp [.u64, .f64] τ :=
+  .note (.rem "X = 1 + x rounded; t = 1 + x - X from the exact X - 1 or X - x") <|
+    .let_ "X" (.add64 (.f64 w1) (v# 1))
+  (.let_ "a" (.ite (.lt64 (v# 2) (.f64 w1)) (v# 2) (.f64 w1))
+  (.let_ "b" (.ite (.lt64 (v# 3) (.f64 w1)) (.f64 w1) (v# 3))
+  (.let_ "tq" (.div64 (.sub64 (v# 1) (.sub64 (v# 2) (v# 0))) (v# 2))
+  (.let_ "" (v# 3)
+    (ddInIR (!f) T
+      (.note (.rem "In the cells around 1, r = x itself and the low part is 0") <|
+        .let_ "o" (.eq (.shr (v# 4) 45) (.word wOne))
+      (.let_ "r1" (.ite (v# 0) (v# 13) (v# 3))
+      (.let_ "l1" (.ite (v# 1) (.f64 0) (Mathri.F64.maIR f (v# 9) (.f64 wC1h) (v# 2)))
+      (.let_ "y" (.cvt64 (v# 14))
+        (.unpack (ts := [.f64, .f64, .f64, .f64]) (names := ["y", "r", "s0", "ll"])
+          (.tcons (v# 0) (.tcons (v# 2) (.tcons (v# 5) (.tcons (v# 1) .tnil))))
+          (kIRt f E fin out)))))))))))
+
+/-- NaN outside the guard of the fast path of `compoundn`; else `cnRedIR`. -/
+def compoundnIR (f : Bool) (T E : List (BitVec 64))
     (fin : (Δ : List Ty) → Exp (.f64 :: .f64 :: .f64 :: Δ) .f64) : Exp [.u64, .f64] .f64 :=
-  .ite cnG
-    (.note (.rem "X = 1 + x rounded; t = 1 + x - X from the exact X - 1 or X - x") <|
-      .let_ "X" (.add64 (.f64 w1) (v# 1))
-    (.let_ "a" (.ite (.lt64 (v# 2) (.f64 w1)) (v# 2) (.f64 w1))
-    (.let_ "b" (.ite (.lt64 (v# 3) (.f64 w1)) (.f64 w1) (v# 3))
-    (.let_ "tq" (.div64 (.sub64 (v# 1) (.sub64 (v# 2) (v# 0))) (v# 2))
-    (.let_ "" (v# 3)
-      (ddInIR false T
-        (.note (.rem "In the cells around 1, r = x itself and the low part is 0") <|
-          .let_ "o" (.eq (.shr (v# 4) 45) (.word wOne))
-        (.let_ "r1" (.ite (v# 0) (v# 13) (v# 3))
-        (.let_ "l1" (.ite (v# 1) (.f64 0) (.fma64 (v# 9) (.f64 wC1h) (v# 2)))
-        (.let_ "y" (.cvt64 (v# 14))
-          (.unpack (ts := [.f64, .f64, .f64, .f64]) (names := ["y", "r", "s0", "ll"])
-            (.tcons (v# 0) (.tcons (v# 2) (.tcons (v# 5) (.tcons (v# 1) .tnil))))
-            (kIR E fin))))))))))))
+  .ite cnG (cnRedIR f T E fin fun _ => .ofBits64 (.word 0x7ff8000000000000#64))
     (.ofBits64 (.word 0x7ff8000000000000#64))
 
 /-- The guard. -/
@@ -83,41 +89,60 @@ def cnDom (x : Binary64) (n : BitVec 64) : Bool :=
 private theorem cnG_evalM (m : Mode) (pool : Nat → Binary32) (x : Binary64) (n : BitVec 64) :
     cnG.evalM m pool (.cons n (.cons x .nil)) = cnDom x n := rfl
 
-theorem compoundnIR_evalM (T E : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32)
+theorem cnRedIR_evalM (f : Bool) (T E : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32) {τ : Ty}
+    (fin : (Δ : List Ty) → Exp (.f64 :: .f64 :: .f64 :: Δ) τ)
+    (out : (Δ : List Ty) → Exp (.f64 :: .f64 :: Δ) τ)
+    (F : Binary64 → Binary64 → Binary64 → τ.denote) (O : Binary64 → Binary64 → τ.denote)
+    (hF : ∀ (Δ : List Ty) (h l tl : Binary64) (ρ : Env Δ),
+      (fin Δ).evalM m pool (.cons l (.cons h (.cons tl ρ))) = F h l tl)
+    (hO : ∀ (Δ : List Ty) (tl th : Binary64) (ρ : Env Δ),
+      (out Δ).evalM m pool (.cons tl (.cons th ρ)) = O th tl)
+    (x : Binary64) (n : BitVec 64) :
+    (cnRedIR f T E fin out).evalM m pool (.cons n (.cons x .nil)) =
+      if kRange (kTh m (cvt64M m n) (rC m f T x) (s0M m T (xM m x)))
+          (kTl m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x)) then
+        F (kH E m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x))
+          (kL E m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x))
+          (kTl m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x))
+      else O (kTh m (cvt64M m n) (rC m f T x) (s0M m T (xM m x)))
+        (kTl m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x)) := by
+  cases f <;> simp only [cnRedIR, Exp.evalM, Env.get, ddInIR, Mathri.Pow.F64.Dd.rIR,
+    Env.pushT, List.reverseAux, kIRt_evalM _ E m pool fin out F O hF hO, decide_eq_true_eq, maIR_evalM,
+    Bool.not_true, Bool.not_false] <;> unfold rC llC cnO <;> simp only [decide_eq_true_eq] <;> rfl
+
+theorem compoundnIR_evalM (f : Bool) (T E : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32)
     (fin : (Δ : List Ty) → Exp (.f64 :: .f64 :: .f64 :: Δ) .f64)
     (F : Binary64 → Binary64 → Binary64 → Binary64)
     (hF : ∀ (Δ : List Ty) (h l tl : Binary64) (ρ : Env Δ),
       (fin Δ).evalM m pool (.cons l (.cons h (.cons tl ρ))) = F h l tl)
     (x : Binary64) (n : BitVec 64) :
-    (compoundnIR T E fin).evalM m pool (.cons n (.cons x .nil)) =
+    (compoundnIR f T E fin).evalM m pool (.cons n (.cons x .nil)) =
       if cnDom x n = true then
-        kRun E m (cvt64M m n) (rC m T x) (s0M m T (xM m x)) (llC m T x) F else nanD := by
-  simp only [compoundnIR, Exp.evalM, cnG_evalM, Env.get, ddInIR, Mathri.Pow.F64.Dd.rIR,
-    Env.pushT, List.reverseAux, kIR_evalM E m pool fin F hF, decide_eq_true_eq]
-  unfold rC llC cnO
-  simp only [decide_eq_true_eq]
+        kRun E m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x) F else nanD := by
+  simp only [compoundnIR, Exp.evalM, cnG_evalM]
+  rw [cnRedIR_evalM f T E m pool fin _ F (fun _ _ => nanD) hF (fun _ _ _ _ => rfl)]
   rfl
 
 /-- The faithful program. -/
-def compoundnFixFn (T E : List (BitVec 64)) (name : String) : Fn2ND :=
-  ⟨name, compoundnIR T E fun _ => fixDDIR⟩
+def compoundnFixFn (f : Bool) (T E : List (BitVec 64)) (name : String) : Fn2ND :=
+  ⟨name, compoundnIR f T E fun _ => fixDDIR⟩
 
 /-- The rounded program. -/
-def compoundnCrFn (T E : List (BitVec 64)) (name : String) : Fn2ND :=
-  ⟨name, compoundnIR T E fun _ => zivVIR⟩
+def compoundnCrFn (f : Bool) (T E : List (BitVec 64)) (name : String) : Fn2ND :=
+  ⟨name, compoundnIR f T E fun _ => zivVIR f⟩
 
-theorem compoundnFixFn_runM (T E : List (BitVec 64)) (name : String) (m : Mode) (x : Binary64)
+theorem compoundnFixFn_runM (f : Bool) (T E : List (BitVec 64)) (name : String) (m : Mode) (x : Binary64)
     (n : BitVec 64) :
-    (compoundnFixFn T E name).runM m x n = if cnDom x n = true then
-      kRun E m (cvt64M m n) (rC m T x) (s0M m T (xM m x)) (llC m T x) (fun h l _ => fixDD m h l)
+    (compoundnFixFn f T E name).runM m x n = if cnDom x n = true then
+      kRun E m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x) (fun h l _ => fixDD m h l)
       else nanD := by
-  exact compoundnIR_evalM T E m _ _ (fun h l _ => fixDD m h l) (fun _ _ _ _ _ => rfl) x n
+  exact compoundnIR_evalM f T E m _ _ (fun h l _ => fixDD m h l) (fun _ _ _ _ _ => rfl) x n
 
-theorem compoundnCrFn_runM (T E : List (BitVec 64)) (name : String) (m : Mode) (x : Binary64)
+theorem compoundnCrFn_runM (f : Bool) (T E : List (BitVec 64)) (name : String) (m : Mode) (x : Binary64)
     (n : BitVec 64) :
-    (compoundnCrFn T E name).runM m x n = if cnDom x n = true then
-      kRun E m (cvt64M m n) (rC m T x) (s0M m T (xM m x)) (llC m T x) (zivV m) else nanD := by
-  exact compoundnIR_evalM T E m _ _ (zivV m) (fun _ h l tl ρ => zivVIR_evalM m _ h l tl ρ) x n
+    (compoundnCrFn f T E name).runM m x n = if cnDom x n = true then
+      kRun E m f (cvt64M m n) (rC m f T x) (s0M m T (xM m x)) (llC m f T x) (zivV m f) else nanD := by
+  exact compoundnIR_evalM f T E m _ _ (zivV m f) (fun _ h l tl ρ => zivVIR_evalM m f _ h l tl ρ) x n
 
 /-! ## The reduction -/
 
@@ -350,11 +375,11 @@ private theorem cells {X : Binary64} (fX : Fin64 X) (hX : (2 : ℝ) ^ (-1022 : �
     exact ho (hu.2 ⟨by omega, o2 s0⟩)
 
 /-- **The reduction**: `(r, s0, ll)` stands for `log2(1 + x)`. -/
-theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n = true) :
+theorem compoundn_red (md : Mode) (f : Bool) {x : Binary64} {n : BitVec 64} (h : cnDom x n = true) :
     Fin64 x ∧ -1 < val x ∧ val x ≠ 0 ∧ n ≠ 0#64 ∧ Fin64 (cvt64M md n) ∧
       val (cvt64M md n) = n.toInt ∧ 1 / 2 ^ 70 ≤ |val (cvt64M md n)| ∧
       |val (cvt64M md n)| ≤ 2 ^ 64 ∧
-      InLm (Real.logb 2 (1 + val x)) (rC md T0 x) (s0M md T0 (xM md x)) (llC md T0 x) := by
+      InLm (Real.logb 2 (1 + val x)) (rC md f T0 x) (s0M md T0 (xM md x)) (llC md f T0 x) := by
   have hg : cnG.evalP Mathri.Pow.F64.Fs.P0 (.cons n (.cons x .nil)) = true := h
   have hT : ddTabOK T0 = true := Mathri.Pow.F64.CR.DdData.ok
   obtain ⟨fx, x1, x2, x3, hn0, hn⟩ := cnG_dom hg
@@ -380,9 +405,9 @@ theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n 
   have hXn : (2 : ℝ) ^ (-1022 : ℤ) ≤ val (xM md x) :=
     le_trans (le_trans (zpow_le_zpow_right₀ (by norm_num) (by norm_num : (-1022 : ℤ) ≤ -53))
       (by norm_num)) X1
-  obtain ⟨fr, vr, fs, vs, vl⟩ := Mathri.Pow.F64.AnyMode.red_m md hT fX hXn
+  obtain ⟨fr, vr, fs, vs, vl⟩ := Mathri.Pow.F64.AnyMode.red_m md f hT fX hXn
   have I := Mathri.Pow.F64.Dd.ddIn_specR false hT fX hXn
-  have er : val (rM md T0 (xM md x)) = val (Mathri.Pow.F64.Dd.rOf false T0 (xM md x)) :=
+  have er : val (rM md f T0 (xM md x)) = val (Mathri.Pow.F64.Dd.rOf false T0 (xM md x)) :=
     vr.trans (Mathri.Pow.F64.Dd.rOf_val false hT fX hXn).2.symm
   set X := val (xM md x) with hXd
   set τ := (1 + val x - X) / X with hτ
@@ -397,8 +422,8 @@ theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n 
     rw [e, Real.logb_mul X0.ne' p.ne']
   rcases cells fX hXn with ⟨ho, hs0, hX1⟩ | ⟨ho, hs0⟩
   · -- around `1`
-    have er' : rC md T0 x = x := by unfold rC; rw [ho]; rfl
-    have el' : llC md T0 x = d64 0 := by unfold llC; rw [ho]; rfl
+    have er' : rC md f T0 x = x := by unfold rC; rw [ho]; rfl
+    have el' : llC md f T0 x = d64 0 := by unfold llC; rw [ho]; rfl
     rw [er', el']
     have xb : |val x| ≤ 28 / 10000 := by
       have e : val x = (X - 1) + τ * X := by
@@ -419,9 +444,9 @@ theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n 
     · rw [zero_val.2, abs_zero]; positivity
     · rw [zero_val.2, zero_add, sub_self, abs_zero]; positivity
   · -- elsewhere
-    have er' : rC md T0 x = rM md T0 (xM md x) := by unfold rC; rw [ho]; rfl
-    have el' : llC md T0 x = ExecFloat.Binary.fma (tqM md x) (d64 wC1h)
-        (llM T0 (xM md x)) md := by unfold llC; rw [ho]; rfl
+    have er' : rC md f T0 x = rM md f T0 (xM md x) := by unfold rC; rw [ho]; rfl
+    have el' : llC md f T0 x = Mathri.F64.maM md f (tqM md x) (d64 wC1h)
+        (llM T0 (xM md x)) := by unfold llC; rw [ho]; rfl
     rw [er', el']
     obtain ⟨-, -, ft, hr, ⟨g, hgr⟩, cs⟩ := I
     rw [← er] at hr hgr cs
@@ -446,14 +471,20 @@ theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n 
     have small : |tq * C1 + l0| ≤ 1 / 2 ^ 42 := by
       refine a1.trans ((add_le_add ptq b3).trans ?_)
       norm_num
-    obtain ⟨fl, vll⟩ := fmaM_val (a := tqM md x) (b := d64 wC1h) (c := llM T0 (xM md x)) md
-      fq c1.1 ft (by
-        rw [c1.2, ← htq, ← hl0]
-        exact big (small.trans (le_trans (by norm_num) (one_le_pow₀ (by norm_num)))))
-    rw [c1.2, ← htq, ← hl0] at vll
-    have ell := rnd md (tq * C1 + l0)
-    rw [← vll] at ell
-    set ll := val (ExecFloat.Binary.fma (tqM md x) (d64 wC1h) (llM T0 (xM md x)) md) with hll
+    obtain ⟨fl, ell0, -⟩ := maM_err md f (a := tqM md x) (b := d64 wC1h) (c := llM T0 (xM md x))
+      fq c1.1 ft (A := 1 / 2 ^ 50) (B := 3 / 2) (C := 1 / 2 ^ 43) (by rw [← htq]; exact btq)
+      (by rw [c1.2]; exact bC) (by rw [← hl0]; exact b3) (by norm_num)
+    rw [c1.2, ← htq, ← hl0] at ell0
+    set ll := val (Mathri.F64.maM md f (tqM md x) (d64 wC1h) (llM T0 (xM md x))) with hll
+    have ell : |ll - (tq * C1 + l0)| ≤ 1 / 4503599627370496 * |tq * C1 + l0| + 1 / 2 ^ 100 := by
+      have e5 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 200 :=
+        one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+      have k := mul_le_mul_of_nonneg_left ptq (show (0 : ℝ) ≤ 1001 / 1000 / 2 ^ 52 by positivity)
+      have c : (1001 : ℝ) / 1000 / 2 ^ 52 * (1 / 2 ^ 50 * (3 / 2)) + 1 / 2 ^ 200 ≤ 1 / 2 ^ 100 := by
+        norm_num
+      have a : (1 : ℝ) / 2 ^ 52 = 1 / 4503599627370496 := by norm_num
+      rw [a] at ell0
+      linarith only [ell0, k, c, e5]
     have bll : |ll| ≤ 1 / 2 ^ 41 := by
       have := abs_le_of_sub ell
       refine this.trans ?_
@@ -471,7 +502,7 @@ theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n 
         exact div_le_div_of_nonneg_right h1 (by positivity)
     rw [← hll, split]
     set S := val (s0M md T0 (xM md x))
-    set ℓ := Real.logb 2 (1 + val (rM md T0 (xM md x)))
+    set ℓ := Real.logb 2 (1 + val (rM md f T0 (xM md x)))
     -- the low part against `log2(1 + τ)`
     have q : |tq * C1 - Real.logb 2 (1 + τ)| ≤ 1 / 2 ^ 99 := by
       have h1 := log_tiny bτ
@@ -507,7 +538,7 @@ theorem compoundn_red (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n 
     rw [show S + l0 + ℓ - Real.logb 2 X +
         ((ll - (tq * C1 + l0)) + (tq * C1 - Real.logb 2 (1 + τ))) =
       S + ll + ℓ - (Real.logb 2 X + Real.logb 2 (1 + τ)) by ring] at t1
-    have sq0 := sq_nonneg (val (rM md T0 (xM md x)))
+    have sq0 := sq_nonneg (val (rM md f T0 (xM md x)))
     norm_num at t1 t2 b4 ell small q ⊢
     linarith only [t1, t2, b4, ell, small, q, sq0]
 

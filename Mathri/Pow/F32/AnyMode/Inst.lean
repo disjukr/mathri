@@ -188,10 +188,10 @@ private theorem fb_spec (m : Mode) {x y : Binary32} (hx : F32.Fin32 x) (x0 : 0 <
   exact F64.rndM_isRound m fs s0 sm s0 rfl
 
 /-- **The correctly rounded program** is NaN, or `x^y` rounded in the mode, on its domain. -/
-private theorem cr_spec (name : String) (m : Mode) (x y : Binary32) :
-    ExecFloat.Binary.isNaN ((crFn false name).runM m x y) = true ∨
+private theorem cr_spec (nf : Bool) (name : String) (m : Mode) (x y : Binary32) :
+    ExecFloat.Binary.isNaN ((crFn nf name).runM m x y) = true ∨
       (F32.Fin32 x ∧ F32.Fin32 y ∧ 0 < F32.val x ∧
-        F32.IsRound m (powR (F32.val x) (F32.val y)) ((crFn false name).runM m x y)) := by
+        F32.IsRound m (powR (F32.val x) (F32.val y)) ((crFn nf name).runM m x y)) := by
   rw [cr_run]
   unfold powfCrM
   by_cases g : powfG'.evalP P0 (.cons y (.cons x .nil)) = true
@@ -199,7 +199,7 @@ private theorem cr_spec (name : String) (m : Mode) (x y : Binary32) :
   · rw [ite_eq_right g]; exact .inl nanF_isNaN
   rw [ite_eq_left g]
   obtain ⟨fx, x0, -, fy, -⟩ := powfG'_ends g
-  obtain ⟨ft, et, X0, XB⟩ := powT_spec false m tabOK g
+  obtain ⟨ft, et, X0, XB⟩ := powT_spec nf m tabOK g
   have v1 : val (f64w wOne) = 1 := by
     have := F64.of_decodes (w := wOne) (q := 1) (by decide +kernel)
     push_cast at this; exact this.2
@@ -210,37 +210,41 @@ private theorem cr_spec (name : String) (m : Mode) (x y : Binary32) :
   · rw [v1, one_mul, two_X x0] at c
     exact .inr ⟨fx, fy, x0, c⟩
 
-/-- `mathri_powf_cr` outside round-to-nearest. -/
-def powfDir : TryDir where
+/-- `mathri_powf_cr` outside round-to-nearest: with FMA, or without (`nf`). -/
+def powfTryDir (nf : Bool) (name thm : String) : TryDir where
   k := .f32x2
   func := "powf"
   F := .mk fun p : ℝ × ℝ => powR p.1 p.2
   dom p := p.1 ≠ 0 ∧ (0 < p.1 ∨ IsInt p.2)
-  alt := crFn false "mathri_powf_cr_any"
+  alt := crFn nf name
   anyMode m _ d := by
-    change ExecFloat.Binary.isNaN ((crFn false "mathri_powf_cr_any").runM m d.1 d.2) = true ∨ _
-    refine (cr_spec _ m d.1 d.2).imp_right fun ⟨fx, fy, x0, r⟩ => ?_
+    change ExecFloat.Binary.isNaN ((crFn nf name).runM m d.1 d.2) = true ∨ _
+    refine (cr_spec nf _ m d.1 d.2).imp_right fun ⟨fx, fy, x0, r⟩ => ?_
     refine ⟨⟨fx, fy⟩, ⟨x0.ne', .inl x0⟩, ?_⟩
     change F32.IsRound m ((Erased.mk fun p : ℝ × ℝ => powR p.1 p.2).out (F32.val d.1, F32.val d.2))
-      ((crFn false "mathri_powf_cr_any").runM m d.1 d.2)
+      ((crFn nf name).runM m d.1 d.2)
     rw [Erased.out_mk]; exact r
-  theorem_ := "Mathri.Pow.F32.Any.powfDir"
+  theorem_ := thm
 
-/-- `mathri_powrf_cr` outside round-to-nearest. -/
-def powrfDir : TryDir where
+/-- `mathri_powrf_cr` outside round-to-nearest, as `powfTryDir`. -/
+def powrfTryDir (nf : Bool) (name thm : String) : TryDir where
   k := .f32x2
   func := "powrf"
   F := .mk fun p : ℝ × ℝ => powR p.1 p.2
   dom p := 0 < p.1
-  alt := crFn false "mathri_powrf_cr_any"
+  alt := crFn nf name
   anyMode m _ d := by
-    change ExecFloat.Binary.isNaN ((crFn false "mathri_powrf_cr_any").runM m d.1 d.2) = true ∨ _
-    refine (cr_spec _ m d.1 d.2).imp_right fun ⟨fx, fy, x0, r⟩ => ?_
+    change ExecFloat.Binary.isNaN ((crFn nf name).runM m d.1 d.2) = true ∨ _
+    refine (cr_spec nf _ m d.1 d.2).imp_right fun ⟨fx, fy, x0, r⟩ => ?_
     refine ⟨⟨fx, fy⟩, x0, ?_⟩
     change F32.IsRound m ((Erased.mk fun p : ℝ × ℝ => powR p.1 p.2).out (F32.val d.1, F32.val d.2))
-      ((crFn false "mathri_powrf_cr_any").runM m d.1 d.2)
+      ((crFn nf name).runM m d.1 d.2)
     rw [Erased.out_mk]; exact r
-  theorem_ := "Mathri.Pow.F32.Any.powrfDir"
+  theorem_ := thm
+
+def powfDir : TryDir := powfTryDir false "mathri_powf_cr_any" "Mathri.Pow.F32.Any.powfDir"
+
+def powrfDir : TryDir := powrfTryDir false "mathri_powrf_cr_any" "Mathri.Pow.F32.Any.powrfDir"
 
 /-! ## The instances -/
 
@@ -289,6 +293,12 @@ def powrf_p14 : TryMode := tryPowrf P14.NoFma.powrf_p14 (by decide) true
   "mathri_powrf_p14_nofma_any" "Mathri.Pow.F32.Any.NoFma.powrf_p14"
 def powrf_p14_f64 : TryMode := tryPowrf ClampInst.NoFma.powrf_p14_f64 (by decide) true
   "mathri_powrf_p14_f64_nofma_any" "Mathri.Pow.F32.Any.NoFma.powrf_p14_f64"
+
+def powfDir : TryDir :=
+  powfTryDir true "mathri_powf_cr_nofma_any" "Mathri.Pow.F32.Any.NoFma.powfDir"
+
+def powrfDir : TryDir :=
+  powrfTryDir true "mathri_powrf_cr_nofma_any" "Mathri.Pow.F32.Any.NoFma.powrfDir"
 
 end NoFma
 

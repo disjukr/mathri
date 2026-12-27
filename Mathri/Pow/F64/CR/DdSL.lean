@@ -27,7 +27,7 @@ noncomputable def Op.idealG : Op → ℝ → List ℝ → List ℝ
   | .fma a b c, _, Xs => [a.ideal Xs * b.ideal Xs + c.ideal Xs]
   | .div a b, _, Xs => [a.ideal Xs / b.ideal Xs]
   | .sum2 a b, p, Xs => [a.ideal Xs + b.ideal Xs - p, p]
-  | .prod2 a b, p, Xs => [a.ideal Xs * b.ideal Xs - p, p]
+  | .prod2 a b, p, Xs | .dek2 a b, p, Xs => [a.ideal Xs * b.ideal Xs - p, p]
 
 /-- `irun` with the first values of `sum2` and `prod2` from a list (one place for each operation). -/
 noncomputable def irunG : List Op → List ℝ → List ℝ → List ℝ
@@ -42,6 +42,7 @@ theorem irun_eq : ∀ (os : List Op) (xs : List Binary64) (Xs : List ℝ),
       cases o with
       | sum2 a b => exact ⟨val (a.get xs + b.get xs), rfl⟩
       | prod2 a b => exact ⟨val (a.get xs * b.get xs), rfl⟩
+      | dek2 a b => exact ⟨val (a.get xs * b.get xs), rfl⟩
       | _ => exact ⟨0, rfl⟩
     obtain ⟨p, hp⟩ := h
     obtain ⟨ps, hps⟩ := irun_eq os (o.eval xs ++ xs) (o.idealG p Xs ++ Xs)
