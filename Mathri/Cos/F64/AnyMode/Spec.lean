@@ -1,0 +1,105 @@
+/-
+`cos` in the directed modes for `|x| < 2^29`: the programs of `Mathri.Sin.F64.AnyMode.Fn` at the row
+`k + 64`. `anF` is faithful (`anCos_spec`), `anCR` NaN or `cos x` rounded in the mode (`anCos_cr`).
+-/
+module
+
+public import Mathri.Sin.F64.AnyMode.Spec
+public import Mathri.Cos.Promise
+import Mathri.Cos.F64.Lower
+import Mathri.Sin.F64.RelLower
+import Mathri.F64.Bits
+import Mathri.F64.Err
+
+@[expose] public section
+
+namespace Mathri.Cos
+
+open Mathri.IR Mathri.F64 Mathri.Sin FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+
+private theorem cos_low {x : ℝ} (hg : OnGrid x) (hhi : |x| < 2 ^ 29) :
+    1 / 2 ^ 70 ≤ |Real.cos x| ∧ |x| ≤ 2 ^ 84 * |Real.cos x| := by
+  rcases lt_or_ge |x| 1 with h | h
+  · have h1 := Real.one_sub_sq_div_two_le_cos (x := x)
+    have h2 : x ^ 2 ≤ 1 := by rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg x) h.le
+    have h3 := le_abs_self (Real.cos x)
+    constructor <;> linarith only [h1, h2, h3, h]
+  · have h1 := sc_lower_rel hg h (hhi.trans (by norm_num))
+    have h2 := mul_le_of_le_one_left (abs_nonneg (Real.cos x)) (Real.abs_sin_le_one x)
+    refine ⟨(by norm_num : (1 : ℝ) / 2 ^ 70 ≤ 1 / 2 ^ 61).trans (d1_cos_lower hg (hhi.trans ?_)),
+      by linarith only [h1, h2, abs_nonneg x]⟩
+    rw [show (2 : ℝ) ^ 29 = 2 ^ (29 : ℤ) by norm_cast]
+    exact zpow_lt_zpow_right₀ (by norm_num) (by norm_num)
+
+private theorem sin_row (x : ℝ) : Real.sin (x + (64#32).toNat * Real.pi / 128) = Real.cos x := by
+  rw [show x + (64#32).toNat * Real.pi / 128 = x + Real.pi / 2 by
+    rw [show (64#32).toNat = 64 from rfl]; push_cast; ring, Real.sin_add_pi_div_two]
+
+/-- **`cos` in the directed modes**, faithful. -/
+theorem anCos_spec {T : D1Tab} (hok : T.ok = true)
+    (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) {m : Mode}
+    (hm : m = .down ∨ m = .up ∨ m = .towardZero) {x : Binary64} (hc : alt64Cond wAnHi x) :
+    Fin64 (anF T.ws true m x) ∧
+      |val (anF T.ws true m x) - Real.cos (val x)| ≤ ulp (Real.cos (val x)) := by
+  obtain ⟨hx, hhi⟩ := anHi_cond hc
+  by_cases h : alt64Cond wAnLo x
+  · rw [anF_lo h]
+    simp only [ite_true]
+    obtain ⟨f1, v1⟩ := of_decodes (w := 0x3ff0000000000000) (q := 1) (by decide +kernel)
+    refine ⟨f1, ?_⟩
+    rw [v1]
+    have hb := (anLo_cond hx).1 h
+    have h1 := Real.one_sub_sq_div_two_le_cos (x := val x)
+    have h2 := Real.cos_le_one (val x)
+    have h3 : val x ^ 2 ≤ 1 / 2 ^ 54 := by
+      rw [← sq_abs]
+      calc |val x| ^ 2 ≤ (1 / 2 ^ 27) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hb.le 2
+        _ = _ := by norm_num
+    refine le_trans ?_ (ulp_ge _)
+    push_cast
+    rw [abs_of_nonneg (by linarith only [h2]), abs_of_nonneg (by linarith only [h1, h3]),
+      show (2 : ℝ) ^ (-53 : ℤ) = 1 / 2 ^ 53 by norm_num]
+    linarith only [h1, h3]
+  · have hlo := (anLo_cond hx).2 h
+    obtain ⟨h1, h2⟩ := cos_low (onGrid_val hx) hhi
+    have := anFix_near hok hcr hm 64#32 hx hlo hhi (by rwa [sin_row]) (by rwa [sin_row])
+    rw [sin_row] at this
+    rw [anF_hi h]
+    exact this
+
+/-- **`cos` in any mode**, rounded in the mode or NaN, from `2^-27`. -/
+theorem anCos_cr {T : D1Tab} (hok : T.ok = true)
+    (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (m : Mode) {x : Binary64}
+    (hl : ¬ alt64Cond wAnLo x) (hc : alt64Cond wAnHi x) :
+    anCR T.ws true m x = ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat ∨
+      IsRound m (Real.cos (val x)) (anCR T.ws true m x) := by
+  obtain ⟨hx, hhi⟩ := anHi_cond hc
+  obtain ⟨h1, h2⟩ := cos_low (onGrid_val hx) hhi
+  have := anZiv_near hok hcr m 64#32 hx ((anLo_cond hx).2 hl) hhi (by rwa [sin_row]) (by rwa [sin_row])
+  rwa [sin_row] at this
+
+/-- A program of `cos` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `anFn` on `|x| < 2^29`
+(`Mathri.AltMode64`). -/
+theorem cos_alt64_spec {f : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : CosSpec64 f.run p) {T : D1Tab}
+    (hok : T.ok = true) (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (name : String)
+    (m : Mode) (hm : m.InC) : CosSpec64 (f.runAlt64 (anFn T.ws true name) wAnHi m) p := by
+  obtain ⟨h1, h2⟩ := hf
+  have key : ∀ x, f.runAlt64 (anFn T.ws true name) wAnHi m x = f.run x ∨
+      (alt64Cond wAnHi x ∧ (m = .down ∨ m = .up ∨ m = .towardZero) ∧
+        f.runAlt64 (anFn T.ws true name) wAnHi m x = anF T.ws true m x) := by
+    intro x
+    unfold Fn1D.runAlt64
+    split_ifs with h
+    · exact .inr ⟨h.2, hm.resolve_left h.1, anFn_runM ..⟩
+    · exact .inl rfl
+  refine ⟨fun x hx => ?_, fun x hx => ?_⟩
+  · rcases key x with h | ⟨hc, hd, h⟩ <;> rw [h]
+    · exact h1 x hx
+    · obtain ⟨g1, g2⟩ := anCos_spec hok hcr hd hc
+      refine ⟨g1, g2.trans (le_mul_of_one_le_left ?_ (one_le_zpow₀ (by norm_num) hp))⟩
+      exact (mul_nonneg (by positivity) (abs_nonneg _)).trans (ulp_ge _)
+  · rcases key x with h | ⟨hc, -, -⟩
+    · rw [h]; exact h2 x hx
+    · exact absurd (anHi_cond hc).1 hx
+
+end Mathri.Cos
