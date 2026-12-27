@@ -1,147 +1,29 @@
-/* A binary32 atan2pi (FN, first argument y) against MPFR (mpfr_atan2pi) on random and hard pairs.
+/* The pairs and the special results of binary32 atan2pif (Mathri.Atanpi.Atan2piSpec32), the first argument y.
+ * On a zero or an infinity the result is C's value rounded to nearest, as MPFR has it: atan2pif(±0, -0), atan2pif(±∞, -∞), ….
+ *
+ * The pairs: random words; close exponents; every quadrant near the axes and the diagonals; the
+ * ratios 2^-70 … 2^0 (the constants near 1/2 and 1 of the fallback below 2^-40, the scaled
+ * accurate path of x > 0, |y| ≤ |x|); the continued-fraction convergents of tan(πm) for random
+ * midpoints and binary32 values m (the hard cases of rounding to nearest and of the directed
+ * roundings, which fail Ziv's test or the gate of the interval version and run the fallback);
+ * subnormals; the special words.
+ *
+ * Every program of the function runs on every pair, in each mode it is tested in, against one
+ * computation of the reference: tests/onepass_run.h, which also says what a result must be.
+ *
+ * Usage: random_atan2pif N THREADS
+ * Build: tools/checklib.py (onepass).
+ */
+#define F32
+#define ARGS2
+#include "onepass.h"
 
-   P < 0 (cr): bit for bit against RN(atan2(y, x)/pi).
-   P >= 0 (pN): within 2^P ulp of atan2(y, x)/pi (Mathri.Atanpi.Atan2piSpec32).
-   Both: NaN on a NaN; zeros and infinities bit for bit against RN of C23's values (as MPFR has
-   them: atan2pi(±0, -0) = ±1, atan2pi(±∞, -∞) = ±3/4, …).
-   With -DMATHRI_TEST_DIR (P < 0, a function correctly rounded in every mode, Mathri.Dir32Of2; build
-   with -frounding-math): also in RD, RU and RZ, bit for bit against the rounding of that mode, on
-   every pair but the NaNs. With -DMATHRI_TEST_ANY (P >= 0, a function proved in every mode,
-   Mathri.AnyMode32Of2; build with -frounding-math): also in RD, RU and RZ, within 2^P ulp, the
-   zeros and infinities as in RN.
-   With -DMATHRI_TEST_IN (FN an interval version, mathri_f32_in FN(float, float)): lo = RD and
-   hi = RU of atan2(y, x)/pi, bit for bit (Mathri.Atanpi.Atan2piSpec32In: a strict enclosure on
-   finite nonzero pairs, [v, v] where the value v is a binary32 (|y| = |x|), the ends of C23's values
-   elsewhere); [NaN, NaN] on a NaN.
-
-   The pairs: random words; close exponents; every quadrant near the axes and the diagonals; the
-   ratios 2^-70 … 2^0 (the constants near 1/2 and 1 of the fallback below 2^-40, the scaled
-   accurate path of x > 0, |y| ≤ |x|); the continued-fraction convergents of tan(πm) for random
-   midpoints and binary32 values m (the hard cases of rounding to nearest and of the directed
-   roundings, which fail Ziv's test or the gate of the interval version and run the fallback);
-   subnormals; the special words.
-
-   cc -O2 -DFN=mathri_atan2pif_cr -DP=-1 random_atan2pif.c mathri.o -lmpfr -lgmp; ./a.out [N] */
-#include <fenv.h>
-#include <math.h>
-#include <stdint.h> /* before mpfr.h: mpfr_get_uj */
-#include <mpfr.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-#ifdef MATHRI_TEST_IN
-typedef struct mathri_f32_in { float lo, hi; } mathri_f32_in;
-mathri_f32_in FN(float, float);
-#else
-float FN(float, float);
-#endif
+/* The pairs come from one thread. */
+static uint64_t st = 12345;
+static uint64_t rnd64(void) { return next(&st); }
+static void check(T x, T y);
 
 typedef unsigned __int128 u128;
-
-static uint32_t b32(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
-static float f32(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
-
-static uint64_t st = 12345;
-static uint64_t rnd64(void) {
-  uint64_t z = (st += 0x9e3779b97f4a7c15u);
-  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9u;
-  z = (z ^ (z >> 27)) * 0x94d049bb133111ebu;
-  return z ^ (z >> 31);
-}
-
-static mpfr_t mx, my, mh, mt, mu, mw;
-static long nbad, ntest, nhard;
-
-static void bad(float y, float x, float got, const char *why) {
-  if (nbad++ < 20)
-    printf("BAD %s: y=%a x=%a got=%a\n", why, (double)y, (double)x, (double)got);
-}
-
-/* the rounding of atan2(y, x)/pi to binary32 in the mode r, by MPFR (correct to 24 bits in the binary32
-   exponent range) */
-static float atan2_r(mpfr_rnd_t r) {
-  mpfr_set_emin(-148);
-  mpfr_set_emax(128);
-  int tern = mpfr_atan2pi(mw, my, mx, r);
-  mpfr_subnormalize(mw, tern, r);
-  mpfr_set_emin(mpfr_get_emin_min());
-  mpfr_set_emax(mpfr_get_emax_max());
-  return mpfr_get_flt(mw, r);
-}
-
-#ifdef MATHRI_TEST_IN
-static void check(float y, float x) {
-  mathri_f32_in got = FN(y, x);
-  ntest++;
-  if (isnan(x) || isnan(y)) {
-    if (!isnan(got.lo) || !isnan(got.hi)) bad(y, x, got.lo, "nan lo");
-    return;
-  }
-  mpfr_set_flt(mx, x, MPFR_RNDN);
-  mpfr_set_flt(my, y, MPFR_RNDN);
-  float lo = atan2_r(MPFR_RNDD), hi = atan2_r(MPFR_RNDU);
-  if (b32(got.lo) != b32(lo)) bad(y, x, got.lo, "lo");
-  if (b32(got.hi) != b32(hi)) bad(y, x, got.hi, "hi");
-}
-#else
-#if defined MATHRI_TEST_DIR || defined MATHRI_TEST_ANY
-static const int dmodes[3] = {FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO};
-#ifdef MATHRI_TEST_DIR
-static const mpfr_rnd_t dmpfr[3] = {MPFR_RNDD, MPFR_RNDU, MPFR_RNDZ};
-#endif
-static const char *dname[3] = {"RD", "RU", "RZ"};
-#endif
-
-#if P >= 0
-/* got within 2^P ulp of atan2(y, x)/pi, with y, x in my, mx */
-static int close_p(float got) {
-  mpfr_atan2pi(mh, my, mx, MPFR_RNDN); /* 64 bits */
-  /* ulp(h) = 2^max(E - 23, -149), 2^E <= |h| < 2^(E+1) */
-  long E = mpfr_get_exp(mh) - 1;
-  long ue = E - 23 < -149 ? -149 : E - 23;
-  mpfr_set_ui_2exp(mu, 1, ue + P, MPFR_RNDN); /* 2^P ulp(h) */
-  mpfr_set_flt(mt, got, MPFR_RNDN);
-  mpfr_sub(mt, mt, mh, MPFR_RNDN);
-  mpfr_abs(mt, mt, MPFR_RNDN);
-  return !isnan(got) && !isinf(got) && mpfr_cmp(mt, mu) <= 0;
-}
-#endif
-
-static void check(float y, float x) {
-  float got = FN(y, x);
-  ntest++;
-  if (isnan(x) || isnan(y)) {
-    if (!isnan(got)) bad(y, x, got, "nan");
-    return;
-  }
-  mpfr_set_flt(mx, x, MPFR_RNDN);
-  mpfr_set_flt(my, y, MPFR_RNDN);
-  float want = atan2_r(MPFR_RNDN);
-#if P < 0
-  if (b32(got) != b32(want)) bad(y, x, got, "cr");
-#ifdef MATHRI_TEST_DIR
-  for (int k = 0; k < 3; k++) {
-    fesetround(dmodes[k]);
-    float g = FN(y, x);
-    fesetround(FE_TONEAREST);
-    if (b32(g) != b32(atan2_r(dmpfr[k]))) bad(y, x, g, dname[k]);
-  }
-#endif
-#else
-  int special = x == 0 || y == 0 || isinf(x) || isinf(y);
-  if (special ? b32(got) != b32(want) : !close_p(got)) bad(y, x, got, special ? "special" : "ulp");
-#ifdef MATHRI_TEST_ANY
-  for (int k = 0; k < 3; k++) {
-    fesetround(dmodes[k]);
-    float g = FN(y, x);
-    fesetround(FE_TONEAREST);
-    if (special ? b32(g) != b32(want) : !close_p(g)) bad(y, x, g, dname[k]);
-  }
-#endif
-#endif
-}
-#endif
 
 /* (±y, ±x) */
 static void check4(float y, float x) {
@@ -159,9 +41,9 @@ static float scaled(uint64_t Y, int e) { return (float)ldexp((double)Y, e); }
    pi2 holds π. */
 static void hard(mpfr_t m, mpfr_t b, mpfr_t t, mpfr_t pi2) {
   uint32_t w = 0x32000000u + (uint32_t)(rnd64() % (0x3f7fffffu - 0x32000000u));
-  mpfr_set_flt(m, f32(w), MPFR_RNDN);
+  mpfr_set_flt(m, of_bits(w), MPFR_RNDN);
   if (rnd64() & 1) { /* a midpoint (round to nearest), else the value (directed roundings) */
-    mpfr_set_flt(t, f32(w + 1), MPFR_RNDN);
+    mpfr_set_flt(t, of_bits(w + 1), MPFR_RNDN);
     mpfr_add(m, m, t, MPFR_RNDN);
     mpfr_mul_2si(m, m, -1, MPFR_RNDN);
   }
@@ -197,38 +79,46 @@ static void hard(mpfr_t m, mpfr_t b, mpfr_t t, mpfr_t pi2) {
       int s = (int)(rnd64() % 200) - 100 - 24;
       float y = scaled(k * p, s + d), x = scaled(k * q, s);
       if (side < 0) x = -x;
-      nhard++;
       check(y, x);
       check(-y, x);
-      check(f32(b32(y) + 1), x);
-      check(y, f32(b32(x) + 1));
+      check(of_bits(bits(y) + 1), x);
+      check(y, of_bits(bits(x) + 1));
     }
     p0 = p1; q0 = q1; p1 = p; q1 = q;
     num = den; den = r;
   }
 }
 
-int main(int argc, char **argv) {
-  long n = argc > 1 ? atol(argv[1]) : 1000000;
-  mpfr_inits2(64, mx, my, mh, mt, mu, (mpfr_ptr)0);
-  mpfr_init2(mw, 24);
-  for (long i = 0; i < n; i++) check(f32((uint32_t)rnd64()), f32((uint32_t)rnd64()));
+/* The first argument is y. */
+static int reference(mpfr_t s, mpfr_t x, mpfr_t y, const arg_t *a, mpfr_rnd_t r) {
+  (void)a;
+  return mpfr_atan2pi(s, x, y, r);
+}
+
+static int special(const arg_t *a, U *w) {
+  (void)w;
+  return a->x == 0 || a->y == 0 || isinf(a->x) || isinf(a->y) || isnan(a->x) || isnan(a->y) ? S_RN : S_NONE;
+}
+
+static void pairs(long n, const char *file) {
+  (void)file;
+  for (long i = 0; i < n; i++) check(of_bits((uint32_t)rnd64()), of_bits((uint32_t)rnd64()));
   /* close exponents, every quadrant */
   for (long i = 0; i < n; i++) {
     uint32_t a = (uint32_t)rnd64() & 0x7fffffff;
     uint32_t b = (a & 0x7f800000) + ((uint32_t)rnd64() & 0x01ffffff) - 0x00800000;
-    check4(f32(a), f32(b & 0x7fffffff));
+    check4(of_bits(a), of_bits(b & 0x7fffffff));
   }
   /* near the diagonals: |y| within a few ulp of |x| */
   for (long i = 0; i < n; i++) {
     uint32_t a = (uint32_t)rnd64() % 0x7f000000 + 0x00800000;
-    check4(f32(a), f32(a + (uint32_t)(rnd64() % 9) - 4));
+    check4(of_bits(a), of_bits(a + (uint32_t)(rnd64() % 9) - 4));
   }
   /* the ratios 2^-70 … 2^0: the tiny range, the constants near 1/2 and 1, both sides of the axes */
   for (long i = 0; i < n; i++) {
     uint32_t a = (uint32_t)(rnd64() % 0x7c000000) + 0x02000000;
     uint32_t sh = (uint32_t)(rnd64() % 71) << 23;
-    float big = f32(a), small = f32(a - sh + ((uint32_t)rnd64() & 0x007fffff) - 0x00400000);
+    float big = of_bits(a), small = of_bits(a - sh + ((uint32_t)rnd64() & 0x007fffff) - 0x00400000);
     check4(small, big);
     check4(big, small);
   }
@@ -236,10 +126,10 @@ int main(int argc, char **argv) {
   for (long i = 0; i < n; i++) {
     int e = (int)(rnd64() % 34) - 61;
     double m = ldexp((double)((rnd64() % (1u << 23)) | (1u << 23)) + 0.5, e - 23);
-    float x = f32((uint32_t)(rnd64() % 0x7e800000) + 0x00800000);
+    float x = of_bits((uint32_t)(rnd64() % 0x7e800000) + 0x00800000);
     float y0 = (float)(3.14159265358979323846 * m * (double)x);
     if (y0 == 0 || isinf(y0)) continue;
-    for (int k = -2; k <= 2; k++) check(f32(b32(y0) + k), x);
+    for (int k = -2; k <= 2; k++) check(of_bits(bits(y0) + k), x);
   }
   /* the hard cases */
   {
@@ -251,15 +141,15 @@ int main(int argc, char **argv) {
   }
   /* subnormals */
   for (long i = 0; i < n; i++) {
-    check4(f32((uint32_t)rnd64() & 0x007fffff), f32((uint32_t)rnd64() & 0x007fffff));
-    check4(f32((uint32_t)rnd64() & 0x007fffff), f32((uint32_t)rnd64() & 0x7fffffff));
+    check4(of_bits((uint32_t)rnd64() & 0x007fffff), of_bits((uint32_t)rnd64() & 0x007fffff));
+    check4(of_bits((uint32_t)rnd64() & 0x007fffff), of_bits((uint32_t)rnd64() & 0x7fffffff));
   }
   static const uint32_t sp[] = {0, 0x80000000, 1, 0x80000001, 0x007fffff, 0x00800000, 0x3f800000,
                                 0xbf800000, 0x7f7fffff, 0xff7fffff, 0x7f800000, 0xff800000,
                                 0x7fc00000, 0xffc00000, 0x7f800001, 0x7fbfffff, 0x32800000,
                                 0x0c800000, 0x0c000000};
   for (unsigned i = 0; i < sizeof sp / sizeof *sp; i++)
-    for (unsigned j = 0; j < sizeof sp / sizeof *sp; j++) check(f32(sp[i]), f32(sp[j]));
-  printf("%ld tests (%ld hard ratios), %ld bad\n", ntest, nhard, nbad);
-  return nbad != 0;
+    for (unsigned j = 0; j < sizeof sp / sizeof *sp; j++) check(of_bits(sp[i]), of_bits(sp[j]));
 }
+
+#include "onepass_run.h"

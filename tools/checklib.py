@@ -9,10 +9,17 @@ import shlex
 import subprocess
 import sys
 import time
+from collections import namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from buildpar import BACKSTOP as BUILDPAR_BACKSTOP  # noqa: E402
+
+# A program for Check.onepass: its accuracy, the rounding modes it is tested in (bits 1 RN, 2 RD, 4 RU,
+# 8 RZ), whether its SPMD versions run a program of their own; and a function: its name (sin, powf), the
+# test, its definitions and objects, the file of hard cases, more for the key, the format, the arguments.
+Program = namedtuple('Program', 'name p modes spmd')
+Onepass = namedtuple('Onepass', 'tab test defs objs hard extra bits args rows')
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE = '.exe' if sys.platform == 'win32' else ''
@@ -164,25 +171,29 @@ class Check:
         """Run a test program of the output directory (standard input empty unless `stdin`)."""
         run(self.exe(exe), *args, stdin=stdin, stdout=stdout)
 
-    def link_run(self, exe, link, *args):
-        """Compile, link and run a test program, for a thread: (exit status, output)."""
-        self.link(exe, link)
-        r = subprocess.run(flat([self.exe(exe), *args]), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, text=True)
-        return r.returncode, r.stdout
-
-    def run_flags(self, exe, n, p):
-        """Run a test of the exception flags (tests/flags_sample.c), which prints
-        a count per kind of deviation and exits 1 on any. Only `_cr` promises Annex F's flags (see
-        the README), so the deviations of another accuracy (p) are a warning; a crash still fails."""
-        cmd = flat([self.exe(exe), n])
-        sys.stdout.flush()
-        with open(os.devnull, 'rb') as fin:
-            r = subprocess.run(cmd, stdin=fin)
-        if r.returncode == 1 and p != 'cr':
-            say(f'warning: {exe}: the flags above deviate from Annex F, which _p{p} does not promise')
-        elif r.returncode != 0:
-            fail(f'{shlex.join(cmd)}: exit {r.returncode}')
+    def run_all(self, tasks):
+        """Compile, link and run test programs on every core, a thread each: tasks of (label, name of the
+        program, arguments of the compiler, of the program, file of its standard input or None,
+        whether exit status 1 is only a warning). The outputs come in the order of the tasks; the first
+        failure stops the script. A program that passed is deleted."""
+        def one(task):
+            _, exe, link, args, stdin, _ = task
+            self.link(exe, link)
+            with open(stdin or os.devnull, 'rb') as fin:
+                r = subprocess.run(flat([self.exe(exe), *args]), stdin=fin, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True)
+            if r.returncode == 0:
+                Path(self.exe(exe)).unlink(missing_ok=True)
+            return r.returncode, r.stdout
+        with concurrent.futures.ThreadPoolExecutor(self.ncpu) as pool:
+            for (label, exe, _, _, _, lax), r in [(t, pool.submit(one, t)) for t in tasks]:
+                status, text = r.result()
+                say(f'{label}: {text}', end='')
+                if status == 1 and lax:
+                    say(f'warning: {exe}: the flags above deviate from Annex F, which only _cr promises')
+                elif status:
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    fail(f'{label}: exit {status}')
 
     @property
     def mpfr_inc(self):
@@ -446,6 +457,73 @@ class Check:
         fn = self.spmd_fn(name, p, bits, args)
         return [fn] if len(fn) == 1 else [[f'-DFN={self.impl(name)}', '-DMATHRI_TEST_SCALAR'], fn]
 
+    def onepass(self, tabs, n):
+        """The random tests against MPFR (tests/onepass_run.h), one program for each function, which
+        computes the reference once for all of its programs. tabs: tuples Onepass. The test programs are
+        compiled on every core, then run one after another, each on every core. Each program of the
+        library that passes is remembered by itself (stage `mpfr`)."""
+        common = self.common('tests/onepass.h', 'tests/onepass_run.h', 'tests/pool.h')
+        todo = []
+        for t in tabs:
+            words = shlex.join(str(w) for w in flat([t.defs, t.objs]))
+            keys = {r.name: self.key(common, r.name, f'{t.test} {file_hash("tests/" + t.test)} {words} {n} '
+                                     f'{file_hash(t.hard) if t.hard else ""} {t.extra} {r}') for r in t.rows}
+            left = [r for r in t.rows if not self.cached(r.name, 'mpfr', keys[r.name])]
+            for r in t.rows:
+                if r not in left:
+                    say(f'{r.name}: passed against MPFR before')
+            if left:
+                todo.append((t, left, keys))
+
+        def build(job):
+            t, left, _ = job
+            lines, wrappers = [], ['#include <mathri.h>']
+            for r in left:
+                kind = {'cr': 'CR', 'in': 'IN'}.get(r.p, 'PN')
+                p = 0 if kind != 'PN' else r.p
+                lines.append(f'  {kind}({r.name}, {self.impl(r.name)}, {p}, {r.modes})')
+                if r.spmd:  # the SPMD versions' own program: the first lane of the narrowest version
+                    f64 = t.bits == 64
+                    T, V, L = ('double', 'mathri_f64x2', 2) if f64 else ('float', 'mathri_f32x4', 4)
+                    params, args = ('T_ x, T_ y', ('x', 'y')) if t.args == 2 else ('T_ x', ('x',))
+                    call = ', '.join('(%s){%s}' % (V, ', '.join([a] * L)) for a in args)
+                    wrappers.append(f'static {T} {r.name}_spmd_fn({params.replace("T_", T)}) '
+                                    f'{{ return {self.impl(r.name)}_x{L}({call})[0]; }}')
+                    lines.append(f'  {kind}({r.name}_spmd, {r.name}_spmd_fn, {p}, {r.modes})')
+            h = self.o(f'onepass_{t.tab}.h')
+            h.write_text('\n'.join(wrappers) + '\n#define PROGRAMS(PN, CR, IN) \\\n' + ' \\\n'.join(lines) + '\n',
+                         encoding='utf-8')
+            self.link(f'onepass_{t.tab}', '-D_POSIX_C_SOURCE=200809L', self.inc, '-include', h.resolve(), t.defs,
+                      '-Itests', self.mpfr_inc, f'tests/{t.test}', t.objs, self.lib(), self.mpfr_lib,
+                      '-lm', '-lpthread')
+
+        failed = []
+        with concurrent.futures.ThreadPoolExecutor(self.ncpu) as pool:
+            built = [pool.submit(build, job) for job in todo]
+            for (t, left, keys), b in zip(todo, built):
+                b.result()
+                say(f'{t.tab}: {len(left)} program(s) against MPFR')
+                start = time.monotonic()
+                cmd = flat([self.exe(f'onepass_{t.tab}'), n, self.ncpu, t.hard or []])
+                passed = set()
+                with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                      encoding='utf-8') as run_:
+                    for line in run_.stdout:
+                        if m := re.match(r'passed (\w+)', line):
+                            passed.add(m[1])
+                        else:
+                            say(line, end='')
+                say(f'{t.tab}: {time.monotonic() - start:.0f} s')
+                for r in left:
+                    if r.name in passed and (not r.spmd or f'{r.name}_spmd' in passed):
+                        self.passed(r.name, 'mpfr', keys[r.name])
+                    else:
+                        failed.append(r.name)
+                if run_.returncode not in (0, 1):
+                    fail(f'{shlex.join(cmd)}: exit {run_.returncode}')
+        if failed:
+            fail(f'against MPFR: {" ".join(failed)}')
+
     def fallback_flags(self):
         """GCC 12 and 13, tuned for an Intel CPU with AVX-512, vectorize the per-lane loops of
         MATHRI_VEC_FALLBACK to wrong code (log2p1_p5_x8, exp2m1_p10_x8, …: lanes with the value of
@@ -555,17 +633,15 @@ class Check:
 
 
 # The MPFR test of each family of two arguments: the first matching prefix.
-RANDOM2 = [('mathri_hypotf_in', 'random_hypotf_in.c'), ('mathri_hypotf_', 'random_hypotf.c'),
-           ('mathri_hypot_in', 'random_hypot_in.c'), ('mathri_hypot_', 'random_hypot.c'),
-           ('mathri_atan2f_', 'random_atan2f.c'), ('mathri_atan2_', 'random_atan2.c'),
-           ('mathri_atan2pif_', 'random_atan2pif.c'),
-           ('mathri_atan2pi_', 'random_atan2pi.c'),
-           ('mathri_powf_', 'random_powf.c'), ('mathri_powrf_', 'random_powf.c'),
-           ('mathri_pownf_', 'random_pownf.c'), ('mathri_pown_', 'random_pown64.c'),
-           ('mathri_pow_', 'random_pow64.c'),
-           ('mathri_powr_', 'random_pow64.c'),
-           ('mathri_rootnf_', 'random_rootn.c'), ('mathri_rootn_', 'random_rootn64.c'),
-           ('mathri_compoundnf_', 'random_compoundn.c'), ('mathri_compoundn_', 'random_compoundn64.c')]
+# The random test of each function of two arguments (Check.onepass), with its definitions.
+RANDOM2 = {'hypot': ('random_hypot.c',), 'hypotf': ('random_hypotf.c',),
+           'atan2': ('random_atan2.c',), 'atan2f': ('random_atan2f.c',),
+           'atan2pi': ('random_atan2pi.c',), 'atan2pif': ('random_atan2pif.c',),
+           'pow': ('random_pow64.c',), 'powf': ('random_powf.c',),
+           'powr': ('random_pow64.c', '-DPOWR'), 'powrf': ('random_powf.c', '-DPOWR'),
+           'pown': ('random_pown64.c',), 'pownf': ('random_pownf.c',),
+           'rootn': ('random_rootn.c',), 'rootnf': ('random_rootn.c', '-DF32'),
+           'compoundn': ('random_compoundn.c',), 'compoundnf': ('random_compoundn.c', '-DF32')}
 LAYERS = [('mathri', None), ('mathri_ref', '-DMATHRI_VEC_REFERENCE'),
           ('mathri_nb', '-DMATHRI_VEC_NO_BUILTINS'), ('mathri_fb', '-DMATHRI_VEC_FALLBACK')]
 
@@ -623,118 +699,87 @@ def rows2(c, bits):
 
 def check2(c, bits, lanes, scripts):
     """The functions of two arguments of one format (manifest2.txt, bits 32 or 64): against MPFR on
-    random and hard pairs, the SPMD versions against the scalar function on pairs (tests/vec2.c),
-    the rounding-mode guard, the exception flags (tests/flags_sample.c), and the differential test
-    (tests/DiffEval2.lean); with ONLY=REGEX, only the rows of rows2(). An interval version
-    (p = in) gets its own harness (lo = RD, hi = RU against MPFR) and -DMATHRI_TEST_IN elsewhere; a
-    function of a float or double and a long long (manifestn.txt, pown) -DMATHRI_TEST_INT. A function
-    correctly rounded in every mode (MATHRI_RM_DIR2, Mathri.Dir32Of2) gets -DMATHRI_TEST_DIR in its
-    harness (each directed mode against MPFR) and in tests/rmode.c (the SPMD versions as the scalar
-    function in each mode); one proved in every mode without the guard (Mathri.AnyMode32Of2)
-    -DMATHRI_TEST_ANY in its harness (each directed mode within 2^p ulp) and in tests/rmode.c; one that
-    runs another program there (MATHRI_RM_TRY, Mathri.TryMode) its harness in each directed mode
-    (tests/rmode_ref.h). A
-    correctly rounded pown or pownf runs tests/pown_window.c too: its overflow flag in the directed
-    modes where |x^n| is between the largest finite value and the next power of two (rootnf's
-    harness checks its own overflow window); a correctly rounded compoundnf tests/compoundn_window.c,
-    the same around (1 + x)^n = 2^128 for |x| < 2^-29."""
+    random and hard pairs (Check.onepass), the SPMD versions against the scalar function on pairs
+    (tests/vec2.c), the rounding-mode guard, the exception flags (tests/flags_sample.c), and the
+    differential test (tests/DiffEval2.lean); with ONLY=REGEX, only the rows of rows2(). An
+    interval version (p = in) gets -DMATHRI_TEST_IN; a function of a float or double and a long long
+    (manifestn.txt, pown) -DMATHRI_TEST_INT. A function correctly rounded in every mode
+    (MATHRI_RM_DIR2, Mathri.Dir32Of2), one proved in every mode without the guard
+    (Mathri.AnyMode32Of2) and one that runs another program there (MATHRI_RM_TRY, Mathri.TryMode) are
+    tested against MPFR in each directed mode, and in tests/rmode.c the SPMD versions as the scalar
+    function in each mode. A correctly rounded pown or pownf runs tests/pown_window.c too: its
+    overflow flag in the directed modes where |x^n| is between the largest finite value and the next
+    power of two (rootnf's test checks its own overflow window); a correctly rounded compoundnf
+    tests/compoundn_window.c, the same around (1 + x)^n = 2^128 for |x| < 2^-29."""
     npairs = os.environ.get('NPAIRS') or '1000000'
     f64 = ['-DMATHRI_TEST_F64'] if bits == 64 else []
     common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/vec2.c', 'tests/rmode.c', 'tests/flags_sample.c',
-                        'tests/pown_window.c', 'tests/rmode_ref.h')
+                        'tests/pown_window.c')
     common_d = c.common(*scripts, 'tests/diff2.c', 'tests/DiffEval2.lean')
     rows = rows2(c, bits)
     if not rows:
         return
     intargs = {r[0] for r in c.manifest('manifestn.txt', 4)}
-    diffs, todo = [], []
-    # The runs against MPFR of all functions first, on every core: they are most of the time.
-    pool = concurrent.futures.ThreadPoolExecutor(c.ncpu)
+    diffs, todo, tabs = [], [], {}
     for name, b, p, req in rows:
         line = f'{name} {b} {p} {req}'
         vfn = c.spmd_fn(name, p, bits, 2)
-        own = len(vfn) > 1
         if not c.cached(name, 'diff', c.key(common_d, name, line)):
             diffs.append(name)
-        harness = next(h for pre, h in RANDOM2 if name.startswith(pre))
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
         # MATHRI_RM_DIR2, MATHRI_RM_DIRN2 and, of an integer argument, MATHRI_RM_DIRI2, MATHRI_RM_DIRNI2
         # (DIRA… when the interval version runs in the caller's mode)
         dirm = p == 'cr' and re.search(r'MATHRI_RM_DIRA?N?I?2\(', ctext) is not None
         # a program proved in every rounding mode, printed without the guard (Mathri.AnyMode32Of2)
-        anym = any_mode(ctext, c.impl(name), c.nofma)
-        trym = p not in ('cr', 'in') and try_mode(ctext, c.impl(name), c.nofma)
+        anym = (any_mode(ctext, c.impl(name), c.nofma) or
+                p not in ('cr', 'in') and try_mode(ctext, c.impl(name), c.nofma))
         window = 'tests/compoundn_window.c' if dirm and bits == 32 and family(name) == 'compoundn' else None
-        k = c.key(common_c, name,
-                  f'{line} {npairs} {file_hash("tests/" + harness)}{" dir" if anym else ""}{" try" if trym else ""}'
-                  f'{file_hash(window) if window else ""}')
+        modes = 15 if dirm or anym or p == 'in' else 1
+        tab = name.split('_')[1]
+        tabs.setdefault(tab, []).append(Program(name, p, modes, len(vfn) > 1))
+        k = c.key(common_c, name, f'{line} {npairs}{" any" if anym else ""}{file_hash(window) if window else ""}')
         if c.cached(name, 'c', k):
             say(f'{name}: passed before')
-            continue
+        else:
+            todo.append((name, p, k, vfn, dirm, anym, window))
+    c.onepass([Onepass(tab, RANDOM2[tab][0], list(RANDOM2[tab][1:]), [], None, '', bits, 2, progs)
+               for tab, progs in tabs.items()], npairs)
 
-        # Against MPFR: bit for bit (p = cr), else within 2^p ulp; an interval version, both ends.
+    tasks = []
+    for name, p, k, vfn, dirm, anym, window in todo:
         ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
         ival += ['-DMATHRI_TEST_INT'] * (name in intargs)
-        dflags = (['-DMATHRI_TEST_DIR', '-frounding-math'] if dirm else
-                  ['-DMATHRI_TEST_ANY', '-frounding-math'] if anym else [])
-        powr = ['-DPOWR'] * (family(name) == 'powr')
-        tail = [c.inc, c.mpfr_inc, f'tests/{harness}', c.lib(), c.mpfr_lib, '-lm']
-        runs = [(name, f'random_{name}',
-                 [f'-DFN={c.impl(name)}', f'-DP={-1 if p in ("cr", "in") else p}', powr, ival, dflags, tail])]
-        for mode in ('FE_DOWNWARD', 'FE_UPWARD', 'FE_TOWARDZERO') if trym else ():
-            runs.append((f'{name} ({mode})', f'random_{name}_{mode}',
-                         ['-DFN=mathri_rmode_ref', f'-DRMODE_OF={c.impl(name)}', f'-DRMODE={mode}',
-                          '-DRMODE_ARGS2', ['-DRMODE_F64'] * (bits == 64), ['-DRMODE_INT'] * (name in intargs),
-                          '-include', 'tests/rmode_ref.h', '-frounding-math', f'-DP={p}', powr, ival, tail]))
-        if own:  # the SPMD versions' program, within the same bound
-            runs.append((f'{name} (SPMD)', f'random_{name}_spmd', [vfn, f'-DP={p}', dflags, tail]))
-        todo.append((name, p, k, vfn, ival, dirm, anym or trym, window,
-                     [(label, pool.submit(c.link_run, exe, args, npairs)) for label, exe, args in runs]))
-    try:
-        for name, p, k, vfn, ival, dirm, anym, window, runs in todo:
-            for label, r in runs:
-                status, text = r.result()
-                say(f'{label}: {text}', end='')
-                if status:
-                    fail(f'{label}: exit {status}')
-
-            # SPMD: every version against the scalar function, with every layer.
-            for o, _ in LAYERS:
-                for L in lanes:
-                    c.link(f'vec2_{name}', '-D_POSIX_C_SOURCE=200809L', vfn,
-                           f'-DLANES={L}', f64, ival, c.inc, 'tests/vec2.c', c.lib(o))
-                    say(f'{o}: ', end='')
-                    c.run_exe(f'vec2_{name}', npairs)
-
-            # Rounding modes, as for one argument.
-            for fn in c.rmode_fns(name, p, bits, 2):
-                c.link(f'rmode_{name}', '-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
-                       ['-DMATHRI_TEST_DIR'] if dirm else [],
-                       ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym else [],
-                       fn, c.inc, 'tests/rmode.c', c.lib(), '-lm')
-                c.run_exe(f'rmode_{name}', 65536)
-            # pown and pownf in the directed modes around the overflow threshold, where overflow
-            # depends on whether |x^n| reaches 2^1024 (2^128): Mathri.Emit.Library.dirOverflow's test.
-            if dirm and family(name) == 'pown':
-                c.link(f'window_{name}', '-frounding-math', f64, f'-DFN={c.impl(name)}', c.inc,
-                       c.mpfr_inc, 'tests/pown_window.c', c.lib(), c.mpfr_lib, '-lm')
-                c.run_exe(f'window_{name}')
-            if window:
-                c.link(f'window_{name}', '-frounding-math', f'-DFN={c.impl(name)}', c.inc, c.mpfr_inc,
-                       window, c.lib(), c.mpfr_lib, '-lm')
-                c.run_exe(f'window_{name}')
-            # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
-            # version, which is no C function.
-            if p != 'in':
-                c.link(f'flags2_{name}', '-DARGS2', *(['-DINTARG'] if name in intargs else []),
-                       *(['-DF64'] if bits == 64 else []),
-                       *flag_defs(name), f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c',
-                       c.lib(), '-lm')
-                say('flags: ', end='')
-                c.run_flags(f'flags2_{name}', 1000000, p)
-            c.passed(name, 'c', k)
-    finally:  # after a failure, the runs not yet started are dropped
-        pool.shutdown(cancel_futures=True)
+        # SPMD: every version against the scalar function, with every layer.
+        for o, _ in LAYERS:
+            for L in lanes:
+                tasks.append((f'{name}, {o}', f'vec2_{name}_{o}_{L}',
+                              ['-D_POSIX_C_SOURCE=200809L', vfn, f'-DLANES={L}', f64, ival, c.inc, 'tests/vec2.c',
+                               c.lib(o)], [npairs], None, False))
+        # Rounding modes, as for one argument.
+        for i, fn in enumerate(c.rmode_fns(name, p, bits, 2)):
+            tasks.append((f'{name}, modes', f'rmode_{name}_{i}',
+                          ['-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
+                           ['-DMATHRI_TEST_DIR'] if dirm else [],
+                           ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym else [],
+                           fn, c.inc, 'tests/rmode.c', c.lib(), '-lm'], [65536], None, False))
+        # pown and pownf in the directed modes around the overflow threshold, where overflow
+        # depends on whether |x^n| reaches 2^1024 (2^128): Mathri.Emit.Library.dirOverflow's test.
+        if dirm and family(name) == 'pown':
+            window = 'tests/pown_window.c'
+        if window:
+            tasks.append((f'{name}, overflow window', f'window_{name}',
+                          ['-frounding-math', f64, f'-DFN={c.impl(name)}', c.inc, c.mpfr_inc, window, c.lib(),
+                           c.mpfr_lib, '-lm'], [], None, False))
+        # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
+        # version, which is no C function. Only _cr promises them.
+        if p != 'in':
+            tasks.append((f'{name}, flags', f'flags2_{name}',
+                          ['-DARGS2', *(['-DINTARG'] if name in intargs else []), *(['-DF64'] if bits == 64 else []),
+                           *flag_defs(name), f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c', c.lib(), '-lm'],
+                          [1000000], None, p != 'cr'))
+    c.run_all(tasks)
+    for name, _, k, *_ in todo:
+        c.passed(name, 'c', k)
 
     if not diffs:
         say(f'differential test (two binary{bits} arguments): passed before')

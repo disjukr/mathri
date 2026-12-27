@@ -1,87 +1,50 @@
-/* rootn (FN(x, n), n an int64_t), binary32 or binary64 (-DF64), against MPFR's mpfr_rootn_si on
-   random and aimed pairs.
+/* The pairs and the special results of rootn, of an int64_t n, binary64 or with -DF32 binary32: on n = 0,
+ * zeros, infinities, NaN and x < 0 with n even, those of MPFR's mpfr_rootn_si (C's Annex F, F.10.4.8; n = 0
+ * gives a NaN). An infinity is also right where a value within 2^p ulp of x^(1/n) is beyond the largest
+ * finite one. cr raises overflow in the directed modes only for n = -1 and |x| <= 2^-128 (2^-1024).
+ *
+ * The pairs: random words with small n, with n of 32 and of 64 random bits; x near +-1 with large n;
+ * x = m^n for midpoints m (the hardest cases of rootnf_tmd's kind, and the closest pair
+ * tools/tmd_rootnf.c found), and for representable m (exact roots); n = -1 and n = 1 over the whole
+ * range (1/x overflows for the least subnormals), and n = -1 on the words around 2^-128;
+ * subnormal x; the special words with the special integers.
+ *
+ * Every program of the function runs on every pair, in each mode it is tested in, against one
+ * computation of the reference: tests/onepass_run.h, which also says what a result must be.
+ *
+ * Usage: random_rootn N THREADS
+ * Build: tools/checklib.py (onepass).
+ */
+#define INTARG
+#define INF_OK
+#define OVERFLOW_FLAG
+#include "onepass.h"
 
-   P < 0 (cr): bit for bit against RN(x^(1/n)).
-   With -DMATHRI_TEST_IN (an interval version, mathri_f32_in FN(float, int64_t) or with -DF64
-   mathri_f64_in FN(double, int64_t)):
-   lo = RD(x^(1/n)) and hi = RU(x^(1/n)) bit for bit (Mathri.Rootn.RootnSpec32In, 64In), the special
-   values at both ends, any NaN for a NaN.
-   With -DMATHRI_TEST_DIR (P < 0, a function correctly rounded in every mode; build with
-   -frounding-math): also in RD, RU and RZ, bit for bit against x^(1/n) rounded in that mode by
-   MPFR, and overflow raised exactly where that rounding with an unbounded exponent passes the
-   largest finite value (only n = -1 and |x| <= 2^-128: MathriEmit.dirOverflow).
-   P >= 0 (pN): within 2^P ulp of x^(1/n), or +-inf where a value within 2^P ulp of x^(1/n) is
-   beyond the largest finite value (Mathri.Rootn.RootnSpec32, RootnSpec64).
-   Both: n = 0, zeros, infinities, NaN and x < 0 with n even bit for bit against mpfr_rootn_si (C's
-   Annex F, F.10.4.8; n = 0 gives a NaN), any NaN for a NaN.
-
-   The pairs: random words with small n, with n of 32 and of 64 random bits; x near +-1 with large n;
-   x = m^n for midpoints m (the hardest cases of rootnf_tmd's kind, and the closest pair
-   tools/tmd_rootnf.c found), and for representable m (exact roots); n = -1 and n = 1 over the whole
-   range (1/x overflows for the least subnormals), and n = -1 on the words around 2^-128;
-   subnormal x; the special words with the special integers.
-
-   cc -O2 [-DF64] -DFN=mathri_rootnf_p0 -DP=0 random_rootn.c mathri.o -lmpfr -lgmp; ./a.out [N] */
-#include <fenv.h>
-#include <float.h>
-#include <limits.h>
-#include <math.h>
-#include <stdint.h>
-#include <mpfr.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-#ifdef F64
-typedef double T;
-typedef uint64_t U;
-#define PREC 53
-#define EMIN (-1073)
-#define EMAX 1024
-#define SUBS 1074
-#define MAXF DBL_MAX
-#define NAME "rootn"
-#define mpfr_set_T mpfr_set_d
-#define mpfr_get_T mpfr_get_d
-#define IN_T mathri_f64_in
-#else
-typedef float T;
-typedef uint32_t U;
-#define PREC 24
-#define EMIN (-148)
-#define EMAX 128
-#define SUBS 149
-#define MAXF FLT_MAX
-#define NAME "rootnf"
-#define mpfr_set_T mpfr_set_flt
-#define mpfr_get_T mpfr_get_flt
-#define IN_T mathri_f32_in
-#endif
-
-#ifdef MATHRI_TEST_IN
-typedef struct IN_T { T lo, hi; } IN_T;
-IN_T FN(T, int64_t);
-#else
-T FN(T, int64_t);
-#endif
-
-static U bits(T f) { U u; memcpy(&u, &f, sizeof u); return u; }
-static T of_bits(U u) { T f; memcpy(&f, &u, sizeof f); return f; }
-
+/* The pairs come from one thread. */
 static uint64_t st = 12345;
-static uint64_t rnd64(void) {
-  uint64_t z = (st += 0x9e3779b97f4a7c15u);
-  z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9u;
-  z = (z ^ (z >> 27)) * 0x94d049bb133111ebu;
-  return z ^ (z >> 31);
+static uint64_t rnd64(void) { return next(&st); }
+static double unif(void) { return unif_in(&st, 0, 1); }
+static void check(T x, int64_t y);
+
+/* A random finite nonzero word. */
+static T rfin(void) {
+  for (;;) {
+    T x = of_bits((U)rnd64());
+    if (isfinite(x) && x != 0) return x;
+  }
 }
-static double unif(void) { return (double)(rnd64() >> 11) * 0x1p-53; }
 
-static mpfr_t mx, mh, mt, mu, mw;
-static long nbad, ntest;
+static mpfr_t mw; /* PREC bits */
 
-static __attribute__((unused)) void bad(T x, long long n, T got, const char *why) {
-  if (nbad++ < 20) printf("BAD %s: x=%a n=%lld got=%a\n", why, (double)x, n, (double)got);
+/* x = m^n rounded, for the binary64 m (any sign of n); 0 when out of range */
+static T pow_of(mpfr_srcptr m, long long n) {
+  mpfr_set_emin(EMIN);
+  mpfr_set_emax(EMAX);
+  int tern = mpfr_pow_sj(mw, m, (intmax_t)n, MPFR_RNDN);
+  mpfr_subnormalize(mw, tern, MPFR_RNDN);
+  mpfr_set_emin(mpfr_get_emin_min());
+  mpfr_set_emax(mpfr_get_emax_max());
+  return mpfr_get_T(mw, MPFR_RNDN);
 }
 
 /* rootn(x, n) for any 64-bit n. mpfr_rootn_si takes a long, which is 32 bits on Windows (LLP64),
@@ -125,134 +88,24 @@ static int rootn(mpfr_ptr r, mpfr_srcptr x, long long n, mpfr_rnd_t m) {
   return tern;
 }
 
-/* x^(1/n) rounded in the mode m to the format (PREC bits in its exponent range) */
-static __attribute__((unused)) T rnd_T(long long n, mpfr_rnd_t m) {
-  mpfr_set_emin(EMIN);
-  mpfr_set_emax(EMAX);
-  int tern = rootn(mw, mx, n, m);
-  mpfr_subnormalize(mw, tern, m);
-  mpfr_set_emin(mpfr_get_emin_min());
-  mpfr_set_emax(mpfr_get_emax_max());
-  return mpfr_get_T(mw, m);
+static int reference(mpfr_t s, mpfr_t x, mpfr_t y, const arg_t *a, mpfr_rnd_t r) {
+  (void)y;
+  return rootn(s, x, a->y, r);
 }
 
-#ifdef MATHRI_TEST_DIR
-static const int dmodes[3] = {FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO};
-static const mpfr_rnd_t drnd[3] = {MPFR_RNDD, MPFR_RNDU, MPFR_RNDZ};
-static const char *dname[3] = {"RD", "RU", "RZ"};
-
-/* FN in the directed mode k, against MPFR's x^(1/n) rounded in that mode; the overflow flag where
-   that rounding with an unbounded exponent passes the largest finite value */
-static void check_dir(T x, long long n) {
-  for (int k = 0; k < 3; k++) {
-    fesetround(dmodes[k]);
-    feclearexcept(FE_ALL_EXCEPT);
-    T got = FN(x, n);
-    int ovf = fetestexcept(FE_OVERFLOW) != 0;
-    fesetround(FE_TONEAREST);
-    T want = rnd_T(n, drnd[k]);
-    if (isnan(want) ? !isnan(got) : bits(got) != bits(want)) bad(x, n, got, dname[k]);
-    if (isnan(want) || isinf(x) || x == 0) continue;
-    rootn(mw, mx, n, drnd[k]); /* PREC bits, MPFR's whole exponent range */
-    if (ovf != (mpfr_cmp_d(mw, (double)MAXF) > 0 || mpfr_cmp_d(mw, -(double)MAXF) < 0))
-      bad(x, n, got, ovf ? "spurious overflow" : "no overflow");
-  }
-}
-#endif
-
-#ifdef MATHRI_TEST_IN
-/* both ends against RD and RU of x^(1/n): lo == hi exactly when it is in the format */
-static void check(T x, long long n) {
-  IN_T got = FN(x, n);
-  ntest++;
-  mpfr_set_T(mx, x, MPFR_RNDN);
-  T lo = rnd_T(n, MPFR_RNDD), hi = rnd_T(n, MPFR_RNDU);
-  if (isnan(lo)) {
-    if (!isnan(got.lo) || !isnan(got.hi))
-      if (nbad++ < 20)
-        printf("BAD nan: x=%a n=%lld got=[%a, %a]\n", (double)x, n, (double)got.lo, (double)got.hi);
-    return;
-  }
-  if (bits(got.lo) != bits(lo) || bits(got.hi) != bits(hi))
-    if (nbad++ < 20)
-      printf("BAD encl: x=%a n=%lld got=[%a, %a] want=[%a, %a]\n", (double)x, n, (double)got.lo,
-             (double)got.hi, (double)lo, (double)hi);
-}
-#else
-static void check(T x, long long n) {
-  T got = FN(x, n);
-  ntest++;
-  mpfr_set_T(mx, x, MPFR_RNDN);
-  /* RN in the format: MPFR rounds correctly to PREC bits in the format's exponent range */
-  mpfr_set_emin(EMIN);
-  mpfr_set_emax(EMAX);
-  int tern = rootn(mw, mx, n, MPFR_RNDN);
-  mpfr_subnormalize(mw, tern, MPFR_RNDN);
-  mpfr_set_emin(mpfr_get_emin_min());
-  mpfr_set_emax(mpfr_get_emax_max());
-  T want = mpfr_get_T(mw, MPFR_RNDN);
-  if (isnan(want)) {
-    if (!isnan(got)) bad(x, n, got, "nan");
-#if defined(MATHRI_TEST_DIR) && P < 0
-    check_dir(x, n);
-#endif
-    return;
-  }
-#if P < 0
-  if (bits(got) != bits(want)) bad(x, n, got, "cr");
-#ifdef MATHRI_TEST_DIR
-  check_dir(x, n);
-#endif
-#else
-  if (x == 0 || isinf(x)) {
-    if (bits(got) != bits(want)) bad(x, n, got, "special");
-    return;
-  }
-  rootn(mh, mx, n, MPFR_RNDN);
-  /* ulp(h) = 2^max(E - PREC + 1, -SUBS), 2^E <= |h| < 2^(E+1) */
-  long E = mpfr_get_exp(mh) - 1;
-  long ue = E - (PREC - 1) < -SUBS ? -SUBS : E - (PREC - 1);
-  mpfr_set_ui_2exp(mu, 1, ue + P, MPFR_RNDN); /* 2^P ulp(h) */
-  if (isinf(got)) {
-    /* max < |h| + 2^P ulp(h), the sign of h */
-    mpfr_abs(mt, mh, MPFR_RNDN);
-    mpfr_add(mt, mt, mu, MPFR_RNDN);
-    if ((got < 0) != (mpfr_sgn(mh) < 0) || mpfr_cmp_d(mt, (double)MAXF) <= 0) bad(x, n, got, "inf");
-    return;
-  }
-  mpfr_set_T(mt, got, MPFR_RNDN);
-  mpfr_sub(mt, mt, mh, MPFR_RNDN);
-  mpfr_abs(mt, mt, MPFR_RNDN);
-  if (isnan(got) || mpfr_cmp(mt, mu) > 0) bad(x, n, got, "ulp");
-#endif
-}
-#endif
-
-/* A random finite nonzero word. */
-static T rfin(void) {
-  for (;;) {
-    T x = of_bits((U)rnd64());
-    if (isfinite(x) && x != 0) return x;
-  }
+static int special(const arg_t *a, U *w) {
+  (void)w;
+  return a->x == 0 || isinf(a->x) ? S_RN : S_NONE;
 }
 
-/* x = m^n rounded, for the binary64 m (any sign of n); 0 when out of range */
-static T pow_of(mpfr_srcptr m, long long n) {
-  mpfr_set_emin(EMIN);
-  mpfr_set_emax(EMAX);
-  int tern = mpfr_pow_sj(mw, m, (intmax_t)n, MPFR_RNDN);
-  mpfr_subnormalize(mw, tern, MPFR_RNDN);
-  mpfr_set_emin(mpfr_get_emin_min());
-  mpfr_set_emax(mpfr_get_emax_max());
-  return mpfr_get_T(mw, MPFR_RNDN);
-}
+static int overflow_free(const arg_t *a) { return a->x == 0 || isinf(a->x); }
 
-int main(int argc, char **argv) {
-  long N = argc > 1 ? atol(argv[1]) : 1000000;
-  mpfr_inits2(160, mx, mh, mt, mu, (mpfr_ptr)0);
-  mpfr_init2(mw, PREC);
-  mpfr_t mm;
+static void pairs(long N, const char *file) {
+  (void)file;
+  mpfr_t mt, mm;
+  mpfr_init2(mt, 160);
   mpfr_init2(mm, PREC + 1);
+  mpfr_init2(mw, PREC);
   for (long i = 0; i < N; i++) {
     uint64_t r = rnd64();
     T x = of_bits((U)rnd64());
@@ -290,7 +143,7 @@ int main(int argc, char **argv) {
       if (n % 2) check(-x, n);
     }
   }
-#ifndef F64
+#ifdef F32
   check(0x1.737448p+62f, -1454496471);   /* closest to a midpoint (rootnf_tmd) */
   check(0x1.ae6b22p-52f, 595995026);     /* closest to a binary32 (rootnf_in_tmd) */
 #endif
@@ -323,6 +176,7 @@ int main(int argc, char **argv) {
                                  0x20000000000001, 0x7fffffffffffffff, -0x7fffffffffffffff - 1};
   for (unsigned i = 0; i < sizeof sw / sizeof *sw; i++)
     for (unsigned j = 0; j < sizeof sn / sizeof *sn; j++) check(sw[i], sn[j]);
-  printf("%s: %ld pairs, %ld bad\n", NAME, ntest, nbad);
-  return nbad != 0;
+  mpfr_clears(mt, mm, mw, (mpfr_ptr)0);
 }
+
+#include "onepass_run.h"

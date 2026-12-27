@@ -19,29 +19,24 @@ tests/random_atan2.c for atan2).
 Usage: tools/check_c64.py [OUTDIR [N]]   (objects and tests, default build/c; N inputs per class,
 default 3200000, in a fixed set of jobs (tests/pool.h): the same inputs whatever NTHREADS)
 
-With SIN_WC naming CORE-MATH's src/binary64/sin/sin.wc (COS_WC its cos/cos.wc, TAN_WC tan/tan.wc),
-the correctly rounded functions are also run on its hard-to-round inputs (SINPI_WC, COSPI_WC and
-TANPI_WC: sinpi/sinpi.wc, cospi/cospi.wc and tanpi/tanpi.wc, for mathri_{sin,cos,tan}pi_cr; EXP2_WC:
-exp2/exp2.wc, for mathri_exp2_cr; EXP_WC: exp/exp.wc, for mathri_exp_cr; LOG2_WC: log2/log2.wc,
-for mathri_log2_cr; LOG_WC: log/log.wc, for mathri_log_cr; EXP10_WC … LOG10P1_WC likewise, which
-default to the files of $CORE_MATH).
+Each function is tested by one program (tests/onepass_run.h), which computes the reference of an input
+once and runs every program of the function on it, in round-to-nearest and in each directed mode the
+program is proved in: a correctly rounded function that takes them from an interval version (its C has
+MATHRI_RM_DIR) or rounds in every mode itself (Mathri.Registry.crModes64), one within 2^p ulp that
+runs there a program proved in the caller's mode (MATHRI_RM_ALT64), and an interval version.
+
+A function with a correctly rounded or an interval version also runs on its hard-to-round inputs, with
+their neighbours: those of $SIN_WC (EXP2_WC, … LGAMMA_WC), by default CORE-MATH's
+(src/binary64/sin/sin.wc of $CORE_MATH), if there is a checkout.
 With NOFMA=1 (default OUTDIR build/c-nofma), as for a target without FMA, and with LEAN=0, without
 Lean: see tools/check_c.py.
 A function whose C, test sources, inputs and compiler have not changed since it passed is not
 checked again (tools/checklib.py; CHECK_ALL=1 checks every function).
-An interval version (p = in) gets -DMATHRI_TEST_IN in every test: both ends against RD and RU
-(the random test, and the file of hard cases with each input's neighbours), the SPMD versions, the
-rounding modes and the differential test, and no flag test (it is not a C function).
-A correctly rounded function that takes the directed modes from an interval version (its C has
-MATHRI_RM_DIR), or whose program rounds in every mode itself (Mathri.Registry.crModes64), gets
--DMATHRI_TEST_DIR in the random test, the file of hard cases (with each
-input's neighbours), the rounding-mode test and the flag test: called in RD, RU and RZ, it must give
-the value rounded in that mode, its SPMD versions the scalar function's bits, and its flags those
-of that mode.
-A function that runs, outside round-to-nearest, a program proved in the caller's mode (its C has
-MATHRI_RM_ALT64) runs its random test in RD, RU and RZ as well, against the same promise, and gets
--DMATHRI_TEST_DIR -DMATHRI_TEST_ANY in the rounding-mode test: its SPMD versions give in each mode
-the scalar function's bits.
+In the other tests an interval version (p = in) gets -DMATHRI_TEST_IN, and no flag test (it is not a C
+function); a function correctly rounded in every mode gets -DMATHRI_TEST_DIR in the rounding-mode test
+and the flag test: its SPMD versions give the scalar function's bits in each mode, and its flags are
+those of that mode; one proved in every mode within 2^p ulp gets -DMATHRI_TEST_DIR -DMATHRI_TEST_ANY in the
+rounding-mode test.
 ONLY=REGEX checks only the binary64 functions whose name matches REGEX from the start, of one
 argument or two, and fails if none does. Run under tools/leanw.py: it builds and runs Lean (unless LEAN=0).
 """
@@ -51,10 +46,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checklib import ROOT, Check, check2, fail, file_hash, flag_defs, rows2, run, say  # noqa: E402
+from checklib import (LAYERS, ROOT, Check, Onepass, Program, check2, fail, file_hash,  # noqa: E402
+                      flag_defs, rows2, run, say)
 
-LAYERS = [('mathri', None), ('mathri_ref', '-DMATHRI_VEC_REFERENCE'),
-          ('mathri_nb', '-DMATHRI_VEC_NO_BUILTINS'), ('mathri_fb', '-DMATHRI_VEC_FALLBACK')]
 PI = re.compile(r'mathri_(sin|cos|tan)pi_')
 # atan, asin and acos (not mathri_atanf_ and the like: the underscore ends the name)
 ATAN = ('mathri_atan_', 'mathri_asin_', 'mathri_acos_')
@@ -78,23 +72,18 @@ def core_math():
     if not (d / 'src' / 'binary64').is_dir():
         fail(f'no CORE-MATH checkout in {d}: set CORE_MATH to one')
     return d
-# The file of hard-to-round inputs of a function: the first matching prefix.
-WC = [('mathri_sinpi_', 'SINPI_WC'), ('mathri_cospi_', 'COSPI_WC'), ('mathri_tanpi_', 'TANPI_WC'),
-      ('mathri_exp2_', 'EXP2_WC'), ('mathri_exp_', 'EXP_WC'), ('mathri_log2_', 'LOG2_WC'),
-      ('mathri_log_', 'LOG_WC'), ('mathri_atan_', 'ATAN_WC'),
-      ('mathri_asin_', 'ASIN_WC'), ('mathri_acos_', 'ACOS_WC'),
-      *((f'mathri_{h}_', f'{h.upper()}_WC') for h in HYP),
-      *((f'mathri_{f}_', f'{f.upper()}_WC') for f in CM), ('mathri_cos', 'COS_WC'),
-      ('mathri_tan', 'TAN_WC'), ('', 'SIN_WC')]
 
 
 def wc_of(name):
-    """The file of hard-to-round inputs given for the function, or None; for a family of CM, by
-    default CORE-MATH's."""
-    wc = os.environ.get(next(v for pre, v in WC if name.startswith(pre)))
-    if not wc and (f := cm_of(name)):
-        wc = core_math() / 'src' / 'binary64' / f / f'{f}.wc'
-    return wc or None
+    """The file of hard-to-round inputs of the function: $SIN_WC, $EXP2_WC, … or CORE-MATH's, None
+    without its checkout."""
+    f = name.split('_')[1]
+    if given := os.environ.get(f'{f.upper()}_WC'):
+        if not Path(given).is_file():
+            fail(f'{f.upper()}_WC={given}: no such file')
+        return Path(given)
+    wc = Path(os.environ.get('CORE_MATH') or ROOT.parent / 'core-math') / 'src' / 'binary64' / f / f'{f}.wc'
+    return wc if wc.exists() else None
 
 
 def random_test(name):
@@ -115,31 +104,11 @@ def random_test(name):
 
 
 def test_defs(name):
-    """(-D flags of the random test, -D flags of the hard-case test)."""
-    if f := cm_of(name):
-        return [f'-DMATHRI_TEST_{f.upper()}'], [f'-DMATHRI_TEST_{f.upper()}']
+    """The -D flags of the random test."""
+    f = name.split('_')[1]
     if mt := PI.match(name):
-        return [f'-DKIND={["sin", "cos", "tan"].index(mt.group(1))}'], \
-            [f'-DMATHRI_TEST_{mt.group(1).upper()}PI']
-    if name.startswith('mathri_exp2_'):
-        return [], ['-DMATHRI_TEST_EXP2']
-    if name.startswith('mathri_exp_'):
-        return ['-DMATHRI_TEST_EXP'], ['-DMATHRI_TEST_EXP']
-    if name.startswith('mathri_log2_'):
-        return [], ['-DMATHRI_TEST_LOG2']
-    if name.startswith('mathri_log_'):
-        return ['-DMATHRI_TEST_LOG'], ['-DMATHRI_TEST_LOG']
-    for pre, d, hd in ((ATAN[0], '', '-DMATHRI_TEST_ATAN'), (ATAN[1], '-DMATHRI_TEST_ASIN', '-DMATHRI_TEST_ASIN'),
-                       (ATAN[2], '-DMATHRI_TEST_ACOS', '-DMATHRI_TEST_ACOS')):
-        if name.startswith(pre):
-            return [d] if d else [], [hd]
-    for h in HYP:
-        if name.startswith(f'mathri_{h}_'):
-            return [f'-DMATHRI_TEST_{h.upper()}'], [f'-DMATHRI_TEST_{h.upper()}']
-    for pre, d in (('mathri_cos', '-DMATHRI_TEST_COS'), ('mathri_tan', '-DMATHRI_TEST_TAN')):
-        if name.startswith(pre):
-            return [d], [d]
-    return [], []
+        return [f'-DKIND={["sin", "cos", "tan"].index(mt.group(1))}']
+    return [] if f in ('sin', 'exp2', 'log2', 'atan') else [f'-DMATHRI_TEST_{f.upper()}']
 
 
 def main():
@@ -154,7 +123,7 @@ def main():
     macros = c.macros()
     lanes = [2] + [4] * ('define MATHRI_VEC256 ' in macros) + [8] * ('define MATHRI_VEC512 ' in macros)
     scripts = ['tools/check_c64.py', 'tools/checklib.py']
-    common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/hard_sin64.c', 'tests/vec_sin64.c', 'tests/rmode.c',
+    common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/vec_sin64.c', 'tests/rmode.c',
                         'tests/flags_sample.c')
     common_d = c.common(*scripts, 'tests/diff_sin64.c', 'tests/DiffEval64.lean')
 
@@ -166,13 +135,10 @@ def main():
         return 'MATHRI_RM_ALT64(' in ctext and not (c.nofma and f'MATHRI_RM_ENTRY({c.impl(name)},' in ctext)
 
     def key64(name, p, req):
-        """The key of a function's checks: it covers its random test and its file of hard cases."""
+        """The key of a function's checks but the random test: it covers its file of hard cases."""
         wc = wc_of(name)
-        hard = file_hash(wc) if p in ('cr', 'in') and wc else ''
-        cm = file_hash(cm_src(f)) if (f := cm_of(name)) else ''
-        alt = ' alt' if altm(name) else ''
-        return c.key(common_c, name,
-                     f'{name} {p} {req} {n} {file_hash("tests/" + random_test(name))} {hard} {cm}{alt}')
+        return c.key(common_c, name, f'{name} {p} {req} {n} '
+                     f'{file_hash(wc) if p in ("cr", "in") and wc else ""}{" alt" if altm(name) else ""}')
 
     def cm_src(f):
         return core_math() / 'src' / 'binary64' / f / f'{f}.c'
@@ -207,69 +173,55 @@ def main():
         return p == 'cr' and ('MATHRI_RM_DIR(' in ctext or
                               'by the same program without the rounding-mode guard' in ctext)
 
-    # Random words, and with the file of hard cases (p = cr) those, against MPFR.
-    mathri_o = c.lib()
-    for name, p, req in todo:
-        say(f'{name} (p = {p}):')
-        rdef, hdef = test_defs(name)
-        ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
-        ival += ['-DMATHRI_TEST_DIR', '-frounding-math'] if dirm(name, p) else []
-        cm = [f'-DCM_F=cr_{f}', cm_obj(f)] if (f := cm_of(name)) else []
-        c.link(f'random_{name}', POSIX, f'-DFN={c.impl(name)}', rdef, ival, c.inc, c.mpfr_inc,
-               f'tests/{random_test(name)}', cm, mathri_o, c.mpfr_lib, '-lm', '-lpthread')
-        c.run_exe(f'random_{name}', p, n, c.ncpu)
-        for mode in ('FE_DOWNWARD', 'FE_UPWARD', 'FE_TOWARDZERO') if altm(name) else ():
-            say(f'{name} (p = {p}, {mode}):')
-            c.link(f'random_{name}_{mode}', POSIX, f'-DFN={c.impl(name)}', rdef, ival,
-                   f'-DMATHRI_TEST_RMODE={mode}', '-frounding-math', c.inc, c.mpfr_inc,
-                   f'tests/{random_test(name)}', cm, mathri_o, c.mpfr_lib, '-lm', '-lpthread')
-            c.run_exe(f'random_{name}_{mode}', p, n, c.ncpu)
-        vfn = c.spmd_fn(name, p, 64)
-        if len(vfn) > 1:  # the SPMD versions' program, within the same bound
-            say(f'{name} (p = {p}, SPMD):')
-            c.link(f'random_{name}', POSIX, vfn, rdef, c.inc, c.mpfr_inc, f'tests/{random_test(name)}', cm,
-                   mathri_o, c.mpfr_lib, '-lm', '-lpthread')
-            c.run_exe(f'random_{name}', p, n, c.ncpu)
-        wc = wc_of(name)
-        if p in ('cr', 'in') and wc:
-            c.link(f'hard_{name}', f'-DFN={c.impl(name)}', hdef, ival, c.inc, c.mpfr_inc,
-                   'tests/hard_sin64.c', mathri_o, c.mpfr_lib, '-lm')
-            c.run_exe(f'hard_{name}', stdin=wc)
+    # Random words and the hard cases against MPFR, all the programs of a function in one pass. An interval
+    # version gives the same ends in every mode; a program that keeps its guard gives the results of
+    # round-to-nearest in the others (tests/rmode.c).
+    tabs = {}
+    for name, p, req in rows:
+        modes = 15 if p == 'in' or dirm(name, p) or altm(name) else 1
+        tabs.setdefault(name.split('_')[1], []).append(Program(name, p, modes, len(c.spmd_fn(name, p, 64)) > 1))
+    jobs = []
+    for tab, progs in tabs.items():
+        name, f = progs[0].name, cm_of(progs[0].name)
+        hard = wc_of(name) if any(r.p in ('cr', 'in') for r in progs) else None
+        jobs.append(Onepass(tab, random_test(name), test_defs(name) + ([f'-DCM_F=cr_{f}'] if f else []),
+                            [cm_obj(f)] if f else [], hard, file_hash(cm_src(f)) if f else '', 64, 1, progs))
+    c.onepass(jobs, n)
 
-    # SPMD: every NAME_xL (L = 2, 4, 8, as the target has them) against NAME, bit for bit, on random words; with the
-    # target's layer, the reference layer (MATHRI_VEC_REFERENCE), the reference layer without clang's vector
-    # builtins (MATHRI_VEC_NO_BUILTINS) and per-lane code only (MATHRI_VEC_FALLBACK). The file of hard cases
-    # (millions of words for some functions) goes to the target's layer only: the other layers differ from it in
-    # how lanes are spelled, not in the paths the words take.
+    # A function without its guard differs on most inexact results, so a few thousand words would show it.
+    c.objects(('mathri_norm', '-DMATHRI_RM_GUARD=0'))
+    tasks = []
     for name, p, req in todo:
+        # SPMD: every NAME_xL (L = 2, 4, 8, as the target has them) against NAME, bit for bit, on random
+        # words; with the target's layer, the reference layer (MATHRI_VEC_REFERENCE), the reference layer
+        # without clang's vector builtins (MATHRI_VEC_NO_BUILTINS) and per-lane code only
+        # (MATHRI_VEC_FALLBACK). The file of hard cases (millions of words for some functions) goes to
+        # the target's layer only: the other layers differ from it in how lanes are spelled, not in the
+        # paths the words take.
         wc = wc_of(name) if p in ('cr', 'in') else None
         ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
         for o, _ in LAYERS:
             for L in lanes:
-                c.link(f'vec64_{name}', POSIX, c.spmd_fn(name, p, 64), f'-DLANES={L}', ival, c.inc,
-                       'tests/vec_sin64.c', c.lib(o), '-lpthread')
-                c.run_exe(f'vec64_{name}', n, c.ncpu, stdin=wc if o == 'mathri' else None)
-
-    # Rounding modes: in RU, RD and RZ every function and its SPMD versions give the RN bits (the
-    # guard), and the guard compiles away with -DMATHRI_RM_GUARD=0.
-    # A function without its guard differs on most inexact results, so a few thousand words would show it.
-    c.objects(('mathri_norm', '-DMATHRI_RM_GUARD=0'))
-    for name, p, req in todo:
-        ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
-        ival += ['-DMATHRI_TEST_DIR'] if dirm(name, p) else []
-        ival += ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if altm(name) else []
-        for fn in c.rmode_fns(name, p, 64):
-            c.link(f'rmode_{name}', '-frounding-math', '-DMATHRI_TEST_F64', ival, fn, c.inc,
-                   'tests/rmode.c', mathri_o, '-lm')
-            c.run_exe(f'rmode_{name}', 16384 if name.endswith('cr_acc') else 65536)
+                tasks.append((f'{name}, {o}', f'vec64_{name}_{o}_{L}',
+                              [POSIX, c.spmd_fn(name, p, 64), f'-DLANES={L}', ival, c.inc, 'tests/vec_sin64.c',
+                               c.lib(o), '-lpthread'], [n, 1], wc if o == 'mathri' else None, False))
+        # Rounding modes: in RU, RD and RZ every function and its SPMD versions give the RN bits (the
+        # guard), or those of the mode.
+        rdefs = ['-DMATHRI_TEST_DIR'] if dirm(name, p) else []
+        rdefs += ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if altm(name) else []
+        for i, fn in enumerate(c.rmode_fns(name, p, 64)):
+            tasks.append((f'{name}, modes', f'rmode_{name}_{i}',
+                          ['-frounding-math', '-DMATHRI_TEST_F64', ival, rdefs, fn, c.inc, 'tests/rmode.c', c.lib(),
+                           '-lm'], [16384 if name.endswith('cr_acc') else 65536], None, False))
         # Exception flags (C's Annex F, all but inexact), on sampled inputs; an interval version
-        # has none (it is not a C function).
+        # has none (it is not a C function). Only _cr promises them.
         if p != 'in':
             dflags = ['-DMATHRI_TEST_DIR', '-frounding-math'] if dirm(name, p) else []
-            c.link(f'flags64_{name}', '-DF64', *flag_defs(name), dflags, f'-DFN={c.impl(name)}', c.inc,
-                   'tests/flags_sample.c', mathri_o, '-lm')
-            say('flags: ', end='')
-            c.run_flags(f'flags64_{name}', 1000000, p)
+            tasks.append((f'{name}, flags', f'flags64_{name}',
+                          ['-DF64', *flag_defs(name), dflags, f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c',
+                           c.lib(), '-lm'], [1000000], None, p != 'cr'))
+    c.run_all(tasks)
+    for name, p, req in todo:
         c.passed(name, 'c64', key64(name, p, req))
 
     check2(c, 64, lanes, scripts)
@@ -284,7 +236,7 @@ def main():
         for name, p, req in rows:
             if name in diffs:
                 c.link(f'diff64_{name}', f'-DFN={c.impl(name)}', ['-DMATHRI_TEST_IN'] * (p == 'in'), c.inc,
-                       'tests/diff_sin64.c', mathri_o)
+                       'tests/diff_sin64.c', c.lib())
                 c.run_exe(f'diff64_{name}', ndcr if p in ('cr', 'in') else nd, stdout=f)
     if not c.differential('diff64_c.txt', 'diff64_lean.txt',
                           ['diff-eval64', nd, ndcr, 'nofma' if c.nofma else 'all', diffs]):
