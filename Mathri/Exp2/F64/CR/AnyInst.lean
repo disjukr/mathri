@@ -42,7 +42,7 @@ def exp2AltDir : AltDir64 where
   -- `2^-54`: below it `z` can be subnormal (spurious underflow)
   lo := 0x3c90000000000000#64
   bound := wAny2CR
-  anyMode := fun m _ x _ hc => by
+  anyMode := fun m _ x _ _ hc => by
     obtain ⟨hf, hxa⟩ := any2CR_cond hc
     rw [a2Fn_runM, Erased.out_mk]
     exact a2F_isRound Mathri.Exp2.F64.Inst.inst polyOK m hf hxa

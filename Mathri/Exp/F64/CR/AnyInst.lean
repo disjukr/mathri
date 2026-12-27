@@ -36,7 +36,7 @@ def expAltDir : AltDir64 where
   -- `2^-54`: below it `z` can be subnormal (spurious underflow), and `0` (exact) never passes
   lo := 0x3c90000000000000#64
   bound := wAnyCR
-  anyMode := fun m _ x _ hc => by
+  anyMode := fun m _ x _ _ hc => by
     obtain ⟨hf, hxa⟩ := anyCR_cond hc
     rw [acFn_runM, Erased.out_mk]
     exact acF_isRound Mathri.Exp.F64.Inst.inst m hf hxa

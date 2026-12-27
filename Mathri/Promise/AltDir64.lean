@@ -27,12 +27,13 @@ structure AltDir64 where
   /-- The program of the caller's mode: printed hidden and guard-free, `mathri_<func>_cr_any`. -/
   alt : IR.Fn1D
   /-- The C runs `alt` on `|x|`'s word in `[lo, bound)` only. `lo` keeps out the inputs on which
-  `alt` would raise a flag that the cold path does not (an exact result, a tiny intermediate); the
-  proof needs only `bound`. -/
+  `alt` would raise a flag that the cold path does not (an exact result, a tiny intermediate), or
+  would be wrong. -/
   lo : BitVec 64
   bound : BitVec 64
   anyMode : ∀ m : IR.Mode, (m = .down ∨ m = .up ∨ m = .towardZero) → ∀ x : Binary64,
-    F64.Fin64 x → alt64Cond bound x → alt.runM m x = altNaN64 ∨ F64.IsRound m (F.out (F64.val x)) (alt.runM m x)
+    F64.Fin64 x → ¬ alt64Cond lo x → alt64Cond bound x →
+    alt.runM m x = altNaN64 ∨ F64.IsRound m (F.out (F64.val x)) (alt.runM m x)
   /-- The theorem of `anyMode`, for the C file. -/
   theorem_ : String
 

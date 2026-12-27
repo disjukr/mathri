@@ -65,7 +65,7 @@ def exp10AltDir : AltDir64 where
   -- `2^-54`: below it `th·z` can be subnormal (spurious underflow)
   lo := 0x3c90000000000000#64
   bound := wAny10CR
-  anyMode := fun m _ x _ hc => by
+  anyMode := fun m _ x _ _ hc => by
     obtain ⟨hf, hxa⟩ := any10CR_cond hc
     rw [a10Fn_runM, Erased.out_mk]
     exact a10F_isRound Mathri.Exp10.F64.Inst.inst m hf hxa
