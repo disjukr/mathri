@@ -164,6 +164,13 @@ class Check:
         """Run a test program of the output directory (standard input empty unless `stdin`)."""
         run(self.exe(exe), *args, stdin=stdin, stdout=stdout)
 
+    def link_run(self, exe, link, *args):
+        """Compile, link and run a test program, for a thread: (exit status, output)."""
+        self.link(exe, link)
+        r = subprocess.run(flat([self.exe(exe), *args]), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True)
+        return r.returncode, r.stdout
+
     def run_flags(self, exe, n, p):
         """Run a test of the exception flags (tests/flags_sample.c), which prints
         a count per kind of deviation and exits 1 on any. Only `_cr` promises Annex F's flags (see
@@ -640,7 +647,9 @@ def check2(c, bits, lanes, scripts):
     if not rows:
         return
     intargs = {r[0] for r in c.manifest('manifestn.txt', 4)}
-    diffs = []
+    diffs, todo = [], []
+    # The runs against MPFR of all functions first, on every core: they are most of the time.
+    pool = concurrent.futures.ThreadPoolExecutor(c.ncpu)
     for name, b, p, req in rows:
         line = f'{name} {b} {p} {req}'
         vfn = c.spmd_fn(name, p, bits, 2)
@@ -664,64 +673,68 @@ def check2(c, bits, lanes, scripts):
             continue
 
         # Against MPFR: bit for bit (p = cr), else within 2^p ulp; an interval version, both ends.
-        say(f'{name}: ', end='')
         ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
         ival += ['-DMATHRI_TEST_INT'] * (name in intargs)
         dflags = (['-DMATHRI_TEST_DIR', '-frounding-math'] if dirm else
                   ['-DMATHRI_TEST_ANY', '-frounding-math'] if anym else [])
-        c.link(f'random_{name}', f'-DFN={c.impl(name)}', f'-DP={-1 if p in ("cr", "in") else p}',
-               ['-DPOWR'] * (family(name) == 'powr'), ival, dflags, c.mpfr_inc,
-               f'tests/{harness}', c.lib(), c.mpfr_lib, '-lm')
-        c.run_exe(f'random_{name}', npairs)
+        powr = ['-DPOWR'] * (family(name) == 'powr')
+        tail = [c.inc, c.mpfr_inc, f'tests/{harness}', c.lib(), c.mpfr_lib, '-lm']
+        runs = [(name, f'random_{name}',
+                 [f'-DFN={c.impl(name)}', f'-DP={-1 if p in ("cr", "in") else p}', powr, ival, dflags, tail])]
         for mode in ('FE_DOWNWARD', 'FE_UPWARD', 'FE_TOWARDZERO') if trym else ():
-            say(f'{name} ({mode}): ', end='')
-            c.link(f'random_{name}_{mode}', '-DFN=mathri_rmode_ref', f'-DRMODE_OF={c.impl(name)}',
-                   f'-DRMODE={mode}', '-DRMODE_ARGS2', ['-DRMODE_F64'] * (bits == 64),
-                   ['-DRMODE_INT'] * (name in intargs), '-include', 'tests/rmode_ref.h', '-frounding-math',
-                   f'-DP={p}', ['-DPOWR'] * (family(name) == 'powr'), ival, c.inc, c.mpfr_inc,
-                   f'tests/{harness}', c.lib(), c.mpfr_lib, '-lm')
-            c.run_exe(f'random_{name}_{mode}', npairs)
+            runs.append((f'{name} ({mode})', f'random_{name}_{mode}',
+                         ['-DFN=mathri_rmode_ref', f'-DRMODE_OF={c.impl(name)}', f'-DRMODE={mode}',
+                          '-DRMODE_ARGS2', ['-DRMODE_F64'] * (bits == 64), ['-DRMODE_INT'] * (name in intargs),
+                          '-include', 'tests/rmode_ref.h', '-frounding-math', f'-DP={p}', powr, ival, tail]))
         if own:  # the SPMD versions' program, within the same bound
-            say(f'{name} (SPMD): ', end='')
-            c.link(f'random_{name}', vfn, f'-DP={p}', dflags, c.inc, c.mpfr_inc, f'tests/{harness}', c.lib(),
-                   c.mpfr_lib, '-lm')
-            c.run_exe(f'random_{name}', npairs)
+            runs.append((f'{name} (SPMD)', f'random_{name}_spmd', [vfn, f'-DP={p}', dflags, tail]))
+        todo.append((name, p, k, vfn, ival, dirm, anym or trym, window,
+                     [(label, pool.submit(c.link_run, exe, args, npairs)) for label, exe, args in runs]))
+    try:
+        for name, p, k, vfn, ival, dirm, anym, window, runs in todo:
+            for label, r in runs:
+                status, text = r.result()
+                say(f'{label}: {text}', end='')
+                if status:
+                    fail(f'{label}: exit {status}')
 
-        # SPMD: every version against the scalar function, with every layer.
-        for o, _ in LAYERS:
-            for L in lanes:
-                c.link(f'vec2_{name}', '-D_POSIX_C_SOURCE=200809L', vfn,
-                       f'-DLANES={L}', f64, ival, c.inc, 'tests/vec2.c', c.lib(o))
-                say(f'{o}: ', end='')
-                c.run_exe(f'vec2_{name}', npairs)
+            # SPMD: every version against the scalar function, with every layer.
+            for o, _ in LAYERS:
+                for L in lanes:
+                    c.link(f'vec2_{name}', '-D_POSIX_C_SOURCE=200809L', vfn,
+                           f'-DLANES={L}', f64, ival, c.inc, 'tests/vec2.c', c.lib(o))
+                    say(f'{o}: ', end='')
+                    c.run_exe(f'vec2_{name}', npairs)
 
-        # Rounding modes, as for one argument.
-        for fn in c.rmode_fns(name, p, bits, 2):
-            c.link(f'rmode_{name}', '-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
-                   ['-DMATHRI_TEST_DIR'] if dirm else [],
-                   ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym or trym else [],
-                   fn, c.inc, 'tests/rmode.c', c.lib(), '-lm')
-            c.run_exe(f'rmode_{name}', 65536)
-        # pown and pownf in the directed modes around the overflow threshold, where overflow
-        # depends on whether |x^n| reaches 2^1024 (2^128): Mathri.Emit.Library.dirOverflow's test.
-        if dirm and family(name) == 'pown':
-            c.link(f'window_{name}', '-frounding-math', f64, f'-DFN={c.impl(name)}', c.inc,
-                   c.mpfr_inc, 'tests/pown_window.c', c.lib(), c.mpfr_lib, '-lm')
-            c.run_exe(f'window_{name}')
-        if window:
-            c.link(f'window_{name}', '-frounding-math', f'-DFN={c.impl(name)}', c.inc, c.mpfr_inc,
-                   window, c.lib(), c.mpfr_lib, '-lm')
-            c.run_exe(f'window_{name}')
-        # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
-        # version, which is no C function.
-        if p != 'in':
-            c.link(f'flags2_{name}', '-DARGS2', *(['-DINTARG'] if name in intargs else []),
-                   *(['-DF64'] if bits == 64 else []),
-                   *flag_defs(name), f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c',
-                   c.lib(), '-lm')
-            say('flags: ', end='')
-            c.run_flags(f'flags2_{name}', 1000000, p)
-        c.passed(name, 'c', k)
+            # Rounding modes, as for one argument.
+            for fn in c.rmode_fns(name, p, bits, 2):
+                c.link(f'rmode_{name}', '-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
+                       ['-DMATHRI_TEST_DIR'] if dirm else [],
+                       ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym else [],
+                       fn, c.inc, 'tests/rmode.c', c.lib(), '-lm')
+                c.run_exe(f'rmode_{name}', 65536)
+            # pown and pownf in the directed modes around the overflow threshold, where overflow
+            # depends on whether |x^n| reaches 2^1024 (2^128): Mathri.Emit.Library.dirOverflow's test.
+            if dirm and family(name) == 'pown':
+                c.link(f'window_{name}', '-frounding-math', f64, f'-DFN={c.impl(name)}', c.inc,
+                       c.mpfr_inc, 'tests/pown_window.c', c.lib(), c.mpfr_lib, '-lm')
+                c.run_exe(f'window_{name}')
+            if window:
+                c.link(f'window_{name}', '-frounding-math', f'-DFN={c.impl(name)}', c.inc, c.mpfr_inc,
+                       window, c.lib(), c.mpfr_lib, '-lm')
+                c.run_exe(f'window_{name}')
+            # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
+            # version, which is no C function.
+            if p != 'in':
+                c.link(f'flags2_{name}', '-DARGS2', *(['-DINTARG'] if name in intargs else []),
+                       *(['-DF64'] if bits == 64 else []),
+                       *flag_defs(name), f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c',
+                       c.lib(), '-lm')
+                say('flags: ', end='')
+                c.run_flags(f'flags2_{name}', 1000000, p)
+            c.passed(name, 'c', k)
+    finally:  # after a failure, the runs not yet started are dropped
+        pool.shutdown(cancel_futures=True)
 
     if not diffs:
         say(f'differential test (two binary{bits} arguments): passed before')
