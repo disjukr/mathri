@@ -998,6 +998,22 @@ static inline MATHRI_ALWAYS_INLINE double mathri_mind(double x, double y) {
 #define mathri_mind(x, y) mathri_seld_ltd(x, y, x, y)
 #endif
 
+/* v as it was rounded, for a change of its sign: a compiler that takes round-to-nearest for granted
+   computes -(a*b + c) as (-a)*b - c (FNMADD of AArch64), -(a*b) as (-a)*b and -(a/b) as (-a)/b, which
+   round to the other side in RD and RU, where the programs without a rounding-mode guard run. */
+static inline MATHRI_ALWAYS_INLINE float mathri_roundedf(float v) {
+#ifdef MATHRI_OPAQUE_FP
+  MATHRI_OPAQUE_FP(v);
+#endif
+  return v;
+}
+static inline MATHRI_ALWAYS_INLINE double mathri_roundedd(double v) {
+#ifdef MATHRI_OPAQUE_FP
+  MATHRI_OPAQUE_FP(v);
+#endif
+  return v;
+}
+
 /* mathri_selT_evenK(x, a, b): a if the word x of K bits is even, else b.
    mathri_xsgnT_K(v, x): v, negated if the sign bit of the word x is set.
    mathri_negT_OPK(x, y, v): x OP y ? -v : v. */
@@ -1030,21 +1046,21 @@ MATHRI_SELE2(64, uint64_t, "r", "csel", "x")
 /* v with its sign flipped where the mask k has the sign bit. */
 static inline MATHRI_ALWAYS_INLINE float mathri_flipf(float v, __m128i k) {
   const __m128 m = _mm_and_ps(_mm_castsi128_ps(k), _mm_set1_ps(-0.0f));
-  return _mm_cvtss_f32(_mm_xor_ps(_mm_set_ss(v), m));
+  return _mm_cvtss_f32(_mm_xor_ps(_mm_set_ss(mathri_roundedf(v)), m));
 }
 static inline MATHRI_ALWAYS_INLINE double mathri_flipd(double v, __m128i k) {
   const __m128d m = _mm_and_pd(_mm_castsi128_pd(k), _mm_set1_pd(-0.0));
-  return _mm_cvtsd_f64(_mm_xor_pd(_mm_set_sd(v), m));
+  return _mm_cvtsd_f64(_mm_xor_pd(_mm_set_sd(mathri_roundedd(v)), m));
 }
 #define mathri_xsgnf_32(v, x) mathri_flipf(v, _mm_cvtsi32_si128((int32_t)(x)))
 #define mathri_xsgnf_64(v, x) mathri_flipf(v, _mm_cvtsi32_si128((int32_t)(uint32_t)((x) >> 32)))
 #define mathri_xsgnd_32(v, x) mathri_flipd(v, _mm_slli_epi64(_mm_cvtsi32_si128((int32_t)(x)), 32))
 #define mathri_xsgnd_64(v, x) mathri_flipd(v, mathri_u64x(x))
 #else
-static inline MATHRI_ALWAYS_INLINE float mathri_xsgnf_32(float v, uint32_t x) { return mathri_self_pos32(x, v, -v); }
-static inline MATHRI_ALWAYS_INLINE float mathri_xsgnf_64(float v, uint64_t x) { return mathri_self_pos64(x, v, -v); }
-static inline MATHRI_ALWAYS_INLINE double mathri_xsgnd_32(double v, uint32_t x) { return mathri_seld_pos32(x, v, -v); }
-static inline MATHRI_ALWAYS_INLINE double mathri_xsgnd_64(double v, uint64_t x) { return mathri_seld_pos64(x, v, -v); }
+static inline MATHRI_ALWAYS_INLINE float mathri_xsgnf_32(float v, uint32_t x) { return mathri_self_pos32(x, v, -mathri_roundedf(v)); }
+static inline MATHRI_ALWAYS_INLINE float mathri_xsgnf_64(float v, uint64_t x) { return mathri_self_pos64(x, v, -mathri_roundedf(v)); }
+static inline MATHRI_ALWAYS_INLINE double mathri_xsgnd_32(double v, uint32_t x) { return mathri_seld_pos32(x, v, -mathri_roundedd(v)); }
+static inline MATHRI_ALWAYS_INLINE double mathri_xsgnd_64(double v, uint64_t x) { return mathri_seld_pos64(x, v, -mathri_roundedd(v)); }
 #endif
 /* mathri_flipsignT(v, x): mathri_xsgnT_K for a word x of v's width. On other targets it is written
    with words, where the program takes the sign of a word rather than chooses on it.
@@ -1053,12 +1069,12 @@ static inline MATHRI_ALWAYS_INLINE double mathri_xsgnd_64(double v, uint64_t x) 
 #define mathri_flipsignf(v, x) mathri_xsgnf_32(v, x)
 #define mathri_flipsignd(v, x) mathri_xsgnd_64(v, x)
 static inline MATHRI_ALWAYS_INLINE float mathri_xorf(float v, uint32_t x) {
-  return _mm_cvtss_f32(_mm_xor_ps(_mm_set_ss(v), _mm_castsi128_ps(_mm_cvtsi32_si128((int32_t)x))));
+  return _mm_cvtss_f32(_mm_xor_ps(_mm_set_ss(mathri_roundedf(v)), _mm_castsi128_ps(_mm_cvtsi32_si128((int32_t)x))));
 }
 #else
-#define mathri_xorf(v, x) mathri_float(mathri_bits(v) ^ (x))
-#define mathri_flipsignf(v, x) mathri_float(mathri_bits(v) ^ ((x) & 0x80000000))
-#define mathri_flipsignd(v, x) mathri_double(mathri_bits64(v) ^ ((x) & UINT64_C(0x8000000000000000)))
+#define mathri_xorf(v, x) mathri_float(mathri_bits(mathri_roundedf(v)) ^ (x))
+#define mathri_flipsignf(v, x) mathri_float(mathri_bits(mathri_roundedf(v)) ^ ((x) & 0x80000000))
+#define mathri_flipsignd(v, x) mathri_double(mathri_bits64(mathri_roundedd(v)) ^ ((x) & UINT64_C(0x8000000000000000)))
 #endif
 #if MATHRI_SELECT == 1 && defined(__x86_64__)
 #define mathri_negf_ltf(x, y, v) mathri_flipf(v, mathri_maskf(x, y))
@@ -1074,18 +1090,18 @@ static inline MATHRI_ALWAYS_INLINE float mathri_xorf(float v, uint32_t x) {
 #define mathri_negd_eq32(x, y, v) mathri_flipd(v, mathri_mask_lt32((x) ^ (y), 1))
 #define mathri_negd_eq64(x, y, v) mathri_flipd(v, mathri_mask_lt64((x) ^ (y), 1))
 #else
-#define mathri_negf_ltf(x, y, v) mathri_self_ltf(x, y, -(v), v)
-#define mathri_negf_ltd(x, y, v) mathri_self_ltd(x, y, -(v), v)
-#define mathri_negf_lt32(x, y, v) mathri_self_lt32(x, y, -(v), v)
-#define mathri_negf_lt64(x, y, v) mathri_self_lt64(x, y, -(v), v)
-#define mathri_negf_eq32(x, y, v) mathri_self_eq32(x, y, -(v), v)
-#define mathri_negf_eq64(x, y, v) mathri_self_eq64(x, y, -(v), v)
-#define mathri_negd_ltf(x, y, v) mathri_seld_ltf(x, y, -(v), v)
-#define mathri_negd_ltd(x, y, v) mathri_seld_ltd(x, y, -(v), v)
-#define mathri_negd_lt32(x, y, v) mathri_seld_lt32(x, y, -(v), v)
-#define mathri_negd_lt64(x, y, v) mathri_seld_lt64(x, y, -(v), v)
-#define mathri_negd_eq32(x, y, v) mathri_seld_eq32(x, y, -(v), v)
-#define mathri_negd_eq64(x, y, v) mathri_seld_eq64(x, y, -(v), v)
+#define mathri_negf_ltf(x, y, v) mathri_self_ltf(x, y, -mathri_roundedf(v), v)
+#define mathri_negf_ltd(x, y, v) mathri_self_ltd(x, y, -mathri_roundedf(v), v)
+#define mathri_negf_lt32(x, y, v) mathri_self_lt32(x, y, -mathri_roundedf(v), v)
+#define mathri_negf_lt64(x, y, v) mathri_self_lt64(x, y, -mathri_roundedf(v), v)
+#define mathri_negf_eq32(x, y, v) mathri_self_eq32(x, y, -mathri_roundedf(v), v)
+#define mathri_negf_eq64(x, y, v) mathri_self_eq64(x, y, -mathri_roundedf(v), v)
+#define mathri_negd_ltf(x, y, v) mathri_seld_ltf(x, y, -mathri_roundedd(v), v)
+#define mathri_negd_ltd(x, y, v) mathri_seld_ltd(x, y, -mathri_roundedd(v), v)
+#define mathri_negd_lt32(x, y, v) mathri_seld_lt32(x, y, -mathri_roundedd(v), v)
+#define mathri_negd_lt64(x, y, v) mathri_seld_lt64(x, y, -mathri_roundedd(v), v)
+#define mathri_negd_eq32(x, y, v) mathri_seld_eq32(x, y, -mathri_roundedd(v), v)
+#define mathri_negd_eq64(x, y, v) mathri_seld_eq64(x, y, -mathri_roundedd(v), v)
 #endif
 
 static inline int64_t mathri_i64(uint64_t u) {
