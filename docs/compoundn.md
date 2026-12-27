@@ -236,7 +236,7 @@ axiom `compoundnf_in_tmd` (window `2^-130`, `cm_near`). `x ≥ 2^53` encloses `_
 value on the 25-bit grid (`cmCellW`), and `|x| < 2^-89` gives `(1, 1 + 2^-23)` or `(1 - 2^-24, 1)` by
 the sign of `n·x`.
 
-Outside round-to-nearest, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F32/AnyMode/`](../Mathri/Compoundn/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `2^(n·log2(1 + x))` in binary64, with the endings of [`powf`](powf.md#the-interval-versions-and-the-directed-modes). `cr` does so with FMA only, and leaves `n = 0` and the few values its test does not decide to the interval version.
+Outside round-to-nearest, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F32/AnyMode/`](../Mathri/Compoundn/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `2^(n·log2(1 + x))` in binary64, with the endings of [`powf`](powf.md#the-interval-versions-and-the-directed-modes). `cr` does so with FMA only, and leaves the few values its test does not decide to the interval version.
 
 The directed modes of `_cr` raise overflow by `Mathri.Emit.Library.dirOverflow`, exactly: for `x ≥ 2^53`,
 `n ≥ 2`; for an even `n`, `compoundnf_in(x, n/2)` against `2^64`; for an odd `n` with
@@ -362,7 +362,7 @@ calls to the integer path.
 
 ### Directed modes
 
-Outside round-to-nearest and with FMA, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F64/AnyMode/`](../Mathri/Compoundn/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes) on the logarithm of `1 + x`, whose rounding error goes into the low part. It covers `2^-50 ≤ |x| < 2^898` under the limits given there. What follows is about `cr` on the other inputs, and where its test does not decide.
+Outside round-to-nearest and with FMA, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F64/AnyMode/`](../Mathri/Compoundn/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes) on the logarithm of `1 + x`, whose rounding error goes into the low part. It covers `2^-50 ≤ |x| < 2^898` under the limits given there, with `1` for `n = 0` and, in `cr`, the sum `1 + x` for `n = 1`. What follows is about `cr` on the other inputs, and where its test does not decide.
 
 In round-down, round-up and round-toward-zero `mathri_compoundn_cr` returns the end of
 `mathri_compoundn_in` the mode selects (`Mathri.Dir64N`, `Mathri.Registry.dirs64N`), or aborts

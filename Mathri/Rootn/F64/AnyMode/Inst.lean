@@ -27,7 +27,10 @@ open Mathri.Rootn (rootR)
 set_option exponentiation.threshold 2000
 
 def rootnFix : Fn2ND := rootnFixFn T0 E256 "mathri_rootn_any"
-def rootnCr : Fn2ND := rootnCrFn T0 E256 "mathri_rootn_cr_any"
+def rootnCr0 : Fn2ND := rootnCrFn T0 E256 "mathri_rootn_cr_any"
+
+/-- `rootnCr0`, and the first root of `x`, exact. -/
+def rootnCr : Fn2ND := onN 1#64 xPos (v# 2) rootnCr0
 
 private theorem nan_isNaN : ExecFloat.Binary.isNaN nanD = true := by decide +kernel
 private theorem nan_isNaN' :
@@ -102,6 +105,29 @@ theorem fix_spec (c : CertifiedRootn) (hp : 0 ≤ c.p) (m : Mode) (hm : m.InC) :
     · exact close_of_ulp hp f e
   · exact Mathri.Rootn.F64.rootnEnds_patch c.sound.2 fun x n => (cases x n).imp_right fun h => h.1
 
+/-- What `rootnCr0` returns: NaN, or the root rounded in the mode. -/
+private theorem cr0_of (m : Mode) (x : Binary64) (n : BitVec 64) :
+    ExecFloat.Binary.isNaN (rootnCr0.runM m x n) = true ∨ (Fin64 x ∧
+      (val x ≠ 0 ∧ n.toInt ≠ 0 ∧ (0 < val x ∨ n.toInt % 2 = 1)) ∧
+        IsRound m (rootR (val x) n.toInt) (rootnCr0.runM m x n)) := by
+  unfold rootnCr0
+  rw [rootnCrFn_runM]
+  by_cases hd : pownDom x n = true
+  swap
+  · rw [ite_eq_right hd]; exact .inl nan_isNaN
+  rw [ite_eq_left hd]
+  unfold kRun
+  by_cases hr : kRange (kTh m (yM m n) (rM m T0 x) (s0M m T0 x))
+    (kTl m (yM m n) (rM m T0 x) (s0M m T0 x) (llR m T0 x n))
+  swap
+  · rw [ite_eq_right hr]; exact .inl nan_isNaN
+  rw [ite_eq_left hr]
+  obtain ⟨fx, x0, n0, -⟩ := rootn_red m hd
+  obtain ⟨X, eX, K⟩ := rootn_ker m hd hr
+  rcases cr_of_ker m K eX with e | e
+  · left; rw [e]; exact nan_isNaN'
+  · exact .inr ⟨fx, ⟨x0.ne', n0, .inl x0⟩, e⟩
+
 /-- `mathri_rootn_cr` in the directed modes. -/
 def rootnDir : TryDir where
   k := .f64n
@@ -115,23 +141,14 @@ def rootnDir : TryDir where
     change ExecFloat.Binary.isNaN (rootnCr.runM m x n) = true ∨ (Fin64 x ∧
       (val x ≠ 0 ∧ n.toInt ≠ 0 ∧ (0 < val x ∨ n.toInt % 2 = 1)) ∧
         IsRound m (rootR (val x) n.toInt) (rootnCr.runM m x n))
-    unfold rootnCr
-    rw [rootnCrFn_runM]
-    by_cases hd : pownDom x n = true
-    swap
-    · rw [ite_eq_right hd]; exact .inl nan_isNaN
-    rw [ite_eq_left hd]
-    unfold kRun
-    by_cases hr : kRange (kTh m (yM m n) (rM m T0 x) (s0M m T0 x))
-      (kTl m (yM m n) (rM m T0 x) (s0M m T0 x) (llR m T0 x n))
-    swap
-    · rw [ite_eq_right hr]; exact .inl nan_isNaN
-    rw [ite_eq_left hr]
-    obtain ⟨fx, x0, n0, -⟩ := rootn_red m hd
-    obtain ⟨X, eX, K⟩ := rootn_ker m hd hr
-    rcases cr_of_ker m K eX with e | e
-    · left; rw [e]; exact nan_isNaN'
-    · exact .inr ⟨fx, ⟨x0.ne', n0, .inl x0⟩, e⟩
+    refine onN_dir (P := fun r => Fin64 x ∧ (val x ≠ 0 ∧ n.toInt ≠ 0 ∧ (0 < val x ∨ n.toInt % 2 = 1)) ∧
+      IsRound m (rootR (val x) n.toInt) r) (cr0_of m x n) fun h r g => ?_
+    obtain ⟨fx, x0⟩ := xPos_spec g
+    rw [h, show (1#64).toInt = 1 from rfl]
+    refine ⟨fx, ⟨x0.ne', one_ne_zero, .inl x0⟩, ?_⟩
+    rw [show rootR (val x) 1 = val x by
+      unfold rootR; rw [ite_eq_right (not_lt.2 x0.le), Int.cast_one, div_one, Real.rpow_one]]
+    exact isRound_self m fx x0
   theorem_ := "Mathri.Rootn.F64.AnyMode.Inst.rootnDir"
 
 /-! ## The `_pN` -/

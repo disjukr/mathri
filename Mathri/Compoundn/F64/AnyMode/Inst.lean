@@ -24,11 +24,41 @@ namespace Mathri.Compoundn.F64.AnyMode.Inst
 open Mathri.IR Mathri.F64 Mathri.Pow.F64.AnyMode FloatLib.Floats
   FloatLib.Floats.Formats.BinaryInterchange
 open Mathri.Compoundn.F64 (cnG_dom)
+open Mathri.Pow.F64.Fs (w1)
 
 set_option exponentiation.threshold 2000
 
-def compoundnFix : Fn2ND := compoundnFixFn T0 E256 "mathri_compoundn_any"
-def compoundnCr : Fn2ND := compoundnCrFn T0 E256 "mathri_compoundn_cr_any"
+def compoundnFix0 : Fn2ND := compoundnFixFn T0 E256 "mathri_compoundn_any"
+def compoundnCr0 : Fn2ND := compoundnCrFn T0 E256 "mathri_compoundn_cr_any"
+
+/-- What `cnG` asks of `x`: `2^-50 ≤ |x|`, `-1 < x`, on `[r, n, x]`. -/
+def cnX : Exp [.f64, .u64, .f64] .bool :=
+  .eq (.or
+    (.ite (.ult (.isub (.and (.bits64 (v# 2)) (.word 0x7fffffffffffffff#64)) (.word 0x3cd0000000000000#64))
+      (.word 0x3b40000000000000#64)) (.word 0#64) (.word 1#64))
+    (.ite (.ult (.bits64 (v# 2)) (.word 0xbff0000000000000#64)) (.word 0#64) (.word 1#64))) (.word 0#64)
+
+/-- `compoundnFix0`, and `(1 + x)^0 = 1`. -/
+def compoundnFix : Fn2ND := onN 0#64 cnX oneE compoundnFix0
+
+/-- `compoundnCr0`, and `(1 + x)^0 = 1`, `(1 + x)^1` by one sum. -/
+def compoundnCr : Fn2ND :=
+  onN 1#64 cnX (.add64 (.f64 w1) (v# 2)) (onN 0#64 cnX oneE compoundnCr0)
+
+theorem cnX_spec {m : Mode} {r x : Binary64} {n : BitVec 64}
+    (h : cnX.evalM m (fun w => (ExecFloat.Binary.ofNatBits w : Binary32))
+      (.cons r (.cons n (.cons x .nil))) = true) :
+    Fin64 x ∧ -1 + 1 / 2 ^ 53 ≤ val x ∧ 1 / 2 ^ 50 ≤ |val x| ∧ |val x| ≤ 2 ^ 898 := by
+  have g : Mathri.Compoundn.F64.cnG.evalP Mathri.Pow.F64.Fs.P0 (.cons 1#64 (.cons x .nil)) = true := by
+    have z : (if decide ((1#64 + 0x20000000000000#64).toNat < (0x40000000000001#64).toNat) = true then 0#64
+        else 1#64) = 0#64 := by decide
+    have z' : (if decide (1#64 = 0#64) = true then 1#64 else 0#64) = 0#64 := by decide
+    refine decide_eq_true ?_
+    refine (congrArg₂ (· ||| ·) (congrArg₂ (· ||| ·) (of_decide_eq_true h) z) z').trans ?_
+    change (0#64 ||| 0#64 ||| 0#64 : BitVec 64) = 0#64
+    decide
+  obtain ⟨a, b, c, d, -⟩ := cnG_dom g
+  exact ⟨a, b, c, d⟩
 
 private theorem nan_isNaN : ExecFloat.Binary.isNaN nanD = true := by decide +kernel
 private theorem nan_isNaN' :
@@ -53,10 +83,10 @@ private theorem cn_ker (md : Mode) {x : Binary64} {n : BitVec 64} (h : cnDom x n
   rw [sub_self, abs_zero]; positivity
 
 private theorem fix_of {m : Mode} (hm : m = .down ∨ m = .up ∨ m = .towardZero) {x : Binary64}
-    {n : BitVec 64} (h : ExecFloat.Binary.isNaN (compoundnFix.runM m x n) = false) :
-    cnDom x n = true ∧ Fin64 (compoundnFix.runM m x n) ∧
-      |val (compoundnFix.runM m x n) - (1 + val x) ^ n.toInt| ≤ ulp ((1 + val x) ^ n.toInt) := by
-  unfold compoundnFix at *
+    {n : BitVec 64} (h : ExecFloat.Binary.isNaN (compoundnFix0.runM m x n) = false) :
+    cnDom x n = true ∧ Fin64 (compoundnFix0.runM m x n) ∧
+      |val (compoundnFix0.runM m x n) - (1 + val x) ^ n.toInt| ≤ ulp ((1 + val x) ^ n.toInt) := by
+  unfold compoundnFix0 at *
   rw [compoundnFixFn_runM] at h ⊢
   by_cases hd : cnDom x n = true
   swap
@@ -82,9 +112,9 @@ private theorem close_of_ulp {z : Binary64} {v : ℝ} {p : ℤ} (hp : 0 ≤ p) (
 /-- **What `mathri_compoundn_pN` keeps** when it tries `compoundnFix` outside round-to-nearest. -/
 theorem fix_spec (c : CertifiedCompoundn) (hp : 0 ≤ c.p) (m : Mode) (hm : m.InC) :
     CompoundnSpec64 (fun x n => Kind.runTry .f64n c.fn compoundnFix m (x, n)) c.p := by
-  have cases : ∀ x n, Kind.runTry .f64n c.fn compoundnFix m (x, n) = c.fn.run x n ∨
-      (cnDom x n = true ∧ Fin64 (Kind.runTry .f64n c.fn compoundnFix m (x, n)) ∧
-        |val (Kind.runTry .f64n c.fn compoundnFix m (x, n)) - (1 + val x) ^ n.toInt| ≤
+  have cases0 : ∀ x n, Kind.runTry .f64n c.fn compoundnFix0 m (x, n) = c.fn.run x n ∨
+      (cnDom x n = true ∧ Fin64 (Kind.runTry .f64n c.fn compoundnFix0 m (x, n)) ∧
+        |val (Kind.runTry .f64n c.fn compoundnFix0 m (x, n)) - (1 + val x) ^ n.toInt| ≤
           ulp ((1 + val x) ^ n.toInt)) := by
     intro x n
     unfold Kind.runTry
@@ -96,6 +126,22 @@ theorem fix_spec (c : CertifiedCompoundn) (hp : 0 ≤ c.p) (m : Mode) (hm : m.In
         · exact h0
       exact fix_of hm' h.2
     · exact .inl rfl
+  have cases : ∀ x n, Kind.runTry .f64n c.fn compoundnFix m (x, n) = c.fn.run x n ∨
+      (cnDom x n = true ∧ Fin64 (Kind.runTry .f64n c.fn compoundnFix m (x, n)) ∧
+        |val (Kind.runTry .f64n c.fn compoundnFix m (x, n)) - (1 + val x) ^ n.toInt| ≤
+          ulp ((1 + val x) ^ n.toInt)) := by
+    intro x n
+    have hs := onN_try (k := 0#64) (g := cnX) (e := oneE) (f := compoundnFix0) (m := m) (x := x) (n := n)
+      (c := c.fn) fun h r g => by
+        obtain ⟨fx, x1, -⟩ := cnX_spec g
+        rw [h]
+        refine (c.sound.2.1 x ?_).symm
+        rintro (⟨-, a⟩ | ⟨⟨a, -⟩, -⟩)
+        · linarith only [a, x1, show (0 : ℝ) < 1 / 2 ^ 53 by positivity]
+        · rw [show ExecFloat.Binary.isFinite x = true from fx] at a; cases a
+    rcases hs with h | h
+    · exact .inl h
+    · unfold compoundnFix; rw [h]; exact cases0 x n
   refine ⟨fun x n hd => ?_, ?_⟩
   · beta_reduce
     rcases cases x n with e | ⟨-, f, e⟩
@@ -110,36 +156,73 @@ theorem fix_spec (c : CertifiedCompoundn) (hp : 0 ≤ c.p) (m : Mode) (hm : m.In
     · linarith only [x1, show (0 : ℝ) < 1 / 2 ^ 53 by positivity]
     · rw [h, abs_zero] at x2; norm_num at x2
 
+/-- What `compoundnCr0` returns: NaN, or the power rounded in the mode. -/
+private theorem cr0_of (m : Mode) (x : Binary64) (n : BitVec 64) :
+    ExecFloat.Binary.isNaN (compoundnCr0.runM m x n) = true ∨ (Fin64 x ∧
+      (-1 < val x ∧ val x ≠ 0) ∧ IsRound m ((1 + val x) ^ n.toInt) (compoundnCr0.runM m x n)) := by
+  unfold compoundnCr0
+  rw [compoundnCrFn_runM]
+  by_cases hd : cnDom x n = true
+  swap
+  · rw [ite_eq_right hd]; exact .inl nan_isNaN
+  rw [ite_eq_left hd]
+  unfold kRun
+  by_cases hr : kRange (kTh m (cvt64M m n) (rC m T0 x) (s0M m T0 (xM m x)))
+    (kTl m (cvt64M m n) (rC m T0 x) (s0M m T0 (xM m x)) (llC m T0 x))
+  swap
+  · rw [ite_eq_right hr]; exact .inl nan_isNaN
+  rw [ite_eq_left hr]
+  obtain ⟨fx, xm, x0, -⟩ := compoundn_red m hd
+  obtain ⟨X, eX, K⟩ := cn_ker m hd hr
+  rcases cr_of_ker m K eX with e | e
+  · left; rw [e]; exact nan_isNaN'
+  · exact .inr ⟨fx, ⟨xm, x0⟩, e⟩
+
+/-- `1 + x` in the mode. -/
+private theorem isRound_succ (m : Mode) {x : Binary64} (fx : Fin64 x) (x1 : -1 + 1 / 2 ^ 53 ≤ val x)
+    (x3 : |val x| ≤ 2 ^ 898) : IsRound m (1 + val x) (xM m x) := by
+  have o := of_decodes (w := w1) (q := 1) (by decide +kernel)
+  have v1 : val (d64 w1) = 1 := by unfold d64; rw [o.2]; norm_num
+  have p1 : (1 : ℝ) / 2 ^ 53 ≤ 1 + val x := by linarith only [x1]
+  have p0 : 0 < 1 + val x := lt_of_lt_of_le (by positivity) p1
+  have hi : 1 + val x ≤ 2 ^ 899 := by
+    refine (add_le_add le_rfl (abs_le.1 x3).2).trans ?_
+    rw [show (2 : ℝ) ^ 899 = 2 ^ 898 + 2 ^ 898 by rw [pow_succ]; ring]
+    exact add_le_add (one_le_pow₀ (by norm_num)) le_rfl
+  obtain ⟨fX, vX⟩ := addM_spec m o.1 fx (by
+    rw [show val _ = 1 from v1, abs_of_pos p0]; exact hi.trans (by norm_num))
+  rw [show val _ = 1 from v1] at vX
+  refine isRound_mid fX vX ?_ ?_ <;> rw [abs_of_pos p0]
+  · exact le_trans (by norm_num) p1
+  · exact hi.trans (by norm_num)
+
 /-- `mathri_compoundn_cr` in the directed modes. -/
 def compoundnDir : TryDir where
   k := .f64n
   func := "compoundn"
   F := .mk fun d => (1 + d.1) ^ d.2
-  dom := fun d => -1 < d.1 ∧ d.1 ≠ 0 ∧ d.2 ≠ 0
+  dom := fun d => -1 < d.1 ∧ d.1 ≠ 0
   alt := compoundnCr
   anyMode := fun m _ d => by
     obtain ⟨x, n⟩ := d
     rw [Erased.out_mk]
     change ExecFloat.Binary.isNaN (compoundnCr.runM m x n) = true ∨ (Fin64 x ∧
-      (-1 < val x ∧ val x ≠ 0 ∧ n.toInt ≠ 0) ∧
-        IsRound m ((1 + val x) ^ n.toInt) (compoundnCr.runM m x n))
-    unfold compoundnCr
-    rw [compoundnCrFn_runM]
-    by_cases hd : cnDom x n = true
-    swap
-    · rw [ite_eq_right hd]; exact .inl nan_isNaN
-    rw [ite_eq_left hd]
-    unfold kRun
-    by_cases hr : kRange (kTh m (cvt64M m n) (rC m T0 x) (s0M m T0 (xM m x)))
-      (kTl m (cvt64M m n) (rC m T0 x) (s0M m T0 (xM m x)) (llC m T0 x))
-    swap
-    · rw [ite_eq_right hr]; exact .inl nan_isNaN
-    rw [ite_eq_left hr]
-    obtain ⟨fx, xm, x0, hn0, -⟩ := compoundn_red m hd
-    obtain ⟨X, eX, K⟩ := cn_ker m hd hr
-    rcases cr_of_ker m K eX with e | e
-    · left; rw [e]; exact nan_isNaN'
-    · refine .inr ⟨fx, ⟨xm, x0, fun h => hn0 (BitVec.eq_of_toInt_eq (by rw [h]; rfl))⟩, e⟩
+      (-1 < val x ∧ val x ≠ 0) ∧ IsRound m ((1 + val x) ^ n.toInt) (compoundnCr.runM m x n))
+    have dom : ∀ {r}, cnX.evalM m (fun w => (ExecFloat.Binary.ofNatBits w : Binary32))
+        (.cons r (.cons n (.cons x .nil))) = true → -1 < val x ∧ val x ≠ 0 := fun g => by
+      obtain ⟨-, x1, x2, -⟩ := cnX_spec g
+      refine ⟨by linarith only [x1, show (0 : ℝ) < 1 / 2 ^ 53 by positivity], fun h => ?_⟩
+      rw [h, abs_zero] at x2; norm_num at x2
+    refine onN_dir (P := fun r => Fin64 x ∧ (-1 < val x ∧ val x ≠ 0) ∧ IsRound m ((1 + val x) ^ n.toInt) r)
+      (onN_dir (P := fun r => Fin64 x ∧ (-1 < val x ∧ val x ≠ 0) ∧ IsRound m ((1 + val x) ^ n.toInt) r)
+        (cr0_of m x n) fun h r g => ?_) fun h r g => ?_
+    · refine ⟨(cnX_spec g).1, dom g, ?_⟩
+      rw [h, show (0#64).toInt = 0 from rfl, zpow_zero]
+      exact isRound_one m
+    · obtain ⟨fx, x1, -, x3⟩ := cnX_spec g
+      refine ⟨fx, dom g, ?_⟩
+      rw [h, show (1#64).toInt = 1 from rfl, zpow_one]
+      exact isRound_succ m fx x1 x3
   theorem_ := "Mathri.Compoundn.F64.AnyMode.Inst.compoundnDir"
 
 /-! ## The `_pN` -/

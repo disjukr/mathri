@@ -10,6 +10,7 @@ module
 
 public import Mathri.Pow.Promise
 public import Mathri.Pow.F64.AnyMode.Spec
+public import Mathri.Pow.F64.AnyMode.OnN
 public import Mathri.Pow.F64.CR.FastFns
 public import Mathri.Pow.F64.SelP0Inst
 public import Mathri.Pow.F64.SelInst
@@ -175,14 +176,20 @@ def powrDir : TryDir where
 
 /-! ## `pown` -/
 
-def pownFix : Fn2ND := pownFixFn T0 E256 "mathri_pown_any"
-def pownCr : Fn2ND := pownCrFn T0 E256 "mathri_pown_cr_any"
+def pownFix0 : Fn2ND := pownFixFn T0 E256 "mathri_pown_any"
+def pownCr0 : Fn2ND := pownCrFn T0 E256 "mathri_pown_cr_any"
+
+/-- `pownFix0`, and `x^0 = 1`. -/
+def pownFix : Fn2ND := onN 0#64 xPos oneE pownFix0
+
+/-- `pownCr0`, and `x^0 = 1`, `x^1 = x`, which are exact. -/
+def pownCr : Fn2ND := onN 1#64 xPos (v# 2) (onN 0#64 xPos oneE pownCr0)
 
 private theorem pown_fix_of {m : Mode} (hm : m = .down ∨ m = .up ∨ m = .towardZero) {x : Binary64}
-    {n : BitVec 64} (h : ExecFloat.Binary.isNaN (pownFix.runM m x n) = false) :
-    pownDom x n = true ∧ Fin64 (pownFix.runM m x n) ∧
-      |val (pownFix.runM m x n) - val x ^ n.toInt| ≤ ulp (val x ^ n.toInt) := by
-  unfold pownFix at *
+    {n : BitVec 64} (h : ExecFloat.Binary.isNaN (pownFix0.runM m x n) = false) :
+    pownDom x n = true ∧ Fin64 (pownFix0.runM m x n) ∧
+      |val (pownFix0.runM m x n) - val x ^ n.toInt| ≤ ulp (val x ^ n.toInt) := by
+  unfold pownFix0 at *
   rw [pownFixFn_runM] at h ⊢
   by_cases hd : pownDom x n = true
   swap
@@ -199,9 +206,9 @@ private theorem pown_fix_of {m : Mode} (hm : m = .down ∨ m = .up ∨ m = .towa
 /-- **What `mathri_pown_pN` keeps** when it tries `pownFix` outside round-to-nearest. -/
 theorem pown_fix_spec (c : CertifiedPown) (hp : 0 ≤ c.p) (m : Mode) (hm : m.InC) :
     PownSpec64F (fun x n => Kind.runTry .f64n c.fn pownFix m (x, n)) c.fn.fails c.p := by
-  have cases : ∀ x n, Kind.runTry .f64n c.fn pownFix m (x, n) = c.fn.run x n ∨
-      (pownDom x n = true ∧ Fin64 (Kind.runTry .f64n c.fn pownFix m (x, n)) ∧
-        |val (Kind.runTry .f64n c.fn pownFix m (x, n)) - val x ^ n.toInt| ≤
+  have cases0 : ∀ x n, Kind.runTry .f64n c.fn pownFix0 m (x, n) = c.fn.run x n ∨
+      (pownDom x n = true ∧ Fin64 (Kind.runTry .f64n c.fn pownFix0 m (x, n)) ∧
+        |val (Kind.runTry .f64n c.fn pownFix0 m (x, n)) - val x ^ n.toInt| ≤
           ulp (val x ^ n.toInt)) := by
     intro x n
     unfold Kind.runTry
@@ -213,12 +220,43 @@ theorem pown_fix_spec (c : CertifiedPown) (hp : 0 ≤ c.p) (m : Mode) (hm : m.In
         · exact h0
       exact pown_fix_of hm' h.2
     · exact .inl rfl
+  have cases : ∀ x n, Kind.runTry .f64n c.fn pownFix m (x, n) = c.fn.run x n ∨
+      (pownDom x n = true ∧ Fin64 (Kind.runTry .f64n c.fn pownFix m (x, n)) ∧
+        |val (Kind.runTry .f64n c.fn pownFix m (x, n)) - val x ^ n.toInt| ≤
+          ulp (val x ^ n.toInt)) := by
+    intro x n
+    have hs := onN_try (k := 0#64) (g := xPos) (e := oneE) (f := pownFix0) (m := m) (x := x) (n := n)
+      (c := c.fn) fun h r _ => by rw [h]; exact (c.sound.2.1 x).symm
+    rcases hs with h | h
+    · exact .inl h
+    · unfold pownFix; rw [h]; exact cases0 x n
   refine ⟨fun x n fx x0 _ => ?_, ?_, fun x n _ => c.noFail x n⟩
   · beta_reduce
     rcases cases x n with e | ⟨-, f, e⟩
     · rw [e]; exact c.sound.1 x n fx x0
     · exact close_of_ulp hp f e
   · exact Mathri.Pow.F64.Fs.pownEnds_patch c.sound.2 fun x n => (cases x n).imp_right fun h => h.1
+
+/-- What `pownCr0` returns: NaN, or `x^n` rounded in the mode. -/
+private theorem pown_cr0_of (m : Mode) (x : Binary64) (n : BitVec 64) :
+    ExecFloat.Binary.isNaN (pownCr0.runM m x n) = true ∨ (Fin64 x ∧
+      val x ≠ 0 ∧ IsRound m (val x ^ n.toInt) (pownCr0.runM m x n)) := by
+  unfold pownCr0
+  rw [pownCrFn_runM]
+  by_cases hd : pownDom x n = true
+  swap
+  · rw [ite_eq_right hd]; exact .inl nan_isNaN
+  rw [ite_eq_left hd]
+  unfold kRun
+  by_cases hr : kRange (kTh m (cvt64M m n) (rM m T0 x) (s0M m T0 x))
+    (kTl m (cvt64M m n) (rM m T0 x) (s0M m T0 x) (llM T0 x))
+  swap
+  · rw [ite_eq_right hr]; exact .inl nan_isNaN
+  rw [ite_eq_left hr]
+  obtain ⟨fx, x0, -⟩ := Mathri.Pow.F64.Fs.pownG'_dom (x := x) (n := n) hd
+  rcases pownCr_near m hd hr with e | e
+  · left; rw [e]; exact nan_isNaN'
+  · exact .inr ⟨fx, x0.ne', e⟩
 
 /-- `mathri_pown_cr` in the directed modes. -/
 def pownDir : TryDir where
@@ -232,22 +270,17 @@ def pownDir : TryDir where
     rw [Erased.out_mk]
     change ExecFloat.Binary.isNaN (pownCr.runM m x n) = true ∨ (Fin64 x ∧
       val x ≠ 0 ∧ IsRound m (val x ^ n.toInt) (pownCr.runM m x n))
-    unfold pownCr
-    rw [pownCrFn_runM]
-    by_cases hd : pownDom x n = true
-    swap
-    · rw [ite_eq_right hd]; exact .inl nan_isNaN
-    rw [ite_eq_left hd]
-    unfold kRun
-    by_cases hr : kRange (kTh m (cvt64M m n) (rM m T0 x) (s0M m T0 x))
-      (kTl m (cvt64M m n) (rM m T0 x) (s0M m T0 x) (llM T0 x))
-    swap
-    · rw [ite_eq_right hr]; exact .inl nan_isNaN
-    rw [ite_eq_left hr]
-    obtain ⟨fx, x0, -⟩ := Mathri.Pow.F64.Fs.pownG'_dom (x := x) (n := n) hd
-    rcases pownCr_near m hd hr with e | e
-    · left; rw [e]; exact nan_isNaN'
-    · exact .inr ⟨fx, x0.ne', e⟩
+    refine onN_dir (P := fun r => Fin64 x ∧ val x ≠ 0 ∧ IsRound m (val x ^ n.toInt) r)
+      (onN_dir (P := fun r => Fin64 x ∧ val x ≠ 0 ∧ IsRound m (val x ^ n.toInt) r)
+        (pown_cr0_of m x n) fun h r g => ?_) fun h r g => ?_
+    · obtain ⟨fx, x0⟩ := xPos_spec g
+      refine ⟨fx, x0.ne', ?_⟩
+      rw [h, show (0#64).toInt = 0 from rfl, zpow_zero]
+      exact isRound_one m
+    · obtain ⟨fx, x0⟩ := xPos_spec g
+      refine ⟨fx, x0.ne', ?_⟩
+      rw [h, show (1#64).toInt = 1 from rfl, zpow_one]
+      exact isRound_self m fx x0
   theorem_ := "Mathri.Pow.F64.AnyMode.Inst.pownDir"
 
 /-! ## The `_pN` -/

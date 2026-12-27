@@ -1,9 +1,9 @@
 /-
-`compoundn(x, n)` in the caller's rounding mode, for a finite `x > -1`, `x ≠ 0`, and `n ≠ 0`:
+`compoundn(x, n)` in the caller's rounding mode, for a finite `x > -1`, `x ≠ 0`:
 
     t = n·logX(x),   then `pnM` or `crM` (`Mathri.Pow.F32.AnyMode.Ends`) on `2^t`,
 
-and NaN elsewhere. `cmpPn_runM`, `cmpCr_runM` are what the programs compute in the mode `m`;
+`1` for `n = 0`, and NaN elsewhere. `cmpPn_runM`, `cmpCr_runM` are what the programs compute in the mode `m`;
 `tryCompoundnf`, `compoundnfDir` the instances.
 -/
 module
@@ -89,10 +89,13 @@ def cmpFbIR : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .u32, .u64, .
     (.ofBits (.word 0x7fc00000#32))
 
 def cmpCrIR (nf : Bool) (T : List (BitVec 64)) : Exp [.u64, .f32] .f32 :=
-  cmpRedIR nf T
-    (.let_ "fb" cmpFbIR
-    (.let_ "s" (.f64 wOne)
-    (.let_ "t" (.mul64 (v# 14) (v# 2)) crIR)))
+  .note (.rem "(1 + x)^0 = 1") <|
+  .ite (.eq (v# 0) (.word 0#64))
+    (.ite cnfGz (.ofBits (.word 0x3f800000#32)) (.ofBits (.word 0x7fc00000#32)))
+    (cmpRedIR nf T
+      (.let_ "fb" cmpFbIR
+      (.let_ "s" (.f64 wOne)
+      (.let_ "t" (.mul64 (v# 14) (v# 2)) crIR))))
 
 /-! ## The values -/
 
@@ -127,7 +130,10 @@ def cmpPnM (nf : Bool) (m : Mode) (T : List (BitVec 64)) (x : Binary32) (n : Bit
 
 def cmpCrM (nf : Bool) (m : Mode) (T : List (BitVec 64)) (x : Binary32) (n : BitVec 64) :
     Binary32 :=
-  if CmpG x n then crM m (f64w wOne) (cmpFb m x n) (cmpT nf m T x n) else nanF
+  if n = 0#64 then
+    if cnfGz.evalP P0 (.cons n (.cons x .nil)) = true then ExecFloat.Binary.ofNatBits pw32.one
+    else nanF
+  else if CmpG x n then crM m (f64w wOne) (cmpFb m x n) (cmpT nf m T x n) else nanF
 
 local notation "consts" => (fun w => (ExecFloat.Binary.ofNatBits w : Binary32))
 
@@ -200,15 +206,22 @@ theorem cmpPn_runM (nf : Bool) (m : Mode) (T : List (BitVec 64)) (x : Binary32) 
 
 theorem cmpCr_runM (nf : Bool) (m : Mode) (T : List (BitVec 64)) (x : Binary32) (n : BitVec 64) :
     (cmpCrIR nf T).evalM m consts (.cons n (.cons x .nil)) = cmpCrM nf m T x n := by
+  have r : (cmpRedIR nf T (.let_ "fb" cmpFbIR (.let_ "s" (.f64 wOne)
+      (.let_ "t" (.mul64 (v# 14) (v# 2)) crIR)))).evalM m consts (.cons n (.cons x .nil)) =
+      if CmpG x n then crM m (f64w wOne) (cmpFb m x n) (cmpT nf m T x n) else nanF := by
+    by_cases h : CmpG x n
+    swap
+    · rw [ite_eq_right h, cmpRedIR_nan nf m T _ x n h]
+    rw [ite_eq_left h]
+    obtain ⟨p, q, w2, kt, w, R, z, j, u, ix, e⟩ := cmpRedIR_evalM nf m T
+      (.let_ "fb" cmpFbIR (.let_ "s" (.f64 wOne) (.let_ "t" (.mul64 (v# 14) (v# 2)) crIR))) x n h
+    rw [e]
+    simp only [Exp.evalM, Env.get, crIR_evalM, cmpFbIR_evalM]
+    rfl
+  have g : cnfGz.evalM m consts (.cons n (.cons x .nil)) =
+      cnfGz.evalP P0 (.cons n (.cons x .nil)) := rfl
   unfold cmpCrIR cmpCrM
-  by_cases h : CmpG x n
-  swap
-  · rw [ite_eq_right h, cmpRedIR_nan nf m T _ x n h]
-  rw [ite_eq_left h]
-  obtain ⟨p, q, w2, kt, w, R, z, j, u, ix, e⟩ := cmpRedIR_evalM nf m T
-    (.let_ "fb" cmpFbIR (.let_ "s" (.f64 wOne) (.let_ "t" (.mul64 (v# 14) (v# 2)) crIR))) x n h
-  rw [e]
-  simp only [Exp.evalM, Env.get, crIR_evalM, cmpFbIR_evalM]
+  simp only [Exp.evalM, Env.get, g, r, decide_eq_true_eq]
   rfl
 
 /-! ## The results -/
@@ -487,15 +500,43 @@ def tryCompoundnf (c : CertifiedCompoundnf) (hp : 0 ≤ c.p) (nf : Bool) (name t
       · exact .inl rfl
   theorem_ := thm
 
+private theorem isRound_one (m : Mode) :
+    F32.IsRound m 1 (ExecFloat.Binary.ofNatBits pw32.one : Binary32) := by
+  have o : F32.Fin32 (ExecFloat.Binary.ofNatBits pw32.one : Binary32) ∧
+      F32.val (ExecFloat.Binary.ofNatBits pw32.one : Binary32) = 1 := by
+    have := F32.of_decodes (w := 0x3f800000) (q := 1) (by decide +kernel)
+    exact ⟨this.1, this.2.trans (by norm_num)⟩
+  have e : Model.roundAt F32.fmt 1 m = 1 := by
+    have := Model.roundAt_of_genericFormat F32.fmt ((F32.onGrid_iff _).2 (F32.onGrid_val o.1)) m
+    rwa [o.2] at this
+  unfold F32.IsRound
+  rw [e, ite_eq_left (show |(1 : ℝ)| ≤ F32.maxR by
+    rw [← o.2]; exact Model.abs_toReal_le_posMaxFinite_of_isFinite _ o.1)]
+  exact ⟨o.1, o.2, fun h => absurd h one_ne_zero⟩
+
+/-- The guard implies the one that lets `n = 0` through. -/
+private theorem cnfGz_of' {x : Binary32} {n : BitVec 64} (h : CmpG x n) :
+    cnfGz.evalP P0 (.cons n (.cons x .nil)) = true := by
+  have h' := (BitVec.or_eq_zero_iff.1 (of_decide_eq_true h)).1
+  exact decide_eq_true h'
+
 /-- **The correctly rounded program** is NaN, or the power rounded in the mode, on its domain. -/
 private theorem cmp_cr_spec (name : String) (m : Mode) (x : Binary32) (n : BitVec 64) :
     ExecFloat.Binary.isNaN ((cmpCrFn false name).runM m x n) = true ∨
-      (CmpG x n ∧
+      (cnfGz.evalP P0 (.cons n (.cons x .nil)) = true ∧
         F32.IsRound m ((1 + F32.val x) ^ n.toInt) ((cmpCrFn false name).runM m x n)) := by
   have run : (cmpCrFn false name).runM m x n = cmpCrM false m tab x n :=
     cmpCr_runM false m tab x n
   rw [run]
   unfold cmpCrM
+  by_cases n0 : n = 0#64
+  · rw [ite_eq_left n0]
+    by_cases gz : cnfGz.evalP P0 (.cons n (.cons x .nil)) = true
+    swap
+    · rw [ite_eq_right gz]; exact .inl nanF_isNaN
+    rw [ite_eq_left gz, n0, show (0#64).toInt = 0 from rfl, zpow_zero]
+    exact .inr ⟨n0 ▸ gz, isRound_one m⟩
+  rw [ite_eq_right n0]
   by_cases g : CmpG x n
   swap
   · rw [ite_eq_right g]; exact .inl nanF_isNaN
@@ -504,21 +545,21 @@ private theorem cmp_cr_spec (name : String) (m : Mode) (x : Binary32) (n : BitVe
   have fb := cmpFb_spec m g
   have two := (cmp_two g).2
   rw [← two] at fb ⊢
-  exact (crM_spec m ft (.inl rfl) X0 XB et fb).imp_right fun c => ⟨g, c⟩
+  exact (crM_spec m ft (.inl rfl) X0 XB et fb).imp_right fun c => ⟨cnfGz_of' g, c⟩
 
 /-- `mathri_compoundnf_cr` outside round-to-nearest. -/
 def compoundnfDir : TryDir where
   k := .f32n
   func := "compoundnf"
   F := .mk fun p : ℝ × ℤ => (1 + p.1) ^ p.2
-  dom p := -1 < p.1 ∧ p.1 ≠ 0 ∧ p.2 ≠ 0
+  dom p := -1 < p.1 ∧ p.1 ≠ 0
   alt := cmpCrFn false "mathri_compoundnf_cr_any"
   anyMode m _ d := by
     change ExecFloat.Binary.isNaN ((cmpCrFn false "mathri_compoundnf_cr_any").runM m d.1 d.2) =
       true ∨ _
     refine (cmp_cr_spec _ m d.1 d.2).imp_right fun ⟨g, r⟩ => ?_
-    obtain ⟨fx, x0, x3, n0⟩ := cnfG_dom g
-    refine ⟨fx, ⟨x3, x0, fun e => n0 (BitVec.toInt_inj.1 (e.trans (by rfl)))⟩, ?_⟩
+    obtain ⟨fx, x0, x3⟩ := cnfGz_dom g
+    refine ⟨fx, ⟨x3, x0⟩, ?_⟩
     change F32.IsRound m
       ((Erased.mk fun p : ℝ × ℤ => (1 + p.1) ^ p.2).out (F32.val d.1, d.2.toInt))
       ((cmpCrFn false "mathri_compoundnf_cr_any").runM m d.1 d.2)
