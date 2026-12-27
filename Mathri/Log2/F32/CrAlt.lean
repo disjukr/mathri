@@ -79,6 +79,14 @@ def log2fNoFma : CertifiedLog2f where
 theorem log2fNoFma_any (m : Mathri.IR.Mode) : Log2Spec32 (log2fNoFma.fn.runM m) log2fNoFma.p :=
   log2Spec32_of_RM (CR.LK.GenNoFma.spec m)
 
+theorem log2f_p1_nf_any (m : Mathri.IR.Mode) :
+    Log2Spec32 (P1.Gen.p1NoFmaSpmd.fn.runAlt log2fNoFma.fn m) 1 :=
+  log2f_alt P1.Gen.p1NoFmaSpmd log2fNoFma log2fNoFma_any (show (0 : ℤ) ≤ 1 by decide) m
+
+theorem log2f_p5_nf_any (m : Mathri.IR.Mode) :
+    Log2Spec32 (P5.Gen.p5NoFma.fn.runAlt log2fNoFma.fn m) 5 :=
+  log2f_alt P5.Gen.p5NoFma log2fNoFma log2fNoFma_any (show (0 : ℤ) ≤ 5 by decide) m
+
 theorem log2f_p6_nf_any (m : Mathri.IR.Mode) :
     Log2Spec32 (P6.Gen.p6NoFma.fn.runAlt log2fNoFma.fn m) 6 :=
   log2f_alt P6.Gen.p6NoFma log2fNoFma log2fNoFma_any (show (0 : ℤ) ≤ 6 by decide) m

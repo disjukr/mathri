@@ -2,7 +2,8 @@
 `log10p1f` correctly rounded in every mode is faithful in every mode: `mathri_log10p1f_cr` with FMA
 as a `p0` program proved in every mode (`Log10p1Spec32` at `0`). `mathri_log10p1f_p7` and `_p17`
 with FMA run it outside round-to-nearest (`Mathri.Registry.altModes32`), in place of the slower
-`mathri_log10p1f_p0`.
+`mathri_log10p1f_p0`. The FMA-free `mathri_log10p1f_p7` and `_p17` run the FMA-free
+`mathri_log10p1f_cr` in the same way (`altModes32NoFma`).
 -/
 module
 
@@ -10,6 +11,7 @@ public import Mathri.Log10p1.Promise
 public import Mathri.Log10p1.F32.CR.LK.Gen
 public import Mathri.Log10p1.F32.P7.Gen
 public import Mathri.Log10p1.F32.P17.Gen
+public import Mathri.Log10p1.F32.Inst
 import Mathri.Log2p1.F32.P0.Spec
 import Mathri.Log10.F32.Spec
 import Mathri.Exp2.F32.AnyMode.CREnds
@@ -61,5 +63,26 @@ theorem log10p1f_p17_any (m : Mathri.IR.Mode) :
     Log10p1Spec32 (P17.Gen.p17.fn.runAlt log10p1fFma.fn m) 17 :=
   log10p1f_alt P17.Gen.p17 log10p1fFma log10p1fFma_any (show (0 : ℤ) ≤ 17 by decide) m
 
+/-! Without FMA. -/
+
+/-- The FMA-free `mathri_log10p1f_cr` as a `p0` program, as `log10p1fFma`. -/
+def log10p1fNoFma : CertifiedLog10p1f where
+  fn := Inst.crFn
+  p := 0
+  theorem_ := Inst.log10p1f_cr.theorem_
+  sound := (funext Inst.crFn.runM_nearest : Inst.crFn.runM .nearest = Inst.crFn.run) ▸
+    log10p1Spec32_of_RM (Inst.log10p1f_spec .nearest)
+
+theorem log10p1fNoFma_any (m : Mathri.IR.Mode) :
+    Log10p1Spec32 (log10p1fNoFma.fn.runM m) log10p1fNoFma.p :=
+  log10p1Spec32_of_RM (Inst.log10p1f_spec m)
+
+theorem log10p1f_p7_nf_any (m : Mathri.IR.Mode) :
+    Log10p1Spec32 (P7.Gen.p7NoFma.fn.runAlt log10p1fNoFma.fn m) 7 :=
+  log10p1f_alt P7.Gen.p7NoFma log10p1fNoFma log10p1fNoFma_any (show (0 : ℤ) ≤ 7 by decide) m
+
+theorem log10p1f_p17_nf_any (m : Mathri.IR.Mode) :
+    Log10p1Spec32 (P17.Gen.p17NoFma.fn.runAlt log10p1fNoFma.fn m) 17 :=
+  log10p1f_alt P17.Gen.p17NoFma log10p1fNoFma log10p1fNoFma_any (show (0 : ℤ) ≤ 17 by decide) m
 
 end Mathri.Log10p1.F32.CrAlt
