@@ -301,11 +301,12 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x16 mathri_sinpi_nf_frame_x16(mv_f64x
 }
 
 /* mathri_impl_sincpif_p0: mathri_sincpif_p0, within 2^0 ulp.
-   Lean: Mathri.Special.Sincpi.F32.P0.Gen.certified */
-MATHRI_RM_RETRY(MATHRI_IMPL, float, mathri_impl_sincpif_p0)
+   Lean: Mathri.Special.Sincpi.F32.P0.Gen.certified
+   In every rounding mode, without the rounding-mode guard: mathri_sincpif_p0_any outside round-to-nearest, Lean: Mathri.Special.Sincpi.F32.P0.Any.sincpif_alt_any */
+MATHRI_IMPL_ALT float mathri_impl_sincpif_p0_any(float x);
 MATHRI_IMPL float mathri_impl_sincpif_p0(float x) {
   MATHRI_FP_EXCEPT
-  MATHRI_RM_ENTRY(mathri_impl_sincpif_p0, x);
+  MATHRI_RM_ALT(mathri_impl_sincpif_p0_any, x);
   static const double k_f64_tab[1] MATHRI_POOL_ALIGN(1 * sizeof(double)) = {0x1.921fb54442d18p1};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
@@ -329,9 +330,9 @@ MATHRI_IMPL float mathri_impl_sincpif_p0(float x) {
 }
 
 /* mathri_impl_sincpif_p0, lane by lane on 4 lanes. */
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f32x4, mathri_impl_sincpif_p0_x4)
+MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_sincpif_p0_any_x4(mathri_f32x4 x);
 MATHRI_IMPL mathri_f32x4 mathri_impl_sincpif_p0_x4(mathri_f32x4 x) {
-  MATHRI_RM_ENTRY(mathri_impl_sincpif_p0_x4, x);
+  MATHRI_RM_ALT(mathri_impl_sincpif_p0_any_x4, x);
   const mv_f32x4 xv = mv_in_f32x4(x);
   static const mv_u32x4 mv_u32x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x37800000), MV_K_u32x4(0x3f800000), MV_K_u32x4(0x7f800000), MV_K_u32x4(0), MV_K_u32x4(0x7fc00000), MV_K_u32x4(0x7fffffff)};
   const mv_u32x4 *k_u32x4 = mv_u32x4_k;
@@ -365,9 +366,9 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_sincpif_p0_x4(mathri_f32x4 x) {
 
 /* mathri_impl_sincpif_p0, lane by lane on 8 lanes. */
 #ifdef MATHRI_VEC256
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f32x8, mathri_impl_sincpif_p0_x8)
+MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_sincpif_p0_any_x8(mathri_f32x8 x);
 MATHRI_IMPL mathri_f32x8 mathri_impl_sincpif_p0_x8(mathri_f32x8 x) {
-  MATHRI_RM_ENTRY(mathri_impl_sincpif_p0_x8, x);
+  MATHRI_RM_ALT(mathri_impl_sincpif_p0_any_x8, x);
   const mv_f32x8 xv = mv_in_f32x8(x);
   static const mv_u32x8 mv_u32x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x37800000), MV_K_u32x8(0x3f800000), MV_K_u32x8(0x7f800000), MV_K_u32x8(0), MV_K_u32x8(0x7fc00000), MV_K_u32x8(0x7fffffff)};
   const mv_u32x8 *k_u32x8 = mv_u32x8_k;
@@ -402,9 +403,9 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_sincpif_p0_x8(mathri_f32x8 x) {
 
 /* mathri_impl_sincpif_p0, lane by lane on 16 lanes. */
 #ifdef MATHRI_VEC512
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f32x16, mathri_impl_sincpif_p0_x16)
+MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_sincpif_p0_any_x16(mathri_f32x16 x);
 MATHRI_IMPL mathri_f32x16 mathri_impl_sincpif_p0_x16(mathri_f32x16 x) {
-  MATHRI_RM_ENTRY(mathri_impl_sincpif_p0_x16, x);
+  MATHRI_RM_ALT(mathri_impl_sincpif_p0_any_x16, x);
   const mv_f32x16 xv = mv_in_f32x16(x);
   static const mv_u32x16 mv_u32x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x37800000), MV_K_u32x16(0x3f800000), MV_K_u32x16(0x7f800000), MV_K_u32x16(0), MV_K_u32x16(0x7fc00000), MV_K_u32x16(0x7fffffff)};
   const mv_u32x16 *k_u32x16 = mv_u32x16_k;

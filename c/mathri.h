@@ -296,8 +296,8 @@ MATHRI_GRID32(MATHRI_DECL32, tanpif)
    Without hardware FMA: mathri_exp2f_cr runs mathri_exp2f_cr_scalar (Lean: Mathri.Exp2.F32.QuickInst.crNoFma (axiom: Mathri.TMD.exp2f_cell)), in the SPMD versions mathri_exp2f_cr (Lean: Mathri.Exp2.F32.CR.NoFma.cr (axiom: Mathri.TMD.exp2f_cell)),
    mathri_exp2f_p0..p5 run mathri_exp2f_p0 (Lean: Mathri.Exp2.F32.P0.NoFma.certified),
    mathri_exp2f_p6..p15 run mathri_exp2f_p0 (Lean: Mathri.Exp2.F32.P0.NoFma.certified), in the SPMD versions mathri_exp2f_p6 (Lean: Mathri.Exp2.F32.P6.NoFma.certified),
-   mathri_exp2f_p16..p19 run mathri_exp2f_p16 (Lean: Mathri.Exp2.F32.P16.NoFma.certified),
-   mathri_exp2f_p20..p22 run mathri_exp2f_p20 (Lean: Mathri.Exp2.F32.P20.Gen.p20NoFma).
+   mathri_exp2f_p16..p19 run mathri_exp2f_p16_scalar (Lean: Mathri.Exp2.F32.P16.NoFma.certified), in the SPMD versions mathri_exp2f_p16 (Lean: Mathri.Exp2.F32.P16.NoFma.certified),
+   mathri_exp2f_p20..p22 run mathri_exp2f_p20_scalar (Lean: Mathri.Exp2.F32.P20.Gen.p20NoFma), in the SPMD versions mathri_exp2f_p20 (Lean: Mathri.Exp2.F32.P20.Gen.p20NoFma).
    The versions _x4/_x8/_x16 run their own programs, where named, else the same programs lane by lane. */
 MATHRI_GRID32(MATHRI_DECL32, exp2f)
 
@@ -328,7 +328,7 @@ MATHRI_GRID32(MATHRI_DECL32, expf)
    mathri_log2f_p16..p18 run mathri_log2f_p16 (Lean: Mathri.Log2.F32.P16.Gen.p16),
    mathri_log2f_p19..p22 run mathri_log2f_p19 (Lean: Mathri.Log2.F32.P19.Gen.p19).
    Without hardware FMA: mathri_log2f_cr..p0 run mathri_log2f_cr (Lean: Mathri.Log2.F32.CR.LK.GenNoFma.cr (axiom: Mathri.TMD.log2f_cell)),
-   mathri_log2f_p1..p4 run mathri_log2f_cr (Lean: Mathri.Log2.F32.CR.LK.GenNoFma.cr (axiom: Mathri.TMD.log2f_cell)), in the SPMD versions mathri_log2f_p1 (Lean: Mathri.Log2.F32.P1.Gen.p1NoFma),
+   mathri_log2f_p1..p4 run mathri_log2f_cr (Lean: Mathri.Log2.F32.CR.LK.GenNoFma.cr (axiom: Mathri.TMD.log2f_cell)), in the SPMD versions mathri_log2f_p1 (Lean: Mathri.Log2.F32.P1.Gen.p1NoFmaSpmd),
    mathri_log2f_p5 runs mathri_log2f_p5 (Lean: Mathri.Log2.F32.P5.Gen.p5NoFma),
    mathri_log2f_p6..p15 run mathri_log2f_p5 (Lean: Mathri.Log2.F32.P5.Gen.p5NoFma), in the SPMD versions mathri_log2f_p6 (Lean: Mathri.Log2.F32.P6.Gen.p6NoFma),
    mathri_log2f_p16..p18 run mathri_log2f_p16 (Lean: Mathri.Log2.F32.P16.Gen.p16NoFma),
@@ -352,7 +352,7 @@ MATHRI_GRID32(MATHRI_DECL32, log2f)
    mathri_logf_p16..p18 run mathri_logf_p16 (Lean: Mathri.Log.F32.P16.Gen.p16),
    mathri_logf_p19..p22 run mathri_logf_p19 (Lean: Mathri.Log.F32.P19.Gen.p19).
    Without hardware FMA: mathri_logf_cr..p0 run mathri_logf_cr (Lean: Mathri.Log.F32.CR.LK.GenNoFma.cr (axiom: Mathri.TMD.logf_cell)),
-   mathri_logf_p1..p4 run mathri_logf_cr (Lean: Mathri.Log.F32.CR.LK.GenNoFma.cr (axiom: Mathri.TMD.logf_cell)), in the SPMD versions mathri_logf_p1 (Lean: Mathri.Log.F32.P1.Gen.p1NoFma),
+   mathri_logf_p1..p4 run mathri_logf_cr (Lean: Mathri.Log.F32.CR.LK.GenNoFma.cr (axiom: Mathri.TMD.logf_cell)), in the SPMD versions mathri_logf_p1 (Lean: Mathri.Log.F32.P1.Gen.p1NoFmaSpmd),
    mathri_logf_p5 runs mathri_logf_p5 (Lean: Mathri.Log.F32.P5.Gen.p5NoFma),
    mathri_logf_p6..p15 run mathri_logf_p5 (Lean: Mathri.Log.F32.P5.Gen.p5NoFma), in the SPMD versions mathri_logf_p6 (Lean: Mathri.Log.F32.P6.Gen.p6NoFma),
    mathri_logf_p16..p18 run mathri_logf_p16 (Lean: Mathri.Log.F32.P16.Gen.p16NoFma),
@@ -570,6 +570,10 @@ MATHRI_GRID32(MATHRI_DECL32, atanhf)
    mathri_powf_p14..p22 run mathri_powf_p14_f64 (Lean: Mathri.Pow.F32.ClampInst.powf_p14_f64), in the SPMD versions mathri_powf_p14 (Lean: Mathri.Pow.F32.P14.Inst.powf_p14).
    Without hardware FMA: mathri_powf_cr runs mathri_powf_cr (Lean: Mathri.Pow.F32.ClampCRInst.NoFma.powf_cr (axiom: Mathri.TMD.powf_tmd)),
    mathri_powf_p0..p6 run mathri_powf_p0_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p0_f64),
+   mathri_powf_p7..p13 run mathri_powf_p7 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p7),
+   mathri_powf_p14..p22 run mathri_powf_p14_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p14_f64), in the SPMD versions mathri_powf_p14 (Lean: Mathri.Pow.F32.P14.NoFma.powf_p14).
+   On x86 without hardware FMA: mathri_powf_cr runs mathri_powf_cr (Lean: Mathri.Pow.F32.ClampCRInst.NoFma.powf_cr (axiom: Mathri.TMD.powf_tmd)),
+   mathri_powf_p0..p6 run mathri_powf_p0_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p0_f64),
    mathri_powf_p7..p8 run mathri_powf_p7 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p7),
    mathri_powf_p9..p13 run mathri_powf_p7 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p7), in the SPMD versions mathri_powf_p9 (Lean: Mathri.Pow.F32.P9.NoFma.powf_p9),
    mathri_powf_p14..p22 run mathri_powf_p14_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powf_p14_f64), in the SPMD versions mathri_powf_p14 (Lean: Mathri.Pow.F32.P14.NoFma.powf_p14).
@@ -602,6 +606,10 @@ MATHRI_GRID32(MATHRI_DECL32_n, pownf)
    mathri_powrf_p9..p13 run mathri_powrf_p7 (Lean: Mathri.Pow.F32.ClampInst.powrf_p7), in the SPMD versions mathri_powrf_p9 (Lean: Mathri.Pow.F32.P9.Inst.powrf_p9),
    mathri_powrf_p14..p22 run mathri_powrf_p14_f64 (Lean: Mathri.Pow.F32.ClampInst.powrf_p14_f64), in the SPMD versions mathri_powrf_p14 (Lean: Mathri.Pow.F32.P14.Inst.powrf_p14).
    Without hardware FMA: mathri_powrf_cr runs mathri_powrf_cr (Lean: Mathri.Pow.F32.ClampCRInst.NoFma.powrf_cr (axiom: Mathri.TMD.powf_tmd)),
+   mathri_powrf_p0..p6 run mathri_powrf_p0_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powrf_p0_f64),
+   mathri_powrf_p7..p13 run mathri_powrf_p7 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powrf_p7),
+   mathri_powrf_p14..p22 run mathri_powrf_p14_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powrf_p14_f64), in the SPMD versions mathri_powrf_p14 (Lean: Mathri.Pow.F32.P14.NoFma.powrf_p14).
+   On x86 without hardware FMA: mathri_powrf_cr runs mathri_powrf_cr (Lean: Mathri.Pow.F32.ClampCRInst.NoFma.powrf_cr (axiom: Mathri.TMD.powf_tmd)),
    mathri_powrf_p0..p6 run mathri_powrf_p0_f64 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powrf_p0_f64),
    mathri_powrf_p7..p8 run mathri_powrf_p7 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powrf_p7),
    mathri_powrf_p9..p13 run mathri_powrf_p7 (Lean: Mathri.Pow.F32.ClampInst.NoFma.powrf_p7), in the SPMD versions mathri_powrf_p9 (Lean: Mathri.Pow.F32.P9.NoFma.powrf_p9),
@@ -1631,8 +1639,7 @@ MATHRI_GRID64(MATHRI_DECL64, tgamma)
    +inf, NaN gives NaN.
    mathri_lgammaf_cr runs mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Estrin.Gen.cr (axiom: Mathri.TMD.lgammaf_cell)),
    mathri_lgammaf_p0..p22 run mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Estrin.Gen.cr (axiom: Mathri.TMD.lgammaf_cell)), in the SPMD versions mathri_lgammaf_p0 (Lean: Mathri.Lgamma.F32.P0.GenFast.fast).
-   Without hardware FMA: mathri_lgammaf_cr runs mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Gen.cr (axiom: Mathri.TMD.lgammaf_cell)),
-   mathri_lgammaf_p0..p22 run mathri_lgammaf_p0 (Lean: Mathri.Lgamma.F32.P0.GenFast.fastNoFma).
+   Without hardware FMA: mathri_lgammaf_cr..p22 run mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Estrin.NoFma.cr (axiom: Mathri.TMD.lgammaf_cell)).
    The versions _x4/_x8/_x16 run their own programs, where named, else the same programs lane by lane. */
 MATHRI_GRID32(MATHRI_DECL32, lgammaf)
 
@@ -3781,23 +3788,15 @@ mathri_f32x8 mathri_impl_tanpif_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_tanpif_p0_x16(mathri_f32x16 x);
 #endif
-#if MATHRI_FMA
 float mathri_impl_exp2f_p20_scalar(float x);
-#endif
 #ifdef MATHRI_VEC128
-#if MATHRI_FMA
 mathri_f32x4 mathri_impl_exp2f_p20_scalar_x4(mathri_f32x4 x);
 #endif
-#endif
 #ifdef MATHRI_VEC256
-#if MATHRI_FMA
 mathri_f32x8 mathri_impl_exp2f_p20_scalar_x8(mathri_f32x8 x);
 #endif
-#endif
 #ifdef MATHRI_VEC512
-#if MATHRI_FMA
 mathri_f32x16 mathri_impl_exp2f_p20_scalar_x16(mathri_f32x16 x);
-#endif
 #endif
 float mathri_impl_exp2f_p20(float x);
 #ifdef MATHRI_VEC128
@@ -3809,23 +3808,15 @@ mathri_f32x8 mathri_impl_exp2f_p20_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_exp2f_p20_x16(mathri_f32x16 x);
 #endif
-#if MATHRI_FMA
 float mathri_impl_exp2f_p16_scalar(float x);
-#endif
 #ifdef MATHRI_VEC128
-#if MATHRI_FMA
 mathri_f32x4 mathri_impl_exp2f_p16_scalar_x4(mathri_f32x4 x);
 #endif
-#endif
 #ifdef MATHRI_VEC256
-#if MATHRI_FMA
 mathri_f32x8 mathri_impl_exp2f_p16_scalar_x8(mathri_f32x8 x);
 #endif
-#endif
 #ifdef MATHRI_VEC512
-#if MATHRI_FMA
 mathri_f32x16 mathri_impl_exp2f_p16_scalar_x16(mathri_f32x16 x);
-#endif
 #endif
 float mathri_impl_exp2f_p16(float x);
 #ifdef MATHRI_VEC128
@@ -3965,6 +3956,24 @@ mathri_f32x8 mathri_impl_exp2f_cr_scalar_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 #if !MATHRI_FMA
 mathri_f32x16 mathri_impl_exp2f_cr_scalar_x16(mathri_f32x16 x);
+#endif
+#endif
+#if !MATHRI_FMA
+float mathri_impl_exp2f_p0_dir_scalar(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_exp2f_p0_dir_scalar_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_exp2f_p0_dir_scalar_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_exp2f_p0_dir_scalar_x16(mathri_f32x16 x);
 #endif
 #endif
 float mathri_impl_expf_p20_scalar(float x);
@@ -4135,6 +4144,24 @@ mathri_f32x8 mathri_impl_expf_cr_scalar_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 #if !MATHRI_FMA
 mathri_f32x16 mathri_impl_expf_cr_scalar_x16(mathri_f32x16 x);
+#endif
+#endif
+#if !MATHRI_FMA
+float mathri_impl_expf_p0_dir_scalar(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_expf_p0_dir_scalar_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_expf_p0_dir_scalar_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_expf_p0_dir_scalar_x16(mathri_f32x16 x);
 #endif
 #endif
 float mathri_impl_log2f_p19(float x);
@@ -4453,23 +4480,15 @@ mathri_f32x8 mathri_impl_atanf_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_atanf_p0_x16(mathri_f32x16 x);
 #endif
-#if MATHRI_FMA
 float mathri_impl_atanf_p0_dir(float x);
-#endif
 #ifdef MATHRI_VEC128
-#if MATHRI_FMA
 mathri_f32x4 mathri_impl_atanf_p0_dir_x4(mathri_f32x4 x);
 #endif
-#endif
 #ifdef MATHRI_VEC256
-#if MATHRI_FMA
 mathri_f32x8 mathri_impl_atanf_p0_dir_x8(mathri_f32x8 x);
 #endif
-#endif
 #ifdef MATHRI_VEC512
-#if MATHRI_FMA
 mathri_f32x16 mathri_impl_atanf_p0_dir_x16(mathri_f32x16 x);
-#endif
 #endif
 #if MATHRI_FMA
 float mathri_impl_asinf_p3(float x);
@@ -4793,6 +4812,24 @@ mathri_f32x8 mathri_impl_sinhf_p0_x8(mathri_f32x8 x);
 mathri_f32x16 mathri_impl_sinhf_p0_x16(mathri_f32x16 x);
 #endif
 #endif
+#if !MATHRI_FMA
+float mathri_impl_sinhf_p0_dir(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_sinhf_p0_dir_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_sinhf_p0_dir_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_sinhf_p0_dir_x16(mathri_f32x16 x);
+#endif
+#endif
 #if MATHRI_FMA
 float mathri_impl_coshf_p0_tab(float x);
 #endif
@@ -4875,6 +4912,24 @@ mathri_f32x8 mathri_impl_coshf_p0_any_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 #if !MATHRI_FMA
 mathri_f32x16 mathri_impl_coshf_p0_any_x16(mathri_f32x16 x);
+#endif
+#endif
+#if !MATHRI_FMA
+float mathri_impl_coshf_p0_dir(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_coshf_p0_dir_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_coshf_p0_dir_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_coshf_p0_dir_x16(mathri_f32x16 x);
 #endif
 #endif
 float mathri_impl_tanhf_p17(float x);
@@ -7631,6 +7686,24 @@ mathri_f32x8 mathri_impl_exp10f_cr_scalar_x8(mathri_f32x8 x);
 mathri_f32x16 mathri_impl_exp10f_cr_scalar_x16(mathri_f32x16 x);
 #endif
 #endif
+#if !MATHRI_FMA
+float mathri_impl_exp10f_p0_dir_scalar(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_exp10f_p0_dir_scalar_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_exp10f_p0_dir_scalar_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_exp10f_p0_dir_scalar_x16(mathri_f32x16 x);
+#endif
+#endif
 double mathri_impl_exp10_p49(double x);
 #ifdef MATHRI_VEC128
 mathri_f64x2 mathri_impl_exp10_p49_x2(mathri_f64x2 x);
@@ -10171,15 +10244,23 @@ mathri_f32x8 mathri_impl_lgammaf_cr_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_lgammaf_cr_x16(mathri_f32x16 x);
 #endif
+#if MATHRI_FMA
 float mathri_impl_lgammaf_p0(float x);
+#endif
 #ifdef MATHRI_VEC128
+#if MATHRI_FMA
 mathri_f32x4 mathri_impl_lgammaf_p0_x4(mathri_f32x4 x);
 #endif
+#endif
 #ifdef MATHRI_VEC256
+#if MATHRI_FMA
 mathri_f32x8 mathri_impl_lgammaf_p0_x8(mathri_f32x8 x);
 #endif
+#endif
 #ifdef MATHRI_VEC512
+#if MATHRI_FMA
 mathri_f32x16 mathri_impl_lgammaf_p0_x16(mathri_f32x16 x);
+#endif
 #endif
 #if MATHRI_FMA
 float mathri_impl_lgammaf_cr_all(float x);

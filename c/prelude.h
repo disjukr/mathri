@@ -345,9 +345,9 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
    MATHRI_RM_RETRYR and MATHRI_RM_RETRYR2 for a result of another type R (the interval versions),
    MATHRI_RM_RETRYRN2 and MATHRI_RM_RETRYRNI2 for one that can fail.
    MATHRI_RM_ENTRY(f, args) begins the program: in any mode but round-to-nearest it returns
-   f__rn(args). MATHRI_RM_ALT(g, args) begins a program in binary32 arithmetic instead: in any mode
-   but round-to-nearest it returns g(args), a program of the same function that keeps a promise at
-   least as strong in every mode (Mathri.AltMode32), with no change of mode.
+   f__rn(args). MATHRI_RM_ALT(g, args) begins the program instead: in any mode but round-to-nearest
+   it returns g(args), a program of the same function that keeps a promise at least as strong in
+   every mode (Mathri.AltMode32, Mathri.AltMode64), with no change of mode.
    MATHRI_RM_ALT64(f, g, b, x) begins a binary64 program instead: in any mode but round-to-nearest
    it returns g(x), a program proved in the caller's mode where the word of |x| is below b
    (Mathri.AltMode64), and f__rn(x) elsewhere. The other choices are a function f__try, which the
@@ -357,21 +357,33 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
    cycles more on 8 lanes). MATHRI_RM_ALT64V(f, g, b, L) does the same as MATHRI_RM_ALT64 on
    L lanes: g(x) on those below b, f_xL__rn(x) on the others; it runs only the one that every lane
    takes, if any.
+   MATHRI_RM_ENTRY_SWITCH(f, g, args) is for as many lanes as make one change of mode cost less than what
+   g, f__try or a program of the caller's mode, costs more than f__rn: it runs f__rn on AArch64, g elsewhere
+   (Mathri.Registry.Entries.switchLanesNoFma).
    MATHRI_RM_ALTDIR64(f, g, lo, b) is for a correctly rounded binary64 program that takes the
    directed modes from an interval version (MATHRI_RM_DIR below): where the word of |x| is in
    [lo, b), it first runs g(x), a fast path proved in the caller's mode
-   (Mathri.AltDir64) that returns f(x) rounded in that mode or NaN when it cannot decide, and returns
+   (Mathri.AltDir64) that returns f(x) rounded in that mode (or the value f's promise states where
+   rounding does not say it, such as the sign of a zero) or NaN when it cannot decide, and returns
    f__rn(x) on NaN and elsewhere. On [lo, b), g raises no flag but inexact (lo keeps out the
    inputs where an intermediate could underflow), so the flags are those of f__rn on the same input
    but for inexact, which g may raise on an exact result (exp2 at the integers), as the
    round-to-nearest program does (C Annex F leaves inexact unspecified). MATHRI_RM_ALTDIR64V does
-   the same on L lanes, all by g or all by f_xL__rn: both round correctly.
+   the same on L lanes: where g decides all but one or two (MATHRI_RM_FEW; each costs a
+   change of mode), f__rn takes those one by one,
+   else f_xL__rn takes them all: each rounds correctly.
+   MATHRI_RM_FIRST64(g, lo, b, x) is the same for a correctly rounded program that is itself right in
+   every mode (Mathri.CRMode64), only slower than g: where g does not decide, the program goes on.
+   MATHRI_RM_FIRST64V does it on L lanes, all by g or all by the program, and only when a word is below
+   w: elsewhere the program is as fast.
    MATHRI_RM_TRY(T, f, (params), (args), g, (args)) is for a program of any arguments and of result
    T: it returns g(args), a program proved in the caller's mode
    (Mathri.TryMode, Mathri.TryDir), unless that is NaN, undecided, and then f__rn(args). g itself
    tells which arguments it covers, and raises no flag but inexact on the others. The two lists of
    arguments differ for an f that can fail, whose first one is a name. MATHRI_RM_TRYV(T, L, …) does
-   the same on L lanes, T their type.
+   the same on L lanes, T their type: where g decides all but a few, the scalar f1__rn takes those one by
+   one, args1 its arguments on the lane mathri_i, else f__rn takes them. MATHRI_RM_TRYI and MATHRI_RM_TRYIV do it for an interval version
+   (Mathri.TryIn), undecided where the lower end is NaN (T1 the scalar result).
    MATHRI_RM_DIR(S, T, f, g, R, O) declares `S T f(T x)` too, but its cold f__rn returns the result
    rounded in the caller's mode: in round-to-nearest it runs g, a strict interval version of the
    same function (result R), whose ends are the directed roundings (its flags, which no promise
@@ -592,6 +604,32 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_ALT64(f, g, b, x) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return MATHRI_RM_ALT64_IN(x, b) ? g(x) : f##__rn(x)
 #define MATHRI_RM_ENTRY_TRY(f, ...) if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return f##__try(__VA_ARGS__)
+#if defined(__aarch64__)
+#define MATHRI_RM_ENTRY_SWITCH(f, g, ...) \
+  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 1 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
+#else
+#define MATHRI_RM_ENTRY_SWITCH(f, g, ...) \
+  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 0 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
+#endif
+#define MATHRI_RM_FIRST64(g, lo, b, x) \
+  if (mathri_expect(MATHRI_RM_NOT_RN(), 0) && mathri_low64(mathri_bits64(x), 63) - (lo) < (b) - (lo)) { \
+    const double mathri_y = g(x); \
+    if (mathri_expect(mathri_y == mathri_y, 1)) return mathri_y; \
+  } (void)0
+#define MATHRI_RM_FIRST64V(g, lo, b, w, L, x) \
+  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) { \
+    int mathri_in = 1, mathri_any = 0; \
+    for (int i = 0; i < (L); i++) { \
+      const uint64_t mathri_a = mathri_low64(mathri_bits64(x[i]), 63); \
+      mathri_in &= mathri_a - (lo) < (b) - (lo); \
+      mathri_any |= mathri_a < (w); \
+    } \
+    if (mathri_in & mathri_any) { \
+      const mathri_f64x##L mathri_y = g(x); \
+      for (int i = 0; i < (L); i++) mathri_in &= mathri_y[i] == mathri_y[i]; \
+      if (mathri_expect(mathri_in, 1)) return mathri_y; \
+    } \
+  } (void)0
 #define MATHRI_RM_ALTDIR64(f, g, lo, b) \
   static MATHRI_NOINLINE double f##__try(double x) { \
     if (mathri_low64(mathri_bits64(x), 63) - (lo) < (b) - (lo)) { \
@@ -616,28 +654,77 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
       if (MATHRI_RM_ALT64_IN(x[i], b)) y[i] = z[i]; \
     return y; \
   }
+#define MATHRI_RM_FEW(n, L) ((n) <= ((L) < 8 ? 1 : 2))
 #define MATHRI_RM_ALTDIR64V(f, g, lo, b, L) \
   static MATHRI_NOINLINE mathri_f64x##L f##_x##L##__try(mathri_f64x##L x) { \
-    const mathri_f64x##L y = g(x); \
-    int in = 1; \
+    mathri_f64x##L y = g(x); \
+    unsigned out = 0, n = 0; \
+    for (int i = 0; i < (L); i++) { \
+      const unsigned t = !((mathri_low64(mathri_bits64(x[i]), 63) - (lo) < (b) - (lo)) & (y[i] == y[i])); \
+      out |= t << i; \
+      n += t; \
+    } \
+    if (mathri_expect(n == 0, 1)) return y; \
+    if (!MATHRI_RM_FEW(n, L)) return f##_x##L##__rn(x); \
     for (int i = 0; i < (L); i++) \
-      in &= (mathri_low64(mathri_bits64(x[i]), 63) - (lo) < (b) - (lo)) & (y[i] == y[i]); \
-    return in ? y : f##_x##L##__rn(x); \
+      if (out >> i & 1) y[i] = f##__rn(x[i]); \
+    return y; \
   }
 #define MATHRI_RM_TRY(T, f, params, args, g, gargs) \
   static MATHRI_NOINLINE T f##__try params { \
     const T mathri_y = g gargs; \
     return mathri_expect(mathri_y == mathri_y, 1) ? mathri_y : f##__rn args; \
   }
-#define MATHRI_RM_TRYV(T, L, f, params, args, g, gargs) \
+#define MATHRI_RM_TRYV(T, L, f, params, args, g, gargs, f1, args1) \
   static MATHRI_NOINLINE T f##__try params { \
-    const T mathri_z = g gargs; \
-    int mathri_in = 1; \
-    for (int mathri_i = 0; mathri_i < (L); mathri_i++) mathri_in &= mathri_z[mathri_i] == mathri_z[mathri_i]; \
-    if (mathri_expect(mathri_in, 1)) return mathri_z; \
-    T mathri_y = f##__rn args; \
+    T mathri_y = g gargs; \
+    unsigned mathri_out = 0, mathri_n = 0; \
+    for (int mathri_i = 0; mathri_i < (L); mathri_i++) { \
+      const unsigned mathri_t = mathri_y[mathri_i] != mathri_y[mathri_i]; \
+      mathri_out |= mathri_t << mathri_i; \
+      mathri_n += mathri_t; \
+    } \
+    if (mathri_expect(mathri_n == 0, 1)) return mathri_y; \
+    if (MATHRI_RM_FEW(mathri_n, L)) { \
+      for (int mathri_i = 0; mathri_i < (L); mathri_i++) \
+        if (mathri_out >> mathri_i & 1) mathri_y[mathri_i] = f1##__rn args1; \
+      return mathri_y; \
+    } \
+    const T mathri_z = f##__rn args; \
     for (int mathri_i = 0; mathri_i < (L); mathri_i++) \
-      if (mathri_z[mathri_i] == mathri_z[mathri_i]) mathri_y[mathri_i] = mathri_z[mathri_i]; \
+      if (mathri_out >> mathri_i & 1) mathri_y[mathri_i] = mathri_z[mathri_i]; \
+    return mathri_y; \
+  }
+#define MATHRI_RM_TRYI(T, f, params, args, g, gargs) \
+  static MATHRI_NOINLINE T f##__try params { \
+    const T mathri_y = g gargs; \
+    return mathri_expect(mathri_y.lo == mathri_y.lo, 1) ? mathri_y : f##__rn args; \
+  }
+#define MATHRI_RM_TRYIV(T, L, f, params, args, g, gargs, T1, f1, args1) \
+  static MATHRI_NOINLINE T f##__try params { \
+    T mathri_y = g gargs; \
+    unsigned mathri_out = 0, mathri_n = 0; \
+    for (int mathri_i = 0; mathri_i < (L); mathri_i++) { \
+      const unsigned mathri_t = mathri_y.lo[mathri_i] != mathri_y.lo[mathri_i]; \
+      mathri_out |= mathri_t << mathri_i; \
+      mathri_n += mathri_t; \
+    } \
+    if (mathri_expect(mathri_n == 0, 1)) return mathri_y; \
+    if (MATHRI_RM_FEW(mathri_n, L)) { \
+      for (int mathri_i = 0; mathri_i < (L); mathri_i++) \
+        if (mathri_out >> mathri_i & 1) { \
+          const T1 mathri_z = f1##__rn args1; \
+          mathri_y.lo[mathri_i] = mathri_z.lo; \
+          mathri_y.hi[mathri_i] = mathri_z.hi; \
+        } \
+      return mathri_y; \
+    } \
+    const T mathri_z = f##__rn args; \
+    for (int mathri_i = 0; mathri_i < (L); mathri_i++) \
+      if (mathri_out >> mathri_i & 1) { \
+        mathri_y.lo[mathri_i] = mathri_z.lo[mathri_i]; \
+        mathri_y.hi[mathri_i] = mathri_z.hi[mathri_i]; \
+      } \
     return mathri_y; \
   }
 #else
@@ -678,11 +765,16 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_ALT(g, ...) (void)0
 #define MATHRI_RM_ALT64(f, g, b, x) (void)0
 #define MATHRI_RM_ENTRY_TRY(f, ...) (void)0
+#define MATHRI_RM_ENTRY_SWITCH(f, g, ...) (void)0
+#define MATHRI_RM_FIRST64(g, lo, b, x) (void)0
+#define MATHRI_RM_FIRST64V(g, lo, b, w, L, x) (void)0
 #define MATHRI_RM_ALTDIR64(f, g, lo, b)
 #define MATHRI_RM_ALT64V(f, g, b, L)
 #define MATHRI_RM_ALTDIR64V(f, g, lo, b, L)
 #define MATHRI_RM_TRY(T, f, params, args, g, gargs)
-#define MATHRI_RM_TRYV(T, L, f, params, args, g, gargs)
+#define MATHRI_RM_TRYV(T, L, f, params, args, g, gargs, f1, args1)
+#define MATHRI_RM_TRYI(T, f, params, args, g, gargs)
+#define MATHRI_RM_TRYIV(T, L, f, params, args, g, gargs, T1, f1, args1)
 #endif
 
 /* Failure (IR `fail`): a program that cannot decide its result reports the public function that

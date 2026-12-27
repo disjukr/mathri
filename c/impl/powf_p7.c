@@ -290,7 +290,7 @@ MATHRI_IMPL_TRY float mathri_impl_powf_p7_any(float x, float y) {
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_powf_p7_any_x4(mathri_f32x4 x, mathri_f32x4 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x4, mathri_impl_powf_p7_x4)
-MATHRI_RM_TRYV(mathri_f32x4, 4, mathri_impl_powf_p7_x4, (mathri_f32x4 x, mathri_f32x4 y), (x, y), mathri_impl_powf_p7_any_x4, (x, y))
+MATHRI_RM_TRYV(mathri_f32x4, 4, mathri_impl_powf_p7_x4, (mathri_f32x4 x, mathri_f32x4 y), (x, y), mathri_impl_powf_p7_any_x4, (x, y), mathri_impl_powf_p7, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x4 mathri_impl_powf_p7_x4(mathri_f32x4 x, mathri_f32x4 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_powf_p7_x4, x, y);
   const mv_f32x4 xv = mv_in_f32x4(x);
@@ -461,7 +461,7 @@ MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_powf_p7_any_x4(mathri_f32x4 x, mathri_f
 #else
 MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_powf_p7_any_x4(mathri_f32x4 x, mathri_f32x4 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x4, mathri_impl_powf_p7_x4)
-MATHRI_RM_TRYV(mathri_f32x4, 4, mathri_impl_powf_p7_x4, (mathri_f32x4 x, mathri_f32x4 y), (x, y), mathri_impl_powf_p7_any_x4, (x, y))
+MATHRI_RM_TRYV(mathri_f32x4, 4, mathri_impl_powf_p7_x4, (mathri_f32x4 x, mathri_f32x4 y), (x, y), mathri_impl_powf_p7_any_x4, (x, y), mathri_impl_powf_p7, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x4 mathri_impl_powf_p7_x4(mathri_f32x4 x, mathri_f32x4 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_powf_p7_x4, x, y);
   const mv_f32x4 xv = mv_in_f32x4(x);
@@ -636,7 +636,7 @@ MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_powf_p7_any_x4(mathri_f32x4 x, mathri_f
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_powf_p7_any_x8(mathri_f32x8 x, mathri_f32x8 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x8, mathri_impl_powf_p7_x8)
-MATHRI_RM_TRYV(mathri_f32x8, 8, mathri_impl_powf_p7_x8, (mathri_f32x8 x, mathri_f32x8 y), (x, y), mathri_impl_powf_p7_any_x8, (x, y))
+MATHRI_RM_TRYV(mathri_f32x8, 8, mathri_impl_powf_p7_x8, (mathri_f32x8 x, mathri_f32x8 y), (x, y), mathri_impl_powf_p7_any_x8, (x, y), mathri_impl_powf_p7, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x8 mathri_impl_powf_p7_x8(mathri_f32x8 x, mathri_f32x8 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_powf_p7_x8, x, y);
   const mv_f32x8 xv = mv_in_f32x8(x);
@@ -807,7 +807,7 @@ MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_powf_p7_any_x8(mathri_f32x8 x, mathri_f
 #else
 MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_powf_p7_any_x8(mathri_f32x8 x, mathri_f32x8 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x8, mathri_impl_powf_p7_x8)
-MATHRI_RM_TRYV(mathri_f32x8, 8, mathri_impl_powf_p7_x8, (mathri_f32x8 x, mathri_f32x8 y), (x, y), mathri_impl_powf_p7_any_x8, (x, y))
+MATHRI_RM_TRYV(mathri_f32x8, 8, mathri_impl_powf_p7_x8, (mathri_f32x8 x, mathri_f32x8 y), (x, y), mathri_impl_powf_p7_any_x8, (x, y), mathri_impl_powf_p7, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x8 mathri_impl_powf_p7_x8(mathri_f32x8 x, mathri_f32x8 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_powf_p7_x8, x, y);
   const mv_f32x8 xv = mv_in_f32x8(x);
@@ -983,7 +983,7 @@ MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_powf_p7_any_x8(mathri_f32x8 x, mathri_f
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f32x16 mathri_impl_powf_p7_any_x16(mathri_f32x16 x, mathri_f32x16 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x16, mathri_impl_powf_p7_x16)
-MATHRI_RM_TRYV(mathri_f32x16, 16, mathri_impl_powf_p7_x16, (mathri_f32x16 x, mathri_f32x16 y), (x, y), mathri_impl_powf_p7_any_x16, (x, y))
+MATHRI_RM_TRYV(mathri_f32x16, 16, mathri_impl_powf_p7_x16, (mathri_f32x16 x, mathri_f32x16 y), (x, y), mathri_impl_powf_p7_any_x16, (x, y), mathri_impl_powf_p7, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x16 mathri_impl_powf_p7_x16(mathri_f32x16 x, mathri_f32x16 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_powf_p7_x16, x, y);
   const mv_f32x16 xv = mv_in_f32x16(x);
@@ -1154,7 +1154,7 @@ MATHRI_IMPL_TRY mathri_f32x16 mathri_impl_powf_p7_any_x16(mathri_f32x16 x, mathr
 #else
 MATHRI_IMPL_TRY mathri_f32x16 mathri_impl_powf_p7_any_x16(mathri_f32x16 x, mathri_f32x16 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x16, mathri_impl_powf_p7_x16)
-MATHRI_RM_TRYV(mathri_f32x16, 16, mathri_impl_powf_p7_x16, (mathri_f32x16 x, mathri_f32x16 y), (x, y), mathri_impl_powf_p7_any_x16, (x, y))
+MATHRI_RM_TRYV(mathri_f32x16, 16, mathri_impl_powf_p7_x16, (mathri_f32x16 x, mathri_f32x16 y), (x, y), mathri_impl_powf_p7_any_x16, (x, y), mathri_impl_powf_p7, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x16 mathri_impl_powf_p7_x16(mathri_f32x16 x, mathri_f32x16 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_powf_p7_x16, x, y);
   const mv_f32x16 xv = mv_in_f32x16(x);
@@ -1328,8 +1328,26 @@ MATHRI_IMPL_TRY mathri_f32x16 mathri_impl_powf_p7_any_x16(mathri_f32x16 x, mathr
 /* The public names that run it. */
 MATHRI_THUNK32_2(powf, p7, powf_p7)
 MATHRI_THUNK32_2(powf, p8, powf_p7)
+#if MATHRI_FMA
 MATHRI_THUNKS32_2(powf, p9, powf_p7)
 MATHRI_THUNKS32_2(powf, p10, powf_p7)
 MATHRI_THUNKS32_2(powf, p11, powf_p7)
 MATHRI_THUNKS32_2(powf, p12, powf_p7)
 MATHRI_THUNKS32_2(powf, p13, powf_p7)
+#endif
+#if !MATHRI_FMA
+#if MATHRI_X86
+MATHRI_THUNKS32_2(powf, p9, powf_p7)
+MATHRI_THUNKS32_2(powf, p10, powf_p7)
+MATHRI_THUNKS32_2(powf, p11, powf_p7)
+MATHRI_THUNKS32_2(powf, p12, powf_p7)
+MATHRI_THUNKS32_2(powf, p13, powf_p7)
+#endif
+#if !MATHRI_X86
+MATHRI_THUNK32_2(powf, p9, powf_p7)
+MATHRI_THUNK32_2(powf, p10, powf_p7)
+MATHRI_THUNK32_2(powf, p11, powf_p7)
+MATHRI_THUNK32_2(powf, p12, powf_p7)
+MATHRI_THUNK32_2(powf, p13, powf_p7)
+#endif
+#endif

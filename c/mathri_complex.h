@@ -429,7 +429,7 @@ MATHRI_CGRID64_pe4(MATHRI_CDECL64, catan)
    of that part of tanh(x + iy), and a part of the argument that is +-0 is returned as it is; for
    x = +-inf the result is +-1 and a zero with the sign of sin(2y); NaN and an infinite y give NaN
    in the other parts (ISO C Annex G).
-   Lean: Mathri.Complex.Tanh.F64.PE4.fn_spec */
+   Lean: Mathri.Complex.Tanh.F64.PE4.fast_spec */
 MATHRI_CGRID64_pe4(MATHRI_CDECL64, ctanh)
 
 /* ctan: for all finite binary64 x and y, each part of mathri_ctan_peN(x + iy) is within 2^N ulp

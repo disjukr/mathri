@@ -31,13 +31,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_r math
   const double r1 = mathri_fma(kf_, kd7, x);
   const double w = kf_ * kd6;
   const double we = mathri_fma(kf_, kd6, -w);
+  const uint32_t i = (uint32_t)(b >> 16) + off;
   const double rh = r1 - w;
   const double rl = r1 - rh - w - mathri_fma(kf_, kd5, we);
   const double r = rh + rl;
 
-  // The table row (k + off) mod 256 holds sin and cos of (k + off)*pi/128 as sh + sl and ch
-  // + cl.
-  const uint32_t j = ((uint32_t)(b >> 16) + off) << 2;
+  // The table row i mod 256 holds sin and cos of i*pi/128 as sh + sl and ch + cl.
+  const uint32_t j = i << 2;
   const double sh = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
   const double sl = mathri_double(mathri_tab_sin_sincos[(j + 1) & 0x3ff]);
   const double ch = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);

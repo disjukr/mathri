@@ -349,7 +349,7 @@ MATHRI_IMPL_TRY double mathri_impl_atan2_p12_any(double x, double y) {
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_atan2_p12_any_x2(mathri_f64x2 x, mathri_f64x2 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x2, mathri_impl_atan2_p12_x2)
-MATHRI_RM_TRYV(mathri_f64x2, 2, mathri_impl_atan2_p12_x2, (mathri_f64x2 x, mathri_f64x2 y), (x, y), mathri_impl_atan2_p12_any_x2, (x, y))
+MATHRI_RM_TRYV(mathri_f64x2, 2, mathri_impl_atan2_p12_x2, (mathri_f64x2 x, mathri_f64x2 y), (x, y), mathri_impl_atan2_p12_any_x2, (x, y), mathri_impl_atan2_p12, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f64x2 mathri_impl_atan2_p12_x2(mathri_f64x2 x, mathri_f64x2 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_atan2_p12_x2, x, y);
   const mv_f64x2 xv = mv_in_f64x2(x);
@@ -525,7 +525,7 @@ MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_atan2_p12_any_x2(mathri_f64x2 x, mathri
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_atan2_p12_any_x4(mathri_f64x4 x, mathri_f64x4 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x4, mathri_impl_atan2_p12_x4)
-MATHRI_RM_TRYV(mathri_f64x4, 4, mathri_impl_atan2_p12_x4, (mathri_f64x4 x, mathri_f64x4 y), (x, y), mathri_impl_atan2_p12_any_x4, (x, y))
+MATHRI_RM_TRYV(mathri_f64x4, 4, mathri_impl_atan2_p12_x4, (mathri_f64x4 x, mathri_f64x4 y), (x, y), mathri_impl_atan2_p12_any_x4, (x, y), mathri_impl_atan2_p12, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f64x4 mathri_impl_atan2_p12_x4(mathri_f64x4 x, mathri_f64x4 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_atan2_p12_x4, x, y);
   const mv_f64x4 xv = mv_in_f64x4(x);
@@ -702,7 +702,7 @@ MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_atan2_p12_any_x4(mathri_f64x4 x, mathri
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_atan2_p12_any_x8(mathri_f64x8 x, mathri_f64x8 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x8, mathri_impl_atan2_p12_x8)
-MATHRI_RM_TRYV(mathri_f64x8, 8, mathri_impl_atan2_p12_x8, (mathri_f64x8 x, mathri_f64x8 y), (x, y), mathri_impl_atan2_p12_any_x8, (x, y))
+MATHRI_RM_TRYV(mathri_f64x8, 8, mathri_impl_atan2_p12_x8, (mathri_f64x8 x, mathri_f64x8 y), (x, y), mathri_impl_atan2_p12_any_x8, (x, y), mathri_impl_atan2_p12, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f64x8 mathri_impl_atan2_p12_x8(mathri_f64x8 x, mathri_f64x8 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_atan2_p12_x8, x, y);
   const mv_f64x8 xv = mv_in_f64x8(x);

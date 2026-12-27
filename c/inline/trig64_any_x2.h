@@ -27,13 +27,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_x2_r m
   const mv_f64x2 r1 = mv_fma_f64x2(kf_, k_f64x2[8], x);
   const mv_f64x2 w = mv_mul_f64x2(kf_, k_f64x2[7]);
   const mv_f64x2 we = mv_fma_f64x2(kf_, k_f64x2[7], mv_neg_f64x2(w));
+  const mv_u32x2 i = mv_add_u32x2(mv_trunc_u64x2(mv_shr_u64x2(b, 16)), off);
   const mv_f64x2 rh = mv_sub_f64x2(r1, w);
   const mv_f64x2 rl = mv_sub_f64x2(mv_sub_f64x2(mv_sub_f64x2(r1, rh), w), mv_fma_f64x2(kf_, k_f64x2[6], we));
   const mv_f64x2 r = mv_add_f64x2(rh, rl);
 
-  // The table row (k + off) mod 256 holds sin and cos of (k + off)*pi/128 as sh + sl and ch
-  // + cl.
-  const mv_u32x2 j = mv_shl_u32x2(mv_add_u32x2(mv_trunc_u64x2(mv_shr_u64x2(b, 16)), off), 2);
+  // The table row i mod 256 holds sin and cos of i*pi/128 as sh + sl and ch + cl.
+  const mv_u32x2 j = mv_shl_u32x2(i, 2);
   const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, j, 1023u));
   const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(j, k_u32x2[2]), 1023u));
   const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(j, k_u32x2[1]), 1023u));

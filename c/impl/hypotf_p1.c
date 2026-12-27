@@ -54,7 +54,7 @@ MATHRI_IMPL_TRY float mathri_impl_hypotf_p1_any(float x, float y) {
 /* mathri_impl_hypotf_p1, lane by lane on 4 lanes. */
 MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_hypotf_p1_any_x4(mathri_f32x4 x, mathri_f32x4 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x4, mathri_impl_hypotf_p1_x4)
-MATHRI_RM_TRYV(mathri_f32x4, 4, mathri_impl_hypotf_p1_x4, (mathri_f32x4 x, mathri_f32x4 y), (x, y), mathri_impl_hypotf_p1_any_x4, (x, y))
+MATHRI_RM_TRYV(mathri_f32x4, 4, mathri_impl_hypotf_p1_x4, (mathri_f32x4 x, mathri_f32x4 y), (x, y), mathri_impl_hypotf_p1_any_x4, (x, y), mathri_impl_hypotf_p1, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x4 mathri_impl_hypotf_p1_x4(mathri_f32x4 x, mathri_f32x4 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_hypotf_p1_x4, x, y);
   const mv_f32x4 xv = mv_in_f32x4(x);
@@ -133,7 +133,7 @@ MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_hypotf_p1_any_x4(mathri_f32x4 x, mathri
 #ifdef MATHRI_VEC256
 MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_hypotf_p1_any_x8(mathri_f32x8 x, mathri_f32x8 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x8, mathri_impl_hypotf_p1_x8)
-MATHRI_RM_TRYV(mathri_f32x8, 8, mathri_impl_hypotf_p1_x8, (mathri_f32x8 x, mathri_f32x8 y), (x, y), mathri_impl_hypotf_p1_any_x8, (x, y))
+MATHRI_RM_TRYV(mathri_f32x8, 8, mathri_impl_hypotf_p1_x8, (mathri_f32x8 x, mathri_f32x8 y), (x, y), mathri_impl_hypotf_p1_any_x8, (x, y), mathri_impl_hypotf_p1, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x8 mathri_impl_hypotf_p1_x8(mathri_f32x8 x, mathri_f32x8 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_hypotf_p1_x8, x, y);
   const mv_f32x8 xv = mv_in_f32x8(x);
@@ -213,7 +213,7 @@ MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_hypotf_p1_any_x8(mathri_f32x8 x, mathri
 #ifdef MATHRI_VEC512
 MATHRI_IMPL_TRY mathri_f32x16 mathri_impl_hypotf_p1_any_x16(mathri_f32x16 x, mathri_f32x16 y);
 MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f32x16, mathri_impl_hypotf_p1_x16)
-MATHRI_RM_TRYV(mathri_f32x16, 16, mathri_impl_hypotf_p1_x16, (mathri_f32x16 x, mathri_f32x16 y), (x, y), mathri_impl_hypotf_p1_any_x16, (x, y))
+MATHRI_RM_TRYV(mathri_f32x16, 16, mathri_impl_hypotf_p1_x16, (mathri_f32x16 x, mathri_f32x16 y), (x, y), mathri_impl_hypotf_p1_any_x16, (x, y), mathri_impl_hypotf_p1, (x[mathri_i], y[mathri_i]))
 MATHRI_IMPL mathri_f32x16 mathri_impl_hypotf_p1_x16(mathri_f32x16 x, mathri_f32x16 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_hypotf_p1_x16, x, y);
   const mv_f32x16 xv = mv_in_f32x16(x);
