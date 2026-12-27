@@ -5299,52 +5299,100 @@ const mathri_impl mathri_impls[] = {
   {"mathri_log_p1", "log", 64, 1, 0.0, 8, 1, MATHRI_IMPL_WORK, "Mathri.Log.F64.P1.Gen.p1", 0, (mathri_fnptr)mathri_impl_log_p1_x8},
 #endif
 #endif
+#if MATHRI_FMA
   {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 1, 2, 0u, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49},
+#else
+  {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 1, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49},
+#endif
+#if MATHRI_FMA
   {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 2, 2, 0u, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49_x2},
+#else
+  {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 2, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49_x2},
+#endif
 #ifdef MATHRI_VEC256
+#if MATHRI_FMA
   {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 4, 2, 0u, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49_x4},
+#else
+  {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 4, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49_x4},
+#endif
 #endif
 #ifdef MATHRI_VEC512
+#if MATHRI_FMA
   {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 8, 2, 0u, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49_x8},
+#else
+  {"mathri_hypot_p49", "hypot", 64, 49, 0.0, 8, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP49_spec", 0, (mathri_fnptr)mathri_impl_hypot_p49_x8},
 #endif
+#endif
+#if MATHRI_FMA
   {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 1, 2, 0u, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45},
+#else
+  {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 1, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45},
+#endif
+#if MATHRI_FMA
   {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 2, 2, 0u, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45_x2},
+#else
+  {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 2, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45_x2},
+#endif
 #ifdef MATHRI_VEC256
+#if MATHRI_FMA
   {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 4, 2, 0u, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45_x4},
+#else
+  {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 4, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45_x4},
+#endif
 #endif
 #ifdef MATHRI_VEC512
+#if MATHRI_FMA
   {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 8, 2, 0u, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45_x8},
+#else
+  {"mathri_hypot_p45", "hypot", 64, 45, 0.0, 8, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.hypotP45_spec", 0, (mathri_fnptr)mathri_impl_hypot_p45_x8},
 #endif
+#endif
+#if MATHRI_FMA
   {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 1, 2, 0u, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar},
+#else
+  {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 1, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar},
+#endif
+#if MATHRI_FMA
   {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 2, 2, 0u, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar_x2},
+#else
+  {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 2, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar_x2},
+#endif
 #ifdef MATHRI_VEC256
+#if MATHRI_FMA
   {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 4, 2, 0u, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar_x4},
+#else
+  {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 4, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar_x4},
+#endif
 #endif
 #ifdef MATHRI_VEC512
+#if MATHRI_FMA
   {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 8, 2, 0u, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar_x8},
+#else
+  {"mathri_hypot_p1_scalar", "hypot", 64, 1, 0.0, 8, 2, MATHRI_IMPL_NOFMA, "Mathri.Hypot.F64.QuickInst.p1", 0, (mathri_fnptr)mathri_impl_hypot_p1_scalar_x8},
+#endif
 #endif
 #if MATHRI_FMA
   {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 1, 2, 0u, "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1},
 #else
-  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 1, 2, (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1},
+  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 1, 2, MATHRI_IMPL_NOFMA | (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1},
 #endif
 #if MATHRI_FMA
   {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 2, 2, 0u, "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x2},
 #else
-  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 2, 2, (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x2},
+  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 2, 2, MATHRI_IMPL_NOFMA | (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x2},
 #endif
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
   {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 4, 2, 0u, "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x4},
 #else
-  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 4, 2, (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x4},
+  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 4, 2, MATHRI_IMPL_NOFMA | (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x4},
 #endif
 #endif
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
   {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 8, 2, 0u, "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x8},
 #else
-  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 8, 2, (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x8},
+  {"mathri_hypot_p1", "hypot", 64, 1, 0.0, 8, 2, MATHRI_IMPL_NOFMA | (MATHRI_X86 ? MATHRI_IMPL_OFF : 0u), "Mathri.Hypot.F64.p1Fn_spec", 0, (mathri_fnptr)mathri_impl_hypot_p1_x8},
 #endif
 #endif
 #if MATHRI_FMA

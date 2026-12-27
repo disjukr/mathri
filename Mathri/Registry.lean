@@ -652,6 +652,37 @@ public import Mathri.Log.F64.IN.Gen
 public import Mathri.Log.F64.IN.Inst
 public import Mathri.Sin.F64.IN.Gen
 public import Mathri.Sin.F64.AnyMode.Inst
+public import Mathri.Tan.F64.AnyMode.Inst
+public import Mathri.Pi.F64.AnyMode.Inst
+public import Mathri.Log.F64.AnyMode.CrInst
+public import Mathri.Log2.F64.AnyMode.CrInst
+public import Mathri.Log10.F64.AnyMode.CrInst
+public import Mathri.Log1p.F64.AnyMode.Inst
+public import Mathri.Log2p1.F64.AnyMode.Inst
+public import Mathri.Log10p1.F64.AnyMode.Inst
+public import Mathri.Hypot.F64.AnyMode.Inst
+public import Mathri.Hypot.F32.AnyMode.Inst
+public import Mathri.Atan2.F64.AnyMode.Inst
+public import Mathri.Atanpi.F64.AnyMode.Inst
+public import Mathri.Atanpi.F64.AnyMode.ArcInst
+public import Mathri.Atanpi.F64.AnyMode.Atan2Inst
+public import Mathri.Sinh.F64.AnyMode.TanhCrInst
+public import Mathri.Compoundn.F32.AnyMode.Fn
+public import Mathri.Atan2.F32.AnyMode.CrFn
+public import Mathri.Atanpi.F32.AnyMode.Atan2
+public import Mathri.Pow.F64.AnyMode.Inst
+public import Mathri.Rootn.F64.AnyMode.Inst
+public import Mathri.Compoundn.F64.AnyMode.Inst
+public import Mathri.Expm1.F64.AnyMode.Inst
+public import Mathri.Exp2m1.F64.AnyMode.Inst
+public import Mathri.Exp10m1.F64.AnyMode.Inst
+public import Mathri.Sinh.F64.AnyMode.P2Inst
+public import Mathri.Sinh.F64.AnyMode.CrInst
+public import Mathri.Asinh.F64.AnyMode.CrInst
+public import Mathri.Atan.F64.AnyMode.Inst
+public import Mathri.Pow.F32.AnyMode.Inst
+public import Mathri.Pow.F32.AnyMode.Pown
+public import Mathri.Rootn.F32.AnyMode.Fn
 public import Mathri.Cos.F64.AnyMode.Inst
 public import Mathri.Cos.F64.IN.Gen
 public import Mathri.Tan.F64.IN.Gen
@@ -2958,7 +2989,19 @@ def dirs64 : List Dir64 :=
 interval version (`Mathri.AltDir64`), in the order of the C. -/
 def altDirs64 : List AltDir64 :=
   [Exp.F64.CR.AnyInst.expAltDir, Exp2.F64.CR.AnyInst.exp2AltDir,
-    Exp10.F64.CR.AnyInst.exp10AltDir, Sin.F64.AnyMode.Inst.altDir, Cos.F64.AnyMode.Inst.altDir]
+    Exp10.F64.CR.AnyInst.exp10AltDir, Sin.F64.AnyMode.Inst.altDir, Cos.F64.AnyMode.Inst.altDir,
+    Tan.F64.AnyMode.Inst.altDir, Pi.F64.AnyMode.Inst.sinpiDir, Pi.F64.AnyMode.Inst.cospiDir,
+    Pi.F64.AnyMode.Inst.tanpiDir, Log.F64.AnyMode.CrInst.logAltDir, Log2.F64.AnyMode.CrInst.log2AltDir,
+    Log10.F64.AnyMode.CrInst.log10AltDir, Log1p.F64.AnyMode.Inst.log1pAltDir,
+    Log2p1.F64.AnyMode.Inst.log2p1AltDir, Log10p1.F64.AnyMode.Inst.log10p1AltDir,
+    Atan.F64.AnyMode.Inst.atanDir, Atan.F64.AnyMode.Inst.asinDir, Atan.F64.AnyMode.Inst.acosDir,
+    Asinh.F64.AnyMode.CrInst.asinhAltDir, Asinh.F64.AnyMode.CrInst.acoshAltDir,
+    Asinh.F64.AnyMode.CrInst.atanhAltDir,
+    Expm1.F64.AnyMode.Inst.altDir, Exp2m1.F64.AnyMode.Inst.altDir, Exp10m1.F64.AnyMode.Inst.altDir,
+    Sinh.F64.AnyMode.CrInst.sinh_cr, Sinh.F64.AnyMode.CrInst.cosh_cr,
+    Sinh.F64.AnyMode.TanhCrInst.tanh_cr,
+    Atanpi.F64.AnyMode.Inst.atanpiDir, Atanpi.F64.AnyMode.ArcInst.asinpiDir,
+    Atanpi.F64.AnyMode.ArcInst.acospiDir]
 
 /-- The binary64 families of two arguments whose `mathri_<func>_cr` takes the directed rounding
 modes from a strict interval version (`Mathri.Dir64Of2`), in the order of the C. -/
@@ -5446,7 +5489,31 @@ def altModes64 : List AltMode64 :=
     Sin.F64.AnyMode.Inst.p0, Sin.F64.AnyMode.Inst.p2, Sin.F64.AnyMode.Inst.p9,
     Sin.F64.AnyMode.Inst.p26, Sin.F64.AnyMode.Inst.p29,
     Cos.F64.AnyMode.Inst.p0, Cos.F64.AnyMode.Inst.p2, Cos.F64.AnyMode.Inst.p9,
-    Cos.F64.AnyMode.Inst.p26]
+    Cos.F64.AnyMode.Inst.p26,
+    Tan.F64.AnyMode.Inst.p0, Tan.F64.AnyMode.Inst.p2, Tan.F64.AnyMode.Inst.p10,
+    Tan.F64.AnyMode.Inst.p27, Pi.F64.AnyMode.Inst.sinpi_p0, Pi.F64.AnyMode.Inst.sinpi_p2,
+    Pi.F64.AnyMode.Inst.sinpi_p7, Pi.F64.AnyMode.Inst.sinpi_p25, Pi.F64.AnyMode.Inst.cospi_p0,
+    Pi.F64.AnyMode.Inst.cospi_p2, Pi.F64.AnyMode.Inst.cospi_p7, Pi.F64.AnyMode.Inst.cospi_p25,
+    Pi.F64.AnyMode.Inst.tanpi_p0, Pi.F64.AnyMode.Inst.tanpi_p2, Pi.F64.AnyMode.Inst.tanpi_p19,
+    Log1p.F64.AnyMode.Inst.p0, Log1p.F64.AnyMode.Inst.p4, Log1p.F64.AnyMode.Inst.p12,
+    Log1p.F64.AnyMode.Inst.p28, Log2p1.F64.AnyMode.Inst.p0, Log2p1.F64.AnyMode.Inst.p4,
+    Log2p1.F64.AnyMode.Inst.p5, Log2p1.F64.AnyMode.Inst.p12, Log2p1.F64.AnyMode.Inst.p28,
+    Log10p1.F64.AnyMode.Inst.p0, Log10p1.F64.AnyMode.Inst.p4, Log10p1.F64.AnyMode.Inst.p5,
+    Log10p1.F64.AnyMode.Inst.p12, Log10p1.F64.AnyMode.Inst.p28,
+    Atan.F64.AnyMode.Inst.atan_p0, Atan.F64.AnyMode.Inst.atan_p22, Atan.F64.AnyMode.Inst.asin_p0,
+    Atan.F64.AnyMode.Inst.asin_p18, Atan.F64.AnyMode.Inst.acos_p0, Atan.F64.AnyMode.Inst.acos_p19,
+    Expm1.F64.AnyMode.Inst.p0, Expm1.F64.AnyMode.Inst.p9, Expm1.F64.AnyMode.Inst.p17,
+    Exp2m1.F64.AnyMode.Inst.p0, Exp2m1.F64.AnyMode.Inst.p9, Exp2m1.F64.AnyMode.Inst.p10,
+    Exp10m1.F64.AnyMode.Inst.p0, Exp10m1.F64.AnyMode.Inst.p8, Exp10m1.F64.AnyMode.Inst.p9,
+    Sinh.F64.AnyMode.P2Inst.sinh_p2, Sinh.F64.AnyMode.P2Inst.cosh_p2,
+    Atanpi.F64.AnyMode.Inst.atanpi_p0, Atanpi.F64.AnyMode.Inst.atanpi_p0V,
+    Atanpi.F64.AnyMode.Inst.atanpi_p4, Atanpi.F64.AnyMode.Inst.atanpi_p13,
+    Atanpi.F64.AnyMode.Inst.atanpi_p27, Atanpi.F64.AnyMode.Inst.atanpi_p28,
+    Atanpi.F64.AnyMode.ArcInst.asinpi_p0, Atanpi.F64.AnyMode.ArcInst.asinpi_p2,
+    Atanpi.F64.AnyMode.ArcInst.asinpi_p3, Atanpi.F64.AnyMode.ArcInst.asinpi_p26,
+    Atanpi.F64.AnyMode.ArcInst.asinpi_p27, Atanpi.F64.AnyMode.ArcInst.acospi_p0,
+    Atanpi.F64.AnyMode.ArcInst.acospi_p2, Atanpi.F64.AnyMode.ArcInst.acospi_p3,
+    Atanpi.F64.AnyMode.ArcInst.acospi_p26, Atanpi.F64.AnyMode.ArcInst.acospi_p27]
 
 /-- The same for the programs of FMA-free ladders. -/
 def altModes64NoFma : List AltMode64 :=
@@ -5462,13 +5529,48 @@ def altModes64NoFma : List AltMode64 :=
 
 /-- The programs of two arguments, or of binary32, that outside round-to-nearest first try a program proved
 in the caller's mode (`Mathri.TryMode`, `MATHRI_RM_TRY`). -/
-def tryModes : List TryMode := []
+def tryModes : List TryMode :=
+  [Hypot.F64.AnyMode.Inst.p0, Hypot.F64.AnyMode.Inst.p0Scalar, Hypot.F64.AnyMode.Inst.p1,
+    Hypot.F64.AnyMode.Inst.p1Scalar, Hypot.F64.AnyMode.Inst.p45, Hypot.F64.AnyMode.Inst.p49,
+    Hypot.F32.AnyMode.Inst.p1, Hypot.F32.AnyMode.Inst.p20,
+    Pow.F32.Any.powf_p0, Pow.F32.Any.powf_p7, Pow.F32.Any.powf_p9, Pow.F32.Any.powf_p14,
+    Pow.F32.Any.powf_p14_f64, Pow.F32.Any.powrf_p0, Pow.F32.Any.powrf_p7, Pow.F32.Any.powrf_p9,
+    Pow.F32.Any.powrf_p14, Pow.F32.Any.powrf_p14_f64, Pow.F32.Any.pownf_p0, Pow.F32.Any.pownf_p7,
+    Pow.F32.Any.pownf_p9, Pow.F32.Any.pownf_p14, Pow.F32.Any.pownf_p14_f64, Rootn.F32.Any.rootnf_p0,
+    Rootn.F32.Any.rootnf_p7, Rootn.F32.Any.rootnf_p14, Rootn.F32.Any.rootnf_p14_f64,
+    Pow.F64.AnyMode.Inst.pow_p0, Pow.F64.AnyMode.Inst.pow_p12, Pow.F64.AnyMode.Inst.pow_p25,
+    Pow.F64.AnyMode.Inst.powr_p0, Pow.F64.AnyMode.Inst.powr_p12, Pow.F64.AnyMode.Inst.powr_p25,
+    Pow.F64.AnyMode.Inst.pown_p0, Pow.F64.AnyMode.Inst.pown_p12, Pow.F64.AnyMode.Inst.pown_p25,
+    Rootn.F64.AnyMode.Inst.rootn_p0, Rootn.F64.AnyMode.Inst.rootn_p12, Rootn.F64.AnyMode.Inst.rootn_p25,
+    Compoundn.F64.AnyMode.Inst.compoundn_p0, Compoundn.F64.AnyMode.Inst.compoundn_p12,
+    Compoundn.F64.AnyMode.Inst.compoundn_p25,
+    Compoundn.F32.Any.compoundnf_p0, Compoundn.F32.Any.compoundnf_p7, Compoundn.F32.Any.compoundnf_p14,
+    Compoundn.F32.Any.compoundnf_p14_f64, Atanpi.F32.Any.atan2pif_p0, Atanpi.F32.Any.atan2pif_p0_scalar,
+    Atanpi.F32.Any.atan2pif_p3, Atanpi.F32.Any.atan2pif_p6, Atanpi.F32.Any.atan2pif_p12,
+    Atan2.F64.AnyMode.Inst.p0, Atan2.F64.AnyMode.Inst.p3, Atan2.F64.AnyMode.Inst.p6,
+    Atan2.F64.AnyMode.Inst.p12, Atan2.F64.AnyMode.Inst.p27, Atanpi.F64.AnyMode.Atan2Inst.p0,
+    Atanpi.F64.AnyMode.Atan2Inst.p4, Atanpi.F64.AnyMode.Atan2Inst.p6, Atanpi.F64.AnyMode.Atan2Inst.p13]
 
 /-- The same for the programs of FMA-free ladders. -/
-def tryModesNoFma : List TryMode := []
+def tryModesNoFma : List TryMode := [Hypot.F32.AnyMode.Inst.p20D,
+    Pow.F32.Any.NoFma.powf_p0, Pow.F32.Any.NoFma.powf_p7, Pow.F32.Any.NoFma.powf_p9,
+    Pow.F32.Any.NoFma.powf_p14, Pow.F32.Any.NoFma.powf_p14_f64, Pow.F32.Any.NoFma.powrf_p0,
+    Pow.F32.Any.NoFma.powrf_p7, Pow.F32.Any.NoFma.powrf_p9, Pow.F32.Any.NoFma.powrf_p14,
+    Pow.F32.Any.NoFma.powrf_p14_f64, Pow.F32.Any.NoFma.pownf_p0, Pow.F32.Any.NoFma.pownf_p7,
+    Pow.F32.Any.NoFma.pownf_p14, Pow.F32.Any.NoFma.pownf_p14_f64, Rootn.F32.Any.NoFma.rootnf_p0,
+    Rootn.F32.Any.NoFma.rootnf_p7, Rootn.F32.Any.NoFma.rootnf_p14, Rootn.F32.Any.NoFma.rootnf_p14_f64,
+    Compoundn.F32.Any.NoFma.compoundnf_p0, Compoundn.F32.Any.NoFma.compoundnf_p7,
+    Compoundn.F32.Any.NoFma.compoundnf_p14, Compoundn.F32.Any.NoFma.compoundnf_p14_f64,
+    Atanpi.F32.Any.NoFma.atan2pif_p0, Atanpi.F32.Any.NoFma.atan2pif_p2,
+    Atanpi.F32.Any.NoFma.atan2pif_p12, Atanpi.F32.Any.NoFma.atan2pif_p13]
 
 /-- The same as `altDirs64` for a function of two arguments or of binary32 (`Mathri.TryDir`). -/
-def tryDirs : List TryDir := []
+def tryDirs : List TryDir := [Hypot.F64.AnyMode.Inst.altDir, Hypot.F32.AnyMode.Inst.altDir,
+    Pow.F32.Any.powfDir, Pow.F32.Any.powrfDir, Pow.F32.Any.pownfDir, Rootn.F32.Any.rootnfDir,
+    Pow.F64.AnyMode.Inst.powDir, Pow.F64.AnyMode.Inst.powrDir, Pow.F64.AnyMode.Inst.pownDir,
+    Rootn.F64.AnyMode.Inst.rootnDir, Compoundn.F64.AnyMode.Inst.compoundnDir,
+    Compoundn.F32.Any.compoundnfDir, Atan2.Any.atan2fDir, Atanpi.F32.Any.atan2pifDir,
+    Atan2.F64.AnyMode.Inst.altDir, Atanpi.F64.AnyMode.Atan2Inst.altDir]
 
 /-- The binary32 `sin` programs on a domain `|x| ≤ M`: work versions. -/
 def sinfDomain : List Sin.CertifiedSin := [

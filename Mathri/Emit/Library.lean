@@ -860,6 +860,19 @@ inductive AltOn where
   /-- Its result is not NaN (`Mathri.TryMode`, `Mathri.TryDir`). -/
   | notNaN
 
+/-- The program under another name. -/
+def rename : {Fn : Type} → Kind Fn → Fn → String → Fn
+  | _, .f32, f, n => { f with name := n }
+  | _, .f64, f, n => { f with name := n }
+  | _, .f32x2, f, n => { f with name := n }
+  | _, .f64x2, f, n => { f with name := n }
+  | _, .f32n, f, n => { f with name := n }
+  | _, .f64n, f, n => { f with name := n }
+
+/-- The name of the program that `n` runs outside round-to-nearest: one for each `n`, as several run the same
+one, each in its own file. -/
+def anyName (n : String) : String := n ++ "_any"
+
 /-- An entry of `Mathri.Registry.altModes64`, `tryModes`, `altDirs64`, `tryDirs` or of a list of FMA-free
 programs: the program `name` runs `alt` outside round-to-nearest. -/
 structure Alt64Ref where
@@ -869,21 +882,26 @@ structure Alt64Ref where
   is64 : Bool
   sig : Sig
   altName : String
+  fma : Bool
   code : Code
   vcode : Nat → Code
   dom : AltOn
   theorem_ : String
 
 def Alt64Ref.of (a : AltMode64) : Alt64Ref :=
-  { name := a.F.progs.name a.impl.fn, implThm := a.impl.theorem_, acc := a.impl.acc, is64 := true, sig := .one,
-    altName := a.alt.name, code := printFn .f64 a.alt, vcode := printVec .f64 a.alt, dom := .below a.bound,
-    theorem_ := a.theorem_ }
+  let n := a.F.progs.name a.impl.fn
+  let g := rename .f64 a.alt (anyName n)
+  { name := n, implThm := a.impl.theorem_, acc := a.impl.acc, is64 := true, sig := .one,
+    altName := anyName n, fma := Kind.hasFma .f64 g, code := printFn .f64 g,
+    vcode := printVec .f64 g, dom := .below a.bound, theorem_ := a.theorem_ }
 
 def Alt64Ref.ofTry (a : TryMode) : Alt64Ref :=
   let k := a.F.progs
-  { name := k.name a.impl.fn, implThm := a.impl.theorem_, acc := a.impl.acc, is64 := k.is64,
-    sig := Sig.of k.arity k.intArg, altName := k.name a.alt, code := printFn k a.alt,
-    vcode := printVec k a.alt, dom := .notNaN, theorem_ := a.theorem_ }
+  let n := k.name a.impl.fn
+  let g := rename k a.alt (anyName n)
+  { name := n, implThm := a.impl.theorem_, acc := a.impl.acc, is64 := k.is64,
+    sig := Sig.of k.arity k.intArg, altName := anyName n, fma := k.hasFma g, code := printFn k g, vcode := printVec k g,
+    dom := .notNaN, theorem_ := a.theorem_ }
 
 def alt64Refs : List Alt64Ref := reg.altModes64.map .of ++ reg.tryModes.map .ofTry
 
@@ -926,6 +944,14 @@ def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) : Code := 
                    defn := (gdecl.dropEnd 2).toString ++ ";\n" ++ "\n".intercalate out.toList ++ g.defn,
                    refs := p.refs ++ g.refs }, fs2)
 
+/-- `p`, the same program in both ladders, as two: for `a`, a program with an FMA that only targets with
+hardware FMA are to run. -/
+def Prog.split (p : Prog) (a : Alt64Ref) : Prog :=
+  if p.when == .any && p.nf.isNone && a.fma then
+    { p with nf := some (p.code, p.vcode, p.theorem_), nvtheorem := p.vtheorem, naxiom := p.axiom_,
+             nvaxiom := p.vaxiom }
+  else p
+
 /-- `p` running, outside round-to-nearest, the program of `Mathri.Registry.altModes64` or `tryModes` on part
 of the domain in place of the guard (`alt64Code`): the scalar program and the SPMD versions, which then run
 that program's SPMD versions. The FMA-free program does the same with an entry of
@@ -939,6 +965,7 @@ def withAlt64 (p : Prog) : Except String Prog := do
   for r in a?.toList ++ n?.toList do
     if r.is64 != p.is64 || r.sig != p.sig then
       throw s!"{p.name}: the program run outside round-to-nearest takes other arguments"
+  let p := match a? with | some a => p.split a | none => p
   let mut q := p
   if let some a := a? then
     if a.implThm != p.theorem_ || a.acc != p.acc then
@@ -967,14 +994,17 @@ def withAlt64 (p : Prog) : Except String Prog := do
   return q
 
 /-- The entries of `Mathri.Registry.altDirs64` and `tryDirs`, `name` the family. -/
-def altDirRefs : List Alt64Ref :=
+def altDirRefs (name : String) : List Alt64Ref :=
+  let n := anyName name
   reg.altDirs64.map (fun a =>
-    { name := a.func, implThm := "", acc := .cr, is64 := true, sig := .one, altName := a.alt.name,
-      code := printFn .f64 a.alt, vcode := printVec .f64 a.alt, dom := .range a.lo a.bound,
+    let g := rename .f64 a.alt n
+    { name := a.func, implThm := "", acc := .cr, is64 := true, sig := .one, altName := n,
+      fma := Kind.hasFma .f64 g, code := printFn .f64 g, vcode := printVec .f64 g, dom := .range a.lo a.bound,
       theorem_ := a.theorem_ }) ++
   reg.tryDirs.map fun a =>
+    let g := rename a.k a.alt n
     { name := a.func, implThm := "", acc := .cr, is64 := a.k.is64, sig := Sig.of a.k.arity a.k.intArg,
-      altName := a.k.name a.alt, code := printFn a.k a.alt, vcode := printVec a.k a.alt, dom := .notNaN,
+      altName := n, fma := a.k.hasFma g, code := printFn a.k g, vcode := printVec a.k g, dom := .notNaN,
       theorem_ := a.theorem_ }
 
 /-- `p` with the fast path of `Mathri.Registry.altDirs64` or `tryDirs` for its directed modes (`withDir`): the
@@ -982,7 +1012,7 @@ program with hardware FMA and its SPMD versions run it first outside round-to-ne
 version where it returns NaN (`alt64Code`). The FMA-free program keeps the interval version alone. -/
 def withAltDir64 (p : Prog) : Except String Prog := do
   let some (g, _) := p.dir | return p
-  let some a := altDirRefs.find? (fun a => s!"mathri_{a.name}_in" == g) | return p
+  let some a := (altDirRefs p.name).find? (fun a => s!"mathri_{a.name}_in" == g) | return p
   if a.is64 != p.is64 || a.sig != p.sig || p.acc != .cr || p.when == .nofma ||
       (p.when == .any && p.nf.isNone) then
     throw s!"{p.name}: a fast path for the directed modes of a program that is not correctly rounded, of \
@@ -1691,7 +1721,7 @@ def check : IO (Option Checked) := do
     if !progs.any (·.dir.map (·.1) == some s!"mathri_{d.func}_in") then
       fail s!"Registry.{d.reg}: {d.func} reaches no correctly rounded program"
   -- every entry of `altDirs64` and `tryDirs` reaches a program
-  for a in altDirRefs do
+  for a in altDirRefs "" do
     if !progs.any (fun q => q.altDir64.isSome && q.dir.map (·.1) == some s!"mathri_{a.name}_in") then
       fail s!"Registry.altDirs64, tryDirs: {a.name} reaches no program"
   -- every entry of `crModes32Spmd` reaches the SPMD versions of a program

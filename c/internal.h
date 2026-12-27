@@ -3043,6 +3043,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_c64_tan_accurate(uint64_
 MATHRI_HIDDEN extern const uint64_t mathri_tab_sinpi_exact[4];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_sinpi_rows[1024];
 MATHRI_HIDDEN double mathri_sinpi_p3_far(double x);
+MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_c64_pix_in_tiny(uint64_t ux);
 MATHRI_HIDDEN mv_f64x2 mathri_sinpi_p3_far_x2(mv_f64x2 x, mv_mx2 act);
 MATHRI_HIDDEN mv_f64x4 mathri_sinpi_p3_far_x4(mv_f64x4 x, mv_mx4 act);
 MATHRI_HIDDEN mv_f64x8 mathri_sinpi_p3_far_x8(mv_f64x8 x, mv_mx8 act);
@@ -3764,7 +3765,6 @@ MATHRI_HIDDEN extern const uint32_t mathri_tab_asinpif_in_exc_key[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_asinpif_in_exc_val[8];
 MATHRI_HIDDEN extern const uint32_t mathri_tab_acospif_in_exc_key[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_acospif_in_exc_val[8];
-MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_c64_pix_in_tiny(uint64_t ux);
 MATHRI_HIDDEN extern const uint64_t mathri_tab_tanpi_in_pole[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_tanpi_in_exact[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_exp10_in_exact[128];
