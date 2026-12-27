@@ -907,9 +907,12 @@ def alt64Refs : List Alt64Ref := reg.altModes64.map .of ++ reg.tryModes.map .ofT
 
 def alt64NfRefs : List Alt64Ref := reg.altModes64NoFma.map .of ++ reg.tryModesNoFma.map .ofTry
 
-/-- `c` (the program `n`, or its SPMD version on `L` lanes) with `MATHRI_RM_ALT64`, `MATHRI_RM_ALTDIR64` or
-`MATHRI_RM_TRY` in place of the rounding-mode guard: outside round-to-nearest it runs `a`'s program, printed
-after it, guard-free, on the arguments `a.dom` says, and `n`'s `__rn` on the others. -/
+/-- `c` (the program `n`, or its SPMD version on `L` lanes) with another program than its own behind the
+rounding-mode guard: outside round-to-nearest it runs `a`'s program, printed after it, guard-free, on the
+arguments `a.dom` says, and `n`'s `__rn` on the others. `MATHRI_RM_ALT64` in place of the guard chooses
+between the two calls; the choices that look at a result, or at lanes, are a function `__try`, which
+`MATHRI_RM_ALT64V`, `MATHRI_RM_ALTDIR64` or `MATHRI_RM_TRY` defines after `__rn`, so that round-to-nearest
+does not save registers for them. `a`'s program is then inlined there (`MATHRI_IMPL_TRY`). -/
 def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) : Code := fun fs => do
   let (p, fs1) ← c fs
   let (g, fs2) ← anyCode a.altName (match L with | none => a.code | some L => a.vcode L) fs1
@@ -919,29 +922,45 @@ def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) : Code := 
   let f := implName n
   let some gdecl := (g.defn.splitOn "\n").find? (·.startsWith "MATHRI_IMPL ")
     | throw s!"{n}: no definition of {gname}"
+  let some params := (gdecl.splitOn "(")[1]? | throw s!"{n}: {gdecl}"
+  let params := (params.splitOn ")").headD ""
   let pre := "  MATHRI_RM_ENTRY("
   let mut out : Array String := #[]
   let mut k := 0
+  let mut tried := false
+  -- where `__rn` is defined, by the macro before the program
+  let mut at_ : Option Nat := none
   for l in p.defn.splitOn "\n" do
+    if l.startsWith "MATHRI_RM_" then at_ := some out.size
     if l.startsWith pre then
       -- `MATHRI_RM_ENTRY(f, args);`, the first of `args` the name of a program that can fail
       let f' :: args := ((l.drop pre.length).dropEnd 2).toString.splitOn ", " | throw s!"{n}: {l}"
       let gargs := ", ".intercalate (args.filter (· != "mathri_fn"))
+      let params := (if args.contains "mathri_fn" then "const char *mathri_fn, " else "") ++ params
       let args := ", ".intercalate args
       if !(a.dom matches .notNaN) && args != "x" then
         throw s!"{n}: a guard of a program of one argument expected"
-      out := out.push <| match a.dom, L with
-        | .below b, none => s!"  MATHRI_RM_ALT64({f}, {gname}, {hex b}, x);"
-        | .below b, some L => s!"  MATHRI_RM_ALT64V({f}, {gname}, {hex b}, {L}, x);"
-        | .range lo b, none => s!"  MATHRI_RM_ALTDIR64({f}, {gname}, {hex lo}, {hex b}, x);"
-        | .range lo b, some L => s!"  MATHRI_RM_ALTDIR64V({f}, {gname}, {hex lo}, {hex b}, {L}, x);"
-        | .notNaN, none => s!"  MATHRI_RM_TRY({ty}, {f'}, ({args}), {gname}, ({gargs}));"
-        | .notNaN, some L => s!"  MATHRI_RM_TRYV({ty}, {L}, {f'}, ({args}), {gname}, ({gargs}));"
+      let try? := match a.dom, L with
+        | .below _, none => none
+        | .below b, some L => some s!"MATHRI_RM_ALT64V({f}, {gname}, {hex b}, {L})"
+        | .range lo b, none => some s!"MATHRI_RM_ALTDIR64({f}, {gname}, {hex lo}, {hex b})"
+        | .range lo b, some L => some s!"MATHRI_RM_ALTDIR64V({f}, {gname}, {hex lo}, {hex b}, {L})"
+        | .notNaN, none => some s!"MATHRI_RM_TRY({ty}, {f'}, ({params}), ({args}), {gname}, ({gargs}))"
+        | .notNaN, some L =>
+          some s!"MATHRI_RM_TRYV({ty}, {L}, {f'}, ({params}), ({args}), {gname}, ({gargs}))"
+      match a.dom, try?, at_ with
+      | .below b, none, _ => out := out.push s!"  MATHRI_RM_ALT64({f}, {gname}, {hex b}, x);"
+      | _, some t, some i =>
+        out := (out.insertIdx! (i + 1) t).push s!"  MATHRI_RM_ENTRY_TRY({f'}, {args});"
+        tried := true
+      | _, _, _ => throw s!"{n}: no macro of the rounding-mode guard"
       k := k + 1
     else out := out.push l
   if k != 1 then throw s!"{n}: no plain rounding-mode guard to replace"
+  let sto (l : String) := if tried then "MATHRI_IMPL_TRY " ++ (l.drop "MATHRI_IMPL ".length).toString else l
+  let gdefn := "\n".intercalate ((g.defn.splitOn "\n").map fun l => if l == gdecl then sto l else l)
   return ({ p with helpers := p.helpers ++ g.helpers,
-                   defn := (gdecl.dropEnd 2).toString ++ ";\n" ++ "\n".intercalate out.toList ++ g.defn,
+                   defn := sto (gdecl.dropEnd 2).toString ++ ";\n" ++ "\n".intercalate out.toList ++ gdefn,
                    refs := p.refs ++ g.refs }, fs2)
 
 /-- `p`, the same program in both ladders, as two: for `a`, a program with an FMA that only targets with
