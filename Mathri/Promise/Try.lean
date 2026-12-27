@@ -84,6 +84,15 @@ def runMD : {Fn : Type} → (k : Kind Fn) → Fn → IR.Mode → k.Dom → k.Out
   | _, .f32n, f, m, d => f.runM m d.1 d.2
   | _, .f64n, f, m, d => f.runM m d.1 d.2
 
+/-- Whether the program's run fails (`IR.Exp.failsP`). -/
+def failsD : {Fn : Type} → (k : Kind Fn) → Fn → k.Dom → Bool
+  | _, .f32, f, x => f.fails x
+  | _, .f64, f, x => f.fails x
+  | _, .f32x2, f, d => f.fails d.1 d.2
+  | _, .f64x2, f, d => f.fails d.1 d.2
+  | _, .f32n, f, d => f.fails d.1 d.2
+  | _, .f64n, f, d => f.fails d.1 d.2
+
 /-- Whether a result is NaN: the C's `y != y`. -/
 def isNaN : {Fn : Type} → (k : Kind Fn) → k.Out → Bool
   | _, .f32, y | _, .f32x2, y | _, .f32n, y => ExecFloat.Binary.isNaN (show Binary32 from y)
@@ -126,16 +135,18 @@ end Kind
 
 /-- A program that keeps its promise in every rounding mode of C by trying `alt` in the caller's mode
 outside round-to-nearest, and running itself in round-to-nearest where `alt` returns NaN. On those
-arguments `alt` must raise no flag but inexact. -/
+arguments `alt` must raise no flag but inexact. A run fails only where `impl` does: `alt` has no `fail`
+node. -/
 structure TryMode where
   {Fn : Type}
   F : Family Fn
-  onRun : (F.progs.Dom → F.progs.Out) → Acc → Prop
-  promise_iff : ∀ f a, F.promise f a ↔ onRun (F.progs.runD f) a
+  /-- The promise, of the results and the runs that fail. -/
+  onRun : (F.progs.Dom → F.progs.Out) → (F.progs.Dom → Bool) → Acc → Prop
+  promise_iff : ∀ f a, F.promise f a ↔ onRun (F.progs.runD f) (F.progs.failsD f) a
   impl : Impl F
   /-- The program of the caller's mode: printed hidden and guard-free, `MATHRI_IMPL_ALT`. -/
   alt : Fn
-  anyMode : ∀ m : IR.Mode, m.InC → onRun (F.progs.runTry impl.fn alt m) impl.acc
+  anyMode : ∀ m : IR.Mode, m.InC → onRun (F.progs.runTry impl.fn alt m) (F.progs.failsD impl.fn) impl.acc
   /-- The theorem of `anyMode`, for the C file. -/
   theorem_ : String
 
