@@ -90,6 +90,10 @@ Every file under `Mathri/`, and `Mathri.lean`, is a module of the Lean module sy
 - For a choice on an unpredictable condition, write both arms in the IR as `let`s and `ite` on the two variables. `lower` then makes it a `mathri_sel…` (`c/prelude.h`), for floats and words, a select on every target; it does so for any choice between cheap arms (`flat` in `Mathri/Emit/Lower/Choose.lean`) unless its condition is an `expect`. A C `?:` is not one: x86 compilers make it a branch without AVX-512.
 - Give every binding a name and every section a `note` that says what a reader of the C needs; an empty `note` is an empty line. A new table goes into `Mathri/Registry/Tables.lean` with a name.
 - Integer division by zero traps (SIGFPE) on x86 but gives 0 on AArch64: C that passes on the Mac can crash on x86.
+- Plan performance work on the assumption that a program whose proof passes will pass the tests too: with a probability that is not 1, but very high. Running the tests after every change is almost always a waste of time.
+  - Optimize without them: edit the Lean (or `c/prelude.h`), measure, and repeat until the performance is satisfactory, measuring only the functions concerned.
+  - Then test once, at the end, only the functions that changed (`ONLY=REGEX` for `tools/check_c.py` and `tools/check_c64.py`). An edit to `c/prelude.h` invalidates every function's cached result, so without `ONLY=` everything runs again: compare the assembly before and after to find the functions that did change.
+  - Those two scripts do not cover the special and complex functions: `tools/check_ext.py [FUNC...]` and `tools/check_complex.py --rm [FUNC...]` do.
 - To compare the performance of several builds, run every build once, then all of them again in the same order, and report the minimum of each cell. Flag cells whose runs differ by more than 15%, and keep both raw runs. Code layout alone (e.g. link order of the same object) moves results by 5–10%, so a single-digit difference between separate builds is unproven unless it survives a different layout.
 
 ## Documentation and commits
