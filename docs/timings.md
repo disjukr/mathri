@@ -75,7 +75,7 @@ Mathri is built from `c/` with `-O3 -DMATHRI_IMPLS=1` (`c/Makefile` adds `-std=c
 `-O3 -std=gnu99 -ffp-contract=off -fno-math-errno`, all with Apple clang 21.0.0 (clang-2100.3.34.2) on
 macOS 27.0.1, whose default target is `-mcpu=apple-m1`. A Mathri cell of `docs/` gives the program with
 FMA and, in parentheses, its FMA-free variant (— where that build has no such program); the tables of
-functions give the FMA build alone, in round-to-nearest. The timings of Mathri and of Cephes
+functions give the FMA build alone, in round-to-nearest. The timings of Mathri, Cephes, Metallic and pxfm
 were taken on 2026-12-27, those of the other libraries on 2026-12-26.
 
 `tools/bench_table.sh OUTDIR` runs the twelve builds (Mathri with and without FMA and the libraries, in four
@@ -131,7 +131,10 @@ case), `tested` (the largest error the authors recorded in their tests, which is
 peak relative errors in the comments of Cephes, as the most ulps they can be) or `none`. Apple says nothing, GSL
 only that its elliptic integrals have a relative error of about 2·10<sup>-16</sup>, and musl gives numbers for
 14 functions. Cephes' numbers for the complex functions, relative to the modulus, and for `lgam`, partly
-absolute, are left out. CORE-MATH has no rows: all of its functions are correctly rounded. So is Mathri: the
+absolute, are left out. Metallic says that all of its functions are correctly rounded, in round-to-nearest. pxfm says
+so of some; of others its comments give a "Max ULP" (mostly 0.5), which its README calls the measured maximum error
+and which counts as `tested`, and of a few, `pow` among them, nothing. Neither says anything of the other
+modes. CORE-MATH has no rows: all of its functions are correctly rounded. So is Mathri: the
 names of its functions say it, and the theorems prove it.
 
 **`accuracy.tsv`** (`tests/bench_accuracy.c`, `tools/libm_accuracy.py`) has the errors measured on the
@@ -148,19 +151,24 @@ of its results is misrounded.
 The two can disagree. LLVM-libc's `cr` claims all hold on these inputs, but its binary64 `pow` ("1 ULP") is wrong for
 very large `|y|`, with a nonzero number, even a negative one, for 0, or `-∞` for `+∞`: 12% of its log-uniform results in
 round-to-nearest are of the wrong kind. glibc's recorded errors are exceeded for several functions, most of them complex.
+Metallic's and pxfm's `cr` claims all hold on these inputs, in round-to-nearest; in the other modes the errors of some
+of their functions reach many digits, as neither is made for them. Two of the functions for which pxfm claims nothing are far
+off in round-to-nearest too, both on the log-uniform domain: `f_logistic` is 1 where it should vanish, for `x` below about -745
+(an error of `inf` ulps in the file), and `f_betaf` is off by up to 15,000 ulps; and `f_cosm1f` ("0.5") by 0.57.
 
 ## The libraries
 
 A library's cell is one timing, of a build for a target with FMA, as every AArch64 is: compare it with
 Mathri's timing with FMA, not with the one in parentheses. A docs table lists, before the programs
 of each function, the rows of the libraries that have it: Apple, glibc, musl, LLVM-libc, CORE-MATH, GSL,
-then Cephes. In a column **Best libm** each is marked: ᵃ Apple, ᶜ CORE-MATH, ᵍ glibc, ᴸ LLVM-libc, ᵐ musl, ˢ GSL,
-ᵏ Cephes. The column compares speed alone: of these only CORE-MATH (and LLVM-libc for most of its
-functions) promises correct rounding, and the errors of GSL and Cephes can be many ulps.
+Cephes, Metallic, then pxfm. In a column **Best libm** each is marked: ᵃ Apple, ᶜ CORE-MATH, ᵍ glibc, ᴸ LLVM-libc,
+ᵐ musl, ˢ GSL, ᵏ Cephes, ᴹ Metallic, ᵖ pxfm. The column compares speed alone: of these only CORE-MATH, LLVM-libc
+for most of its functions and, in round-to-nearest, Metallic and pxfm for some of its functions promise correct
+rounding, and the errors of GSL and Cephes can be many ulps.
 
 musl, LLVM-libc, GSL, Cephes and CORE-MATH are static libraries that `tools/bench_libs.sh` downloads and builds, with
 the same Apple clang, for the same default target and with `-O3`, whatever their own default is, so that they
-differ from Mathri in the source only.
+differ from Mathri in the source only. It builds Metallic and pxfm, which are written in Rust, with rustc.
 
 ### Apple
 
@@ -250,6 +258,25 @@ and `ellpe` of `1 - k²`, `trigammaf` is `zetaf(2, x)`, `expint_e1f` is `expnf(1
 The timings on the log-uniform domain flatter Cephes where it gives up on large arguments: `sin`, `cos` and `tan`
 return 0 beyond 2<sup>30</sup> (`sinf` and `cosf` from 2<sup>24</sup>, `tanf` beyond 8192), `sindg`, `cosdg` and `tandg` beyond
 10<sup>14</sup> (from 2<sup>24</sup> in binary32). `accuracy.tsv` has these errors.
+
+### Metallic
+
+[Metallic](https://github.com/jdh8/metallic-rs) 0.3.2 (commit `9ee1f349`), a Rust crate of the correctly rounded
+functions of C. Its `compound`, `(1 + x)^y` for a real `y`, is left out, as CORE-MATH's is.
+
+Metallic and pxfm are compiled by rustc 1.99.1 (LLVM 23.1.1) for its default target, `apple-m1`, with
+`opt-level = 3`, one codegen unit and link-time optimization, each function into a C function `metallic_<f>` or
+`pxfm_<f>`, which costs no second call. So here the compiler differs from Mathri's too. Rust has no rounding modes,
+and both crates are written for round-to-nearest only: their rows in the other modes tell what a caller gets who
+sets one anyway. Metallic's binary64 `tgamma` and `lgamma` panic there (an index out of range) and have a row in
+round-to-nearest only.
+
+### pxfm
+
+[pxfm](https://github.com/awxkee/pxfm) 0.2.4 (commit `12b3f63d`), a Rust crate, with its features `gamma`, `bessel` and
+`erf`, compiled as Metallic is. A row gives its name, `f_<f>`. Its functions that Mathri does not have
+(`compound`, `digamma`, the other Bessel functions, …) are left out, and so are the binary64 ones that Mathri has in
+binary32 only (`beta`, `i0`, `i1`, `log1pmx`, `trigamma`).
 
 ## The machine
 
