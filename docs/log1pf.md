@@ -160,7 +160,8 @@ in binary32 arithmetic, with the part of `1 + x` that `RN(1 + x)` loses kept in 
   run the FMA-free `p6` program, which is faster in throughput.
 * In scalar code on x86, `p6` … `p15` run `mathri_log1pf_p6_h2` (`Mathri.Log1p.F32.P6.GenH2`), the same fast path with `P` by Horner's scheme in `f²`, `g·(g·(g·c6 + (f·c5 + c4)) + (f·c3 + c2)) + (f·c1 + c0)`: one operation more and two dependent steps fewer. Its error is within the bound of the other (`Mathri.Log1p.horn2_spec`, `Mathri/Log1p/F32/PnHorn2.lean`), so the instances are the same. SPMD code keeps Horner's scheme in `f`: the squares of lanes off the fast path can be subnormal, which costs an assist. On the machine of [cr_v](#both-arms-of-the-kernel-cr_v), latency / throughput in TSC cycles: 28.8 / 5.1 before (28.8 / 5.0 for `log2p1f`), 24.8 / 5.2 after, and 36.7 / 7.2 before, 28.3 / 7.0 after without FMA. It was tested on all 2<sup>32</sup> inputs, with FMA and without: at most 22 ulp, and the special values and exception flags of the program before.
 * Outside round-to-nearest both run `mathri_log1pf_p0` (`MATHRI_RM_ALT`; `log1pf_p16_any`,
-  `log1pf_p6_any`, with `Mathri.Log1p.log1pf_alt`).
+  `log1pf_p6_any`, with `Mathri.Log1p.log1pf_alt`). Without FMA they run `mathri_log1pf_cr`, which
+  is faster than the FMA-free `p0` there (`Mathri.Log1p.F32.CrAlt`, on `cr`'s axiom).
 
 ### `mathri_log1pf_p0` (FMA) and its FMA-free variant
 
@@ -255,7 +256,8 @@ modes, with FMA and without: the ends against the directed roundings of MPFR
   `Log1pSpec32 (….fn.runM m) 0`, with no axiom.
 * `Mathri.Log1p.F32.P16.Gen.log1pf_p16`, `log1pf_p16NoFma`, `Mathri.Log1p.F32.P6.Gen.log1pf_p6`,
   `log1pf_p6NoFma`: `Log1pSpec32 fn.run N`, with no axiom; `log1pf_p16_any m` and the like:
-  `Log1pSpec32 (fn.runAlt p0.fn m) N`, `p0` outside round-to-nearest.
+  `Log1pSpec32 (fn.runAlt p0.fn m) N`, `p0` outside round-to-nearest (without FMA, `cr`:
+  `Mathri.Log1p.F32.CrAlt.log1pf_p6_nf_any` and the like).
 
 ## Tests
 

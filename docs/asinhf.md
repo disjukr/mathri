@@ -307,7 +307,7 @@ Over all 2<sup>32</sup> words (`tests/exhaustive32.c`, the scalar and the x16 ve
 
 ### Without FMA
 
-Each of `p2`, `p6` and `p16` has an FMA-free variant under the same name, chosen by `-DMATHRI_NO_FMA`; before, those names ran `mathri_<f>_p0`'s FMA-free variant. Outside round-to-nearest they run that variant, as with FMA (`…_p2NoFma_any`, `…_p6NoFma_any`, `…_p16NoFma_any`).
+Each of `p2`, `p6` and `p16` has an FMA-free variant under the same name, chosen by `-DMATHRI_NO_FMA`; before, those names ran `mathri_<f>_p0`'s FMA-free variant. Outside round-to-nearest those of `asinhf` and `acoshf` run that variant, as with FMA (`…_p2NoFma_any`, `…_p6NoFma_any`, `…_p16NoFma_any`); those of `atanhf` run `mathri_atanhf_cr`, on its axiom (`Mathri.Asinh.F32.CrAlt.atanhf_p2_nf_any` and the like).
 
 `p2` (`Mathri/Asinh/F32/P2/NoFma/`) does not follow the FMA program, whose two-word argument and kernel lean on FMA at every step. It keeps the binary64 arguments of `p0` (the table [above](#programs)) and takes the logarithm from the FMA-free binary64 kernel of `logf_p0` (`Mathri.Log2.l2nKerF`, the data of `Mathri.Log2.F32.Inst`), which wants a binary32 argument:
 

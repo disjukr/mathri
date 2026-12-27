@@ -77,11 +77,11 @@ Both programs compute `log |Γ(x)|` in binary64 and round once to binary32 (`Mat
 
 The absolute part `B` comes from the kernel's relative error, which the logarithm turns into an absolute one. It matters only near the zeros of `log |Γ|`: at `1` and `2`, and two in each interval `(-n-1, -n)` for `n ≥ 2` while `|Γ|` there still reaches 1 (to `n = 9` or so for binary32 inputs).
 
-`±0` and the negative integers give `+∞` (divide-by-zero), `1` and `2` give `+0`, `±∞` give `+∞`, NaN gives NaN (`endsF`, `Mathri/Lgamma/F32/Ends.lean`). Neither program has an FMA: the same program serves the ladder with FMA and the FMA-free one.
+`±0` and the negative integers give `+∞` (divide-by-zero), `1` and `2` give `+0`, `±∞` give `+∞`, NaN gives NaN (`endsF`, `Mathri/Lgamma/F32/Ends.lean`). Neither program has an FMA.
 
 ## The fast p0
 
-`mathri_lgammaf_p0` (`Mathri/Lgamma/F32/P0/FastFn.lean`, `FastSpec.lean`, `GenFast.lean`) keeps the kernel's path of `mathri_lgammaf_cr` but takes the logarithm of `|y|` from the binary64 `mathri_log_p26` ([log.md](log.md)) in place of the CellPoly one, which is most of the cost: no tables of cells, no stretching to `2^-190 ≤ v ≤ 2^191`. For `|x|` in the kernel's domain (`-42.5 ≤ x < 0x1.18522p5`, `Mathri.Lgamma.lgRegionB`) the result is `l' = log_p26(|y|)`. The error of `y` and `Mathri.Real.log_rel` put `l' ` within `2^-25·|log |Γ(x)||` of `log |Γ(x)|` once `|l'| ≥ 2^-16` (`fast_real`), and rounding `l'` on its words then lands within an ulp (`lgFastF_close`). Where `|l'| < 2^-16` (near `1` and `2`, whose relative error is absolute-sized) and outside the kernel's domain, the program is the slow `mathri_lgammaf_p0_any`: Stirling, the reflection, the overflow and the specials are its. The promise is `±2^0` ulp in round-to-nearest; the other modes run `mathri_lgammaf_p0_any` (`Mathri.Registry.altModes32`). The FMA-free ladder runs `mathri_log_p26`'s FMA-free variant.
+`mathri_lgammaf_p0` (`Mathri/Lgamma/F32/P0/FastFn.lean`, `FastSpec.lean`, `GenFast.lean`) keeps the kernel's path of `mathri_lgammaf_cr` but takes the logarithm of `|y|` from the binary64 `mathri_log_p26` ([log.md](log.md)) in place of the CellPoly one, which is most of the cost: no tables of cells, no stretching to `2^-190 ≤ v ≤ 2^191`. For `|x|` in the kernel's domain (`-42.5 ≤ x < 0x1.18522p5`, `Mathri.Lgamma.lgRegionB`) the result is `l' = log_p26(|y|)`. The error of `y` and `Mathri.Real.log_rel` put `l' ` within `2^-25·|log |Γ(x)||` of `log |Γ(x)|` once `|l'| ≥ 2^-16` (`fast_real`), and rounding `l'` on its words then lands within an ulp (`lgFastF_close`). Where `|l'| < 2^-16` (near `1` and `2`, whose relative error is absolute-sized) and outside the kernel's domain, the program is the slow `mathri_lgammaf_p0_any`: Stirling, the reflection, the overflow and the specials are its. The promise is `±2^0` ulp in round-to-nearest; the other modes run `mathri_lgammaf_p0_any` (`Mathri.Registry.altModes32`). The FMA-free build runs the cells below instead, and this program, with `mathri_log_p26`'s FMA-free variant, is a work version there.
 
 ## The cells of `_cr` with FMA
 
@@ -91,9 +91,20 @@ With FMA, `mathri_lgammaf_cr` in round-to-nearest takes the 44 cells and the red
     v = i < 24 ? |x - n| : 1            a select
     (float)(L - log v)
 
-`log v` comes from the word of `v` and a table of 32 pairs `(c, -log c)`: `v = 2^k·z`, `r = z·c - 1` exact with `|r| ≤ 1/63`, and `log v = k·log 2 - log c + r + r²·q(r)` with `q` of degree 5. It runs beside the polynomial. The interval around `1` has `c = 1`, so `v = 1` gives exactly `0` and one path serves both sides. The other inputs and the other modes run the program above as a cold function (`lgammaf_cr_slow`), and so does the whole FMA-free build.
+`log v` comes from the word of `v` and a table of 32 pairs `(c, -log c)`: `v = 2^k·z`, `r = z·c - 1` exact with `|r| ≤ 1/63`, and `log v = k·log 2 - log c + r + r²·q(r)` with `q` of degree 5. It runs beside the polynomial. The interval around `1` has `c = 1`, so `v = 1` gives exactly `0` and one path serves both sides. The other inputs and the other modes run the program above as a cold function (`lgammaf_cr_slow`).
 
 The result is within `(5·|l| + 49)·2^-53` of `l = log |Γ(x)|`, less than the `(9·|l| + 33)·2^-52` of `Mathri.TMD.lgammaf_cell` there. The 991 inputs which that axiom lists are checked one by one against the binary64 that decides them in the program above, and need no exception here. The proof: `Log`, `LogErr` (the logarithm), `Check` (a cell, against one Taylor model of `log Γ(3 + t)` and the logarithms of the factors `t + a`), `Fn`, `Spec`.
+
+## The cells without FMA
+
+Without FMA, `mathri_lgammaf_cr` and `mathri_lgammaf_p0` are the same cells in the four rounding modes of C (`Mathri.Lgamma.F32.CR.Estrin.NoFma`), with the same tables and each product and sum rounded on its own. Only the cell's index changes, since the addend above would round it differently in each mode:
+
+    s = x + 1.5·2^19                          a multiple of 1/16 within 1/16 of x, in any mode
+    k = bits(s) - base,  i = (k + (s - 1.5·2^19 < x)) >> 1        the cell centred on (i - 19)/8, |h| ≤ 1/16
+    n = (i - 19)/8 rounded to an integer, on the word of i
+    (float)(L - log v)
+
+A cell runs down to the smallest normal `|x - n|` (with FMA: `2^-18`), so tiny `x` stays in the cells, and the logarithm's `r` and `k` stay exact there. The schemes' bounds in any mode (`Mathri.Erf.Tr.specM`, `Mathri.Lgamma.lcellMOK`) and the certificates of the cells above give a result within `(11·|l| + 58)·2^-53` of `l`, less than the axiom's `(9·|l| + 33)·2^-52`. So one program is correctly rounded in each mode, without a test of the mode. The 991 listed inputs are checked in each (`NoFma/Cert/Same*.lean`); five tiny ones which the binary64 sum does not decide are sent to the program of every input by their words (`lgmHard`). A word test comes before any operation on floats, for `|x| ≥ 2^19` and NaN: in C the index's comparison raises invalid on a NaN, and `(x + M) - M` overflows at `x = -FLT_MAX` rounding down. Among these, `x ≤ -2^23` is a negative integer and gives `+inf` with divide-by-zero in place. The other inputs run the program of every input as a cold function (`lgammaf_cr_nf_slow`).
 
 Its effect, on a cloud virtual machine with an Intel Xeon at 2.1 GHz (AVX-512; clang 18.1.3, `-O3 -march=native`), not comparable with the M4 timings above. In ticks of the time stamp counter, as the machine gives no cycle counter; round-to-nearest, `|x| ≤ π/2`, latency / throughput. Each cell is the minimum of ten runs, five in each of two link orders. The latencies vary by up to 19% between runs; three to five of the ten throughputs of each program were between 1.15 and 2.03 times the minimum. The new program was timed as printed from Lean, before `c/` had it.
 

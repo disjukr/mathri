@@ -106,14 +106,14 @@ That was the kernel of `mathri_logf_in`, which now runs that of `mathri_logf_cr`
 
 ### Without FMA
 
-The FMA-free `mathri_logf_p1` is the FMA-free program of `mathri_log2f_p1` in base `e` ([log2f.md](log2f.md#without-fma)), within 2 ulp with no axiom (`Mathri.Log.F32.P1.Gen.p1NoFma`, `Mathri.Log.lqn32Fn_log`): the same `c`, `w = (z - c)·R[j]` and `q`, with its own tables (`NE` in `Mathri/Log2/F32/P1/NoFma/Data.lean`) and `p1`'s `CH`, `CL` and `C1 … C3`:
+The FMA-free `mathri_logf_p1` is the FMA-free program of `mathri_log2f_p1` in base `e` ([log2f.md](log2f.md#without-fma)), within 2 ulp with no axiom (`Mathri.Log.F32.P1.Gen.p1NoFmaSpmd`, `Mathri.Log.lqn32Fn_log`): the same `c`, `w = (z - c)·R[j]` and `q`, with its own tables (`NE` in `Mathri/Log2/F32/P1/NoFma/Data.lean`) and `p1`'s `CH`, `CL` and `C1 … C3`:
 
     s  = kf·CH + Lh[j]                                    exact
     lo = kf·CL + Ll[j]
     t  = w + (w2·q + lo)                                  C0 = 1
     s + t
 
-Since `C0 = 1`, no product by `C0` is needed; the budget is the base-2 one (`lqn_gen_real`, `lqn_one_real` with the base as a parameter). The scalar function reads `c` from a table, the SPMD versions compute it with a select. The largest error over all 2<sup>32</sup> words is 1.000 ulp (rounded up), for the scalar function and the x16 version.
+Since `C0 = 1`, no product by `C0` is needed; the budget is the base-2 one (`lqn_gen_real`, `lqn_one_real` with the base as a parameter). The program computes `c` with a select, and only the SPMD versions run it: the scalar name `_p1` runs `cr`. The largest error over all 2<sup>32</sup> words is 1.000 ulp (rounded up).
 
 On an AMD Zen 5, as in [log2f.md](log2f.md#without-fma) (latency / throughput in ns, the minimum of four alternating runs on a loaded machine; several cells varied by more than 15%). Without FMA the name ran `mathri_logf_p0`'s FMA-free variant before:
 
@@ -300,7 +300,7 @@ The axiom is proved in `MathriTMD` (`MathriTMD.logf_in_tmd`, from `Mathri.TMD.lo
 
 `mathri_logf_p0` and its SPMD versions have no rounding-mode guard, with FMA or without: the program and its FMA-free variant are both faithful in every rounding mode (theorems `Mathri.Log.F32.P0.Gen.any` and `Mathri.Log.F32.P0.Gen.noFma_any`; proofs in `Mathri/Log/F32/P0/Spec.lean` on the kernels and the shell of `mathri_log2f_p0`, [log2f.md](log2f.md#directed-rounding-modes)). The product by RN(log 2) adds one more rounding, and either kernel stays within `2^-26·|log x| + 16η` (`lfKerB_spec`). The last rounding is `Mathri.F32.rndBIR`, the hardware's conversion in round-to-nearest and the rounding on the words in the other modes. As in `log2f`, `x = 1` gives `+0` by a test of the word, and round-to-nearest results are those of before. On the M4, with the rounding on the words in every mode and the FMA-free program still guarded, this cost 2.8 ns of latency (10.6 / 1.9 with the guard) and took the SPMD versions from about 0.95 to 1.65 ns per element; in round-down the scalar function was 13.4 / 2.2, where the guard's mode switch cost 28.5 / 28.7.
 
-With FMA `mathri_logf_p1`, `p5`, `p6`, `p16` and `p19`, which compute in binary32 arithmetic, return `mathri_logf_cr` outside round-to-nearest, with no mode switch: a result correctly rounded in the caller's mode is faithful (`logf_p1_any` and the like in [`Mathri/Log/F32/CrAlt.lean`](../Mathri/Log/F32/CrAlt.lean), listed in `Mathri.Registry.altModes32`). There, and only there, their promise rests on `cr`'s axiom. Without FMA the FMA-free `p6`, `p16` and `p19` return the FMA-free `mathri_logf_cr` (`logf_p6_nf_any` and the like in the same file, listed in `Mathri.Registry.altModes32NoFma`). The FMA-free `p1` and `p5` keep the guard: at x4 the guard costs less latency than `cr` does. With `mathri_logf_p0` as the fallback, as it was before, in round-down the scalar function was 13.3 / 2.6, where the guard's mode switch cost 26.5 / 26.8.
+With FMA `mathri_logf_p1`, `p5`, `p6`, `p16` and `p19`, which compute in binary32 arithmetic, return `mathri_logf_cr` outside round-to-nearest, with no mode switch: a result correctly rounded in the caller's mode is faithful (`logf_p1_any` and the like in [`Mathri/Log/F32/CrAlt.lean`](../Mathri/Log/F32/CrAlt.lean), listed in `Mathri.Registry.altModes32`). There, and only there, their promise rests on `cr`'s axiom. Without FMA the FMA-free `p1`, `p5`, `p6`, `p16` and `p19` return the FMA-free `mathri_logf_cr` (`logf_p6_nf_any` and the like in the same file, listed in `Mathri.Registry.altModes32NoFma`). With `mathri_logf_p0` as the fallback, as it was before, in round-down the scalar function was 13.3 / 2.6, where the guard's mode switch cost 26.5 / 26.8.
 
 `mathri_logf_cr` and its SPMD versions have no guard either: the program is correctly rounded in every mode ([Correct rounding](#correct-rounding)). `tools/check_c.py` tests them on every input in each mode, the scalar function and the widest SPMD version it builds, against MPFR (`tests/exhaustive32.c`), and their flags in the same pass.
 
