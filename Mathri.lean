@@ -4841,6 +4841,7 @@ public import Mathri.Real.Nbr
 public import Mathri.Promise.Alt2
 public import Mathri.Promise.AltDir64
 public import Mathri.Promise.Far
+public import Mathri.Promise.Try
 public import Mathri.Rootn.F64.CR.Acc
 public import Mathri.Rootn.F64.CR.Acc4
 public import Mathri.Rootn.F64.CR.AccMid

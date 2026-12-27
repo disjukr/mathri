@@ -155,7 +155,16 @@ noncomputable def near36K (m : Mode) (s : Binary64) : Binary64 :=
 
 private theorem and_mask (b : BitVec 64) :
     (b &&& 0xffffffffffff0000#64).toNat = b.toNat / 2 ^ 16 * 2 ^ 16 := by
-  have h : b &&& 0xffffffffffff0000#64 = (b >>> 16) <<< 16 := by bv_decide
+  have h : b &&& 0xffffffffffff0000#64 = (b >>> 16) <<< 16 := by
+    ext i hi
+    have hm : (0xffffffffffff0000#64).getLsbD i = decide (16 ≤ i) := by
+      have : ∀ i : Fin 64, (0xffffffffffff0000#64).getLsbD i = decide (16 ≤ i.val) := by decide +kernel
+      exact this ⟨i, hi⟩
+    rw [← BitVec.getLsbD_eq_getElem, ← BitVec.getLsbD_eq_getElem, BitVec.getLsbD_and, hm,
+      BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight]
+    by_cases h : 16 ≤ i
+    · simp [h, hi, Nat.not_lt.2 h, Nat.add_sub_cancel' h]
+    · simp [h, Nat.lt_of_not_le h]
   have := b.isLt
   rw [h, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow,
     Nat.shiftLeft_eq]

@@ -651,6 +651,8 @@ public import Mathri.Log2.F64.IN.Inst
 public import Mathri.Log.F64.IN.Gen
 public import Mathri.Log.F64.IN.Inst
 public import Mathri.Sin.F64.IN.Gen
+public import Mathri.Sin.F64.AnyMode.Inst
+public import Mathri.Cos.F64.AnyMode.Inst
 public import Mathri.Cos.F64.IN.Gen
 public import Mathri.Tan.F64.IN.Gen
 public import Mathri.Hypot.F64.P45.Gen
@@ -2956,7 +2958,7 @@ def dirs64 : List Dir64 :=
 interval version (`Mathri.AltDir64`), in the order of the C. -/
 def altDirs64 : List AltDir64 :=
   [Exp.F64.CR.AnyInst.expAltDir, Exp2.F64.CR.AnyInst.exp2AltDir,
-    Exp10.F64.CR.AnyInst.exp10AltDir]
+    Exp10.F64.CR.AnyInst.exp10AltDir, Sin.F64.AnyMode.Inst.altDir, Cos.F64.AnyMode.Inst.altDir]
 
 /-- The binary64 families of two arguments whose `mathri_<func>_cr` takes the directed rounding
 modes from a strict interval version (`Mathri.Dir64Of2`), in the order of the C. -/
@@ -5440,7 +5442,11 @@ def altModes64 : List AltMode64 :=
     Rsqrt.F64.P43.Gen.alt,
     Cbrt.F64.P40.Gen.alt, Cbrt.F64.P31.Gen.alt, Cbrt.F64.P21.Gen.alt,
     Cbrt.F64.P12.Gen.alt, Cbrt.F64.P5.Gen.alt,
-    Cbrt.F64.P24.Gen.alt, Cbrt.F64.P15.Gen.alt, Cbrt.F64.P0.Gen.alt]
+    Cbrt.F64.P24.Gen.alt, Cbrt.F64.P15.Gen.alt, Cbrt.F64.P0.Gen.alt,
+    Sin.F64.AnyMode.Inst.p0, Sin.F64.AnyMode.Inst.p2, Sin.F64.AnyMode.Inst.p9,
+    Sin.F64.AnyMode.Inst.p26, Sin.F64.AnyMode.Inst.p29,
+    Cos.F64.AnyMode.Inst.p0, Cos.F64.AnyMode.Inst.p2, Cos.F64.AnyMode.Inst.p9,
+    Cos.F64.AnyMode.Inst.p26]
 
 /-- The same for the programs of FMA-free ladders. -/
 def altModes64NoFma : List AltMode64 :=
@@ -5453,6 +5459,16 @@ def altModes64NoFma : List AltMode64 :=
     Erf.F64.P4.Row.NoFma.alt, Erfc.F64.P0.Row.NoFma.alt, Erfc.F64.P5.Row.NoFma.alt,
     Cbrt.F64.P40.Gen.altNoFma, Cbrt.F64.P24.Gen.altNoFma, Cbrt.F64.P15.Gen.altNoFma,
     Cbrt.F64.P0.Gen.altNoFma]
+
+/-- The programs of two arguments, or of binary32, that outside round-to-nearest first try a program proved
+in the caller's mode (`Mathri.TryMode`, `MATHRI_RM_TRY`). -/
+def tryModes : List TryMode := []
+
+/-- The same for the programs of FMA-free ladders. -/
+def tryModesNoFma : List TryMode := []
+
+/-- The same as `altDirs64` for a function of two arguments or of binary32 (`Mathri.TryDir`). -/
+def tryDirs : List TryDir := []
 
 /-- The binary32 `sin` programs on a domain `|x| ≤ M`: work versions. -/
 def sinfDomain : List Sin.CertifiedSin := [
@@ -5539,5 +5555,8 @@ def library : Entries where
   crModes64NoFma := crModes64NoFma
   altModes64 := altModes64
   altModes64NoFma := altModes64NoFma
+  tryModes := tryModes
+  tryModesNoFma := tryModesNoFma
+  tryDirs := tryDirs
 
 end Mathri.Registry

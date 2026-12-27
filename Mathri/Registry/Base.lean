@@ -11,6 +11,7 @@ public import Mathri.Promise.Alt2
 public import Mathri.Promise.CR64
 public import Mathri.Promise.Dir64F
 public import Mathri.Promise.AltDir64
+public import Mathri.Promise.Try
 
 @[expose] public section
 
@@ -150,6 +151,9 @@ structure Entries where
   crModes64NoFma : List CRMode64 := []
   altModes64 : List AltMode64 := []
   altModes64NoFma : List AltMode64 := []
+  tryModes : List TryMode := []
+  tryModesNoFma : List TryMode := []
+  tryDirs : List TryDir := []
 
 /-- The registrations of several modules, in order. -/
 def Entries.join (l : List Entries) : Entries where
@@ -180,5 +184,8 @@ def Entries.join (l : List Entries) : Entries where
   crModes64NoFma := l.flatMap (·.crModes64NoFma)
   altModes64 := l.flatMap (·.altModes64)
   altModes64NoFma := l.flatMap (·.altModes64NoFma)
+  tryModes := l.flatMap (·.tryModes)
+  tryModesNoFma := l.flatMap (·.tryModesNoFma)
+  tryDirs := l.flatMap (·.tryDirs)
 
 end Mathri.Registry

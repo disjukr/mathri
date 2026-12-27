@@ -583,6 +583,14 @@ def any_mode(ctext, impl, nofma):
             or (main and 'the FMA-free program keeps it' not in ctext))
 
 
+def try_mode(ctext, impl, nofma):
+    """Whether the program `impl` first tries, outside round-to-nearest, a program proved in the caller's
+    mode (MATHRI_RM_TRY, Mathri.TryMode): it then keeps its promise there with other results. An FMA-free
+    program may keep the guard where the FMA one does not."""
+    return 'MATHRI_RM_TRY(' in ctext and not (
+        nofma and re.search(rf'MATHRI_RM_ENTRY\({impl}(__n)?,', ctext) is not None)
+
+
 def family(name):
     """A function's family, either format: mathri_log2_p0 and mathri_log2f_cr -> log2."""
     return name.removeprefix('mathri_').split('_')[0].removesuffix('f')
@@ -616,7 +624,9 @@ def check2(c, bits, lanes, scripts):
     correctly rounded in every mode (MATHRI_RM_DIR2, Mathri.Dir32Of2) gets -DMATHRI_TEST_DIR in its
     harness (each directed mode against MPFR) and in tests/rmode.c (the SPMD versions as the scalar
     function in each mode); one proved in every mode without the guard (Mathri.AnyMode32Of2)
-    -DMATHRI_TEST_ANY in its harness (each directed mode within 2^p ulp) and in tests/rmode.c. A
+    -DMATHRI_TEST_ANY in its harness (each directed mode within 2^p ulp) and in tests/rmode.c; one that
+    runs another program there (MATHRI_RM_TRY, Mathri.TryMode) its harness in each directed mode
+    (tests/rmode_ref.h). A
     correctly rounded pown or pownf runs tests/pown_window.c too: its overflow flag in the directed
     modes where |x^n| is between the largest finite value and the next power of two (rootnf's
     harness checks its own overflow window); a correctly rounded compoundnf tests/compoundn_window.c,
@@ -624,7 +634,7 @@ def check2(c, bits, lanes, scripts):
     npairs = os.environ.get('NPAIRS') or '1000000'
     f64 = ['-DMATHRI_TEST_F64'] if bits == 64 else []
     common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/vec2.c', 'tests/rmode.c', 'tests/flags_sample.c',
-                        'tests/pown_window.c')
+                        'tests/pown_window.c', 'tests/rmode_ref.h')
     common_d = c.common(*scripts, 'tests/diff2.c', 'tests/DiffEval2.lean')
     rows = rows2(c, bits)
     if not rows:
@@ -644,9 +654,10 @@ def check2(c, bits, lanes, scripts):
         dirm = p == 'cr' and re.search(r'MATHRI_RM_DIRA?N?I?2\(', ctext) is not None
         # a program proved in every rounding mode, printed without the guard (Mathri.AnyMode32Of2)
         anym = any_mode(ctext, c.impl(name), c.nofma)
+        trym = p not in ('cr', 'in') and try_mode(ctext, c.impl(name), c.nofma)
         window = 'tests/compoundn_window.c' if dirm and bits == 32 and family(name) == 'compoundn' else None
         k = c.key(common_c, name,
-                  f'{line} {npairs} {file_hash("tests/" + harness)}{" dir" if anym else ""}'
+                  f'{line} {npairs} {file_hash("tests/" + harness)}{" dir" if anym else ""}{" try" if trym else ""}'
                   f'{file_hash(window) if window else ""}')
         if c.cached(name, 'c', k):
             say(f'{name}: passed before')
@@ -662,6 +673,14 @@ def check2(c, bits, lanes, scripts):
                ['-DPOWR'] * (family(name) == 'powr'), ival, dflags, c.mpfr_inc,
                f'tests/{harness}', c.lib(), c.mpfr_lib, '-lm')
         c.run_exe(f'random_{name}', npairs)
+        for mode in ('FE_DOWNWARD', 'FE_UPWARD', 'FE_TOWARDZERO') if trym else ():
+            say(f'{name} ({mode}): ', end='')
+            c.link(f'random_{name}_{mode}', '-DFN=mathri_rmode_ref', f'-DRMODE_OF={c.impl(name)}',
+                   f'-DRMODE={mode}', '-DRMODE_ARGS2', ['-DRMODE_F64'] * (bits == 64),
+                   ['-DRMODE_INT'] * (name in intargs), '-include', 'tests/rmode_ref.h', '-frounding-math',
+                   f'-DP={p}', ['-DPOWR'] * (family(name) == 'powr'), ival, c.inc, c.mpfr_inc,
+                   f'tests/{harness}', c.lib(), c.mpfr_lib, '-lm')
+            c.run_exe(f'random_{name}_{mode}', npairs)
         if own:  # the SPMD versions' program, within the same bound
             say(f'{name} (SPMD): ', end='')
             c.link(f'random_{name}', vfn, f'-DP={p}', dflags, c.inc, c.mpfr_inc, f'tests/{harness}', c.lib(),
@@ -680,7 +699,7 @@ def check2(c, bits, lanes, scripts):
         for fn in c.rmode_fns(name, p, bits, 2):
             c.link(f'rmode_{name}', '-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
                    ['-DMATHRI_TEST_DIR'] if dirm else [],
-                   ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym else [],
+                   ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym or trym else [],
                    fn, c.inc, 'tests/rmode.c', c.lib(), '-lm')
             c.run_exe(f'rmode_{name}', 65536)
         # pown and pownf in the directed modes around the overflow threshold, where overflow

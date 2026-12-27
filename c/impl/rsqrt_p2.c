@@ -29,8 +29,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_rsqrt_p2_slow(dou
 /* mathri_impl_rsqrt_p2: mathri_rsqrt_p2, within 2^2 ulp.
    Lean: Mathri.Rsqrt.F64.P2.Gen.p2
    In the directed rounding modes: mathri_impl_rsqrt_p2_any, without a change of mode, on the inputs it covers, Lean: Mathri.Rsqrt.F64.P2.Gen.alt */
-MATHRI_RM_RETRY(MATHRI_IMPL, double, mathri_impl_rsqrt_p2)
 MATHRI_IMPL double mathri_impl_rsqrt_p2_any(double x);
+MATHRI_RM_RETRY(MATHRI_IMPL, double, mathri_impl_rsqrt_p2)
 MATHRI_IMPL double mathri_impl_rsqrt_p2(double x) {
   MATHRI_FP_EXCEPT
   MATHRI_RM_ALT64(mathri_impl_rsqrt_p2, mathri_impl_rsqrt_p2_any, UINT64_C(0x7ff0000000000000), x);
@@ -125,8 +125,8 @@ MATHRI_IMPL double mathri_impl_rsqrt_p2_any(double x) {
 }
 
 /* mathri_impl_rsqrt_p2, lane by lane on 2 lanes. */
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x2, mathri_impl_rsqrt_p2_x2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_rsqrt_p2_any_x2(mathri_f64x2 x);
+MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x2, mathri_impl_rsqrt_p2_x2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_rsqrt_p2_x2(mathri_f64x2 x) {
   MATHRI_RM_ALT64V(mathri_impl_rsqrt_p2, mathri_impl_rsqrt_p2_any_x2, UINT64_C(0x7ff0000000000000), 2, x);
   const mv_f64x2 xv = mv_in_f64x2(x);
@@ -263,8 +263,8 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_rsqrt_p2_any_x2(mathri_f64x2 x) {
 
 /* mathri_impl_rsqrt_p2, lane by lane on 4 lanes. */
 #ifdef MATHRI_VEC256
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x4, mathri_impl_rsqrt_p2_x4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_rsqrt_p2_any_x4(mathri_f64x4 x);
+MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x4, mathri_impl_rsqrt_p2_x4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_rsqrt_p2_x4(mathri_f64x4 x) {
   MATHRI_RM_ALT64V(mathri_impl_rsqrt_p2, mathri_impl_rsqrt_p2_any_x4, UINT64_C(0x7ff0000000000000), 4, x);
   const mv_f64x4 xv = mv_in_f64x4(x);
@@ -402,8 +402,8 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_rsqrt_p2_any_x4(mathri_f64x4 x) {
 
 /* mathri_impl_rsqrt_p2, lane by lane on 8 lanes. */
 #ifdef MATHRI_VEC512
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x8, mathri_impl_rsqrt_p2_x8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_rsqrt_p2_any_x8(mathri_f64x8 x);
+MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x8, mathri_impl_rsqrt_p2_x8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_rsqrt_p2_x8(mathri_f64x8 x) {
   MATHRI_RM_ALT64V(mathri_impl_rsqrt_p2, mathri_impl_rsqrt_p2_any_x8, UINT64_C(0x7ff0000000000000), 8, x);
   const mv_f64x8 xv = mv_in_f64x8(x);

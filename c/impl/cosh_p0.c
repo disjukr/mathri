@@ -1044,8 +1044,8 @@ static MATHRI_UNUSED mv_f64x8 mathri_cosh_p0_nf_full_far_x8(mv_f64x8 x, mv_mx8 a
    Without hardware FMA: an FMA-free program, Lean: Mathri.Sinh.F64.QuickInst.coshP0NoFma
    In the directed rounding modes (with hardware FMA): mathri_impl_cosh_p0_any, without a change of mode, on the inputs it covers, Lean: Mathri.Sinh.F64.AnyMode.QuickTabInst.cosh_p0 */
 #if MATHRI_FMA
-MATHRI_RM_RETRY(MATHRI_IMPL, double, mathri_impl_cosh_p0)
 MATHRI_IMPL double mathri_impl_cosh_p0_any(double x);
+MATHRI_RM_RETRY(MATHRI_IMPL, double, mathri_impl_cosh_p0)
 MATHRI_IMPL double mathri_impl_cosh_p0(double x) {
   MATHRI_FP_EXCEPT
   MATHRI_RM_ALT64(mathri_impl_cosh_p0, mathri_impl_cosh_p0_any, UINT64_C(0x4085e00000000000), x);
@@ -1253,8 +1253,8 @@ MATHRI_IMPL double mathri_impl_cosh_p0(double x) {
 
 /* mathri_impl_cosh_p0, lane by lane on 2 lanes. */
 #if MATHRI_FMA
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x2, mathri_impl_cosh_p0_x2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_cosh_p0_any_x2(mathri_f64x2 x);
+MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x2, mathri_impl_cosh_p0_x2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_cosh_p0_x2(mathri_f64x2 x) {
   MATHRI_RM_ALT64V(mathri_impl_cosh_p0, mathri_impl_cosh_p0_any_x2, UINT64_C(0x4085e00000000000), 2, x);
   const mv_f64x2 xv = mv_in_f64x2(x);
@@ -1511,8 +1511,8 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_cosh_p0_x2(mathri_f64x2 x) {
 /* mathri_impl_cosh_p0, lane by lane on 4 lanes. */
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x4, mathri_impl_cosh_p0_x4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_cosh_p0_any_x4(mathri_f64x4 x);
+MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x4, mathri_impl_cosh_p0_x4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_cosh_p0_x4(mathri_f64x4 x) {
   MATHRI_RM_ALT64V(mathri_impl_cosh_p0, mathri_impl_cosh_p0_any_x4, UINT64_C(0x4085e00000000000), 4, x);
   const mv_f64x4 xv = mv_in_f64x4(x);
@@ -1770,8 +1770,8 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_cosh_p0_x4(mathri_f64x4 x) {
 /* mathri_impl_cosh_p0, lane by lane on 8 lanes. */
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
-MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x8, mathri_impl_cosh_p0_x8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_cosh_p0_any_x8(mathri_f64x8 x);
+MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x8, mathri_impl_cosh_p0_x8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_cosh_p0_x8(mathri_f64x8 x) {
   MATHRI_RM_ALT64V(mathri_impl_cosh_p0, mathri_impl_cosh_p0_any_x8, UINT64_C(0x4085e00000000000), 8, x);
   const mv_f64x8 xv = mv_in_f64x8(x);
