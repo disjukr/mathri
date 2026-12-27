@@ -97,12 +97,10 @@ def crM (nf : Bool) (m : Mode) (pi : Bool) (y x : Binary32) : Binary32 :=
 def zivIR {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: Γ) .f32 :=
   .note (.rem "\nThe error of t is at most 2^-47 t + e/2: with d = 2^-45 t + e, the result is") <|
   .note (.rem "decided when s*(t - d) and s*(t + d) round to one float in the current mode.") <|
-  .note (.rem "A t below 2^-125 is left, so that no underflow is raised before a NaN.") <|
-  .ite (.lt64 (v# 0) (.f64 wT125)) (.ofBits (.word 0x7fc00000#32))
-    (.let_ "d" (.add64 (.mul64 (v# 0) (.f64 wE45)) (v# 1))
+    .let_ "d" (.add64 (.mul64 (v# 0) (.f64 wE45)) (v# 1))
     (.let_ "lo" (.rnd (.mul64 (.sub64 (v# 1) (v# 0)) (v# 3)))
     (.ite (.eq (.bits (v# 0)) (.bits (.rnd (.mul64 (.add64 (v# 2) (v# 1)) (v# 4)))))
-      (v# 0) (.ofBits (.word 0x7fc00000#32)))))
+      (v# 0) (.ofBits (.word 0x7fc00000#32))))
 
 /-- Over `pi` when `pi`. -/
 def overPiIR {Γ : List Ty} (pi : Bool) (a : Exp Γ .f64) : Exp Γ .f64 :=
@@ -134,9 +132,9 @@ def endIR (pi : Bool) {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: .f64 :: Γ) 
 
 /-- The angle over `pi` or not, and its error, on `[sy, xpos, q0, inv, …]`, then `k` on
 `[t, e, sy, rep, …]`. -/
-def angIR (nf pi : Bool)
-    (k : ∀ {Γ' : List Ty}, Exp (.f64 :: .f64 :: .f64 :: .f64 :: Γ') .f32) {Γ : List Ty} :
-    Exp (.f64 :: .bool :: .f64 :: .bool :: Γ) .f32 :=
+def angIR (nf pi : Bool) {τ : Ty}
+    (k : ∀ {Γ' : List Ty}, Exp (.f64 :: .f64 :: .f64 :: .f64 :: Γ') τ) {Γ : List Ty} :
+    Exp (.f64 :: .bool :: .f64 :: .bool :: Γ) τ :=
   .note (.rem "\nTiny case (x > 0, |y| <= |x|, q0 < 2^-12): t = q0 - q0^3/3, with no more
       error.") <|
   .note (.rem "Otherwise the core's arctan k of q0 (0 below 2^-60), and t = k, pi/2 - k,") <|
@@ -187,9 +185,9 @@ def crIR (nf pi : Bool) : Exp [.f32, .f32] .f32 := shellIR nf pi (endIR pi)
 
 /-! ## The program computes the model -/
 
-private theorem angIR_evalM (nf pi : Bool) (m : Mode) (pool : Nat → Binary32)
-    (k : ∀ {Γ' : List Ty}, Exp (.f64 :: .f64 :: .f64 :: .f64 :: Γ') .f32)
-    (F : Binary64 → Binary64 → Binary64 → Binary64 → Binary32)
+theorem angIR_evalM (nf pi : Bool) (m : Mode) (pool : Nat → Binary32) {τ : Ty}
+    (k : ∀ {Γ' : List Ty}, Exp (.f64 :: .f64 :: .f64 :: .f64 :: Γ') τ)
+    (F : Binary64 → Binary64 → Binary64 → Binary64 → τ.denote)
     (hk : ∀ {Γ' : List Ty} (t e s r : Binary64) (ρ : Env Γ'),
       k.evalM m pool (.cons t (.cons e (.cons s (.cons r ρ)))) = F t e s r)
     {Γ : List Ty} (sy q0 : Binary64) (xpos inv : Bool) (ρ : Env Γ) :
@@ -396,7 +394,7 @@ theorem ang_spec (nf pi : Bool) (m : Mode) {y x : Binary32} (hy : F32.Fin32 y) (
       (pi = true → Fin64 (repM (decide (ux.toNat < (0x80000000#32).toNat))
           (decide (ax.toNat < ay.toNat))) ∧
         Side (val (repM (decide (ux.toNat < (0x80000000#32).toNat))
-          (decide (ax.toNat < ay.toNat)))) A) := by
+          (decide (ax.toNat < ay.toNat)))) A) ∧ 1 / 2 ^ 310 ≤ val t := by
   intro ux ax ay t e
   obtain ⟨fa, fb, ga, a0, b1, hab, hA⟩ := mags m hy hx hy0 hx0
   obtain ⟨ft, fe, h, e0, e1, e2, t4, t3⟩ := tM_spec nf m fa fb ga a0 b1 hab
@@ -459,7 +457,8 @@ theorem ang_spec (nf pi : Bool) (m : Mode) {y x : Binary32} (hy : F32.Fin32 y) (
   · refine ⟨G, hA, ?_⟩
     have tT' : t = T := tT
     rw [tT']
-    refine ⟨ft, fe, h.trans ?_, e0, e1, ?_, ?_, t4, fun c => absurd c Bool.false_ne_true⟩
+    have low : (1 : ℝ) / 2 ^ 310 ≤ val T := le_trans (by norm_num) t3
+    refine ⟨ft, fe, h.trans ?_, e0, e1, ?_, ?_, t4, fun c => absurd c Bool.false_ne_true, low⟩
     · norm_num; linarith only [T0]
     · norm_num at e2 ⊢; linarith only [e2, e0]
     · norm_num at e2 ⊢; linarith only [e2, e0]
@@ -513,7 +512,10 @@ theorem ang_spec (nf pi : Bool) (m : Mode) {y x : Binary32} (hy : F32.Fin32 y) (
       have a := mul_le_mul_of_nonneg_left cu T0
       norm_num at em' eq a pr0 ⊢
       linarith only [em'.2, eq, a, T0]
-    refine ⟨fm, fe, ?_, e0, e1, ?_, ?_, ?_, fun _ => by rwa [dG, ← hr] at side'⟩
+    have low : (1 : ℝ) / 2 ^ 310 ≤ M := by
+      have a : (1 : ℝ) / 2 ^ 310 ≤ 1 / 2 ^ 300 * (316 / 1000) := by norm_num
+      exact a.trans (le_trans (mul_le_mul_of_nonneg_right t3 (by norm_num)) Mlo)
+    refine ⟨fm, fe, ?_, e0, e1, ?_, ?_, ?_, fun _ => by rwa [dG, ← hr] at side', low⟩
     · have d1 : |M - val T * val C| ≤ val T / 2 ^ 52 := by
         have a := mul_le_mul_of_nonneg_left cu T0
         rw [abs_le]
@@ -585,13 +587,13 @@ theorem cr_spec (nf pi : Bool) (m : Mode) (y x : Binary32) :
       rw [G]
       exact sign_bracket m f1 f1 s (by rw [v1]; norm_num) le_rfl le_rfl (by rw [v1]; norm_num) rfl
   rw [ite_eq_right c]
-  obtain ⟨A, hA, ft, fe, h, e0, e1, e2, -, t4, side⟩ := ang_spec nf pi m fy fx y0 x0
+  obtain ⟨A, hA, ft, fe, h, e0, e1, e2, -, t4, side, tl⟩ := ang_spec nf pi m fy fx y0 x0
   have s := (sgn_spec y).1
   cases pi
-  · rcases zivM_spec m s ft fe h e0 e1 e2 t4 with n | r
+  · rcases zivM_spec m s ft fe h e0 e1 e2 t4 tl with n | r
     · exact .inl n
     · exact .inr ⟨fy, fx, y0, x0, by dsimp only at hA ⊢; rw [hA]; exact r⟩
-  · rcases zivPiM_spec m s (side rfl).1 ft fe (side rfl).2 h e0 e1 e2 t4 with n | r
+  · rcases zivPiM_spec m s (side rfl).1 ft fe (side rfl).2 h e0 e1 e2 t4 tl with n | r
     · exact .inl n
     · exact .inr ⟨fy, fx, y0, x0, by dsimp only at hA ⊢; rw [hA]; exact r⟩
 
@@ -650,23 +652,27 @@ theorem diag_spec (m : Mode) {y x : Binary32} (hy : F32.Fin32 y) (hx : F32.Fin32
 
 /-! ## `atan2f` -/
 
-/-- `mathri_atan2f_cr` outside round-to-nearest. -/
-def atan2fDir : TryDir where
+/-- `mathri_atan2f_cr` outside round-to-nearest: with FMA, or without (`nf`). -/
+def atan2fTryDir (nf : Bool) (name thm : String) : TryDir where
   k := .f32x2
   func := "atan2f"
   F := .mk fun p : ℝ × ℝ => atan2R p.1 p.2
   dom p := p.1 ≠ 0 ∧ p.2 ≠ 0
-  alt := crFn false false "mathri_atan2f_cr_any"
+  alt := crFn nf false name
   anyMode m _ d := by
-    change ExecFloat.Binary.isNaN ((crFn false false "mathri_atan2f_cr_any").runM m d.1 d.2) =
-      true ∨ _
+    change ExecFloat.Binary.isNaN ((crFn nf false name).runM m d.1 d.2) = true ∨ _
     rw [crFn_runM]
-    refine (cr_spec false false m d.1 d.2).imp_right fun ⟨fy, fx, y0, x0, r⟩ => ?_
+    refine (cr_spec nf false m d.1 d.2).imp_right fun ⟨fy, fx, y0, x0, r⟩ => ?_
     refine ⟨⟨fy, fx⟩, ⟨y0, x0⟩, ?_⟩
     change F32.IsRound m ((Erased.mk fun p : ℝ × ℝ => atan2R p.1 p.2).out (F32.val d.1, F32.val
-        d.2))
-      ((crFn false false "mathri_atan2f_cr_any").runM m d.1 d.2)
+        d.2)) ((crFn nf false name).runM m d.1 d.2)
     rw [Erased.out_mk, crFn_runM]; exact r
-  theorem_ := "Mathri.Atan2.Any.atan2fDir"
+  theorem_ := thm
+
+def atan2fDir : TryDir := atan2fTryDir false "mathri_atan2f_cr_any" "Mathri.Atan2.Any.atan2fDir"
+
+/-- The FMA-free `mathri_atan2f_cr` outside round-to-nearest. -/
+def atan2fDirNoFma : TryDir :=
+  atan2fTryDir true "mathri_atan2f_cr_nofma_any" "Mathri.Atan2.Any.atan2fDirNoFma"
 
 end Mathri.Atan2.Any

@@ -230,7 +230,7 @@ private theorem arcKIR_acos (m : Mode) (W : ACPWords) (Tn : List (BitVec 64)) (t
   unfold arcKerM arcVM arcRedM acpPolyM acpTab arcIdx arcK
   simp only [Bool.false_eq_true, ↓reduceIte]
 
-private theorem asinKerCPIR_evalM (m : Mode) (W : ACPWords) (ux : BitVec 32) (x : Binary32) :
+theorem asinKerCPIR_evalM (m : Mode) (W : ACPWords) (ux : BitVec 32) (x : Binary32) :
     (asinKerCPIR W).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons ux (.cons x .nil)) =
       arcKerM m W W.T false (asinTM m (ux &&& 0x7fffffff#32)) := by
   unfold asinKerCPIR arcSIR
@@ -238,7 +238,7 @@ private theorem asinKerCPIR_evalM (m : Mode) (W : ACPWords) (ux : BitVec 32) (x 
   rw [arcKIR_asin]
   rfl
 
-private theorem acosKerCPIR_evalM (m : Mode) (W : ACPWords) (Tn : List (BitVec 64))
+theorem acosKerCPIR_evalM (m : Mode) (W : ACPWords) (Tn : List (BitVec 64))
     (ux : BitVec 32) (x : Binary32) :
     (acosKerCPIR W Tn).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons ux (.cons x .nil)) =
       acosKerCPM m W Tn ux := by

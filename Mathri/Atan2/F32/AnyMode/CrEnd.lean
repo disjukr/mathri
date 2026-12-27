@@ -49,11 +49,10 @@ def wOm : ℕ := 0x3fefffffffc00000
 def repM (xpos inv : Bool) : Binary64 :=
   if inv then (if xpos then f64w wHm else f64w wHp) else f64w wOm
 
-/-- The common value of the two ends, NaN where they differ or where `t < 2^-125`: there the
-rounding of an end could raise underflow before the value is left undecided. -/
+/-- The common value of the two ends, NaN where they differ. A tiny `t` is decided too: its value
+is tiny and inexact, so the underflow that an end raises is owed. -/
 def zivM (m : Mode) (s t e : Binary64) : Binary32 :=
-  if t < f64w wT125 then nan32
-  else if BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (loM m s t e)) =
+  if BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (loM m s t e)) =
       BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (hiM m s t e)) then loM m s t e
   else nan32
 
@@ -72,10 +71,6 @@ theorem dec {w : ℕ} {q : ℚ} (h : decodes w q = true) :
 
 private theorem e45_spec : Fin64 (f64w wE45) ∧ val (f64w wE45) = 1 / 2 ^ 45 := by
   obtain ⟨f, v⟩ := dec (w := wE45) (q := 1 / 2 ^ 45) (by decide +kernel)
-  exact ⟨f, by rw [v]; norm_num⟩
-
-private theorem t125_spec : Fin64 (f64w wT125) ∧ val (f64w wT125) = 1 / 2 ^ 125 := by
-  obtain ⟨f, v⟩ := dec (w := wT125) (q := 1 / 2 ^ 125) (by decide +kernel)
   exact ⟨f, by rw [v]; norm_num⟩
 
 theorem eta_small : (η : ℝ) ≤ 1 / 2 ^ 900 := by
@@ -157,29 +152,25 @@ private theorem bits_inj {a b : Binary32}
   rw [Mathri.F32.word32_toNat, Mathri.F32.word32_toNat] at h'
   rw [← ExecFloat.Binary.ofNatBits_toNatBits a, ← ExecFloat.Binary.ofNatBits_toNatBits b, h']
 
-/-- **The ending**: NaN, or `s·X` rounded in `m`. -/
-theorem zivM_spec (m : Mode) {s t e : Binary64} (hs : Sgn s) (ft : Fin64 t) (fe : Fin64 e) {X : ℝ}
+theorem eta_tiny : (η : ℝ) ≤ 1 / 2 ^ 1070 := by
+  unfold η
+  rw [one_div, ← zpow_natCast, ← zpow_neg]
+  exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
+
+/-- **The bracket** `t - d ≤ X ≤ t + d` of the ending, in any mode. -/
+theorem bracket_spec (m : Mode) {t e : Binary64} (ft : Fin64 t) (fe : Fin64 e) {X : ℝ}
     (h : |val t - X| ≤ val t / 2 ^ 47 + val e / 2) (e0 : 0 ≤ val e) (e1 : val e ≤ 1 / 2 ^ 46)
-    (et : val e ≤ val t * (8 / 10)) (t4 : val t ≤ 4) :
-    ExecFloat.Binary.isNaN (zivM m s t e) = true ∨ F32.IsRound m (val s * X) (zivM m s t e) := by
-  unfold zivM
-  obtain ⟨f125, v125⟩ := t125_spec
-  by_cases g : t < f64w wT125
-  · rw [ite_eq_left g]; exact .inl Mathri.F32.nan32_isNaN
-  rw [ite_eq_right g]
-  have tl : 1 / 2 ^ 125 ≤ val t := by
-    rw [← v125]; exact le_of_not_gt fun c => g ((lt_iff ft f125).2 c)
-  split_ifs with same
-  swap
-  · exact .inl Mathri.F32.nan32_isNaN
-  right
-  have eqr := bits_inj same
+    (et : val e ≤ val t * (8 / 10)) (t4 : val t ≤ 4) (tl : 1 / 2 ^ 310 ≤ val t) :
+    Fin64 (sub64M m t (dM m t e)) ∧ Fin64 (add64M m t (dM m t e)) ∧
+      val t / 16 ≤ val (sub64M m t (dM m t e)) ∧ val (sub64M m t (dM m t e)) ≤ X ∧
+      X ≤ val (add64M m t (dM m t e)) ∧ val (add64M m t (dM m t e)) ≤ 16 := by
   obtain ⟨f45, v45⟩ := e45_spec
   have hu : (u : ℝ) = 1 / 2 ^ 53 := by norm_num [u]
   have t0 : 0 < val t := lt_of_lt_of_le (by positivity) tl
   have eq : (η : ℝ) ≤ val t / 2 ^ 700 := by
-    refine eta_small.trans (le_trans ?_ (div_le_div_of_nonneg_right tl (by positivity)))
-    norm_num
+    refine eta_tiny.trans (le_trans ?_ (div_le_div_of_nonneg_right tl (by positivity)))
+    rw [div_div, ← pow_add]
+    exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
   have e9 : (0 : ℝ) ≤ η := by positivity
   obtain ⟨p, hp⟩ : ∃ p, p = val t * (1 / 2 ^ 45) := ⟨_, rfl⟩
   have p0 : 0 < p := by rw [hp]; positivity
@@ -215,9 +206,7 @@ theorem zivM_spec (m : Mode) {s t e : Binary64} (hs : Sgn s) (ft : Fin64 t) (fe 
   change |val (add64M m M e) - _| ≤ _ at ed
   rw [abs_of_pos (show 0 < val M + val e by linarith only [M0, e0]), hu] at ed
   have dD : dM m t e = add64M m M e := by unfold dM; rw [hM]
-  unfold loM hiM at eqr
-  unfold loM
-  rw [dD] at eqr ⊢
+  rw [dD]
   generalize add64M m M e = D at *
   have ed' := abs_le.1 ed
   have Db : (p + val e) * (1 - 1 / 2 ^ 48) ≤ val D ∧ val D ≤ (p + val e) * (1 + 1 / 2 ^ 48) := by
@@ -270,13 +259,30 @@ theorem zivM_spec (m : Mode) {s t e : Binary64} (hs : Sgn s) (ft : Fin64 t) (fe 
   have Hge : X ≤ val H := by
     norm_num at eh' h' Dl h2 ⊢
     linarith only [eh'.1, h'.1, Dl, h2, D0, Dt, t0]
-  have L0 : 0 < val L := by
+  have L0 : val t / 16 ≤ val L := by
     norm_num at el' h2 ⊢
     linarith only [el'.1, h2, D0, Dt, t0]
   have H16 : val H ≤ 16 := by
     norm_num at eh' h2 ⊢
     linarith only [eh'.2, h2, Dt, t4, t0]
-  exact sign_bracket m fl fh hs L0 Lle Hge H16 eqr
+  exact ⟨fl, fh, L0, Lle, Hge, H16⟩
+
+/-- **The ending**: NaN, or `s·X` rounded in `m`. -/
+theorem zivM_spec (m : Mode) {s t e : Binary64} (hs : Sgn s) (ft : Fin64 t) (fe : Fin64 e) {X : ℝ}
+    (h : |val t - X| ≤ val t / 2 ^ 47 + val e / 2) (e0 : 0 ≤ val e) (e1 : val e ≤ 1 / 2 ^ 46)
+    (et : val e ≤ val t * (8 / 10)) (t4 : val t ≤ 4) (tl : 1 / 2 ^ 310 ≤ val t) :
+    ExecFloat.Binary.isNaN (zivM m s t e) = true ∨ F32.IsRound m (val s * X) (zivM m s t e) := by
+  unfold zivM
+  split_ifs with same
+  swap
+  · exact .inl Mathri.F32.nan32_isNaN
+  right
+  have eqr := bits_inj same
+  obtain ⟨fl, fh, L0, Lle, Hge, H16⟩ := bracket_spec m ft fe h e0 e1 et t4 tl
+  unfold loM hiM at eqr
+  unfold loM
+  exact sign_bracket m fl fh hs
+    (lt_of_lt_of_le (div_pos (lt_of_lt_of_le (by positivity) tl) (by norm_num)) L0) Lle Hge H16 eqr
 
 /-- **A cell of the 25-bit grid, signed**: `a` and `v` strictly inside one cell round alike. -/
 private theorem sign_cell (m : Mode) (n : ℕ) {a s : Binary64} (fa : Fin64 a) (hs : Sgn s)
@@ -300,24 +306,15 @@ private theorem sign_cell (m : Mode) (n : ℕ) {a s : Binary64} (fa : Fin64 a) (
     · rw [mul_one, one_mul]; exact iff_of_false (not_lt.2 a0.le) (not_lt.2 v0.le)
     · rw [mul_neg_one, neg_one_mul]; exact iff_of_true (neg_neg_of_pos a0) (neg_neg_of_pos v0)
 
-/-- **The ending of `atan2pi`**: NaN, or `s·X` rounded in `m`. -/
-theorem zivPiM_spec (m : Mode) {s r t e : Binary64} (hs : Sgn s) (fr : Fin64 r) (ft : Fin64 t)
-    (fe : Fin64 e) {X : ℝ} (side : Side (val r) X) (h : |val t - X| ≤ val t / 2 ^ 47 + val e / 2)
-    (e0 : 0 ≤ val e) (e1 : val e ≤ 1 / 2 ^ 46) (et : val e ≤ val t * (8 / 10)) (t4 : val t ≤ 4) :
-    ExecFloat.Binary.isNaN (zivPiM m s r t e) = true ∨
-      F32.IsRound m (val s * X) (zivPiM m s r t e) := by
-  unfold zivPiM
-  split_ifs with c
-  swap
-  · exact zivM_spec m hs ft fe h e0 e1 et t4
-  right
+/-- **Next to `rep`**, where `(t - rep)²` rounds below `2^-60`. -/
+theorem near_abs (m : Mode) {r t : Binary64} (fr : Fin64 r) (ft : Fin64 t)
+    (r1 : 1 / 4 ≤ val r ∧ val r ≤ 1) (t0 : 0 ≤ val t) (t4 : val t ≤ 4)
+    (c : mul64M m (sub64M m t r) (sub64M m t r) < f64w wT60) :
+    |val t - val r| < 1 / 2 ^ 29 + 1 / 2 ^ 48 := by
   obtain ⟨f60, v60⟩ : Fin64 (f64w wT60) ∧ val (f64w wT60) = 1 / 2 ^ 60 := by
     obtain ⟨f, v⟩ := dec (w := wT60) (q := 1 / 2 ^ 60) (by decide +kernel)
     exact ⟨f, by rw [v]; norm_num⟩
   have hu : (u : ℝ) = 1 / 2 ^ 53 := by norm_num [u]
-  have r1 : 1 / 4 ≤ val r ∧ val r ≤ 1 := by
-    rcases side with ⟨a, -⟩ | ⟨a, -⟩ | ⟨a, -⟩ <;> rw [a] <;> norm_num
-  have t0 : 0 ≤ val t := by linarith only [e0, et]
   have big : ∀ z : ℝ, |z| ≤ 32 → |z| ≤ 2 ^ (1023 : ℤ) := fun z hz =>
     hz.trans (le_trans (by norm_num : (32 : ℝ) ≤ 2 ^ (5 : ℤ))
       (zpow_le_zpow_right₀ (by norm_num) (by norm_num)))
@@ -364,6 +361,25 @@ theorem zivPiM_spec (m : Mode) {s r t e : Binary64} (hs : Sgn s) (fr : Fin64 r) 
     generalize (η : ℝ) = w at ed e9
     norm_num at ed e9 dt small ⊢
     linarith only [a, ed, e9, dt, small]
+  exact tr
+
+/-- **The ending of `atan2pi`**: NaN, or `s·X` rounded in `m`. -/
+theorem zivPiM_spec (m : Mode) {s r t e : Binary64} (hs : Sgn s) (fr : Fin64 r) (ft : Fin64 t)
+    (fe : Fin64 e) {X : ℝ} (side : Side (val r) X) (h : |val t - X| ≤ val t / 2 ^ 47 + val e / 2)
+    (e0 : 0 ≤ val e) (e1 : val e ≤ 1 / 2 ^ 46) (et : val e ≤ val t * (8 / 10)) (t4 : val t ≤ 4)
+    (tl : 1 / 2 ^ 310 ≤ val t) :
+    ExecFloat.Binary.isNaN (zivPiM m s r t e) = true ∨
+      F32.IsRound m (val s * X) (zivPiM m s r t e) := by
+  unfold zivPiM
+  split_ifs with c
+  swap
+  · exact zivM_spec m hs ft fe h e0 e1 et t4 tl
+  right
+  have hu : (u : ℝ) = 1 / 2 ^ 53 := by norm_num [u]
+  have r1 : 1 / 4 ≤ val r ∧ val r ≤ 1 := by
+    rcases side with ⟨a, -⟩ | ⟨a, -⟩ | ⟨a, -⟩ <;> rw [a] <;> norm_num
+  have t0 : 0 ≤ val t := by linarith only [e0, et]
+  have tr := near_abs m fr ft r1 t0 t4 c
   have Xt : |val t - X| ≤ 1 / 2 ^ 44 := by
     refine h.trans ?_
     norm_num at e1 ⊢

@@ -125,7 +125,7 @@ theorem asinKer_acc (m : Mode) {W : ACPWords} {c2 c4 c6 : ℚ} {d : ℕ} (hI : A
   exact ⟨fy, ey⟩
 
 /-- The axiom at a listed `|x|`. -/
-private theorem asin_ax_some {near : List (ℕ × ℕ)} (hax : Mathri.TMD.AsinfCell near)
+theorem asin_ax_some {near : List (ℕ × ℕ)} (hax : Mathri.TMD.AsinfCell near)
     {x : Binary32} (hx : F32.Fin32 x)
     (hw0 : 0x39800000 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 31)
     (hw1 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x3f800000) {n : ℕ}
@@ -138,7 +138,7 @@ private theorem asin_ax_some {near : List (ℕ × ℕ)} (hax : Mathri.TMD.AsinfC
   exact h
 
 /-- The axiom at an `|x|` that is not listed. -/
-private theorem asin_ax_none {near : List (ℕ × ℕ)} (hax : Mathri.TMD.AsinfCell near)
+theorem asin_ax_none {near : List (ℕ × ℕ)} (hax : Mathri.TMD.AsinfCell near)
     {x : Binary32} (hx : F32.Fin32 x)
     (hw0 : 0x39800000 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 31)
     (hw1 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x3f800000)

@@ -174,23 +174,29 @@ def tryAtan2pif (c : CertifiedAtan2pif) (hp : 0 ≤ c.p) (nf : Bool) (name thm :
       · rfl
   theorem_ := thm
 
-/-- `mathri_atan2pif_cr` outside round-to-nearest. -/
-def atan2pifDir : TryDir where
+/-- `mathri_atan2pif_cr` outside round-to-nearest: with FMA, or without (`nf`). -/
+def atan2pifTryDir (nf : Bool) (name thm : String) : TryDir where
   k := .f32x2
   func := "atan2pif"
   F := .mk fun p : ℝ × ℝ => atan2piR p.1 p.2
   dom p := p.1 ≠ 0 ∧ p.2 ≠ 0
-  alt := crFn false true "mathri_atan2pif_cr_any"
+  alt := crFn nf true name
   anyMode m _ d := by
-    change ExecFloat.Binary.isNaN ((crFn false true "mathri_atan2pif_cr_any").runM m d.1 d.2) =
-      true ∨ _
+    change ExecFloat.Binary.isNaN ((crFn nf true name).runM m d.1 d.2) = true ∨ _
     rw [crFn_runM]
-    refine (cr_spec false true m d.1 d.2).imp_right fun ⟨fy, fx, y0, x0, r⟩ => ?_
+    refine (cr_spec nf true m d.1 d.2).imp_right fun ⟨fy, fx, y0, x0, r⟩ => ?_
     refine ⟨⟨fy, fx⟩, ⟨y0, x0⟩, ?_⟩
     change F32.IsRound m ((Erased.mk fun p : ℝ × ℝ => atan2piR p.1 p.2).out
-      (F32.val d.1, F32.val d.2)) ((crFn false true "mathri_atan2pif_cr_any").runM m d.1 d.2)
+      (F32.val d.1, F32.val d.2)) ((crFn nf true name).runM m d.1 d.2)
     rw [Erased.out_mk, crFn_runM]; exact r
-  theorem_ := "Mathri.Atanpi.F32.Any.atan2pifDir"
+  theorem_ := thm
+
+def atan2pifDir : TryDir :=
+  atan2pifTryDir false "mathri_atan2pif_cr_any" "Mathri.Atanpi.F32.Any.atan2pifDir"
+
+/-- The FMA-free `mathri_atan2pif_cr` outside round-to-nearest. -/
+def atan2pifDirNoFma : TryDir :=
+  atan2pifTryDir true "mathri_atan2pif_cr_nofma_any" "Mathri.Atanpi.F32.Any.atan2pifDirNoFma"
 
 /-! ## With FMA -/
 
