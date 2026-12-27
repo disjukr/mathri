@@ -14,7 +14,7 @@ namespace Mathri.Erfc
 open Mathri.F64 FloatLib.Floats
 
 /-- A function that agrees on every input with one of two that keep a promise keeps it. -/
-private theorem spec_or {h h₁ h₂ : Binary64 → Binary64} {p : ℤ} (s₁ : ErfcSpec64 h₁ p) (s₂ : ErfcSpec64 h₂ p)
+theorem spec_or {h h₁ h₂ : Binary64 → Binary64} {p : ℤ} (s₁ : ErfcSpec64 h₁ p) (s₂ : ErfcSpec64 h₂ p)
     (e : ∀ x, h x = h₁ x ∨ h x = h₂ x) : ErfcSpec64 h p := by
   obtain ⟨a1, a2, a3, a4, a5⟩ := s₁
   obtain ⟨b1, b2, b3, b4, b5⟩ := s₂

@@ -75,7 +75,10 @@ theorem lgfOut_spec {T : List (BitVec 64)} {Q : List ℕ} (h : LgOK T Q) {v : Bi
       |val (lgfOut T Q (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits v)) L) -
         (val L - Real.log (F32.val v))| ≤
           (5 * |Real.log (F32.val v)| + 2 * |val L| + 3) / 2 ^ 53 := by
-  obtain ⟨j, hj, ic, lc, ic0, hlc, hlc2, kf, kv, bf, bv, rf, rr, hvr⟩ := lg_red h hv h1 h2
+  obtain ⟨j, ⟨-, hj'⟩, ic, lc, ic0, hlc, hlc2, kf, kv, bf, bv, rf, rr, hvr, -⟩ :=
+    lg_red h hv (le_trans (one_div_le_one_div_of_le (by positivity)
+      (pow_le_pow_right₀ one_le_two (by norm_num : 18 ≤ 126))) h1) h2
+  have hj := hj' h1
   obtain ⟨qf, q, q1, qe, hlog⟩ := lgQ_spec h.q rf rr
   obtain ⟨cf, ce⟩ := ln2w_err
   set w := BitVec.ofNat 32 (ExecFloat.Binary.toNatBits v)
