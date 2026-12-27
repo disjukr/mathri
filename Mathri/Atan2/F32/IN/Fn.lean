@@ -130,11 +130,11 @@ def atan2fIRI (gen : ∀ {Γ' : List Ty}, Exp (.u32 :: .u32 :: .u32 :: Γ') (.tu
       -- [e, ax, ay, ux, uy, x, y]
       (.let_ "e" (a2fMagIRI gen)
         (.note (.rem "y negative: [-hi, -lo].") <|
-        .ite (.ult (v# 4) (.word 0x80000000#32)) (v# 0)
-          -- [hi, lo, e, ax, ay, ux, uy, x, y]
-          (.unpack (names := ["lo", "hi"]) (v# 0)
-            (.tcons (.ofBits (.xor (.bits (v# 0)) (.word 0x80000000#32)))
-              (.tcons (.ofBits (.xor (.bits (v# 1)) (.word 0x80000000#32))) .tnil)))))
+        -- [hi, lo, e, ax, ay, ux, uy, x, y]
+        .unpack (names := ["lo", "hi"]) (v# 0)
+          (.tcons (.ite (.ult (v# 6) (.word 0x80000000#32)) (v# 1) (.ofBits (.xor (.bits (v# 0)) (.word 0x80000000#32))))
+            (.tcons (.ite (.ult (v# 6) (.word 0x80000000#32)) (v# 0) (.ofBits (.xor (.bits (v# 1)) (.word 0x80000000#32))))
+              .tnil))))
       (endsWIR 0x7fc00000#32 0x7fc00000#32))
     (endsWIR 0x7fc00000#32 0x7fc00000#32)))))
 
@@ -187,6 +187,12 @@ private theorem a2fMagIRI_eval {Γ : List Ty}
   simp only [a2fMagIRI, Exp.evalP, Env.get, hgen, decide_eq_true_eq]
   rfl
 
+/-- The ends negated and swapped by two choices. -/
+theorem negEnds_sel (c : Prop) [Decidable c] (e : Ends32) :
+    ((if c then e.1 else (negEnds e).1), (if c then e.2.1 else (negEnds e).2.1), ()) =
+      if c then e else negEnds e := by
+  split_ifs <;> rfl
+
 private theorem atan2fIRI_eval {gen : ∀ {Γ' : List Ty}, Exp (.u32 :: .u32 :: .u32 :: Γ') (.tup [.f32, .f32])}
     {genF : BitVec 32 → BitVec 32 → BitVec 32 → Ends32}
     (hgen : ∀ {Γ' : List Ty} (ux ax ay : BitVec 32) (ρ : Env Γ'),
@@ -194,7 +200,7 @@ private theorem atan2fIRI_eval {gen : ∀ {Γ' : List Ty}, Exp (.u32 :: .u32 :: 
     (y x : Binary32) :
     (atan2fIRI gen).evalP pool₀ (.cons x (.cons y .nil)) = atan2fGI genF y x := by
   simp only [atan2fIRI, Exp.evalP, Env.get, a2fMagIRI_eval hgen, decide_eq_true_eq]
-  rfl
+  exact if_congr Iff.rfl (if_congr Iff.rfl (negEnds_sel _ _) rfl) rfl
 
 /-! ## The function -/
 

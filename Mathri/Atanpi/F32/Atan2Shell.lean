@@ -137,11 +137,11 @@ def atan2pfIRI (gen : ∀ {Γ' : List Ty}, Exp (.u32 :: .u32 :: .u32 :: Γ') (.t
   .ite a2pGeneralIR
     -- [e, ax, ay, ux, uy, x, y]
     (.let_ "e" (.let_ "ay" (v# 1) (.let_ "ax" (v# 1) (.let_ "ux" (v# 4) gen)))
-      (.ite (.ult (v# 4) (.word 0x80000000#32)) (v# 0)
-        -- [hi, lo, e, ax, ay, ux, uy, x, y]
-        (.unpack (names := ["lo", "hi"]) (v# 0)
-          (.tcons (.ofBits (.xor (.bits (v# 0)) (.word 0x80000000#32)))
-            (.tcons (.ofBits (.xor (.bits (v# 1)) (.word 0x80000000#32))) .tnil)))))
+      -- [hi, lo, e, ax, ay, ux, uy, x, y]
+      (.unpack (names := ["lo", "hi"]) (v# 0)
+        (.tcons (.ite (.ult (v# 6) (.word 0x80000000#32)) (v# 1) (.ofBits (.xor (.bits (v# 0)) (.word 0x80000000#32))))
+          (.tcons (.ite (.ult (v# 6) (.word 0x80000000#32)) (v# 0) (.ofBits (.xor (.bits (v# 1)) (.word 0x80000000#32))))
+            .tnil))))
     (.note (.rem "Special values: the scalar value c as both ends.") <|
       .let_ "c" atan2pfSIR (.tcons (v# 0) (.tcons (v# 0) .tnil)))))))
 
@@ -174,7 +174,7 @@ theorem atan2pfIRI_eval {gen : ∀ {Γ' : List Ty}, Exp (.u32 :: .u32 :: .u32 ::
     (atan2pfIRI gen).evalP pool (.cons x (.cons y .nil)) = atan2pfGI genF y x := by
   simp only [atan2pfIRI, Exp.evalP, Env.get, a2pGeneralIR_eval, hgen, atan2pfSIR, a2pSpecialIR,
     decide_eq_true_eq]
-  rfl
+  exact if_congr Iff.rfl (Mathri.Atan2.negEnds_sel _ _) rfl
 
 end
 
