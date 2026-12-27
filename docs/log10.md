@@ -141,6 +141,8 @@ It rests on `Mathri.TMD.log10_in_tmd` in [`Mathri/Log10/F64/IN/TMD.lean`](../Mat
 
 ## Directed rounding modes
 
+With FMA, `mathri_log10_cr` first runs [the fast path](log.md#the-fast-path-of-cr) in the caller's mode ([`Mathri/Log/F64/AnyMode/CrFn.lean`](../Mathri/Log/F64/AnyMode/CrFn.lean), `Mathri.Log.lcrF_spec`, [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): with a wider error interval, whose bounds count every operation as directed, it returns the rounded value or NaN, on fewer than 0.1% of the inputs but for those closest to 1. Exact powers of ten stay undecided. What follows is about those.
+
 `mathri_log10_p0` (with FMA) runs, in round-down, round-up and round-toward-zero, a program of its own in the caller's mode on every input, with no change of mode (`Mathri.AltMode64`, `Mathri.Registry.altModes64`, `MATHRI_RM_ALT64` with the bound `0xffffffffffffffff`); round-to-nearest keeps `p0`'s program. That program ([`Mathri/Log10/F64/AnyMode/`](../Mathri/Log10/F64/AnyMode/), theorem `Mathri.Log10.F64.AnyMode.Inst.p0`) is `p0`'s on the kernel of `log2`'s program of every mode ([log2.md](log2.md#directed-rounding-modes)), every operation rounding in the caller's mode, and the last sum replaced by the correction `Mathri.F64.fixDD`:
 
     rh = h·LH;  t = fma(h, LL, fma(h, LH, -rh));  lo = fma(l, LH, t)       LH + LL ≈ log10 2

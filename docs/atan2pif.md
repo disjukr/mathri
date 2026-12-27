@@ -161,6 +161,11 @@ The axiom `Mathri.TMD.atan2pif_tmd` (`Mathri/Atanpi/F32/CR/Atan2TMD.lean`) says 
 
 `mathri_atan2pif_cr` in scalar code, with FMA and without, runs the row program of `mathri_atan2f_cr` ([atan2f.md](atan2f.md#rows)) with the tables of `arctan/π` (`Mathri/Atanpi/F32/CR/Atan2Row/`): one division, a table of 401 centres and a rounding test, proved with no axiom. The program above is its slow path, which still needs `Mathri.TMD.atan2pif_tmd`. The directed rounding modes and the SPMD versions are unchanged. It was tested as `mathri_atan2f_cr`: 0 wrong; on the present centres 5.2·10<sup>7</sup> tests with FMA and 4.3·10<sup>7</sup> without.
 
+## Directed rounding modes
+
+Outside round-to-nearest, `atan2pif` first runs another program in the caller's mode ([`Mathri/Atanpi/F32/AnyMode/`](../Mathri/Atanpi/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the angle in binary64 within 2<sup>-48</sup> of it, relatively, plus 2<sup>-47</sup> (`Mathri.Atan2.Any.tM_spec`), times `1/π`. The `pN` round it, with FMA or without. `cr`, with FMA, returns it if both ends of the error round to one value; otherwise, and for zeros, infinities and results below 2<sup>-125</sup>, it takes the end of the interval version that the mode selects.
+
+
 ## The interval version with FMA
 
 With FMA, `mathri_atan2pif_in` and its SPMD versions are [`atan2f_in`'s](atan2f.md#interval-version) on the rows of `mathri_atan2pif_cr` with the neighbour test (`Mathri/Atanpi/F32/IN/Atan2Row.lean`), and call the program above on the rejected inputs, about one in a million, on results below `2^-124` and outside the shell. The exact values `±1/4` and `±3/4`, at `|y| = |x|`, are among the rejected: a value that is a binary32 is never strictly between two neighbours.

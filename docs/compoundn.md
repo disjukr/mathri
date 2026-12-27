@@ -236,6 +236,8 @@ axiom `compoundnf_in_tmd` (window `2^-130`, `cm_near`). `x ≥ 2^53` encloses `_
 value on the 25-bit grid (`cmCellW`), and `|x| < 2^-89` gives `(1, 1 + 2^-23)` or `(1 - 2^-24, 1)` by
 the sign of `n·x`.
 
+Outside round-to-nearest, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F32/AnyMode/`](../Mathri/Compoundn/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `2^(n·log2(1 + x))` in binary64, with the endings of [`powf`](powf.md#the-interval-versions-and-the-directed-modes). `cr` does so with FMA only, and leaves `n = 0` and the few values its test does not decide to the interval version.
+
 The directed modes of `_cr` raise overflow by `Mathri.Emit.Library.dirOverflow`, exactly: for `x ≥ 2^53`,
 `n ≥ 2`; for an even `n`, `compoundnf_in(x, n/2)` against `2^64`; for an odd `n` with
 `|x| ≥ 2^-29`, the binary64 `pown_in(1 + x, n)` (`1 + x` exact) against `2^128` below `2^53` in
@@ -360,6 +362,8 @@ calls to the integer path.
 
 ### Directed modes
 
+Outside round-to-nearest and with FMA, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F64/AnyMode/`](../Mathri/Compoundn/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes) on the logarithm of `1 + x`, whose rounding error goes into the low part. It covers `2^-50 ≤ |x| < 2^898` under the limits given there. What follows is about `cr` on the other inputs, and where its test does not decide.
+
 In round-down, round-up and round-toward-zero `mathri_compoundn_cr` returns the end of
 `mathri_compoundn_in` the mode selects (`Mathri.Dir64N`, `Mathri.Registry.dirs64N`), or aborts
 where that fails. When that enclosure is `[max finite, +∞]`, the overflow flag needs the side of
@@ -381,13 +385,11 @@ there. `tools/tmd_over64.c` decides the axiom: for a fixed `n`, `b ↦ b^n` incr
 
 ## Tests
 
-- `tests/random_compoundn.c`, and `tests/random_compoundn64.c` for binary64: against MPFR's
-  `mpfr_compound_si`. In `random_compoundn.c` the reference is `(1 + x)^n` to 200 bits, then
+- `tests/random_compoundn.c`: against MPFR's `mpfr_compound_si` to 200 bits, then
   rounded to the format: MPFR 4.2.2 misrounds `mpfr_compound_si` at precision 24 (a wrong
   rounding direction in its `log2p1`, fixed on MPFR's master by 7759068dc). `_cr` is checked bit
-  for bit in all four modes, with the overflow flag in the directed modes (`-DMATHRI_TEST_DIR`),
-  and `_in` end for end against the 200-bit directed results rounded down and up
-  (`-DMATHRI_TEST_IN`).
+  for bit in all four modes, with the overflow flag in the directed modes,
+  and `_in` end for end against the 200-bit directed results rounded down and up.
 - `tests/compoundn_window.c` (`compoundnf_cr`): the distances of `Θ` above, and the odd `n` around
   `128/log2(1 + x)` for the closest `x` and random ones, in the four modes against MPFR's `pow` on
   `1 + x`: the value and the overflow flag. The pairs are random, plus aimed ones:
@@ -403,4 +405,4 @@ there. `tools/tmd_over64.c` decides the axiom: for a fixed `n`, `b ↦ b^n` incr
   versions return the scalar bits; all pass `tests/rmode.c`. `cr` passes
   `tests/flags_sample.c`; `_pN` and `_in` leave out the overflow or underflow flag of a result their kernel
   takes as beyond the range, which only `cr` promises. The FMA-free programs passed the same tests (compiled for
-  x86-64-v2), and `cr` in the directed modes as well (`-DMATHRI_TEST_DIR`).
+  x86-64-v2), and `cr` in the directed modes as well.

@@ -176,6 +176,11 @@ Against CORE-MATH's `cr_log2p1` (scalar, 10^6 inputs: specials, `2^k - 1`, subno
 below 1, any word): the same flags except the missing inexact at `x = ±2^k` below `2^-56`, where
 `x·K` is exact (as `mathri_log1p_p0` returns `x` there, exact).
 
+## Directed rounding modes
+
+With FMA and `|x| < 2^1000`, `log2p1` runs another program in the caller's mode ([`Mathri/Log1p/F64/AnyMode/`](../Mathri/Log1p/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), shared by the three functions: the kernel that [`log2_cr`](log.md#directed-rounding-modes) uses there, on `x` itself below 2<sup>-8</sup> and otherwise on `u = 1 + x` rounded, with `(1 + x - u)/u` added to the low part. Below 2<sup>-56</sup> the result comes from `x/ln b` alone. The `pN` return a faithful sum and `cr` the rounded one if its test decides; fewer than 0.2% of the inputs fail, except near exact results. They take the end of `mathri_log2p1_in` that the mode selects, in round-to-nearest.
+
+
 ## Correct rounding
 
 The slow path of `mathri_log2p1_cr`, its whole program before the kernel above: correctly rounded in

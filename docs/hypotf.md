@@ -89,6 +89,8 @@ The present programs beside those they replaced under the same names, in round-t
 
 ## Directed rounding modes
 
+Every program of `hypotf` first runs another one in the caller's mode ([`Mathri/Hypot/F32/AnyMode/`](../Mathri/Hypot/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the binary64 square root of `x² + y²`, whose squares are exact, rounded to binary32. For `|x|, |y| < 2^127`, not both zero, that is correctly rounded in round-down, round-up and round-toward-zero (`anF_cr`), so `_cr`, `_p1` and `_p20` share it. What follows is about the other arguments of `cr`.
+
 In round-down, round-up and round-toward-zero, `mathri_hypotf_cr` and its SPMD versions return the end of `mathri_hypotf_in` that the mode selects (`Mathri.Dir32Of2.isRound`, `hypotf` in `Mathri.Registry.dirs32Of2`); their exception flags come from the ends and the arguments, with no run of the round-to-nearest program (`MATHRI_RM_DIR` in c/prelude.h). As `mathri_hypotf_in` keeps its promise in every mode, the wrapper runs it in the caller's mode, with no write of the mode (`MATHRI_RM_DIRA2`, `MATHRI_RM_DIRVA2` in c/prelude.h): only the exception flags are saved and set back around it.
 
 ## Programs
@@ -213,8 +215,8 @@ The four tangent lines of `mathri_hypot_p45` ([`hypot.md`](hypot.md#within-245-u
   - pairs aimed at binary32 midpoints: `y` near `√(m² - x²)`, exact midpoints from Pythagorean triples, and `y` much smaller than `x`;
   - near the overflow threshold and among subnormals;
   - every pair of special words.
-- `tests/random_hypotf_in.c` for `mathri_hypotf_in`: `lo = RD(h)` and `hi = RU(h)` against MPFR, bit for bit, on the same kinds of pairs aimed at binary32 values instead of midpoints, and exact norms in the normal and the subnormal range.
-- `tests/random_hypotf.c -DMATHRI_TEST_DIR` (built with `-frounding-math`) for `mathri_hypotf_cr` in each directed mode against MPFR's directed `hypot`, on the same pairs and the special words.
+- the same test for `mathri_hypotf_in`: `lo = RD(h)` and `hi = RU(h)` against MPFR, bit for bit, on the same kinds of pairs aimed at binary32 values instead of midpoints, and exact norms in the normal and the subnormal range.
+- the same test for `mathri_hypotf_cr` in each directed mode against MPFR's directed `hypot`, on the same pairs and the special words.
 - `tests/vec2.c`: every SPMD version against the scalar function, bit for bit, with every layer (`-DMATHRI_TEST_IN`: both ends).
 - `tests/rmode.c` (`-DMATHRI_TEST_ARGS2`) for the rounding-mode guard, and with `-DMATHRI_TEST_DIR` for `mathri_hypotf_cr`: its SPMD versions as the scalar function in each directed mode. `mathri_hypotf_in` has no guard: it is proved in every mode.
 - The differential test `tests/diff2.c` against `tests/DiffEval2.lean`.

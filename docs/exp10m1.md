@@ -142,6 +142,8 @@ The TMD axiom: `Mathri.TMD.exp10m1_tmd` (`Mathri/Exp10m1/F64/CR/TMD.lean`): `Mat
 
 ## Directed rounding modes
 
+With FMA and `|x| < 307`, `exp10m1` first runs the program of [`expm1`](expm1.md#directed-rounding-modes) in the caller's mode, on `x·ln 10` as a double-double and with the kernel of `exp10_cr` ([`Mathri/Exp10m1/F64/AnyMode/`](../Mathri/Exp10m1/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)); `cr` from 2<sup>-56</sup> on. What follows is about the other inputs of `cr`, and those its test leaves undecided.
+
 `mathri_exp10m1_in` ([`Mathri/Exp10m1/F64/IN/`](../Mathri/Exp10m1/F64/IN)) promises a strict enclosure of `10^x - 1` (`Exp10m1Spec64In`, `Mathri.F64.EnclX`; theorems `Mathri.Exp10m1.F64.IN.Gen.certified` and `.inNoFma`, each proved on its own; `#print axioms` gives Lean's three and `Mathri.TMD.exp10m1_in_tmd`). As an entry `exp10m1` of `Mathri.Registry.dirs64` (type-checked, not yet wired), `mathri_exp10m1_cr` takes in round-down, round-up and round-toward-zero the end of it that the mode selects, as `expm1` does ([expm1.md](expm1.md#directed-rounding-modes)). It keeps `cr`'s shell, fast paths and kernels, and replaces Ziv's test and the rounding by `expm1`'s step toward zero (`IN/Fn.lean`):
 
     x = ±0                         [x, x]

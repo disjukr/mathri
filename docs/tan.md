@@ -140,6 +140,8 @@ Its axiom `Mathri.TMD.tan_in_tmd` ([`Mathri/Tan/F64/IN/TMD.lean`](../Mathri/Tan/
 
 ## Directed rounding modes
 
+With FMA and `|x| < 2^29`, `tan` runs another program in the caller's mode ([`Mathri/Tan/F64/AnyMode/`](../Mathri/Tan/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the reduction and the table of [`sin`'s](sin.md#directed-rounding-modes), the rows `k` and `k + 64` for the sine and the cosine as double-doubles, and their quotient as one. Every `pN` returns it faithfully rounded, and `cr` returns it if the rounding test decides, which fails on about 1.6% of the inputs. What follows is about those and the other `|x|`.
+
 In round-down, round-up and round-toward-zero, `mathri_tan_cr` and its SPMD versions return the end of `mathri_tan_in` that the mode selects (`Mathri.Dir64.isRound`), as `mathri_sin_cr` does ([sin.md](sin.md#directed-rounding-modes)).
 
 On an AMD Zen 5 (x86-64, AVX-512), with `tests/bench_table.c` built with `-DMATHRI_BENCH_RM=FE_DOWNWARD` (or `FE_TOWARDZERO`) and `-frounding-math`, latency / throughput in ns, the minimum of two alternating runs:

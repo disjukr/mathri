@@ -230,6 +230,8 @@ The axiom `Mathri.TMD.rootnf_tmd` (`Mathri/Rootn/F32/CR/TMD.lean`) is decided by
 
 ### Directed rounding: `mathri_rootnf_in`
 
+Outside round-to-nearest, `rootnf` first runs another program in the caller's mode ([`Mathri/Rootn/F32/AnyMode/`](../Mathri/Rootn/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `2^(log2|x|/n)` on the kernels and with the endings of [`powf`](powf.md#the-interval-versions-and-the-directed-modes), for normal `|x| ≠ 1`. What follows is about the other arguments of `cr`, and the few its test leaves undecided.
+
 In the directed modes `mathri_rootnf_cr` takes the ends of `mathri_rootnf_in`, a strict enclosure
 `[lo, hi]` of `x^(1/n)` (`RootnSpec32In`, `Mathri.Dir32N`), as `pownf_cr` does. `rootnf_in` runs the
 same core with an enclosing tail (`rfTailIn_spec`), on `g = RN32(E)`:
@@ -263,6 +265,8 @@ it. `tools/tmd_rootnf.c in` decides it:
 These `_cr` and `_in` programs are those behind the kernel, with FMA and without.
 
 ## binary64 `_cr` and `_in`
+
+Outside round-to-nearest and with FMA, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Rootn/F64/AnyMode/`](../Mathri/Rootn/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), for normal `x > 0`: the kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes) with `1/n` as a double-double in place of `y`. A negative `x`, and where the test of `cr` does not decide (exact roots among them), leave the programs below.
 
 The programs behind the kernels, `rootn_cr` (`Mathri/Rootn/F64/CR`) and `rootn_in` (`Mathri/Rootn/F64/IN`), run the
 shell of `rootn_p0` around cores of three tiers, on the word of `|x|` and `n`. `n = 1` returns `|x|`
@@ -325,7 +329,7 @@ that fails. The overflow flag is raised for `n = -1` and `|x| ≤ 2^-1024`
 
 ## Tests
 
-- `tests/random_rootn.c` (binary32), and `tests/random_rootn64.c` for binary64: against MPFR's
+- `tests/random_rootn.c`: against MPFR's
   `mpfr_rootn_si` on random pairs, on `x` near `±1` with large `n`, and on `x = m^n` for midpoints
   and representable `m` (the hardest cases).
 - `tests/flags_sample.c` with `-DROOTN`: the flags, where a subnormal result is exact for `n = 1`,
@@ -337,4 +341,4 @@ that fails. The overflow flag is raised for `n = -1` and `|x| ≤ 2^-1024`
   `rootnf_p14_f64` within 62. The SPMD versions return the scalar bits; all pass `tests/rmode.c`. `cr` passes
   `tests/flags_sample.c`; `_pN` and `_in` leave out the overflow or underflow flag of a result their kernel
   takes as beyond the range, which only `cr` promises. The FMA-free programs passed the same tests (compiled for
-  x86-64-v2), and `cr` in the directed modes as well (`-DMATHRI_TEST_DIR`).
+  x86-64-v2), and `cr` in the directed modes as well.

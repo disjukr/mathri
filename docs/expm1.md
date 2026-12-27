@@ -208,7 +208,7 @@ The FMA-free `p9` (`noFma`) is the same on `2^-54 ≤ |x| < 512`, with the reduc
 
 From `17·2^-11` up in magnitude `e^x ≤ 121·|e^x - 1|` (`exp_le_121`), so `e` within `2^p` ulp of `e^x` and the rounding of the subtraction give `e^x - 1` within `242·2^p + 2` ulp (`subOne_real`, `subOne_fin`): `123906` for `exp_p9`'s `2^9`. The ends come from the two programs: `±0` from `p0`, overflow, `+∞`, `-∞` (`0 - 1 = -1`) and NaN from `exp` through the subtraction. The subtraction costs one operation after `exp`'s fast path, and the branch is taken one way on all but the small inputs, so the tiers run at about `exp`'s speed. `subOneFn` and the finite case `subOne_fin` take any base function and threshold; `exp10m1`'s tier uses them ([exp10m1.md](exp10m1.md#the-pn-tier)), and `exp2m1`'s is the same shape (`Mathri.Exp2m1.m1DFn`).
 
-In the directed modes the tiers run behind the mode guard, as `p0`.
+In the directed modes the tiers run the program of `p0` there ([Directed rounding modes](#directed-rounding-modes)).
 
 ### The accurate paths of `cr`
 
@@ -225,6 +225,8 @@ Three cold C functions on the word of `x`, each a straight-line program on 32-bi
 `Mathri.TMD.expm1_tmd` ([`Mathri/Expm1/F64/CR/TMD.lean`](../Mathri/Expm1/F64/CR/TMD.lean)): for every finite binary64 `x` with `2^-54 ≤ |x|` and `-0x1.2b708872320e2p5 < x < 1024·log 2`, `e^x - 1 ± 2^-118·|e^x - 1|` round to the same binary64 in round-to-nearest. It rests on CORE-MATH's list of worst cases (`expm1.wc`). [`tools/tmd_expm1.c`](../tools/tmd_expm1.c) recomputes every listed input with MPFR, and the `2^20` words on each side of `±2^-54`, `±2^-53`, `±2^-52.5`, `-54·log 2`, the lower end and `1024·log 2`: of 12706240 inputs the closest is `0x1.274bbf1efb1a2p-10`, at `2^-112.06·|e^x - 1|`, six bits from the bound. It is not proved in `MathriTMD`.
 
 ## Directed rounding modes
+
+With FMA and `|x| < 708`, `expm1` first runs another program in the caller's mode ([`Mathri/Expm1/F64/AnyMode/`](../Mathri/Expm1/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the polynomial path below 1/16, and otherwise `exp_cr`'s kernel of the caller's mode with 1 subtracted. The `pN` return its faithful sum, `cr` the rounded one if its test decides, for `|x| ≥ 2^-54`; 1% of the inputs fail, up to 4% of those below 1/16. What follows is about these.
 
 `mathri_expm1_in` ([`Mathri/Expm1/F64/IN/`](../Mathri/Expm1/F64/IN)) promises a strict enclosure of `e^x - 1` (`Expm1Spec64In`, `Mathri.F64.EnclX`; theorems `Mathri.Expm1.F64.IN.Gen.certified` and `.inNoFma`, each proved on its own; `#print axioms` gives Lean's three and `Mathri.TMD.expm1_in_tmd`). Wired as entry `expm1` of `Mathri.Registry.dirs64`, `mathri_expm1_cr` takes in round-down, round-up and round-toward-zero the end of it that the mode selects, as the binary64 `exp` does ([exp.md](exp.md#directed-rounding-modes)). It keeps `cr`'s shell, fast paths and kernels, and replaces Ziv's test and the rounding by a step toward zero (`IN/Fn.lean`):
 

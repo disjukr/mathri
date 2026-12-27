@@ -243,6 +243,11 @@ in place of midpoints, checked by `tools/tmd_log1p64.c in` on the same inputs:
 * `Mathri.TMD.log1p_in_tmd_small`: for `2^-54 ≤ |x| < 2^-26`, the same within `2^-155`. The closest
   is `-0x1.7fffffffffffap-49`, at `2^-150.42` (4,310,022 inputs).
 
+## Directed rounding modes
+
+With FMA and `|x| < 2^1000`, `log1p` runs another program in the caller's mode ([`Mathri/Log1p/F64/AnyMode/`](../Mathri/Log1p/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), shared by the three functions: the kernel that [`log_cr`](log.md#directed-rounding-modes) uses there, on `x` itself below 2<sup>-8</sup> and otherwise on `u = 1 + x` rounded, with `(1 + x - u)/u` added to the low part. Below 2<sup>-56</sup> the result comes from `x/ln b` alone. The `pN` return a faithful sum and `cr` the rounded one if its test decides; fewer than 0.2% of the inputs fail, except near exact results. They take the end of `mathri_log1p_in` that the mode selects, in round-to-nearest.
+
+
 ## Theorems
 
 `Mathri.Log1p.F64.P0.Gen.p0` and `P0.NoFma.p0`: `Log1pSpec64 fn.run 0`, with no axiom; so are their slow paths `P0.Inst.log1p_p0` and `log1p_p0NoFma`.

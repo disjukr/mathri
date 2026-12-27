@@ -187,19 +187,13 @@ are the ends when they are neighbours in one binade: `sin x` then lies strictly 
 
 ## Directed rounding modes
 
-In round-down, round-up and round-toward-zero, `mathri_sin_cr` and its SPMD versions return the end of `mathri_sin_in` that the mode selects (`Mathri.Dir64.isRound`, see the [README](../README.md#building)). Their exception flags come from the ends and the arguments, with no run of the round-to-nearest program (`MATHRI_RM_DIR` in c/internal.h). Without FMA, `mathri_sin_in` (`inNoFma`) runs the kernels of `mathri_sin_cr` without FMA with its own tests ([below](#without-fma)). `tools/check_c64.py` tests them in each mode against MPFR on random inputs and on CORE-MATH's hard cases with their neighbours (`-DMATHRI_TEST_DIR` in `tests/random_sin64.c` and `tests/hard_sin64.c`), the SPMD versions against the scalar function (`tests/rmode.c`), and the flags on sampled inputs (`tests/flags_sample.c`).
+With FMA, `sin` has another program for round-down, round-up and round-toward-zero, run in the caller's mode ([`Mathri/Sin/F64/AnyMode/`](../Mathri/Sin/F64/AnyMode/); why, and the general scheme, in [DEVELOPING.md](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)). For `|x| < 2^29`:
 
-On an AMD Zen 5 (x86-64, AVX-512), with `tests/bench_table.c` built with `-DMATHRI_BENCH_RM=FE_DOWNWARD` (or `FE_TOWARDZERO`) and `-frounding-math`, latency / throughput in ns, the minimum of two alternating runs:
+* `k` is the integer nearest to `x·128/π`, taken from the word of `x·128/π + 1.5·2^36`, where the last bits hold the fraction, plus one half: the nearest within 2<sup>-16</sup> in every mode, where the usual shift by `1.5·2^52` would round in the direction of the mode;
+* `r = x - k·π/128` takes three parts of `π/128`, the first two products exact, and the table row `k mod 256` and a short polynomial in `r` give `h + l` within 2<sup>-60.6</sup> of `sin x`, relatively, in every mode (`anHL_near`);
+* every `pN` returns `fixDD h l`, which is faithful (`anSin_spec`), and `cr` returns `h + l` if the interval of the error rounds to one value in the mode (`anSin_cr`).
 
-| Function | RN | RD | RZ |
-|---|---|---|---|
-| `mathri_sin_cr` | 13.2 / 6.8 | 28.1 / 27.9 | 32.5 / 30.7 |
-| `mathri_sin_cr_x8` | 32.8 / 2.9 | 77.0 / 7.9 | 77.6 / 7.9 |
-| `mathri_sin_in` | 19.4 / 8.0 | 22.9 / 19.8 | 22.9 / 19.8 |
-| `mathri_sin_in_x8` | 42.3 / 3.9 | 51.1 / 4.9 | 51.7 / 4.9 |
-| libm `sin` (MinGW) | 39.8 / 23.8 | 40.9 / 24.5 | – |
-
-Most of the cost is the mode switch, as in binary32 ([expf.md](expf.md#directed-rounding-modes)): `mathri_sin_in` alone pays about 12 ns of throughput for it. `mathri_sin_cr` runs the interval version in round-to-nearest and takes its exception flags from the ends; the times above are from when it also ran its own program first, for the flags. The round-to-nearest path is unchanged.
+About 1% of the inputs of `cr` fail that test. They, and `|x|` outside `[2^-27, 2^29)`, take the end of `mathri_sin_in` that the mode selects (`Mathri.Dir64.isRound`), which runs in round-to-nearest; the `pN` run their own programs in round-to-nearest from 2<sup>29</sup> on. Without FMA every input does. The exception flags of `cr` come from the ends and the arguments, with no run of the round-to-nearest program (`MATHRI_RM_DIR` in c/internal.h). Without FMA, `mathri_sin_in` (`inNoFma`) runs the kernels of `mathri_sin_cr` without FMA with its own tests ([below](#without-fma)). `tools/check_c64.py` tests them in each mode against MPFR on random inputs and on CORE-MATH's hard cases with their neighbours (`tests/random_sin64.c`), the SPMD versions against the scalar function (`tests/rmode.c`), and the flags on sampled inputs (`tests/flags_sample.c`).
 
 ## Without FMA
 
