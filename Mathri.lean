@@ -4447,6 +4447,8 @@ public import Mathri.Sin.F64.CR.LinAcc
 public import Mathri.Sin.F64.CR.LinKernel
 public import Mathri.F64.FixOut
 public import Mathri.F64.ModeDD
+public import Mathri.F64.ModeNear
+public import Mathri.F64.ModeOut
 public import Mathri.F64.ModeFix
 public import Mathri.F64.ModeZiv
 public import Mathri.F64.MulAdd
