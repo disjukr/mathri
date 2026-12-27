@@ -2,7 +2,9 @@
 `tanhf` correctly rounded in every mode is faithful in every mode: `mathri_tanhf_cr` with FMA as a
 `p0` program proved in every mode (`TanhSpec32` at `0`). `mathri_tanhf_p3`, `_p6` and `_p17` with
 FMA run it outside round-to-nearest (`Mathri.Registry.altModes32`), in place of the slower
-`mathri_tanhf_p0`.
+`mathri_tanhf_p0`, and so does `mathri_tanhf_p0` itself, one program for both builds. The FMA-free
+`mathri_tanhf_p6` and `_p17` run the FMA-free `mathri_tanhf_cr` in the same way
+(`altModes32NoFma`).
 -/
 module
 
@@ -11,6 +13,10 @@ public import Mathri.Sinh.F32.CR.GenTanh
 public import Mathri.Sinh.F32.P3.GenTanh
 public import Mathri.Sinh.F32.P6.GenTanh
 public import Mathri.Sinh.F32.P17.GenTanh
+public import Mathri.Sinh.F32.CR.CellPoly.Inst
+public import Mathri.Sinh.F32.P0.NoFma.Inst
+public import Mathri.Sinh.F32.P6.NoFma.GenTanh
+public import Mathri.Sinh.F32.P17.NoFma.GenTanh
 import Mathri.F32.RoundUlp
 
 @[expose] public section
@@ -58,5 +64,39 @@ theorem tanhf_p17_any (m : Mathri.IR.Mode) :
     TanhSpec32 (P17.GenTanh.tanhf_p17.fn.runAlt tanhfFma.fn m) 17 :=
   tanhf_alt P17.GenTanh.tanhf_p17 tanhfFma tanhfFma_any (show (0 : ℤ) ≤ 17 by decide) m
 
+
+theorem tanhf_p0_cr_any (m : Mathri.IR.Mode) :
+    TanhSpec32 (P0.NoFma.Inst.tanhf_p0.fn.runAlt tanhfFma.fn m) 0 :=
+  tanhf_alt P0.NoFma.Inst.tanhf_p0 tanhfFma tanhfFma_any (by decide) m
+
+/-! Without FMA. -/
+
+/-- The FMA-free `mathri_tanhf_cr` as a `p0` program, as `tanhfFma`. -/
+def tanhfNoFma : CertifiedTanhf where
+  fn := CR.CellPoly.Inst.tanhf_fn
+  p := 0
+  theorem_ := CR.CellPoly.Inst.tanhf_cr.theorem_
+  sound := (funext CR.CellPoly.Inst.tanhf_fn.runM_nearest :
+      CR.CellPoly.Inst.tanhf_fn.runM .nearest = CR.CellPoly.Inst.tanhf_fn.run) ▸
+    tanhSpec32_of_RM (CR.CellPoly.Inst.tanhf_spec .nearest)
+
+theorem tanhfNoFma_any (m : Mathri.IR.Mode) : TanhSpec32 (tanhfNoFma.fn.runM m) tanhfNoFma.p :=
+  tanhSpec32_of_RM (CR.CellPoly.Inst.tanhf_spec m)
+
+/-- **`mathri_tanhf_p0` in both builds.** It is one program, which runs outside round-to-nearest the
+`mathri_tanhf_cr` of its build: the fused one, or the FMA-free one under the same name. The registry's
+entry (`Mathri.Registry.altModes32`) rests on this. -/
+theorem tanhf_p0_cr_both (m : Mathri.IR.Mode) :
+    TanhSpec32 (P0.NoFma.Inst.tanhf_p0.fn.runAlt tanhfFma.fn m) 0 ∧
+      TanhSpec32 (P0.NoFma.Inst.tanhf_p0.fn.runAlt tanhfNoFma.fn m) 0 :=
+  ⟨tanhf_p0_cr_any m, tanhf_alt P0.NoFma.Inst.tanhf_p0 tanhfNoFma tanhfNoFma_any (by decide) m⟩
+
+theorem tanhf_p6_nf_any (m : Mathri.IR.Mode) :
+    TanhSpec32 (P6.NoFma.GenTanh.tanhf_p6.fn.runAlt tanhfNoFma.fn m) 6 :=
+  tanhf_alt P6.NoFma.GenTanh.tanhf_p6 tanhfNoFma tanhfNoFma_any (show (0 : ℤ) ≤ 6 by decide) m
+
+theorem tanhf_p17_nf_any (m : Mathri.IR.Mode) :
+    TanhSpec32 (P17.NoFma.GenTanh.tanhf_p17.fn.runAlt tanhfNoFma.fn m) 17 :=
+  tanhf_alt P17.NoFma.GenTanh.tanhf_p17 tanhfNoFma tanhfNoFma_any (show (0 : ℤ) ≤ 17 by decide) m
 
 end Mathri.Sinh.F32.TanhCrAlt

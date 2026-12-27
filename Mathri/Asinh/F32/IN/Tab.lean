@@ -62,7 +62,7 @@ def nbrArm (K : BitVec 64) (c : Bool) (y : Binary64) (z e : Binary32 × Binary32
 private theorem evalP_eq (pool : Nat → Binary32) {Γ : List Ty} {t : Ty} (e : Exp Γ t) (ρ : Env Γ) :
     e.evalP pool ρ = e.evalM .nearest pool ρ := by
   induction e with
-  | _ => simp_all only [Exp.evalM, Exp.evalP] <;> rfl
+  | _ => first | (simp_all only [Exp.evalM, Exp.evalP]; done) | (simp_all only [Exp.evalM, Exp.evalP]; rfl)
 
 private theorem nbrArmIR_eval {Γ : List Ty} (K : BitVec 64) {c : Exp Γ .bool} {k : Exp Γ .f64}
     {slow : Exp (.f32 :: .f32 :: .f64 :: .f64 :: Γ) (.tup [.f32, .f32])} {els : Exp Γ (.tup [.f32, .f32])}
