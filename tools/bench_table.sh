@@ -41,7 +41,7 @@ done
 sed -nE 's/^MATHRI_CGRID(32|64)_(p[en][0-9]+k?)\(MATHRI_CDECL[0-9]+(_2|_n)?, ([a-z0-9]+)\)$/X(\1, \4, \2, 1\3)/p' $C/mathri_complex.h |
   sed -e 's/1_2)/2)/' -e 's/1_n)/3)/' > $OUT/complex_impls.h
 libs=()
-for l d in cm CORE_MATH llvm LLVM musl MUSL gsl GSL cephes CEPHES; do
+for l d in cm CORE_MATH llvm LLVM musl MUSL gsl GSL cephes CEPHES metallic METALLIC pxfm PXFM; do
   [[ -f $LIBS/lib$l.a ]] && libs+=(-DMATHRI_BENCH_$d $LIBS/lib$l.a)
 done
 for c in $CONFIGS; do

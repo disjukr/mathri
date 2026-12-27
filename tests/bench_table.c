@@ -8,8 +8,8 @@
  *   bench_table --domains    the domains of every family instead: `function domain set`
  *
  * One binary times either Mathri or, with -DMATHRI_BENCH_LIBS, the libraries: the system's libm, and those
- * of tools/bench_libs.sh with -DMATHRI_BENCH_CORE_MATH, _LLVM, _MUSL, _GSL and _CEPHES (that build only needs
- * mathri.h, not the library). Mathri needs every vector width: AArch64, or x86 with AVX-512F; with
+ * of tools/bench_libs.sh with -DMATHRI_BENCH_CORE_MATH, _LLVM, _MUSL, _GSL, _CEPHES, _METALLIC and _PXFM (that
+ * build only needs mathri.h, not the library). Mathri needs every vector width: AArch64, or x86 with AVX-512F; with
  * -DMATHRI_NO_FMA it times the FMA-free programs.
  *
  * Every function is timed on two domains (`fams`): "typical", uniform over a small range, and
@@ -344,16 +344,30 @@ static void run3(const prog *p, int dom){ RUN(3); }
 #ifdef MATHRI_BENCH_MUSL
 C99(DR1,DR2,DZ1,DZ2,,musl_) DR1(,musl_,exp10)
 #endif
+/* the functions of C23, those of both formats that CORE-MATH, Metallic and pxfm have; tools/bench_libs.sh has the
+   same list */
+#define C23(X1,X2,l,p) X1(l,p,sin) X1(l,p,cos) X1(l,p,tan) X1(l,p,asin) X1(l,p,acos) X1(l,p,atan) X1(l,p,sinh) \
+  X1(l,p,cosh) X1(l,p,tanh) X1(l,p,asinh) X1(l,p,acosh) X1(l,p,atanh) X1(l,p,sinpi) X1(l,p,cospi) X1(l,p,tanpi) \
+  X1(l,p,asinpi) X1(l,p,acospi) X1(l,p,atanpi) X1(l,p,exp) X1(l,p,exp2) X1(l,p,exp10) X1(l,p,expm1) X1(l,p,exp2m1) \
+  X1(l,p,exp10m1) X1(l,p,log) X1(l,p,log2) X1(l,p,log10) X1(l,p,log1p) X1(l,p,log2p1) X1(l,p,log10p1) X1(l,p,cbrt) \
+  X1(l,p,rsqrt) X1(l,p,erf) X1(l,p,erfc) X1(l,p,tgamma) X1(l,p,lgamma) X2(l,p,hypot) X2(l,p,atan2) X2(l,p,atan2pi) \
+  X2(l,p,pow)
 #ifdef MATHRI_BENCH_CORE_MATH
-#define CM(X1,X2) X1("core-math",cr_,sin) X1("core-math",cr_,cos) X1("core-math",cr_,tan) X1("core-math",cr_,asin) X1("core-math",cr_,acos) \
-  X1("core-math",cr_,atan) X1("core-math",cr_,sinh) X1("core-math",cr_,cosh) X1("core-math",cr_,tanh) X1("core-math",cr_,asinh) \
-  X1("core-math",cr_,acosh) X1("core-math",cr_,atanh) X1("core-math",cr_,sinpi) X1("core-math",cr_,cospi) X1("core-math",cr_,tanpi) \
-  X1("core-math",cr_,asinpi) X1("core-math",cr_,acospi) X1("core-math",cr_,atanpi) X1("core-math",cr_,exp) X1("core-math",cr_,exp2) \
-  X1("core-math",cr_,exp10) X1("core-math",cr_,expm1) X1("core-math",cr_,exp2m1) X1("core-math",cr_,exp10m1) X1("core-math",cr_,log) \
-  X1("core-math",cr_,log2) X1("core-math",cr_,log10) X1("core-math",cr_,log1p) X1("core-math",cr_,log2p1) X1("core-math",cr_,log10p1) \
-  X1("core-math",cr_,cbrt) X1("core-math",cr_,rsqrt) X1("core-math",cr_,erf) X1("core-math",cr_,erfc) X1("core-math",cr_,tgamma) \
-  X1("core-math",cr_,lgamma) X2("core-math",cr_,hypot) X2("core-math",cr_,atan2) X2("core-math",cr_,atan2pi) X2("core-math",cr_,pow)
-CM(DR1,DR2)
+C23(DR1,DR2,,cr_)
+#endif
+#ifdef MATHRI_BENCH_METALLIC
+C23(DR1,DR2,,metallic_)
+#endif
+#ifdef MATHRI_BENCH_PXFM
+/* pxfm's own names begin with f_ */
+#define PXFM_BOTH(X) X(cosm1) X(cot) X(csc) X(sec) X(sinc) X(sincpi) X(erfinv) X(erfcinv) X(erfcx) X(logistic) X(logit) X(sqrt1pm1)
+#define PXFM_32(X) X(i0) X(i1) X(log1pmx) X(trigamma)
+#define PD64(n) double pxfm_f_##n(double);
+#define PD32(n) float pxfm_f_##n##f(float);
+#define P64(n) FN("pxfm",n,pxfm_f_##n,64,1,REAL)
+#define P32(n) FN("pxfm",n##f,pxfm_f_##n##f,32,1,REAL)
+C23(DR1,DR2,,pxfm_f_) PXFM_BOTH(PD64) PXFM_BOTH(PD32) PXFM_32(PD32)
+float pxfm_f_betaf(float,float);
 #endif
 #ifdef MATHRI_BENCH_LLVM /* tools/bench_libs.sh has the same list */
 #define L32(X) X(acos) X(acosh) X(acospi) X(asin) X(asinh) X(asinpi) X(atan) X(atanh) X(cbrt) X(cos) X(cosh) X(cospi) X(erf) \
@@ -467,7 +481,7 @@ static const prog libs[]={
 #endif
 #endif
 #ifdef MATHRI_BENCH_CORE_MATH
-  CM(R1,R2)
+  C23(R1,R2,"core-math",cr_)
 #endif
 #ifdef MATHRI_BENCH_LLVM
   L32(T32) L64(T64) R2("llvm-libc",llvm_,atan2) R2("llvm-libc",llvm_,hypot) R2("llvm-libc",llvm_,pow)
@@ -496,6 +510,12 @@ static const prog libs[]={
   K("shif","shichif",32,1,0,k_shichif) K("fresnel_sf","fresnlf",32,1,0,k_fresnlf_s) K("fresnel_cf","fresnlf",32,1,0,k_fresnlf_c)
 #undef K
 #endif
+#ifdef MATHRI_BENCH_METALLIC
+  C23(R1,R2,"metallic",metallic_)
+#endif
+#ifdef MATHRI_BENCH_PXFM
+  C23(R1,R2,"pxfm",pxfm_f_) PXFM_BOTH(P64) PXFM_BOTH(P32) PXFM_32(P32) FN("pxfm",betaf,pxfm_f_betaf,32,2,REAL)
+#endif
 };
 #else
 /* tools/bench_table.sh writes complex_impls.h from mathri_complex.h, which has no table: the most accurate
@@ -507,6 +527,12 @@ static const prog complex_impls[]={
 };
 #endif
 
+#ifdef MATHRI_BENCH_LIBS
+/* Metallic is written for round-to-nearest only, and these two panic in the other modes, on an index out of range,
+   which ends the process: they are called in round-to-nearest only. */
+static int rn_only(const prog *p){
+  return !strcmp(p->lib,"metallic") && (!strcmp(p->func,"tgamma") || !strcmp(p->func,"lgamma")); }
+#endif
 static prog *progs; static size_t nprogs;
 static void add(prog p){ static size_t cap; if(nprogs==cap){ cap=cap?2*cap:4096; progs=realloc(progs,cap*sizeof *progs); if(!progs) exit(1); }
   progs[nprogs++]=p; }
@@ -545,6 +571,9 @@ int main(int argc, char **argv){
         done[j]=1;
         if(domains || !picked(p,filt)) continue;
         if(d==LOGU && p->max_abs!=0) continue; /* nothing is promised on all of the domain */
+#if defined(MATHRI_BENCH_LIBS) && defined(MATHRI_BENCH_RM)
+        if(rn_only(p)) continue;
+#endif
         if(!have){ inputs(p,d); have=1; }
         if(p->args==1) run1(p,d); else if(p->args==2) run2(p,d); else run3(p,d); } } }
   return 0;

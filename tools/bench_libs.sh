@@ -5,12 +5,13 @@
 #   tools/bench_libs.sh [DIR]        # default: build/bench-libs
 #
 # Downloads the sources below into DIR/dl (about 200 MB; what is there already is kept) and writes
-# DIR/lib{musl,llvm,gsl,cephes}.a, and with CORE_MATH=DIR (a CORE-MATH checkout; default ../core-math when
+# DIR/lib{musl,llvm,gsl,cephes,metallic,pxfm}.a, and with CORE_MATH=DIR (a CORE-MATH checkout; default ../core-math when
 # it exists) DIR/libcm.a. A library that is already there is not built again: delete it to rebuild.
 #
 # So that several libms link into one program, the functions of musl are renamed musl_<f>, and those
 # of LLVM-libc, which are C++ templates and inline functions in headers, get wrappers llvm_<f>. Every
-# external name of Cephes gets the prefix cephes_.
+# external name of Cephes gets the prefix cephes_. Metallic and pxfm, which are Rust crates, get wrappers
+# metallic_<f> and pxfm_f_<f>; they are built with the toolchain RUST below (cargo comes from rustup).
 # CC, CXX (default cc, c++) and XCFLAGS as in tools/bench_table.sh.
 set -e
 setopt extendedglob
@@ -28,6 +29,9 @@ CEPHES=(cmath edd158659ecf529ccc5d5eb22c1ef2792ad9204cd1e6823bf082b3c05b3be421
   ellf 80e5674a2e1fd162de5377710d812d6e99b8678b9de3c8c0c3f63fca71d7b9f3
   misc 4afe0c1873283a03de023f2f2348a15d24b177e478ddab7e56372ad24b4e3062
   c9x-complex c5a5a808b394214694cfe3d86f6467547bb2f36bd848bc126a57fd77162b9d29)
+METALLIC=0.3.2; METALLIC_COMMIT=9ee1f3496dc44812c264923bbbf2d771192db0f0
+PXFM=0.2.4;     PXFM_COMMIT=12b3f63d39f38b342c46034247b69974184bae2b
+RUST=1.99.1
 CORE_MATH=${CORE_MATH-$R/../core-math}
 
 # checkout DIR URL TAG COMMIT [SPARSE...]: a shallow clone, at the commit it should be at
@@ -131,6 +135,49 @@ if [[ ! -f $D/libcephes.a ]]; then
   ar rcs $D/libcephes.a $B/*.o
   # a function not renamed would take the place of the system's in the bench
   nm -g $D/libcephes.a 2>/dev/null | grep -E ' [TDSBCR] _?[A-Za-z]' | grep -vE ' _?cephes_' && { echo "$D/libcephes.a: names that are not renamed" >&2; exit 1; }
+fi
+
+# rust_lib NAME PREFIX DEPENDENCIES ONE TWO ONEF TWOF: libNAME.a of a crate NAME, with a wrapper NAME_<f> of
+# each function <f> named in the last four, lists of binary64 functions of one and of two arguments, then of
+# binary32 ones. PREFIX is that of the crate's own names (f_sin). With link-time optimization the function is
+# compiled into its wrapper, so that the wrapper costs nothing.
+rust_lib() {
+  local B=$D/obj-$1 f; rm -rf $B; mkdir -p $B/src
+  print -- "[package]\nname = \"bench_$1\"\nversion = \"0.0.0\"\nedition = \"2024\"\n[lib]\ncrate-type = [\"staticlib\"]
+[dependencies]\n$3\n[profile.release]\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\npanic = \"abort\"\n[workspace]" > $B/Cargo.toml
+  {
+    for f in ${=4}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f64) -> f64 { $1::$2$f(x) }"; done
+    for f in ${=5}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f64, y: f64) -> f64 { $1::$2$f(x, y) }"; done
+    for f in ${=6}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f32) -> f32 { $1::$2$f(x) }"; done
+    for f in ${=7}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f32, y: f32) -> f32 { $1::$2$f(x, y) }"; done
+  } > $B/src/lib.rs
+  (cd $B; cargo +$RUST build -q --release)
+  # one object has the crate and what it uses of std; the archive's others are Rust's compiler-rt, whose __muldc3
+  # and the like would take the place of the system's in the other libraries. Of that object only the wrappers
+  # stay external, as both crates bring the same names of std
+  (cd $B; ar x target/release/libbench_$1.a
+    if [[ $OSTYPE == darwin* ]]; then ld -r -exported_symbol "_$1_*" bench_$1-*.o -o $1.o
+    else ld -r bench_$1-*.o -o $1.o; objcopy -w --keep-global-symbol="$1_*" $1.o; fi)
+  rm -f $D/lib$1.a; ar rcs $D/lib$1.a $B/$1.o
+}
+# the functions of C23 that the bench times of both crates, and of CORE-MATH; tests/bench_table.c has the same list
+one=(sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh sinpi cospi tanpi asinpi acospi atanpi exp exp2 exp10
+  expm1 exp2m1 exp10m1 log log2 log10 log1p log2p1 log10p1 cbrt rsqrt erf erfc tgamma lgamma)
+two=(hypot atan2 atan2pi pow)
+onef=(${^one}f); twof=(${^two}f)
+
+if [[ ! -f $D/libmetallic.a ]]; then
+  # without tests/, whose cases take 1 GB
+  checkout $D/dl/metallic-$METALLIC https://github.com/jdh8/metallic-rs $METALLIC $METALLIC_COMMIT src benches examples
+  rust_lib metallic "" "metallic = { path = \"$D/dl/metallic-$METALLIC\" }\nfast_polynomial = \"=0.4.1\"\nnum-traits = \"=0.2.19\"" \
+    "$one" "$two" "$onef" "$twof"
+fi
+
+if [[ ! -f $D/libpxfm.a ]]; then
+  checkout $D/dl/pxfm-$PXFM https://github.com/awxkee/pxfm $PXFM $PXFM_COMMIT
+  more=(cosm1 cot csc sec sinc sincpi erfinv erfcinv erfcx logistic logit sqrt1pm1); moref=(${^more}f)
+  rust_lib pxfm f_ "pxfm = { path = \"$D/dl/pxfm-$PXFM\", features = [\"gamma\", \"bessel\", \"erf\"] }" \
+    "$one $more" "$two" "$onef $moref i0f i1f log1pmxf trigammaf" "$twof betaf"
 fi
 
 if [[ ! -f $D/libcm.a && -d $CORE_MATH/src/binary64 ]]; then

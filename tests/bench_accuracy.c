@@ -5,7 +5,8 @@
      bench_accuracy FUNC DOM    one function on domain DOM (0 typical, 1 log-uniform), in binary: the
                                 arrays of the inputs (then n), then for each library and each mode RN, RD,
                                 RU, RZ the arrays of the results (two for a complex function)
-     bench_accuracy FUNC DOM l  the libraries of that output, one per line: library, name */
+     bench_accuracy FUNC DOM l  the libraries of that output, one per line: library, name, number of modes (1 for
+                                a function that is called in RN only) */
 #ifndef MATHRI_BENCH_LIBS
 #define MATHRI_BENCH_LIBS
 #endif
@@ -36,11 +37,11 @@ int main(int argc, char **argv){
       if(!seen) printf("%s\t%d\t%d\t%d\t%d\n",p->func,p->bits,parts*(p->args==2?2:1),p->args==3,parts==2);
       continue; }
     if(strcmp(p->func,argv[1]) || (dom==LOGU && p->max_abs!=0)) continue;
-    if(argc>3){ printf("%s\t%s\n",p->lib,p->name); continue; }
+    if(argc>3){ printf("%s\t%s\t%d\n",p->lib,p->name,rn_only(p)?1:4); continue; }
     if(first){ first=0; inputs(p,dom);
       for(int j=0;j<nparts;j++) put(w==4?(void*)x32[j]:(void*)x64[j],w);
       if(ints) put(xn,8); }
-    for(int m=0;m<4;m++){ fesetround(modes[m]);
+    for(int m=0;m<(rn_only(p)?1:4);m++){ fesetround(modes[m]);
       if(w==4) GET(float,x32,o32); else GET(double,x64,o64);
       fesetround(FE_TONEAREST);
       for(int j=0;j<parts;j++) put(w==4?(void*)o32[j]:(void*)o64[j],w); } }

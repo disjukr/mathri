@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """What each library itself says of its functions' accuracy: writes docs/timings/claims.tsv.
 
-    tools/libm_claims.py GLIBC_ULPS LLVM_MATH_RST
+    tools/libm_claims.py GLIBC_ULPS LLVM_MATH_RST PXFM
 
 GLIBC_ULPS is sysdeps/aarch64/libm-test-ulps of glibc 2.39, LLVM_MATH_RST is libc/docs/headers/math/index.rst
-of LLVM 23.1.8; what musl's and Cephes' sources and GSL's manual say is below. There is a row for every function of
+of LLVM 23.1.8, PXFM is a checkout of pxfm 0.2.4 (build/bench-libs/dl/pxfm-0.2.4); what musl's and Cephes' sources,
+GSL's manual and Metallic's README say is below. There is a row for every function of
 docs/timings/libm.tsv, in each mode, but not for CORE-MATH, all of whose functions are correctly rounded.
 
 Columns: library, arch (`*` for any), function, name, mode, part (`re`, `im`, or `-`), ulp, kind, source. Kinds:
@@ -12,7 +13,8 @@ Columns: library, arch (`*` for any), function, name, mode, part (`re`, `im`, or
   stated  a bound or worst case that the documentation or the source states
   tested  the largest error the library's authors recorded in their tests, which bounds nothing. glibc's
           are whole numbers, and 0 stands for a function without an entry there; Cephes' are relative errors e,
-          here e·2^53 or e·2^24, the most ulps they can be
+          here e·2^53 or e·2^24, the most ulps they can be; pxfm's are the "Max ULP" of the comments on its
+          functions, which its README calls the measured maximum error
   none    nothing is said"""
 import os, re, sys
 
@@ -93,8 +95,27 @@ def llvm(path):
     if not d: sys.exit(f'{path}: no table')
     return d
 
+def pxfm(path):
+    """The comment on each function: cr where it says that the result is correctly rounded, or rounded to nearest,
+    else the error in ulps that it gives. All of it is about round-to-nearest."""
+    d = {}; doc = []
+    for root, _, files in os.walk(path + '/src'):
+        for f in files:
+            if not f.endswith('.rs'): continue
+            src = os.path.relpath(os.path.join(root, f), path)
+            for i, l in enumerate(open(os.path.join(root, f)), 1):
+                if l.startswith('///'): doc.append((i, l[3:].strip()))
+                elif not l.startswith('#['):
+                    if (m := re.match(r'pub (?:const )?fn (f_\w+)\(', l)) and m[1] not in d:
+                        for k, t in doc:
+                            if re.search(r'[Cc]orrectly rounded|[Rr]ounded to nearest', t): d[m[1]] = ('0.5', 'cr', f'{src}:{k}'); break
+                            if u := re.search(r'\bulp\b.*?(\d+\.\d+)|(\d+\.\d+) ulp', t, re.I): d.setdefault(m[1], (u[1] or u[2], 'tested', f'{src}:{k}'))
+                    doc = []
+    if not d: sys.exit(f'{path}: no functions')
+    return d
+
 def main():
-    gl, ll = glibc(sys.argv[1]), llvm(sys.argv[2])
+    gl, ll, px = glibc(sys.argv[1]), llvm(sys.argv[2]), pxfm(sys.argv[3])
     seen = []
     for l in open(T + 'libm.tsv').read().splitlines()[1:]:
         r = l.split('\t')
@@ -116,6 +137,10 @@ def main():
                     c = ll.get(f, ''); src = 'libc/docs/headers/math/index.rst'
                     if c == 'CHECK' or c == 'CR' and m == 'RN': v = ('0.5' if m == 'RN' else '1', 'cr', src)
                     elif x := re.fullmatch(r'([\d.]+) ULPs?', c): v = (x[1], 'tested', src)
+                elif lib == 'metallic':    # "correctly rounded (round-to-nearest, ties-to-even)"
+                    if m == 'RN': v = ('0.5', 'cr', 'README.md:79')
+                elif lib == 'pxfm':
+                    if m == 'RN': v = px.get(name, v)
                 elif lib == 'glibc':
                     b, t = (f[:-1], 'float') if f.endswith('f') and f != 'erf' else (f, 'double')
                     s = {'RN': '', 'RD': '_downward', 'RU': '_upward', 'RZ': '_towardzero'}[m]

@@ -80,6 +80,10 @@ REAL = {
     'cot': lambda x: x.cot(), 'cosm1': lambda x: -2 * (x / 2).sin() ** 2,
     'expx2': lambda x: (x * x).exp(), 'expmx2': lambda x: (-x * x).exp(),
     'fresnel_sf': lambda x: fresnel(x, True), 'fresnel_cf': lambda x: fresnel(x, False),
+    'csc': lambda x: x.csc(), 'sec': lambda x: x.sec(), 'sinc': lambda x: x.sinc(),
+    'erfinv': lambda x: x.erfinv(), 'erfcinv': lambda x: x.erfcinv(),
+    'logistic': lambda x: 1 / (1 + (-x).exp()) if x > 0 else x.exp() / (1 + x.exp()),
+    'logit': lambda x: x.log() - (-x).log1p(), 'sqrt1pm1': lambda x: x / (1 + (1 + x).sqrt()),
     'shi': lambda x: x.shi(), 'sincpi': lambda x: x.sinc_pi(), 'trigamma': tri,
 }
 REAL['beta'] = REAL['betaf']
@@ -91,7 +95,7 @@ COMPLEX.update({'clog10': lambda z: z.log() / ln(10), 'cpow': cpow, 'ctgamma': l
 # Arguments beyond which the value is a representable number less (-1) or more (1) a term too small to resolve.
 SAT = {f: (lambda x: abs(x) > 10, -1) for f in ('tanh', 'erf', 'erfc')}
 SAT.update({f: (lambda x: x < -100, -1) for f in ('expm1', 'exp2m1', 'exp10m1')})
-SAT.update(ndtr=(lambda x: x > 14, -1), log1pexp=(lambda x: x > 100, 1))
+SAT.update(ndtr=(lambda x: x > 14, -1), log1pexp=(lambda x: x > 100, 1), logistic=(lambda x: x > 100, -1))
 
 def scaled(v, prec_bits, emin, last, side):
     """v / 2^q = hi + frac, q the exponent of the ulp of v: (q, hi, frac), or None if the precision does not
@@ -162,8 +166,8 @@ def run(exe, func, bits, nparts, ints, cplx, dom):
             if q > emax - p: big[k, i] = 1 if hi >= 0 else -1; q = 0; hi = 0; fr = 0.
             Q[k, i] = q; H[k, i] = hi; F[k, i] = fr
     rows = []
-    for lib, name in names:
-        for m, mode in enumerate(MODES):
+    for lib, name, modes in names:
+        for m, mode in enumerate(MODES[:int(modes)]):
             for k in range(parts):
                 y = take(T, w).astype(np.float64)
                 with np.errstate(all='ignore'):
@@ -189,7 +193,8 @@ def run(exe, func, bits, nparts, ints, cplx, dom):
     return rows
 
 COLUMNS = 'arch library function name domain mode part inputs max_ulp misrounded wrong at'.split()
-PREFIX = {'core-math': 'cr_', 'llvm-libc': 'llvm_', 'musl': 'musl_', 'cephes': 'cephes_'}    # not in libm.tsv's names either
+PREFIX = {'core-math': 'cr_', 'llvm-libc': 'llvm_', 'musl': 'musl_', 'cephes': 'cephes_', 'metallic': 'metallic_',
+          'pxfm': 'pxfm_'}    # not in libm.tsv's names either
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])

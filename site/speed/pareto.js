@@ -7,7 +7,7 @@ const METRIC_NAMES = {lat: 'Latency', thr: 'Throughput'};
 const LIBS = {
   apple: {name: 'Apple', mark: 'A'}, glibc: {name: 'glibc', mark: 'G'}, musl: {name: 'musl', mark: 'M'},
   'llvm-libc': {name: 'LLVM-libc', mark: 'L'}, 'core-math': {name: 'CORE-MATH', mark: 'C'}, gsl: {name: 'GSL', mark: 'S'},
-  cephes: {name: 'Cephes', mark: 'K'},
+  cephes: {name: 'Cephes', mark: 'K'}, metallic: {name: 'Metallic', mark: 'Mt'}, pxfm: {name: 'pxfm', mark: 'P'},
 };
 // Correct rounding stands this far left of an error of 1 ulp (lg 0): well past the 0.5 ulp (lg -1) of a
 // library that is nearly correctly rounded but does not say that it is.
