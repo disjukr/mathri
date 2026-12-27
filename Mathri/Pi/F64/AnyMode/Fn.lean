@@ -26,25 +26,26 @@ set_option maxRecDepth 20000
 
 /-! ## The Lean models -/
 
-/-- `(k, r0, rh, v, c)`: the reduction and the polynomials. -/
-noncomputable def piAnyRed (m : Mode) (x : Binary64) :
+/-- `(k, r0, rh, v, c)`: the reduction and the polynomials, with FMA (`f`) or without. -/
+noncomputable def piAnyRed (m : Mode) (f : Bool) (x : Binary64) :
     BitVec 32 × Binary64 × Binary64 × Binary64 × Binary64 :=
-  let kf := near36K m (piS m x)
-  let r0 := piR0 m kf x
+  let kf := near36K m (piS m f x)
+  let r0 := piR0 m f kf x
   let rh := piRh m r0
-  let rl := piRl m r0 (piRlo m kf x r0) rh
-  let p := anPoly m (ExecFloat.Binary.add rh rl m) rl
-  ((near36B (piS m x) >>> 16).setWidth 32, r0, rh, p.1, p.2)
+  let rl := piRl m f r0 (piRlo m f kf x r0) rh
+  let p := anPoly m f (ExecFloat.Binary.add rh rl m) rl
+  ((near36B (piS m f x) >>> 16).setWidth 32, r0, rh, p.1, p.2)
 
 /-- `(h, l)` at the row `k + off`. -/
-noncomputable def piHL (ws : List (BitVec 64)) (m : Mode) (x : Binary64) (off : BitVec 32) :
-    Binary64 × Binary64 :=
-  anRow ws m ((piAnyRed m x).1 + off) (piAnyRed m x).2.2.1 (piAnyRed m x).2.2.2.1
-    (piAnyRed m x).2.2.2.2
+noncomputable def piHL (ws : List (BitVec 64)) (m : Mode) (f : Bool) (x : Binary64)
+    (off : BitVec 32) : Binary64 × Binary64 :=
+  anRow ws m f ((piAnyRed m f x).1 + off) (piAnyRed m f x).2.2.1 (piAnyRed m f x).2.2.2.1
+    (piAnyRed m f x).2.2.2.2
 
 /-- `(q, t)` close to `tan(πx)`. -/
 noncomputable def piQT (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 × Binary64 :=
-  qtDD m (piHL ws m x 0#32).1 (piHL ws m x 0#32).2 (piHL ws m x 64#32).1 (piHL ws m x 64#32).2
+  qtDD m (piHL ws m true x 0#32).1 (piHL ws m true x 0#32).2 (piHL ws m true x 64#32).1
+    (piHL ws m true x 64#32).2
 
 /-- Zero just when `r = 0` and `k` is `want` in its bits of `mask`. -/
 def piExW (r0 : Binary64) (k mask want : BitVec 32) : BitVec 64 :=
@@ -77,97 +78,97 @@ def wAnEps : Nat := 0x3c30000000000000
 noncomputable def sinpiAnyF (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 :=
   if alt64Cond wAnPiTiny x then
     ExecFloat.Binary.ofNatBits (tinyWordZ (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)).toNat)
-  else if piExW (piAnyRed m x).2.1 (piAnyRed m x).1 127#32 0#32 = 0#64 then piZero x
-  else fixDD m (piHL ws m x 0#32).1 (piHL ws m x 0#32).2
+  else if piExW (piAnyRed m true x).2.1 (piAnyRed m true x).1 127#32 0#32 = 0#64 then piZero x
+  else fixDD m (piHL ws m true x 0#32).1 (piHL ws m true x 0#32).2
 
 /-- The faithful `cos(πx)`. -/
 noncomputable def cospiAnyF (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 :=
   if alt64Cond wAnCosTiny x then ExecFloat.Binary.ofNatBits wAnOne
-  else if piExW (piAnyRed m x).2.1 (piAnyRed m x).1 127#32 64#32 = 0#64 then
+  else if piExW (piAnyRed m true x).2.1 (piAnyRed m true x).1 127#32 64#32 = 0#64 then
     ExecFloat.Binary.ofNatBits 0
-  else fixDD m (piHL ws m x 64#32).1 (piHL ws m x 64#32).2
+  else fixDD m (piHL ws m true x 64#32).1 (piHL ws m true x 64#32).2
 
 /-- The faithful `tan(πx)`. -/
 noncomputable def tanpiAnyF (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 :=
   if alt64Cond wAnPiTiny x then
     ExecFloat.Binary.ofNatBits (tinyWordZ (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)).toNat)
-  else if piExW (piAnyRed m x).2.1 (piAnyRed m x).1 63#32 0#32 = 0#64 then
-    ExecFloat.Binary.ofNatBits (piTanW x (piAnyRed m x).1).toNat
+  else if piExW (piAnyRed m true x).2.1 (piAnyRed m true x).1 63#32 0#32 = 0#64 then
+    ExecFloat.Binary.ofNatBits (piTanW x (piAnyRed m true x).1).toNat
   else fixDD m (piQT ws m x).1 (piQT ws m x).2
 
 /-- `sin(πx)` rounded in the mode, or NaN. -/
 noncomputable def sinpiAnyCR (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 :=
-  if piExW (piAnyRed m x).2.1 (piAnyRed m x).1 127#32 0#32 = 0#64 then
+  if piExW (piAnyRed m true x).2.1 (piAnyRed m true x).1 127#32 0#32 = 0#64 then
     ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat
-  else zivDD m (ExecFloat.Binary.ofNatBits wAnE) (piHL ws m x 0#32).1 (piHL ws m x 0#32).2
+  else zivDD m (ExecFloat.Binary.ofNatBits wAnE) (piHL ws m true x 0#32).1 (piHL ws m true x 0#32).2
 
 /-- `cos(πx)` rounded in the mode, or NaN. -/
 noncomputable def cospiAnyCR (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 :=
   if alt64Cond wAnCosTiny x then
     ExecFloat.Binary.sub (ExecFloat.Binary.ofNatBits wAnOne) (ExecFloat.Binary.ofNatBits wAnEps) m
-  else if piExW (piAnyRed m x).2.1 (piAnyRed m x).1 127#32 64#32 = 0#64 then
+  else if piExW (piAnyRed m true x).2.1 (piAnyRed m true x).1 127#32 64#32 = 0#64 then
     ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat
-  else zivDD m (ExecFloat.Binary.ofNatBits wAnE) (piHL ws m x 64#32).1 (piHL ws m x 64#32).2
+  else zivDD m (ExecFloat.Binary.ofNatBits wAnE) (piHL ws m true x 64#32).1 (piHL ws m true x 64#32).2
 
 /-- `tan(πx)` rounded in the mode, or NaN. -/
 noncomputable def tanpiAnyCR (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : Binary64 :=
-  if piExW (piAnyRed m x).2.1 (piAnyRed m x).1 63#32 0#32 = 0#64 then
+  if piExW (piAnyRed m true x).2.1 (piAnyRed m true x).1 63#32 0#32 = 0#64 then
     ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat
   else zivDD m (ExecFloat.Binary.ofNatBits wTanE) (piQT ws m x).1 (piQT ws m x).2
 
 /-! ## The programs -/
 
 /-- `piAnyRed`, on `[x]`. -/
-def piRedIR : Exp [.f64] (.tup [.u32, .f64, .f64, .f64, .f64]) :=
+def piRedIR (f : Bool) : Exp [.f64] (.tup [.u32, .f64, .f64, .f64, .f64]) :=
   .note (.rem "Reduction, in any rounding mode: x = k/128 + r. s = x*128 + 1.5*2^36 keeps 16 bits \
       below the integer part; k rounds it to nearest on its word b.") <|
-    .let_ "s" (.fma64 (v# 0) (.f64 wAn128) (.f64 wSh36))
+    .let_ "s" (maIR f (v# 0) (.f64 wAn128) (.f64 wSh36))
   (.let_ "b" (.iadd (.bits64 (v# 0)) (.word (0x8000#64)))
   (.let_ "kf" (.sub64 (.ofBits64 (.and (v# 0) (.word (0xffffffffffff0000#64)))) (.f64 wSh36))
   (.note (.rem "r = r0 + rlo, and pi*r = rh + rl.") <|
-    .let_ "r0" (.fma64 (v# 0) (.f64 wAnN128th) (v# 3))
-  (.let_ "t" (.fma64 (v# 1) (.f64 wAn128th) (v# 0))
+    .let_ "r0" (maIR f (v# 0) (.f64 wAnN128th) (v# 3))
+  (.let_ "t" (maIR f (v# 1) (.f64 wAn128th) (v# 0))
   (.let_ "rlo" (.sub64 (v# 5) (v# 0))
   (.let_ "rh" (.mul64 (v# 2) (.f64 wAnPIh))
-  (.let_ "e" (.fma64 (v# 3) (.f64 wAnPIh) (.neg64 (v# 0)))
-  (.let_ "g" (.fma64 (v# 4) (.f64 wAnPIl) (v# 0))
-  (.let_ "rl" (.fma64 (v# 3) (.f64 wAnPIh) (v# 0))
+  (.let_ "e" (peIR f (v# 3) (.f64 wAnPIh) (v# 0))
+  (.let_ "g" (maIR f (v# 4) (.f64 wAnPIl) (v# 0))
+  (.let_ "rl" (maIR f (v# 3) (.f64 wAnPIh) (v# 0))
   (.let_ "r" (.add64 (v# 3) (v# 0))
   (.note (.rem "\nPolynomials: v ~ sin r - r + rl and c ~ cos r - 1.") <|
     .let_ "z" (.mul64 (v# 0) (v# 0))
   (.let_ "r3" (.mul64 (v# 1) (v# 0))
   (.let_ "z4" (.mul64 (v# 1) (v# 1))
-  (.let_ "v" (.fma64 (v# 1) (.fma64 (v# 2) (.fma64 (v# 2) (.f64 wS3) (.f64 wS2)) (.f64 wS1)) (v# 4))
-  (.let_ "c" (.mul64 (v# 3) (.fma64 (v# 1) (.f64 wqC6) (.fma64 (v# 3) (.f64 wqC4) (.f64 wNH))))
+  (.let_ "v" (maIR f (v# 1) (maIR f (v# 2) (maIR f (v# 2) (.f64 wS3) (.f64 wS2)) (.f64 wS1)) (v# 4))
+  (.let_ "c" (.mul64 (v# 3) (maIR f (v# 1) (.f64 wqC6) (maIR f (v# 3) (.f64 wqC4) (.f64 wNH))))
     (.tcons (.trunc (.shr (v# 14) 16)) (.tcons (v# 12) (.tcons (v# 9) (.tcons (v# 1)
       (.tcons (v# 0) .tnil)))))
     )))))))))))))))
 
-theorem piRedIR_evalM (m : Mode) (pool : Nat → Binary32) (x : Binary64) :
-    piRedIR.evalM m pool (.cons x .nil) =
-      ((piAnyRed m x).1, (piAnyRed m x).2.1, (piAnyRed m x).2.2.1, (piAnyRed m x).2.2.2.1,
-        (piAnyRed m x).2.2.2.2, ()) := by
-  simp only [piRedIR, Exp.evalM, Env.get, piAnyRed, anPoly, piS, piR0, piRlo, piRh, piRl, near36K,
+theorem piRedIR_evalM (f : Bool) (m : Mode) (pool : Nat → Binary32) (x : Binary64) :
+    (piRedIR f).evalM m pool (.cons x .nil) =
+      ((piAnyRed m f x).1, (piAnyRed m f x).2.1, (piAnyRed m f x).2.2.1, (piAnyRed m f x).2.2.2.1,
+        (piAnyRed m f x).2.2.2.2, ()) := by
+  simp only [piRedIR, Exp.evalM, Env.get, piAnyRed, anPoly, maIR_evalM, peIR_evalM, piS, piR0, piRlo, piRh, piRl, near36K,
     near36B]
 
 /-- `piAnyRed` of `x` by a call, then `body` on `[c, v, rh, r0, k, …]`. -/
-def piRedCall {Γ : List Ty} {t : Ty} (x : Exp Γ .f64)
+def piRedCall {Γ : List Ty} {t : Ty} (f : Bool) (x : Exp Γ .f64)
     (body : Exp (.f64 :: .f64 :: .f64 :: .f64 :: .u32 :: Γ) t) : Exp Γ t :=
   .unpack (ts := [.u32, .f64, .f64, .f64, .f64]) (names := ["k", "r0", "rh", "v", "c"])
-    (.call (ps := [.f64]) (params := ["x"]) "pi64_any_red" .hot piRedIR (.tcons x .tnil)) body
+    (.call (ps := [.f64]) (params := ["x"]) (if f then "pi64_any_red" else "pi64_any_nf_red") .hot (piRedIR f) (.tcons x .tnil)) body
 
-theorem piRedCall_evalM {Γ : List Ty} {t : Ty} (x : Exp Γ .f64)
+theorem piRedCall_evalM {Γ : List Ty} {t : Ty} (f : Bool) (x : Exp Γ .f64)
     (body : Exp (.f64 :: .f64 :: .f64 :: .f64 :: .u32 :: Γ) t) (m : Mode) (pool : Nat → Binary32)
-    (ρ : Env Γ) : (piRedCall x body).evalM m pool ρ =
-      body.evalM m pool (.cons (piAnyRed m (x.evalM m pool ρ)).2.2.2.2
-        (.cons (piAnyRed m (x.evalM m pool ρ)).2.2.2.1
-          (.cons (piAnyRed m (x.evalM m pool ρ)).2.2.1
-            (.cons (piAnyRed m (x.evalM m pool ρ)).2.1
-              (.cons (piAnyRed m (x.evalM m pool ρ)).1 ρ))))) :=
+    (ρ : Env Γ) : (piRedCall f x body).evalM m pool ρ =
+      body.evalM m pool (.cons (piAnyRed m f (x.evalM m pool ρ)).2.2.2.2
+        (.cons (piAnyRed m f (x.evalM m pool ρ)).2.2.2.1
+          (.cons (piAnyRed m f (x.evalM m pool ρ)).2.2.1
+            (.cons (piAnyRed m f (x.evalM m pool ρ)).2.1
+              (.cons (piAnyRed m f (x.evalM m pool ρ)).1 ρ))))) :=
   congrArg (fun p : BitVec 32 × Binary64 × Binary64 × Binary64 × Binary64 × Unit =>
       body.evalM m pool (.cons p.2.2.2.2.1 (.cons p.2.2.2.1 (.cons p.2.2.1 (.cons p.2.1
         (.cons p.1 ρ))))))
-    (piRedIR_evalM m pool (x.evalM m pool ρ))
+    (piRedIR_evalM f m pool (x.evalM m pool ρ))
 
 /-- The test `piExW r0 k mask want = 0`. -/
 def piExIR {Γ : List Ty} (r0 : Exp Γ .f64) (k : Exp Γ .u32) (mask want : BitVec 32) : Exp Γ .bool :=
@@ -195,40 +196,40 @@ def piLtIR {Γ : List Ty} (x : Exp Γ .f64) (b : BitVec 64) : Exp Γ .bool :=
 def piOneIR (ws : List (BitVec 64)) (off : BitVec 32)
     (end_ : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .u32, .f64] .f64) :
     Exp [.f64, .f64, .f64, .f64, .u32, .f64] .f64 :=
-  anRowCall ws (.iadd (v# 4) (.word off)) (v# 2) (v# 1) (v# 0) end_
+  anRowCall ws true (.iadd (v# 4) (.word off)) (v# 2) (v# 1) (v# 0) end_
 
 /-- The two rows, the quotient, then `end_` on `(q, t)`. -/
 def piTwoIR (ws : List (BitVec 64))
     (end_ : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .u32, .f64] .f64) :
     Exp [.f64, .f64, .f64, .f64, .u32, .f64] .f64 :=
-  anRowCall ws (v# 4) (v# 2) (v# 1) (v# 0)
-    (anRowCall ws (.iadd (v# 6) (.word (64#32))) (v# 4) (v# 3) (v# 2)
+  anRowCall ws true (v# 4) (v# 2) (v# 1) (v# 0)
+    (anRowCall ws true (.iadd (v# 6) (.word (64#32))) (v# 4) (v# 3) (v# 2)
       (qtCall (v# 3) (v# 2) (v# 1) (v# 0) end_))
 
 /-- The faithful `sinpi`. -/
 def sinpiAnyFn (ws : List (BitVec 64)) (name : String) : Fn1D := ⟨name,
   .ite (piLtIR (v# 0) wAnPiTiny)
     (.let_ "ux" (.bits64 (v# 0)) (tinyZCallP [.f64]))
-    (piRedCall (v# 0)
+    (piRedCall true (v# 0)
       (.ite (piExIR (v# 3) (v# 4) 127#32 0#32) (piZeroIR (v# 5)) (piOneIR ws 0#32 fixDDIR)))⟩
 
 /-- The faithful `cospi`. -/
 def cospiAnyFn (ws : List (BitVec 64)) (name : String) : Fn1D := ⟨name,
   .ite (piLtIR (v# 0) wAnCosTiny)
     (.note (.rem "cos(pi*x) rounds to 1 or its neighbour below 2^-30.") (.f64 wAnOne))
-    (piRedCall (v# 0)
+    (piRedCall true (v# 0)
       (.ite (piExIR (v# 3) (v# 4) 127#32 64#32) (.f64 0) (piOneIR ws 64#32 fixDDIR)))⟩
 
 /-- The faithful `tanpi`. -/
 def tanpiAnyFn (ws : List (BitVec 64)) (name : String) : Fn1D := ⟨name,
   .ite (piLtIR (v# 0) wAnPiTiny)
     (.let_ "ux" (.bits64 (v# 0)) (tinyZCallP [.f64]))
-    (piRedCall (v# 0)
+    (piRedCall true (v# 0)
       (.ite (piExIR (v# 3) (v# 4) 63#32 0#32) (piTanIR (v# 5) (v# 4)) (piTwoIR ws fixDDIR)))⟩
 
 /-- The rounded `sinpi`. -/
 def sinpiAnyCRFn (ws : List (BitVec 64)) (name : String) : Fn1D := ⟨name,
-  piRedCall (v# 0)
+  piRedCall true (v# 0)
     (.ite (piExIR (v# 3) (v# 4) 127#32 0#32) piNaNIR (piOneIR ws 0#32 (zivDDIR wAnE)))⟩
 
 /-- The rounded `cospi`. -/
@@ -236,12 +237,12 @@ def cospiAnyCRFn (ws : List (BitVec 64)) (name : String) : Fn1D := ⟨name,
   .ite (piLtIR (v# 0) wAnCosTiny)
     (.note (.rem "cos(pi*x) is just below 1: 1 - 2^-60 rounds alike.")
       (.sub64 (.f64 wAnOne) (.f64 wAnEps)))
-    (piRedCall (v# 0)
+    (piRedCall true (v# 0)
       (.ite (piExIR (v# 3) (v# 4) 127#32 64#32) piNaNIR (piOneIR ws 64#32 (zivDDIR wAnE))))⟩
 
 /-- The rounded `tanpi`. -/
 def tanpiAnyCRFn (ws : List (BitVec 64)) (name : String) : Fn1D := ⟨name,
-  piRedCall (v# 0)
+  piRedCall true (v# 0)
     (.ite (piExIR (v# 3) (v# 4) 63#32 0#32) piNaNIR (piTwoIR ws (zivDDIR wTanE)))⟩
 
 /-! ## The programs compute the models -/
@@ -271,20 +272,20 @@ private theorem piTanIR_evalM {Γ : List Ty} (x : Exp Γ .f64) (k : Exp Γ .u32)
 
 private theorem piOne_fix (ws : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32) (x : Binary64)
     (off : BitVec 32) :
-    (piOneIR ws off fixDDIR).evalM m pool (.cons (piAnyRed m x).2.2.2.2
-        (.cons (piAnyRed m x).2.2.2.1 (.cons (piAnyRed m x).2.2.1 (.cons (piAnyRed m x).2.1
-          (.cons (piAnyRed m x).1 (.cons x .nil)))))) =
-      fixDD m (piHL ws m x off).1 (piHL ws m x off).2 := by
+    (piOneIR ws off fixDDIR).evalM m pool (.cons (piAnyRed m true x).2.2.2.2
+        (.cons (piAnyRed m true x).2.2.2.1 (.cons (piAnyRed m true x).2.2.1 (.cons (piAnyRed m true x).2.1
+          (.cons (piAnyRed m true x).1 (.cons x .nil)))))) =
+      fixDD m (piHL ws m true x off).1 (piHL ws m true x off).2 := by
   unfold piOneIR
   rw [anRowCall_evalM, fixDDIR_evalM]
   rfl
 
 private theorem piOne_ziv (ws : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32) (x : Binary64)
     (off : BitVec 32) (w : Nat) :
-    (piOneIR ws off (zivDDIR w)).evalM m pool (.cons (piAnyRed m x).2.2.2.2
-        (.cons (piAnyRed m x).2.2.2.1 (.cons (piAnyRed m x).2.2.1 (.cons (piAnyRed m x).2.1
-          (.cons (piAnyRed m x).1 (.cons x .nil)))))) =
-      zivDD m (ExecFloat.Binary.ofNatBits w) (piHL ws m x off).1 (piHL ws m x off).2 := by
+    (piOneIR ws off (zivDDIR w)).evalM m pool (.cons (piAnyRed m true x).2.2.2.2
+        (.cons (piAnyRed m true x).2.2.2.1 (.cons (piAnyRed m true x).2.2.1 (.cons (piAnyRed m true x).2.1
+          (.cons (piAnyRed m true x).1 (.cons x .nil)))))) =
+      zivDD m (ExecFloat.Binary.ofNatBits w) (piHL ws m true x off).1 (piHL ws m true x off).2 := by
   unfold piOneIR
   rw [anRowCall_evalM, zivDDIR_evalM]
   rfl
@@ -293,9 +294,9 @@ private theorem piTwo_eval (ws : List (BitVec 64)) (m : Mode) (pool : Nat → Bi
     (end_ : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .f64, .u32, .f64] .f64)
     (f : Binary64 → Binary64 → Binary64)
     (h : ∀ ρ, end_.evalM m pool ρ = f (ρ.get (.succ .zero)) (ρ.get .zero)) :
-    (piTwoIR ws end_).evalM m pool (.cons (piAnyRed m x).2.2.2.2
-        (.cons (piAnyRed m x).2.2.2.1 (.cons (piAnyRed m x).2.2.1 (.cons (piAnyRed m x).2.1
-          (.cons (piAnyRed m x).1 (.cons x .nil)))))) =
+    (piTwoIR ws end_).evalM m pool (.cons (piAnyRed m true x).2.2.2.2
+        (.cons (piAnyRed m true x).2.2.2.1 (.cons (piAnyRed m true x).2.2.1 (.cons (piAnyRed m true x).2.1
+          (.cons (piAnyRed m true x).1 (.cons x .nil)))))) =
       f (piQT ws m x).1 (piQT ws m x).2 := by
   unfold piTwoIR
   rw [anRowCall_evalM, anRowCall_evalM, qtCall_evalM, h]

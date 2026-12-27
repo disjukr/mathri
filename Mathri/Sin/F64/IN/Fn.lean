@@ -109,6 +109,49 @@ private theorem s64InFnG_run {fast : Exp [.u64, .u64, .f64] .f64} {F : Binary64 
   rw [hf]
   split_ifs <;> rfl
 
+/-- **The ends below `2^-26`**: `sin x` lies strictly between `x` and the next double toward zero, and is
+`x` itself at the zeros. -/
+theorem sin_tiny_ends {x : Binary64} (hx : Fin64 x) (ht : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 997 * 2 ^ 52) :
+    (val x = 0 → endsSF x (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x))) = (x, x)) ∧
+      EnclX (endsSF x (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x)))).1
+        (endsSF x (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x)))).2 (Real.sin (val x)) := by
+  have hax : ∀ x : Binary64, (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&&
+      0x7fffffffffffffff#64).toNat = ExecFloat.Binary.toNatBits x % 2 ^ 63 := by
+    intro x
+    rw [and_mask, BitVec.toNat_ofNat, Nat.mod_mod_of_dvd _ (by norm_num)]
+  have e26 : (2 : ℝ) ^ ((997 : ℕ) - 1023 : ℤ) = 1 / 2 ^ 26 := by norm_num
+  have fn := neg_fin hx
+  have vn := val_neg hx
+  by_cases h0 : val x = 0
+  · have hz : BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x)) &&& 0x7fffffffffffffff#64 = 0 := by
+      apply BitVec.eq_of_toNat_eq
+      rw [hax, show (0 : BitVec 64).toNat = 0 from rfl]
+      by_contra hc
+      exact absurd (by rw [vn, h0, neg_zero]) ((val_word_sign _ fn).2.2.1 hc)
+    have he := endsSF_zero_mag x hz
+    refine ⟨fun _ => he, ?_⟩
+    rw [he, h0, Real.sin_zero]
+    refine ⟨by rw [← h0]; exact encl_self hx, fun h => absurd rfl h, fun h => absurd h (lt_irrefl 0),
+      fun h => absurd h (lt_irrefl 0)⟩
+  refine ⟨fun h => absurd h h0, enclX_ends ?_⟩
+  have hlt := abs_lt_of_word hx (T := 997) (by norm_num) (by omega)
+  rw [e26] at hlt
+  have hrn := roundAt_sin_tiny64 (onGrid_val hx) h0 hlt
+  have hn : Nearest x (Real.sin (val x)) := nearest_of_rn hrn.symm
+  -- `sin x - x` has the sign of `-x`
+  have hpos : 0 < val x → Real.sin (val x) < val x := Real.sin_lt
+  have hneg : val x < 0 → val x < Real.sin (val x) := fun h => by
+    have := Real.sin_lt (neg_pos.2 h)
+    rw [Real.sin_neg] at this; linarith only [this]
+  have hne : Real.sin (val x) - val x ≠ 0 := by
+    rcases lt_or_gt_of_ne h0 with h | h
+    · linarith only [hneg h]
+    · linarith only [hpos h]
+  refine endsOK_of_near hx h0 hn (by rw [sub_self, abs_zero]; exact abs_pos.2 hne) ?_
+  refine signW_of_val fn (by rw [vn]; exact neg_ne_zero.2 h0) (fun h => ?_) (fun h => ?_)
+  · rw [vn] at h; linarith only [hneg (neg_pos.1 h)]
+  · rw [vn] at h; linarith only [hpos (neg_neg_iff_pos.1 h)]
+
 set_option maxRecDepth 10000 in
 /-- **The binary64 `sin_in`**, for a fast path that keeps `SinFastZOK` and an accurate path that is
 a strict truncation of `sin x` on the word of `x`. -/
@@ -125,43 +168,7 @@ theorem s64InFnG_spec {fast : Exp [.u64, .u64, .f64] .f64} {F : Binary64 → Bin
   have c1 : (0x7ff0000000000000#64).toNat = 2047 * 2 ^ 52 := rfl
   have c2 : (0x3e50000000000000#64).toNat = 997 * 2 ^ 52 := rfl
   have e26 : (2 : ℝ) ^ ((997 : ℕ) - 1023 : ℤ) = 1 / 2 ^ 26 := by norm_num
-  -- the tiny inputs
-  have tiny : ∀ x : Binary64, Fin64 x → ExecFloat.Binary.toNatBits x % 2 ^ 63 < 997 * 2 ^ 52 →
-      (val x = 0 → endsSF x (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x))) = (x, x)) ∧
-      EnclX (endsSF x (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x)))).1
-        (endsSF x (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x)))).2 (Real.sin (val x)) := by
-    intro x hx ht
-    have fn := neg_fin hx
-    have vn := val_neg hx
-    by_cases h0 : val x = 0
-    · have hz : BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (-x)) &&& 0x7fffffffffffffff#64 = 0 := by
-        apply BitVec.eq_of_toNat_eq
-        rw [hax, show (0 : BitVec 64).toNat = 0 from rfl]
-        by_contra hc
-        exact absurd (by rw [vn, h0, neg_zero]) ((val_word_sign _ fn).2.2.1 hc)
-      have he := endsSF_zero_mag x hz
-      refine ⟨fun _ => he, ?_⟩
-      rw [he, h0, Real.sin_zero]
-      refine ⟨by rw [← h0]; exact encl_self hx, fun h => absurd rfl h, fun h => absurd h (lt_irrefl 0),
-        fun h => absurd h (lt_irrefl 0)⟩
-    refine ⟨fun h => absurd h h0, enclX_ends ?_⟩
-    have hlt := abs_lt_of_word hx (T := 997) (by norm_num) (by omega)
-    rw [e26] at hlt
-    have hrn := roundAt_sin_tiny64 (onGrid_val hx) h0 hlt
-    have hn : Nearest x (Real.sin (val x)) := nearest_of_rn hrn.symm
-    -- `sin x - x` has the sign of `-x`
-    have hpos : 0 < val x → Real.sin (val x) < val x := Real.sin_lt
-    have hneg : val x < 0 → val x < Real.sin (val x) := fun h => by
-      have := Real.sin_lt (neg_pos.2 h)
-      rw [Real.sin_neg] at this; linarith only [this]
-    have hne : Real.sin (val x) - val x ≠ 0 := by
-      rcases lt_or_gt_of_ne h0 with h | h
-      · linarith only [hneg h]
-      · linarith only [hpos h]
-    refine endsOK_of_near hx h0 hn (by rw [sub_self, abs_zero]; exact abs_pos.2 hne) ?_
-    refine signW_of_val fn (by rw [vn]; exact neg_ne_zero.2 h0) (fun h => ?_) (fun h => ?_)
-    · rw [vn] at h; linarith only [hneg (neg_pos.1 h)]
-    · rw [vn] at h; linarith only [hpos (neg_neg_iff_pos.1 h)]
+  have tiny := fun (x : Binary64) => @sin_tiny_ends x
   refine ⟨fun x hx => ?_, fun x hx => ?_, fun x hx h0 => ?_⟩
   · have hfw := (fin_iff_word64 x).1 hx
     have hw := toNatBits_lt64 x

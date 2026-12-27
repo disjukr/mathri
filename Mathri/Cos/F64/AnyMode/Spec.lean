@@ -35,6 +35,26 @@ private theorem sin_row (x : ℝ) : Real.sin (x + (64#32).toNat * Real.pi / 128)
   rw [show x + (64#32).toNat * Real.pi / 128 = x + Real.pi / 2 by
     rw [show (64#32).toNat = 64 from rfl]; push_cast; ring, Real.sin_add_pi_div_two]
 
+/-- Below `2^-27`, `1` is within an ulp of `cos x`. -/
+theorem cos_tiny_ulp {x : Binary64} (hb : |val x| < 1 / 2 ^ 27) :
+    Fin64 (ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) ∧
+      |val (ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) - Real.cos (val x)| ≤
+        ulp (Real.cos (val x)) := by
+  obtain ⟨f1, v1⟩ := of_decodes (w := 0x3ff0000000000000) (q := 1) (by decide +kernel)
+  refine ⟨f1, ?_⟩
+  rw [v1]
+  have h1 := Real.one_sub_sq_div_two_le_cos (x := val x)
+  have h2 := Real.cos_le_one (val x)
+  have h3 : val x ^ 2 ≤ 1 / 2 ^ 54 := by
+    rw [← sq_abs]
+    calc |val x| ^ 2 ≤ (1 / 2 ^ 27) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hb.le 2
+      _ = _ := by norm_num
+  refine le_trans ?_ (ulp_ge _)
+  push_cast
+  rw [abs_of_nonneg (by linarith only [h2]), abs_of_nonneg (by linarith only [h1, h3]),
+    show (2 : ℝ) ^ (-53 : ℤ) = 1 / 2 ^ 53 by norm_num]
+  linarith only [h1, h3]
+
 /-- **`cos` in the directed modes**, faithful. -/
 theorem anCos_spec {T : D1Tab} (hok : T.ok = true)
     (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) {m : Mode}
@@ -45,21 +65,7 @@ theorem anCos_spec {T : D1Tab} (hok : T.ok = true)
   by_cases h : alt64Cond wAnLo x
   · rw [anF_lo h]
     simp only [ite_true]
-    obtain ⟨f1, v1⟩ := of_decodes (w := 0x3ff0000000000000) (q := 1) (by decide +kernel)
-    refine ⟨f1, ?_⟩
-    rw [v1]
-    have hb := (anLo_cond hx).1 h
-    have h1 := Real.one_sub_sq_div_two_le_cos (x := val x)
-    have h2 := Real.cos_le_one (val x)
-    have h3 : val x ^ 2 ≤ 1 / 2 ^ 54 := by
-      rw [← sq_abs]
-      calc |val x| ^ 2 ≤ (1 / 2 ^ 27) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hb.le 2
-        _ = _ := by norm_num
-    refine le_trans ?_ (ulp_ge _)
-    push_cast
-    rw [abs_of_nonneg (by linarith only [h2]), abs_of_nonneg (by linarith only [h1, h3]),
-      show (2 : ℝ) ^ (-53 : ℤ) = 1 / 2 ^ 53 by norm_num]
-    linarith only [h1, h3]
+    exact cos_tiny_ulp ((anLo_cond hx).1 h)
   · have hlo := (anLo_cond hx).2 h
     obtain ⟨h1, h2⟩ := cos_low (onGrid_val hx) hhi
     have := anFix_near hok hcr hm 64#32 hx hlo hhi (by rwa [sin_row]) (by rwa [sin_row])
@@ -78,28 +84,36 @@ theorem anCos_cr {T : D1Tab} (hok : T.ok = true)
   have := anZiv_near hok hcr m 64#32 hx ((anLo_cond hx).2 hl) hhi (by rwa [sin_row]) (by rwa [sin_row])
   rwa [sin_row] at this
 
-/-- A program of `cos` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `anFn` on `|x| < 2^29`
-(`Mathri.AltMode64`). -/
-theorem cos_alt64_spec {f : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : CosSpec64 f.run p) {T : D1Tab}
-    (hok : T.ok = true) (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (name : String)
-    (m : Mode) (hm : m.InC) : CosSpec64 (f.runAlt64 (anFn T.ws true name) wAnHi m) p := by
+/-- A program of `cos` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `g` where `|x|`'s word is
+below `b`, `g` faithful there (`Mathri.AltMode64`). -/
+theorem cos_alt64_of {f g : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : CosSpec64 f.run p) {b : BitVec 64} {m : Mode}
+    (hm : m.InC) (hg : (m = .down ∨ m = .up ∨ m = .towardZero) → ∀ {x : Binary64}, alt64Cond b x →
+      Fin64 x ∧ Fin64 (g.runM m x) ∧ |val (g.runM m x) - Real.cos (val x)| ≤ ulp (Real.cos (val x))) :
+    CosSpec64 (f.runAlt64 g b m) p := by
   obtain ⟨h1, h2⟩ := hf
-  have key : ∀ x, f.runAlt64 (anFn T.ws true name) wAnHi m x = f.run x ∨
-      (alt64Cond wAnHi x ∧ (m = .down ∨ m = .up ∨ m = .towardZero) ∧
-        f.runAlt64 (anFn T.ws true name) wAnHi m x = anF T.ws true m x) := by
+  have key : ∀ x, f.runAlt64 g b m x = f.run x ∨
+      (alt64Cond b x ∧ (m = .down ∨ m = .up ∨ m = .towardZero) ∧ f.runAlt64 g b m x = g.runM m x) := by
     intro x
     unfold Fn1D.runAlt64
     split_ifs with h
-    · exact .inr ⟨h.2, hm.resolve_left h.1, anFn_runM ..⟩
+    · exact .inr ⟨h.2, hm.resolve_left h.1, rfl⟩
     · exact .inl rfl
   refine ⟨fun x hx => ?_, fun x hx => ?_⟩
   · rcases key x with h | ⟨hc, hd, h⟩ <;> rw [h]
     · exact h1 x hx
-    · obtain ⟨g1, g2⟩ := anCos_spec hok hcr hd hc
+    · obtain ⟨-, g1, g2⟩ := hg hd hc
       refine ⟨g1, g2.trans (le_mul_of_one_le_left ?_ (one_le_zpow₀ (by norm_num) hp))⟩
       exact (mul_nonneg (by positivity) (abs_nonneg _)).trans (ulp_ge _)
-  · rcases key x with h | ⟨hc, -, -⟩
+  · rcases key x with h | ⟨hc, hd, -⟩
     · rw [h]; exact h2 x hx
-    · exact absurd (anHi_cond hc).1 hx
+    · exact absurd (hg hd hc).1 hx
+
+/-- A program of `cos` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `anFn` on `|x| < 2^29`
+(`Mathri.AltMode64`). -/
+theorem cos_alt64_spec {f : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : CosSpec64 f.run p) {T : D1Tab}
+    (hok : T.ok = true) (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (name : String)
+    (m : Mode) (hm : m.InC) : CosSpec64 (f.runAlt64 (anFn T.ws true name) wAnHi m) p :=
+  cos_alt64_of hp hf hm fun hd x hc => by
+    rw [anFn_runM]; exact ⟨(anHi_cond hc).1, anCos_spec hok hcr hd hc⟩
 
 end Mathri.Cos

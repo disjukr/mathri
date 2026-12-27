@@ -101,6 +101,42 @@ private theorem cos_lt_one_tiny {x : ℝ} (h0 : x ≠ 0) (hx : |x| < 1 / 2 ^ 27)
     (by linarith only [hpi, h1.2])).1 h
 
 set_option maxRecDepth 10000 in
+/-- **The ends below `2^-27`**: `cos x` lies strictly between `1` and the double below it, and is `1` at the
+zeros. -/
+theorem cos_tiny_ends {x : Binary64} (hx : Fin64 x) (ht : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 996 * 2 ^ 52) :
+    EnclX (endsSF (ExecFloat.Binary.ofNatBits wONE) ((BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&&
+        0x7fffffffffffffff#64) ||| 0x8000000000000000#64)).1
+      (endsSF (ExecFloat.Binary.ofNatBits wONE) ((BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&&
+        0x7fffffffffffffff#64) ||| 0x8000000000000000#64)).2 (Real.cos (val x)) := by
+  have e27 : (2 : ℝ) ^ ((996 : ℕ) - 1023 : ℤ) = 1 / 2 ^ 27 := by norm_num
+  obtain ⟨f1, v1⟩ := d5_one
+  have v1' : val (ExecFloat.Binary.ofNatBits wONE : Binary64) = 1 := by rw [v1]; norm_num
+  set e := (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64) |||
+    0x8000000000000000#64 with he
+  have hem : (e &&& 0x7fffffffffffffff#64).toNat = ExecFloat.Binary.toNatBits x % 2 ^ 63 := by
+    rw [he, mag_or_sign_mag64, word64_abs_toNat]
+  have hsx := val_word_sign x hx
+  by_cases h0 : val x = 0
+  · have hz : e &&& 0x7fffffffffffffff#64 = 0 := by
+      apply BitVec.eq_of_toNat_eq
+      rw [hem, show (0 : BitVec 64).toNat = 0 from rfl]
+      by_contra hc
+      exact hsx.2.2.1 hc h0
+    rw [endsSF_zero_mag _ hz, h0, Real.cos_zero]
+    refine ⟨by rw [← v1']; exact encl_self f1, fun h => absurd rfl h,
+      fun _ _ h => absurd h (by rw [v1']; norm_num), fun h => absurd h (by norm_num)⟩
+  have hlt := abs_lt_of_word hx (T := 996) (by norm_num) (by omega)
+  rw [e27] at hlt
+  have hcos := cos_lt_one_tiny h0 hlt
+  have hn : Nearest (ExecFloat.Binary.ofNatBits wONE) (Real.cos (val x)) :=
+    nearest_of_rn (by rw [v1', roundAt_cos_tiny64 hlt])
+  refine enclX_ends (endsOK_of_near f1 (by rw [v1']; norm_num) hn
+    (by rw [sub_self, abs_zero, v1']; exact abs_pos.2 (by linarith only [hcos])) ⟨fun h => ?_,
+      fun _ h => ?_, fun _ _ => by rw [v1']; linarith only [hcos]⟩)
+  · exact absurd (by rw [← hem, h]; rfl) (fun h' => h0 (hsx.2.2.2 h'))
+  · exact absurd h (by rw [he]; exact mag_or_sign_ge64 _)
+
+set_option maxRecDepth 10000 in
 /-- **The binary64 `cos_in`**, for a fast path that keeps `CosFastZOK` and an accurate path that is
 a strict truncation of `cos x` on the word of `x`. -/
 theorem c64CosInFnG_spec {fast : Exp [.u64, .u64, .f64] .f64} {F : Binary64 → Binary64}
@@ -123,32 +159,7 @@ theorem c64CosInFnG_spec {fast : Exp [.u64, .u64, .f64] .f64} {F : Binary64 → 
     by_cases ht : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 996 * 2 ^ 52
     · -- tiny: the ends around `1`
       simp only [ht, ↓reduceIte]
-      obtain ⟨f1, v1⟩ := d5_one
-      have v1' : val (ExecFloat.Binary.ofNatBits wONE : Binary64) = 1 := by rw [v1]; norm_num
-      set e := (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64) |||
-        0x8000000000000000#64 with he
-      have hem : (e &&& 0x7fffffffffffffff#64).toNat = ExecFloat.Binary.toNatBits x % 2 ^ 63 := by
-        rw [he, mag_or_sign_mag64, word64_abs_toNat]
-      have hsx := val_word_sign x hx
-      by_cases h0 : val x = 0
-      · have hz : e &&& 0x7fffffffffffffff#64 = 0 := by
-          apply BitVec.eq_of_toNat_eq
-          rw [hem, show (0 : BitVec 64).toNat = 0 from rfl]
-          by_contra hc
-          exact hsx.2.2.1 hc h0
-        rw [endsSF_zero_mag _ hz, h0, Real.cos_zero]
-        refine ⟨by rw [← v1']; exact encl_self f1, fun h => absurd rfl h,
-          fun _ _ h => absurd h (by rw [v1']; norm_num), fun h => absurd h (by norm_num)⟩
-      have hlt := abs_lt_of_word hx (T := 996) (by norm_num) (by omega)
-      rw [e27] at hlt
-      have hcos := cos_lt_one_tiny h0 hlt
-      have hn : Nearest (ExecFloat.Binary.ofNatBits wONE) (Real.cos (val x)) :=
-        nearest_of_rn (by rw [v1', roundAt_cos_tiny64 hlt])
-      refine enclX_ends (endsOK_of_near f1 (by rw [v1']; norm_num) hn
-        (by rw [sub_self, abs_zero, v1']; exact abs_pos.2 (by linarith only [hcos])) ⟨fun h => ?_,
-          fun _ h => ?_, fun _ _ => by rw [v1']; linarith only [hcos]⟩)
-      · exact absurd (by rw [← hem, h]; rfl) (fun h' => h0 (hsx.2.2.2 h'))
-      · exact absurd h (by rw [he]; exact mag_or_sign_ge64 _)
+      exact cos_tiny_ends hx ht
     simp only [ht, ↓reduceIte]
     have hlo := (le_abs_of_word hx (T := 996) (by norm_num) (by omega)).1
     rw [e27] at hlo

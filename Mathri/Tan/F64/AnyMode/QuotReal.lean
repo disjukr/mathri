@@ -22,7 +22,7 @@ theorem qt_real {S C N D ri q a b num t e1 e2 : ℝ} (hS : S ≠ 0) (hC : C ≠ 
     (hq : |q - N * ri| ≤ 1 / 2 ^ 51 * |N * ri|)
     (ha : |a - (N - q * D)| ≤ 1 / 2 ^ 51 * |N - q * D| + 1 / 2 ^ 150 * |S|)
     (hb : |b - (a + e1)| ≤ 1 / 2 ^ 51 * |a + e1| + 1 / 2 ^ 150 * |S|)
-    (hn : |num - (-q * e2 + b)| ≤ 1 / 2 ^ 51 * |-q * e2 + b| + 1 / 2 ^ 150 * |S|)
+    (hn : |num - (-q * e2 + b)| ≤ 1 / 2 ^ 51 * |-q * e2 + b| + 1 / 2 ^ 101 * |S|)
     (ht : |t - num * ri| ≤ 1 / 2 ^ 51 * |num * ri| + 1 / 2 ^ 150 * |S / C|) :
     |q + t - S / C| ≤ 1 / 2 ^ 94 * |S / C| ∧ |t| ≤ 1 / 2 ^ 46 * |S / C| := by
   have hS0 : 0 < |S| := abs_pos.2 hS
@@ -105,7 +105,7 @@ theorem qt_real {S C N D ri q a b num t e1 e2 : ℝ} (hS : S ≠ 0) (hC : C ≠ 
     rw [e]
     refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
     linarith only [hqe, hb', hae, hS0]
-  have hn' : |num - (-q * e2 + b)| ≤ 18 / 2 ^ 102 * |S| := by
+  have hn' : |num - (-q * e2 + b)| ≤ 19 / 2 ^ 102 * |S| := by
     linarith only [hn, hqb, hS0]
   -- `num` against `S - q·C`
   have hΔ : |num - (S - q * C)| ≤ 50 / 2 ^ 102 * |S| := by

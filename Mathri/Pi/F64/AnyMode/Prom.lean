@@ -146,7 +146,7 @@ theorem sinpiAnyCR_spec {T : D1Tab} (hok : T.ok = true)
     sinpiAnyCR T.ws m x = ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat ∨
       IsRound m (Real.sin (Real.pi * val x)) (sinpiAnyCR T.ws m x) := by
   obtain ⟨hx, hhi⟩ := piHi_cond hc
-  obtain ⟨ex, val_⟩ := sinpi_near hok hcr m hx (pi_not_tiny hx hl) hhi
+  obtain ⟨ex, val_⟩ := sinpi_near hok hcr m true hx (.inr (pi_not_tiny hx hl)) hhi
   unfold sinpiAnyCR
   split_ifs with h
   · exact .inl rfl
@@ -160,11 +160,11 @@ theorem tanpiAnyCR_spec {T : D1Tab} (hok : T.ok = true)
     tanpiAnyCR T.ws m x = ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat ∨
       IsRound m (Real.tan (Real.pi * val x)) (tanpiAnyCR T.ws m x) := by
   obtain ⟨hx, hhi⟩ := piHi_cond hc
-  obtain ⟨ex, -, val_⟩ := tanpi_near hok hcr m hx (pi_not_tiny hx hl) hhi
+  obtain ⟨ex, -, val_⟩ := tanpi_near hok hcr m true hx (.inr (pi_not_tiny hx hl)) hhi
   unfold tanpiAnyCR
   split_ifs with h
   · exact .inl rfl
-  obtain ⟨fq, ft, e1, e2, y1, y2⟩ := val_ (fun j hj => h (ex.2 ⟨j, by rw [← hj]; ring⟩))
+  obtain ⟨fq, ft, e1, e2, y1, y2⟩ := val_ (fun j hj => h (ex.2 ⟨j, by rw [← hj]; ring⟩)) (piQT T.ws m x) rfl
   obtain ⟨-, fE, vE⟩ := pi_wE
   refine zivDD_spec m fq ft fE vE (by norm_num) (B := 673 / 2 ^ 69) (by norm_num) (by norm_num) e1
     (e2.trans (mul_le_mul_of_nonneg_right (by norm_num) (abs_nonneg _))) ?_ ?_
@@ -279,7 +279,7 @@ theorem cospiAnyCR_spec {T : D1Tab} (hok : T.ok = true)
     · exact (Real.abs_cos_le_one _).trans (one_le_zpow₀ (by norm_num) (by norm_num))
   · rw [ite_eq_right h]
     have hlo : 1 / 2 ^ 60 ≤ |val x| := le_trans (by norm_num) ((piCos_cond hx).2 h)
-    obtain ⟨ex, val_⟩ := cospi_near hok hcr m hx hlo hhi
+    obtain ⟨ex, val_⟩ := cospi_near hok hcr m true hx (.inr hlo) hhi
     split_ifs with h'
     · exact .inl rfl
     · obtain ⟨f1, f2, e1, e2, low⟩ := val_ (fun n hn => h' (ex.2 ⟨n, hn⟩))

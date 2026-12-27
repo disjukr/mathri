@@ -54,8 +54,10 @@ theorem qkM_c {ρ X r z z4 q1 q c : ℝ} (hX : X = ρ * ρ) (h1 : X ≤ 1 / 6561
     (hr : |r - ρ| ≤ 3 / 2 * (1 / 4503599627370496) * |ρ| + 1 / 2 ^ 190)
     (ez : |z - r * r| ≤ 1 / 4503599627370496 * |r * r| + 1 / 2 ^ 200)
     (e4 : |z4 - z * z| ≤ 1 / 4503599627370496 * |z * z| + 1 / 2 ^ 200)
-    (eq1 : |q1 - (z * qkC4 + -1 / 2)| ≤ 1 / 4503599627370496 * |z * qkC4 + -1 / 2| + 1 / 2 ^ 200)
-    (eq : |q - (z4 * qkC6 + q1)| ≤ 1 / 4503599627370496 * |z4 * qkC6 + q1| + 1 / 2 ^ 200)
+    (eq1 : |q1 - (z * qkC4 + -1 / 2)| ≤ 1 / 4503599627370496 * |z * qkC4 + -1 / 2| +
+      1001 / 1000 * (1 / 4503599627370496) * |z * qkC4| + 1 / 2 ^ 200)
+    (eq : |q - (z4 * qkC6 + q1)| ≤ 1 / 4503599627370496 * |z4 * qkC6 + q1| +
+      1001 / 1000 * (1 / 4503599627370496) * |z4 * qkC6| + 1 / 2 ^ 200)
     (ec : |c - z * q| ≤ 1 / 4503599627370496 * |z * q| + 1 / 2 ^ 200) :
     |c - (Real.cos ρ - 1)| ≤ 18 / 5 * (1 / 4503599627370496) * X + 1 / 2 ^ 180 ∧
       |c| ≤ 5001 / 10000 * X + 1 / 2 ^ 180 := by
@@ -82,11 +84,11 @@ theorem qkM_c {ρ X r z z4 q1 q c : ℝ} (hX : X = ρ * ρ) (h1 : X ≤ 1 / 6561
   have m1 : |z * C4 + -1 / 2| ≤ 1 / 2 + 1 / 100000 := by
     refine (abs_add_le _ _).trans ?_
     rw [show |(-1 / 2 : ℝ)| = 1 / 2 by norm_num]; linarith only [g1]
-  have b1 : |q1| ≤ 1 / 2 + 1 / 90000 := by have := abs_le_of_sub eq1; linarith only [this, m1]
+  have b1 : |q1| ≤ 1 / 2 + 1 / 90000 := by have := abs_le_of_sub eq1; linarith only [this, m1, g1]
   have g2 := pm f4 c6
   have m2 : |z4 * C6 + q1| ≤ 1 / 2 + 1 / 80000 := by
     refine (abs_add_le _ _).trans ?_; linarith only [g2, b1]
-  have b2 : |q| ≤ 1 / 2 + 1 / 70000 := by have := abs_le_of_sub eq; linarith only [this, m2]
+  have b2 : |q| ≤ 1 / 2 + 1 / 70000 := by have := abs_le_of_sub eq; linarith only [this, m2, g2]
   -- `q` against the polynomial's factor
   have k1 := pm hzX c4
   have k2 := pm d4 c6
@@ -94,7 +96,7 @@ theorem qkM_c {ρ X r z z4 q1 q c : ℝ} (hX : X = ρ * ρ) (h1 : X ≤ 1 / 6561
     have e : q - (-1 / 2 + X * C4 + X * X * C6) = (q - (z4 * C6 + q1)) + (q1 - (z * C4 + -1 / 2)) +
         (z - X) * C4 + (z4 - X * X) * C6 := by ring
     rw [e]; refine (abs_add4 _ _ _ _).trans ?_
-    linarith only [eq, eq1, m1, m2, k1, k2]
+    linarith only [eq, eq1, m1, m2, k1, k2, g1, g2]
   -- `c`
   have hzq := pm hzb b2
   have dc : |z * q - X * (-1 / 2 + X * C4 + X * X * C6)| ≤
@@ -116,11 +118,14 @@ theorem qkM_v {ρ X L r z r3 p1 p2 v : ℝ} (hX : X = ρ * ρ) (h1 : X ≤ 1 / 6
     (hr : |r - ρ| ≤ 3 / 2 * (1 / 4503599627370496) * |ρ| + 1 / 2 ^ 190)
     (ez : |z - r * r| ≤ 1 / 4503599627370496 * |r * r| + 1 / 2 ^ 200)
     (e3 : |r3 - r * z| ≤ 1 / 4503599627370496 * |r * z| + 1 / 2 ^ 200)
-    (ep1 : |p1 - (z * qkS7 + qkS5)| ≤ 1 / 4503599627370496 * |z * qkS7 + qkS5| + 1 / 2 ^ 200)
-    (ep2 : |p2 - (z * p1 + qkS3)| ≤ 1 / 4503599627370496 * |z * p1 + qkS3| + 1 / 2 ^ 200)
-    (ev : |v - (r3 * p2 + L)| ≤ 1 / 4503599627370496 * |r3 * p2 + L| + 1 / 2 ^ 200) :
+    (ep1 : |p1 - (z * qkS7 + qkS5)| ≤ 1 / 4503599627370496 * |z * qkS7 + qkS5| +
+      1001 / 1000 * (1 / 4503599627370496) * |z * qkS7| + 1 / 2 ^ 200)
+    (ep2 : |p2 - (z * p1 + qkS3)| ≤ 1 / 4503599627370496 * |z * p1 + qkS3| +
+      1001 / 1000 * (1 / 4503599627370496) * |z * p1| + 1 / 2 ^ 200)
+    (ev : |v - (r3 * p2 + L)| ≤ 1 / 4503599627370496 * |r3 * p2 + L| +
+      1001 / 1000 * (1 / 4503599627370496) * |r3 * p2| + 1 / 2 ^ 200) :
     |v - (Real.sin ρ - ρ + L)| ≤
-        1 / 4503599627370496 * (17 / 10 * (|ρ| * X) + |L|) + 1 / 2 ^ 180 ∧
+        1 / 4503599627370496 * (19 / 10 * (|ρ| * X) + |L|) + 1 / 2 ^ 180 ∧
       |v| ≤ 1669 / 10000 * (|ρ| * X) + (1 + 1 / 2 ^ 49) * |L| + 1 / 2 ^ 180 := by
   have h0 : 0 ≤ X := hX ▸ mul_self_nonneg ρ
   have hρ0 := abs_nonneg ρ
@@ -143,19 +148,19 @@ theorem qkM_v {ρ X L r z r3 p1 p2 v : ℝ} (hX : X = ρ * ρ) (h1 : X ≤ 1 / 6
   -- the polynomial
   have g1 := pm hzb' s7
   have m1 : |z * S7 + S5| ≤ 1 / 118 := (abs_add_le _ _).trans (by linarith only [g1, s5])
-  have b1 : |p1| ≤ 1 / 117 := by have := abs_le_of_sub ep1; linarith only [this, m1]
+  have b1 : |p1| ≤ 1 / 117 := by have := abs_le_of_sub ep1; linarith only [this, m1, g1]
   have g2 := pm hzb' b1
   have m2 : |z * p1 + S3| ≤ 1 / 6 + 1 / 700000 := (abs_add_le _ _).trans (by linarith only [g2, s3])
-  have b2 : |p2| ≤ 1 / 6 + 1 / 600000 := by have := abs_le_of_sub ep2; linarith only [this, m2]
+  have b2 : |p2| ≤ 1 / 6 + 1 / 600000 := by have := abs_le_of_sub ep2; linarith only [this, m2, g2]
   have d1 : |p1 - (S5 + X * S7)| ≤ 1 / 2 ^ 58 := by
     have k := pm hzX s7
     have e : p1 - (S5 + X * S7) = (p1 - (z * S7 + S5)) + (z - X) * S7 := by ring
-    rw [e]; refine (abs_add_le _ _).trans ?_; linarith only [ep1, m1, k]
+    rw [e]; refine (abs_add_le _ _).trans ?_; linarith only [ep1, m1, k, g1]
   have d2 : |p2 - (S3 + X * (S5 + X * S7))| ≤ 1 / 4503599627370496 * (17 / 100) := by
     have k := err_mul hzX d1 (hXa.trans h1) b1
     have e : p2 - (S3 + X * (S5 + X * S7)) =
         (p2 - (z * p1 + S3)) + (z * p1 - X * (S5 + X * S7)) := by ring
-    rw [e]; refine (abs_add_le _ _).trans ?_; linarith only [ep2, m2, k]
+    rw [e]; refine (abs_add_le _ _).trans ?_; linarith only [ep2, m2, k, g2]
   -- `r3 ≈ ρ·X`
   have hrz : |r * z - ρ * X| ≤ 552 / 100 * (1 / 4503599627370496) * (|ρ| * X) + 1 / 2 ^ 187 := by
     have k := err_mul hr hz (le_refl |ρ|) hzb
@@ -180,8 +185,8 @@ theorem qkM_v {ρ X L r z r3 p1 p2 v : ℝ} (hX : X = ρ * ρ) (h1 : X ≤ 1 / 6
         (r3 * p2 - ρ * X * (S3 + X * (S5 + X * S7))) -
         (Real.sin ρ - ρ - ρ * X * (S3 + X * (S5 + X * S7))) := by ring
     rw [e]; refine (abs_sub _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
-    linarith only [ev, m4, k, hP, hP0]
-  · have := abs_le_of_sub ev; linarith only [this, m4, hP0, hL0]
+    linarith only [ev, m4, m3, k, hP, hP0]
+  · have := abs_le_of_sub ev; linarith only [this, m4, m3, hP0, hL0]
 
 /-! ## The whole kernel -/
 
@@ -195,17 +200,21 @@ theorem qkM_real {S C SH SL CH CL H L ρ X c v p pe h he a1 a2 lo m l : ℝ}
     (hc : |c - (Real.cos ρ - 1)| ≤ 18 / 5 * (1 / 4503599627370496) * X + 1 / 2 ^ 180)
     (hcb : |c| ≤ 5001 / 10000 * X + 1 / 2 ^ 180)
     (hv : |v - (Real.sin ρ - ρ + L)| ≤
-      1 / 4503599627370496 * (17 / 10 * (|ρ| * X) + |L|) + 1 / 2 ^ 180)
+      1 / 4503599627370496 * (19 / 10 * (|ρ| * X) + |L|) + 1 / 2 ^ 180)
     (hvb : |v| ≤ 1669 / 10000 * (|ρ| * X) + (1 + 1 / 2 ^ 49) * |L| + 1 / 2 ^ 180)
     (ep : |p - CH * H| ≤ 1 / 4503599627370496 * |CH * H| + 1 / 2 ^ 200) (hpe : pe = CH * H - p)
-    (eh : |h - (SH + p)| ≤ 1 / 4503599627370496 * |SH + p| + 1 / 2 ^ 200) (ehe : |he - (SH + p - h)| ≤ 1 / 4503599627370496 * |SH + p - h| + 1 / 2 ^ 200)
+    (eh : |h - (SH + p)| ≤ 1 / 4503599627370496 * |SH + p| + 1 / 2 ^ 200)
+    (ehe : |he - (SH + p - h)| ≤ 1 / 4503599627370496 * |SH + p - h| + 1 / 2 ^ 200)
     (ea1 : |a1 - (he + SL)| ≤ 1 / 4503599627370496 * |he + SL| + 1 / 2 ^ 200)
-    (ea2 : |a2 - (CL * H + pe)| ≤ 1 / 4503599627370496 * |CL * H + pe| + 1 / 2 ^ 200)
+    (ea2 : |a2 - (CL * H + pe)| ≤ 1 / 4503599627370496 * |CL * H + pe| +
+      1001 / 1000 * (1 / 4503599627370496) * |CL * H| + 1 / 2 ^ 200)
     (elo : |lo - (a1 + a2)| ≤ 1 / 4503599627370496 * |a1 + a2| + 1 / 2 ^ 200)
-    (em : |m - (SH * c + lo)| ≤ 1 / 4503599627370496 * |SH * c + lo| + 1 / 2 ^ 200)
-    (el : |l - (CH * v + m)| ≤ 1 / 4503599627370496 * |CH * v + m| + 1 / 2 ^ 200) :
+    (em : |m - (SH * c + lo)| ≤ 1 / 4503599627370496 * |SH * c + lo| +
+      1001 / 1000 * (1 / 4503599627370496) * |SH * c| + 1 / 2 ^ 200)
+    (el : |l - (CH * v + m)| ≤ 1 / 4503599627370496 * |CH * v + m| +
+      1001 / 1000 * (1 / 4503599627370496) * |CH * v| + 1 / 2 ^ 200) :
     |h + l - (S * Real.cos ρ + C * Real.sin ρ)| ≤
-        1 / 4503599627370496 * (563 / 100 * (|S| * X) + 221 / 100 * (|ρ| * X) + 41 / 10 * |L|) +
+        1 / 4503599627370496 * (614 / 100 * (|S| * X) + 258 / 100 * (|ρ| * X) + 511 / 100 * |L|) +
           1 / 2 ^ 94 * (|S| + |ρ|) + 1 / 2 ^ 170 ∧
       |l| ≤ 502 / 1000 * (|S| * X) + 168 / 1000 * (|ρ| * X) + 101 / 100 * |L| +
         1 / 2 ^ 45 * (|S| + |ρ|) + 1 / 2 ^ 170 := by
@@ -253,7 +262,7 @@ theorem qkM_real {S C SH SL CH CL H L ρ X c v p pe h he a1 a2 lo m l : ℝ}
   have ma2 : |CL * H + pe| ≤ 1 / 2 ^ 50 * |H| + 1 / 2 ^ 200 :=
     (abs_add_le _ _).trans (by linarith only [hCLH, hpeb, abs_nonneg H])
   have ba2 : |a2| ≤ 1 / 2 ^ 49 * |H| + 1 / 2 ^ 198 := by
-    have := abs_le_of_sub ea2; linarith only [this, ma2, abs_nonneg H]
+    have := abs_le_of_sub ea2; linarith only [this, ma2, hCLH, abs_nonneg H]
   have mlo : |a1 + a2| ≤ 1 / 2 ^ 46 * (|S| + |H|) + 1 / 2 ^ 195 :=
     (abs_add_le _ _).trans (by linarith only [ba1, ba2, hS0, abs_nonneg H])
   have blo : |lo| ≤ 101 / 100 * (1 / 2 ^ 46) * (|S| + |H|) + 1 / 2 ^ 194 := by
@@ -262,7 +271,7 @@ theorem qkM_real {S C SH SL CH CL H L ρ X c v p pe h he a1 a2 lo m l : ℝ}
     rw [show lo - (SH + p - h + SL + (CL * H + pe)) = (lo - (a1 + a2)) + (a1 - (he + SL)) +
       (a2 - (CL * H + pe)) + (he - (SH + p - h)) by ring]
     refine (abs_add4 _ _ _ _).trans ?_
-    linarith only [elo, ea1, ea2, ehe, hhd, ma1, ma2, mlo, hS0, abs_nonneg H]
+    linarith only [elo, ea1, ea2, ehe, hhd, ma1, ma2, mlo, hCLH, hS0, abs_nonneg H]
   -- the two products of size `X`
   have hSHc : |SH * c| ≤ 50011 / 100000 * (|S| * X) + 1 / 2 ^ 179 := by
     refine (pm hSHb hcb).trans ?_
@@ -271,7 +280,7 @@ theorem qkM_real {S C SH SL CH CL H L ρ X c v p pe h he a1 a2 lo m l : ℝ}
   have mm : |SH * c + lo| ≤ 50011 / 100000 * (|S| * X) + 101 / 100 * (1 / 2 ^ 46) * (|S| + |H|) +
       1 / 2 ^ 178 := (abs_add_le _ _).trans (by linarith only [hSHc, blo])
   have bm : |m| ≤ 50012 / 100000 * (|S| * X) + 102 / 100 * (1 / 2 ^ 46) * (|S| + |H|) + 1 / 2 ^ 177 := by
-    have := abs_le_of_sub em; linarith only [this, mm, hQ0, hS0, abs_nonneg H]
+    have := abs_le_of_sub em; linarith only [this, mm, hSHc, hQ0, hS0, abs_nonneg H]
   have ml : |CH * v + m| ≤ 50012 / 100000 * (|S| * X) + 1669 / 10000 * (|ρ| * X) +
       (1 + 1 / 2 ^ 49) * |L| + 102 / 100 * (1 / 2 ^ 46) * (|S| + |H|) + 1 / 2 ^ 176 :=
     (abs_add_le _ _).trans (by linarith only [hCHv, hvb, bm])
@@ -287,7 +296,7 @@ theorem qkM_real {S C SH SL CH CL H L ρ X c v p pe h he a1 a2 lo m l : ℝ}
         1 / 4503599627370496 * (334 / 1000 * (|ρ| * X) + 201 / 100 * |L|) + 1 / 2 ^ 180 := by
       refine (pm hCd hvb).trans ?_; linarith only [hP0, hL0]
     have t5 : |C * (v - (Real.sin ρ - ρ + L))| ≤
-        1 / 4503599627370496 * (17 / 10 * (|ρ| * X) + |L|) + 1 / 2 ^ 180 := by
+        1 / 4503599627370496 * (19 / 10 * (|ρ| * X) + |L|) + 1 / 2 ^ 180 := by
       rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) hC).trans hv
     have e : h + l - (S * Real.cos ρ + C * Real.sin ρ) =
         (l - (CH * v + m)) + (m - (SH * c + lo)) + (lo - (SH + p - h + SL + (CL * H + pe))) +
@@ -302,8 +311,8 @@ theorem qkM_real {S C SH SL CH CL H L ρ X c v p pe h he a1 a2 lo m l : ℝ}
       have a3 := abs_add_three (x1 + x2 + x3 + x4 + x5 + x6 + x7) x8 x9
       linarith only [a1, a2, a3]
     refine (hsum _ _ _ _ _ _ _ _ _).trans ?_
-    linarith only [el, ml, em, mm, dlo, htS, t1, t2, t3, t4, t5, hQ0, hP0, hL0, hS0, hρ0, hH]
+    linarith only [el, ml, em, mm, hSHc, hCHv, hvb, dlo, htS, t1, t2, t3, t4, t5, hQ0, hP0, hL0, hS0, hρ0, hH]
   · have := abs_le_of_sub el
-    linarith only [this, ml, hQ0, hP0, hL0, hS0, hρ0, hH]
+    linarith only [this, ml, hCHv, hvb, hQ0, hP0, hL0, hS0, hρ0, hH]
 
 end Mathri.Sin

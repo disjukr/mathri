@@ -51,8 +51,8 @@ noncomputable def tanAnyCR (ws : List (BitVec 64)) (m : Mode) (x : Binary64) : B
 def tanAnyCall {Γ : List Ty} {t : Ty} (ws : List (BitVec 64)) (x : Exp Γ .f64)
     (body : Exp (.f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .u32 :: Γ)
       t) : Exp Γ t :=
-  anRedCall x (anRowCall ws (v# 3) (v# 2) (v# 1) (v# 0)
-    (anRowCall ws (.iadd (v# 5) (.word (64#32))) (v# 4) (v# 3) (v# 2)
+  anRedCall x (anRowCall ws true (v# 3) (v# 2) (v# 1) (v# 0)
+    (anRowCall ws true (.iadd (v# 5) (.word (64#32))) (v# 4) (v# 3) (v# 2)
       (qtCall (v# 3) (v# 2) (v# 1) (v# 0) body)))
 
 theorem tanAnyCall_evalM {Γ : List Ty} {t : Ty} (ws : List (BitVec 64)) (x : Exp Γ .f64)

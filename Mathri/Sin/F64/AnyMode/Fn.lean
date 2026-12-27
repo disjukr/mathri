@@ -24,21 +24,21 @@ set_option maxRecDepth 20000
 
 /-! ## The Lean models -/
 
-/-- The kernel at the table's row `i mod 256`: `(h, l)`. -/
-def anKer (ws : List (BitVec 64)) (m : Mode) (i : BitVec 32) (rh rl : Binary64) : Binary64 × Binary64 :=
+/-- The kernel at the table's row `i mod 256`, with FMA (`f`) or without: `(h, l)`. -/
+def anKer (ws : List (BitVec 64)) (m : Mode) (f : Bool) (i : BitVec 32) (rh rl : Binary64) : Binary64 × Binary64 :=
   let r := ExecFloat.Binary.add rh rl m
-  anSide m (ExecFloat.Binary.ofNatBits (ws.getD ((i <<< 2).toNat % ws.length) 0).toNat)
+  anSide m f (ExecFloat.Binary.ofNatBits (ws.getD ((i <<< 2).toNat % ws.length) 0).toNat)
     (ExecFloat.Binary.ofNatBits (ws.getD (((i <<< 2) + 1#32).toNat % ws.length) 0).toNat)
     (ExecFloat.Binary.ofNatBits (ws.getD (((i <<< 2) + 2#32).toNat % ws.length) 0).toNat)
     (ExecFloat.Binary.ofNatBits (ws.getD (((i <<< 2) + 3#32).toNat % ws.length) 0).toNat) rh
-    (anPoly m r rl).1 (anPoly m r rl).2
+    (anPoly m f r rl).1 (anPoly m f r rl).2
 
 /-- `(h, l)` close to `sin(x + off·π/128)`. -/
 noncomputable def anHL (ws : List (BitVec 64)) (m : Mode) (x : Binary64) (off : BitVec 32) :
     Binary64 × Binary64 :=
   let s := anS m x
   let rr := anRR m (near36K m s) x
-  anKer ws m ((near36B s >>> 16).setWidth 32 + off) rr.1 rr.2
+  anKer ws m true ((near36B s >>> 16).setWidth 32 + off) rr.1 rr.2
 
 /-- The faithful function: `x`, or `1` for `cos`, below `2^-27`. -/
 noncomputable def anF (ws : List (BitVec 64)) (cos : Bool) (m : Mode) (x : Binary64) : Binary64 :=
@@ -59,6 +59,38 @@ noncomputable def anCR (ws : List (BitVec 64)) (cos : Bool) (m : Mode) (x : Bina
 
 /-! ## The programs -/
 
+variable {Γ : List Ty}
+
+/-- The kernel `anKer`, in the context `[rl, rh, i, …]`. -/
+def anKerIR (ws : List (BitVec 64)) (f : Bool) : Exp (.f64 :: .f64 :: .u32 :: Γ) (.tup [.f64, .f64]) :=
+  .let_ "r" (.add64 (v# 1) (v# 0))
+  (.note (.rem "\nThe table row i mod 256 holds sin and cos of i*pi/128 as sh + sl and ch + cl.") <|
+    .let_ "j" (.shl (v# 3) 2)
+  (.let_ "sh" (.ofBits64 (.table "" ws (v# 0)))
+  (.let_ "sl" (.ofBits64 (.table "" ws (.iadd (v# 1) (.word (1#32)))))
+  (.let_ "ch" (.ofBits64 (.table "" ws (.iadd (v# 2) (.word (2#32)))))
+  (.let_ "cl" (.ofBits64 (.table "" ws (.iadd (v# 3) (.word (3#32)))))
+  (.note (.rem "\nPolynomials: v ~ sin r - r + rl and c ~ cos r - 1.") <|
+    .let_ "z" (.mul64 (v# 5) (v# 5))
+  (.let_ "r3" (.mul64 (v# 6) (v# 0))
+  (.let_ "z4" (.mul64 (v# 1) (v# 1))
+  (.let_ "v" (maIR f (v# 1) (maIR f (v# 2) (maIR f (v# 2) (.f64 wS3) (.f64 wS2)) (.f64 wS1)) (v# 9))
+  (.let_ "c" (.mul64 (v# 3) (maIR f (v# 1) (.f64 wqC6) (maIR f (v# 3) (.f64 wqC4) (.f64 wNH))))
+  (.note (.rem "\nh = sh + ch*rh, he its rounding error (rounded once more), pe that of ch*rh (exact).") <|
+    .let_ "p" (.mul64 (v# 6) (v# 12))
+  (.let_ "pe" (peIR f (v# 7) (v# 13) (v# 0))
+  (.let_ "h" (.add64 (v# 10) (v# 1))
+  (.let_ "he" (.add64 (.sub64 (v# 11) (v# 0)) (v# 2))
+    (.note (.rem "l collects all below h: he, sl, cl*rh, sh*(cos r - 1) and ch*(sin r - r + rl).") <|
+     .tcons (v# 1) (.tcons (maIR f (v# 10) (v# 5) (maIR f (v# 12) (v# 4) (.add64 (.add64 (v# 0) (v# 11))
+      (maIR f (v# 9) (v# 16) (v# 2))))) .tnil))))))))))))))))
+
+theorem anKerIR_evalM (ws : List (BitVec 64)) (f : Bool) (m : Mode) (pool : Nat → Binary32)
+    (i : BitVec 32) (rh rl : Binary64) (ρ : Env Γ) :
+    (anKerIR ws f).evalM m pool (.cons rl (.cons rh (.cons i ρ))) =
+      ((anKer ws m f i rh rl).1, (anKer ws m f i rh rl).2, ()) := by
+  simp only [anKerIR, Exp.evalM, maIR_evalM, peIR_evalM, Env.get, anKer, anSide, anPoly]
+
 /-- `(h, l)`, on `[off, x]`. -/
 def anHLIR (ws : List (BitVec 64)) : Exp [.u32, .f64] (.tup [.f64, .f64]) :=
   .note (.rem "In any rounding mode: h + l ~ sin(x + off*pi/128) within 2^-60.6 of it, for \
@@ -71,44 +103,24 @@ def anHLIR (ws : List (BitVec 64)) : Exp [.u32, .f64] (.tup [.f64, .f64]) :=
     .let_ "r1" (.fma64 (v# 0) (.f64 wNP1) (v# 4))
   (.let_ "w" (.mul64 (v# 1) (.f64 wP2))
   (.let_ "we" (.fma64 (v# 2) (.f64 wP2) (.neg64 (v# 0)))
-  (.let_ "rh" (.sub64 (v# 2) (v# 1))
-  (.let_ "rl" (.sub64 (.sub64 (.sub64 (v# 3) (v# 0)) (v# 2)) (.fma64 (v# 4) (.f64 wP3) (v# 1)))
-  (.let_ "r" (.add64 (v# 1) (v# 0))
-  (.note (.rem "\nThe table row (k + off) mod 256 holds sin and cos of (k + off)*pi/128 as sh + sl and \
-      ch + cl.") <|
-    .let_ "j" (.shl (.iadd (.trunc (.shr (v# 7) 16)) (v# 9)) 2)
-  (.let_ "sh" (.ofBits64 (.table "" ws (v# 0)))
-  (.let_ "sl" (.ofBits64 (.table "" ws (.iadd (v# 1) (.word (1#32)))))
-  (.let_ "ch" (.ofBits64 (.table "" ws (.iadd (v# 2) (.word (2#32)))))
-  (.let_ "cl" (.ofBits64 (.table "" ws (.iadd (v# 3) (.word (3#32)))))
-  (.note (.rem "\nPolynomials: v ~ sin r - r + rl and c ~ cos r - 1.") <|
-    .let_ "z" (.mul64 (v# 5) (v# 5))
-  (.let_ "r3" (.mul64 (v# 6) (v# 0))
-  (.let_ "z4" (.mul64 (v# 1) (v# 1))
-  (.let_ "v" (.fma64 (v# 1) (.fma64 (v# 2) (.fma64 (v# 2) (.f64 wS3) (.f64 wS2)) (.f64 wS1)) (v# 9))
-  (.let_ "c" (.mul64 (v# 3) (.fma64 (v# 1) (.f64 wqC6) (.fma64 (v# 3) (.f64 wqC4) (.f64 wNH))))
-  (.note (.rem "\nh = sh + ch*rh, he its rounding error (rounded once more), pe that of ch*rh (exact).") <|
-    .let_ "p" (.mul64 (v# 6) (v# 12))
-  (.let_ "pe" (.fma64 (v# 7) (v# 13) (.neg64 (v# 0)))
-  (.let_ "h" (.add64 (v# 10) (v# 1))
-  (.let_ "he" (.add64 (.sub64 (v# 11) (v# 0)) (v# 2))
-    (.note (.rem "l collects all below h: he, sl, cl*rh, sh*(cos r - 1) and ch*(sin r - r + rl).") <|
-     .tcons (v# 1) (.tcons (.fma64 (v# 10) (v# 5) (.fma64 (v# 12) (v# 4) (.add64 (.add64 (v# 0) (v# 11))
-      (.fma64 (v# 9) (v# 16) (v# 2))))) .tnil))))))))))))))))))))))))
+  (.let_ "i" (.iadd (.trunc (.shr (v# 4) 16)) (v# 6))
+  (.let_ "rh" (.sub64 (v# 3) (v# 2))
+  (.let_ "rl" (.sub64 (.sub64 (.sub64 (v# 4) (v# 0)) (v# 3)) (.fma64 (v# 5) (.f64 wP3) (v# 2)))
+    (anKerIR ws true)))))))))
 
 theorem anHLIR_evalM (ws : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32) (x : Binary64)
     (off : BitVec 32) : (anHLIR ws).evalM m pool (.cons off (.cons x .nil)) =
       ((anHL ws m x off).1, (anHL ws m x off).2, ()) := by
-  simp only [anHLIR, Exp.evalM, Env.get, anHL, anKer, anSide, anPoly, anRR, anS, near36K, near36B]
+  simp only [anHLIR, Exp.evalM, Env.get, anKerIR_evalM, anHL, anRR, anS, near36K, near36B]
 
 /-- `(h, l)` by a call of `trig64_any` on `x` and `off`, then `body` on `[l, h, …]`. -/
-def anCall {Γ : List Ty} {t : Ty} (ws : List (BitVec 64)) (off : BitVec 32) (x : Exp Γ .f64)
+def anCall {t : Ty} (ws : List (BitVec 64)) (off : BitVec 32) (x : Exp Γ .f64)
     (body : Exp (.f64 :: .f64 :: Γ) t) : Exp Γ t :=
   .unpack (ts := [.f64, .f64]) (names := ["h", "l"])
     (.call (ps := [.f64, .u32]) (params := ["x", "off"]) "trig64_any" .hot (anHLIR ws)
       (.tcons x (.tcons (.word off) .tnil))) body
 
-theorem anCall_evalM {Γ : List Ty} {t : Ty} (ws : List (BitVec 64)) (off : BitVec 32) (x : Exp Γ .f64)
+theorem anCall_evalM {t : Ty} (ws : List (BitVec 64)) (off : BitVec 32) (x : Exp Γ .f64)
     (body : Exp (.f64 :: .f64 :: Γ) t) (m : Mode) (pool : Nat → Binary32) (ρ : Env Γ) :
     (anCall ws off x body).evalM m pool ρ =
       body.evalM m pool (.cons (anHL ws m (x.evalM m pool ρ) off).2

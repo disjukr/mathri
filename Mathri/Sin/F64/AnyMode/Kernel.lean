@@ -4,7 +4,8 @@ The kernel of `Mathri.Sin.F64.CR.QuickKernel` with every operation in the roundi
 one last step gives a faithful result (`Mathri.F64.fixDD`), or the rounded one unless a rounding test fails.
 
 TwoProd is exact in every mode. Of Fast2Sum only the first difference is: `he` is the error of `h` rounded
-once, and stays far below the error of the tail.
+once, and stays far below the error of the tail. The bounds count two roundings of each `x·y + z`, and hold
+without FMA too (`f = false`: `Mathri.F64.maM`, `Mathri.F64.peM`).
 -/
 module
 
@@ -13,6 +14,7 @@ public import Mathri.Sin.F64.CR.QuickKernel
 public import Mathri.F64.Mode
 public import Mathri.IR.Mode
 import Mathri.F64.ModeDD
+public import Mathri.F64.ProdM
 import Mathri.F64.Err
 import Mathri.Sin.F64.Kernel
 import Mathri.Sin.F64.Core
@@ -27,42 +29,54 @@ open Mathri.IR (Mode)
 set_option maxRecDepth 20000
 set_option exponentiation.threshold 2000
 
-/-- `qkPoly` in the mode `m`: `(v, c)`. -/
-def anPoly (m : Mode) (r rl : Binary64) : Binary64 × Binary64 :=
+/-- `qkPoly` in the mode `m`, with FMA (`f`) or without: `(v, c)`. -/
+def anPoly (m : Mode) (f : Bool) (r rl : Binary64) : Binary64 × Binary64 :=
   let z := ExecFloat.Binary.mul r r m
   let r3 := ExecFloat.Binary.mul r z m
   let z4 := ExecFloat.Binary.mul z z m
-  (ExecFloat.Binary.fma r3 (ExecFloat.Binary.fma z (ExecFloat.Binary.fma z
-      (ExecFloat.Binary.ofNatBits wS3) (ExecFloat.Binary.ofNatBits wS2) m)
-      (ExecFloat.Binary.ofNatBits wS1) m) rl m,
-    ExecFloat.Binary.mul z (ExecFloat.Binary.fma z4 (ExecFloat.Binary.ofNatBits wqC6)
-      (ExecFloat.Binary.fma z (ExecFloat.Binary.ofNatBits wqC4) (ExecFloat.Binary.ofNatBits wNH) m) m) m)
+  (maM m f r3 (maM m f z (maM m f z (ExecFloat.Binary.ofNatBits wS3) (ExecFloat.Binary.ofNatBits wS2))
+      (ExecFloat.Binary.ofNatBits wS1)) rl,
+    ExecFloat.Binary.mul z (maM m f z4 (ExecFloat.Binary.ofNatBits wqC6)
+      (maM m f z (ExecFloat.Binary.ofNatBits wqC4) (ExecFloat.Binary.ofNatBits wNH))) m)
 
-/-- `qkSide` in the mode `m`: `(h, l)`. -/
-def anSide (m : Mode) (sh sl ch cl rh v c : Binary64) : Binary64 × Binary64 :=
+/-- `qkSide` in the mode `m`, with FMA (`f`) or without: `(h, l)`. -/
+def anSide (m : Mode) (f : Bool) (sh sl ch cl rh v c : Binary64) : Binary64 × Binary64 :=
   let p := ExecFloat.Binary.mul ch rh m
-  let pe := ExecFloat.Binary.fma ch rh (-p) m
+  let pe := peM m f ch rh p
   let h := ExecFloat.Binary.add sh p m
   let he := ExecFloat.Binary.add (ExecFloat.Binary.sub sh h m) p m
-  (h, ExecFloat.Binary.fma ch v (ExecFloat.Binary.fma sh c
-    (ExecFloat.Binary.add (ExecFloat.Binary.add he sl m) (ExecFloat.Binary.fma cl rh pe m) m) m) m)
+  (h, maM m f ch v (maM m f sh c
+    (ExecFloat.Binary.add (ExecFloat.Binary.add he sl m) (maM m f cl rh pe) m)))
 
 theorem weakenM {x z : ℝ} (h : |x - z| ≤ 2 * u * |z| + 2 * η) :
     |x - z| ≤ 1 / 4503599627370496 * |z| + 1 / 2 ^ 200 := by
   have h1 : 2 * η ≤ 1 / 2 ^ 200 := by unfold η; norm_num
   rw [u_eq] at h; linarith only [h, h1]
 
+/-- `maM_err` in the form of `qkM_real`. -/
+theorem maM_weak (m : Mode) (f : Bool) {a b c : Binary64} {A B C : ℝ} (fa : Fin64 a) (fb : Fin64 b)
+    (fc : Fin64 c) (hA : |val a| ≤ A) (hB : |val b| ≤ B) (hC : |val c| ≤ C) (hs : 4 * (A * B) + C ≤ 2 ^ 63) :
+    Fin64 (maM m f a b c) ∧
+      |val (maM m f a b c) - (val a * val b + val c)| ≤
+        1 / 4503599627370496 * |val a * val b + val c| +
+          1001 / 1000 * (1 / 4503599627370496) * |val a * val b| + 1 / 2 ^ 200 ∧
+      |val (maM m f a b c)| ≤ 2 * (A * B + C) + 1 := by
+  obtain ⟨g, e, b⟩ := maM_err m f fa fb fc hA hB hC hs
+  refine ⟨g, e.trans ?_, b⟩
+  have : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 200 := by norm_num
+  linarith only [this]
+
 /-- **The polynomials**, for `r` within `1.5·2^-52` of `ρ`. -/
-theorem anPoly_spec (m : Mode) {r rl : Binary64} {ρ : ℝ} (fr : Fin64 r) (frl : Fin64 rl)
+theorem anPoly_spec (m : Mode) (f : Bool) {r rl : Binary64} {ρ : ℝ} (fr : Fin64 r) (frl : Fin64 rl)
     (hρ1 : |ρ| ≤ 1 / 81) (hl : |val rl| ≤ 1)
     (hr : |val r - ρ| ≤ 3 / 2 * (1 / 4503599627370496) * |ρ| + 1 / 2 ^ 190) :
-    Fin64 (anPoly m r rl).1 ∧ Fin64 (anPoly m r rl).2 ∧
-      |val (anPoly m r rl).2 - (Real.cos ρ - 1)| ≤
+    Fin64 (anPoly m f r rl).1 ∧ Fin64 (anPoly m f r rl).2 ∧
+      |val (anPoly m f r rl).2 - (Real.cos ρ - 1)| ≤
         18 / 5 * (1 / 4503599627370496) * (ρ * ρ) + 1 / 2 ^ 180 ∧
-      |val (anPoly m r rl).2| ≤ 5001 / 10000 * (ρ * ρ) + 1 / 2 ^ 180 ∧
-      |val (anPoly m r rl).1 - (Real.sin ρ - ρ + val rl)| ≤
-        1 / 4503599627370496 * (17 / 10 * (|ρ| * (ρ * ρ)) + |val rl|) + 1 / 2 ^ 180 ∧
-      |val (anPoly m r rl).1| ≤
+      |val (anPoly m f r rl).2| ≤ 5001 / 10000 * (ρ * ρ) + 1 / 2 ^ 180 ∧
+      |val (anPoly m f r rl).1 - (Real.sin ρ - ρ + val rl)| ≤
+        1 / 4503599627370496 * (19 / 10 * (|ρ| * (ρ * ρ)) + |val rl|) + 1 / 2 ^ 180 ∧
+      |val (anPoly m f r rl).1| ≤
         1669 / 10000 * (|ρ| * (ρ * ρ)) + (1 + 1 / 2 ^ 49) * |val rl| + 1 / 2 ^ 180 := by
   obtain ⟨⟨fS1, vS1⟩, ⟨fS2, vS2⟩, ⟨fS3, vS3⟩, -, -⟩ := d1_coeffs
   obtain ⟨-, -, -, -, ⟨fNH, vNH⟩⟩ := d1PHF_consts
@@ -91,26 +105,27 @@ theorem anPoly_spec (m : Mode) {r rl : Binary64} {ρ : ℝ} (fr : Fin64 r) (frl 
   obtain ⟨fz, ez, bz⟩ := rm_mul m fr fr br br (by norm_num)
   obtain ⟨f3, e3, g3⟩ := rm_mul m fr fz br bz (by norm_num)
   obtain ⟨f4, e4, g4⟩ := rm_mul m fz fz bz bz (by norm_num)
-  obtain ⟨fp1, ep1, bp1⟩ := rm_fma m fz fS3 fS2 bz b3 b2 (by norm_num)
-  obtain ⟨fp2, ep2, bp2⟩ := rm_fma m fz fp1 fS1 bz bp1 b1 (by norm_num)
-  obtain ⟨fv, ev, -⟩ := rm_fma m f3 fp2 frl g3 bp2 hl (by norm_num)
-  obtain ⟨fq1, eq1, bq1⟩ := rm_fma m fz fC4 fNH bz b4 bN (by norm_num)
-  obtain ⟨fq, eq, bq⟩ := rm_fma m f4 fC6 fq1 g4 b6 bq1 (by norm_num)
+  obtain ⟨fp1, ep1, bp1⟩ := maM_weak m f fz fS3 fS2 bz b3 b2 (by norm_num)
+  obtain ⟨fp2, ep2, bp2⟩ := maM_weak m f fz fp1 fS1 bz bp1 b1 (by norm_num)
+  obtain ⟨fv, ev, -⟩ := maM_weak m f f3 fp2 frl g3 bp2 hl (by norm_num)
+  obtain ⟨fq1, eq1, bq1⟩ := maM_weak m f fz fC4 fNH bz b4 bN (by norm_num)
+  obtain ⟨fq, eq, bq⟩ := maM_weak m f f4 fC6 fq1 g4 b6 bq1 (by norm_num)
   obtain ⟨fc, ec, -⟩ := rm_mul m fz fq bz bq (by norm_num)
   rw [vS3, vS2] at ep1; rw [vS1] at ep2; rw [vC4, vNH] at eq1; rw [vC6] at eq
-  obtain ⟨c1, c2⟩ := qkM_c rfl h1 hr (weakenM ez) (weakenM e4) (weakenM eq1) (weakenM eq)
+  obtain ⟨c1, c2⟩ := qkM_c rfl h1 hr (weakenM ez) (weakenM e4) eq1 eq
     (weakenM ec)
-  obtain ⟨v1, v2⟩ := qkM_v rfl h1 hr (weakenM ez) (weakenM e3) (weakenM ep1) (weakenM ep2)
-    (weakenM ev)
+  obtain ⟨v1, v2⟩ := qkM_v rfl h1 hr (weakenM ez) (weakenM e3) ep1 ep2
+    ev
   exact ⟨fv, fc, c1, c2, v1, v2⟩
 
 /-- `ch·rh` with its error, and `sh - RM(sh + ch·rh)` exactly. -/
-private theorem an_eft (m : Mode) {sh ch rh : Binary64} (fsh : Fin64 sh) (fch : Fin64 ch)
+private theorem an_eft (m : Mode) (f : Bool) {sh ch rh : Binary64} (fsh : Fin64 sh) (fch : Fin64 ch)
     (frh : Fin64 rh) (hSH : |val sh| ≤ 1) (hCH : |val ch| ≤ 1) (hh : |val rh| ≤ 1 / 80)
     (hch0 : val ch = 0 ∨ 1 / 256 ≤ |val ch|) (hrh0 : val rh = 0 ∨ 1 / 2 ^ 200 ≤ |val rh|)
     (hsh0 : val sh = 0 ∨ 1 / 64 ≤ |val sh|) :
-    val (ExecFloat.Binary.fma ch rh (-(ExecFloat.Binary.mul ch rh m)) m) =
-        val ch * val rh - val (ExecFloat.Binary.mul ch rh m) ∧
+    (Fin64 (peM m f ch rh (ExecFloat.Binary.mul ch rh m)) ∧
+      val (peM m f ch rh (ExecFloat.Binary.mul ch rh m)) =
+        val ch * val rh - val (ExecFloat.Binary.mul ch rh m)) ∧
       val (ExecFloat.Binary.sub sh (ExecFloat.Binary.add sh (ExecFloat.Binary.mul ch rh m) m) m) =
         val sh - val (ExecFloat.Binary.add sh (ExecFloat.Binary.mul ch rh m) m) := by
   have h64 : (2 : ℝ) ^ 64 ≤ 2 ^ (1023 : ℤ) := two64_le
@@ -122,21 +137,12 @@ private theorem an_eft (m : Mode) {sh ch rh : Binary64} (fsh : Fin64 sh) (fch : 
   set p := ExecFloat.Binary.mul ch rh m
   have bp : |val p| ≤ 1 / 64 := by have := abs_le_of_sub ep; linarith only [this, hchrh]
   constructor
-  · have g : OnGrid (val ch * val rh + val (-p)) := by
-      rw [val_neg fp, vp, ← sub_eq_add_neg]
-      rcases hch0 with h0 | h1
-      · rw [h0, zero_mul, roundAtM_of_onGrid m onGrid_zero, sub_zero]; exact onGrid_zero
-      rcases hrh0 with h0 | h2
-      · rw [h0, mul_zero, roundAtM_of_onGrid m onGrid_zero, sub_zero]; exact onGrid_zero
-      have := onGrid_neg (mul_err_onGridM m (onGrid_val fch) (onGrid_val frh) (Ea := -8) (Eb := -200)
-        (by rw [show (2 : ℝ) ^ (-8 : ℤ) = 1 / 256 by norm_num]; exact h1)
-        (by rw [show (2 : ℝ) ^ (-200 : ℤ) = 1 / 2 ^ 200 by norm_num]; exact h2) (by norm_num))
-      rwa [neg_sub] at this
-    obtain ⟨-, v⟩ := fmaM_val m fch frh (neg_fin fp) (by
-      rw [val_neg fp]
-      refine (abs_add_le _ _).trans ?_
-      rw [abs_neg]; linarith only [hchrh, bp, h64])
-    rw [v, roundAtM_of_onGrid m g, val_neg fp]; ring
+  · have one : (1 : ℝ) ≤ 2 ^ (500 : ℤ) := one_le_zpow₀ (by norm_num) (by norm_num)
+    have low : ∀ {x : ℝ}, 1 / 2 ^ 200 ≤ |x| → (2 : ℝ) ^ (-484 : ℤ) ≤ |x| := fun h =>
+      (zpow_le_zpow_right₀ (by norm_num) (by norm_num : (-484 : ℤ) ≤ -200)).trans
+        (le_trans (by norm_num) h)
+    exact (peM_spec m f fch frh (hch0.imp_right fun h => low (le_trans (by norm_num) h)) (hCH.trans one)
+      (hrh0.imp_right low) (hh.trans (by linarith only [one]))).2
   · obtain ⟨fs, vs⟩ := addM_spec m fsh fp (by
       have := abs_add_le (val sh) (val p); linarith only [this, hSH, bp, h64])
     have hs := weakenM (by rw [vs]; exact roundAtM_err m _ :
@@ -154,7 +160,7 @@ private theorem an_eft (m : Mode) {sh ch rh : Binary64} (fsh : Fin64 sh) (fch : 
         exact (zpow_le_zpow_right₀ (by norm_num) (by norm_num : (-1000 : ℤ) ≤ -6)).trans (by norm_num)
 
 /-- **One row of the kernel** (`qkM_real`). -/
-theorem anSide_spec (m : Mode) {sh sl ch cl rh v c : Binary64} {S C ρ L : ℝ}
+theorem anSide_spec (m : Mode) (f : Bool) {sh sl ch cl rh v c : Binary64} {S C ρ L : ℝ}
     (fsh : Fin64 sh) (fsl : Fin64 sl) (fch : Fin64 ch) (fcl : Fin64 cl) (frh : Fin64 rh)
     (fv : Fin64 v) (fc : Fin64 c)
     (hS : |S| ≤ 1) (hC : |C| ≤ 1) (hSH : |val sh| ≤ 1) (hCH : |val ch| ≤ 1)
@@ -166,16 +172,16 @@ theorem anSide_spec (m : Mode) {sh sl ch cl rh v c : Binary64} {S C ρ L : ℝ}
     (hc : |val c - (Real.cos ρ - 1)| ≤ 18 / 5 * (1 / 4503599627370496) * (ρ * ρ) + 1 / 2 ^ 180)
     (hcb : |val c| ≤ 5001 / 10000 * (ρ * ρ) + 1 / 2 ^ 180)
     (hv : |val v - (Real.sin ρ - ρ + L)| ≤
-      1 / 4503599627370496 * (17 / 10 * (|ρ| * (ρ * ρ)) + |L|) + 1 / 2 ^ 180)
+      1 / 4503599627370496 * (19 / 10 * (|ρ| * (ρ * ρ)) + |L|) + 1 / 2 ^ 180)
     (hvb : |val v| ≤ 1669 / 10000 * (|ρ| * (ρ * ρ)) + (1 + 1 / 2 ^ 49) * |L| + 1 / 2 ^ 180) :
-    Fin64 (anSide m sh sl ch cl rh v c).1 ∧ Fin64 (anSide m sh sl ch cl rh v c).2 ∧
-      |val (anSide m sh sl ch cl rh v c).1 + val (anSide m sh sl ch cl rh v c).2 -
+    Fin64 (anSide m f sh sl ch cl rh v c).1 ∧ Fin64 (anSide m f sh sl ch cl rh v c).2 ∧
+      |val (anSide m f sh sl ch cl rh v c).1 + val (anSide m f sh sl ch cl rh v c).2 -
           (S * Real.cos ρ + C * Real.sin ρ)| ≤
-        1 / 4503599627370496 * (563 / 100 * (|S| * (ρ * ρ)) + 221 / 100 * (|ρ| * (ρ * ρ)) +
-          41 / 10 * |L|) + 1 / 2 ^ 94 * (|S| + |ρ|) + 1 / 2 ^ 170 ∧
-      |val (anSide m sh sl ch cl rh v c).2| ≤ 502 / 1000 * (|S| * (ρ * ρ)) +
+        1 / 4503599627370496 * (614 / 100 * (|S| * (ρ * ρ)) + 258 / 100 * (|ρ| * (ρ * ρ)) +
+          511 / 100 * |L|) + 1 / 2 ^ 94 * (|S| + |ρ|) + 1 / 2 ^ 170 ∧
+      |val (anSide m f sh sl ch cl rh v c).2| ≤ 502 / 1000 * (|S| * (ρ * ρ)) +
         168 / 1000 * (|ρ| * (ρ * ρ)) + 101 / 100 * |L| + 1 / 2 ^ 45 * (|S| + |ρ|) + 1 / 2 ^ 170 := by
-  obtain ⟨hpe, hd⟩ := an_eft m fsh fch frh hSH hCH hh hch0 hrh0 hsh0
+  obtain ⟨⟨fpe, hpe⟩, hd⟩ := an_eft m f fsh fch frh hSH hCH hh hch0 hrh0 hsh0
   dsimp only [anSide]
   have h1 : ρ * ρ ≤ 1 / 6561 := by
     rw [← abs_mul_abs_self]
@@ -190,8 +196,9 @@ theorem anSide_spec (m : Mode) {sh sl ch cl rh v c : Binary64} {S C ρ L : ℝ}
   have bc : |val c| ≤ 1 := by linarith only [hcb, h1]
   obtain ⟨fp, ep, bp⟩ := rm_mul m fch frh hCH brh (by norm_num)
   set p := ExecFloat.Binary.mul ch rh m
-  have bnp : |val (-p)| ≤ 2 * (1 * 1) + 1 := by rw [val_neg fp, abs_neg]; exact bp
-  obtain ⟨fpe, -, bpe⟩ := rm_fma m fch frh (neg_fin fp) hCH brh bnp (by norm_num)
+  have bpe : |val (peM m f ch rh p)| ≤ 4 := by
+    rw [hpe]
+    refine (abs_sub _ _).trans ((add_le_add (pm hCH brh) bp).trans (by norm_num))
   obtain ⟨fs0, es0, bs0⟩ := rm_add m fsh fp hSH bp (by norm_num)
   obtain ⟨fd, -⟩ := subM_spec m fsh fs0
     (((abs_sub _ _).trans (add_le_add hSH bs0)).trans (le_trans (by norm_num) two64_le))
@@ -201,19 +208,19 @@ theorem anSide_spec (m : Mode) {sh sl ch cl rh v c : Binary64} {S C ρ L : ℝ}
   rw [hd, show val sh - val (ExecFloat.Binary.add sh p m) + val p =
     val sh + val p - val (ExecFloat.Binary.add sh p m) by ring] at ese
   obtain ⟨fa1, ea1, ba1⟩ := rm_add m fse fsl bse bsl (by norm_num)
-  obtain ⟨fa2, ea2, ba2⟩ := rm_fma m fcl frh fpe bcl brh bpe (by norm_num)
+  obtain ⟨fa2, ea2, ba2⟩ := maM_weak m f fcl frh fpe bcl brh bpe (by norm_num)
   obtain ⟨flo, elo, blo⟩ := rm_add m fa1 fa2 ba1 ba2 (by norm_num)
-  obtain ⟨fm, em, bm⟩ := rm_fma m fsh fc flo hSH bc blo (by norm_num)
-  obtain ⟨fl, el, -⟩ := rm_fma m fch fv fm hCH bv bm (by norm_num)
+  obtain ⟨fm, em, bm⟩ := maM_weak m f fsh fc flo hSH bc blo (by norm_num)
+  obtain ⟨fl, el, -⟩ := maM_weak m f fch fv fm hCH bv bm (by norm_num)
   exact ⟨fs0, fl, qkM_real hS hC hCH hSL hCL htS htC hρ rfl h1 hc hcb hv hvb (weakenM ep) hpe
-    (weakenM es0) (weakenM ese) (weakenM ea1) (weakenM ea2) (weakenM elo) (weakenM em) (weakenM el)⟩
+    (weakenM es0) (weakenM ese) (weakenM ea1) ea2 (weakenM elo) em el⟩
 
 /-- **The kernel's error, relative**: `h + l` within `336·2^-69` of `sin X`, for a reduction `ρ = rh + L`
 within `8·2^-69·|sin X|` of the exact one and `|L| ≤ 2^-15·|sin X|`. -/
 theorem an_rel {k : ℤ} {X r ρ L v l : ℝ}
     (hv : |v - (Real.sin (k * Real.pi / 128) * Real.cos ρ + Real.cos (k * Real.pi / 128) * Real.sin ρ)| ≤
-      1 / 4503599627370496 * (563 / 100 * (|Real.sin (k * Real.pi / 128)| * (ρ * ρ)) +
-        221 / 100 * (|ρ| * (ρ * ρ)) + 41 / 10 * |L|) +
+      1 / 4503599627370496 * (614 / 100 * (|Real.sin (k * Real.pi / 128)| * (ρ * ρ)) +
+        258 / 100 * (|ρ| * (ρ * ρ)) + 511 / 100 * |L|) +
         1 / 2 ^ 94 * (|Real.sin (k * Real.pi / 128)| + |ρ|) + 1 / 2 ^ 170)
     (hl : |l| ≤ 502 / 1000 * (|Real.sin (k * Real.pi / 128)| * (ρ * ρ)) +
       168 / 1000 * (|ρ| * (ρ * ρ)) + 101 / 100 * |L| +

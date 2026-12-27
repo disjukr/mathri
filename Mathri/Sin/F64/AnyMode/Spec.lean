@@ -32,15 +32,15 @@ set_option exponentiation.threshold 2000
 /-- **The row and the kernel in any mode**, for `s = sin(K·π/128 + r)` and the reduced argument
 `rh + rl ≈ r`: `h + l` within `336·2^-69·|s|` of `s`. -/
 theorem anKer_near {T : D1Tab} (hok : T.ok = true)
-    (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (m : Mode) {i : BitVec 32} {K : ℤ}
+    (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (m : Mode) (f : Bool) {i : BitVec 32} {K : ℤ}
     {rh rl : Binary64} {r s : ℝ} (hi : (i.toNat : ℤ) % 256 = K % 256) (frh : Fin64 rh) (frl : Fin64 rl)
     (hs : s = Real.sin (K * Real.pi / 128 + r)) (hr : |r| ≤ Real.pi / 256 * (1 + 1 / 2 ^ 10))
     (hh : |val rh| ≤ 1 / 80) (hrh0 : val rh = 0 ∨ 1 / 2 ^ 200 ≤ |val rh|)
     (hρ1 : |val rh + val rl| ≤ 1 / 81) (hred : |val rh + val rl - r| ≤ 8 / 2 ^ 69 * |s|)
     (hL : |val rl| ≤ 1 / 2 ^ 15 * |s|) (hs1 : 1 / 2 ^ 70 ≤ |s|) :
-    Fin64 (anKer T.ws m i rh rl).1 ∧ Fin64 (anKer T.ws m i rh rl).2 ∧
-      |val (anKer T.ws m i rh rl).1 + val (anKer T.ws m i rh rl).2 - s| ≤ 336 / 2 ^ 69 * |s| ∧
-      |val (anKer T.ws m i rh rl).2| ≤ 1 / 4000 * |s| := by
+    Fin64 (anKer T.ws m f i rh rl).1 ∧ Fin64 (anKer T.ws m f i rh rl).2 ∧
+      |val (anKer T.ws m f i rh rl).1 + val (anKer T.ws m f i rh rl).2 - s| ≤ 336 / 2 ^ 69 * |s| ∧
+      |val (anKer T.ws m f i rh rl).2| ≤ 1 / 4000 * |s| := by
   have big : (2 : ℝ) ^ 64 ≤ 2 ^ (1023 : ℤ) := two64_le
   have hsb : |s| ≤ 1 := by rw [hs]; exact Real.abs_sin_le_one _
   obtain ⟨sh, sl, ch, cl, ⟨w0, w1, w2, w3⟩, ⟨f0, f1, f2, f3⟩, ⟨hSH, hSL, hsh0, -⟩,
@@ -50,10 +50,10 @@ theorem anKer_near {T : D1Tab} (hok : T.ok = true)
   rw [w0, w1, w2, w3]
   have hl2 : |val rl| ≤ 1 / 2 := by linarith only [hL, hsb]
   obtain ⟨fr, vr⟩ := addM_err m frh frl (by linarith only [hρ1, big])
-  obtain ⟨fv, fc, c1, c2, v1, v2⟩ := anPoly_spec m fr frl hρ1 (hl2.trans (by norm_num)) (by
+  obtain ⟨fv, fc, c1, c2, v1, v2⟩ := anPoly_spec m f fr frl hρ1 (hl2.trans (by norm_num)) (by
     have := weakenM vr
     linarith only [this, abs_nonneg (val rh + val rl)])
-  obtain ⟨g1, g2, e1, e2⟩ := anSide_spec m f0 f1 f2 f3 frh fv fc (Real.abs_sin_le_one _)
+  obtain ⟨g1, g2, e1, e2⟩ := anSide_spec m f f0 f1 f2 f3 frh fv fc (Real.abs_sin_le_one _)
     (Real.abs_cos_le_one _) hSH hCH hSL hCL tS tC hch0 hsh0 hh hrh0 rfl hρ1 hl2 c1 c2 v1 v2
   subst hs
   exact ⟨g1, g2, an_rel e1 e2 rfl hr hρ1 hred hL hs1⟩
@@ -110,7 +110,7 @@ theorem anHL_near {T : D1Tab} (hok : T.ok = true)
     change ((near36B (anS m x) >>> 16).toNat : ℤ) % 2 ^ 32 = _ at hidx
     rw [BitVec.toNat_add, BitVec.toNat_setWidth]
     omega
-  exact anKer_near hok hcr m hi frh frl hX hr hh hrh0 hρ1 hred1 hL1 hs1
+  exact anKer_near hok hcr m true hi frh frl hX hr hh hrh0 hρ1 hred1 hL1 hs1
 
 /-- **Faithful**, in the directed modes. -/
 theorem anFix_near {T : D1Tab} (hok : T.ok = true)
@@ -236,6 +236,32 @@ theorem anF_hi {ws : List (BitVec 64)} {cos : Bool} {m : Mode} {x : Binary64} (h
         (anHL ws m x (if cos then 64#32 else 0#32)).2 := by
   rw [anF_eq, ite_eq_right h]
 
+/-- Below `2^-27`, `x` is within an ulp of `sin x`. -/
+theorem sin_tiny_ulp {x : Binary64} (hb : |val x| < 1 / 2 ^ 27) :
+    |val x - Real.sin (val x)| ≤ ulp (Real.sin (val x)) := by
+  refine le_trans ?_ (ulp_ge _)
+  have key : ∀ y : ℝ, 0 ≤ y → y < 1 / 2 ^ 27 → |y - Real.sin y| ≤ 1 / 2 ^ 54 * |Real.sin y| := by
+    intro y h0 h1
+    have h2 := Real.sin_ge_sub_cube h0
+    have h3 := Real.sin_le h0
+    have h4 : y ^ 3 ≤ 1 / 2 ^ 54 * y := by
+      have : y * y ≤ 1 / 2 ^ 27 * (1 / 2 ^ 27) := mul_le_mul h1.le h1.le h0 (by norm_num)
+      calc y ^ 3 = y * y * y := by ring
+        _ ≤ 1 / 2 ^ 27 * (1 / 2 ^ 27) * y := mul_le_mul_of_nonneg_right this h0
+        _ = _ := by norm_num
+    have h5 : 0 ≤ Real.sin y := by linarith only [h2, h4, h0]
+    rw [abs_of_nonneg (by linarith only [h3]), abs_of_nonneg h5]
+    linarith only [h2, h4, h0]
+  have k : |val x - Real.sin (val x)| ≤ 1 / 2 ^ 54 * |Real.sin (val x)| := by
+    rcases le_total 0 (val x) with h0 | h0
+    · rw [abs_of_nonneg h0] at hb; exact key _ h0 hb
+    · rw [abs_of_nonpos h0] at hb
+      have := key (-val x) (by linarith only [h0]) hb
+      rwa [Real.sin_neg, abs_neg, show -val x - -Real.sin (val x) = -(val x - Real.sin (val x)) by ring,
+        abs_neg] at this
+  refine k.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg _))
+  norm_num
+
 /-- **`sin` in the directed modes**, faithful; `x` itself at `±0`. -/
 theorem anSin_spec {T : D1Tab} (hok : T.ok = true)
     (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) {m : Mode}
@@ -247,30 +273,7 @@ theorem anSin_spec {T : D1Tab} (hok : T.ok = true)
   by_cases h : alt64Cond wAnLo x
   · rw [anF_lo h]
     simp only [Bool.false_eq_true, ite_false]
-    refine ⟨hx, ?_, fun _ => trivial⟩
-    have hb := (anLo_cond hx).1 h
-    refine le_trans ?_ (ulp_ge _)
-    have key : ∀ y : ℝ, 0 ≤ y → y < 1 / 2 ^ 27 → |y - Real.sin y| ≤ 1 / 2 ^ 54 * |Real.sin y| := by
-      intro y h0 h1
-      have h2 := Real.sin_ge_sub_cube h0
-      have h3 := Real.sin_le h0
-      have h4 : y ^ 3 ≤ 1 / 2 ^ 54 * y := by
-        have : y * y ≤ 1 / 2 ^ 27 * (1 / 2 ^ 27) := mul_le_mul h1.le h1.le h0 (by norm_num)
-        calc y ^ 3 = y * y * y := by ring
-          _ ≤ 1 / 2 ^ 27 * (1 / 2 ^ 27) * y := mul_le_mul_of_nonneg_right this h0
-          _ = _ := by norm_num
-      have h5 : 0 ≤ Real.sin y := by linarith only [h2, h4, h0]
-      rw [abs_of_nonneg (by linarith only [h3]), abs_of_nonneg h5]
-      linarith only [h2, h4, h0]
-    have k : |val x - Real.sin (val x)| ≤ 1 / 2 ^ 54 * |Real.sin (val x)| := by
-      rcases le_total 0 (val x) with h0 | h0
-      · rw [abs_of_nonneg h0] at hb; exact key _ h0 hb
-      · rw [abs_of_nonpos h0] at hb
-        have := key (-val x) (by linarith only [h0]) hb
-        rwa [Real.sin_neg, abs_neg, show -val x - -Real.sin (val x) = -(val x - Real.sin (val x)) by ring,
-          abs_neg] at this
-    refine k.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg _))
-    norm_num
+    exact ⟨hx, sin_tiny_ulp ((anLo_cond hx).1 h), fun _ => trivial⟩
   · have hlo := (anLo_cond hx).2 h
     obtain ⟨h1, h2⟩ := sin_low (onGrid_val hx) hlo hhi
     have e : val x + (0#32).toNat * Real.pi / 128 = val x := by simp
@@ -293,31 +296,39 @@ theorem anSin_cr {T : D1Tab} (hok : T.ok = true)
   have := anZiv_near hok hcr m 0#32 hx hlo hhi (by rwa [e]) (by rwa [e])
   rwa [e] at this
 
-/-- A program of `sin` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `anFn` on `|x| < 2^29`
-(`Mathri.AltMode64`). -/
-theorem sin_alt64_spec {f : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : SinSpec64 f.run p) {T : D1Tab}
-    (hok : T.ok = true) (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (name : String)
-    (m : Mode) (hm : m.InC) : SinSpec64 (f.runAlt64 (anFn T.ws false name) wAnHi m) p := by
+/-- A program of `sin` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `g` where `|x|`'s word is
+below `b`, `g` faithful there (`Mathri.AltMode64`). -/
+theorem sin_alt64_of {f g : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : SinSpec64 f.run p) {b : BitVec 64} {m : Mode}
+    (hm : m.InC) (hg : (m = .down ∨ m = .up ∨ m = .towardZero) → ∀ {x : Binary64}, alt64Cond b x →
+      Fin64 x ∧ Fin64 (g.runM m x) ∧ |val (g.runM m x) - Real.sin (val x)| ≤ ulp (Real.sin (val x)) ∧
+        (val x = 0 → g.runM m x = x)) : SinSpec64 (f.runAlt64 g b m) p := by
   obtain ⟨h1, h2, h3⟩ := hf
-  have key : ∀ x, f.runAlt64 (anFn T.ws false name) wAnHi m x = f.run x ∨
-      (alt64Cond wAnHi x ∧ (m = .down ∨ m = .up ∨ m = .towardZero) ∧
-        f.runAlt64 (anFn T.ws false name) wAnHi m x = anF T.ws false m x) := by
+  have key : ∀ x, f.runAlt64 g b m x = f.run x ∨
+      (alt64Cond b x ∧ (m = .down ∨ m = .up ∨ m = .towardZero) ∧ f.runAlt64 g b m x = g.runM m x) := by
     intro x
     unfold Fn1D.runAlt64
     split_ifs with h
-    · exact .inr ⟨h.2, hm.resolve_left h.1, anFn_runM ..⟩
+    · exact .inr ⟨h.2, hm.resolve_left h.1, rfl⟩
     · exact .inl rfl
   refine ⟨fun x hx => ?_, fun x hx => ?_, fun x hx h0 => ?_⟩
   · rcases key x with h | ⟨hc, hd, h⟩ <;> rw [h]
     · exact h1 x hx
-    · obtain ⟨g1, g2, -⟩ := anSin_spec hok hcr hd hc
+    · obtain ⟨-, g1, g2, -⟩ := hg hd hc
       refine ⟨g1, g2.trans (le_mul_of_one_le_left ?_ (one_le_zpow₀ (by norm_num) hp))⟩
       exact (mul_nonneg (by positivity) (abs_nonneg _)).trans (ulp_ge _)
-  · rcases key x with h | ⟨hc, -, -⟩
+  · rcases key x with h | ⟨hc, hd, -⟩
     · rw [h]; exact h2 x hx
-    · exact absurd (anHi_cond hc).1 hx
+    · exact absurd (hg hd hc).1 hx
   · rcases key x with h | ⟨hc, hd, h⟩ <;> rw [h]
     · exact h3 x hx h0
-    · exact (anSin_spec hok hcr hd hc).2.2 h0
+    · exact (hg hd hc).2.2.2 h0
+
+/-- A program of `sin` within `2^p` ulp, `p ≥ 0`, run outside round-to-nearest as `anFn` on `|x| < 2^29`
+(`Mathri.AltMode64`). -/
+theorem sin_alt64_spec {f : Fn1D} {p : ℤ} (hp : 0 ≤ p) (hf : SinSpec64 f.run p) {T : D1Tab}
+    (hok : T.ok = true) (hcr : d1TabCR T.qs Mathri.Sin.F64.CR.AccTableData.c64T = true) (name : String)
+    (m : Mode) (hm : m.InC) : SinSpec64 (f.runAlt64 (anFn T.ws false name) wAnHi m) p :=
+  sin_alt64_of hp hf hm fun hd x hc => by
+    rw [anFn_runM]; exact ⟨(anHi_cond hc).1, anSin_spec hok hcr hd hc⟩
 
 end Mathri.Sin

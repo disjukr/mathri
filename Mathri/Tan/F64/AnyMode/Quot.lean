@@ -196,7 +196,8 @@ theorem qtDD_spec (m : Mode) {h1 l1 h2 l2 : Binary64} {s c : ℝ}
   have et := qt_rel (by rw [vt]; exact roundAtM_err m _ :
     |val (ExecFloat.Binary.mul num ri m) - val num * val ri| ≤ _) hSC
   generalize ExecFloat.Binary.mul num ri m = t at ft et ⊢
-  have H := qt_real hS0 hC0 eN eD ee1 ee2 (hriD.trans (by norm_num)) eqr ea eb en et
+  have H := qt_real hS0 hC0 eN eD ee1 ee2 (hriD.trans (by norm_num)) eqr ea eb
+    (en.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right (by norm_num) (abs_nonneg _)))) et
   obtain ⟨H1, H2⟩ := H
   refine ⟨fq, ft, ?_, ?_⟩
   all_goals
