@@ -23,7 +23,7 @@ Each function is tested by one program (tests/onepass_run.h), which computes the
 once and runs every program of the function on it, in round-to-nearest and in each directed mode the
 program is proved in: a correctly rounded function that takes them from an interval version (its C has
 MATHRI_RM_DIR) or rounds in every mode itself (Mathri.Registry.crModes64), one within 2^p ulp that
-runs there a program proved in the caller's mode (MATHRI_RM_ALT64), and an interval version.
+runs there a program proved in the caller's mode (MATHRI_RM_ALT, MATHRI_RM_ALT64), and an interval version.
 
 A function with a correctly rounded or an interval version also runs on its hard-to-round inputs, with
 their neighbours: those of $SIN_WC (EXP2_WC, … LGAMMA_WC), by default CORE-MATH's
@@ -46,8 +46,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checklib import (LAYERS, ROOT, Check, Onepass, Program, check2, fail, file_hash,  # noqa: E402
-                      flag_defs, rows2, run, say)
+from checklib import (LAYERS, ROOT, Check, Onepass, Program, alt_mode, check2, fail,  # noqa: E402
+                      file_hash, flag_defs, of_build, rows2, run, say, switch_defs, try_mode)
 
 PI = re.compile(r'mathri_(sin|cos|tan)pi_')
 # atan, asin and acos (not mathri_atanf_ and the like: the underscore ends the name)
@@ -129,10 +129,9 @@ def main():
 
     def altm(name):
         """Whether a function runs, outside round-to-nearest, a program proved in the caller's mode
-        (MATHRI_RM_ALT64): its random test runs in each directed mode too. An FMA-free program may keep
-        the guard where the FMA one does not (MATHRI_RM_ENTRY, in the #else of the same file)."""
+        (MATHRI_RM_ALT, MATHRI_RM_ALT64, MATHRI_RM_TRY): its random test runs in each directed mode too."""
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
-        return 'MATHRI_RM_ALT64(' in ctext and not (c.nofma and f'MATHRI_RM_ENTRY({c.impl(name)},' in ctext)
+        return name.split('_')[2] not in ('cr', 'in') and (alt_mode(ctext, c.nofma) or try_mode(ctext, c.nofma))
 
     def key64(name, p, req):
         """The key of a function's checks but the random test: it covers its file of hard cases."""
@@ -170,7 +169,7 @@ def main():
         modes from an interval version (MATHRI_RM_DIR), or its program rounds in every mode itself
         (Mathri.Registry.crModes64, mathri-emit's comment)."""
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
-        return p == 'cr' and ('MATHRI_RM_DIR(' in ctext or
+        return p == 'cr' and (re.search(r'MATHRI_RM_DIRA?\(', of_build(ctext, c.nofma)) is not None or
                               'by the same program without the rounding-mode guard' in ctext)
 
     # Random words and the hard cases against MPFR, all the programs of a function in one pass. An interval
@@ -208,7 +207,9 @@ def main():
         # Rounding modes: in RU, RD and RZ every function and its SPMD versions give the RN bits (the
         # guard), or those of the mode.
         rdefs = ['-DMATHRI_TEST_DIR'] if dirm(name, p) else []
-        rdefs += ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if altm(name) else []
+        rdefs += ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY', *switch_defs(
+            (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8'),
+            c.impl(name), c.nofma)] if altm(name) else []
         for i, fn in enumerate(c.rmode_fns(name, p, 64)):
             tasks.append((f'{name}, modes', f'rmode_{name}_{i}',
                           ['-frounding-math', '-DMATHRI_TEST_F64', ival, rdefs, fn, c.inc, 'tests/rmode.c', c.lib(),

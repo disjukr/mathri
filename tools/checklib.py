@@ -672,12 +672,42 @@ def any_mode(ctext, impl, nofma):
             or (main and 'the FMA-free program keeps it' not in ctext))
 
 
-def try_mode(ctext, impl, nofma):
-    """Whether the program `impl` first tries, outside round-to-nearest, a program proved in the caller's
-    mode (MATHRI_RM_TRY, Mathri.TryMode): it then keeps its promise there with other results. An FMA-free
-    program may keep the guard where the FMA one does not."""
-    return 'MATHRI_RM_TRY(' in ctext and not (
-        nofma and re.search(rf'MATHRI_RM_ENTRY\({impl}(__n)?,', ctext) is not None)
+def of_build(ctext, nofma):
+    """The lines of a printed C file that a build with FMA, or one without, compiles: `#if MATHRI_FMA` and
+    `#if !MATHRI_FMA` with their `#else`. Lines under other conditions stay."""
+    out, stack = [], []
+    for line in ctext.splitlines():
+        t = line.strip()
+        if re.match(r'#\s*if', t):
+            m = re.fullmatch(r'#\s*if (!?)MATHRI_FMA', t)
+            stack.append(None if m is None else (m[1] == '!') == nofma)
+        elif re.match(r'#\s*else', t) and stack[-1] is not None:
+            stack[-1] = not stack[-1]
+        elif re.match(r'#\s*endif', t):
+            stack.pop()
+        elif False not in stack:
+            out.append(line)
+    return '\n'.join(out)
+
+
+def alt_mode(ctext, nofma):
+    """Whether this build runs, outside round-to-nearest, a program proved in the caller's mode on all or
+    some of the inputs (MATHRI_RM_ALT, MATHRI_RM_ALT64): the function then keeps its promise there with
+    other results."""
+    return re.search(r'MATHRI_RM_ALT(64)?\(', of_build(ctext, nofma)) is not None
+
+
+def switch_defs(ctext, impl, nofma):
+    """The definition tests/rmode.c takes for a program whose widest versions change the rounding mode on
+    AArch64 (MATHRI_RM_ENTRY_SWITCH) while the others run a program proved in the caller's mode."""
+    ls = [int(m) for m in re.findall(rf'MATHRI_RM_ENTRY_SWITCH\({impl}_x(\d+),', of_build(ctext, nofma))]
+    return [f'-DMATHRI_TEST_SWITCH={min(ls)}'] if ls else []
+
+
+def try_mode(ctext, nofma):
+    """Whether this build first tries, outside round-to-nearest, a program proved in the caller's mode
+    (MATHRI_RM_TRY, Mathri.TryMode): the function then keeps its promise there with other results."""
+    return 'MATHRI_RM_TRY(' in of_build(ctext, nofma)
 
 
 def family(name):
@@ -738,7 +768,7 @@ def check2(c, bits, lanes, scripts):
         dirm = p == 'cr' and re.search(r'MATHRI_RM_DIRA?N?I?2\(', ctext) is not None
         # a program proved in every rounding mode, printed without the guard (Mathri.AnyMode32Of2)
         anym = (any_mode(ctext, c.impl(name), c.nofma) or
-                p not in ('cr', 'in') and try_mode(ctext, c.impl(name), c.nofma))
+                p not in ('cr', 'in') and (try_mode(ctext, c.nofma) or alt_mode(ctext, c.nofma)))
         window = 'tests/compoundn_window.c' if dirm and bits == 32 and family(name) == 'compoundn' else None
         modes = 15 if dirm or anym or p == 'in' else 1
         tab = name.split('_')[1]
@@ -747,12 +777,12 @@ def check2(c, bits, lanes, scripts):
         if c.cached(name, 'c', k):
             say(f'{name}: passed before')
         else:
-            todo.append((name, p, k, vfn, dirm, anym, window))
+            todo.append((name, p, k, vfn, dirm, anym, window, switch_defs(ctext, c.impl(name), c.nofma)))
     c.onepass([Onepass(tab, RANDOM2[tab][0], list(RANDOM2[tab][1:]), [], None, '', bits, 2, progs)
                for tab, progs in tabs.items()], npairs)
 
     tasks = []
-    for name, p, k, vfn, dirm, anym, window in todo:
+    for name, p, k, vfn, dirm, anym, window, switch in todo:
         ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
         ival += ['-DMATHRI_TEST_INT'] * (name in intargs)
         # SPMD: every version against the scalar function, with every layer.
@@ -766,7 +796,7 @@ def check2(c, bits, lanes, scripts):
             tasks.append((f'{name}, modes', f'rmode_{name}_{i}',
                           ['-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
                            ['-DMATHRI_TEST_DIR'] if dirm else [],
-                           ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym else [],
+                           ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY', *switch] if anym else [],
                            fn, c.inc, 'tests/rmode.c', c.lib(), '-lm'], [65536], None, False))
         # pown and pownf in the directed modes around the overflow threshold, where overflow
         # depends on whether |x^n| reaches 2^1024 (2^128): Mathri.Emit.Library.dirOverflow's test.

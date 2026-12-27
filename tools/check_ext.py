@@ -6,7 +6,7 @@
 Compiles DIR (a whole library: c/, or what tools/mini_emit.py wrote) with FMA and without, links each
 test, and tests/exports.c (every public name of mathri_special.h against the program it runs), to both and
 runs them, as many at once as there are CPUs. CC and CFLAGS (default
-`-O2 -march=native`) as in c/Makefile.
+`-O2 -march=native`) as in c/Makefile; MPFR_PREFIX as in tools/check_c.py.
 """
 import concurrent.futures
 import os
@@ -14,6 +14,9 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from checklib import mpfr_prefix  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,6 +30,7 @@ def main():
     cc = shlex.split(os.environ.get('CC') or 'cc')
     flags = shlex.split(os.environ.get('CFLAGS') or '-O2 -march=native')
     base = [*cc, *flags, '-std=c99', '-D_GNU_SOURCE', '-ffp-contract=off', '-frounding-math', '-Wall', '-Wno-psabi', '-DMATHRI_IMPLS=1', f'-I{src}']
+    mpfr = mpfr_prefix()
     out = ROOT / 'build' / 'ext' / src.name
     n = os.cpu_count() or 1
     files, hdrs = [], [*src.glob('*.h')]
@@ -61,7 +65,7 @@ def main():
                 subprocess.run(['ar', 'rcs', lib, *objs[i:i + 500]], check=True)
             for t in tests:
                 e = d / t.stem
-                links.append([*base, *extra, t, lib, '-o', e, '-lmpfr', '-lgmp', '-lm'])
+                links.append([*base, *extra, f'-I{mpfr}/include', t, lib, '-o', e, f'-L{mpfr}/lib', '-lmpfr', '-lgmp', '-lm'])
                 exes.append((f'{t.stem} ({v})', [e]))
             e = d / 'exports'
             links.append([*base, *extra, '-DMATHRI_TEST_SPECIAL=1', ROOT / 'tests/exports.c', lib, '-o', e, '-lm'])

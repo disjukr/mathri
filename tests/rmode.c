@@ -7,6 +7,8 @@
  * tests/exhaustive32.c) every FN_xL gives in each mode the bits of FN in that mode, and FN differs
  * from RN on some words of each directed mode. With -DMATHRI_TEST_ANY as well (a function proved
  * in every mode, without the guard, whose results may or may not differ from RN) only the first.
+ * With -DMATHRI_TEST_SWITCH=L as well (MATHRI_RM_ENTRY_SWITCH from L lanes up), the versions of L lanes
+ * and more give the bits of RN on AArch64, where they change the mode, and those of FN elsewhere.
  * Usage: rmode N */
 #include <fenv.h>
 #include <stdint.h>
@@ -177,9 +179,14 @@ int main(int argc, char **argv) {
     for (int m = 0; m < 3; m++) {
 #ifdef MATHRI_TEST_DIR
       const T *ref = rm[m];
+      const char *of = "the scalar function's";
       if (v == 0) continue;
+#if defined(MATHRI_TEST_SWITCH) && defined(__aarch64__)
+      if (lanes[v] >= MATHRI_TEST_SWITCH) { ref = r; of = "RN"; }
+#endif
 #else
       const T *ref = r;
+      const char *of = "RN";
 #endif
       fesetround(modes[m]);
       run(v, x, x2, y, n);
@@ -197,12 +204,7 @@ int main(int argc, char **argv) {
         if (v) printf("_x%d", lanes[v]);
         if (!kept) printf(" in %s: the rounding mode was not restored\n", mname[m]);
         else printf(" in %s: %ld of %ld results differ from %s, first at %a\n", mname[m], d, n,
-#ifdef MATHRI_TEST_DIR
-                    "the scalar function's",
-#else
-                    "RN",
-#endif
-                    (double)x[first]);
+                    of, (double)x[first]);
       }
     }
   char vs[32] = "";
