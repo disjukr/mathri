@@ -173,75 +173,71 @@ def hintFp : Inline → UInt64
   | .cold => 2
   | .dontCare => 3
 
-/-- A structural hash of an expression, called functions' bodies included. `funDef` compares it in
-place of the printed text when the file has a function of that name already, so that each body is
-printed once. It covers everything the C depends on: nodes, constants, word widths, shift
-amounts, variables, names, hints and flags. Without `deep`, the bodies of the called functions and the
-contents of the tables are left out. -/
-def _root_.Mathri.IR.Exp.fpG (deep : Bool) {Γ : List Ty} {t : Ty} : Exp Γ t → UInt64
+/-- A structural hash of an expression. It covers everything its C depends on: nodes, constants, word
+widths, shift amounts, variables, names, hints and flags. Of the functions it calls it has the names and the
+types, not the bodies, and of the tables the names and the lengths: a pass that went into the bodies would
+take the time of the program with every call written out. -/
+def _root_.Mathri.IR.Exp.fp {Γ : List Ty} {t : Ty} : Exp Γ t → UInt64
   | .var i => mixs [1, hash (Var.idx i)]
   | .f32 w => mixs [2, hash w]
   | @Exp.word _ n w => mixs [3, hash n, hash w.toNat]
-  | .add a b => mixs [4, a.fpG deep, b.fpG deep]
-  | .sub a b => mixs [5, a.fpG deep, b.fpG deep]
-  | .mul a b => mixs [6, a.fpG deep, b.fpG deep]
-  | .div a b => mixs [7, a.fpG deep, b.fpG deep]
-  | .fma a b c => mixs [8, a.fpG deep, b.fpG deep, c.fpG deep]
-  | .neg a => mixs [9, a.fpG deep]
-  | .abs a => mixs [10, a.fpG deep]
-  | .bits a => mixs [11, a.fpG deep]
-  | .ofBits a => mixs [12, a.fpG deep]
-  | .xor a b => mixs [13, a.fpG deep, b.fpG deep]
-  | .and a b => mixs [14, a.fpG deep, b.fpG deep]
-  | .or a b => mixs [15, a.fpG deep, b.fpG deep]
-  | .iadd a b => mixs [16, a.fpG deep, b.fpG deep]
-  | .isub a b => mixs [17, a.fpG deep, b.fpG deep]
-  | .imul a b => mixs [18, a.fpG deep, b.fpG deep]
-  | .umulhi a b => mixs [19, a.fpG deep, b.fpG deep]
-  | .shl a s => mixs [20, a.fpG deep, hash s]
-  | .shr a s => mixs [21, a.fpG deep, hash s]
-  | .shlv a b => mixs [22, a.fpG deep, b.fpG deep]
-  | .shrv a b => mixs [23, a.fpG deep, b.fpG deep]
-  | .ult a b => mixs [24, a.fpG deep, b.fpG deep]
-  | .eq a b => mixs [25, a.fpG deep, b.fpG deep]
+  | .add a b => mixs [4, a.fp, b.fp]
+  | .sub a b => mixs [5, a.fp, b.fp]
+  | .mul a b => mixs [6, a.fp, b.fp]
+  | .div a b => mixs [7, a.fp, b.fp]
+  | .fma a b c => mixs [8, a.fp, b.fp, c.fp]
+  | .neg a => mixs [9, a.fp]
+  | .abs a => mixs [10, a.fp]
+  | .bits a => mixs [11, a.fp]
+  | .ofBits a => mixs [12, a.fp]
+  | .xor a b => mixs [13, a.fp, b.fp]
+  | .and a b => mixs [14, a.fp, b.fp]
+  | .or a b => mixs [15, a.fp, b.fp]
+  | .iadd a b => mixs [16, a.fp, b.fp]
+  | .isub a b => mixs [17, a.fp, b.fp]
+  | .imul a b => mixs [18, a.fp, b.fp]
+  | .umulhi a b => mixs [19, a.fp, b.fp]
+  | .shl a s => mixs [20, a.fp, hash s]
+  | .shr a s => mixs [21, a.fp, hash s]
+  | .shlv a b => mixs [22, a.fp, b.fp]
+  | .shrv a b => mixs [23, a.fp, b.fp]
+  | .ult a b => mixs [24, a.fp, b.fp]
+  | .eq a b => mixs [25, a.fp, b.fp]
   | .bconst b => mixs [26, hash b]
   | .isRn => mixs [27]
-  | .expect a v => mixs [28, a.fpG deep, hash v]
-  | .zext a => mixs [29, a.fpG deep]
-  | .trunc a => mixs [30, a.fpG deep]
-  | @Exp.table _ n name ws i => mixs [31, i.fpG deep, hash n, if deep then hash (ws.map (·.toNat)) else hash ws.length, hash name]
-  | .cvt a => mixs [32, a.fpG deep]
-  | .lt a b => mixs [33, a.fpG deep, b.fpG deep]
-  | .lt64 a b => mixs [34, a.fpG deep, b.fpG deep]
-  | .ite c a b => mixs [35, c.fpG deep, a.fpG deep, b.fpG deep]
-  | .let_ nm a b => mixs [36, a.fpG deep, b.fpG deep, hash nm]
+  | .expect a v => mixs [28, a.fp, hash v]
+  | .zext a => mixs [29, a.fp]
+  | .trunc a => mixs [30, a.fp]
+  | @Exp.table _ n name ws i => mixs [31, i.fp, hash n, hash ws.length, hash name]
+  | .cvt a => mixs [32, a.fp]
+  | .lt a b => mixs [33, a.fp, b.fp]
+  | .lt64 a b => mixs [34, a.fp, b.fp]
+  | .ite c a b => mixs [35, c.fp, a.fp, b.fp]
+  | .let_ nm a b => mixs [36, a.fp, b.fp, hash nm]
   | .f64 w => mixs [37, hash w]
-  | .add64 a b => mixs [38, a.fpG deep, b.fpG deep]
-  | .sub64 a b => mixs [39, a.fpG deep, b.fpG deep]
-  | .mul64 a b => mixs [40, a.fpG deep, b.fpG deep]
-  | .div64 a b => mixs [41, a.fpG deep, b.fpG deep]
-  | .ext a => mixs [42, a.fpG deep]
-  | .rnd a => mixs [43, a.fpG deep]
-  | .bits64 a => mixs [44, a.fpG deep]
-  | .ofBits64 a => mixs [45, a.fpG deep]
-  | .cvt64 a => mixs [46, a.fpG deep]
-  | .fma64 a b c => mixs [47, a.fpG deep, b.fpG deep, c.fpG deep]
-  | .neg64 a => mixs [48, a.fpG deep]
-  | .sqrt a => mixs [49, a.fpG deep]
-  | .sqrt64 a => mixs [50, a.fpG deep]
-  | .opq64 a => mixs [51, a.fpG deep]
-  | .flag k a e => mixs [52, a.fpG deep, e.fpG deep, hash (reprStr k)]
+  | .add64 a b => mixs [38, a.fp, b.fp]
+  | .sub64 a b => mixs [39, a.fp, b.fp]
+  | .mul64 a b => mixs [40, a.fp, b.fp]
+  | .div64 a b => mixs [41, a.fp, b.fp]
+  | .ext a => mixs [42, a.fp]
+  | .rnd a => mixs [43, a.fp]
+  | .bits64 a => mixs [44, a.fp]
+  | .ofBits64 a => mixs [45, a.fp]
+  | .cvt64 a => mixs [46, a.fp]
+  | .fma64 a b c => mixs [47, a.fp, b.fp, c.fp]
+  | .neg64 a => mixs [48, a.fp]
+  | .sqrt a => mixs [49, a.fp]
+  | .sqrt64 a => mixs [50, a.fp]
+  | .opq64 a => mixs [51, a.fp]
+  | .flag k a e => mixs [52, a.fp, e.fp, hash (reprStr k)]
   | .tnil => mixs [53]
-  | .tcons a b => mixs [54, a.fpG deep, b.fpG deep]
-  | .unpack a b nms => mixs [55, a.fpG deep, b.fpG deep, hash nms]
-  | @Exp.call _ ps t name hint body args params =>
-    mixs [56, if deep then body.fpG deep else 0, args.fpG deep, hash name, hintFp hint, tysFp ps, tyFp t, hash params]
-  | @Exp.prim _ ps t p args => mixs [59, args.fpG deep, hash p.name, hash p.imms, tysFp ps, tyFp t]
-  | .note n e => mixs [60, e.fpG deep, hash n.key, hash n.vals, hash n.text]
-  | .fail a => mixs [57, a.fpG deep]
-
-/-- `Exp.fpG` with everything the C depends on. -/
-def _root_.Mathri.IR.Exp.fp {Γ : List Ty} {t : Ty} (e : Exp Γ t) : UInt64 := e.fpG true
+  | .tcons a b => mixs [54, a.fp, b.fp]
+  | .unpack a b nms => mixs [55, a.fp, b.fp, hash nms]
+  | @Exp.call _ ps t name hint _ args params =>
+    mixs [56, args.fp, hash name, hintFp hint, tysFp ps, tyFp t, hash params]
+  | @Exp.prim _ ps t p args => mixs [59, args.fp, hash p.name, hash p.imms, tysFp ps, tyFp t]
+  | .note n e => mixs [60, e.fp, hash n.key, hash n.vals, hash n.text]
+  | .fail a => mixs [57, a.fp]
 
 /-- A function or table of the file, printed once. -/
 structure Fun where
@@ -261,9 +257,13 @@ structure Fun where
   fma : Bool := false
   /-- The functions and tables it names, each once. -/
   refs : Array String := #[]
-  /-- For a function, the structural hash of its IR body (`Exp.fp`), its parameters and its hint:
-  the same name with another key is an error. -/
+  /-- Whether it can fail, itself or in a function it calls: it takes the name of the public function. -/
+  fails : Bool := false
+  /-- For a function, `callKey`: the same name with another key is an error, unless the lowered bodies are
+  the same (`low`). For a table, a hash of its contents, its type and its name in the library. -/
   key : UInt64 := 0
+  /-- `callKey` of the lowered body, for the scalar printer. -/
+  low : UInt64 := 0
 
 /-- The attributes of a function, after `static` (the empty string for a table). -/
 def Fun.attr (f : Fun) : String := match f.hint with
@@ -316,6 +316,13 @@ structure St where
   tabs : TabNames := {}
   /-- The text of the remarks right above the expression being printed (`noteLines`). -/
   rem? : Option String := none
+  /-- Whether the code printed so far, with the functions it calls, has an FMA. -/
+  fma : Bool := false
+  /-- Whether it can fail (`Exp.fail`), the public functions it calls apart: no run of one fails, since
+  `mathri-emit` prints a correctly rounded function that can fail only with the proof. -/
+  fails : Bool := false
+  /-- Whether it calls a public function that can fail. -/
+  failsPub : Bool := false
 
 abbrev M := StateT St (Except String)
 
@@ -473,6 +480,11 @@ def tidy (ls : Array String) : Array String := Id.run do
 def noteRef (name : String) : M Unit :=
   modify fun st => if st.refs.contains name then st else { st with refs := st.refs.push name }
 
+/-- Record a call of the function `f` of the file. -/
+def callFun (f : Fun) : M Unit := do
+  noteRef f.name
+  modify fun st => { st with fma := st.fma || f.fma, fails := st.fails || f.fails }
+
 /-- Add the function `f` to the file, or check that the one of its name is the same. -/
 def addFun (f : Fun) : M Unit := do
   match (← get).funs.find? (·.name == f.name) with
@@ -536,22 +548,28 @@ it, and with every program that does (`MathriEmit.calls`, through `Fun.refs`). I
 with the table's name (`TabNames`), or a hash of the contents if it has none, so that it does not
 change when other tables come or go. -/
 def table (nm : String) (w len : Nat) (ws : List Nat) : M String := do
-  -- the initializer once: comparing whole texts, each rebuilt from `ws`, was quadratic
-  let (h, init) := tabKey w len ws
+  let id := tabId ws
   -- the vector printer keeps 8- and 16-bit tables in 32 bits (its gathers read words)
   let wide := w == 32 && tabWidth 64 ws true < 32
   if !nm.isEmpty then
-    let T ← liftM (m := Except String) ((← get).tabs.add (tabId ws) nm)
+    let T ← liftM (m := Except String) ((← get).tabs.add id nm)
     modify ({ · with tabs := T })
   let st ← get
-  let n := match st.tabs.name.get? (tabId ws) with
+  let named := st.tabs.name.get? id
+  -- a table is read in many places, and its text made once
+  let key := hash s!"{id} {w} {len} {named}"
+  if let some f := st.funs.find? (·.key == key) then
+    noteRef f.name
+    return s!"mathri_{f.name}"
+  let (h, init) := tabKey w len ws
+  let n := match named with
     | some n => if wide then s!"tab_{n}_w32" else s!"tab_{n}"
     | none => "tab_" ++ (String.ofList (Nat.toDigits 16 (h.toNat % 2 ^ 32 + 2 ^ 32)) |>.drop 1).toString
   let body := s!" = {init};\n"
   let proto := s!"const uint{w}_t mathri_{n}[{len}]"
   match st.funs.find? (·.name == n) with
   | some f => if f.body != body || f.proto != proto then throw s!"two tables named '{n}'"
-  | none => set { st with funs := st.funs.push { name := n, proto, body } }
+  | none => set { st with funs := st.funs.push { name := n, proto, body, key } }
   noteRef n
   return s!"mathri_{n}"
 
@@ -869,17 +887,20 @@ def finE (m : Mode) : Array String × List CE → M (Array String × List CE)
   | (s, r) => do
     if m.isSome && !r.isEmpty then return (s.push (← ret m (r.map (·.s))), []) else return (s, r)
 
-/-- The key of a called function (`Fun.key`): its body, parameters, result and hint. -/
+/-- The key of a called function (`Fun.key`): its body, parameters, result and hint. `funDef` compares it in
+place of the printed text when the file has a function of that name already, so that each body is printed
+once. Of the functions that the body calls it has the names only: `Mathri.Emit.Check` has found before the
+printing that no two functions or tables of the library share a name. -/
 def callKey (ps : List Ty) (t : Ty) (hint : Inline) (params : List String) {Γ : List Ty} (body : Exp Γ t) :
     UInt64 :=
   mixs [body.fp, hintFp hint, tysFp ps, tyFp t, hash params]
 
-/-- Print the function `name`, whose body `print` prints, once for the file (a `static` C function, a `struct`
-for a tuple result), and give its C name and whether it returns a tuple. `fma`: whether the body
-has an FMA node. -/
-def funDef (ps : List Ty) (t : Ty) (name : String) (hint : Inline) (fails fma : Bool) (key : UInt64)
-    (print : Mode → List (List String) → M (Array String × List String)) (params : List String := []) :
-    M (String × Bool) := do
+/-- Print the function `name` of the body `body`, once for the file (a `static` C function, a `struct` for a
+tuple result), and give its C name, whether it returns a tuple and whether it can fail. `print` prints
+the body, lowered here. -/
+def funDef (ps : List Ty) (t : Ty) (name : String) (hint : Inline) (body : Exp (ps.reverseAux []) t)
+    (print : Mode → Exp (ps.reverseAux []) t → List (List String) → M (Array String × List String))
+    (params : List String := []) : M (String × Bool × Bool) := do
   if name.isEmpty || !name.all (fun c => c.isAlphanum || c == '_') then
     throw s!"function name '{name}' is not a C identifier"
   -- the printer adds the prefix
@@ -887,22 +908,26 @@ def funDef (ps : List Ty) (t : Ty) (name : String) (hint : Inline) (fails fma : 
   let cname := s!"mathri_{name}"
   let isTup := match t with | .tup _ => true | _ => false
   -- printed already: the same body, by its key
+  let key := callKey ps t hint params body
   if let some g := (← get).funs.find? (·.name == name) then
-    if g.key != key then throw s!"two functions named '{name}' (or one with two sets of names or remarks)"
-    noteRef name
-    return (cname, isTup)
+    if g.key != key && g.low != callKey ps t hint params (Lower.lower body (hint == .cold)) then
+      throw s!"two functions named '{name}' (or one with two sets of names or remarks)"
+    callFun g
+    return (cname, isTup, g.fails)
   -- the definition, printed with a fresh state but the file's functions
+  let body := Lower.lower body (hint == .cold)
+  let low := callKey ps t hint params body
   let st ← get
   set ({ funs := st.funs, tabs := st.tabs } : St)
   let pts := Ty.leavesL ps
   let pnames ← paramNames name params pts.length
   let m' : Mode := some (if isTup then s!"{cname}_r" else "")
-  let (lines, _) ← fin m' (← print m' (split ps pnames).reverse)
+  let (lines, _) ← fin m' (← print m' body (split ps pnames).reverse)
   let lines := tidy lines
   let st' ← get
   set { st with funs := st'.funs, tabs := st'.tabs }
   let rty ← if isTup then pure s!"struct {cname}_r" else tyM t
-  let mut params := if fails then #["const char *mathri_fn"] else #[]
+  let mut params := if st'.fails then #["const char *mathri_fn"] else #[]
   let mut voids := #[]
   for (ty, p) in pts.zip pnames do
     params := params.push s!"{← tyM ty} {p}"
@@ -914,34 +939,24 @@ def funDef (ps : List Ty) (t : Ty) (name : String) (hint : Inline) (fails fma : 
     struct_ := s!"struct {cname}_r \{ {" ".intercalate fields.toList} };\n"
   let ps' := if params.isEmpty then "void" else ", ".intercalate params.toList
   let body' := #["MATHRI_FP_EXCEPT"] ++ skPool st'.sk st'.dk lines ++ voids ++ lines
-  addFun { name, hint, struct_, proto := s!"{rty} {cname}({ps'})",
-           body := " {\n" ++ "\n".intercalate (indent body').toList ++ "\n}\n", fma,
-           refs := st'.refs, key }
-  noteRef name
-  return (cname, isTup)
+  let f : Fun := {
+    name, hint, struct_, proto := s!"{rty} {cname}({ps'})",
+    body := " {\n" ++ "\n".intercalate (indent body').toList ++ "\n}\n", fma := st'.fma,
+    refs := st'.refs, fails := st'.fails, key, low }
+  addFun f
+  callFun f
+  return (cname, isTup, f.fails)
 
 /-- The public name `mathri_<func>_cr` of a correctly rounded program `mathri_<func>_cr[_<suffix>]`:
 which program it runs depends on the target, and the theorem of the caller holds of each, since it
-uses only the promise. The complex `crootn` calls `rootn_p0` in the same way. -/
+uses only the promise. The complex `crootn` calls `rootn_p0` in the same way, and the complex programs
+of the directed modes call the faithful `mathri_<func>_p0` under the names `mathri_<func>_p0_public`. -/
 def publicCR? (name : String) : Option String :=
   match name.splitOn "_" with
   | "mathri" :: f :: "cr" :: _ => some s!"mathri_{f}_cr"
   | ["mathri", "rootn", "p0"] => some "mathri_rootn_p0"
+  | ["mathri", f, "p0", "public"] => some s!"mathri_{f}_p0"
   | _ => none
-
-/-- `Exp.hasFma`, but for the bodies of the public functions it calls: they are not printed with it. -/
-def ownFma {Γ : List Ty} {t : Ty} : Exp Γ t → Bool
-  | .fma _ _ _ | .fma64 _ _ _ => true
-  | .call n _ a b _ => (publicCR? n).isNone && ownFma a || ownFma b
-  | .var _ | .f32 _ | .word _ | .f64 _ | .tnil | .bconst _ | .isRn => false
-  | .add a b | .sub a b | .mul a b | .div a b | .xor a b | .and a b | .or a b | .iadd a b | .isub a b
-  | .imul a b | .umulhi a b | .shlv a b | .shrv a b | .ult a b | .eq a b | .lt a b | .lt64 a b
-  | .add64 a b | .sub64 a b | .mul64 a b | .div64 a b | .tcons a b | .let_ _ a b | .unpack a b _
-  | .flag _ a b => ownFma a || ownFma b
-  | .ite c a b => ownFma c || ownFma a || ownFma b
-  | .neg a | .abs a | .bits a | .ofBits a | .shl a _ | .shr a _ | .zext a | .trunc a | .table _ _ a
-  | .cvt a | .ext a | .rnd a | .bits64 a | .ofBits64 a | .cvt64 a | .neg64 a | .sqrt a
-  | .sqrt64 a | .opq64 a | .expect a _ | .prim _ a | .note _ a | .fail a => ownFma a
 
 /-- `Exp.hasFail`, but for the bodies of the public functions it calls. No run of one fails: `mathri-emit`
 prints a correctly rounded function that can fail only with the proof. -/
@@ -961,7 +976,7 @@ def ownFail {Γ : List Ty} {t : Ty} : Exp Γ t → Bool
 /-- An expression: the statements to run first, and the C expressions of its scalar components
 (one for a scalar). In tail position (`mode ≠ none`) the statements end in `return` and no
 expression is left. The context's names are all of their IR types (`CE.typed`). -/
-def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) → M (Array String × List CE)
+partial def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) → M (Array String × List CE)
   | .var i, ns => do
     let vs := ns.getD (Var.idx i) []
     modify fun st => { st with used := vs.foldl (fun u v => u.insert v.s) st.used }
@@ -1012,6 +1027,7 @@ def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) �
     let b ← one b
     let (s3, c) ← exprE none c ns
     let c ← one c
+    modify ({ · with fma := true })
     return (s1 ++ s2 ++ s3, [{ s := s!"mathri_fmaf({a.s}, {b.s}, {c.s})" }])
   | .fma64 a b c, ns => do
     let (s1, a) ← exprE none a ns
@@ -1020,6 +1036,7 @@ def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) �
     let b ← one b
     let (s3, c) ← exprE none c ns
     let c ← one c
+    modify ({ · with fma := true })
     return (s1 ++ s2 ++ s3, [{ s := s!"mathri_fma({a.s}, {b.s}, {c.s})" }])
   | .neg a, ns | .neg64 a, ns => do
     let (s1, a) ← exprE none a ns
@@ -1299,6 +1316,7 @@ def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) �
     let (s1, xs0) ← exprE none args ns
     if let some f := publicCR? name then
       -- a correctly rounded real program (`Mathri.Complex.call1`): a call of its public name
+      if body.hasFail then modify ({ · with failsPub := true })
       let v ← fresh
       let stmts := s1.push s!"const {← tyM t} {v} = {f}({", ".intercalate (xs0.map (·.s))});"
       if mode.isSome then return (stmts.push (← ret mode [v]), [])
@@ -1310,9 +1328,8 @@ def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) �
         if ((n.splitOn "_").getLast?.getD "").startsWith "p" && (n.splitOn "_").length == 2
         then n ++ "_parts" else n
       else name
-    let fails := ownFail body
-    let (cname, isTup) ← funDef ps t name hint fails (ownFma body) (callKey ps t hint params body)
-      (fun m ns' => do
+    let (cname, isTup, fails) ← funDef ps t name hint body
+      (fun m body ns' => do
         let (st, r) ← exprE m body (ns'.map (·.map ({ s := · })))
         return (st, r.map (·.s))) params
     let rty ← if isTup then pure s!"struct {cname}_r" else tyM t
@@ -1327,6 +1344,7 @@ def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (List CE) �
     return (stmts, r.map ({ s := · }))
   | @Exp.fail _ ps t args, ns => do
     let (s1, xs) ← exprE none args ns
+    modify ({ · with fails := true })
     for ty in Ty.leavesL ps do
       if !(ty matches .f32 || ty matches .f64) then throw "fail: an argument that is not a float"
     -- a value of each component after the call, which does not return
@@ -1512,7 +1530,7 @@ def defn {Γ : List Ty} {t : Ty} (rty name : String) (ps : List String) (prog : 
     else []
   let lines := tidy (skPool st.sk st.dk lines ++ conv.toArray ++ lines)
   return (⟨newFuns st.funs funs.size,
-    guarded rty name aty ps lines body.hasFail (ity := if intArg then some "int64_t" else none),
+    guarded rty name aty ps lines (st.fails || st.failsPub) (ity := if intArg then some "int64_t" else none),
     st.refs⟩, st.funs)
 
 /-- One `float name(float x)` definition. -/

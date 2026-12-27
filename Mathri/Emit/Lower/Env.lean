@@ -422,7 +422,8 @@ structure Hook.Sound (K : Hook) : Prop where
     {pool : Nat → Binary32} (ρ : Env Γ), D.Ok m pool ρ → K.keep D e = some d →
       d.evalM m pool (.cons (e.evalM m pool ρ) ρ) = e.evalM m pool ρ ∧ d.hasFail = false
 
-/-- Every node rewritten by the hook, the innermost first, with what is known there. -/
+/-- Every node rewritten by the hook, the innermost first, with what is known there; the bodies of the
+called functions stay as they are (`Exp.bottomUp`). -/
 def walk (K : Hook) : {Γ : List Ty} → {t : Ty} → Defs Γ → Exp Γ t → Exp Γ t
   | _, _, D, .f32 w => K.node D (.f32 w)
   | _, _, D, .word w => K.node D (.word w)
@@ -483,7 +484,7 @@ def walk (K : Hook) : {Γ : List Ty} → {t : Ty} → Defs Γ → Exp Γ t → E
     let e' := walk K D e
     K.node D (.let_ nm e' (walk K (D.push (K.keep D e') (maxE e' D.max)) b))
   | _, _, D, @Exp.unpack _ ts _ e b nms => K.node D (.unpack (walk K D e) (walk K (D.pushL ts) b) nms)
-  | _, _, D, .call nm h b as ps => K.node D (.call nm h (walk K .empty b) (walk K D as) ps)
+  | _, _, D, .call nm h b as ps => K.node D (.call nm h b (walk K D as) ps)
   | _, _, D, .prim p a => K.node D (.prim p (walk K D a))
   | _, _, D, .note n a => K.node D (.note n (walk K D a))
   | _, _, D, .flag k a e => K.node D (.flag k (walk K D a) (walk K D e))
@@ -531,11 +532,11 @@ theorem walk_evalM {K : Hook} (hK : K.Sound) (m : Mode) (pool : Nat → Binary32
     refine (hK.eval D _ ρ h).trans ?_
     simp only [Exp.evalM]
     rw [ihb _ _ (h.pushL _ _), ihe D ρ h]
-  | call _ _ b as _ ihb iha =>
+  | call _ _ b as _ _ iha =>
     intro D ρ h
     refine (hK.eval D _ ρ h).trans ?_
     simp only [Exp.evalM]
-    rw [ihb _ _ (.empty _ _ _), iha D ρ h]
+    rw [iha D ρ h]
 
 private theorem walk_evalP {K : Hook} (hK : K.Sound) (pool : Nat → Binary32) {Γ : List Ty} {t : Ty}
     (e : Exp Γ t) (D : Defs Γ) (ρ : Env Γ) (h : D.Ok .nearest pool ρ) :
@@ -589,11 +590,11 @@ theorem walk_failsP {K : Hook} (hK : K.Sound) (pool : Nat → Binary32) {Γ : Li
     refine (hK.fails D _ ρ h).trans ?_
     simp only [Exp.failsP]
     rw [ihe D ρ h, ihb _ _ (h.pushL _ _), walk_evalP hK pool e D ρ h]
-  | call _ _ b as _ ihb iha =>
+  | call _ _ b as _ _ iha =>
     intro D ρ h
     refine (hK.fails D _ ρ h).trans ?_
     simp only [Exp.failsP]
-    rw [iha D ρ h, ihb _ _ (.empty _ _ _), walk_evalP hK pool as D ρ h]
+    rw [iha D ρ h, walk_evalP hK pool as D ρ h]
 
 /-- **The walk keeps the meaning.** -/
 theorem walk_same {K : Hook} (hK : K.Sound) {Γ : List Ty} {t : Ty} (e : Exp Γ t) :

@@ -1,10 +1,8 @@
 /-
 The names of the functions and tables that a library's programs call, checked on their IR before any C is
 printed. The printers (`Mathri.Emit.expr`, `Mathri.Emit.Vec.expr`) stop at the second function of a name with
-another body, but only when they come to it, and nearly all their time goes to the lowering of the
-programs before it. Here every clash is found at once, in seconds.
-
-Nothing rests on this check: the printers keep theirs.
+another body, but only when they come to it, and they compare the bodies themselves, not those of the
+functions below them (`callKey`): this check finds every clash, at once.
 -/
 module
 
@@ -68,7 +66,7 @@ def join (a b : UInt64) : UInt64 := if a == 0 then b else if b == 0 then a else 
 
 /-- Visit the functions and the tables of `e`, a part of the program `prog`; `lanes`: as the SPMD
 printer prints it. Gives a hash of them, in the order they stand in: with that of `e` itself
-(`Exp.fpG false`) it tells `e` from any other, and each is computed once per body. -/
+(`Exp.fp`) it tells `e` from any other, and each is computed once per body. -/
 partial def visit (prog : String) (lanes : Bool) {Γ : List Ty} {t : Ty} : Exp Γ t → M UInt64
   | .var _ | .f32 _ | .word _ | .f64 _ | .tnil | .bconst _ | .isRn => pure 0
   | .add a b | .sub a b | .mul a b | .div a b | .xor a b | .and a b | .or a b | .iadd a b | .isub a b
@@ -101,7 +99,7 @@ partial def visit (prog : String) (lanes : Bool) {Γ : List Ty} {t : Ty} : Exp �
     let call := mixs [hash name, hash params, hintFp hint, tysFp ps, tyFp t, if lanes then 1 else 0]
     let at_ := (addr body, call)
     if let some (k, _) := (← get).done.get? at_ then return join ka k
-    let key := mixs [call, body.fpG false, ← visit prog lanes body]
+    let key := mixs [call, body.fp, ← visit prog lanes body]
     modify fun st => { st with done := st.done.insert at_ (key, ⟨body⟩) }
     let s : Seen := {
       key, by_ := prog

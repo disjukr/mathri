@@ -26,7 +26,8 @@ namespace Mathri.Emit.Lower
 
 open Mathri.IR
 
-/-- A program as the scalar printer prints it; `cold`: the body of a slow path. -/
+/-- A program as the scalar printer prints it; `cold`: the body of a slow path. The functions it calls are
+lowered when they are printed. -/
 def lower {Γ : List Ty} {t : Ty} (e : Exp Γ t) (cold : Bool := false) : Exp Γ t :=
   let e := (e.bottomUp eqRule cold).bottomUp nameRule cold
   let e := walk pickHook .empty (walk inlineHook .empty e)

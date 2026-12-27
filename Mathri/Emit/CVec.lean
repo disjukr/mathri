@@ -279,8 +279,8 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
   | .bconst b, _ => return (#[], [if b then s!"mv_true_mx{L}()" else s!"mv_zero_mx{L}()"])
   | .isRn, _ => return (#[], [s!"(mathri_is_rn() ? mv_true_mx{L}() : mv_zero_mx{L}())"])
   | .expect c _, ns => expr L act c ns
-  | .fma a b c, ns => tri "fma" .f32 a b c ns
-  | .fma64 a b c, ns => tri "fma" .f64 a b c ns
+  | .fma a b c, ns => do modify ({ · with fma := true }); tri "fma" .f32 a b c ns
+  | .fma64 a b c, ns => do modify ({ · with fma := true }); tri "fma" .f64 a b c ns
   | .neg a, ns => un "neg" .f32 a ns
   | .neg64 a, ns => un "neg" .f64 a ns
   | .sqrt a, ns => un "sqrt" .f32 a ns
@@ -524,10 +524,8 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
     if hint == .cold then
       -- the scalar function, on the running lanes one by one: the arguments are stored to arrays
       -- of lanes, the results are read from arrays of lanes (`0` where a lane does not run)
-      let body := Lower.lower body true
-      let fails := body.hasFail
-      let (cname, isTup) ← funDef ps t name hint fails body.hasFma (callKey ps t hint params body)
-        (fun m ns' => Mathri.Emit.expr m body ns') params
+      let (cname, isTup, fails) ← funDef ps t name hint body
+        (fun m body ns' => Mathri.Emit.expr m body ns') params
       let mut pre := s1
       let mut bufs := #[]
       for (ty, x) in pts.zip xs0 do
@@ -568,12 +566,10 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
     let isTup := match t with | .tup _ => true | _ => false
     let key := mixs [callKey ps t hint params body, hash L]
     let rty ← if isTup then pure s!"struct {cname}_r" else vty L t
-    let fails := body.hasFail
     -- printed already: the same body, by its key
-    let printed ← match (← get).funs.find? (·.name == vname) with
-      | some g => if g.key != key then throw s!"two functions named '{vname}'" else pure true
-      | none => pure false
-    unless printed do
+    let f ← match (← get).funs.find? (·.name == vname) with
+    | some g => if g.key != key then throw s!"two functions named '{vname}'" else pure g
+    | none => do
       let st ← get
       set ({ funs := st.funs, tabs := st.tabs, taken := Std.HashSet.ofList ["act"] } : St)
       let pnames ← paramNames name params pts.length
@@ -581,7 +577,7 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
       let st' ← get
       set { st with funs := st'.funs, tabs := st'.tabs }
       let lines := tidy lines
-      let mut params := if fails then #["const char *mathri_fn"] else #[]
+      let mut params := if st'.fails then #["const char *mathri_fn"] else #[]
       let mut voids := #[]
       for (ty, p) in pts.zip pnames do
         params := params.push s!"{← vty L ty} {p}"
@@ -604,11 +600,15 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
       let ret ← if isTup then pure s!"return (struct {cname}_r)\{ {", ".intercalate r'.toList} };"
         else pure s!"return {← one r'.toList};"
       let body' := pool st'.vk ++ voids ++ lines.push ret
-      addFun { name := vname, hint, struct_, noinline := isFramed name,
+      let f : Fun := {
+               name := vname, hint, struct_, noinline := isFramed name,
                proto := s!"{rty} {cname}({", ".intercalate params.toList})",
                body := " {\n" ++ "\n".intercalate (indent body').toList ++ "\n}\n",
-               fma := body.hasFma, refs := st'.refs, key }
-    noteRef vname
+               fma := st'.fma, refs := st'.refs, fails := st'.fails, key }
+      addFun f
+      pure f
+    callFun f
+    let fails := f.fails
     let v ← if isTup then nameVar "res" else fresh
     let m ← match act with
       | some m => mconv L m 32
@@ -1096,7 +1096,7 @@ def defn {Γ : List Ty} {t : Ty} (L : Nat) (rty name : String) (ps : List String
     if intArg && i + 1 == ps.length then s!"const mv_u64x{L} {p}v = mv_in_i64x{L}({p});"
     else s!"const mv_{e}x{L} {p}v = mv_in_{e}x{L}({p});"
   let lines := ((ps.zip (List.range ps.length)).map fun (p, i) => input p i).toArray ++ tidy lines
-  return (⟨newFuns st.funs funs.size, guarded rty name aty ps lines body.hasFail (scalar := false)
+  return (⟨newFuns st.funs funs.size, guarded rty name aty ps lines (st.fails || st.failsPub) (scalar := false)
     (ity := if intArg then some s!"mathri_i64x{L}" else none), st.refs⟩, st.funs)
 
 /-- The declaration of `NAME_xL` on binary32 lanes. -/

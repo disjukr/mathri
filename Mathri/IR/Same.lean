@@ -39,7 +39,8 @@ end Exp.Same
 /-- A rule: a rewriting of one node, told whether the function is a slow path (`Inline.cold`). -/
 abbrev Rule := Bool → {Γ : List Ty} → {t : Ty} → Exp Γ t → Exp Γ t
 
-/-- `f` on every node, the innermost first, in the bodies of the called functions too. -/
+/-- `f` on every node, the innermost first. The bodies of the called functions stay as they are: a
+function called in many places is rewritten once, where it is printed. -/
 def Exp.bottomUp (f : Rule) (cold : Bool) : {Γ : List Ty} → {t : Ty} → Exp Γ t → Exp Γ t
   | _, _, .f32 w => f cold (.f32 w)
   | _, _, .word w => f cold (.word w)
@@ -96,7 +97,7 @@ def Exp.bottomUp (f : Rule) (cold : Bool) : {Γ : List Ty} → {t : Ty} → Exp 
   | _, _, .table nm ws i => f cold (.table nm ws (i.bottomUp f cold))
   | _, _, .let_ nm e b => f cold (.let_ nm (e.bottomUp f cold) (b.bottomUp f cold))
   | _, _, .unpack e b nms => f cold (.unpack (e.bottomUp f cold) (b.bottomUp f cold) nms)
-  | _, _, .call nm h b as ps => f cold (.call nm h (b.bottomUp f (decide (h = .cold))) (as.bottomUp f cold) ps)
+  | _, _, .call nm h b as ps => f cold (.call nm h b (as.bottomUp f cold) ps)
   | _, _, .prim p a => f cold (.prim p (a.bottomUp f cold))
   | _, _, .note n a => f cold (.note n (a.bottomUp f cold))
   | _, _, .flag k a e => f cold (.flag k (a.bottomUp f cold) (e.bottomUp f cold))
@@ -106,12 +107,12 @@ theorem Exp.bottomUp_same {f : Rule}
     (hf : ∀ (cold : Bool) {Γ : List Ty} {t : Ty} (e : Exp Γ t), (f cold e).Same e)
     {Γ : List Ty} {t : Ty} (e : Exp Γ t) : ∀ cold : Bool, (e.bottomUp f cold).Same e := by
   induction e with
-  | call nm h b as ps ihb iha =>
+  | call nm h b as ps _ iha =>
     intro cold
     refine (hf _ _).trans ?_
-    have hb := ihb (decide (h = .cold)); have ha := iha cold
-    exact ⟨fun m p ρ => by simp only [Exp.evalM, hb.1, ha.1],
-      fun p ρ => by simp only [Exp.failsP, hb.2, ha.2, ha.evalP]⟩
+    have ha := iha cold
+    exact ⟨fun m p ρ => by simp only [Exp.evalM, ha.1],
+      fun p ρ => by simp only [Exp.failsP, ha.2, ha.evalP]⟩
   | f32 | word | f64 | bconst | isRn | tnil | var => intro cold; exact hf _ _
   | neg a iha | abs a iha | bits a iha | ofBits a iha | zext a iha | trunc a iha | cvt a iha
   | ext a iha | rnd a iha | bits64 a iha | ofBits64 a iha | cvt64 a iha | neg64 a iha | sqrt a iha
