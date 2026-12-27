@@ -6,16 +6,21 @@ repository, where it is committed):
 * `complex/<cfunc>.c`: the program `mathri_impl_<cfunc>_peM` on the parts of its arguments, behind the
   rounding-mode guard, the functions only it calls, and the public names that run it.
 
+A program that has a second one for the directed modes (`Mathri.Complex.alts`) runs it there in the
+caller's mode, the others change the mode to round-to-nearest. Such a second program may leave a
+band of the arguments (`Mathri.Complex.Guard`) to the first one, which then changes the mode there.
+
 A program calls the correctly rounded real functions by their public names (`Mathri.Emit.publicCR?`):
 its theorem holds whatever certified program runs behind them, so there is one C text for the targets
 with FMA and without. The real library itself is printed by `mathri-emit`.
 
-Usage: lake build Mathri.Complex.Inst Mathri.Complex.Registry, then
+Usage: lake build Mathri.Complex.Inst Mathri.Complex.InstM Mathri.Complex.Registry, then
 lake env lean --run MathriEmitComplex.lean DIR
 -/
 import Mathri.Emit.C
 import Mathri.Complex.Registry
 import Mathri.Complex.Inst
+import Mathri.Complex.InstM
 
 open Mathri Mathri.IR Mathri.Emit Mathri.Complex
 
@@ -31,26 +36,54 @@ structure Sg where
 
 def Sg.sfx (s : Sg) : String := if s.int then "_n" else if s.ps.length = 4 then "_2" else ""
 
-/-- The definition of a program `struct mathri_c32 name(float x, …)`, the functions it calls before it. -/
-def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t) : Except String String := do
+/-- The definition of a program `struct mathri_c32 name(float x, …)`, the functions it calls before it.
+`any`: the program the directed modes run instead (`MATHRI_RM_ALT`); without it they change the mode.
+`out`: the arguments on which they change it all the same.
+`tries`: `any` is partial, and they change the mode where a part of its result is NaN
+(`name__try`).
+`guard := false` prints such a program itself.
+`funs`: the functions the file already holds, which are not printed again; returned with the new
+ones. -/
+def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
+    (any : Option String := none) (guard : Bool := true) (out : Option Guard := none)
+    (tries : Bool := false) (funs : Funs := #[]) : Except String (String × Funs) := do
   let body := Lower.lower body
   if ownFail body then throw s!"{name}: a program that can fail"
   let tag := if s.is64 then "mathri_c64" else "mathri_c32"
   let T := if s.is64 then "double" else "float"
   let names := if s.int then s.ps.dropLast ++ ["n_u"] else s.ps
   let (lines, st) ← (bodyLines body (names.reverse.map ([·])) (some tag)).run
-    { taken := Std.HashSet.ofList (s.ps ++ names) }
+    { funs, taken := Std.HashSet.ofList (s.ps ++ names) }
   let conv := if s.int then #["const uint64_t n_u = (uint64_t)n;"] else #[]
   let lines := tidy (skPool st.sk st.dk lines ++ conv ++ lines)
   let decl := ", ".intercalate <| s.ps.map fun p => s!"{if s.int && p == "n" then "int64_t" else T} {p}"
   let macro_ := if s.int then "MATHRI_RM_RETRYRI3" else if s.ps.length = 4 then "MATHRI_RM_RETRYR4"
     else "MATHRI_RM_RETRYR2"
   let ity := if s.int then "int64_t, " else ""
-  let body := s!"{macro_}(static MATHRI_NOINLINE, struct {tag}, {T}, {ity}{name})\n" ++
-    s!"static MATHRI_NOINLINE struct {tag} {name}({decl}) \{\n  MATHRI_FP_EXCEPT\n" ++
-    s!"  MATHRI_RM_ENTRY({name}, {", ".intercalate s.ps});\n" ++
+  let args := ", ".intercalate s.ps
+  let retry := if guard && (any.isNone || out.isSome || tries) then
+    s!"{macro_}(static MATHRI_NOINLINE, struct {tag}, {T}, {ity}{name})\n" else ""
+  let word (w : BitVec 64) := "0x" ++ String.ofList (Nat.toDigits 16 w.toNat) ++ "ULL"
+  let wrap := match any with
+    | some g => if !tries then "" else
+      s!"#if MATHRI_RM_GUARD\nstatic MATHRI_NOINLINE struct {tag} {name}__try({decl}) \{\n" ++
+      s!"  const struct {tag} r = {g}({args});\n" ++
+      s!"  return mathri_expect(r.re == r.re && r.im == r.im, 1) ? r : {name}__rn({args});\n}\n#endif\n"
+    | none => ""
+  let any := if tries then any.map (fun _ => name ++ "__try") else any
+  let entry := match any with
+    | some g => match out with
+      | none => s!"  MATHRI_RM_ALT({g}, {args});\n"
+      | some o =>
+        let t := if o.onY then s.ps.getD 1 "y" else s.ps.getD 0 "x"
+        "  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) /* that mode's program, but in the band */\n" ++
+        s!"    return mathri_low64(mathri_bits64({t}), 63) - {word o.lo} < {word (o.hi - o.lo)}\n" ++
+        s!"      ? {name}__rn({args}) : {g}({args});\n"
+    | none => if guard then s!"  MATHRI_RM_ENTRY({name}, {args});\n" else ""
+  let body := retry ++ wrap ++
+    s!"static MATHRI_NOINLINE struct {tag} {name}({decl}) \{\n  MATHRI_FP_EXCEPT\n" ++ entry ++
     "\n".intercalate (indent lines).toList ++ "\n}\n"
-  return newFuns st.funs 0 ++ body
+  return (newFuns st.funs funs.size ++ body, st.funs)
 
 def sgOf : {Fn : Type} → Shape Fn → Sg
   | _, .z32 => ⟨false, ["x", "y"], false⟩
@@ -68,13 +101,24 @@ def nameOf' : {Fn : Type} → Shape Fn → Fn → String
   | _, .zn32, f => f.name
   | _, .zn64, f => f.name
 
-def codeOf : {Fn : Type} → Shape Fn → Fn → String → Except String String
-  | _, .z32, f, n => defnC (sgOf .z32) n f.body
-  | _, .z64, f, n => defnC (sgOf .z64) n f.body
-  | _, .zz32, f, n => defnC (sgOf .zz32) n f.body
-  | _, .zz64, f, n => defnC (sgOf .zz64) n f.body
-  | _, .zn32, f, n => defnC (sgOf .zn32) n f.body
-  | _, .zn64, f, n => defnC (sgOf .zn64) n f.body
+def codeOf : {Fn : Type} → Shape Fn → Fn → String → Option String → Bool → Option Guard → Bool →
+    Funs → Except String (String × Funs)
+  | _, .z32, f, n, a, g, o, t, u => defnC (sgOf .z32) n f.body a g o t u
+  | _, .z64, f, n, a, g, o, t, u => defnC (sgOf .z64) n f.body a g o t u
+  | _, .zz32, f, n, a, g, o, t, u => defnC (sgOf .zz32) n f.body a g o t u
+  | _, .zz64, f, n, a, g, o, t, u => defnC (sgOf .zz64) n f.body a g o t u
+  | _, .zn32, f, n, a, g, o, t, u => defnC (sgOf .zn32) n f.body a g o t u
+  | _, .zn64, f, n, a, g, o, t, u => defnC (sgOf .zn64) n f.body a g o t u
+
+/-- The program of the directed modes, as C before the program, and its name. -/
+def altCode (e : Entry) (impl : String) (alts : List AltEntry) :
+    Except String (String × Option String × Option Guard × Bool × Funs) := do
+  let some a := alts.find? (·.F.name == e.F.name) | return ("", none, none, false, #[])
+  unless a.p == e.impl.p do throw s!"{e.F.name}: the alternative program is at another accuracy"
+  let name := impl ++ "_any"
+  let (code, funs) ← codeOf a.shape a.alt.fn name none false none false #[]
+  return (s!"/* {name}: for the directed modes, in the caller's mode.\n   Lean: {a.alt.theorem_} */\n" ++
+    code ++ "\n", some name, a.alt.out, a.alt.tries, funs)
 
 def gen : String := "/* Generated by MathriEmitComplex.lean. Do not edit. */\n"
 
@@ -120,12 +164,13 @@ def namesOf (e : Entry) (a : ErrKind) (what : String) (extra : String := "") : S
   String.join <| (e.F.name :: aliasesC e.F.name).map fun f =>
     s!"MATHRI_CGRID{bitsC s}_{a.sfx p}({what}{bitsC s}{s.sfx}, {f}{extra})\n"
 
-def oneFile (e : Entry) : Except String String := do
+def oneFile (e : Entry) (alts : List AltEntry) : Except String String := do
   let p := e.impl.p.toNat
   let a ← kindOf e
   let impl := s!"mathri_impl_{e.F.name}_{a.sfx p}"
-  let code ← codeOf e.shape e.impl.fn impl
-  return gen ++ "#include \"../complex_internal.h\"\n\n" ++
+  let (before, any, out, tries, funs) ← altCode e impl alts
+  let (code, _) ← codeOf e.shape e.impl.fn impl any true out tries funs
+  return gen ++ "#include \"../complex_internal.h\"\n\n" ++ before ++
     s!"/* {impl}: {a.bound p}.\n   Lean: {e.impl.theorem_} */\n" ++ code ++ "\n" ++
     namesOf e a "MATHRI_CDEF" s!", {impl}"
 
@@ -171,7 +216,7 @@ def header (es : List Entry) : Except String String := do
 def main (args : List String) : IO UInt32 := do
   let some dir := args.head? | IO.eprintln "usage: MathriEmitComplex.lean DIR"; return 2
   let dir := System.FilePath.mk dir
-  let es := entries reals
+  let es := entries reals realsM
   let sub := dir / "complex"
   if ← sub.pathExists then
     for f in ← sub.readDir do
@@ -181,7 +226,7 @@ def main (args : List String) : IO UInt32 := do
   for e in es do
     if seen.contains e.F.name then IO.eprintln s!"{e.F.name}: twice"; return 1
     seen := e.F.name :: seen
-    match oneFile e with
+    match oneFile e (alts realsM) with
     | .ok s => IO.FS.writeFile (sub / s!"{e.F.name}.c") s
     | .error m => IO.eprintln s!"{e.F.name}: {m}"; return 1
   match header es with

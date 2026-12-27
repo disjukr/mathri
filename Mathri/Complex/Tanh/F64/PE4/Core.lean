@@ -127,7 +127,7 @@ theorem sinh_700 {x : ℝ} (h : 700 ≤ x) : (2 : ℝ) ^ (1000 : ℤ) ≤ Real.s
   generalize (2 : ℝ) ^ (1000 : ℤ) = q at *
   linarith only [h4, h6]
 
-private theorem cosh_350 {x : ℝ} (h : |x| ≤ 350) : Real.cosh x ≤ 2 ^ (505 : ℤ) := by
+theorem cosh_350 {x : ℝ} (h : |x| ≤ 350) : Real.cosh x ≤ 2 ^ (505 : ℤ) := by
   have h1 := Real.exp_one_lt_d9
   have h2 : Real.exp (350 : ℕ) ≤ (2.7183 : ℝ) ^ 350 := by
     rw [exp_nat]; exact pow_le_pow_left₀ (Real.exp_pos _).le (by linarith only [h1]) _
@@ -141,7 +141,7 @@ private theorem cosh_350 {x : ℝ} (h : |x| ≤ 350) : Real.cosh x ≤ 2 ^ (505 
   generalize (2 : ℝ) ^ (505 : ℤ) = q at *
   linarith only [h7, h8]
 
-private theorem cosh_700 {x : ℝ} (h : |x| ≤ 700) : Real.cosh x ≤ 2 ^ (1011 : ℤ) := by
+theorem cosh_700 {x : ℝ} (h : |x| ≤ 700) : Real.cosh x ≤ 2 ^ (1011 : ℤ) := by
   have h1 := Real.exp_one_lt_d9
   have h2 : Real.exp (700 : ℕ) ≤ (2.7183 : ℝ) ^ 700 := by
     rw [exp_nat]; exact pow_le_pow_left₀ (Real.exp_pos _).le (by linarith only [h1]) _

@@ -40,8 +40,8 @@ private theorem neg_neg' (y : Binary32) : - -y = y := by
     ExecFloat.Binary.toModel_neg, Formats.BinaryInterchange.Model.neg_neg,
     ExecFloat.Binary.ofModel_toModel]
 
-theorem csinf_of {g : Fn2I} {p : ℤ} (h : Sinh.CsinhSpec32 g.run p) :
-    CsinSpec32 (csinfFn g).run p := by
+theorem csinf_of_fun {f : Binary32 → Binary32 → Binary32 × Binary32} {p : ℤ}
+    (h : Sinh.CsinhSpec32 f p) : CsinSpec32 (fun x y => (f y x).swap) p := by
   refine ⟨fun x y hx hy => ?_, h.2⟩
   have h1 := h.1 y x hy hx
   unfold CClose32 c32 at h1 ⊢
@@ -49,8 +49,8 @@ theorem csinf_of {g : Fn2I} {p : ℤ} (h : Sinh.CsinhSpec32 g.run p) :
   rw [(csin_parts _ _).1, (csin_parts _ _).2]
   exact ⟨h1.2, h1.1⟩
 
-theorem ccosf_of {g : Fn2I} {p : ℤ} (h : Sinh.CcoshSpec32 g.run p) :
-    CcosSpec32 (ccosfFn g).run p := by
+theorem ccosf_of_fun {f : Binary32 → Binary32 → Binary32 × Binary32} {p : ℤ}
+    (h : Sinh.CcoshSpec32 f p) : CcosSpec32 (fun x y => f (-y) x) p := by
   constructor
   · intro x y hx hy
     have h1 := h.1 (-y) x (F32.neg_fin hy) hx
@@ -59,9 +59,21 @@ theorem ccosf_of {g : Fn2I} {p : ℤ} (h : Sinh.CcoshSpec32 g.run p) :
       neg_mul] at h1
     rw [(ccos_parts _ _).1, (ccos_parts _ _).2]
     exact h1
-  · have e : (fun y x => (ccosfFn g).run x (-y)) = g.run := by
-      funext y x; rw [ccosfFn_run, neg_neg']
+  · have e : (fun y x => (fun x y => f (-y) x) x (-y)) = f := by
+      funext y x; show f (- -y) x = f y x; rw [neg_neg']
     rw [e]; exact h.2
+
+theorem csinf_of {g : Fn2I} {p : ℤ} (h : Sinh.CsinhSpec32 g.run p) :
+    CsinSpec32 (csinfFn g).run p := by
+  have e : (csinfFn g).run = fun x y => (g.run y x).swap := by
+    funext x y; exact csinfFn_run g x y
+  rw [e]; exact csinf_of_fun h
+
+theorem ccosf_of {g : Fn2I} {p : ℤ} (h : Sinh.CcoshSpec32 g.run p) :
+    CcosSpec32 (ccosfFn g).run p := by
+  have e : (ccosfFn g).run = fun x y => g.run (-y) x := by
+    funext x y; exact ccosfFn_run g x y
+  rw [e]; exact ccosf_of_fun h
 
 section
 

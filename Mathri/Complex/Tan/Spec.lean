@@ -62,4 +62,13 @@ theorem Spec64.of_tanh {f : Binary64 → Binary64 → Binary64 × Binary64} {p :
   rw [c64, tan_swap]
   exact ⟨(h.1 y x hy hx).2, (h.1 y x hy hx).1⟩
 
+/-- From `ctan` to `ctanh`. -/
+theorem Spec64.to_tanh {f : Binary64 → Binary64 → Binary64 × Binary64} {p : ℤ}
+    (h : Spec64 f p) : Tanh.Spec64 (fun x y => (f y x).swap) p := by
+  refine ⟨fun x y hx hy => ?_, h.2⟩
+  have h1 := h.1 y x hy hx
+  rw [c64, tan_swap] at h1
+  rw [c64]
+  exact ⟨h1.2, h1.1⟩
+
 end Mathri.Complex.Tan

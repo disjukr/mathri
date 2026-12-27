@@ -3,11 +3,15 @@
 and underflow (`Mathri.Complex.Sqrt.Scale`), and `|y|/(2T)`: the real and the imaginary part by the
 sign of `x`. The errors are `2U` for `T` and `3U` and half the least subnormal for the quotient, with
 `U` a little above `2^-53`, so at most 4 ulps. The imaginary part takes the sign of `y`.
+
+With both arguments in `[2^-64, 2^64)` none of that is needed (`Mathri.Complex.Sqrt.F64.PE2.Fast`);
+the scaled program above runs for the others.
 -/
 module
 
 public import Mathri.Complex.Sqrt.Promise
 public import Mathri.Complex.Sqrt.Parts64
+public import Mathri.Complex.Sqrt.F64.PE2.Fast
 
 @[expose] public section
 
@@ -49,13 +53,23 @@ def specialE : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
     (.note (.rem "otherwise a part is a NaN: x - y makes both parts NaN") <|
     pairE (.sub64 (v# 1) (v# 0)) (.sub64 (v# 1) (v# 0)))))
 
-/-- `csqrt` on the certified `hypot`. -/
-def fn (h : Hypot.CertifiedHypotCR) : Fn2DI where
-  name := "mathri_csqrt_pe2"
+/-- `csqrt` with scaling, on the certified `hypot`. -/
+def scaledFn (h : Hypot.CertifiedHypotCR) : Fn2DI where
+  name := "mathri_csqrt_scaled"
   body := .ite (bothFin64E (v# 1) (v# 0)) (mainE h.fn)
     (.call (ps := [.f64, .f64]) (params := ["x", "y"])
       "mathri_csqrt_special" .cold specialE
       (.tcons (v# 1) (.tcons (v# 0) .tnil)))
+
+/-- `csqrt`: the fast path in its range, else the scaled program. -/
+def fn (h : Hypot.CertifiedHypotCR) : Fn2DI where
+  name := "mathri_csqrt_pe2"
+  -- marked unlikely: the scaled program then stays in line, and arguments of any size, which
+  -- mostly go to it, lose little
+  body := .ite (.expect midE false) fastE
+    (.note (.rem "a part is zero, tiny, huge or not finite") <|
+      .call (ps := [.f64, .f64]) (params := ["x", "y"]) "mathri_csqrt_scaled" .dontCare
+        (scaledFn h).body (.tcons (v# 1) (.tcons (v# 0) .tnil)))
 
 private abbrev env0 (x y : Binary64) : Env [.f64, .f64] := .cons y (.cons x .nil)
 
@@ -82,7 +96,7 @@ private theorem lt_zero (x : Binary64) (hx : Fin64 x) :
 private theorem main_run {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) {T o : Binary64}
     (hT : tF h.fn (abs64F x) (abs64F y) (smallF (abs64F x) (abs64F y)) = T)
     (ho : oF (abs64F y) T = o) :
-    (fn h).run x y = if val x < 0 then (o, sg64 y T) else (T, sg64 y o) := by
+    (scaledFn h).run x y = if val x < 0 then (o, sg64 y T) else (T, sg64 y o) := by
   have e1 : (Exp.call (ps := [.f64, .f64]) (params := ["ax", "ay"]) "mathri_csqrt_parts64" .dontCare
       (partsE h.fn) (.tcons (abs64E (v# 1)) (.tcons (abs64E (v# 0)) .tnil))).eval
       (env0 x y) = (T, o, ()) := by
@@ -95,14 +109,15 @@ private theorem main_run {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) {T o : B
     let ρ : Env [.f64, .f64, .f64, .f64] := .cons o (.cons T (env0 x y))
     exact congrArg (fun c => ((if decide (x < zero64) then o else T), c, ()))
       (sgE64_eval (v# 2) (.ite (.lt64 (v# 3) (.f64 0)) (v# 1) (v# 0)) ρ)
-  rw [run_fin64 (f := fn h) rfl hx hy e, lt_zero x hx]
+  rw [run_fin64 (f := scaledFn h) rfl hx hy e, lt_zero x hx]
   by_cases hn : val x < 0
   · rw [ite_eq_left hn, decide_eq_true hn]; rfl
   · rw [ite_eq_right hn, decide_eq_false hn]; rfl
 
 open Classical in
-private theorem special_run {x y : Binary64} (hf : ¬ (Fin64 x ∧ Fin64 y)) :
-    (fn h).run x y =
+/-- The values of the special arm. -/
+theorem special_val (x y : Binary64) :
+    ((specialE.eval (.cons y (.cons x .nil))).1, (specialE.eval (.cons y (.cons x .nil))).2.1) =
       if Inf64 y then (F64.inf64, y)
       else if x = F64.inf64 then (x, if Fin64 y then sg64 y zero64 else y - y)
       else if x = F64.ninf64 then (if Fin64 y then zero64 else y - y, sg64 y F64.inf64)
@@ -117,10 +132,20 @@ private theorem special_run {x y : Binary64} (hf : ¬ (Fin64 x ∧ Fin64 y)) :
         (sgE64_eval (v# 0) (.f64 0) (env0 x y)) rfl)
     · exact congrArg₂ (fun a b => (a, b, ())) (ite_ev (isFin64E_iff (env0 x y) (v# 0)) rfl rfl)
         (sgE64_eval (v# 0) (.f64 0x7ff0000000000000) (env0 x y))
-  have r := run_special64 (f := fn h) rfl hf (a := (specialE.eval (env0 x y)).1)
-    (b := (specialE.eval (env0 x y)).2.1) rfl
-  rw [r, e]
+  change ((specialE.eval (env0 x y)).1, (specialE.eval (env0 x y)).2.1) = _
+  rw [e]
   split_ifs <;> rfl
+
+open Classical in
+private theorem special_run {x y : Binary64} (hf : ¬ (Fin64 x ∧ Fin64 y)) :
+    (scaledFn h).run x y =
+      if Inf64 y then (F64.inf64, y)
+      else if x = F64.inf64 then (x, if Fin64 y then sg64 y zero64 else y - y)
+      else if x = F64.ninf64 then (if Fin64 y then zero64 else y - y, sg64 y F64.inf64)
+      else (x - y, x - y) := by
+  have r := run_special64 (f := scaledFn h) rfl hf (a := (specialE.eval (env0 x y)).1)
+    (b := (specialE.eval (env0 x y)).2.1) rfl
+  exact r.trans (special_val x y)
 
 /-- The two parts of the root of a finite argument, in magnitude. -/
 private theorem parts_ok {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) :
@@ -174,7 +199,7 @@ private theorem close_oth {o : Binary64} {O : ℝ} (hO : Ab 3 eta o O) : F64.Clo
   rw [this]
 
 private theorem csqrt_fin {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) :
-    CClose64 ((fn h).run x y) (sideIm (csqrtC (c64 (x, y))) (val y) (neg64 y)) 2 := by
+    CClose64 ((scaledFn h).run x y) (sideIm (csqrtC (c64 (x, y))) (val y) (neg64 y)) 2 := by
   obtain ⟨T, o, e1, e2, h1, h2, -, -⟩ := parts_ok h hx hy
   obtain ⟨n1, n2⟩ := neg64_val hy
   obtain ⟨s1, s2⟩ := sideIm_eq (w := csqrtC (c64 (x, y))) (fun h => csqrtC_im_nonneg h.le)
@@ -192,7 +217,7 @@ private theorem csqrt_fin {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) :
     exact ⟨close_big h1, close64_sg h2.fin (close_oth h2)⟩
 
 private theorem csqrt_zero {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) (h0 : val y = 0) :
-    (0 ≤ val x → ((fn h).run x y).2 = y) ∧ (val x ≤ 0 → ((fn h).run x y).1 = zero64) := by
+    (0 ≤ val x → ((scaledFn h).run x y).2 = y) ∧ (val x ≤ 0 → ((scaledFn h).run x y).1 = zero64) := by
   obtain ⟨T, o, e1, e2, -, -, z1, z2⟩ := parts_ok h hx hy
   rw [main_run h hx hy e1 e2, z2 h0]
   constructor
@@ -203,36 +228,95 @@ private theorem csqrt_zero {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) (h0 : 
     · rw [ite_eq_left hn]
     · rw [ite_eq_right hn]; exact z1 (le_antisymm h1 (not_lt.1 hn)) h0
 
-private theorem csqrt_ends : CsqrtEnds64 (fn h).run := by
+open Classical in
+/-- The ends of `csqrt`, for any function with its zeros and its special arm. -/
+theorem ends_of (f : Binary64 → Binary64 → Binary64 × Binary64)
+    (hz : ∀ x y, Fin64 x → Fin64 y → val y = 0 →
+      (0 ≤ val x → (f x y).2 = y) ∧ (val x ≤ 0 → (f x y).1 = zero64))
+    (hs : ∀ x y : Binary64, ¬ (Fin64 x ∧ Fin64 y) → f x y =
+      if Inf64 y then (F64.inf64, y)
+      else if x = F64.inf64 then (x, if Fin64 y then sg64 y zero64 else y - y)
+      else if x = F64.ninf64 then (if Fin64 y then zero64 else y - y, sg64 y F64.inf64)
+      else (x - y, x - y)) : CsqrtEnds64 f := by
   have hpn : F64.ninf64 ≠ F64.inf64 := by decide
   have fp : ¬ Fin64 F64.inf64 := by decide
   have fn' : ¬ Fin64 F64.ninf64 := by decide
-  refine ⟨fun x y hx hy h0 => csqrt_zero h hx hy h0, fun x y hy => ?_, fun y hy => ⟨?_, ?_⟩,
+  refine ⟨hz, fun x y hy => ?_, fun y hy => ⟨?_, ?_⟩,
     fun y hy => ⟨?_, ?_, ?_, ?_⟩, fun x y hx hy hn => ?_⟩
-  · rw [special_run h (fun h' => inf64_not_fin hy h'.2), ite_eq_left hy]
-  · rw [special_run h (fun h' => fp h'.1), ite_eq_right (not_inf_fin64 hy), ite_eq_left rfl,
+  · rw [hs _ _ (fun h' => inf64_not_fin hy h'.2), ite_eq_left hy]
+  · rw [hs _ _ (fun h' => fp h'.1), ite_eq_right (not_inf_fin64 hy), ite_eq_left rfl,
       ite_eq_left hy]
-  · rw [special_run h (fun h' => fn' h'.1), ite_eq_right (not_inf_fin64 hy), ite_eq_right hpn,
+  · rw [hs _ _ (fun h' => fn' h'.1), ite_eq_right (not_inf_fin64 hy), ite_eq_right hpn,
       ite_eq_left rfl, ite_eq_left hy]
-  · rw [special_run h (fun h' => fp h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_left rfl]
-  · rw [special_run h (fun h' => fp h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_left rfl,
+  · rw [hs _ _ (fun h' => fp h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_left rfl]
+  · rw [hs _ _ (fun h' => fp h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_left rfl,
       ite_eq_right (not_fin_nan64 hy)]
     exact nan_sub64' (.inl hy)
-  · rw [special_run h (fun h' => fn' h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_right hpn,
+  · rw [hs _ _ (fun h' => fn' h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_right hpn,
       ite_eq_left rfl, ite_eq_right (not_fin_nan64 hy)]
     exact nan_sub64' (.inl hy)
-  · rw [special_run h (fun h' => fn' h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_right hpn,
+  · rw [hs _ _ (fun h' => fn' h'.1), ite_eq_right (not_inf_nan64 hy), ite_eq_right hpn,
       ite_eq_left rfl]
     exact inf_sg64 y
-  · rw [special_run h (fun h' => hn.elim (fun k => not_fin_nan64 k h'.1)
+  · rw [hs _ _ (fun h' => hn.elim (fun k => not_fin_nan64 k h'.1)
         (fun k => not_fin_nan64 k h'.2)),
       ite_eq_right hy, ite_eq_right (fun h' => hx (.inl h')), ite_eq_right (fun h' => hx (.inr h'))]
     exact ⟨nan_sub64' hn, nan_sub64' hn⟩
 
+/-- The fast path in its range, else the scaled program. -/
+private theorem run_eq (x y : Binary64) :
+    (fn h).run x y = if midE.eval (env0 x y) = true then
+      ((fastE.eval (env0 x y)).1, (fastE.eval (env0 x y)).2.1) else (scaledFn h).run x y := by
+  exact apply_ite (fun r : Ty.denote (.tup [.f64, .f64]) => (r.1, r.2.1)) _ _ _
+
+private theorem close_fin {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) :
+    CClose64 ((fn h).run x y) (sideIm (csqrtC (c64 (x, y))) (val y) (neg64 y)) 2 := by
+  rw [run_eq]
+  split_ifs with c
+  swap
+  · exact csqrt_fin h hx hy
+  obtain ⟨⟨-, x1, x2⟩, ⟨-, y1, y2⟩⟩ := mid_spec c
+  obtain ⟨h1, h2⟩ := fast_rel hx hy x1 x2 y1 y2
+  have h1' : F64.Close64 (fastT x y) (sqBig (val x) (val y)) 2 :=
+    h1.close64 (by positivity) (by norm_num)
+  have h2' : F64.Close64 (fastO x y) (sqOth (val x) (val y)) 2 :=
+    h2.close64 (by positivity) (by norm_num)
+  obtain ⟨n1, n2⟩ := neg64_val hy
+  obtain ⟨s1, s2⟩ := sideIm_eq (w := csqrtC (c64 (x, y))) (fun h => csqrtC_im_nonneg h.le)
+    csqrtC_im_nonpos n1 n2
+  have e : decide (x < ExecFloat.Binary.ofNatBits 0) = decide (val x < 0) := lt_zero x hx
+  rw [fast_eval, e]
+  unfold CClose64
+  rw [s1, s2]
+  unfold c64
+  rw [csqrtC_re, csqrtC_abs_im]
+  unfold sqRe sqIm
+  dsimp only
+  by_cases hn : val x < 0
+  · simp only [hn, decide_true, ite_true]
+    exact ⟨h2', close64_sg h1.1 h1'⟩
+  · simp only [hn, decide_false, ite_false, Bool.false_eq_true]
+    exact ⟨h1', close64_sg h2.1 h2'⟩
+
+private theorem not_mid {x y : Binary64} (h : ¬ (Fin64 x ∧ Fin64 y) ∨ val y = 0) :
+    ¬ midE.eval (env0 x y) = true := by
+  intro c
+  obtain ⟨⟨hx, -⟩, ⟨hy, y1, -⟩⟩ := mid_spec c
+  rcases h with h | h
+  · exact h ⟨hx, hy⟩
+  · rw [h, abs_zero] at y1
+    exact absurd y1 (not_le.2 (by positivity))
+
+private theorem csqrt_ends : CsqrtEnds64 (fn h).run :=
+  ends_of _ (fun x y hx hy h0 => by
+      rw [run_eq, ite_eq_right (not_mid (.inr h0))]; exact csqrt_zero h hx hy h0)
+    fun x y hf => by
+      rw [run_eq, ite_eq_right (not_mid (.inl hf))]; exact special_run h hf
+
 /-- **`csqrt_pe2`.** Each part within 4 ulps at every finite argument, and the special values of
 Annex G. -/
 theorem fn_spec : CsqrtSpec64 (fn h).run 2 :=
-  ⟨fun _ _ hx hy => csqrt_fin h hx hy, csqrt_ends h⟩
+  ⟨fun _ _ hx hy => close_fin h hx hy, csqrt_ends h⟩
 
 /-- `mathri_csqrt_pe2` on the certified `hypot`. -/
 def impl : CImpl csqrt where

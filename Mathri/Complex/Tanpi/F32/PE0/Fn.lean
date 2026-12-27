@@ -292,7 +292,7 @@ private theorem c_zero_iff (hc : IsCos c) (hy : F32.Fin32 y) :
   have h := (cos_ok hc hy).1
   rw [← cos_zero_iff]
   constructor
-  · rintro ⟨-, h0⟩; by_contra h1; exact (sc_ne h h1).1 h0
+  · rintro ⟨-, h0⟩; by_contra h1; exact (sc_ne h uu_lt_one h1).1 h0
   · intro h1; rw [h1] at h; exact ⟨h.1, val_rel_zero h⟩
 
 /-- The cut argument. -/

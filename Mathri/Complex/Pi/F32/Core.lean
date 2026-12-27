@@ -258,9 +258,9 @@ theorem inf_part_z {G : ℝ} {w : Binary64} (h : Rel w G uu) :
     rw [ite_eq_left hz, ite_eq_left hz, neg_zero]
     exact ⟨⟨fun h => absurd rfl h, fun _ => rnd_zero' hz.1 hz.2⟩,
       ⟨fun h => absurd rfl h, fun _ => rnd_zero' hz.1 hz.2⟩⟩
-  · have hz : ¬ Zero64 w := fun hz => (sc_ne h h0).1 hz.2
+  · have hz : ¬ Zero64 w := fun hz => (sc_ne h uu_lt_one h0).1 hz.2
     rw [ite_eq_right hz, ite_eq_right hz]
-    obtain ⟨h1, h2⟩ := inf_part h h0
+    obtain ⟨h1, h2⟩ := inf_part h uu_lt_one h0
     exact ⟨⟨fun _ => h1, fun h => absurd h h0⟩, ⟨fun _ => h2, fun h => absurd (neg_eq_zero.1 h) h0⟩⟩
 
 open Classical in
@@ -273,7 +273,7 @@ theorem nan_part_z {G : ℝ} {w a : Binary64} (h : Rel w G uu) (ha : NaN64 a) {P
     rw [ite_eq_left hz]; exact rnd_zero' hz.1 hz.2
   · intro h0
     have hG : G ≠ 0 := fun hG => h0 ⟨hP, hG⟩
-    rw [ite_eq_right (fun hz : Zero64 w => (sc_ne h hG).1 hz.2)]
+    rw [ite_eq_right (fun hz : Zero64 w => (sc_ne h uu_lt_one hG).1 hz.2)]
     exact nan_rnd (nan_mul (.inl ha))
 
 end Mathri.Complex.Pi

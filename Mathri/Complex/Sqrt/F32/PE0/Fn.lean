@@ -67,26 +67,29 @@ private theorem main_run {x y : Binary32} (hx : F32.Fin32 x) (hy : F32.Fin32 y) 
   rw [e]
 
 open Classical in
-private theorem special_run {x y : Binary32} (hf : ¬ (F32.Fin32 x ∧ F32.Fin32 y)) :
-    (fn h).run x y =
+/-- The values of the special arm. -/
+theorem special_val {x y : Binary32} :
+    ((specialE.eval (.cons y (.cons x .nil) : Env [.f32, .f32])).1, (specialE.eval (.cons y (.cons x .nil) : Env [.f32, .f32])).2.1) =
       if Inf32 y then (F32.inf32, y)
       else if x = F32.inf32 then (x, if F32.Fin32 y then sg32 y F32.zero32 else y - y)
       else if x = F32.ninf32 then (if F32.Fin32 y then F32.zero32 else y - y, sg32 y F32.inf32)
       else (x - y, x - y) := by
-  have e : specialE.eval (env0 x y) = if Inf32 y then (F32.inf32, y, ())
+  have e : specialE.eval (.cons y (.cons x .nil) : Env [.f32, .f32]) = if Inf32 y then (F32.inf32, y, ())
       else if x = F32.inf32 then (x, if F32.Fin32 y then sg32 y F32.zero32 else y - y, ())
       else if x = F32.ninf32 then (if F32.Fin32 y then F32.zero32 else y - y, sg32 y F32.inf32, ())
       else (x - y, x - y, ()) := by
-    refine ite_ev (isInf_ev (v# 0) (env0 x y)) rfl (ite_ev (isPInfE_iff (env0 x y) (v# 1)) ?_
-      (ite_ev (isNInfE_iff (env0 x y) (v# 1)) ?_ rfl))
-    · exact congrArg (fun a => (x, a, ())) (ite_ev (isFinE_iff (env0 x y) (v# 0))
-        (sgE_eval (v# 0) (.f32 0) (env0 x y)) rfl)
-    · exact congrArg₂ (fun a b => (a, b, ())) (ite_ev (isFinE_iff (env0 x y) (v# 0)) rfl rfl)
-        (sgE_eval (v# 0) (.f32 0x7f800000) (env0 x y))
-  rw [run_special (f := fn h) rfl hf]
-  change ((specialE.eval (env0 x y)).1, (specialE.eval (env0 x y)).2.1) = _
+    refine ite_ev (isInf_ev (v# 0) (.cons y (.cons x .nil) : Env [.f32, .f32])) rfl (ite_ev (isPInfE_iff (.cons y (.cons x .nil) : Env [.f32, .f32]) (v# 1)) ?_
+      (ite_ev (isNInfE_iff (.cons y (.cons x .nil) : Env [.f32, .f32]) (v# 1)) ?_ rfl))
+    · exact congrArg (fun a => (x, a, ())) (ite_ev (isFinE_iff (.cons y (.cons x .nil) : Env [.f32, .f32]) (v# 0))
+        (sgE_eval (v# 0) (.f32 0) (.cons y (.cons x .nil) : Env [.f32, .f32])) rfl)
+    · exact congrArg₂ (fun a b => (a, b, ())) (ite_ev (isFinE_iff (.cons y (.cons x .nil) : Env [.f32, .f32]) (v# 0)) rfl rfl)
+        (sgE_eval (v# 0) (.f32 0x7f800000) (.cons y (.cons x .nil) : Env [.f32, .f32]))
   rw [e]
   split_ifs <;> rfl
+
+private theorem special_run {x y : Binary32} (hf : ¬ (F32.Fin32 x ∧ F32.Fin32 y)) :
+    (fn h).run x y = ((specialE.eval (env0 x y)).1, (specialE.eval (env0 x y)).2.1) :=
+  run_special (f := fn h) rfl hf
 
 private theorem csqrtf_fin {x y : Binary32} (hx : F32.Fin32 x) (hy : F32.Fin32 y) :
     CClose32 ((fn h).run x y) (sideIm (csqrtC (c32 (x, y))) (F32.val y) (neg32 y)) 0 := by
@@ -127,35 +130,48 @@ private theorem csqrtf_zero {x y : Binary32} (hx : F32.Fin32 x) (hy : F32.Fin32 
     dsimp only
     rw [this]; exact rnd_zero32
 
-private theorem csqrtf_ends : CsqrtEnds32 (fn h).run := by
+open Classical in
+/-- The ends of `csqrtf` for any program with these zeros and this special arm. -/
+theorem ends_of (f : Binary32 → Binary32 → Binary32 × Binary32)
+    (hz : ∀ x y, F32.Fin32 x → F32.Fin32 y → F32.val y = 0 →
+      (0 ≤ F32.val x → (f x y).2 = y) ∧ (F32.val x ≤ 0 → (f x y).1 = F32.zero32))
+    (hs : ∀ x y, ¬ (F32.Fin32 x ∧ F32.Fin32 y) →
+      f x y = ((specialE.eval (.cons y (.cons x .nil))).1,
+        (specialE.eval (.cons y (.cons x .nil))).2.1)) : CsqrtEnds32 f := by
+  have sv : ∀ x y : Binary32, ¬ (F32.Fin32 x ∧ F32.Fin32 y) → f x y =
+      if Inf32 y then (F32.inf32, y)
+      else if x = F32.inf32 then (x, if F32.Fin32 y then sg32 y F32.zero32 else y - y)
+      else if x = F32.ninf32 then (if F32.Fin32 y then F32.zero32 else y - y, sg32 y F32.inf32)
+      else (x - y, x - y) := fun x y h => (hs x y h).trans special_val
   have hpn : F32.ninf32 ≠ F32.inf32 := by decide
   have fp : ¬ F32.Fin32 F32.inf32 := by decide
   have fn' : ¬ F32.Fin32 F32.ninf32 := by decide
-  refine ⟨fun x y hx hy h0 => csqrtf_zero h hx hy h0, fun x y hy => ?_, fun y hy => ⟨?_, ?_⟩,
+  refine ⟨fun x y hx hy h0 => hz x y hx hy h0, fun x y hy => ?_, fun y hy => ⟨?_, ?_⟩,
     fun y hy => ⟨?_, ?_, ?_, ?_⟩, fun x y hx hy hn => ?_⟩
-  · rw [special_run h (fun h' => not_fin_inf hy h'.2), ite_eq_left hy]
-  · rw [special_run h (fun h' => fp h'.1), ite_eq_right (not_inf_fin hy), ite_eq_left rfl,
+  · rw [sv _ _ (fun h' => not_fin_inf hy h'.2), ite_eq_left hy]
+  · rw [sv _ _ (fun h' => fp h'.1), ite_eq_right (not_inf_fin hy), ite_eq_left rfl,
       ite_eq_left hy]
-  · rw [special_run h (fun h' => fn' h'.1), ite_eq_right (not_inf_fin hy), ite_eq_right hpn,
+  · rw [sv _ _ (fun h' => fn' h'.1), ite_eq_right (not_inf_fin hy), ite_eq_right hpn,
       ite_eq_left rfl, ite_eq_left hy]
-  · rw [special_run h (fun h' => fp h'.1), ite_eq_right (not_inf_nan hy), ite_eq_left rfl]
-  · rw [special_run h (fun h' => fp h'.1), ite_eq_right (not_inf_nan hy), ite_eq_left rfl,
+  · rw [sv _ _ (fun h' => fp h'.1), ite_eq_right (not_inf_nan hy), ite_eq_left rfl]
+  · rw [sv _ _ (fun h' => fp h'.1), ite_eq_right (not_inf_nan hy), ite_eq_left rfl,
       ite_eq_right (not_fin_nan hy)]
     exact nan_sub' (.inl hy)
-  · rw [special_run h (fun h' => fn' h'.1), ite_eq_right (not_inf_nan hy), ite_eq_right hpn,
+  · rw [sv _ _ (fun h' => fn' h'.1), ite_eq_right (not_inf_nan hy), ite_eq_right hpn,
       ite_eq_left rfl, ite_eq_right (not_fin_nan hy)]
     exact nan_sub' (.inl hy)
-  · rw [special_run h (fun h' => fn' h'.1), ite_eq_right (not_inf_nan hy), ite_eq_right hpn,
+  · rw [sv _ _ (fun h' => fn' h'.1), ite_eq_right (not_inf_nan hy), ite_eq_right hpn,
       ite_eq_left rfl]
     exact inf_sg y
-  · rw [special_run h (fun h' => hn.elim (fun k => not_fin_nan k h'.1) (fun k => not_fin_nan k h'.2)),
+  · rw [sv _ _ (fun h' => hn.elim (fun k => not_fin_nan k h'.1) (fun k => not_fin_nan k h'.2)),
       ite_eq_right hy, ite_eq_right (fun h' => hx (.inl h')), ite_eq_right (fun h' => hx (.inr h'))]
     exact ⟨nan_sub' hn, nan_sub' hn⟩
 
 /-- **`csqrtf_pe0`.** Each part within one ulp at every finite argument, and the special values of
 Annex G. -/
 theorem fn_spec : CsqrtSpec32 (fn h).run 0 :=
-  ⟨fun _ _ hx hy => csqrtf_fin h hx hy, csqrtf_ends h⟩
+  ⟨fun _ _ hx hy => csqrtf_fin h hx hy,
+    ends_of _ (fun _ _ hx hy h0 => csqrtf_zero h hx hy h0) (fun _ _ hf => special_run h hf)⟩
 
 /-- `mathri_csqrtf_pe0` on the certified `hypot`. -/
 def impl : CImpl csqrtf where

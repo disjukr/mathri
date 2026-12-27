@@ -1,6 +1,7 @@
 /-
-`mathri_ctanh_pe4`: both parts of `tanh (x + iy)` within 16 ulp (the proof's bound is 10), on every
-pair of binary64 inputs.
+`ctanh` from correctly rounded functions, the program `mathri_ctanh_pe4`
+(`Mathri.Complex.Tanh.F64.PE4.Fast`) keeps for `|y| >= 2^1022`: both parts of `tanh (x + iy)` within
+16 ulp (the proof's bound is 10), on every pair of binary64 inputs.
 
 From the correctly rounded `sin`, `cos`, `sinh` and `cosh`, up to `|x| = 350`:
 
@@ -98,7 +99,7 @@ variable (s : Sin.CertifiedSin64CR) (c : Cos.CertifiedCos64CR) (sh : Sinh.Certif
   (ch : Sinh.CertifiedCoshCR)
 
 /-- The program. -/
-def fn : IR.Fn2DI := ⟨"mathri_ctanh_pe4", body s.fn c.fn sh.fn ch.fn⟩
+def fn : IR.Fn2DI := ⟨"mathri_ctanh_scaled", body s.fn c.fn sh.fn ch.fn⟩
 
 /-! ## The program, arm by arm -/
 
@@ -170,10 +171,10 @@ private theorem main_eval : (mainE s.fn c.fn sh.fn ch.fn).eval (env x y) =
   rw [← sc_eval (x := x), mainE, note_ev, let_eval, let_eval]; rfl
 
 /-- `ite` on a zero test: `z` at a zero, else the other arm. -/
-private noncomputable def oz (z w : Binary64) : Binary64 := if val z = 0 then z else w
+noncomputable def oz (z w : Binary64) : Binary64 := if val z = 0 then z else w
 
-private theorem oz_t {z w : Binary64} (h : val z = 0) : oz z w = z := ite_eq_left h
-private theorem oz_f {z w : Binary64} (h : ¬ val z = 0) : oz z w = w := ite_eq_right h
+theorem oz_t {z w : Binary64} (h : val z = 0) : oz z w = z := ite_eq_left h
+theorem oz_f {z w : Binary64} (h : ¬ val z = 0) : oz z w = w := ite_eq_right h
 
 private theorem oz_eval {Γ : List IR.Ty} (a b : IR.Exp Γ .f64) (ρ : IR.Env Γ)
     (h : Fin64 (a.eval ρ)) :
@@ -241,28 +242,28 @@ end
 
 /-! ## The theorem -/
 
-private theorem t350 : Fin64 (d64 0x4075e00000000000) ∧ val (d64 0x4075e00000000000) = 350 := by
+theorem t350 : Fin64 (d64 0x4075e00000000000) ∧ val (d64 0x4075e00000000000) = 350 := by
   have := F64.of_decodes (w := 0x4075e00000000000) (q := 350) (by decide +kernel)
   exact ⟨this.1, this.2.trans (by norm_num)⟩
 
-private theorem t700 : Fin64 (d64 0x4085e00000000000) ∧ val (d64 0x4085e00000000000) = 700 := by
+theorem t700 : Fin64 (d64 0x4085e00000000000) ∧ val (d64 0x4085e00000000000) = 700 := by
   have := F64.of_decodes (w := 0x4085e00000000000) (q := 700) (by decide +kernel)
   exact ⟨this.1, this.2.trans (by norm_num)⟩
 
-private theorem one_spec : Fin64 (d64 0x3ff0000000000000) ∧ val (d64 0x3ff0000000000000) = 1 := by
+theorem one_spec : Fin64 (d64 0x3ff0000000000000) ∧ val (d64 0x3ff0000000000000) = 1 := by
   have := F64.of_decodes (w := 0x3ff0000000000000) (q := 1) (by decide +kernel)
   exact ⟨this.1, this.2.trans (by norm_num)⟩
 
-private theorem none_spec : Fin64 (d64 0xbff0000000000000) ∧ val (d64 0xbff0000000000000) = -1 := by
+theorem none_spec : Fin64 (d64 0xbff0000000000000) ∧ val (d64 0xbff0000000000000) = -1 := by
   have := F64.of_decodes (w := 0xbff0000000000000) (q := -1) (by decide +kernel)
   exact ⟨this.1, this.2.trans (by norm_num)⟩
 
-private theorem close_zero {z : Binary64} {v : ℝ} (hz : Fin64 z) (h : val z = v) :
+theorem close_zero {z : Binary64} {v : ℝ} (hz : Fin64 z) (h : val z = v) :
     F64.Close64 z v 4 :=
   .inl ⟨hz, by rw [h, sub_self, abs_zero]; exact mul_nonneg (by positivity) (ulp64_nonneg _)⟩
 
 /-- `±1` against a value within `2^-53` of it. -/
-private theorem close_one {w : Binary64} {o v : ℝ} (hw : Fin64 w ∧ val w = o) (ho : |o| = 1)
+theorem close_one {w : Binary64} {o v : ℝ} (hw : Fin64 w ∧ val w = o) (ho : |o| = 1)
     (h : |v - o| ≤ 2 ^ (-53 : ℤ)) : F64.Close64 w v 4 := by
   refine .inl ⟨hw.1, ?_⟩
   rw [hw.2, abs_sub_comm]
@@ -324,7 +325,7 @@ private theorem main_large {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y)
         exact im_far s.sound c.sound hy (not_lt.1 h7)
 
 /-- A value within half of `a b` has the sign of `2 a b`. -/
-private theorem sign_of_rel {v a b : ℝ} (h0 : a * b ≠ 0) (h : |v - a * b| ≤ 1 / 2 * |a * b|) :
+theorem sign_of_rel {v a b : ℝ} (h0 : a * b ≠ 0) (h : |v - a * b| ≤ 1 / 2 * |a * b|) :
     v < 0 ↔ 2 * a * b < 0 := by
   obtain ⟨h1, h2⟩ := abs_le.1 h
   rw [mul_assoc]
@@ -336,7 +337,7 @@ private theorem sign_of_rel {v a b : ℝ} (h0 : a * b ≠ 0) (h : |v - a * b| �
 
 private theorem nan_word : NaN64 (d64 0x7ff8000000000000) := by unfold NaN64; decide
 
-private theorem scE_eval (x y : Binary64) :
+theorem scE_eval (x y : Binary64) :
     (scE s.fn c.fn).eval (env x y) = n2F s.fn.run c.fn.run y := rfl
 
 /-- The special values. -/
@@ -385,16 +386,12 @@ private theorem ends : Ends64 (fn s c sh ch).run := by
     change NaN64 ((IR.Exp.ite (IR.isZero64E (v# 0)) (v# 0) (.f64 0x7ff8000000000000)).eval (env x y))
     rw [e]; exact nan_word
 
-/-- **`mathri_ctanh_pe4`**: each part within 16 ulp, and the special values. -/
+/-- Each part within 16 ulp, and the special values. -/
 theorem fn_spec : Spec64 (fn s c sh ch).run 4 := by
   refine ⟨fun x y hx hy => ?_, ends s c sh ch⟩
   rw [c64, tanh_parts]
   by_cases h : decide (aF x < d64 0x4075e00000000000) = true
   · exact main_small s c sh ch hx hy h
   · exact main_large s c sh ch hx hy h
-
-/-- `mathri_ctanh_pe4`. -/
-def impl : CImpl ctanh := ⟨fn s c sh ch, 4, "Mathri.Complex.Tanh.F64.PE4.fn_spec",
-  fn_spec s c sh ch⟩
 
 end Mathri.Complex.Tanh.F64.PE4

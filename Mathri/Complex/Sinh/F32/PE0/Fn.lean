@@ -143,54 +143,30 @@ private theorem cos_ne {y : Binary32} (hy : F32.Fin32 y) : Real.cos (F32.val y) 
   rw [v] at this
   intro h0; rw [h0, abs_zero] at this; exact absurd this (not_le.2 (by positivity))
 
-open Classical in
 theorem csinhf_ends : CsinhEnds32 (csinhfFn sh ch s c).run := by
-  refine ⟨fun x y hy => ?_, fun y hy h0 => ?_, fun x y hy => ?_, fun x y hx hy => ?_⟩
-  · by_cases hx : F32.Fin32 x
-    · have e : (csinhfFn sh ch s c).run x y = _ :=
-        (shellE_fin x y _ _ (sinhSpecial s.fn c.fn) hx hy.1).trans
-          (mainE_ev x y sh.fn c.fn ch.fn s.fn)
-      rw [e]
-      obtain ⟨z1, z2, -⟩ := ext_zero_cases hy
-      refine ⟨?_, ?_, fun hn => absurd hx (F32.nan_not_fin hn)⟩
-      · show rndF _ = y
-        rw [sin_at_zero s hy, (pos_mul_zero (rel_ch ch hx).1 (cosh_pos ch hx) z1).1, z2]
-      · rintro (h | h)
-        · obtain ⟨w1, w2, -⟩ := ext_zero_cases h
-          show rndF _ = x
-          rw [sinh_at_zero sh h, (pos_mul_zero (rel_c c hy.1).1 (cos_at_zero c hy) w1).2, w2]
-        · exact absurd hx (not_fin_inf32 h)
-    · rw [sinh_run sh ch s c (fun h => hx h.1), (sinhSpecial_ev s.fn c.fn x y).1 hy]
-      exact ⟨rfl, fun _ => rfl, id⟩
-  · have hc := inf_part (rel_c c hy) (cos_ne hy)
-    have hs := inf_part (rel_s s hy) (sin_ne hy h0)
-    constructor
-    · rw [sinh_run sh ch s c (fun h => absurd h.1 (by decide)), (sinhSpecial_ev s.fn c.fn _ y).2.1 hy h0,
-        ext_sq_inf (.inl rfl), ext_inf.1, hc.1, hs.1]
-    · rw [sinh_run sh ch s c (fun h => absurd h.1 (by decide)), (sinhSpecial_ev s.fn c.fn _ y).2.1 hy h0,
-        ext_sq_inf (.inr rfl), ext_inf.2, hc.2, hs.1]
+  refine csinhf_ends_of (S := fun y => s.fn.run (extF y)) (C := fun y => c.fn.run (extF y))
+    uu_lt_one (fun y hy => rel_s s hy) (fun y hy => rel_c c hy) (fun y hy h => sin_ne hy h)
+    (fun y hy => cos_ne hy) (fun x y hx hy => ?_) (fun x y hx hy => ?_) (fun x y hx hy h0 => ?_)
+    (fun x y hy => ?_)
+  · have e : (csinhfFn sh ch s c).run x y = _ :=
+      (shellE_fin x y _ _ (sinhSpecial s.fn c.fn) hx hy.1).trans (mainE_ev x y sh.fn c.fn ch.fn s.fn)
+    rw [e]
+    obtain ⟨z1, z2, -⟩ := ext_zero_cases hy
+    refine ⟨?_, fun h => ?_⟩
+    · show rndF _ = y
+      rw [sin_at_zero s hy, (pos_mul_zero (rel_ch ch hx).1 (cosh_pos ch hx) z1).1, z2]
+    · obtain ⟨w1, w2, -⟩ := ext_zero_cases h
+      show rndF _ = x
+      rw [sinh_at_zero sh h, (pos_mul_zero (rel_c c hy.1).1 (cos_at_zero c hy) w1).2, w2]
+  · rw [sinh_run sh ch s c (fun h => hx h.1), (sinhSpecial_ev s.fn c.fn x y).1 hy]
+  · rw [sinh_run sh ch s c (fun h => hx h.1), (sinhSpecial_ev s.fn c.fn x y).2.1 hy h0]
   · rw [sinh_run sh ch s c (fun h => hy h.2), (sinhSpecial_ev s.fn c.fn x y).2.2 hy]
-    refine ⟨nan_self_sub32 hy, ?_, fun hx h0 => ?_⟩
-    · rintro (h | h)
-      · exact ite_eq_left h
-      · exact (ite_eq_right (not_zero_of_not_fin (not_fin_inf32 h))).trans (ite_eq_right (not_fin_inf32 h))
-    · show NaN32 (ite _ _ _)
-      rw [ite_eq_right (fun h => h0 h.2), ite_eq_left hx]; exact nan_self_sub32 hy
-  · have hf := F32.nan_not_fin hx
-    rw [sinh_run sh ch s c (fun h => hf h.1)]
-    by_cases hy' : F32.Fin32 y
-    · rw [(sinhSpecial_ev s.fn c.fn x y).2.1 hy' (fun h => hy ⟨hy', h⟩)]
-      exact ⟨nan_rnd (nan_mul (.inl (nan_ext hx))),
-        nan_rnd (nan_mul (.inl (nan_mul (.inl (nan_ext hx)))))⟩
-    · rw [(sinhSpecial_ev s.fn c.fn x y).2.2 hy']
-      refine ⟨?_, nan_self_sub32 hy'⟩
-      show NaN32 (ite _ _ _)
-      rw [ite_eq_right (not_zero_of_not_fin hf), ite_eq_right hf]; exact hx
 
-open Classical in
 theorem ccoshf_ends : CcoshEnds32 (ccoshfFn sh ch s c).run := by
-  refine ⟨fun x y hy => ⟨fun hx => ?_, fun hx => ?_, fun hx => ?_⟩, fun y hy h0 => ?_,
-    fun x y hy => ?_, fun x y hx hy => ?_⟩
+  refine ccoshf_ends_of (S := fun y => s.fn.run (extF y)) (C := fun y => c.fn.run (extF y))
+    uu_lt_one (fun y hy => rel_s s hy) (fun y hy => rel_c c hy) (fun y hy h => sin_ne hy h)
+    (fun y hy => cos_ne hy) (fun x y hx hy => ?_) (fun x y hx hy => ?_) (fun x y hx hy h0 => ?_)
+    (fun x y hy => ?_)
   · have e : (ccoshfFn sh ch s c).run x y = _ :=
       (shellE_fin x y _ _ (coshSpecial s.fn c.fn) hx.1 hy.1).trans
         (mainE_ev x y ch.fn c.fn sh.fn s.fn)
@@ -211,49 +187,9 @@ theorem ccoshf_ends : CcoshEnds32 (ccoshfFn sh ch s c).run := by
     refine ⟨g3, g4, ?_⟩
     show rndF _ = _
     rw [sinh_at_zero sh hx, sin_at_zero s hy]
-    rcases eq_zero32 hx.1 hx.2 with rfl | rfl <;> rcases eq_zero32 hy.1 hy.2 with rfl | rfl <;> decide
-  · rw [cosh_run sh ch s c (fun h => not_fin_inf32 hx h.1), (coshSpecial_ev s.fn c.fn x y).1 hy]
-    rcases hx with rfl | rfl <;> rcases eq_zero32 hy.1 hy.2 with rfl | rfl <;> decide
-  · rw [cosh_run sh ch s c (fun h => F32.nan_not_fin hx h.1), (coshSpecial_ev s.fn c.fn x y).1 hy]
-    refine ⟨nan_mul32 (.inl hx), ?_⟩
-    show Zero32 (ite _ _ _)
-    split_ifs
-    · rcases eq_zero32 hy.1 hy.2 with rfl | rfl
-      · rw [neg_zero32.1]; exact zero32_spec.2
-      · rw [neg_zero32.2]; exact zero32_spec.1
-    · exact hy
-  · have hc := inf_part (rel_c c hy) (cos_ne hy)
-    have hs := inf_part (rel_s s hy) (sin_ne hy h0)
-    constructor
-    · rw [cosh_run sh ch s c (fun h => absurd h.1 (by decide)), (coshSpecial_ev s.fn c.fn _ y).2.1 hy h0,
-        ext_sq_inf (.inl rfl), ext_inf.1, hc.1, hs.1]
-    · rw [cosh_run sh ch s c (fun h => absurd h.1 (by decide)), (coshSpecial_ev s.fn c.fn _ y).2.1 hy h0,
-        ext_sq_inf (.inr rfl), ext_inf.2, hc.1, hs.2]
+  · rw [cosh_run sh ch s c (fun h => hx h.1), (coshSpecial_ev s.fn c.fn x y).1 hy]
+  · rw [cosh_run sh ch s c (fun h => hx h.1), (coshSpecial_ev s.fn c.fn x y).2.1 hy h0]
   · rw [cosh_run sh ch s c (fun h => hy h.2), (coshSpecial_ev s.fn c.fn x y).2.2 hy]
-    refine ⟨fun hx => ⟨?_, ite_eq_left hx⟩, fun hx => ⟨?_, ?_⟩, fun hx h0 => ⟨?_, ?_⟩⟩
-    · show NaN32 (ite _ _ _)
-      rw [ite_eq_left hx.1]; exact nan_self_sub32 hy
-    · show ite _ _ _ = _
-      rw [ite_eq_right (not_fin_inf32 hx)]
-      rcases hx with rfl | rfl <;> decide
-    · show NaN32 (ite _ _ _)
-      rw [ite_eq_right (not_zero_of_not_fin (not_fin_inf32 hx))]; exact nan_self_sub32 hy
-    · show NaN32 (ite _ _ _)
-      rw [ite_eq_left hx]; exact nan_self_sub32 hy
-    · show NaN32 (ite _ _ _)
-      rw [ite_eq_right (fun h => h0 h.2)]; exact nan_self_sub32 hy
-  · have hf := F32.nan_not_fin hx
-    rw [cosh_run sh ch s c (fun h => hf h.1)]
-    by_cases hy' : F32.Fin32 y
-    · rw [(coshSpecial_ev s.fn c.fn x y).2.1 hy' (fun h => hy ⟨hy', h⟩)]
-      exact ⟨nan_rnd (nan_mul (.inl (nan_mul (.inl (nan_ext hx))))),
-        nan_rnd (nan_mul (.inl (nan_ext hx)))⟩
-    · rw [(coshSpecial_ev s.fn c.fn x y).2.2 hy']
-      constructor
-      · show NaN32 (ite _ _ _)
-        rw [ite_eq_right hf]; exact nan_mul32 (.inl hx)
-      · show NaN32 (ite _ _ _)
-        rw [ite_eq_right (not_zero_of_not_fin hf)]; exact nan_self_sub32 hy'
 
 /-! ## The certified programs -/
 
