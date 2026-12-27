@@ -81,11 +81,15 @@ def is_nan_word(t):
     return False
 
 
-def same_but_nan(x, y):
-    """Whether two result lines differ only in words that are NaNs on both sides."""
+def same_but_nan(x, y, payload=False):
+    """Whether two result lines differ only in words that are NaNs on both sides; with payload, in
+    nothing of these but the sign."""
     tx, ty = x.split(), y.split()
-    return len(tx) == len(ty) and all(
-        u == v or (is_nan_word(u.decode()) and is_nan_word(v.decode())) for u, v in zip(tx, ty))
+
+    def same(u, v):
+        return u == v or (is_nan_word(u) and is_nan_word(v) and
+                          (not payload or len(u) == len(v) and (int(u, 16) ^ int(v, 16)) << 1 == 1 << 4 * len(u)))
+    return len(tx) == len(ty) and all(same(u.decode(), v.decode()) for u, v in zip(tx, ty))
 
 
 def sha(data):
@@ -615,14 +619,16 @@ class Check:
             # (an FMA-free `rungAt` may run them in another order).
             la, lb = sorted(a.split(b'\n')), sorted(b.split(b'\n'))
             # Off AArch64 the hardware's default NaN differs from FloatLib's (x86: sign set), so
-            # there two NaNs are the same result; on AArch64 the payloads must match too.
+            # there two NaNs are the same result; on AArch64 the payloads must match too, but not
+            # the signs: FloatLib's x - y is x + (-y), which flips the sign of a NaN y, and the
+            # hardware's keeps it (IEEE 754 gives the sign of a NaN no meaning).
             loose = not re.match(r'(arm64|aarch64)', platform.machine().lower())
             if len(la) != len(lb):
                 fail(f'{self.o(txt_c)} {self.o(txt_lean)} differ: {len(la)} lines against {len(lb)}')
             for x, y in zip(la, lb):
                 if x == y:
                     continue
-                if loose and same_but_nan(x, y):
+                if same_but_nan(x, y, payload=not loose):
                     nans += 1
                     continue
                 fail(f'{self.o(txt_c)} {self.o(txt_lean)} differ: {x!r} against {y!r} (sorted)')
