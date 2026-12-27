@@ -702,6 +702,18 @@ static inline float mathri_float(uint32_t u) {
   return v.f;
 }
 
+static inline uint64_t mathri_bits64(double f) {
+  union { double f; uint64_t u; } v;
+  v.f = f;
+  return v.u;
+}
+
+static inline double mathri_double(uint64_t u) {
+  union { double f; uint64_t u; } v;
+  v.u = u;
+  return v.f;
+}
+
 /* c ? a : b as a select, never a branch, which an unpredictable condition (a sign, an interval)
    mispredicts, about 20 cycles each time. Written with the target's instructions, because a ?: need
    not be a select: compilers make it a branch on x86 for floats without AVX-512.
@@ -724,6 +736,9 @@ static inline float mathri_float(uint32_t u) {
 #else
 #define MATHRI_SELECT 0
 #endif
+#endif
+#if MATHRI_SELECT == 3 && defined(__ARM_NEON)
+#include <arm_neon.h>
 #endif
 #if MATHRI_SELECT == 1 || MATHRI_SELECT == 2
 #include <immintrin.h>
@@ -1010,16 +1025,17 @@ static inline MATHRI_ALWAYS_INLINE double mathri_mind(double x, double y) {
 
 /* v as it was rounded, for a change of its sign: a compiler that takes round-to-nearest for granted
    computes -(a*b + c) as (-a)*b - c (FNMADD of AArch64), -(a*b) as (-a)*b and -(a/b) as (-a)/b, which
-   round to the other side in RD and RU, where the programs without a rounding-mode guard run. */
+   round to the other side in RD and RU, where the programs without a rounding-mode guard run. A
+   constant stays one, for the compiler to use. */
 static inline MATHRI_ALWAYS_INLINE float mathri_roundedf(float v) {
 #ifdef MATHRI_OPAQUE_FP
-  MATHRI_OPAQUE_FP(v);
+  if (!__builtin_constant_p(v)) MATHRI_OPAQUE_FP(v);
 #endif
   return v;
 }
 static inline MATHRI_ALWAYS_INLINE double mathri_roundedd(double v) {
 #ifdef MATHRI_OPAQUE_FP
-  MATHRI_OPAQUE_FP(v);
+  if (!__builtin_constant_p(v)) MATHRI_OPAQUE_FP(v);
 #endif
   return v;
 }
@@ -1081,6 +1097,25 @@ static inline MATHRI_ALWAYS_INLINE double mathri_xsgnd_64(double v, uint64_t x) 
 static inline MATHRI_ALWAYS_INLINE float mathri_xorf(float v, uint32_t x) {
   return _mm_cvtss_f32(_mm_xor_ps(_mm_set_ss(mathri_roundedf(v)), _mm_castsi128_ps(_mm_cvtsi32_si128((int32_t)x))));
 }
+#elif MATHRI_SELECT == 3 && defined(__ARM_NEON)
+/* In the vector registers: with words, v goes to a general register and back (10 cycles on the Apple
+   M4), as the compiler does not turn the xor of a value behind mathri_rounded into a vector one. A
+   constant v stays in words, where the compiler knows the bits of the result but the sign. */
+static inline MATHRI_ALWAYS_INLINE float mathri_xorf(float v, uint32_t x) {
+  const uint32x2_t a = vreinterpret_u32_f32(vset_lane_f32(mathri_roundedf(v), vdup_n_f32(0), 0));
+  return vget_lane_f32(vreinterpret_f32_u32(veor_u32(a, vset_lane_u32(x, vdup_n_u32(0), 0))), 0);
+}
+static inline MATHRI_ALWAYS_INLINE float mathri_flipsignf(float v, uint32_t x) {
+  if (__builtin_constant_p(v)) return mathri_float(mathri_bits(v) ^ (x & 0x80000000));
+  const uint32x2_t a = vreinterpret_u32_f32(vset_lane_f32(mathri_roundedf(v), vdup_n_f32(0), 0));
+  const uint32x2_t s = vand_u32(vset_lane_u32(x, vdup_n_u32(0), 0), vdup_n_u32(0x80000000));
+  return vget_lane_f32(vreinterpret_f32_u32(veor_u32(a, s)), 0);
+}
+static inline MATHRI_ALWAYS_INLINE double mathri_flipsignd(double v, uint64_t x) {
+  if (__builtin_constant_p(v)) return mathri_double(mathri_bits64(v) ^ (x & UINT64_C(0x8000000000000000)));
+  const uint64x1_t s = vand_u64(vdup_n_u64(x), vdup_n_u64(UINT64_C(0x8000000000000000)));
+  return vget_lane_f64(vreinterpret_f64_u64(veor_u64(vreinterpret_u64_f64(vdup_n_f64(mathri_roundedd(v))), s)), 0);
+}
 #else
 #define mathri_xorf(v, x) mathri_float(mathri_bits(mathri_roundedf(v)) ^ (x))
 #define mathri_flipsignf(v, x) mathri_float(mathri_bits(mathri_roundedf(v)) ^ ((x) & 0x80000000))
@@ -1135,18 +1170,6 @@ MATHRI_X86_CVT(mathri_i2d, double, uint64_t, "r", MATHRI_X86_I2F("cvtsi2sdq"))
 static inline MATHRI_ALWAYS_INLINE float mathri_i2f(uint64_t a) { return (float)mathri_i64(a); }
 static inline MATHRI_ALWAYS_INLINE double mathri_i2d(uint64_t a) { return (double)mathri_i64(a); }
 #endif
-
-static inline uint64_t mathri_bits64(double f) {
-  union { double f; uint64_t u; } v;
-  v.f = f;
-  return v.u;
-}
-
-static inline double mathri_double(uint64_t u) {
-  union { double f; uint64_t u; } v;
-  v.u = u;
-  return v.f;
-}
 
 /* Conditions as words: 1 or 0, all ones or 0; mathri_nbitK and mathri_nmask32 of the condition's
    negation, mathri_not. */
