@@ -1,11 +1,10 @@
 /-
-`powf(x, y)` and `powrf(x, y)` in the caller's rounding mode, on `x > 0` normal and not `1` and
-finite `y ≠ 0`, NaN elsewhere (no other operation is run there):
+What the programs of the caller's rounding mode of the binary32 powers share:
 
     t = y·logM(x),   then `pnM` (`_pN`) or `crM` (`_cr`) on `2^t`
 
-`powfPnFn`, `powfCrFn` are the programs; `powfPnFn_runM`, `powfCrFn_runM` what they compute in the
-mode `m`; `powfPn_spec`, `powfCr_spec` their results.
+`expIR`, `pnIR`, `crIR` and `gIR` with their values (`pown`, `rootn` and `compoundn` run them),
+and `powT_spec`, `t` against `y·log2 x`. The programs of `powf` and `powrf` are in `Clamp`.
 -/
 module
 
@@ -79,35 +78,6 @@ def gIR (nf : Bool) {Γ : List Ty} {τ : Ty}
   (.let_ "p" (maIR nf (v# 3) (.f64 wC1) (v# 2))
   (.let_ "g" (maIR nf (v# 2) (v# 1) (v# 0)) k)))
 
-/-- The exact powers that the ends never decide: `x^1` and `x^2`, from `y` at `v# 11` and `x` at
-`v# 12`. -/
-def powFbIR {Γ : List Ty} :
-    Exp (.f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .f64 :: .u32 :: .u32 :: .u64 :: .f32 :: .f64 ::
-      .f32 :: .f32 :: Γ) .f32 :=
-  .note (.rem "x^1 and x^2 are exact in binary64, and often binary32 values") <|
-  .ite (.eq (.bits (v# 11)) (.word 0x3f800000#32)) (.rnd (.ext (v# 12)))
-    (.ite (.eq (.bits (v# 11)) (.word 0x40000000#32))
-      (.let_ "sq" (.mul64 (.ext (v# 12)) (.ext (v# 12)))
-        (.ite (.lt64 (v# 0) (.f64 wTop)) (.rnd (v# 0)) (.ofBits (.word 0x7fc00000#32))))
-      (.ofBits (.word 0x7fc00000#32)))
-
-/-- `powf` of `[y, x]` on its domain: `k` on the context after `g`. -/
-def powRedIR (nf : Bool) (T : List (BitVec 64))
-    (k : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .u32, .u32, .u64, .f32, .f64, .f32, .f32] .f32) :
-    Exp [.f32, .f32] .f32 :=
-  .note (.rem "Only for x > 0 normal and not 1 and finite y != 0; NaN leaves the rest") <|
-  .ite powfG'
-    (.let_ "yd" (.ext (v# 0))
-    (.let_ "x" (v# 2) (fkInIR nf T (gIR nf k))))
-    (.ofBits (.word 0x7fc00000#32))
-
-def powPnIR (nf : Bool) (T : List (BitVec 64)) : Exp [.f32, .f32] .f32 :=
-  powRedIR nf T (.let_ "t" (.mul64 (v# 10) (v# 0)) pnIR)
-
-def powCrIR (nf : Bool) (T : List (BitVec 64)) : Exp [.f32, .f32] .f32 :=
-  powRedIR nf T (.let_ "fb" powFbIR (.let_ "s" (.f64 wOne) (.let_ "t" (.mul64 (v# 12) (v# 2))
-    crIR)))
-
 /-! ## The values -/
 
 /-- `t = y·log2 x` in the mode `m`. -/
@@ -120,14 +90,6 @@ def powFb (m : Mode) (x y : Binary32) : Binary32 :=
   else if BitVec.ofNat 32 (ExecFloat.Binary.toNatBits y) = 0x40000000#32 then
     if mul64M m (extM m x) (extM m x) < f64w wTop then rndM m (mul64M m (extM m x) (extM m x))
     else nanF
-  else nanF
-
-def powfPnM (nf : Bool) (m : Mode) (T : List (BitVec 64)) (x y : Binary32) : Binary32 :=
-  if powfG'.evalP P0 (.cons y (.cons x .nil)) = true then pnM m (powT nf m T x y) else nanF
-
-def powfCrM (nf : Bool) (m : Mode) (T : List (BitVec 64)) (x y : Binary32) : Binary32 :=
-  if powfG'.evalP P0 (.cons y (.cons x .nil)) = true then
-    crM m (f64w wOne) (powFb m x y) (powT nf m T x y)
   else nanF
 
 theorem expIR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} (t : Binary64)
@@ -196,82 +158,6 @@ theorem dom_evalP {Γ : List Ty} (ux ay : Exp Γ .u32) (ρ : Env Γ) :
       (Fast.fkDomIR (.word (ux.evalP P0 ρ)) (.word (ay.evalP P0 ρ))).evalP P0 (.nil : Env []) := by
   simp only [Fast.fkDomIR, Exp.evalP]
   rfl
-
-private theorem powfG'_evalM (m : Mode) (pool : Nat → Binary32) (x y : Binary32) :
-    powfG'.evalM m pool (.cons y (.cons x .nil)) = powfG'.evalP P0 (.cons y (.cons x .nil)) := by
-  unfold powfG'
-  rw [dom_evalM, dom_evalP]
-  simp only [Exp.evalM, Exp.evalP, Env.get]
-  rfl
-
-private theorem powRedIR_evalM (nf : Bool) (m : Mode)
-    (T : List (BitVec 64))
-    (k : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .u32, .u32, .u64, .f32, .f64, .f32, .f32] .f32)
-    (x y : Binary32)
-    (h : powfG'.evalP P0 (.cons y (.cons x .nil)) = true) :
-    ∃ (p q w2 kt w : Binary64) (j u : BitVec 32) (ix : BitVec 64),
-      (powRedIR nf T k).evalM m consts (.cons y (.cons x .nil)) = k.evalM m consts
-        (.cons (logM nf m T x) (.cons p (.cons q (.cons w2 (.cons kt (.cons w (.cons j (.cons u
-          (.cons ix (.cons x (.cons (extF y) (.cons y (.cons x .nil))))))))))))) := by
-  obtain ⟨x1, x2, -, -, fy, -⟩ := powfG'_dom h
-  have fx := (word_pos x1 x2).1
-  obtain ⟨j, u, ix, e1⟩ := fkInIR_evalM nf m consts T (gIR nf k) fx
-    (.cons (extF y) (.cons y (.cons x .nil)))
-  obtain ⟨p, q, w2, e2⟩ := gIR_evalM nf m consts k (ktM m T x) (wM nf m T x)
-    (.cons j (.cons u (.cons ix (.cons x (.cons (extF y) (.cons y (.cons x .nil)))))))
-  refine ⟨p, q, w2, ktM m T x, wM nf m T x, j, u, ix, ?_⟩
-  unfold powRedIR
-  simp only [Exp.evalM, Env.get, powfG'_evalM, h, ite_true]
-  have ey : extM m y = extF y := extM_eq m fy
-  unfold extM at ey
-  rw [ey]
-  exact e1.trans e2
-
-private theorem powRedIR_nan (nf : Bool) (m : Mode)
-    (T : List (BitVec 64))
-    (k : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .u32, .u32, .u64, .f32, .f64, .f32, .f32] .f32)
-    (x y : Binary32)
-    (h : ¬ powfG'.evalP P0 (.cons y (.cons x .nil)) = true) :
-    (powRedIR nf T k).evalM m consts (.cons y (.cons x .nil)) = nanF := by
-  unfold powRedIR
-  simp only [Exp.evalM, powfG'_evalM]
-  rw [ite_eq_right h]
-  rfl
-
-private theorem powFbIR_evalM (m : Mode) (pool : Nat → Binary32)
-    (g p q w2 kt w : Binary64) (j u : BitVec 32) (ix : BitVec 64) (x0 : Binary32) (yd : Binary64)
-    {x y : Binary32} :
-    powFbIR.evalM m pool (.cons g (.cons p (.cons q (.cons w2 (.cons kt (.cons w (.cons j (.cons u
-      (.cons ix (.cons x0 (.cons yd (.cons y (.cons x .nil))))))))))))) = powFb m x y := by
-  unfold powFbIR powFb
-  simp only [Exp.evalM, Env.get, decide_eq_true_eq]
-  rfl
-
-theorem powPnIR_evalM (nf : Bool) (m : Mode) (T : List (BitVec 64))
-    (x y : Binary32) :
-    (powPnIR nf T).evalM m consts (.cons y (.cons x .nil)) = powfPnM nf m T x y := by
-  unfold powPnIR powfPnM
-  by_cases h : powfG'.evalP P0 (.cons y (.cons x .nil)) = true
-  · rw [ite_eq_left h]
-    obtain ⟨p, q, w2, kt, w, j, u, ix, e⟩ := powRedIR_evalM nf m T
-      (.let_ "t" (.mul64 (v# 10) (v# 0)) pnIR) x y h
-    rw [e]
-    simp only [Exp.evalM, Env.get, pnIR_evalM]
-    rfl
-  · rw [ite_eq_right h, powRedIR_nan nf m T _ x y h]
-
-theorem powCrIR_evalM (nf : Bool) (m : Mode) (T : List (BitVec 64))
-    (x y : Binary32) :
-    (powCrIR nf T).evalM m consts (.cons y (.cons x .nil)) = powfCrM nf m T x y := by
-  unfold powCrIR powfCrM
-  by_cases h : powfG'.evalP P0 (.cons y (.cons x .nil)) = true
-  · rw [ite_eq_left h]
-    obtain ⟨p, q, w2, kt, w, j, u, ix, e⟩ := powRedIR_evalM nf m T
-      (.let_ "fb" powFbIR (.let_ "s" (.f64 wOne) (.let_ "t" (.mul64 (v# 12) (v# 2)) crIR))) x y h
-    rw [e]
-    simp only [Exp.evalM, Env.get, crIR_evalM, powFbIR_evalM]
-    rfl
-  · rw [ite_eq_right h, powRedIR_nan nf m T _ x y h]
 
 /-! ## The results -/
 

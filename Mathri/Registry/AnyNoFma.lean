@@ -207,7 +207,7 @@ def tryModes : List TryMode :=
 /-- `Mathri.Registry.Entries.switchLanesNoFma`, by the timings of docs/timings.md. -/
 def switchLanes : List (String × Nat) :=
   [("tanpi_p2", 8), ("tanpi_p19", 8), ("rootn_p12", 8), ("rootn_p25", 8),
-    ("rootn_p0", 8), ("rootn_cr", 8), ("tgamma_p0", 8), ("tgamma_p3", 8), ("powf_cr", 16),
+    ("rootn_p0", 8), ("rootn_cr", 8), ("tgamma_p0", 8), ("tgamma_p3", 8),
     ("atan2pi_in", 8)]
 
 end Mathri.Registry.AnyNoFma

@@ -4372,6 +4372,8 @@ public import Mathri.Pi.F64.TauSide
 public import Mathri.Pi.Promise
 public import Mathri.Pi.Spec
 public import Mathri.Pow.F32.AnyMode.Ends
+public import Mathri.Pow.F32.AnyMode.Clamp
+public import Mathri.Pow.F32.AnyMode.ClampErr
 public import Mathri.Pow.F32.AnyMode.Exp
 public import Mathri.Pow.F32.AnyMode.Fn
 public import Mathri.Pow.F32.AnyMode.In
