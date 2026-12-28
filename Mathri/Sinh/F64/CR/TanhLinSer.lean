@@ -63,38 +63,28 @@ private theorem gThHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : Lis
       have hle := thCRHor_le hU f (m + 1) k
       exact Spec.ret fun vs hv' => (ht.take 6 (by norm_num) (by norm_num [aF] at hle ⊢; omega)).mono hv'
 
-/-- The series, from the word `xb` of `w`: the 7 limbs of `X1` and of `Y1`. -/
-def gThSer (c : ℕ × ℕ × ℕ) (xb : ℕ) : Gen (List ℕ × List ℕ) := do
-  let d ⇐ Gen.noted
-    "tanh a for a < 1/8 by series, in fixed point (190 fraction bits): A = a, U = a^2"
-    (gDec c xb)
-  let A ⇐ gA c d.2.1 d.2.2.2.1
-  let U ⇐ gMulShr c A A 5 30 6
-  let Hc ⇐ Gen.noted "Hc = cosh series, Hs = sinh a / a series, 11 terms each in U (Horner)"
-    (gThHor c U (fun k => 2 * k) 0 11)
+/-- `(X1, Y1) ≈ (cosh a, sinh a)·2^197` for `A = a·2^190`, by the series. -/
+def thXY (A : ℕ) : ℕ × ℕ :=
+  (thHc (A * A / aF) * 128, A * thHs (A * A / aF) / 2 ^ 183)
+
+/-- The 7 limbs of `X1` and `Y1` from the 6 limbs of `A`: the body of `sinhcosh_accurate_series`. -/
+def gSerXYB (c : ℕ × ℕ × ℕ) (A : List ℕ) : Gen (List ℕ × List ℕ) := do
+  let U ⇐ Gen.noted "Hyperbolic series of A (6 limbs, scale 2^190): U = A^2, two Horner sums in"
+    (Gen.noted "U"
+      (gMulShr c A A 5 30 6))
+  let Hc ⇐ gThHor c U (fun k => 2 * k) 0 11
   let Hs ⇐ gThHor c U (fun k => 2 * k + 1) 0 11
-  let c128 ⇐ Gen.emit (.const (ow 128))
+  let c128 ⇐ Gen.noted "\nX1 = 128 * Hc ~ cosh(A) * 2^197, Y1 = A * Hs ~ sinh(A) * 2^197"
+    (Gen.emit (.const (ow 128)))
   let X1 ⇐ mulLimbs c.1 [c128] Hc
-  let Y1 ⇐ Gen.noted "X1 = 128 Hc ~ cosh a, Y1 = A Hs >> 183 ~ sinh a (scale 2^197)"
-    (gMulShr c A Hs 5 23 7)
+  let Y1 ⇐ gMulShr c A Hs 5 23 7
   return (X1, Y1)
 
-/-- **The series as a word program**, for `A = arcA w ≤ F/8`. -/
-theorem gThSer_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {xb w : ℕ} (hw : w < 2 ^ 64) (hA : arcA w * 8 ≤ aF) :
-    Spec ρ₀ (gThSer c xb) (fun vs => Cst vs c ∧ Has vs xb (ow w))
-      (fun o vs => LV vs o.1 7 (thSerXY w).1 ∧ LV vs o.2 7 (thSerXY w).2) := by
-  unfold gThSer
-  refine Spec.start fun vs0 ⟨hc, hx⟩ => ?_
-  refine Spec.gen_step (gDec_spec ρ₀ (c := c) hw) (fun vs hv => ⟨hc.mono hv, hx.mono hv⟩)
-    fun d vs1 e1 ⟨_, hE, _, hm, _⟩ => ?_
-  refine Spec.gen_step (gA_spec ρ₀ (c := c) (arcE_lt w))
-    (fun vs hv => ⟨hc.mono (by ext_tac), hE.mono hv, hm.mono hv⟩) fun A vs2 e2 hAl => ?_
-  have hM1 : 1 ≤ arcM w := by unfold arcM; omega
-  have hA192 : arcM w * 2 ^ (arcE w - 885) < 2 ^ 192 := by
-    show arcA w < 2 ^ 192
-    norm_num [aF] at hA; omega
-  rw [gA_val hA192 hM1] at hAl
-  set Av := arcA w with hAv
+private theorem gSerXYB_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {A : List ℕ} {Av : ℕ} (hA : Av * 8 ≤ aF) :
+    Spec ρ₀ (gSerXYB c A) (fun vs => Cst vs c ∧ LV vs A 6 Av)
+      (fun o vs => LV vs o.1 7 (thXY Av).1 ∧ LV vs o.2 7 (thXY Av).2) := by
+  unfold gSerXYB
+  refine Spec.start fun vs2 ⟨hc, hAl⟩ => ?_
   have hAF : Av < 2 ^ 188 := by norm_num [aF] at hA; omega
   have hAA : Av * Av ≤ 2 ^ 188 * 2 ^ 188 := Nat.mul_le_mul hAF.le hAF.le
   have hAA' : Av * Av / 2 ^ (32 * 5 + 30) < 2 ^ (32 * 6) := by
@@ -128,7 +118,66 @@ theorem gThSer_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {xb w : ℕ} (hw
     (fun vs hv => ⟨hc.mono (by ext_tac), hAl.mono (by ext_tac), hHs.mono (by ext_tac)⟩)
     fun Y1 vs8 e8 hY1 => ?_
   refine Spec.ret fun vs hv => ⟨(hX1.mono (by ext_tac)).eq ?_, (hY1.mono hv).eq ?_⟩
-  · simp only [thSerXY, ← hAv, aF]; ring
-  · simp only [thSerXY, ← hAv, aF, hUv]
+  · simp only [thXY, aF]; ring
+  · simp only [thXY, aF, hUv]
+
+/-- The 7 limbs of `X1` and `Y1` of `thXY A`, from the 6 limbs of `A`: a call of the C function
+`sinhcosh_accurate_series`, which the accurate paths near zero of `tanh`, `expm1` and `exp2m1` share. -/
+def gSerXY (_c : ℕ × ℕ × ℕ) (A : List ℕ) : Gen (List ℕ × List ℕ) := do
+  let S ⇐ Gen.call "sinhcosh_accurate_series" .cold 6
+    (do
+      let c ⇐ gCst
+      let k ← gSerXYB c (List.range' 0 6)
+      return k.1 ++ k.2) A (params := limbNames "a" 6)
+  return (S.take 7, S.drop 7)
+
+theorem gSerXY_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {A : List ℕ} {Av : ℕ} (hA : Av * 8 ≤ aF) :
+    Spec ρ₀ (gSerXY c A) (fun vs => Cst vs c ∧ LV vs A 6 Av)
+      (fun o vs => LV vs o.1 7 (thXY Av).1 ∧ LV vs o.2 7 (thXY Av).2) := by
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let c ⇐ gCst
+      let k ← gSerXYB c (List.range' 0 6)
+      return k.1 ++ k.2) (fun vs => LV vs (List.range' 0 6) 6 Av)
+      (fun o vs => LV vs (o.take 7) 7 (thXY Av).1 ∧ LV vs (o.drop 7) 7 (thXY Av).2) := by
+    refine Spec.start fun vs0 h => ?_
+    refine Spec.gen_step (gCst_spec (Γ₀ := []) .nil) (fun _ _ => trivial) fun c vs1 e1 hc => ?_
+    exact Spec.gen_step (gSerXYB_spec .nil (c := c) hA)
+      (fun vs hv => ⟨hc.mono hv, h.mono (by ext_tac)⟩)
+      fun k vs2 e2 ⟨h1, h2⟩ => Spec.ret fun vs hv => LV.pair (h1.mono hv) (h2.mono hv)
+  unfold gSerXY
+  refine Spec.start fun vs0 ⟨_, h⟩ => ?_
+  have hl := h.2.1
+  exact Spec.gen_step (callLV2_spec ρ₀ (name := "sinhcosh_accurate_series") (hint := .cold)
+      (params := limbNames "a" 6) hbody hl)
+    (fun vs hv => ⟨fun i hi => ((h.mono hv).1 i hi).1, LV.args (h.mono hv) (by omega)
+      (by rw [List.drop_zero, ← hl, List.take_length])⟩)
+    fun S vs1 e1 ⟨h1, h2⟩ => Spec.ret fun vs hv => ⟨h1.mono hv, h2.mono hv⟩
+
+/-- The series, from the word `xb` of `w`: the 7 limbs of `X1` and of `Y1`. -/
+def gThSer (c : ℕ × ℕ × ℕ) (xb : ℕ) : Gen (List ℕ × List ℕ) := do
+  let d ⇐ Gen.noted
+    "tanh a for a < 1/8 by series, in fixed point (190 fraction bits): A = a, U = a^2"
+    (gDec c xb)
+  let A ⇐ gA c d.2.1 d.2.2.2.1
+  gSerXY c A
+
+/-- **The series as a word program**, for `A = arcA w ≤ F/8`. -/
+theorem gThSer_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {xb w : ℕ} (hw : w < 2 ^ 64) (hA : arcA w * 8 ≤ aF) :
+    Spec ρ₀ (gThSer c xb) (fun vs => Cst vs c ∧ Has vs xb (ow w))
+      (fun o vs => LV vs o.1 7 (thSerXY w).1 ∧ LV vs o.2 7 (thSerXY w).2) := by
+  unfold gThSer
+  refine Spec.start fun vs0 ⟨hc, hx⟩ => ?_
+  refine Spec.gen_step (gDec_spec ρ₀ (c := c) hw) (fun vs hv => ⟨hc.mono hv, hx.mono hv⟩)
+    fun d vs1 e1 ⟨_, hE, _, hm, _⟩ => ?_
+  refine Spec.gen_step (gA_spec ρ₀ (c := c) (arcE_lt w))
+    (fun vs hv => ⟨hc.mono (by ext_tac), hE.mono hv, hm.mono hv⟩) fun A vs2 e2 hAl => ?_
+  have hM1 : 1 ≤ arcM w := by unfold arcM; omega
+  have hA192 : arcM w * 2 ^ (arcE w - 885) < 2 ^ 192 := by
+    show arcA w < 2 ^ 192
+    norm_num [aF] at hA; omega
+  rw [gA_val hA192 hM1] at hAl
+  set Av := arcA w with hAv
+  exact Spec.last (gSerXY_spec ρ₀ (c := c) hA) (fun vs hv => ⟨hc.mono (by ext_tac), hAl.mono hv⟩)
+    fun _ _ _ h => h
 
 end Mathri.Sinh

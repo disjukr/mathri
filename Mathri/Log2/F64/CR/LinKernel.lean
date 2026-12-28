@@ -179,8 +179,9 @@ theorem bnd_S2 {M : ℕ} (hM : M < 2 ^ 249) : 2049 * 2 ^ 256 + M < 2 ^ (32 * 9) 
   calc 2049 * 2 ^ 256 + M < 2049 * 2 ^ 256 + 2 ^ 249 := by omega
     _ ≤ 2 ^ (32 * 9) := by norm_num
 
-/-- `S1` and `S2` of `l64AccKer` from the words of `k + 2048`, `j` and `Z`, each in 9 limbs. -/
-def gKer (D : L64AccData) (Kw j Z : ℕ) : Gen (List ℕ × List ℕ × ℕ × ℕ) := do
+/-- `S1` and `S2` of `l64AccKer` from the words of `k + 2048`, `j` and `Z`, each in 9 limbs: the body
+of `log2_accurate_kernel`. -/
+def gKerB (D : L64AccData) (Kw j Z : ℕ) : Gen (List ℕ × List ℕ × ℕ × ℕ) := do
   let mask ⇐ Gen.emit (.const 0xffffffff)
   let one ⇐ Gen.emit (.const 1)
   let w ⇐ gW mask one D.Rn j Z
@@ -214,17 +215,16 @@ def l64S (D : L64AccData) (K j Zv : ℕ) : ℕ × ℕ :=
 theorem l64AccKer_S (D : L64AccData) (W : ℕ) :
     l64AccKer D W = l64S D (l64AccRed W).1 (l64AccRed W).2.1 (l64AccRed W).2.2 := rfl
 
-/-- **The kernel as a word program.** -/
-theorem gKer_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) (hH : l64HorOK D.C = true)
+private theorem gKerB_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) (hH : l64HorOK D.C = true)
     {Kw j Z Kv J Zv : ℕ} (hK : Kv < 2 ^ 13) (hJ : J < 128) (hZv : Zv < 2 ^ 54)
     (ha : (l64W (Zv * D.Rn.getD J 0)).1 ≤ 2 ^ 120) :
-    Spec ρ₀ (gKer D Kw j Z) (fun vs => Has vs Kw (ow Kv) ∧ Has vs j (ow J) ∧ Has vs Z (ow Zv))
+    Spec ρ₀ (gKerB D Kw j Z) (fun vs => Has vs Kw (ow Kv) ∧ Has vs j (ow J) ∧ Has vs Z (ow Zv))
       (fun o vs => Limbs vs o.1 ∧ o.1.length = 9 ∧ lval vs o.1 = (l64S D Kv J Zv).1 ∧
         Limbs vs o.2.1 ∧ o.2.1.length = 9 ∧ lval vs o.2.1 = (l64S D Kv J Zv).2 ∧
         Has vs o.2.2.1 0xffffffff ∧ Has vs o.2.2.2 1) := by
   obtain ⟨hT, hHL⟩ := L64LinOK_spec hD
   obtain ⟨hRn, hLam⟩ := hT J hJ
-  unfold gKer
+  unfold gKerB
   refine Spec.start fun vs0 ⟨hKw, hj, hZ⟩ => ?_
   refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs1 e1 hmask => ?_
   refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun one vs2 e2 hone => ?_
@@ -324,5 +324,50 @@ theorem gKer_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) 
     split_ifs <;> ring
   · rw [lval_mono (Limbs.take hS21 9) hv, lval_take hS21, Nat.mod_eq_of_lt hS2lt, hS23]
     simp only [l64S, ← haw, ← hHV, ← hMV]
+
+/-- `S1` and `S2` of `l64AccKer` from the words of `k + 2048`, `j` and `Z`, each in 9 limbs: a call of
+the C function `log2_accurate_kernel`, which the accurate paths of every logarithm share. -/
+def gKer (D : L64AccData) (Kw j Z : ℕ) : Gen (List ℕ × List ℕ × ℕ × ℕ) := do
+  let S ⇐ Gen.call "log2_accurate_kernel" .cold 3
+    (do
+      let k ← gKerB D 0 1 2
+      return k.1 ++ k.2.1) [Kw, j, Z] (params := ["K", "j", "Z"])
+  let mask ⇐ Gen.emit (.const 0xffffffff)
+  let one ⇐ Gen.emit (.const 1)
+  return (S.take 9, S.drop 9, mask, one)
+
+/-- **The kernel as a word program.** -/
+theorem gKer_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) (hH : l64HorOK D.C = true)
+    {Kw j Z Kv J Zv : ℕ} (hK : Kv < 2 ^ 13) (hJ : J < 128) (hZv : Zv < 2 ^ 54)
+    (ha : (l64W (Zv * D.Rn.getD J 0)).1 ≤ 2 ^ 120) :
+    Spec ρ₀ (gKer D Kw j Z) (fun vs => Has vs Kw (ow Kv) ∧ Has vs j (ow J) ∧ Has vs Z (ow Zv))
+      (fun o vs => Limbs vs o.1 ∧ o.1.length = 9 ∧ lval vs o.1 = (l64S D Kv J Zv).1 ∧
+        Limbs vs o.2.1 ∧ o.2.1.length = 9 ∧ lval vs o.2.1 = (l64S D Kv J Zv).2 ∧
+        Has vs o.2.2.1 0xffffffff ∧ Has vs o.2.2.2 1) := by
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let k ← gKerB D 0 1 2
+      return k.1 ++ k.2.1)
+      (fun vs => Has vs 0 (ow Kv) ∧ Has vs 1 (ow J) ∧ Has vs 2 (ow Zv))
+      (fun o vs => LV vs (o.take 9) 9 (l64S D Kv J Zv).1 ∧ LV vs (o.drop 9) 9 (l64S D Kv J Zv).2) := by
+    refine Spec.start fun vs0 h => ?_
+    refine Spec.gen_step (gKerB_spec .nil hD hH hK hJ hZv ha)
+      (fun vs hv => ⟨h.1.mono hv, h.2.1.mono hv, h.2.2.mono hv⟩)
+      fun k vs1 e1 ⟨hk1, hk2, hk3, hk4, hk5, hk6, _⟩ => Spec.ret fun vs hv => ?_
+    exact LV.pair (LV.mono ⟨hk1, hk2, hk3⟩ hv) (LV.mono ⟨hk4, hk5, hk6⟩ hv)
+  unfold gKer
+  refine Spec.start fun vs0 ⟨h1, h2, h3⟩ => ?_
+  refine Spec.gen_step (callLV2_spec ρ₀ (name := "log2_accurate_kernel") (hint := .cold)
+      (args := [Kw, j, Z]) (params := ["K", "j", "Z"]) hbody rfl)
+    (fun vs hv => ⟨fun i hi => ?_, ?_⟩) fun S vs1 e1 ⟨hS1, hS2⟩ => ?_
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
+    rcases hi with rfl | rfl | rfl
+    exacts [(h1.mono hv).1, (h2.mono hv).1, (h3.mono hv).1]
+  · exact ⟨⟨by simp, (h1.mono hv).2⟩, ⟨by simp, (h2.mono hv).2⟩, ⟨by simp, (h3.mono hv).2⟩⟩
+  refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs2 e2 hmask => ?_
+  refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun one vs3 e3 hone => ?_
+  refine Spec.ret fun vs hv => ?_
+  obtain ⟨a1, a2, a3⟩ := hS1.mono (show Ext vs1 vs by ext_tac)
+  obtain ⟨b1, b2, b3⟩ := hS2.mono (show Ext vs1 vs by ext_tac)
+  exact ⟨a1, a2, a3, b1, b2, b3, hmask.mono (by ext_tac), hone.mono hv⟩
 
 end Mathri.Log2

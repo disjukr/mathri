@@ -7,8 +7,8 @@ difference (never underflowing in the kernel) `gSub`, the Horner scheme `gHor`.
 -/
 module
 
+public import Mathri.IR.LinLong
 public import Mathri.Sin.F64.CR.Lin
-public import Mathri.IR.LinWord
 
 @[expose] public section
 
@@ -249,8 +249,8 @@ private theorem c64_sign_word {α : Type} (p q q' r : Prop) [Decidable p] [Decid
 
 /-- The kernel: from the word of `j`, a word that is `0` for a negative reduced argument and `1`
 otherwise, and the 7 limbs of `f`, the 8 limbs of the magnitude and a word that is `1` for a
-negative result. -/
-def gKer (j bit : ℕ) (f : List ℕ) : Gen (List ℕ × ℕ) := do
+negative result: the body of `sin_accurate_kernel`. -/
+def gKerB (j bit : ℕ) (f : List ℕ) : Gen (List ℕ × ℕ) := do
   let mask ⇐ Gen.noted
     "Fixed-point kernel, scale 2^224: the magnitude and sign of sin(j*pi/128 + phi*pi/128), from \
         j < 256, the sign of phi (bit = 0 if negative) and f = |phi|*2^224."
@@ -305,14 +305,14 @@ def gKer (j bit : ℕ) (f : List ℕ) : Gen (List ℕ × ℕ) := do
   let sg ⇐ Gen.emit (.xor s0 fl)
   return (N, sg)
 
-theorem gKer_spec (ρ₀ : Env Γ₀) {j bit : ℕ} {f : List ℕ} {J : BitVec 64} {neg : Bool}
+private theorem gKerB_spec (ρ₀ : Env Γ₀) {j bit : ℕ} {f : List ℕ} {J : BitVec 64} {neg : Bool}
     (hJ : J.toNat < 256) (hf7 : f.length = 7) :
-    Spec ρ₀ (gKer j bit f)
+    Spec ρ₀ (gKerB j bit f)
       (fun vs => Has vs j J ∧ Has vs bit (if neg then 0 else 1) ∧ Limbs vs f ∧ lval vs f < 2 ^ 224)
       (fun o vs => Limbs vs o.1 ∧ o.1.length = 8 ∧
         lval vs o.1 = (c64Ker J.toNat neg (lval vs f)).1 ∧
         Has vs o.2 (if (c64Ker J.toNat neg (lval vs f)).2 then 1 else 0)) := by
-  unfold gKer
+  unfold gKerB
   refine Spec.start fun vs0 ⟨hj, hbit, hf, hfv⟩ => ?_
   set F := lval vs0 f with hF
   refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs1 e1 hmask => ?_
@@ -560,5 +560,61 @@ theorem gKer_spec (ρ₀ : Env Γ₀) {j bit : ℕ} {f : List ℕ} {J : BitVec 6
     refine ⟨h.1, h.2.trans ?_⟩
     rw [vJ7]
     exact c64_sign_word _ _ _ _ Nat.not_le.symm _ _ _
+
+/-- The kernel: from the word of `j`, a word that is `0` for a negative reduced argument and `1`
+otherwise, and the 7 limbs of `f`, the 8 limbs of the magnitude and a word that is `1` for a
+negative result: a call of the C function `sin_accurate_kernel`, which the accurate paths of the
+trigonometric functions share. -/
+def gKer (j bit : ℕ) (f : List ℕ) : Gen (List ℕ × ℕ) := do
+  let S ⇐ Gen.call "sin_accurate_kernel" .cold 9
+    (do
+      let k ← gKerB 7 8 (List.range' 0 7)
+      return k.1 ++ [k.2]) (f ++ [j, bit]) (params := limbNames "f" 7 ++ ["j", "bit"])
+  return (S.take 8, S.getD 8 0)
+
+theorem gKer_spec (ρ₀ : Env Γ₀) {j bit : ℕ} {f : List ℕ} {J : BitVec 64} {neg : Bool}
+    (hJ : J.toNat < 256) (hf7 : f.length = 7) :
+    Spec ρ₀ (gKer j bit f)
+      (fun vs => Has vs j J ∧ Has vs bit (if neg then 0 else 1) ∧ Limbs vs f ∧ lval vs f < 2 ^ 224)
+      (fun o vs => Limbs vs o.1 ∧ o.1.length = 8 ∧
+        lval vs o.1 = (c64Ker J.toNat neg (lval vs f)).1 ∧
+        Has vs o.2 (if (c64Ker J.toNat neg (lval vs f)).2 then 1 else 0)) := by
+  refine Spec.start fun vs0 ⟨hj, hbit, hf, hfv⟩ => ?_
+  set F := lval vs0 f with hF
+  have hL : LV vs0 f 7 F := ⟨hf, hf7, rfl⟩
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let k ← gKerB 7 8 (List.range' 0 7)
+      return k.1 ++ [k.2])
+      (fun vs => LV vs (List.range' 0 7) 7 F ∧ Has vs 7 J ∧ Has vs 8 (if neg then 0 else 1))
+      (fun o vs => LV vs (o.take 8) 8 (c64Ker J.toNat neg F).1 ∧
+        LV vs (o.drop 8) 1 (if (c64Ker J.toNat neg F).2 then 1 else 0)) := by
+    refine Spec.start fun ws0 ⟨h1, h2, h3⟩ => ?_
+    refine Spec.gen_step (gKerB_spec .nil hJ (by simp))
+      (fun vs hv => ⟨h2.mono hv, h3.mono hv, (h1.mono hv).1, by rw [(h1.mono hv).2.2]; exact hfv⟩)
+      fun k ws1 e1 ⟨q1, q2, q3, q4⟩ => Spec.ret fun vs hv => ?_
+    rw [lval_mono h1.1 e1, h1.2.2] at q3 q4
+    refine LV.pair (LV.mono ⟨q1, q2, q3⟩ hv) (LV.single ?_ (by split_ifs <;> norm_num))
+    have := q4.mono hv
+    split_ifs at this ⊢ <;> exact this
+  unfold gKer
+  refine Spec.gen_step (callLV2_spec ρ₀ (name := "sin_accurate_kernel") (hint := .cold)
+      (args := f ++ [j, bit]) (params := limbNames "f" 7 ++ ["j", "bit"]) hbody (by simp [hf7]))
+    (fun vs hv => ⟨fun i hi => ?_, LV.args (hL.mono hv) (by simp [hf7]) ?_, ?_, ?_⟩)
+    fun S vs1 e1 ⟨hS1, hS2⟩ => Spec.ret fun vs hv => ?_
+  · rcases List.mem_append.1 hi with hi | hi
+    · exact ((hL.mono hv).1 i hi).1
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
+      rcases hi with rfl | rfl
+      exacts [(hj.mono hv).1, (hbit.mono hv).1]
+  · rw [List.drop_zero, ← hf7, List.take_left]
+  · exact ⟨by simp [hf7], by simpa [List.getD_eq_getElem?_getD, hf7] using (hj.mono hv).2⟩
+  · exact ⟨by simp [hf7], by simpa [List.getD_eq_getElem?_getD, hf7] using (hbit.mono hv).2⟩
+  have hx : Ext vs0 vs := by ext_tac
+  rw [lval_mono hf hx]
+  refine ⟨(hS1.mono hv).1, (hS1.mono hv).2.1, (hS1.mono hv).2.2, ?_⟩
+  have h := (hS2.mono hv).limb (k := 0) (by norm_num)
+  have e : (S.drop 8).getD 0 0 = S.getD 8 0 := by simp [List.getD_eq_getElem?_getD]
+  rw [e] at h
+  split_ifs at h ⊢ <;> simpa using h
 
 end Mathri.Sin

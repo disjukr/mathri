@@ -9,8 +9,8 @@ of the 8 of the full product (`gMul4`). The Horner scheme (`gHor`) needs every p
 -/
 module
 
+public import Mathri.IR.LinLong
 public import Mathri.Exp2.F64.CR.LinRed
-import Mathri.IR.LinWord
 
 @[expose] public section
 
@@ -174,8 +174,9 @@ def a64R (D : A64Data) (i U : ℕ) : ℕ :=
   let p := a64Mul U (a64Hor U D.K)
   t + p + a64Mul t p
 
-/-- The kernel: from the 4 limbs of `U` and the word of `i0`, the 6 limbs of `R`. -/
-def gKer (D : A64Data) (U : List ℕ) (i0 : ℕ) : Gen (List ℕ) := do
+/-- The kernel: from the 4 limbs of `U` and the word of `i0`, the 6 limbs of `R`: the body of
+`exp2_accurate_kernel`. -/
+def gKerB (D : A64Data) (U : List ℕ) (i0 : ℕ) : Gen (List ℕ) := do
   let mask ⇐ Gen.emit (.const 0xffffffff)
   let H ⇐ Gen.noted "Kernel: R = 2^(j/64 + u) - 1 in fixed point" <|
       Gen.noted "2^-128, u < 2^-6 from U. Series H first." <|
@@ -190,11 +191,11 @@ def gKer (D : A64Data) (U : List ℕ) (i0 : ℕ) : Gen (List ℕ) := do
   let zr ⇐ Gen.emit (.const 0)
   addRow mask none s1 (tp ++ [zr])
 
-theorem gKer_spec (ρ₀ : Env Γ₀) {D : A64Data} (hD : A64LinOK D = true) {U : List ℕ} {i0 I : ℕ}
+private theorem gKerB_spec (ρ₀ : Env Γ₀) {D : A64Data} (hD : A64LinOK D = true) {U : List ℕ} {i0 I : ℕ}
     (hU4 : U.length = 4) (hI : I < 64) :
-    Spec ρ₀ (gKer D U i0) (fun vs => Limbs vs U ∧ lval vs U < 2 ^ 122 ∧ Has vs i0 (BitVec.ofNat 64 I))
+    Spec ρ₀ (gKerB D U i0) (fun vs => Limbs vs U ∧ lval vs U < 2 ^ 122 ∧ Has vs i0 (BitVec.ofNat 64 I))
       (fun r vs => Limbs vs r ∧ r.length = 6 ∧ lval vs r = a64R D I (lval vs U) ∧ lval vs r < 2 ^ 130) := by
-  unfold gKer
+  unfold gKerB
   refine Spec.start fun vs0 ⟨hU, hUv, hi0⟩ => ?_
   set UV := lval vs0 U with hUV
   refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs1 e1 hmask => ?_
@@ -244,5 +245,41 @@ theorem gKer_spec (ρ₀ : Env Γ₀) {D : A64Data} (hD : A64LinOK D = true) {U 
   refine ⟨hr1, by rw [hr2, hs2, ht2], ?_, ?_⟩
   · rw [hr3, lval_mono hU (by ext_tac)]; rfl
   · rw [hr3]; omega
+
+/-- The kernel: from the 4 limbs of `U` and the word of `i0`, the 6 limbs of `R`: a call of the C
+function `exp2_accurate_kernel`, which the accurate paths of every exponential share. -/
+def gKer (D : A64Data) (U : List ℕ) (i0 : ℕ) : Gen (List ℕ) :=
+  Gen.call "exp2_accurate_kernel" .cold 5 (gKerB D (List.range' 0 4) 4) (U ++ [i0])
+    (params := limbNames "u" 4 ++ ["j"])
+
+theorem gKer_spec (ρ₀ : Env Γ₀) {D : A64Data} (hD : A64LinOK D = true) {U : List ℕ} {i0 I : ℕ}
+    (hU4 : U.length = 4) (hI : I < 64) :
+    Spec ρ₀ (gKer D U i0) (fun vs => Limbs vs U ∧ lval vs U < 2 ^ 122 ∧ Has vs i0 (BitVec.ofNat 64 I))
+      (fun r vs => Limbs vs r ∧ r.length = 6 ∧ lval vs r = a64R D I (lval vs U) ∧ lval vs r < 2 ^ 130) := by
+  refine Spec.start fun vs0 ⟨hU, hUv, hi0⟩ => ?_
+  set UV := lval vs0 U with hUV
+  have hL : LV vs0 U 4 UV := ⟨hU, hU4, rfl⟩
+  have hbody : Spec (Γ₀ := []) .nil (gKerB D (List.range' 0 4) 4)
+      (fun vs => LV vs (List.range' 0 4) 4 UV ∧ Has vs 4 (BitVec.ofNat 64 I))
+      (fun r vs => LV vs r 6 (a64R D I UV) ∧ a64R D I UV < 2 ^ 130) := by
+    refine Spec.start fun ws0 ⟨h1, h2⟩ => ?_
+    have e := h1.2.2
+    refine Spec.last (gKerB_spec .nil hD (by simp) hI)
+      (fun vs hv => ⟨(h1.mono hv).1, by rw [(h1.mono hv).2.2]; exact hUv, h2.mono hv⟩)
+      fun r vs hv ⟨q1, q2, q3, q4⟩ => ?_
+    rw [lval_mono h1.1 hv, e] at q3
+    exact ⟨⟨q1, q2, q3⟩, q3 ▸ q4⟩
+  unfold gKer
+  refine Spec.last (Spec.call (ρ₀ := ρ₀) (name := "exp2_accurate_kernel") (hint := .cold)
+      (args := U ++ [i0]) (params := limbNames "u" 4 ++ ["j"]) hbody (by simp [hU4]))
+    (fun vs hv => ⟨fun i hi => ?_, LV.args (hL.mono hv) (by simp [hU4]) ?_, ?_⟩)
+    fun r vs hv ⟨cw, _, ⟨⟨q1, q2, q3⟩, hb⟩, hl, hk⟩ => ?_
+  · rcases List.mem_append.1 hi with hi | hi
+    · exact ((hL.mono hv).1 i hi).1
+    · rw [List.mem_singleton.1 hi]; exact (hi0.mono hv).1
+  · rw [List.drop_zero, ← hU4, List.take_left]
+  · exact ⟨by simp [hU4], by simpa [List.getD_eq_getElem?_getD, hU4] using (hi0.mono hv).2⟩
+  have e : lval vs r = a64R D I UV := by rw [← q3]; exact lval_reidx hl fun i hi => (hk i hi).2
+  exact ⟨Limbs.reidx hl q1 hk, hl.trans q2, by rw [e, hUV, lval_mono hU hv], e ▸ hb⟩
 
 end Mathri.Exp2

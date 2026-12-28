@@ -80,6 +80,27 @@ def asW (ng : Bool) (w : ℕ) : ℕ :=
 
 /-! ## The program -/
 
+/-- `⌊U·He/2^128⌋` and `⌊Z·Ho/2^128⌋` from the 4 limbs of `Z`: the body of `exp10m1_accurate_series`. -/
+def gASSerB (Z : List ℕ) : Gen (List ℕ × List ℕ) := do
+  let c ⇐ gCst
+  let U ⇐ Gen.noted "U = Z^2 / 2^128. He and Ho: Horner sums of the odd and even series terms."
+      (gMulShr c Z Z 4 0 4)
+  let He ⇐ gHor c.1 U asCe
+  let Ho ⇐ gHor c.1 U asCo
+  let Ue ⇐ Gen.noted "U*He/2^128 and Z*Ho/2^128, the two halves of the series."
+      (gMulShr c U He 4 0 4)
+  let Zo ⇐ gMulShr c Z Ho 4 0 4
+  return (Ue, Zo)
+
+/-- `⌊U·He/2^128⌋` and `⌊Z·Ho/2^128⌋`: a call of the C function `exp10m1_accurate_series`, which both
+signs of `x` and `exp10m1_in` share. -/
+def gASSer (Z : List ℕ) : Gen (List ℕ × List ℕ) := do
+  let S ⇐ Gen.call "exp10m1_accurate_series" .cold 4
+    (do
+      let k ← gASSerB (List.range' 0 4)
+      return k.1 ++ k.2) Z (params := limbNames "z" 4)
+  return (S.take 4, S.drop 4)
+
 /-- The common head: the constants, `E`, `P`, `⌊U·He/2^128⌋` and `⌊Z·Ho/2^128⌋`. -/
 def gASHead (xb : ℕ) : Gen ((ℕ × ℕ × ℕ) × ℕ × List ℕ × List ℕ × List ℕ) := do
   let c ⇐ gCst
@@ -93,14 +114,8 @@ def gASHead (xb : ℕ) : Gen ((ℕ × ℕ × ℕ) × ℕ × List ℕ × List ℕ
   let S ⇐ gSubW c d.2.1 k
   let Pw ⇐ gPow2 c S 5
   let Z ⇐ gMulShr c P Pw 6 0 4
-  let U ⇐ Gen.noted "\nU = Z^2 / 2^128. He and Ho: Horner sums of the odd and even series terms."
-      (gMulShr c Z Z 4 0 4)
-  let He ⇐ gHor c.1 U asCe
-  let Ho ⇐ gHor c.1 U asCo
-  let Ue ⇐ Gen.noted "U*He/2^128 and Z*Ho/2^128, the two halves of the series."
-      (gMulShr c U He 4 0 4)
-  let Zo ⇐ gMulShr c Z Ho 4 0 4
-  return (c, d.2.1, P, Ue, Zo)
+  let S ⇐ Gen.noted "\nThe two halves of the series in Z." (gASSer Z)
+  return (c, d.2.1, P, S.1, S.2)
 
 /-- `F` in 5 limbs. -/
 def gASF (ng : Bool) (c : ℕ × ℕ × ℕ) (Ue Zo : List ℕ) : Gen (List ℕ) := do
@@ -175,6 +190,71 @@ theorem asU_lt {w : ℕ} (he : arcE w ≤ 1529) : asU w < 2 ^ 122 := by
   calc asZ w * asZ w < 2 ^ 125 * 2 ^ 125 := Nat.mul_lt_mul'' hz hz
     _ ≤ 2 ^ 122 * 2 ^ 128 := by norm_num
 
+private theorem gASSerB_spec {Z : List ℕ} {w : ℕ} (he : arcE w ≤ 1529) :
+    Spec (Γ₀ := []) .nil (gASSerB Z) (fun vs => LV vs Z 4 (asZ w))
+      (fun o vs => LV vs o.1 4 (asUe w) ∧ LV vs o.2 4 (asZo w)) := by
+  have hZ := asZ_lt he
+  have hU := asU_lt he
+  unfold gASSerB
+  refine Spec.start fun vs0 hZl0 => ?_
+  refine Spec.gen_step (gCst_spec (Γ₀ := []) .nil) (fun _ _ => trivial) fun c vs8 e8 hc => ?_
+  have hZl' := hZl0.mono e8
+  refine Spec.gen_step (gMulShr_spec (Γ₀ := []) .nil (c := c) (a := Z) (b := Z) (na := 4) (nb := 4)
+      (va := asZ w) (vb := asZ w) (by norm_num) 4 (r := 0) (by norm_num) 4
+      (by have : asU w < 2 ^ 128 := by omega
+          unfold asU at this; simpa using this))
+    (fun vs hv => ⟨hc.mono (by ext_tac), hZl'.mono hv, hZl'.mono hv⟩) fun U vs9 e9 hUl => ?_
+  have hUl' : LV vs9 U 4 (asU w) := hUl.eq (by unfold asU; simp)
+  refine Spec.gen_step (gHor_spec (Γ₀ := []) .nil (mask := c.1) U hUl'.2.1 asCe asCe_ok)
+    (fun vs hv => ⟨hc.1.mono (by ext_tac), Limbs.mono hUl'.1 hv, by rw [lval_mono hUl'.1 hv, hUl'.2.2]; exact hU⟩)
+    fun He vs10 e10 ⟨hH1, hH2, hH3⟩ => ?_
+  rw [lval_mono hUl'.1 e10, hUl'.2.2] at hH3
+  have hHe : LV vs10 He 4 (a64Hor (asU w) asCe) := ⟨hH1, hH2, hH3⟩
+  refine Spec.gen_step (gHor_spec (Γ₀ := []) .nil (mask := c.1) U hUl'.2.1 asCo asCo_ok)
+    (fun vs hv => ⟨hc.1.mono (by ext_tac), Limbs.mono hUl'.1 (by ext_tac),
+      by rw [lval_mono hUl'.1 (by ext_tac), hUl'.2.2]; exact hU⟩)
+    fun Ho vs11 e11 ⟨hO1, hO2, hO3⟩ => ?_
+  rw [lval_mono hUl'.1 (by ext_tac), hUl'.2.2] at hO3
+  have hHo : LV vs11 Ho 4 (a64Hor (asU w) asCo) := ⟨hO1, hO2, hO3⟩
+  have hHe4 := hHe.lt
+  have hHo4 := hHo.lt
+  refine Spec.gen_step (gMulShr_spec (Γ₀ := []) .nil (c := c) (a := U) (b := He) (na := 4) (nb := 4)
+      (va := asU w) (vb := a64Hor (asU w) asCe) (by norm_num) 4 (r := 0) (by norm_num) 4
+      (by rw [Nat.div_lt_iff_lt_mul (by positivity)]
+          calc asU w * a64Hor (asU w) asCe < 2 ^ 128 * 2 ^ (32 * 4) :=
+                Nat.mul_lt_mul'' (by omega) hHe4
+            _ = 2 ^ (32 * 4) * 2 ^ (32 * 4 + 0) := by norm_num))
+    (fun vs hv => ⟨hc.mono (by ext_tac), hUl'.mono (by ext_tac), hHe.mono (by ext_tac)⟩)
+    fun Ue vs12 e12 hUe => ?_
+  refine Spec.gen_step (gMulShr_spec (Γ₀ := []) .nil (c := c) (a := Z) (b := Ho) (na := 4) (nb := 4)
+      (va := asZ w) (vb := a64Hor (asU w) asCo) (by norm_num) 4 (r := 0) (by norm_num) 4
+      (by rw [Nat.div_lt_iff_lt_mul (by positivity)]
+          calc asZ w * a64Hor (asU w) asCo < 2 ^ 128 * 2 ^ (32 * 4) :=
+                Nat.mul_lt_mul'' (by omega) hHo4
+            _ = 2 ^ (32 * 4) * 2 ^ (32 * 4 + 0) := by norm_num))
+    (fun vs hv => ⟨hc.mono (by ext_tac), hZl'.mono (by ext_tac), hHo.mono (by ext_tac)⟩)
+    fun Zo vs13 e13 hZo => ?_
+  exact Spec.ret fun vs hv => ⟨(hUe.mono (by ext_tac)).eq (by unfold asUe; simp),
+    (hZo.mono hv).eq (by unfold asZo; simp)⟩
+
+private theorem gASSer_spec (ρ₀ : Env Γ₀) {Z : List ℕ} {w : ℕ} (he : arcE w ≤ 1529) :
+    Spec ρ₀ (gASSer Z) (fun vs => LV vs Z 4 (asZ w))
+      (fun o vs => LV vs o.1 4 (asUe w) ∧ LV vs o.2 4 (asZo w)) := by
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let k ← gASSerB (List.range' 0 4)
+      return k.1 ++ k.2) (fun vs => LV vs (List.range' 0 4) 4 (asZ w))
+      (fun o vs => LV vs (o.take 4) 4 (asUe w) ∧ LV vs (o.drop 4) 4 (asZo w)) :=
+    Spec.start fun vs0 h => Spec.gen_step (gASSerB_spec he) (fun vs hv => h.mono hv)
+      fun k vs2 e2 ⟨h1, h2⟩ => Spec.ret fun vs hv => LV.pair (h1.mono hv) (h2.mono hv)
+  unfold gASSer
+  refine Spec.start fun vs0 h => ?_
+  have hl := h.2.1
+  exact Spec.gen_step (callLV2_spec ρ₀ (name := "exp10m1_accurate_series") (hint := .cold)
+      (params := limbNames "z" 4) hbody hl)
+    (fun vs hv => ⟨fun i hi => ((h.mono hv).1 i hi).1, LV.args (h.mono hv) (by omega)
+      (by rw [List.drop_zero, ← hl, List.take_length])⟩)
+    fun S vs1 e1 ⟨h1, h2⟩ => Spec.ret fun vs hv => ⟨h1.mono hv, h2.mono hv⟩
+
 /-- The head of the program. -/
 theorem gASHead_spec (ρ₀ : Env Γ₀) {xb w : ℕ} (hw : w < 2 ^ 64) (he : arcE w ≤ 1529) :
     Spec ρ₀ (gASHead xb) (fun vs => Has vs xb (ow w))
@@ -206,44 +286,9 @@ theorem gASHead_spec (ρ₀ : Env Γ₀) {xb w : ℕ} (hw : w < 2 ^ 64) (he : ar
           unfold asZ at this; simpa using this))
     (fun vs hv => ⟨hc.mono (by ext_tac), hP.mono (by ext_tac), hPw.mono hv⟩) fun Z vs8 e8 hZl => ?_
   have hZl' : LV vs8 Z 4 (asZ w) := hZl.eq (by unfold asZ; simp)
-  refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (a := Z) (b := Z) (na := 4) (nb := 4)
-      (va := asZ w) (vb := asZ w) (by norm_num) 4 (r := 0) (by norm_num) 4
-      (by have : asU w < 2 ^ 128 := by omega
-          unfold asU at this; simpa using this))
-    (fun vs hv => ⟨hc.mono (by ext_tac), hZl'.mono hv, hZl'.mono hv⟩) fun U vs9 e9 hUl => ?_
-  have hUl' : LV vs9 U 4 (asU w) := hUl.eq (by unfold asU; simp)
-  refine Spec.gen_step (gHor_spec ρ₀ (mask := c.1) U hUl'.2.1 asCe asCe_ok)
-    (fun vs hv => ⟨hc.1.mono (by ext_tac), Limbs.mono hUl'.1 hv, by rw [lval_mono hUl'.1 hv, hUl'.2.2]; exact hU⟩)
-    fun He vs10 e10 ⟨hH1, hH2, hH3⟩ => ?_
-  rw [lval_mono hUl'.1 e10, hUl'.2.2] at hH3
-  have hHe : LV vs10 He 4 (a64Hor (asU w) asCe) := ⟨hH1, hH2, hH3⟩
-  refine Spec.gen_step (gHor_spec ρ₀ (mask := c.1) U hUl'.2.1 asCo asCo_ok)
-    (fun vs hv => ⟨hc.1.mono (by ext_tac), Limbs.mono hUl'.1 (by ext_tac),
-      by rw [lval_mono hUl'.1 (by ext_tac), hUl'.2.2]; exact hU⟩)
-    fun Ho vs11 e11 ⟨hO1, hO2, hO3⟩ => ?_
-  rw [lval_mono hUl'.1 (by ext_tac), hUl'.2.2] at hO3
-  have hHo : LV vs11 Ho 4 (a64Hor (asU w) asCo) := ⟨hO1, hO2, hO3⟩
-  have hHe4 := hHe.lt
-  have hHo4 := hHo.lt
-  refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (a := U) (b := He) (na := 4) (nb := 4)
-      (va := asU w) (vb := a64Hor (asU w) asCe) (by norm_num) 4 (r := 0) (by norm_num) 4
-      (by rw [Nat.div_lt_iff_lt_mul (by positivity)]
-          calc asU w * a64Hor (asU w) asCe < 2 ^ 128 * 2 ^ (32 * 4) :=
-                Nat.mul_lt_mul'' (by omega) hHe4
-            _ = 2 ^ (32 * 4) * 2 ^ (32 * 4 + 0) := by norm_num))
-    (fun vs hv => ⟨hc.mono (by ext_tac), hUl'.mono (by ext_tac), hHe.mono (by ext_tac)⟩)
-    fun Ue vs12 e12 hUe => ?_
-  refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (a := Z) (b := Ho) (na := 4) (nb := 4)
-      (va := asZ w) (vb := a64Hor (asU w) asCo) (by norm_num) 4 (r := 0) (by norm_num) 4
-      (by rw [Nat.div_lt_iff_lt_mul (by positivity)]
-          calc asZ w * a64Hor (asU w) asCo < 2 ^ 128 * 2 ^ (32 * 4) :=
-                Nat.mul_lt_mul'' (by omega) hHo4
-            _ = 2 ^ (32 * 4) * 2 ^ (32 * 4 + 0) := by norm_num))
-    (fun vs hv => ⟨hc.mono (by ext_tac), hZl'.mono (by ext_tac), hHo.mono (by ext_tac)⟩)
-    fun Zo vs13 e13 hZo => ?_
-  refine Spec.ret fun vs hv => ⟨hc.mono (by ext_tac), hE.mono (by ext_tac), hP.mono (by ext_tac),
-    (hUe.mono (by ext_tac)).eq (by unfold asUe; simp), (hZo.mono hv).eq (by unfold asZo; simp)⟩
-
+  refine Spec.gen_step (gASSer_spec ρ₀ he) (fun vs hv => hZl'.mono hv) fun S' vs9 e9 ⟨h1, h2⟩ => ?_
+  exact Spec.ret fun vs hv => ⟨hc.mono (by ext_tac), hE.mono (by ext_tac), hP.mono (by ext_tac),
+    h1.mono hv, h2.mono hv⟩
 
 /-- `F`. -/
 theorem gASF_spec (ρ₀ : Env Γ₀) (ng : Bool) {c : ℕ × ℕ × ℕ} {Ue Zo : List ℕ} {w : ℕ} :

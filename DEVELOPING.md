@@ -41,6 +41,8 @@ Programs are terms of `Exp` ([`Mathri/IR.lean`](Mathri/IR.lean)), and [`Mathri/E
 
 **Word programs** are printed inline step by step, and grow fast. What repeats should be a C function: `Gen.call` makes one of a generator, `Spec.call` (`call2_spec` for two numbers) proves the call from the generator's `Spec`. A function returns its words in a struct, so give one that returns many of them few callers, and split a program whose C has a stack frame past a page.
 
+A `_cr` program holds the accurate path of its `_in` too (its directed modes), and the accurate paths of a family differ in little but their reduction and rounding. So a kernel that they share is a C function whose generator is itself the call (`gPLog`, `gKer`, `gAsKer`, `gSerXY`): its `Spec` is that of the body, and no user's proof sees the difference. One call of a whole kernel costs nothing that can be measured. A call for every step of Horner's scheme does (about 30% of the path): do it only where the path is almost never taken (`pow`), not in `erf` or `log2`, whose inputs of small `|x|` take it often enough to slow the function itself by 5% to 80%.
+
 The programs keep numbers as 32-bit limbs, but products run on 64-bit words ([`Mathri/IR/LinWords.lean`](Mathri/IR/LinWords.lean)): `mulLimbs` and `gMulShr` pack the limbs, multiply with `mathri_umulhi64`, and unpack the result. Each shape is one C function, `mul_128x192` or, with a shift and a cut, `mulshr_192x192_190_256` (the bits of the operands, the shift, the bits of the result); a product of at most 4 pairs of words is written inline.
 
 ## Ladders

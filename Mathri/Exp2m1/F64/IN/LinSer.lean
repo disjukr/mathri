@@ -15,6 +15,7 @@ namespace Mathri.Exp2m1
 
 open Mathri.IR Mathri.IR.Lin FloatLib.Floats
 open Mathri.Atan (aF arcA arcS arcOutZ gArcOutZ gArcOutZ_spec)
+open Mathri.Sinh (gSerXY)
 
 variable {Γ₀ : List Ty}
 

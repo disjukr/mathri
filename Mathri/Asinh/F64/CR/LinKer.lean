@@ -114,8 +114,9 @@ private theorem gAsWf_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {P : List
   rw [hwfe] at hwf'
   exact Spec.ret fun vs hv => ⟨hs.mono (by ext_tac), hwf'.mono hv⟩
 
-/-- `S1` and `S2` from the words of `K`, `q`, `j` and the 15 limbs of `P`. -/
-def gAsKer (D : L64AccData) (c : ℕ × ℕ × ℕ) (K q j : ℕ) (P : List ℕ) : Gen (List ℕ × List ℕ) := do
+/-- `S1` and `S2` from the words of `K`, `q`, `j` and the 15 limbs of `P`: the body of
+`log1p_accurate_kernel`. -/
+def gAsKerB (D : L64AccData) (c : ℕ × ℕ × ℕ) (K q j : ℕ) (P : List ℕ) : Gen (List ℕ × List ℕ) := do
   let sw ⇐ gAsWf c P
   let H ⇐ Gen.noted "\nlog2(1 + w) = w*q(w): Horner scheme for q on |w|, then M = \
       2*floor(wf*H/2^64),\nabout |log2(1 + w)|*2^256"
@@ -146,15 +147,15 @@ private theorem asM_lt {wf H : ℕ} (hwf : wf ≤ 2 ^ 184) (hH : H < 2 ^ 128) :
   have h2 : wf * H / 2 ^ 64 < 2 ^ 248 := by rw [Nat.div_lt_iff_lt_mul (by positivity)]; norm_num at h1 ⊢; omega
   omega
 
-theorem gAsKer_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) (hH : l64HorOK D.C = true)
+private theorem gAsKerB_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) (hH : l64HorOK D.C = true)
     {c : ℕ × ℕ × ℕ} {K q j : ℕ} {P : List ℕ} {Kv Q J Pv : ℕ} (hKQ : Kv + Q + 1024 < 2 ^ 13)
     (hJ : J < 128) (hwf : asWf Pv ≤ 2 ^ 184) :
-    Spec ρ₀ (gAsKer D c K q j P)
+    Spec ρ₀ (gAsKerB D c K q j P)
       (fun vs => Cst vs c ∧ Has vs K (ow Kv) ∧ Has vs q (ow Q) ∧ Has vs j (ow J) ∧ LV vs P 15 Pv)
       (fun o vs => LV vs o.1 9 (asS D Kv Q J Pv).1 ∧ LV vs o.2 9 (asS D Kv Q J Pv).2) := by
   obtain ⟨hT, hHL⟩ := L64LinOK_spec hD
   have hLam := (hT J hJ).2
-  unfold gAsKer
+  unfold gAsKerB
   refine Spec.start fun vs0 ⟨hc, hK, hq, hj, hP⟩ => ?_
   refine Spec.gen_step (gAsWf_spec ρ₀ (c := c) hwf) (fun vs hv => ⟨hc.mono hv, hP.mono hv⟩)
     fun sw vs1 e1 ⟨hs, hW⟩ => ?_
@@ -236,5 +237,50 @@ theorem gAsKer_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true
       · exact bnd_S2 hMlt'
       · exact bnd_S2 (M := 0) (by norm_num)
     · simp only [asS, ← hnb, ← hMV]
+
+/-- `S1` and `S2` from the words of `K`, `q`, `j` and the 15 limbs of `P`: a call of the C function
+`log1p_accurate_kernel`, which the accurate paths of `log1p`, `asinh`, `acosh` and `atanh` share. -/
+def gAsKer (D : L64AccData) (_c : ℕ × ℕ × ℕ) (K q j : ℕ) (P : List ℕ) : Gen (List ℕ × List ℕ) := do
+  let S ⇐ Gen.call "log1p_accurate_kernel" .cold 18
+    (do
+      let c ⇐ gCst
+      let k ← gAsKerB D c 15 16 17 (List.range' 0 15)
+      return k.1 ++ k.2) (P ++ [K, q, j]) (params := limbNames "P" 15 ++ ["K", "q", "j"])
+  return (S.take 9, S.drop 9)
+
+theorem gAsKer_spec (ρ₀ : Env Γ₀) {D : L64AccData} (hD : L64LinOK D = true) (hH : l64HorOK D.C = true)
+    {c : ℕ × ℕ × ℕ} {K q j : ℕ} {P : List ℕ} {Kv Q J Pv : ℕ} (hKQ : Kv + Q + 1024 < 2 ^ 13)
+    (hJ : J < 128) (hwf : asWf Pv ≤ 2 ^ 184) :
+    Spec ρ₀ (gAsKer D c K q j P)
+      (fun vs => Cst vs c ∧ Has vs K (ow Kv) ∧ Has vs q (ow Q) ∧ Has vs j (ow J) ∧ LV vs P 15 Pv)
+      (fun o vs => LV vs o.1 9 (asS D Kv Q J Pv).1 ∧ LV vs o.2 9 (asS D Kv Q J Pv).2) := by
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let c ⇐ gCst
+      let k ← gAsKerB D c 15 16 17 (List.range' 0 15)
+      return k.1 ++ k.2)
+      (fun vs => LV vs (List.range' 0 15) 15 Pv ∧ Has vs 15 (ow Kv) ∧ Has vs 16 (ow Q) ∧ Has vs 17 (ow J))
+      (fun o vs => LV vs (o.take 9) 9 (asS D Kv Q J Pv).1 ∧ LV vs (o.drop 9) 9 (asS D Kv Q J Pv).2) := by
+    refine Spec.start fun vs0 ⟨hP, hK, hq, hj⟩ => ?_
+    refine Spec.gen_step (gCst_spec (Γ₀ := []) .nil) (fun _ _ => trivial) fun c vs1 e1 hc => ?_
+    refine Spec.gen_step (gAsKerB_spec .nil (c := c) hD hH hKQ hJ hwf)
+      (fun vs hv => ⟨hc.mono hv, hK.mono (by ext_tac), hq.mono (by ext_tac), hj.mono (by ext_tac),
+        hP.mono (by ext_tac)⟩)
+      fun k vs2 e2 ⟨h1, h2⟩ => Spec.ret fun vs hv => LV.pair (h1.mono hv) (h2.mono hv)
+  unfold gAsKer
+  refine Spec.start fun vs0 ⟨_, hK, hq, hj, hP⟩ => ?_
+  have hl := hP.2.1
+  refine Spec.gen_step (callLV2_spec ρ₀ (name := "log1p_accurate_kernel") (hint := .cold)
+      (args := P ++ [K, q, j]) (params := limbNames "P" 15 ++ ["K", "q", "j"]) hbody (by simp [hl]))
+    (fun vs hv => ⟨fun i hi => ?_, LV.args (hP.mono hv) (by simp [hl]) ?_, ?_, ?_, ?_⟩)
+    fun S vs1 e1 ⟨hS1, hS2⟩ => Spec.ret fun vs hv => ⟨hS1.mono hv, hS2.mono hv⟩
+  · rcases List.mem_append.1 hi with hi | hi
+    · exact ((hP.mono hv).1 i hi).1
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
+      rcases hi with rfl | rfl | rfl
+      exacts [(hK.mono hv).1, (hq.mono hv).1, (hj.mono hv).1]
+  · rw [List.drop_zero, ← hl, List.take_left]
+  · exact ⟨by simp [hl], by simpa [List.getD_eq_getElem?_getD, hl] using (hK.mono hv).2⟩
+  · exact ⟨by simp [hl], by simpa [List.getD_eq_getElem?_getD, hl] using (hq.mono hv).2⟩
+  · exact ⟨by simp [hl], by simpa [List.getD_eq_getElem?_getD, hl] using (hj.mono hv).2⟩
 
 end Mathri.Asinh

@@ -11,7 +11,7 @@ The reciprocal `Mathri.Rootn.rcp` as a straight-line word program (`gRcp`), on t
 module
 
 public import Mathri.IR.LinMul
-public import Mathri.IR.LinWord
+public import Mathri.IR.LinLong
 public import Mathri.Rootn.F64.CR.Rcp
 import Mathlib.Tactic
 
@@ -59,8 +59,11 @@ def gRcpStep (mask one zr : ℕ) (Dl V : List ℕ) : Gen (List ℕ) := do
   let Vm ⇐ subLimbs mask one V (c ++ [zr])
   selLimbs pos (Vp.take 9) (Vm.take 9)
 
-/-- **The reciprocal** in 9 limbs, from the word `Dw` of `D` and the word `qw` of `q0`. -/
-def gRcp (mask one Dw qw : ℕ) : Gen (List ℕ) := do
+/-- **The reciprocal** in 9 limbs, from the word `Dw` of `D` and the word `qw` of `q0`: the body of
+`rootn_accurate_recip`. -/
+def gRcpB (Dw qw : ℕ) : Gen (List ℕ) := do
+  let mask ⇐ Gen.emit (.const 0xffffffff)
+  let one ⇐ Gen.emit (.const 1)
   let zr ⇐ Gen.noted "Reciprocal of D (in [2^62, 2^64)) in 9 limbs: estimate V0, three Newton steps"
     (Gen.emit (.const 0))
   let d0 ⇐ Gen.emit (.and Dw mask)
@@ -340,20 +343,21 @@ private theorem rcp_nat {D V : ℕ} (hD : 2 ^ 62 ≤ D)
   have u' : D * V ≤ 2 ^ 333 + 2 ^ 287 := by exact_mod_cast u
   omega
 
-/-- **The reciprocal as a word program.** -/
-theorem gRcp_spec (ρ₀ : Env Γ₀) {mask one Dw qw : ℕ} {D Q : ℕ} (hD1 : 2 ^ 62 ≤ D) (hD2 : D < 2 ^ 64)
+private theorem gRcpB_spec (ρ₀ : Env Γ₀) {Dw qw : ℕ} {D Q : ℕ} (hD1 : 2 ^ 62 ≤ D) (hD2 : D < 2 ^ 64)
     (hq : RcpQ0 D Q) (hQ : Q < 2 ^ 64) :
-    Spec ρ₀ (gRcp mask one Dw qw)
-      (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Has vs Dw (ow D) ∧ Has vs qw (ow Q))
+    Spec ρ₀ (gRcpB Dw qw)
+      (fun vs => Has vs Dw (ow D) ∧ Has vs qw (ow Q))
       (fun o vs => Limbs vs o ∧ o.length = 9 ∧ lval vs o = rcp D Q) := by
-  unfold gRcp
-  refine Spec.start fun vs0 ⟨hm, ho, hD, hq'⟩ => ?_
+  unfold gRcpB
+  refine Spec.start fun vs0 ⟨hD, hq'⟩ => ?_
   have b0 := rcp0_bound hq
   have b1 := rcpStep_bound hD2 b0
   have b2 := rcpStep_bound hD2 b1
   obtain ⟨n01, n02, n03⟩ := rcp_nat hD1 b0
   obtain ⟨n11, n12, n13⟩ := rcp_nat hD1 b1
   obtain ⟨n21, n22, n23⟩ := rcp_nat hD1 b2
+  refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs1a e1a hm => ?_
+  refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun one vs1b e1b ho => ?_
   refine Spec.emit_step (w := 0) (fun _ _ => rfl) fun zr vs1 e1 hz => ?_
   refine Spec.emit_step (w := ow (D % 2 ^ 32))
     (fun vs hv => by rw [sem_and (hD.mono (by ext_tac)) (hm.mono (by ext_tac)), ow_and32 hD2])
@@ -390,5 +394,35 @@ theorem gRcp_spec (ρ₀ : Env Γ₀) {mask one Dw qw : ℕ} {D Q : ℕ} (hD1 : 
     (fun vs hv => ⟨hm.mono (by ext_tac), ho.mono (by ext_tac), hz.mono (by ext_tac),
       (hDl (by ext_tac)).1, (hDl (by ext_tac)).2, h21.mono hv, by rw [lval_mono h21 hv, h23]⟩)
     fun o vs _ h => h
+
+/-- **The reciprocal** in 9 limbs, from the word `Dw` of `D` and the word `qw` of `q0`: a call of the C
+function `rootn_accurate_recip`, which `rootn` and `compoundn` share. -/
+def gRcp (_mask _one Dw qw : ℕ) : Gen (List ℕ) :=
+  Gen.call "rootn_accurate_recip" .cold 2 (gRcpB 0 1) [Dw, qw] (params := ["D", "q0"])
+
+private theorem gRcp_call (ρ₀ : Env Γ₀) {mask one Dw qw : ℕ} {D Q : BitVec 64} {V : ℕ}
+    (hbody : Spec (Γ₀ := []) .nil (gRcpB 0 1) (fun vs => Has vs 0 D ∧ Has vs 1 Q)
+      (fun o vs => LV vs o 9 V)) :
+    Spec ρ₀ (gRcp mask one Dw qw)
+      (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Has vs Dw D ∧ Has vs qw Q)
+      (fun o vs => LV vs o 9 V) := by
+  unfold gRcp
+  refine Spec.intro fun vs0 ⟨_, _, h1, h2⟩ => ?_
+  refine (callLV_spec ρ₀ (name := "rootn_accurate_recip") (hint := .cold) (n := 2)
+    (args := [Dw, qw]) (params := ["D", "q0"]) hbody rfl).conseq
+    (fun vs e => ?_) (fun _ _ h => h)
+  subst e
+  refine ⟨fun i hi => ?_, ⟨by simp, h1.2⟩, ⟨by simp, h2.2⟩⟩
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
+  rcases hi with rfl | rfl
+  exacts [h1.1, h2.1]
+
+/-- **The reciprocal as a word program.** -/
+theorem gRcp_spec (ρ₀ : Env Γ₀) {mask one Dw qw : ℕ} {D Q : ℕ} (hD1 : 2 ^ 62 ≤ D) (hD2 : D < 2 ^ 64)
+    (hq : RcpQ0 D Q) (hQ : Q < 2 ^ 64) :
+    Spec ρ₀ (gRcp mask one Dw qw)
+      (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Has vs Dw (ow D) ∧ Has vs qw (ow Q))
+      (fun o vs => Limbs vs o ∧ o.length = 9 ∧ lval vs o = rcp D Q) := by
+  exact gRcp_call ρ₀ (gRcpB_spec .nil hD1 hD2 hq hQ)
 
 end Mathri.Rootn

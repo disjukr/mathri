@@ -76,8 +76,9 @@ private theorem gBHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List
 
 /-! ## The arctangent -/
 
-/-- `θ'` from the 8 limbs of `X` and `Y` and the word `dw` of `d`, in 11 limbs. -/
-def gBTheta (D : A2AccData) (c : ℕ × ℕ × ℕ) (X Y : List ℕ) (dw : ℕ) : Gen (List ℕ) := do
+/-- `θ'` from the 8 limbs of `X` and `Y` and the word `dw` of `d`, in 11 limbs: the body of
+`atan2_accurate_theta`. -/
+def gBThetaB (D : A2AccData) (c : ℕ × ℕ × ℕ) (X Y : List ℕ) (dw : ℕ) : Gen (List ℕ) := do
   let r ⇐ Gen.noted "theta = arctan(Y*2^d / X) at F = 2^254, scaled by 2^d: rotate by j/128," <|
           Gen.noted "then a series in the small rest." (gBRot D c X Y)
   let R0 ⇐ Gen.noted "R = F^2/Dd by a seed and five Newton steps." (gBSeed c D.RD r.2.2.1)
@@ -107,13 +108,12 @@ private theorem b_u_eq (r d : ℕ) (hd : d ≤ 57) :
   rw [e, show r * 2 ^ (57 - d) * (r * 2 ^ (57 - d)) = r * r * (2 ^ (57 - d) * 2 ^ (57 - d)) by ring,
     Nat.mul_div_mul_right _ _ (by positivity)]
 
-/-- **`θ'` as a word program.** -/
-theorem gBTheta_spec (ρ₀ : Env Γ₀) {D : A2AccData} (hD : A2LinOK D = true) {c : ℕ × ℕ × ℕ}
+private theorem gBThetaB_spec (ρ₀ : Env Γ₀) {D : A2AccData} (hD : A2LinOK D = true) {c : ℕ × ℕ × ℕ}
     {X Y : List ℕ} {dw Xv Yv d : ℕ} (hX : bF ≤ Xv) (hd : d ≤ 57) (hYd : Yv * 2 ^ d < 2 ^ 255) :
-    Spec ρ₀ (gBTheta D c X Y dw)
+    Spec ρ₀ (gBThetaB D c X Y dw)
       (fun vs => Cst vs c ∧ LV vs X 8 Xv ∧ LV vs Y 8 Yv ∧ Has vs dw (ow d))
       (fun o vs => LV vs o 11 (bTheta D Xv (Yv * 2 ^ d) d)) := by
-  unfold gBTheta
+  unfold gBThetaB
   refine Spec.start fun vs0 ⟨hc, hXl, hYl, hdw⟩ => ?_
   have hY : Yv < 2 ^ 255 := lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (by positivity)) hYd
   refine Spec.gen_step (gBRot_spec ρ₀ hD (c := c) hY)
@@ -193,5 +193,46 @@ theorem gBTheta_spec (ρ₀ : Env Γ₀) {D : A2AccData} (hD : A2LinOK D = true)
       show J * (Xv * 2 ^ d) = J * Xv * 2 ^ d by ring]
   simp only [bTheta, hdiv, ← hJ, hY1e, bRec, ← hDv]
   rw [e254]
+
+/-- `θ'` from the 8 limbs of `X` and `Y` and the word `dw` of `d`, in 11 limbs: a call of the C
+function `atan2_accurate_theta`, which `atan2` and `atan2pi` share. -/
+def gBTheta (D : A2AccData) (_c : ℕ × ℕ × ℕ) (X Y : List ℕ) (dw : ℕ) : Gen (List ℕ) :=
+  Gen.call "atan2_accurate_theta" .cold 17
+    (do
+      let c ⇐ gCst
+      gBThetaB D c (List.range' 0 8) (List.range' 8 8) 16) (X ++ Y ++ [dw])
+    (params := limbNames "x" ++ limbNames "y" ++ ["d"])
+
+/-- **`θ'` as a word program.** -/
+theorem gBTheta_spec (ρ₀ : Env Γ₀) {D : A2AccData} (hD : A2LinOK D = true) {c : ℕ × ℕ × ℕ}
+    {X Y : List ℕ} {dw Xv Yv d : ℕ} (hX : bF ≤ Xv) (hd : d ≤ 57) (hYd : Yv * 2 ^ d < 2 ^ 255) :
+    Spec ρ₀ (gBTheta D c X Y dw)
+      (fun vs => Cst vs c ∧ LV vs X 8 Xv ∧ LV vs Y 8 Yv ∧ Has vs dw (ow d))
+      (fun o vs => LV vs o 11 (bTheta D Xv (Yv * 2 ^ d) d)) := by
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let c ⇐ gCst
+      gBThetaB D c (List.range' 0 8) (List.range' 8 8) 16)
+      (fun vs => LV vs (List.range' 0 8) 8 Xv ∧ LV vs (List.range' 8 8) 8 Yv ∧ Has vs 16 (ow d))
+      (fun o vs => LV vs o 11 (bTheta D Xv (Yv * 2 ^ d) d)) := by
+    refine Spec.start fun vs0 ⟨h1, h2, h3⟩ => ?_
+    refine Spec.gen_step (gCst_spec (Γ₀ := []) .nil) (fun _ _ => trivial) fun c vs1 e1 hc => ?_
+    exact Spec.last (gBThetaB_spec .nil hD hX hd hYd)
+      (fun vs hv => ⟨hc.mono hv, h1.mono (by ext_tac), h2.mono (by ext_tac), h3.mono (by ext_tac)⟩)
+      fun _ _ _ h => h
+  unfold gBTheta
+  refine Spec.intro fun vs0 ⟨_, h1, h2, h3⟩ => ?_
+  have l1 := h1.2.1
+  have l2 := h2.2.1
+  refine (callLV_spec ρ₀ (name := "atan2_accurate_theta") (hint := .cold) hbody
+    (by simp [l1, l2])).conseq (fun vs e => ?_) (fun _ _ h => h)
+  subst e
+  refine ⟨fun i hi => ?_, LV.args h1 (by simp [l1, l2]) ?_, LV.args h2 (by simp [l1, l2]) ?_,
+    ⟨by simp [l1, l2], ?_⟩⟩
+  · simp only [List.mem_append, List.mem_singleton] at hi
+    rcases hi with (h | h) | rfl
+    exacts [(h1.1 i h).1, (h2.1 i h).1, h3.1]
+  · rw [List.drop_zero, List.append_assoc, ← l1, List.take_left]
+  · rw [List.append_assoc, show 8 = X.length by omega, List.drop_left, l1, ← l2, List.take_left]
+  · simpa [List.getD_eq_getElem?_getD, l1, l2] using h3.2
 
 end Mathri.Atan2
