@@ -34,8 +34,9 @@ open Mathri.IR Mathri.Exp2 Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.Bi
 /-- `e10nAnyIR` in any context. -/
 theorem e10nAnyIR_evalM (m : Mode) (pool : Nat → Binary32) (T : List (BitVec 64)) {Γ : List Ty}
     (x : Binary64) (ρ : Env Γ) : (e10nAnyIR T).evalM m pool (.cons x ρ) = e10nAny T m x := by
-  unfold e10nAnyIR e10nAny e10TQ e10SB e10Z e10K e10S anyTF anyTrF e10nQF fixNoFma e10IdxIR
-  simp only [Exp.evalM, Env.get, ↓reduceIte, d64]
+  unfold e10nAnyIR e10nAny e10TQ e10SB e10Z e10K e10S anyTF anyTrF e10nQF fixNoFma e10IdxIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get, ↓reduceIte, d64]
+  rfl
 
 /-- **Within `2^p` ulp in every mode of C**: `f` keeps it in round-to-nearest, and `g` keeps the
 faithful promise in the directed modes, on every input. -/

@@ -40,7 +40,7 @@ theorem l64pKerIR_evalM (W : L64Words) (m : Mode) (pool : Nat → Binary32) {Γ 
     (x a : Binary64) (ρ : Env Γ) :
     (l64pKerIR W).evalM m pool (.cons x (.cons a ρ)) =
       ((l2mKerB m (l2mBody m W) W x a).1, (l2mKerB m (l2mBody m W) W x a).2, ()) := by
-  simp only [l64pKerIR, l64TabIR, Exp.evalM, Env.get]
+  simp only [l64pKerIR, l64TabIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 /-- The main path: `log2_p0`'s kernel, then the correction. -/

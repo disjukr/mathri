@@ -106,6 +106,16 @@ noncomputable def anynFast (W : E64Words) (T : List (BitVec 64)) (m : Mode) (x :
 
 /-! ## The programs -/
 
+/-- `2^(n/512)` for the integer `n` in the low bits of `sb`, as `t·(1 + tr)` from the pairs of `T`, as the
+inline C function `exp2_tab512`. -/
+def tab512IR (T : List (BitVec 64)) {Γ : List Ty} (sb : Exp Γ .u64) : Exp Γ (.tup [.f64, .f64]) :=
+  .call (ps := [.u64]) (params := ["sb"]) "exp2_tab512" .hot (
+  .note (.rem "2^(n/512), n in the low bits of sb, is about t*(1 + tr); the table holds pairs.") <|
+  .let_ "idx" (.shl (.and (v# 0) (.word 511#64)) 1)
+  (.tcons (.ofBits64 (.iadd (.table "" T (.trunc (v# 0))) (.shl (.shr (v# 1) 9) 52)))
+    (.tcons (.ofBits64 (.table "" T (.trunc (.iadd (v# 0) (.word 1#64))))) .tnil)))
+    (.tcons sb .tnil)
+
 /-- `t` and `tr` from `x` (variable 0), then `k`. -/
 def anyHeadIR (T : List (BitVec 64)) {Γ : List Ty} {t : Ty}
     (k : Exp (.f64 :: .f64 :: .bv 64 :: .u64 :: .f64 :: .f64 :: .f64 :: Γ) t) :
@@ -118,14 +128,13 @@ def anyHeadIR (T : List (BitVec 64)) {Γ : List Ty} {t : Ty}
   (.let_ "r" (.sub64 (v# 1) (.sub64 (v# 0) (.f64 wSH43)))
   -- sb: [sb, r, s, x]
   (.let_ "sb" (.bits64 (v# 1))
-  -- idx = (sb & 511) << 1: [idx, sb, r, s, x]
+  -- [sb, sb, r, s, x]
   (.note (.rem "t = 2^floor(k/512) times the high word of 2^(j/512), j = k") <|
     .note (.rem "mod 512, and tr its relative tail; the table holds pairs.") <|
-    .let_ "idx" (.shl (.and (v# 0) (.word 511#64)) 1)
-  -- t: [t, idx, sb, r, s, x]
-  (.let_ "t" (.ofBits64 (.iadd (.table "" T (.trunc (v# 0))) (.shl (.shr (v# 1) 9) 52)))
-  -- tr: [tr, t, idx, sb, r, s, x]
-  (.let_ "tr" (.ofBits64 (.table "" T (.trunc (.iadd (v# 1) (.word 1#64))))) k)))))
+    .let_ "" (v# 0)
+  -- t, tr: [tr, t, sb, sb, …]
+  (.unpack (names := ["t", "tr"]) (tab512IR T (v# 0))
+  k))))
 
 /-- The program with FMA on `x` (variable 0). -/
 def anyFastIR (W : E64Words) (T : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
@@ -177,13 +186,15 @@ def anynFastFn (W : E64Words) (T : List (BitVec 64)) (name : String) : Fn1D :=
 
 theorem anyFastFn_runM (W : E64Words) (T : List (BitVec 64)) (name : String) (m : Mode)
     (x : Binary64) : (anyFastFn W T name).runM m x = anyFast W T m x := by
-  unfold anyFastFn anyFast anyTQ anyR anySB anyTF anyTrF anyPF fixFma Fn1D.runM anyFastIR anyHeadIR
-  simp only [Exp.evalM, Env.get]
+  unfold anyFastFn anyFast anyTQ anyR anySB anyTF anyTrF anyPF fixFma Fn1D.runM anyFastIR anyHeadIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get]
+  rfl
 
 theorem anynFastFn_runM (W : E64Words) (T : List (BitVec 64)) (name : String) (m : Mode)
     (x : Binary64) : (anynFastFn W T name).runM m x = anynFast W T m x := by
   unfold anynFastFn anynFast anynTQ anyR anySB anyTF anyTrF anynPF fixNoFma Fn1D.runM anynFastIR
-    anyHeadIR
-  simp only [Exp.evalM, Env.get]
+    anyHeadIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get]
+  rfl
 
 end Mathri.Exp2

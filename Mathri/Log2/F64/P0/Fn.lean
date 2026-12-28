@@ -39,6 +39,7 @@ def l64pMainF (W : L64Words) (x : Binary64) : Binary64 :=
 
 /-- The kernel on `x` on top of `a`: the tuple `(h, l)`. -/
 def l64pKerIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .f64]) (params := ["a", "x"]) "log2_hl" .hot (
   -- ix: [x, a]
   .note (.rem "Reduction: x' = 2^(kk - a) * z with z in about [0.7, 1.4).") <|
   .note (.rem "The bits j of u above bit 45 select R = R[j], near 1/z, from the tables.") <|
@@ -82,12 +83,13 @@ def l64pKerIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f
   -- e: [h, lo, q, w2, t1, th, s0, wh, zl, zr, r, z, iw, kk, u, ix, x, a]
   (.let_ "e" (.add64 (.sub64 (v# 6) (v# 0)) (v# 5))
   -- [e, h, lo, q, w2, t1, th, s0, wh, zl, zr, r, z, iw, kk, u, ix, x, a]
-  (.tcons (v# 1) (.tcons (.add64 (.add64 (.add64 (v# 0) (v# 5)) (v# 2)) (l64TabIR W.Ll (v# 13))) .tnil))))))))))))))))))
+  (.tcons (v# 1) (.tcons (.add64 (.add64 (.add64 (v# 0) (v# 5)) (v# 2)) (l64TabIR W.Ll (v# 13))) .tnil)))))))))))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 theorem l64pKerIR_eval (W : L64Words) (pool : Nat → Binary32) {Γ : List Ty} (x a : Binary64)
     (ρ : Env Γ) :
     (l64pKerIR W).evalP pool (.cons x (.cons a ρ)) = ((l64pKer W x a).1, (l64pKer W x a).2, ()) := by
-  simp only [l64pKerIR, l64TabIR, Exp.evalP, Env.get]
+  simp only [l64pKerIR, l64TabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- The main path. -/

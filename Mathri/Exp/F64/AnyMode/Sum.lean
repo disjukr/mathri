@@ -20,7 +20,7 @@ import Mathri.F64.Mode
 namespace Mathri.Exp
 
 open Mathri.IR Mathri.F64 FloatLib.Floats
-open Mathri.Exp2 (wSH43 anyTabOK anyTF anyTrF)
+open Mathri.Exp2 (wSH43 anyTabOK anyTF anyTrF tab512IR)
 
 set_option exponentiation.threshold 2000
 
@@ -53,8 +53,9 @@ def expEIR (T : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
 
 theorem expEIR_evalM (m : Mode) (pool : Nat → Binary32) (T : List (BitVec 64)) {Γ : List Ty}
     (x : Binary64) (ρ : Env Γ) : (expEIR T).evalM m pool (.cons x ρ) = expE T m x := by
-  unfold expEIR expE expTQ expSB expZ expK expS anyTF anyTrF expnQF expIdxIR
-  simp only [Exp.evalM, Env.get, ↓reduceIte, d64]
+  unfold expEIR expE expTQ expSB expZ expK expS anyTF anyTrF expnQF expIdxIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get, ↓reduceIte, d64]
+  rfl
 
 /-- The two roundings, on reals. -/
 private theorem sum_real {t q p E V : ℝ} (hV : (2 : ℝ) ^ (-1002 : ℤ) ≤ V) (ht0 : 0 ≤ t)

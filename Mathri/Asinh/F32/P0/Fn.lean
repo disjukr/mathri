@@ -31,6 +31,7 @@ open Mathri.Sinh (sgnInf wHalf)
 
 /-- The binary64 `log2` kernel with FMA on `x` on top of `a`: the tuple `(h, l)`. -/
 def l64fKerIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .f64]) (params := ["a", "x"]) "log2_hl_any" .hot (
   -- ix: [x, a]
   (.note (.rem "\nThe log2 kernel: h + l ~ log2 x + 1024 - a (x normal, a from the context). x") <|
   .note (.rem "= 2^(kk - 1024)*z, and the top 7 bits of the mantissa of z index r ~ 1/z and Lh") <|
@@ -94,14 +95,15 @@ def l64fKerIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f
   -- [e, h, lo, q, w2, t1, th, w1, zl, wh, E, B, A, rh, zo, zh, ll, s0, r, z, iw, kk, u, ix, x,
   --  a]
   (.tcons (v# 1) (.tcons (.add64 (.add64 (.add64 (v# 0) (v# 5)) (v# 2)) (v# 16))
-    .tnil))))))))))))))))))))))))))
+    .tnil)))))))))))))))))))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 set_option maxRecDepth 8000 in
 private theorem l64fKerIR_evalM (m : Mode) (pool : Nat → Binary32) (W : L64Words) {Γ : List Ty}
     (x a : Binary64) (ρ : Env Γ) :
     (l64fKerIR W).evalM m pool (.cons x (.cons a ρ)) =
       ((l64fKerM m W x a).1, (l64fKerM m W x a).2, ()) := by
-  simp only [l64fKerIR, hiIR, l64TabIR, Exp.evalM, Env.get]
+  simp only [l64fKerIR, hiIR, l64TabIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 set_option maxRecDepth 8000 in
@@ -109,7 +111,7 @@ private theorem l64nKerIR_evalM' (m : Mode) (pool : Nat → Binary32) (W : L64Wo
     (x a : Binary64) (ρ : Env Γ) :
     (l64nKerIR W).evalM m pool (.cons x (.cons a ρ)) =
       ((l64nKerM m W x a).1, (l64nKerM m W x a).2, ()) := by
-  simp only [l64nKerIR, hiIR, l64TabIR, Exp.evalM, Env.get]
+  simp only [l64nKerIR, hiIR, l64TabIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 /-! ## The shells -/

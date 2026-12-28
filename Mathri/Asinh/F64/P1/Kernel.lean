@@ -54,6 +54,7 @@ def lnSc (th : Binary64) : Binary64 :=
 
 /-- The kernel, on `[th, tl, off, …]`. -/
 def lnP1IR (P : LQ64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: Γ) .f64 :=
+  .call (ps := [.f64, .f64, .f64]) (params := ["off", "tl", "th"]) "asinh_p1_ln" .hot (
   -- ix: [th, tl, off, …]
   .note (.rem "log(th + tl) + (1024 - off)*log 2 for th >= 1 and a small tl.\nTable reduction: th \
       = 2^k*z, kk = k + 1023, iw indexes the tables, 1 + w = z*R") <|
@@ -94,12 +95,13 @@ def lnP1IR (P : LQ64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: Γ) .f6
   (.let_ "q" (.fma64 (v# 0) (.fma64 (v# 2) (.f64 P.c7) (.fma64 (v# 7) (.f64 P.c6) (.f64 P.c5)))
     (.fma64 (v# 2) (.fma64 (v# 7) (.f64 P.c4) (.f64 P.c3)) (.fma64 (v# 7) (.f64 P.c2) (.f64 P.c1))))
   -- [q, w4, e, w2, d, lo, s, kf, w, …]
-  (.add64 (v# 6) (.fma64 (v# 8) (.f64 P.c0) (.fma64 (v# 3) (v# 0) (.add64 (v# 5) (v# 2))))))))))))))))))))
+  (.add64 (v# 6) (.fma64 (v# 8) (.f64 P.c0) (.fma64 (v# 3) (v# 0) (.add64 (v# 5) (v# 2)))))))))))))))))))))
+    (.tcons (v# 2) (.tcons (v# 1) (.tcons (v# 0) .tnil)))
 
 theorem lnP1IR_eval (P : LQ64Words) (pool : Nat → Binary32) {Γ : List Ty}
     (th tl off : Binary64) (ρ : Env Γ) :
     (lnP1IR P).evalP pool (.cons th (.cons tl (.cons off ρ))) = lnP1 P th tl off := by
-  simp only [lnP1IR, l64TabIR, Exp.evalP, Env.get]
+  simp only [lnP1IR, l64TabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- The word of `2^(n - 1023)`. -/

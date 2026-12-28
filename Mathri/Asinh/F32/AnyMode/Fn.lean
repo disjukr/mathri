@@ -192,7 +192,7 @@ set_option maxRecDepth 8000 in
 private theorem l64nKerIR_evalM (W : L64Words) {Γ : List Ty} (x a : Binary64) (ρ : Env Γ) :
     (l64nKerIR W).evalM m pool (.cons x (.cons a ρ)) =
       ((l64nKerM m W x a).1, (l64nKerM m W x a).2, ()) := by
-  simp only [l64nKerIR, hiIR, l64TabIR, Exp.evalM, Env.get]
+  simp only [l64nKerIR, hiIR, l64TabIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 private theorem lpIR_evalM (W : L64Words) {Γ : List Ty} (u : Binary64) (ρ : Env Γ) :

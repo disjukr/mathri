@@ -30,8 +30,9 @@ set_option exponentiation.threshold 2000
 /-- `expnAnyIR` in any context. -/
 theorem expnAnyIR_evalM (m : Mode) (pool : Nat → Binary32) (T : List (BitVec 64)) {Γ : List Ty}
     (x : Binary64) (ρ : Env Γ) : (expnAnyIR T).evalM m pool (.cons x ρ) = expnAny T m x := by
-  unfold expnAnyIR expnAny expTQ expSB expZ expK expS anyTF anyTrF expnQF fixNoFma expIdxIR
-  simp only [Exp.evalM, Env.get, ↓reduceIte, d64]
+  unfold expnAnyIR expnAny expTQ expSB expZ expK expS anyTF anyTrF expnQF fixNoFma expIdxIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get, ↓reduceIte, d64]
+  rfl
 
 /-- **Within `2^p` ulp in every mode of C**: `f` keeps it in round-to-nearest, and `g` keeps the
 faithful promise in the directed modes, on every input. -/

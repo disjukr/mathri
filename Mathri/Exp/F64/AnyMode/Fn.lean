@@ -24,7 +24,7 @@ namespace Mathri.Exp
 
 open Mathri.IR FloatLib.Floats
 open Mathri.F64 (d64)
-open Mathri.Exp2 (wSH43 wTwo anyTF anyTrF fixFma fixNoFma)
+open Mathri.Exp2 (wSH43 wTwo anyTF anyTrF tab512IR fixFma fixNoFma)
 
 /-- The word of `1/log 2`, rounded to nearest. -/
 def wInvLn2 : Nat := 0x3ff71547652b82fe
@@ -105,12 +105,11 @@ def expIdxIR (T : List (BitVec 64)) {Γ : List Ty} {t : Ty}
   -- sb: [sb, z, k, s, x]
   .note (.rem "Table lookup: n is in the low bits of s; 2^(n/512) is about t*(1 + tr).") <|
   .let_ "sb" (.bits64 (v# 2))
-  -- idx = (sb & 511) << 1: [idx, sb, z, k, s, x]
-  (.let_ "idx" (.shl (.and (v# 0) (.word 511#64)) 1)
-  -- t: [t, idx, sb, z, k, s, x]
-  (.let_ "t" (.ofBits64 (.iadd (.table "" T (.trunc (v# 0))) (.shl (.shr (v# 1) 9) 52)))
-  -- tr: [tr, t, idx, sb, z, k, s, x]
-  (.let_ "tr" (.ofBits64 (.table "" T (.trunc (.iadd (v# 1) (.word 1#64))))) k)))
+  -- [sb, sb, z, k, s, x]
+  (.let_ "" (v# 0)
+  -- t, tr: [tr, t, sb, sb, …]
+  (.unpack (names := ["t", "tr"]) (tab512IR T (v# 0))
+  k))
 
 /-- The program with FMA on `x` (variable 0). -/
 def expAnyIR (T : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
@@ -172,13 +171,15 @@ def expnAnyFn (T : List (BitVec 64)) (name : String) : Fn1D := ⟨name, expnAnyI
 theorem expAnyFn_runM (T : List (BitVec 64)) (name : String) (m : Mode) (x : Binary64) :
     (expAnyFn T name).runM m x = expAny T m x := by
   unfold expAnyFn expAny expTQ expSB expZ expK expS anyTF anyTrF expQF fixFma Fn1D.runM expAnyIR
-    expIdxIR
-  simp only [Exp.evalM, Env.get, Bool.false_eq_true, ↓reduceIte, d64]
+    expIdxIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get, Bool.false_eq_true, ↓reduceIte, d64]
+  rfl
 
 theorem expnAnyFn_runM (T : List (BitVec 64)) (name : String) (m : Mode) (x : Binary64) :
     (expnAnyFn T name).runM m x = expnAny T m x := by
   unfold expnAnyFn expnAny expTQ expSB expZ expK expS anyTF anyTrF expnQF fixNoFma Fn1D.runM
-    expnAnyIR expIdxIR
-  simp only [Exp.evalM, Env.get, ↓reduceIte, d64]
+    expnAnyIR expIdxIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get, ↓reduceIte, d64]
+  rfl
 
 end Mathri.Exp

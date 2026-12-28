@@ -78,6 +78,7 @@ noncomputable def ddLog2N (L : L64Words) (Q : DdWords) (ah al a : Binary64) :
 /-- **`ddLog2N`** on `[ah, al, a]`: the tuple `(H, L)`. -/
 def ddLog2NIR (L : L64Words) (Q : DdWords) {Γ : List Ty} :
     Exp (.f64 :: .f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .f64, .f64]) (params := ["a", "al", "ah"]) "log2_dd_mid_nofma" .hot (
   -- ix: [ah, al, a]
   .note (.rem "(H, L) = log2(ah + al) + 1024 - a as a double-double,")
     <| .note (.rem "to about 2^-100: ah = 2^(kk - 1024) * z")
@@ -156,7 +157,8 @@ def ddLog2NIR (L : L64Words) (Q : DdWords) {Γ : List Ty} :
   (.let_ "H" (.add64 (v# 3) (v# 0))
   -- [H, lo, err, bb, sh]
   (.tcons (v# 0) (.tcons (.sub64 (v# 1) (.sub64 (v# 0) (v# 4))) .tnil))))))))))))))))))))))))
-  ))))))))
+  )))))))))
+    (.tcons (v# 2) (.tcons (v# 1) (.tcons (v# 0) .tnil)))
 
 /-! ## The program computes the model -/
 

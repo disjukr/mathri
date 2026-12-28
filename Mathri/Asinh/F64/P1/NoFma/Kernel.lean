@@ -61,6 +61,7 @@ theorem lnP1N_eq (P : LQ64Words) (th tl off : Binary64) :
 
 /-- The kernel, on `[th, tl, off, …]`. -/
 def lnP1NIR (P : LQ64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: Γ) .f64 :=
+  .call (ps := [.f64, .f64, .f64]) (params := ["off", "tl", "th"]) "asinh_p1_ln_nofma" .hot (
   -- ix: [th, tl, off, …]
   .note (.rem "log(th + tl) + (1024 - off)*log 2 without FMA, for th >= 1 and a small tl.
       th = 2^k * z from the bits of th: kk = k + 1024, sc = 2^-k, j = low bits of iw selects
@@ -127,13 +128,14 @@ def lnP1NIR (P : LQ64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: Γ) .f
         (.mul64 (.sub64 (.f64 P.c0) (v# 0)) (v# 10)))
       (.add64 (.mul64 (v# 3) (v# 1)) (v# 4))))
   -- [t, ch, q, w4, w2, lo2, e, d, lo, s, …]
-  (.add64 (v# 9) (v# 0)))))))))))))))))))))
+  (.add64 (v# 9) (v# 0))))))))))))))))))))))
+    (.tcons (v# 2) (.tcons (v# 1) (.tcons (v# 0) .tnil)))
 
 set_option maxRecDepth 4000 in
 theorem lnP1NIR_eval (P : LQ64Words) (pool : Nat → Binary32) {Γ : List Ty}
     (th tl off : Binary64) (ρ : Env Γ) :
     (lnP1NIR P).evalP pool (.cons th (.cons tl (.cons off ρ))) = lnP1N P th tl off := by
-  simp only [lnP1NIR, l64TabIR, hiIR, Exp.evalP, Env.get]
+  simp only [lnP1NIR, l64TabIR, hiIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 end Mathri.Asinh

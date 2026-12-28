@@ -26,7 +26,7 @@ open Mathri.IR Mathri.Exp2 FloatLib.Floats
 open Mathri.F64 (d64 fixDD fixDDIR fixDDIR_evalM)
 open Mathri.Exp (wExpAny acKerNf acKerNfIR acKerNfIR_evalM expTQ wInvLn2 wNL2H wNL2L wE2 wE3 wE4 wE5)
 open Mathri.Expm1 (emNfOvf emNfOvfIR emNfOvfIR_evalM emNfSqH emNfSqHIR emNfSqHIR_evalM)
-open Mathri.Exp2 (wSH43 anyTF anyTrF)
+open Mathri.Exp2 (wSH43 anyTF anyTrF tab512IR)
 
 /-- The words of `1/2` and of `1`. -/
 def wNfHalf : Nat := 0x3fe0000000000000
@@ -41,22 +41,23 @@ def chNfTQIR (T : List (BitVec 64)) : Exp [.f64] (.tup [.f64, .f64]) :=
     .let_ "z" (.add64 (.add64 (v# 2) (.mul64 (v# 0) (.f64 wNL2H))) (.mul64 (v# 0) (.f64 wNL2L)))
   (.note (.rem "Table lookup: n is in the low bits of s; 2^(n/512) is about t*(1 + tr).") <|
     .let_ "sb" (.bits64 (v# 2))
-  (.let_ "idx" (.shl (.and (v# 0) (.word 511#64)) 1)
-  (.let_ "t" (.ofBits64 (.iadd (.table "" T (.trunc (v# 0))) (.shl (.shr (v# 1) 9) 52)))
-  (.let_ "tr" (.ofBits64 (.table "" T (.trunc (.iadd (v# 1) (.word 1#64)))))
+  (.let_ "" (v# 0)
+  -- t, tr: [tr, t, sb, sb, …]
+  (.unpack (names := ["t", "tr"]) (tab512IR T (v# 0))
   (.note (.rem "Polynomial: q is about e^z - 1 plus the table's tail tr.") <|
     .let_ "z2" (.mul64 (v# 4) (v# 4))
   (.let_ "P" (.add64 (.add64 (.f64 wE2) (.mul64 (v# 5) (.f64 wE3)))
       (.mul64 (v# 0) (.add64 (.f64 wE4) (.mul64 (v# 5) (.f64 wE5)))))
   (.let_ "q" (.add64 (.add64 (v# 6) (v# 2)) (.mul64 (v# 1) (v# 0)))
-    (.tcons (v# 4) (.tcons (v# 0) .tnil)))))))))))
+    (.tcons (v# 4) (.tcons (v# 0) .tnil))))))))))
 
 theorem chNfTQIR_evalM (T : List (BitVec 64)) (m : Mode) (pool : Nat → Binary32) (x : Binary64) :
     (chNfTQIR T).evalM m pool (.cons x .nil) =
       ((expTQ true T m x).1, (expTQ true T m x).2, ()) := by
-  unfold chNfTQIR expTQ Mathri.Exp.expSB Mathri.Exp.expZ Mathri.Exp.expK Mathri.Exp.expS anyTF anyTrF
+  unfold chNfTQIR tab512IR expTQ Mathri.Exp.expSB Mathri.Exp.expZ Mathri.Exp.expK Mathri.Exp.expS anyTF anyTrF
     Mathri.Exp.expnQF
-  simp only [Exp.evalM, Env.get, ↓reduceIte, d64]
+  simp only [Exp.evalM, Env.pushT, Env.get, ↓reduceIte, d64]
+  rfl
 
 /-- `a < b` on the words. -/
 def chNfLt (a b : Binary64) : Bool :=

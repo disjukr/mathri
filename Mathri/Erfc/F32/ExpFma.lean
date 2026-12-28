@@ -20,7 +20,7 @@ import Mathri.F64.ModeDD
 namespace Mathri.Erfc
 
 open Mathri.IR Mathri.F64 Mathri.Exp FloatLib.Floats
-open Mathri.Exp2 (wSH43 anyTabOK anyTF anyTrF)
+open Mathri.Exp2 (wSH43 anyTabOK anyTF anyTrF tab512IR)
 
 set_option exponentiation.threshold 2000
 
@@ -44,8 +44,9 @@ def expEFIR (T : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
 
 theorem expEFIR_evalM (m : Mode) (pool : Nat → Binary32) (T : List (BitVec 64)) {Γ : List Ty}
     (x : Binary64) (ρ : Env Γ) : (expEFIR T).evalM m pool (.cons x ρ) = expEF T m x := by
-  unfold expEFIR expEF expTQ expSB expZ expK expS anyTF anyTrF expnQF expIdxIR
-  simp only [Exp.evalM, Env.get, ↓reduceIte, d64]
+  unfold expEFIR expEF expTQ expSB expZ expK expS anyTF anyTrF expnQF expIdxIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get, ↓reduceIte, d64]
+  rfl
 
 /-- **`E` is within `5·2^-54·e^x` of `e^x`** in any mode, on finite `|x| < 690`. -/
 theorem expEF_spec {T : List (BitVec 64)} (htab : anyTabOK T = true) (m : Mode) {x : Binary64}

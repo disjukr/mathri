@@ -123,6 +123,7 @@ def pfE (T : List (BitVec 64)) (th tl : Binary64) : Binary64 :=
 
 /-- The kernel as a program, on `[x, a, …]`: the tuple `(H, L)` of `l64KerB pfBody`. -/
 def pfLnIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .f64]) (params := ["a", "x"]) "pow_log2_hl" .hot (
   -- ix: [x, a]
   .note (.rem "log(x) as H + L, x = 2^k z with a table entry R ~ 1/z.") <|
   .note (.rem "kk is k in the offset form of a") <|
@@ -183,7 +184,8 @@ def pfLnIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64,
   -- H: [lo, p, r3, e2, hi, …]
   (.let_ "H" (.add64 (v# 4) (v# 0))
   -- [H, lo, p, r3, e2, hi, …]
-  (.tcons (v# 0) (.tcons (.add64 (.add64 (.sub64 (v# 5) (v# 0)) (v# 1)) (v# 4)) .tnil))))))))))))))))))))))))
+  (.tcons (v# 0) (.tcons (.add64 (.add64 (.sub64 (v# 5) (v# 0)) (v# 1)) (v# 4)) .tnil)))))))))))))))))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 /-- `(th, tl)` as a program on `[x, y, …]`. -/
 def pfTIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
@@ -240,7 +242,7 @@ theorem pfLnIR_eval (W : L64Words) {pool : Nat → Binary32} {Γ : List Ty} (x a
     (ρ : Env Γ) :
     (pfLnIR W).evalP pool (.cons x (.cons a ρ)) =
       ((l64KerB pfBody W x a).1, (l64KerB pfBody W x a).2, ()) := by
-  simp only [pfLnIR, l64TabIR, Exp.evalP, Env.get]
+  simp only [pfLnIR, l64TabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 end Mathri.Pow.F64.Ln

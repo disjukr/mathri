@@ -43,6 +43,7 @@ def ln26 (P : LQ64Words) (th off : Binary64) : Binary64 :=
 
 /-- The kernel, on `[th, off, …]`. -/
 def ln26IR (P : LQ64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
+  .call (ps := [.f64, .f64]) (params := ["off", "th"]) "asinh_p26_ln" .hot (
   -- ix: [th, off, …]
   .note (.rem "log(th) + (1024 - off)*log 2 for a finite th > 1, with no low part and a
       cubic.
@@ -75,11 +76,12 @@ def ln26IR (P : LQ64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
   -- p: [w2, s, kf, w, …]
   (.let_ "p" (.fma64 (v# 0) (.f64 wQ3) (.fma64 (v# 3) (.f64 wQ2) (.f64 wQ1)))
   -- [p, w2, s, kf, w, …]
-  (.add64 (v# 2) (.fma64 (v# 1) (v# 0) (v# 4)))))))))))))
+  (.add64 (v# 2) (.fma64 (v# 1) (v# 0) (v# 4))))))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 theorem ln26IR_eval (P : LQ64Words) (pool : Nat → Binary32) {Γ : List Ty} (th off : Binary64)
     (ρ : Env Γ) : (ln26IR P).evalP pool (.cons th (.cons off ρ)) = ln26 P th off := by
-  simp only [ln26IR, l64TabIR, Exp.evalP, Env.get]
+  simp only [ln26IR, l64TabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 end Mathri.Asinh

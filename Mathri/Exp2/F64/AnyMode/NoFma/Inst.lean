@@ -29,8 +29,9 @@ open Mathri.IR Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryIntercha
 theorem anynFastIR_evalM (m : Mode) (pool : Nat → Binary32) (W : E64Words) (T : List (BitVec 64))
     {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
     (anynFastIR W T).evalM m pool (.cons x ρ) = anynFast W T m x := by
-  unfold anynFastIR anynFast anynTQ anyR anySB anyTF anyTrF anynPF fixNoFma anyHeadIR
-  simp only [Exp.evalM, Env.get]
+  unfold anynFastIR anynFast anynTQ anyR anySB anyTF anyTrF anynPF fixNoFma anyHeadIR tab512IR
+  simp only [Exp.evalM, Env.pushT, Env.get]
+  rfl
 
 /-- **Within `2^p` ulp in every mode of C**: `f` keeps it in round-to-nearest, and `g` keeps the
 faithful promise in the directed modes, on every input. -/
