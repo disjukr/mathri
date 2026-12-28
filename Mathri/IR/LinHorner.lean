@@ -7,6 +7,7 @@ argument (`gHorSel`). The name gives the bits of `u`, of `h` and the result, and
 module
 
 public import Mathri.IR.LinCallW
+public import Mathri.IR.LinLong
 
 @[expose] public section
 

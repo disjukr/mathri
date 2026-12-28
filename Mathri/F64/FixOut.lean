@@ -9,6 +9,7 @@ module
 public import Mathri.F64.Bits
 import Mathri.F64.Scale
 public import Mathri.IR.LinCallW
+public import Mathri.IR.LinLong
 
 @[expose] public section
 

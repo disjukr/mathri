@@ -2,7 +2,8 @@
 Sums and products of long integers over 32-bit limbs, with short dependency chains.
 
 * `addRow`: `x + y + c`; the limbs add up independently (`addPairs`), then one carry chain
-  (`carryAll`). `subLimbs` is `x + ~y + 1`.
+  (`carryAll`). `subLimbs` is `x + ~y + 1`. Both are inline C functions on 64-bit words, one for each
+  length.
 * `mulLimbs`: the product, computed in 64-bit words (`Mathri.IR.LinWords`) by a C function for each
   shape, which the programs share: inlined, the products were most of their code.
 
@@ -10,7 +11,7 @@ Nothing adds a zero.
 -/
 module
 
-public import Mathri.IR.LinWords
+public import Mathri.IR.LinCallW
 
 @[expose] public section
 
@@ -168,17 +169,17 @@ private theorem carryAll_spec (ρ₀ : Env Γ₀) {mask : ℕ} : ∀ (ss : List 
 
 /-- `x + y + c` for `k`-limb `x, y` and an optional carry word `c < 2^32`, in `k + 1` limbs: the
 limbs add up independently, then one carry chain. -/
-def addRow (mask : ℕ) (c : Option ℕ) (x y : List ℕ) : Gen (List ℕ) := do
+def addRowL (mask : ℕ) (c : Option ℕ) (x y : List ℕ) : Gen (List ℕ) := do
   let s ← addPairs x y
   carryAll mask c s
 
-theorem addRow_spec (ρ₀ : Env Γ₀) {mask : ℕ} (c : Option ℕ) {C : BitVec 64} (hC : C.toNat < 2 ^ 32)
+theorem addRowL_spec (ρ₀ : Env Γ₀) {mask : ℕ} (c : Option ℕ) {C : BitVec 64} (hC : C.toNat < 2 ^ 32)
     (x y : List ℕ) (hl : x.length = y.length) :
-    Spec ρ₀ (addRow mask c x y)
+    Spec ρ₀ (addRowL mask c x y)
       (fun vs => Has vs mask 0xffffffff ∧ OHas vs c C ∧ Limbs vs x ∧ Limbs vs y)
       (fun r vs => Limbs vs r ∧ r.length = x.length + 1 ∧
         lval vs r = lval vs x + lval vs y + C.toNat) := by
-  unfold addRow
+  unfold addRowL
   refine Spec.start fun vs0 ⟨hm, hc, hx, hy⟩ => ?_
   refine Spec.gen_step (addPairs_spec ρ₀ x y hl)
     (fun vs hv => ⟨Limbs.mono hx hv, Limbs.mono hy hv⟩) fun s vs1 e1 ⟨hs1, hs2, hs3⟩ => ?_
@@ -197,20 +198,20 @@ theorem addRow_spec (ρ₀ : Env Γ₀) {mask : ℕ} (c : Option ℕ) {C : BitVe
 
 /-- `x - y + 2^(32k)` for `k`-limb `x, y`, in `k + 1` limbs: the low `k` are `x - y` mod `2^(32k)`,
 the top one is `1` exactly when `y ≤ x`. `one` holds `1`. -/
-def subLimbs (mask one : ℕ) (x y : List ℕ) : Gen (List ℕ) := do
+def subLimbsL (mask one : ℕ) (x y : List ℕ) : Gen (List ℕ) := do
   let ny ← notLimbs mask y
-  addRow mask (some one) x ny
+  addRowL mask (some one) x ny
 
-theorem subLimbs_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (x y : List ℕ) (hl : x.length = y.length) :
-    Spec ρ₀ (subLimbs mask one x y)
+theorem subLimbsL_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (x y : List ℕ) (hl : x.length = y.length) :
+    Spec ρ₀ (subLimbsL mask one x y)
       (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Limbs vs x ∧ Limbs vs y)
       (fun r vs => Limbs vs r ∧ r.length = x.length + 1 ∧
         lval vs r + lval vs y = lval vs x + 2 ^ (32 * x.length)) := by
-  unfold subLimbs
+  unfold subLimbsL
   refine Spec.start fun vs0 ⟨hm, h1, hx, hy⟩ => ?_
   refine Spec.gen_step (notLimbs_spec ρ₀ (mask := mask) y)
     (fun vs hv => ⟨hm.mono hv, Limbs.mono hy hv⟩) fun ny vs1 e1 ⟨hn1, hn2, hn3⟩ => ?_
-  refine Spec.last (addRow_spec ρ₀ (mask := mask) (some one) (C := 1) (by decide) x ny (by rw [hn2, hl]))
+  refine Spec.last (addRowL_spec ρ₀ (mask := mask) (some one) (C := 1) (by decide) x ny (by rw [hn2, hl]))
     (fun vs hv => ⟨hm.mono (by ext_tac), h1.mono (by ext_tac), Limbs.mono hx (by ext_tac),
       Limbs.mono hn1 hv⟩)
     fun r vs hv ⟨hr1, hr2, hr3⟩ => ⟨hr1, hr2, ?_⟩
@@ -218,6 +219,86 @@ theorem subLimbs_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (x y : List ℕ) (hl 
   rw [hr3, lval_mono hn1 hv, lval_mono hx (show Ext vs0 vs by ext_tac),
     lval_mono hy (show Ext vs0 vs by ext_tac), hl]
   have h1v : (1 : BitVec 64).toNat = 1 := rfl
+  omega
+
+/-- `addRowL`; without a carry and from four limbs on, by a call of a C function. -/
+def addRow (mask : ℕ) (c : Option ℕ) (x y : List ℕ) : Gen (List ℕ) :=
+  if x.length ≤ 3 ∨ c.isSome then addRowL mask c x y else
+    gCallW s!"add_{32 * x.length}" .hot [("a", x.length), ("b", x.length)] (x.length + 1)
+      (fun xs => Gen.noted s!"a + b for {32 * x.length}-bit a and b, in 64-bit words from the lowest on" do
+        let m ← Gen.emit (.const 0xffffffff)
+        addRowL m none (xs.getD 0 []) (xs.getD 1 []))
+      [x, y]
+
+private theorem LVs.two {vs : List (BitVec 64)} {xs : List (List ℕ)} {p q : ℕ × ℕ} (h : LVs vs xs [p, q]) :
+    LV vs (xs.getD 0 []) p.1 p.2 ∧ LV vs (xs.getD 1 []) q.1 q.2 := by
+  match xs, h with
+  | [_, _], h => exact ⟨h.1, h.2.1⟩
+
+theorem addRow_spec (ρ₀ : Env Γ₀) {mask : ℕ} (c : Option ℕ) {C : BitVec 64} (hC : C.toNat < 2 ^ 32)
+    (x y : List ℕ) (hl : x.length = y.length) :
+    Spec ρ₀ (addRow mask c x y)
+      (fun vs => Has vs mask 0xffffffff ∧ OHas vs c C ∧ Limbs vs x ∧ Limbs vs y)
+      (fun r vs => Limbs vs r ∧ r.length = x.length + 1 ∧
+        lval vs r = lval vs x + lval vs y + C.toNat) := by
+  unfold addRow
+  split
+  · exact addRowL_spec ρ₀ c hC x y hl
+  next h =>
+  cases c with
+  | some c => simp at h
+  | none =>
+  refine Spec.start fun vs0 ⟨_, hc, hx, hy⟩ => ?_
+  obtain rfl : C = 0 := hc
+  refine Spec.last (gCallW_spec ρ₀ [(x.length, lval vs0 x), (x.length, lval vs0 y)]
+    (m := x.length + 1) (v := lval vs0 x + lval vs0 y) rfl (fun xs => Spec.noted ?_) [x, y])
+    (fun vs hv => ⟨⟨Limbs.mono hx hv, rfl, lval_mono hx hv⟩, ⟨Limbs.mono hy hv, hl.symm, lval_mono hy hv⟩,
+      trivial⟩)
+    fun r vs hv h => ⟨h.1, h.2.1, by rw [h.2.2, lval_mono hx hv, lval_mono hy hv]; rfl⟩
+  refine Spec.start fun vs1 hxs => ?_
+  obtain ⟨h1, h2⟩ := hxs.two
+  refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun m vs2 e2 hm => ?_
+  refine Spec.last (addRowL_spec _ (mask := m) none (C := 0) (by decide) _ _ (by rw [h1.2.1, h2.2.1]))
+    (fun vs hv => ⟨hm.mono hv, rfl, Limbs.mono h1.1 (e2.trans hv), Limbs.mono h2.1 (e2.trans hv)⟩)
+    fun r vs hv ⟨r1, r2, r3⟩ => ⟨r1, by rw [r2, h1.2.1], ?_⟩
+  rw [r3, ((h1.mono (e2.trans hv))).2.2, ((h2.mono (e2.trans hv))).2.2]; rfl
+
+/-- `subLimbsL`, from four limbs on by a call of a C function. -/
+def subLimbs (mask one : ℕ) (x y : List ℕ) : Gen (List ℕ) :=
+  if x.length ≤ 3 then subLimbsL mask one x y else
+    gCallW s!"sub_{32 * x.length}" .hot [("a", x.length), ("b", x.length)] (x.length + 1)
+      (fun xs => Gen.noted s!"a - b + 2^{32 * x.length} for {32 * x.length}-bit a and b, in 64-bit words from the lowest on" do
+        let m ← Gen.emit (.const 0xffffffff)
+        let o ← Gen.emit (.const 1)
+        subLimbsL m o (xs.getD 0 []) (xs.getD 1 []))
+      [x, y]
+
+theorem subLimbs_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (x y : List ℕ) (hl : x.length = y.length) :
+    Spec ρ₀ (subLimbs mask one x y)
+      (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Limbs vs x ∧ Limbs vs y)
+      (fun r vs => Limbs vs r ∧ r.length = x.length + 1 ∧
+        lval vs r + lval vs y = lval vs x + 2 ^ (32 * x.length)) := by
+  unfold subLimbs
+  split
+  · exact subLimbsL_spec ρ₀ x y hl
+  refine Spec.start fun vs0 ⟨_, _, hx, hy⟩ => ?_
+  have hlt : lval vs0 y < 2 ^ (32 * x.length) := hl ▸ lval_lt hy
+  refine Spec.last (gCallW_spec ρ₀ [(x.length, lval vs0 x), (x.length, lval vs0 y)]
+    (m := x.length + 1) (v := lval vs0 x + 2 ^ (32 * x.length) - lval vs0 y) rfl
+    (fun xs => Spec.noted ?_) [x, y])
+    (fun vs hv => ⟨⟨Limbs.mono hx hv, rfl, lval_mono hx hv⟩, ⟨Limbs.mono hy hv, hl.symm, lval_mono hy hv⟩,
+      trivial⟩)
+    fun r vs hv h => ⟨h.1, h.2.1, by rw [h.2.2, lval_mono hx hv, lval_mono hy hv]; omega⟩
+  refine Spec.start fun vs1 hxs => ?_
+  obtain ⟨h1, h2⟩ := hxs.two
+  refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun m vs2 e2 hm => ?_
+  refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun o vs3 e3 ho => ?_
+  refine Spec.last (subLimbsL_spec _ (mask := m) (one := o) _ _ (by rw [h1.2.1, h2.2.1]))
+    (fun vs hv => ⟨hm.mono (e3.trans hv), ho.mono hv, Limbs.mono h1.1 (e2.trans (e3.trans hv)),
+      Limbs.mono h2.1 (e2.trans (e3.trans hv))⟩)
+    fun r vs hv ⟨r1, r2, r3⟩ => ⟨r1, by rw [r2, h1.2.1], ?_⟩
+  rw [(h1.mono (e2.trans (e3.trans hv))).2.2, (h2.mono (e2.trans (e3.trans hv))).2.2, h1.2.1] at r3
+  simp only at r3 ⊢
   omega
 
 /-! ## The product -/

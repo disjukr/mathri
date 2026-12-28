@@ -8,6 +8,7 @@ the leading bit (`gLg256`) and the right shift by a variable amount (`gShrVar`).
 module
 
 public import Mathri.IR.LinCallW
+public import Mathri.IR.LinLong
 public import Mathri.Lgamma.F64.CR.Acc
 
 @[expose] public section

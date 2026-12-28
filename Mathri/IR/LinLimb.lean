@@ -534,6 +534,12 @@ theorem LV.mono {a b : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV a l 
     LV b l n v :=
   ⟨Limbs.mono h.1 e, h.2.1, by rw [lval_mono h.1 e, h.2.2]⟩
 
+theorem LV.lt {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) : v < 2 ^ (32 * n) := by
+  have := lval_lt h.1; rwa [h.2.1, h.2.2] at this
+
+theorem LV.eq {vs : List (BitVec 64)} {l : List ℕ} {n v v' : ℕ} (h : LV vs l n v) (e : v = v') :
+    LV vs l n v' := e ▸ h
+
 theorem args_range {vs : List (BitVec 64)} {a : List ℕ} {s k : ℕ} (h : s + k ≤ a.length) (i : ℕ)
     (hi : i < k) :
     (a.map (vs.getD · 0)).getD ((List.range' s k).getD i 0) 0 =

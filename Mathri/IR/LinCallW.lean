@@ -8,7 +8,7 @@ as ever (`gCallW_spec`).
 -/
 module
 
-public import Mathri.IR.LinLong
+public import Mathri.IR.LinWords
 
 @[expose] public section
 

@@ -21,12 +21,6 @@ variable {Γ₀ : List Ty}
 set_option maxRecDepth 20000
 set_option exponentiation.threshold 2000
 
-theorem LV.lt {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) : v < 2 ^ (32 * n) := by
-  have := lval_lt h.1; rwa [h.2.1, h.2.2] at this
-
-theorem LV.eq {vs : List (BitVec 64)} {l : List ℕ} {n v v' : ℕ} (h : LV vs l n v) (e : v = v') :
-    LV vs l n v' := e ▸ h
-
 theorem LV.take {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (m : ℕ) (hm : m ≤ n)
     (hv : v < 2 ^ (32 * m)) : LV vs (l.take m) m v :=
   ⟨Limbs.take h.1 m, by simp [h.2.1, hm], by rw [lval_take h.1, h.2.2, Nat.mod_eq_of_lt hv]⟩
