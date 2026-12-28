@@ -227,14 +227,14 @@ private theorem addW_spec (ρ₀ : Env Γ₀) {lo hi : ℕ} {z : Option ℕ} {L 
       exact Spec.ret fun vs hv => ⟨_, _, hs.mono (by ext_tac), ho.mono hv, addW_val h⟩
 
 /-- `x·y + acc + c` as two words, low and high. -/
-def mulAddW (x y : ℕ) (acc c : Option ℕ) : Gen (ℕ × ℕ) := do
+def mulAddWI (x y : ℕ) (acc c : Option ℕ) : Gen (ℕ × ℕ) := do
   let lo ⇐ Gen.emit (.mul x y)
   let hi ⇐ Gen.emit (.mulhi x y)
   let t ← addW lo hi acc
   addW t.1 t.2 c
 
-private theorem mulAddW_spec (ρ₀ : Env Γ₀) {x y : ℕ} {acc c : Option ℕ} {X Y A C : BitVec 64} :
-    Spec ρ₀ (mulAddW x y acc c) (fun vs => Has vs x X ∧ Has vs y Y ∧ OHas vs acc A ∧ OHas vs c C)
+private theorem mulAddWI_spec (ρ₀ : Env Γ₀) {x y : ℕ} {acc c : Option ℕ} {X Y A C : BitVec 64} :
+    Spec ρ₀ (mulAddWI x y acc c) (fun vs => Has vs x X ∧ Has vs y Y ∧ OHas vs acc A ∧ OHas vs c C)
       (fun r vs => ∃ L H, Has vs r.1 L ∧ Has vs r.2 H ∧
         L.toNat + 2 ^ 64 * H.toNat = X.toNat * Y.toNat + A.toNat + C.toNat) := by
   have hp : X.toNat * Y.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) :=
@@ -244,7 +244,7 @@ private theorem mulAddW_spec (ρ₀ : Env Γ₀) {x y : ℕ} {acc c : Option ℕ
     rw [BitVec.toNat_mul, BitVec.toNat_ofNat]
     generalize X.toNat * Y.toNat = P at hp ⊢
     omega
-  unfold mulAddW
+  unfold mulAddWI
   refine Spec.start fun vs0 ⟨hx, hy, ha, hc⟩ => ?_
   refine Spec.emit_step (fun vs hv => sem_mul (hx.mono hv) (hy.mono hv)) fun lo vs1 e1 hlo => ?_
   refine Spec.emit_step (fun vs hv => sem_mulhi (hx.mono (by ext_tac)) (hy.mono (by ext_tac)))
@@ -256,6 +256,94 @@ private theorem mulAddW_spec (ρ₀ : Env Γ₀) {x y : ℕ} {acc c : Option ℕ
   refine Spec.last (addW_spec ρ₀ (Z := C) (by rw [hv1]; omega))
     (fun vs hv => ⟨hL.mono hv, hH.mono hv, OHas.mono hc (by ext_tac)⟩) fun r vs _ ⟨L', H', h1, h2, h3⟩ => ?_
   exact ⟨L', H', h1, h2, by rw [h3, hv1]⟩
+
+/-- `x·y + a` as the inline C function `mul_add`. -/
+def mulAdd1 (x y a : ℕ) : Gen (ℕ × ℕ) := do
+  let r ← Gen.call "mul_add" .hot 3
+    (Gen.noted "x * y + a as two words, the low one first" do
+      let t ← mulAddWI 0 1 (some 2) none
+      return [t.1, t.2]) [x, y, a] ["x", "y", "a"]
+  return (r.getD 0 0, r.getD 1 0)
+
+/-- `x·y + a + b` as the inline C function `mul_add2`. -/
+def mulAdd2 (x y a b : ℕ) : Gen (ℕ × ℕ) := do
+  let r ← Gen.call "mul_add2" .hot 4
+    (Gen.noted "x * y + a + b as two words, the low one first" do
+      let t ← mulAddWI 0 1 (some 2) (some 3)
+      return [t.1, t.2]) [x, y, a, b] ["x", "y", "a", "b"]
+  return (r.getD 0 0, r.getD 1 0)
+
+/-- `mulAddWI`, by a call of a C function where there is something to add. -/
+def mulAddW (x y : ℕ) : Option ℕ → Option ℕ → Gen (ℕ × ℕ)
+  | none, none => mulAddWI x y none none
+  | some a, none | none, some a => mulAdd1 x y a
+  | some a, some b => mulAdd2 x y a b
+
+private theorem mulAdd1_spec (ρ₀ : Env Γ₀) {x y a : ℕ} {X Y A : BitVec 64} :
+    Spec ρ₀ (mulAdd1 x y a) (fun vs => Has vs x X ∧ Has vs y Y ∧ Has vs a A)
+      (fun r vs => ∃ L H, Has vs r.1 L ∧ Has vs r.2 H ∧
+        L.toNat + 2 ^ 64 * H.toNat = X.toNat * Y.toNat + A.toNat) := by
+  unfold mulAdd1
+  refine Spec.start fun vs0 ⟨hx, hy, ha⟩ => ?_
+  have hg : Spec (Γ₀ := []) .nil (do
+      let t ← mulAddWI 0 1 (some 2) none
+      return [t.1, t.2]) (fun vs => Has vs 0 X ∧ Has vs 1 Y ∧ OHas vs (some 2) A ∧ OHas vs none 0)
+      (fun r vs => r.length = 2 ∧ ∃ L H, Has vs (r.getD 0 0) L ∧ Has vs (r.getD 1 0) H ∧
+      L.toNat + 2 ^ 64 * H.toNat = X.toNat * Y.toNat + A.toNat) := by
+    refine Spec.start fun ws0 ⟨h1, h2, h3, h4⟩ => ?_
+    refine Spec.gen_step (mulAddWI_spec _ (X := X) (Y := Y) (A := A) (C := 0))
+      (fun vs hv => ⟨h1.mono hv, h2.mono hv, OHas.mono h3 hv, OHas.mono h4 hv⟩) fun t ws1 e1 ⟨L, H, hL, hH, hv⟩ => ?_
+    exact Spec.ret fun vs hv' => ⟨rfl, L, H, hL.mono hv', hH.mono hv', by simpa using hv⟩
+  refine Spec.gen_step (Spec.call (ρ₀ := ρ₀) (name := "mul_add") (hint := .hot) (n := 3) (args := [x, y, a])
+    (params := ["x", "y", "a"]) (Spec.noted hg) rfl) (fun vs hv => ?_) fun r vs1 e1 h => ?_
+  · have h1 := hx.mono hv; have h2 := hy.mono hv; have h3 := ha.mono hv
+    exact ⟨by simp [h1.1, h2.1, h3.1], ⟨by simp, h1.2⟩, ⟨by simp, h2.2⟩, ⟨by simp, h3.2⟩, rfl⟩
+  · obtain ⟨cw, -, ⟨hl, L, H, hL, hH, hv⟩, hrl, hr⟩ := h
+    have h0 := hr 0 (by omega); have h1 := hr 1 (by omega)
+    rw [hL.2] at h0; rw [hH.2] at h1
+    exact Spec.ret fun vs hv' => ⟨L, H, h0.mono hv', h1.mono hv', hv⟩
+
+private theorem mulAdd2_spec (ρ₀ : Env Γ₀) {x y a b : ℕ} {X Y A B : BitVec 64} :
+    Spec ρ₀ (mulAdd2 x y a b) (fun vs => Has vs x X ∧ Has vs y Y ∧ Has vs a A ∧ Has vs b B)
+      (fun r vs => ∃ L H, Has vs r.1 L ∧ Has vs r.2 H ∧
+        L.toNat + 2 ^ 64 * H.toNat = X.toNat * Y.toNat + A.toNat + B.toNat) := by
+  unfold mulAdd2
+  refine Spec.start fun vs0 ⟨hx, hy, ha, hb⟩ => ?_
+  have hg : Spec (Γ₀ := []) .nil (do
+      let t ← mulAddWI 0 1 (some 2) (some 3)
+      return [t.1, t.2]) (fun vs => Has vs 0 X ∧ Has vs 1 Y ∧ OHas vs (some 2) A ∧ OHas vs (some 3) B)
+      (fun r vs => r.length = 2 ∧ ∃ L H, Has vs (r.getD 0 0) L ∧ Has vs (r.getD 1 0) H ∧
+      L.toNat + 2 ^ 64 * H.toNat = X.toNat * Y.toNat + A.toNat + B.toNat) := by
+    refine Spec.start fun ws0 ⟨h1, h2, h3, h4⟩ => ?_
+    refine Spec.gen_step (mulAddWI_spec _ (X := X) (Y := Y) (A := A) (C := B))
+      (fun vs hv => ⟨h1.mono hv, h2.mono hv, OHas.mono h3 hv, OHas.mono h4 hv⟩) fun t ws1 e1 ⟨L, H, hL, hH, hv⟩ => ?_
+    exact Spec.ret fun vs hv' => ⟨rfl, L, H, hL.mono hv', hH.mono hv', hv⟩
+  refine Spec.gen_step (Spec.call (ρ₀ := ρ₀) (name := "mul_add2") (hint := .hot) (n := 4) (args := [x, y, a, b])
+    (params := ["x", "y", "a", "b"]) (Spec.noted hg) rfl) (fun vs hv => ?_) fun r vs1 e1 h => ?_
+  · have h1 := hx.mono hv; have h2 := hy.mono hv; have h3 := ha.mono hv; have h4 := hb.mono hv
+    exact ⟨by simp [h1.1, h2.1, h3.1, h4.1], ⟨by simp, h1.2⟩, ⟨by simp, h2.2⟩, ⟨by simp, h3.2⟩, ⟨by simp, h4.2⟩⟩
+  · obtain ⟨cw, -, ⟨hl, L, H, hL, hH, hv⟩, hrl, hr⟩ := h
+    have h0 := hr 0 (by omega); have h1 := hr 1 (by omega)
+    rw [hL.2] at h0; rw [hH.2] at h1
+    exact Spec.ret fun vs hv' => ⟨L, H, h0.mono hv', h1.mono hv', hv⟩
+
+private theorem mulAddW_spec (ρ₀ : Env Γ₀) {x y : ℕ} {acc c : Option ℕ} {X Y A C : BitVec 64} :
+    Spec ρ₀ (mulAddW x y acc c) (fun vs => Has vs x X ∧ Has vs y Y ∧ OHas vs acc A ∧ OHas vs c C)
+      (fun r vs => ∃ L H, Has vs r.1 L ∧ Has vs r.2 H ∧
+        L.toNat + 2 ^ 64 * H.toNat = X.toNat * Y.toNat + A.toNat + C.toNat) := by
+  match acc, c with
+  | none, none => exact mulAddWI_spec ρ₀
+  | some a, none =>
+      refine Spec.start fun vs0 ⟨hx, hy, ha, hc⟩ => ?_
+      obtain rfl : C = 0 := hc
+      exact Spec.last (mulAdd1_spec ρ₀ (X := X) (Y := Y) (A := A))
+        (fun vs hv => ⟨hx.mono hv, hy.mono hv, Has.mono ha hv⟩) fun r vs _ h => by simpa using h
+  | none, some c =>
+      refine Spec.start fun vs0 ⟨hx, hy, ha, hc⟩ => ?_
+      obtain rfl : A = 0 := ha
+      exact Spec.last (mulAdd1_spec ρ₀ (X := X) (Y := Y) (A := C))
+        (fun vs hv => ⟨hx.mono hv, hy.mono hv, Has.mono hc hv⟩) fun r vs _ h => by simpa using h
+  | some a, some c => exact mulAdd2_spec ρ₀
 
 /-- `x·b + acc + c` in one word more than `b`, for `acc` no longer than `b`. -/
 def mulRowW (x : ℕ) : Option ℕ → List ℕ → List ℕ → Gen (List ℕ)
