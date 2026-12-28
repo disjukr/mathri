@@ -18,9 +18,9 @@ open Mathri.Atan
 
 /-- `mathri_atan_in`. -/
 def atan_in : CertifiedAtanIn where
-  fn := atanInFn CR.FastData.W Inst.atan_in.fn "atan_in_full" "mathri_atan_in"
+  fn := atanInFn XData.W Inst.atan_in.fn "atan_in_full" "mathri_atan_in"
   theorem_ := "Mathri.Atan.F64.IN.NearInst.atan_in"
-  sound := atanInFn_spec CR.FastData.inst Inst.atan_in.sound _ _
+  sound := atanInFn_spec XData.inst Inst.atan_in.sound _ _
 
 /-- `mathri_asin_in`. -/
 def asin_in : CertifiedAsinIn where

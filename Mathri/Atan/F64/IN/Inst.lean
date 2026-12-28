@@ -60,15 +60,15 @@ theorem accInAtan : Atan64InAccSpec (atanAccInF CR.AccData.D) := fun x hx hlo hh
 
 /-- `mathri_atan_in` with FMA. -/
 def atan_in : CertifiedAtanIn where
-  fn := atan64InFn true CR.FastData.W (CR.Inst.accCall "atan_accurate_in" atanBody) "mathri_atan_in"
+  fn := atan64InFn true XData.W (CR.Inst.accCall "atan_accurate_in" atanBody) "mathri_atan_in"
   theorem_ := "Mathri.Atan.F64.IN.Inst.atan_in"
-  sound := atan64InFn_spec CR.FastData.inst atanCall_ir accInAtan _
+  sound := atan64InFn_spec XData.inst atanCall_ir accInAtan _
 
 /-- `mathri_atan_in` without FMA. -/
 def atan_inNoFma : CertifiedAtanIn where
-  fn := atan64InFn false CR.FastData.W (CR.Inst.accCall "atan_accurate_in" atanBody) "mathri_atan_in"
+  fn := atan64InFn false XData.W (CR.Inst.accCall "atan_accurate_in" atanBody) "mathri_atan_in"
   theorem_ := "Mathri.Atan.F64.IN.Inst.atan_inNoFma"
-  sound := atan64InFn_spec CR.FastData.inst atanCall_ir accInAtan _
+  sound := atan64InFn_spec XData.inst atanCall_ir accInAtan _
 
 /-! ## `asin` -/
 

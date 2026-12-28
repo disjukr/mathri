@@ -77,17 +77,17 @@ theorem inst : Z2Inst W 1 where
   lenCl := rfl
   con := con
 
-private theorem coef : Z2Coef Mathri.Atan.F64.CR.FastData.W 1 where
-  c3 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.CR.FastData.inst.c3
-  c5 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.CR.FastData.inst.c5
-  c7 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.CR.FastData.inst.c7
-  c9 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.CR.FastData.inst.c9
+private theorem coef : Z2Coef Mathri.Atan.F64.XData.W 1 where
+  c3 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.XData.inst.c3
+  c5 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.XData.inst.c5
+  c7 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.XData.inst.c7
+  c9 := by rw [Z2Cf, one_mul]; exact Mathri.Atan.F64.XData.inst.c9
 
-theorem ker (fm : Bool) : Z2KerOK 1 (atan2ZK Mathri.Atan.F64.CR.FastData.W fm) :=
+theorem ker (fm : Bool) : Z2KerOK 1 (atan2ZK Mathri.Atan.F64.XData.W fm) :=
   fun _ _ _ _ _ _ _ _ _ _ _ _ hA => atan2ZK_spec coef fm hA
 
 theorem kfail (fm : Bool) (Γ : List Ty) :
-    (atan2ZKIR Mathri.Atan.F64.CR.FastData.W fm (Γ := Γ)).hasFail = false := by
+    (atan2ZKIR Mathri.Atan.F64.XData.W fm (Γ := Γ)).hasFail = false := by
   cases fm <;> rfl
 
 /-- The far quotients, and `Mathri.Atan2.F64.CR.Inst` inline for the rest. -/
@@ -106,7 +106,7 @@ theorem rest_fails (fm : Bool) (y x : Binary64) :
 
 /-- The two-stage function; `inl` for the lanes of a vector (`Mathri.Atan2.z2CrFn`). -/
 def fn (fm inl : Bool) : Fn2D :=
-  z2CrFn W (atan2ZKIR Mathri.Atan.F64.CR.FastData.W fm) fm inl (rest fm)
+  z2CrFn W (atan2ZKIR Mathri.Atan.F64.XData.W fm) fm inl (rest fm)
     (if fm then "atan2_slow" else "atan2_slow_nf") "mathri_atan2_cr"
 
 theorem nofail (fm inl : Bool) (y x : Binary64) : (fn fm inl).fails y x = false :=

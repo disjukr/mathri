@@ -16,14 +16,14 @@ namespace Mathri.Atan.F64.CR.ZInst
 open Mathri.IR Mathri.Atan Mathri.F64 Mathri.Atan.F64.CR.Inst
 
 /-- The program outside the first stage's range. -/
-def atanRest : Exp [.f64] .f64 := atan64CRXIR true FastData.W (accCall "atan_accurate" atanBody)
+def atanRest : Exp [.f64] .f64 := atan64CRXIR true XData.W (accCall "atan_accurate" atanBody)
 
 /-- `mathri_atan_cr` with FMA, in two stages. -/
 def atan_cr : CertifiedAtanCR where
-  fn := ⟨"mathri_atan_cr", atan64ZIR FastData.W (accCall "atan_accurate" atanBody) atanRest⟩
+  fn := ⟨"mathri_atan_cr", atan64ZIR XData.W (accCall "atan_accurate" atanBody) atanRest⟩
   theorem_ := "Mathri.Atan.F64.CR.ZInst.atan_cr"
   sound := by
-    rw [atan64ZIR_run FastData.W atanCall_ir atanRest _]
-    exact atan64ZF_spec FastData.inst XInst.atan_cr.sound (atanAccF_spec AccData.inst lin)
+    rw [atan64ZIR_run XData.W atanCall_ir atanRest _]
+    exact atan64ZF_spec XData.inst XInst.atan_cr.sound (atanAccF_spec AccData.inst lin)
 
 end Mathri.Atan.F64.CR.ZInst

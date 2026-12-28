@@ -129,7 +129,7 @@ theorem inFn_spec (m : Mode) : Atan2Spec64In (inFn.runM m) := by
   refine spec64In_of (g := Mathri.Atan2.F64.IN.Inst.atan2_inNoFma.fn.run) (fun y x => ?_) g
   rw [inFn_runM]
   have gv : Mathri.Atan2.F64.IN.Inst.atan2_inNoFma.fn.run y x =
-      atan2GIn (a2GenIn false Mathri.Atan.F64.CR.FastData.W inAcc) y x :=
+      atan2GIn (a2GenIn false Mathri.Atan.F64.XData.W inAcc) y x :=
     atan2InFn_run (fm := false) _ _ _ y x
   by_cases h : Fin64 y ∧ Fin64 x ∧ val y ≠ 0 ∧ val x ≠ 0
   · obtain ⟨fy, fx, y0, x0⟩ := h
@@ -146,7 +146,7 @@ theorem inFn_spec (m : Mode) : Atan2Spec64In (inFn.runM m) := by
     · exact slow
   · -- the general case is not reached
     refine .inl ?_
-    have eq : inSlowF m y x = atan2GIn (a2GenIn false Mathri.Atan.F64.CR.FastData.W inAcc) y x := by
+    have eq : inSlowF m y x = atan2GIn (a2GenIn false Mathri.Atan.F64.XData.W inAcc) y x := by
       unfold inSlowF atan2GIn a2MagIn
       dsimp only
       have key : ¬ (¬ (bits64 y &&& 0x7fffffffffffffff#64).toNat < (1#64).toNat ∧

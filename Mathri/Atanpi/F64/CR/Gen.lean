@@ -1,6 +1,6 @@
 /-
 The correctly rounded binary64 `atanpi`: `mathri_atanpi_cr`, the fast path of
-`Mathri.Atanpi.atanpi64CRIR` (`atan`'s pair on the words of `Mathri.Atan.F64.CR.FastData` times
+`Mathri.Atanpi.atanpi64CRIR` (`atan`'s pair on the words of `Mathri.Atan.F64.XData` times
 `1/π`, Ziv's test at `2^-62`) around the cold accurate path `atanpi_accurate` (`atan`'s accurate
 path on the data of `Mathri.Atan.F64.CR.AccData` times `1/π`, and the tiny path below `2^-60`),
 with the axiom `Mathri.TMD.atanpi_tmd`: with FMA and without (`crNoFma`), each with the program
@@ -10,7 +10,7 @@ module
 
 public import Mathri.Atanpi.F64.CR.Spec
 public import Mathri.Atan.F64.CR.AccData
-public import Mathri.Atan.F64.CR.FastData
+public import Mathri.Atan.F64.XTab
 public import Mathri.Atan.F64.CR.Inst
 public import Mathri.Atanpi.F64.TnFn
 import Mathri.Atanpi.F64.TnSpec
@@ -55,38 +55,38 @@ private theorem tn_zero (nf : Bool) : ∀ x : Binary64, Fin64 x → val x = 0 �
 
 /-- `mathri_atanpi_cr` with FMA: the scalar program. -/
 def cr : CertifiedAtanpiCR where
-  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR true Mathri.Atan.F64.CR.FastData.W
+  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR true Mathri.Atan.F64.XData.W
     (apCall "atanpi_accurate" body) (tn false) false⟩
   theorem_ := "Mathri.Atanpi.F64.CR.Gen.cr"
   sound := by
-    rw [atanpi64CRIR_run Mathri.Atan.F64.CR.FastData.W call_ir (tn_ir _) _ false]
-    exact atanpi64CRF_spec Mathri.Atan.F64.CR.FastData.inst acc_spec (tn_spec _) (tn_zero _)
+    rw [atanpi64CRIR_run Mathri.Atan.F64.XData.W call_ir (tn_ir _) _ false]
+    exact atanpi64CRF_spec Mathri.Atan.F64.XData.inst acc_spec (tn_spec _) (tn_zero _)
 
 /-- `mathri_atanpi_cr` with FMA: the program of the SPMD versions. -/
 def cr_spmd : CertifiedAtanpiCR where
-  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR true Mathri.Atan.F64.CR.FastData.W
+  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR true Mathri.Atan.F64.XData.W
     (apCall "atanpi_accurate" body) (tn false) true⟩
   theorem_ := "Mathri.Atanpi.F64.CR.Gen.cr_spmd"
   sound := by
-    rw [atanpi64CRIR_run Mathri.Atan.F64.CR.FastData.W call_ir (tn_ir _) _ true]
-    exact atanpi64CRF_spec Mathri.Atan.F64.CR.FastData.inst acc_spec (tn_spec _) (tn_zero _)
+    rw [atanpi64CRIR_run Mathri.Atan.F64.XData.W call_ir (tn_ir _) _ true]
+    exact atanpi64CRF_spec Mathri.Atan.F64.XData.inst acc_spec (tn_spec _) (tn_zero _)
 
 /-- `mathri_atanpi_cr` without FMA: the scalar program. -/
 def crNoFma : CertifiedAtanpiCR where
-  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR false Mathri.Atan.F64.CR.FastData.W
+  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR false Mathri.Atan.F64.XData.W
     (apCall "atanpi_accurate" body) (tn true) false⟩
   theorem_ := "Mathri.Atanpi.F64.CR.Gen.crNoFma"
   sound := by
-    rw [atanpi64CRIR_run Mathri.Atan.F64.CR.FastData.W call_ir (tn_ir _) _ false]
-    exact atanpi64CRF_spec Mathri.Atan.F64.CR.FastData.inst acc_spec (tn_spec _) (tn_zero _)
+    rw [atanpi64CRIR_run Mathri.Atan.F64.XData.W call_ir (tn_ir _) _ false]
+    exact atanpi64CRF_spec Mathri.Atan.F64.XData.inst acc_spec (tn_spec _) (tn_zero _)
 
 /-- `mathri_atanpi_cr` without FMA: the program of the SPMD versions. -/
 def crNoFma_spmd : CertifiedAtanpiCR where
-  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR false Mathri.Atan.F64.CR.FastData.W
+  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR false Mathri.Atan.F64.XData.W
     (apCall "atanpi_accurate" body) (tn true) true⟩
   theorem_ := "Mathri.Atanpi.F64.CR.Gen.crNoFma_spmd"
   sound := by
-    rw [atanpi64CRIR_run Mathri.Atan.F64.CR.FastData.W call_ir (tn_ir _) _ true]
-    exact atanpi64CRF_spec Mathri.Atan.F64.CR.FastData.inst acc_spec (tn_spec _) (tn_zero _)
+    rw [atanpi64CRIR_run Mathri.Atan.F64.XData.W call_ir (tn_ir _) _ true]
+    exact atanpi64CRF_spec Mathri.Atan.F64.XData.inst acc_spec (tn_spec _) (tn_zero _)
 
 end Mathri.Atanpi.F64.CR.Gen

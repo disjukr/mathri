@@ -29,7 +29,6 @@ public import Mathri.Atan.F32.P0.GeoAtanData
 public import Mathri.Atan.F32.P3.GeoAsinData
 public import Mathri.Atan.F32.P6.GeoAtanData
 public import Mathri.Atan.F64.CR.AccData
-public import Mathri.Atan.F64.CR.FastData
 public import Mathri.Atan.F64.CR.GeoAsinData
 public import Mathri.Atan.F64.CR.GeoAtanData
 public import Mathri.Atan.F64.CR.LinBase
@@ -351,11 +350,7 @@ def atanTables : List (String × List Nat) :=
   tab "atan_hi" Mathri.Atan.F64.P0.Data.W.Th ++
   -- low words of arctan t (the rest after atan_hi)
   tab "atan_lo" Mathri.Atan.F64.P0.Data.W.Tl ++
-  -- high words of arctan t, t = 2^-8 (1 + k/64), up to 1
-  tab "atan_cr_hi" Mathri.Atan.F64.CR.FastData.W.Th ++
-  -- low words of arctan t (same index)
-  tab "atan_cr_lo" Mathri.Atan.F64.CR.FastData.W.Tl ++
-  -- high words of arctan t, t from 2^-8 up to 255
+  -- high words of arctan t, t = 2^-8 (1 + k/64)..., 64 to a binade, up to 255
   tab "atan_ext_hi" Mathri.Atan.F64.XData.Th ++
   -- low words of arctan t (same index)
   tab "atan_ext_lo" Mathri.Atan.F64.XData.Tl ++

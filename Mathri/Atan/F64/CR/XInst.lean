@@ -17,10 +17,10 @@ open Mathri.IR Mathri.Atan Mathri.F64 Mathri.Atan.F64.CR.Inst
 
 /-- `mathri_atan_cr` with FMA, on the extended table: scalar and SPMD. -/
 def atan_cr : CertifiedAtanCR where
-  fn := ⟨"mathri_atan_cr", atan64CRXIR true FastData.W (accCall "atan_accurate" atanBody)⟩
+  fn := ⟨"mathri_atan_cr", atan64CRXIR true XData.W (accCall "atan_accurate" atanBody)⟩
   theorem_ := "Mathri.Atan.F64.CR.XInst.atan_cr"
   sound := by
-    rw [atan64CRXIR_run FastData.W atanCall_ir _]
-    exact atan64CRXF_spec FastData.inst (atanAccF_spec AccData.inst lin)
+    rw [atan64CRXIR_run XData.W atanCall_ir _]
+    exact atan64CRXF_spec XData.inst (atanAccF_spec AccData.inst lin)
 
 end Mathri.Atan.F64.CR.XInst

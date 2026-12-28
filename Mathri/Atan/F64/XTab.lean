@@ -10,6 +10,7 @@ module
 
 public import Mathri.Atan.F64.XData
 import Mathri.Atan.F64.CR.FastKerW
+import Mathri.Atan.F64.CR.FastTable
 import Mathri.Atan.F64.CoreW
 
 @[expose] public section
@@ -60,14 +61,20 @@ private theorem a64SlotOK2_slot {d k : ℕ} {h l : BitVec 64} (hS : a64SlotOK2 d
     exact a64_close_of_encl c1 c2 h1' h2'
 
 set_option maxRecDepth 100000 in
+private theorem lenH : F64.CR.FastData.W.Th.length = 512 := by decide +kernel
+
+set_option maxRecDepth 100000 in
+private theorem lenL : F64.CR.FastData.W.Tl.length = 512 := by decide +kernel
+
+set_option maxRecDepth 100000 in
 theorem a64X_lenH : F64.XData.Th.length = 1024 := by
   unfold F64.XData.Th
-  rw [List.length_append, F64.CR.FastData.inst.lenH]; rfl
+  rw [List.length_append, lenH]; rfl
 
 set_option maxRecDepth 100000 in
 theorem a64X_lenL : F64.XData.Tl.length = 1024 := by
   unfold F64.XData.Tl
-  rw [List.length_append, F64.CR.FastData.inst.lenL]; rfl
+  rw [List.length_append, lenL]; rfl
 
 /-- **The table**: every slot `k < 1024` holds `arctan (a64T2 k)` within `2^-100`. -/
 theorem a64X_tab {k : ℕ} (hk : k < 1024) :
@@ -76,14 +83,35 @@ theorem a64X_tab {k : ℕ} (hk : k < 1024) :
   · have eH : F64.XData.Th.getD k 0 = F64.CR.FastData.W.Th.getD k 0 := by
       unfold F64.XData.Th
       rw [List.getD_eq_getElem?_getD, List.getElem?_append_left
-        (by rw [F64.CR.FastData.inst.lenH]; exact h), ← List.getD_eq_getElem?_getD]
+        (by rw [lenH]; exact h), ← List.getD_eq_getElem?_getD]
     have eL : F64.XData.Tl.getD k 0 = F64.CR.FastData.W.Tl.getD k 0 := by
       unfold F64.XData.Tl
       rw [List.getD_eq_getElem?_getD, List.getElem?_append_left
-        (by rw [F64.CR.FastData.inst.lenL]; exact h), ← List.getD_eq_getElem?_getD]
+        (by rw [lenL]; exact h), ← List.getD_eq_getElem?_getD]
     rw [eH, eL]
-    exact F64.CR.FastData.inst.tab k h
+    rcases Nat.eq_zero_or_pos k with rfl | h0
+    · have := F64.CR.FastData.inst.tab 512 (by norm_num) le_rfl
+      rwa [lenH, lenL, Nat.mod_self, a64T2_512] at this
+    · have := F64.CR.FastData.inst.tab k h0 h.le
+      rwa [lenH, lenL, Nat.mod_eq_of_lt h] at this
   · exact a64SlotOK2_slot (F64.XData.tabExt k h (by omega))
+
+/-- The words of the fast path on the extended tables, so that a program that needs both ranges
+holds one table. -/
+def F64.XData.W : A64CRWords := { F64.CR.FastData.W with Th := F64.XData.Th, Tl := F64.XData.Tl }
+
+set_option maxRecDepth 100000 in
+theorem F64.XData.inst : A64CRInst F64.XData.W where
+  c3 := F64.CR.FastData.inst.c3
+  c5 := F64.CR.FastData.inst.c5
+  c7 := F64.CR.FastData.inst.c7
+  c9 := F64.CR.FastData.inst.c9
+  c11 := F64.CR.FastData.inst.c11
+  tab k _ hk := by
+    show A64Slot (F64.XData.Th.getD (k % F64.XData.Th.length) 0)
+      (F64.XData.Tl.getD (k % F64.XData.Tl.length) 0) (a64T2 k)
+    rw [a64X_lenH, a64X_lenL, Nat.mod_eq_of_lt (by omega)]
+    exact a64X_tab (by omega)
 
 private theorem wordAbs_wTay2' : wordAbs wTay2 = 129 / 32768 := by unfold wordAbs wTay2; norm_num
 private theorem wordAbs_wT02' : wordAbs wT02 = 1 / 256 := by unfold wordAbs wT02; norm_num

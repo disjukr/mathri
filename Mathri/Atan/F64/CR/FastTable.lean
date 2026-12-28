@@ -119,11 +119,20 @@ theorem A64Coef.of_dec {w : ℕ} {q : ℚ} {c : ℝ} (h : decodes w q = true)
   obtain ⟨f, v⟩ := of_decodes h
   exact ⟨f, by rw [v]; exact hb⟩
 
+/-- `t = 1` is the point `512`, and the slot `0` of a table of 512. -/
+theorem a64T2_512 : a64T2 512 = a64T2 0 := by unfold a64T2; norm_num
+
 /-- **The obligations** from the kernel's checks of all 512 slots. -/
 theorem A64CRInst.of_checks {W : A64CRWords} {d : ℕ} (c3 : A64Coef W.wC3 (-1 / 3))
     (c5 : A64Coef W.wC5 (1 / 5)) (c7 : A64Coef W.wC7 (-1 / 7)) (c9 : A64Coef W.wC9 (1 / 9))
     (c11 : A64Coef W.wC11 (-1 / 11)) (lenH : W.Th.length = 512) (lenL : W.Tl.length = 512)
     (ht : a64Holds2 d W.Th W.Tl 0 512) : A64CRInst W :=
-  ⟨c3, c5, c7, c9, c11, lenH, lenL, fun k hk => a64SlotOK2_spec (ht k (Nat.zero_le k) hk)⟩
+  ⟨c3, c5, c7, c9, c11, fun k _ hk => by
+    rw [lenH, lenL]
+    rcases Nat.lt_or_ge k 512 with h | h
+    · rw [Nat.mod_eq_of_lt h]; exact a64SlotOK2_spec (ht k (Nat.zero_le k) h)
+    · obtain rfl : k = 512 := by omega
+      rw [Nat.mod_self, a64T2_512]
+      exact a64SlotOK2_spec (ht 0 le_rfl (by norm_num))⟩
 
 end Mathri.Atan

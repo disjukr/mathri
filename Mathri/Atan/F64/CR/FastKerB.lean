@@ -145,8 +145,8 @@ theorem a64K2B_spec {W : A64CRWords} (hI : A64CRInst W) {qh ql : Binary64} (fqh 
       |val (a64K2B W qh ql (a64TW qh)).2| ≤ Real.arctan (val qh + val ql) / 2 ^ 14 ∧
       |val (a64K2B W qh ql (a64TW qh)).1 + val (a64K2B W qh ql (a64TW qh)).2 -
         Real.arctan (val qh + val ql)| ≤ Real.arctan (val qh + val ql) / 2 ^ 68 := by
-  obtain ⟨k, hk, ft, vt, hidx, hxt, hg, ht0, ht1, hx0⟩ := a64TW2_spec fqh h0 h1 hb
-  obtain ⟨fTh, fTl, -, hTl, hTab⟩ := hI.tab k hk
+  obtain ⟨k, hk0, hk, ft, vt, hidx, hxt, hg, ht0, ht1, hx0⟩ := a64TW2_spec fqh h0 h1 hb
+  obtain ⟨fTh, fTl, -, hTl, hTab⟩ := hI.tab k hk0 hk
   obtain ⟨f3, r3⟩ := hI.c3
   obtain ⟨f5, r5⟩ := hI.c5
   obtain ⟨f7, r7⟩ := hI.c7
@@ -155,7 +155,7 @@ theorem a64K2B_spec {W : A64CRWords} (hI : A64CRInst W) {qh ql : Binary64} (fqh 
   rw [← vt] at hTab hxt hg ht0 ht1
   unfold a64K2B
   dsimp only
-  rw [hidx W.Th hI.lenH, hidx W.Tl hI.lenL]
+  rw [hidx W.Th, hidx W.Tl]
   exact a64K2B_core fqh fql ft fTh fTl f3 f5 f7 f9 f11 r3 r5 r7 r9 r11 hx0 h1 hl hxt hg ht0 ht1
     hTab hTl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
 

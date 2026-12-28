@@ -51,11 +51,11 @@ set_option maxRecDepth 8000 in
 a binary64 value, and `1/16 < t ≤ 1`. -/
 theorem a64TW2_spec {qh : Binary64} (fqh : Fin64 qh) (h0 : 1 / 2 ^ 56 ≤ val qh) (h1 : val qh ≤ 1)
     (hb : ¬ (bits64 qh).toNat < wTay2) :
-    ∃ k : ℕ, k < 512 ∧ Fin64 (d64 (a64TW qh).toNat) ∧
+    ∃ k : ℕ, 1 ≤ k ∧ k ≤ 512 ∧ Fin64 (d64 (a64TW qh).toNat) ∧
       val (d64 (a64TW qh).toNat) = (a64T2 k : ℝ) ∧
-      (∀ T : List (BitVec 64), T.length = 512 →
+      (∀ T : List (BitVec 64),
         a64Tab T ((a64TW qh - BitVec.ofNat 64 wT02) >>> 46) =
-          ExecFloat.Binary.ofNatBits (T.getD k 0).toNat) ∧
+          ExecFloat.Binary.ofNatBits (T.getD (k % T.length) 0).toNat) ∧
       |val qh - (a64T2 k : ℝ)| ≤ val qh / 2 ^ 7 ∧ OnGrid (val qh - (a64T2 k : ℝ)) ∧
       1 / 256 < (a64T2 k : ℝ) ∧ (a64T2 k : ℝ) ≤ 1 ∧ 129 / 32768 ≤ val qh := by
   obtain ⟨hn, hs, hv⟩ := a64_word_pos fqh h0
@@ -92,12 +92,9 @@ theorem a64TW2_spec {qh : Binary64} (fqh : Fin64 qh) (h0 : 1 / 2 ^ 56 ≤ val qh
   have htv : val (d64 T) = wordAbs T := by
     rw [val_word ftf hTn, hTw, Nat.mod_eq_of_lt hTlt]; simp only [hTlt, ↓reduceIte, one_mul]
   have htJ : val (d64 T) = (a64T2J J : ℝ) := by rw [htv, hTJ, wordAbs_a64T2J J]
-  set k := J % 512 with hkd
-  have hTk : (a64T2 k : ℝ) = (a64T2J J : ℝ) := by
+  have hTk : (a64T2 J : ℝ) = (a64T2J J : ℝ) := by
     unfold a64T2
-    rcases (show J = 512 ∨ J < 512 by omega) with h | h
-    · rw [show k = 0 by omega, h]; norm_num [a64T2J]
-    · rw [show k = J by omega]; simp only [show J ≠ 0 by omega, ↓reduceIte, a64T2J]
+    simp only [show J ≠ 0 by omega, ↓reduceIte, a64T2J]
   -- `qh - t`
   set E := b / 2 ^ 52 with hEd
   have hE1 : 1 ≤ E := by omega
@@ -129,15 +126,15 @@ theorem a64TW2_spec {qh : Binary64} (fqh : Fin64 qh) (h0 : 1 / 2 ^ 56 ≤ val qh
     · exact (wordAbs_lt (by omega) h).le
   have ht0 : 1 / 256 < val (d64 T) := by
     rw [htv, ← wordAbs_wT02]; exact wordAbs_lt (by unfold wT02; norm_num) (by omega)
-  have htk : val (d64 T) = (a64T2 k : ℝ) := htJ.trans hTk.symm
+  have htk : val (d64 T) = (a64T2 J : ℝ) := htJ.trans hTk.symm
   rw [htk] at hdl hg ht0 ht1
-  refine ⟨k, by omega, ftf, htk, fun Tb hTb => ?_, hdl, hg, ht0, ht1, hq0⟩
-  have hidx : (((a64TW qh - BitVec.ofNat 64 wT02) >>> 46).setWidth 32).toNat % 512 = k := by
+  refine ⟨J, hJ1, hJ2, ftf, htk, fun Tb => ?_, hdl, hg, ht0, ht1, hq0⟩
+  have hidx : (((a64TW qh - BitVec.ofNat 64 wT02) >>> 46).setWidth 32).toNat = J := by
     rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_sub, BitVec.toNat_ofNat,
     Nat.shiftRight_eq_div_pow, ← hTd]
     unfold wT02 at hTJ hJd ⊢
     omega
   unfold a64Tab
-  rw [hTb, hidx]
+  rw [hidx]
 
 end Mathri.Atan

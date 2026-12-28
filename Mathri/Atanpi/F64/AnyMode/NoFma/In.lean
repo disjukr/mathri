@@ -336,7 +336,7 @@ private theorem anp_rest_eval (x : Binary64)
       ExecFloat.Binary.toNatBits x % 2 ^ 63 ≠ 1023 * 2 ^ 52)) :
     ((anpRestIR.evalP (fun w => ExecFloat.Binary.ofNatBits w) (env3 x)).1,
       (anpRestIR.evalP (fun w => ExecFloat.Binary.ofNatBits w) (env3 x)).2.1) =
-      atanpi64InF false Mathri.Atan.F64.CR.FastData.W
+      atanpi64InF false Mathri.Atan.F64.XData.W
         (atanpiColdF Mathri.Atan.F64.CR.AccData.D · true) x := by
   have hw : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)).toNat = ExecFloat.Binary.toNatBits x := by
     rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (toNatBits_lt64 x)
@@ -431,13 +431,13 @@ theorem anpIn_spec (name : String) (m : Mode) : AtanpiSpec64In ((anpInFn name).r
       (l := (ivMulN m (anfHL m x).1 (anfHL m x).2).2) (anpHLIR_evalM m _ x)
       (S := truncEnds (atanpiColdF Mathri.Atan.F64.CR.AccData.D (bits64 x) true))
       fun d ub lb w => truncEndsIR_eval _ _ rfl
-  have old : AtanpiSpec64In (atanpi64InF false Mathri.Atan.F64.CR.FastData.W
+  have old : AtanpiSpec64In (atanpi64InF false Mathri.Atan.F64.XData.W
       (atanpiColdF Mathri.Atan.F64.CR.AccData.D · true)) :=
-    atanpi64InF_spec Mathri.Atan.F64.CR.FastData.inst atanpi_acc
+    atanpi64InF_spec Mathri.Atan.F64.XData.inst atanpi_acc
   have out : ∀ x, ¬ (996 * 2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
         ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1077 * 2 ^ 52 ∧
         ExecFloat.Binary.toNatBits x % 2 ^ 63 ≠ 1023 * 2 ^ 52) →
-      (anpInFn name).runM m x = atanpi64InF false Mathri.Atan.F64.CR.FastData.W
+      (anpInFn name).runM m x = atanpi64InF false Mathri.Atan.F64.XData.W
         (atanpiColdF Mathri.Atan.F64.CR.AccData.D · true) x := by
     intro x h
     rw [run, ite_eq_right (mt (anp_mid_eval x).1 h)]

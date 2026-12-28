@@ -8,7 +8,7 @@ module
 
 public import Mathri.Atanpi.F64.IN.Spec
 public import Mathri.Atan.F64.CR.AccData
-public import Mathri.Atan.F64.CR.FastData
+public import Mathri.Atan.F64.XTab
 import Mathri.Atan.F64.CR.Inst
 import Mathri.Atanpi.F64.AccSpec
 import Mathri.Atanpi.F64.CR.Spec
@@ -72,16 +72,16 @@ private theorem acc_spec : AtanpiInAccSpec (atanpiColdF Mathri.Atan.F64.CR.AccDa
 
 /-- `mathri_atanpi_in` with FMA. -/
 def atanpi_in : CertifiedAtanpiIn where
-  fn := atanpi64InFn true Mathri.Atan.F64.CR.FastData.W (apCall "atanpi_accurate_in" body)
+  fn := atanpi64InFn true Mathri.Atan.F64.XData.W (apCall "atanpi_accurate_in" body)
     "mathri_atanpi_in"
   theorem_ := "Mathri.Atanpi.F64.IN.Gen.atanpi_in"
-  sound := by exact atanpi64InFn_spec Mathri.Atan.F64.CR.FastData.inst call_ir acc_spec _
+  sound := by exact atanpi64InFn_spec Mathri.Atan.F64.XData.inst call_ir acc_spec _
 
 /-- `mathri_atanpi_in` without FMA. -/
 def atanpi_inNoFma : CertifiedAtanpiIn where
-  fn := atanpi64InFn false Mathri.Atan.F64.CR.FastData.W (apCall "atanpi_accurate_in" body)
+  fn := atanpi64InFn false Mathri.Atan.F64.XData.W (apCall "atanpi_accurate_in" body)
     "mathri_atanpi_in"
   theorem_ := "Mathri.Atanpi.F64.IN.Gen.atanpi_inNoFma"
-  sound := by exact atanpi64InFn_spec Mathri.Atan.F64.CR.FastData.inst call_ir acc_spec _
+  sound := by exact atanpi64InFn_spec Mathri.Atan.F64.XData.inst call_ir acc_spec _
 
 end Mathri.Atanpi.F64.IN.Gen

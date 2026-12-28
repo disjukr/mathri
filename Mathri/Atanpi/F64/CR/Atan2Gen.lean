@@ -1,7 +1,7 @@
 /-
 The correctly rounded binary64 `atan2pi`: `mathri_atan2pi_cr` (`Mathri.Atanpi.atan2pFn` with the
 tiny branch `a2pTinyCRIR` and the tail `a2pTail64CRIR`) on the fast path of the binary64 `atan_cr`
-(`Mathri.Atan.F64.CR.FastData`) and the accurate path of `Mathri.Atan2.F64.CR.AccData` (the tail's
+(`Mathri.Atan.F64.XData`) and the accurate path of `Mathri.Atan2.F64.CR.AccData` (the tail's
 `atan2` value times `1/π`, and the tiny path's `arctan(Q)/π` through `pow`'s output), with FMA and
 without (`crNoFma`). It can fail (`Mathri.IR.Exp.fail`): `sound` and `noFail` rest on the axiom
 `Mathri.TMD.atan2pi_tmd`; `exact`, that a run that does not fail is correctly rounded, on none.
@@ -10,7 +10,7 @@ module
 
 public import Mathri.Atanpi.F64.CR.Atan2Spec
 public import Mathri.Atan2.F64.CR.AccData
-public import Mathri.Atan.F64.CR.FastData
+public import Mathri.Atan.F64.XTab
 import Mathri.Atan2.F64.CR.Inst
 
 @[expose] public section
@@ -34,12 +34,12 @@ theorem tinyW_nf (ρ : Env [.u64, .u64, .u64]) :
     tinyW.failsP (fun w => ExecFloat.Binary.ofNatBits w) ρ = false :=
   a2tWIR_nf _ _ _ ρ
 
-private theorem hK : Mathri.Atan.A64K2OK Mathri.Atan.F64.CR.FastData.W :=
-  Mathri.Atan.a64K2_ok Mathri.Atan.F64.CR.FastData.inst
+private theorem hK : Mathri.Atan.A64K2OK Mathri.Atan.F64.XData.W :=
+  Mathri.Atan.a64K2_ok Mathri.Atan.F64.XData.inst
 
 /-- The program with or without FMA. -/
 def fn (fm : Bool) : Fn2D :=
-  atan2pFn (a2pTinyCRIR fm tinyW) (a2pTail64CRIR fm Mathri.Atan.F64.CR.FastData.W accW) "mathri_atan2pi_cr"
+  atan2pFn (a2pTinyCRIR fm tinyW) (a2pTail64CRIR fm Mathri.Atan.F64.XData.W accW) "mathri_atan2pi_cr"
 
 /-- **Correct rounding** where a run does not fail, on no axiom. -/
 theorem fn_exact {fm : Bool} {y x : Binary64} (hf : (fn fm).fails y x = false) (hy : F64.Fin64 y)

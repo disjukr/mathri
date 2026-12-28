@@ -28,13 +28,14 @@ structure A64CRInst (W : A64CRWords) : Prop where
   c7 : A64Coef W.wC7 (-1 / 7)
   c9 : A64Coef W.wC9 (1 / 9)
   c11 : A64Coef W.wC11 (-1 / 11)
-  lenH : W.Th.length = 512
-  lenL : W.Tl.length = 512
-  tab : ∀ k, k < 512 →
-    Fin64 (d64 (W.Th.getD k 0).toNat) ∧ Fin64 (d64 (W.Tl.getD k 0).toNat) ∧
-    0 < val (d64 (W.Th.getD k 0).toNat) ∧
-    |val (d64 (W.Tl.getD k 0).toNat)| ≤ val (d64 (W.Th.getD k 0).toNat) / 2 ^ 52 ∧
-    |val (d64 (W.Th.getD k 0).toNat) + val (d64 (W.Tl.getD k 0).toNat) - Real.arctan (a64T2 k)| ≤
+  tab : ∀ k, 1 ≤ k → k ≤ 512 →
+    Fin64 (d64 (W.Th.getD (k % W.Th.length) 0).toNat) ∧
+    Fin64 (d64 (W.Tl.getD (k % W.Tl.length) 0).toNat) ∧
+    0 < val (d64 (W.Th.getD (k % W.Th.length) 0).toNat) ∧
+    |val (d64 (W.Tl.getD (k % W.Tl.length) 0).toNat)| ≤
+      val (d64 (W.Th.getD (k % W.Th.length) 0).toNat) / 2 ^ 52 ∧
+    |val (d64 (W.Th.getD (k % W.Th.length) 0).toNat) +
+        val (d64 (W.Tl.getD (k % W.Tl.length) 0).toNat) - Real.arctan (a64T2 k)| ≤
       Real.arctan (a64T2 k) / 2 ^ 100
 
 end Mathri.Atan

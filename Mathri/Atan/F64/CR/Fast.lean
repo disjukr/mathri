@@ -32,7 +32,8 @@ variable {fm : Bool}
 open Mathri.F64 FloatLib.Floats
 
 /-- The words of the fast path: the odd Taylor coefficients `C3 … C11` (as in the `p0` core) and
-the tables `Th`, `Tl` of `arctan t`, 512 entries each. -/
+the tables `Th`, `Tl` of `arctan t`, 512 entries each (or 1024, the first 512 used:
+`Mathri.Atan.F64.XData.W`). -/
 structure A64CRWords where
   wC3 : Nat
   wC5 : Nat

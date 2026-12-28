@@ -19,15 +19,15 @@ namespace Mathri.Atan2.F64.IN.Z
 open Mathri.Atan2
 
 private theorem rest_ok (fm : Bool) (y x : FloatLib.Floats.Binary64) :
-    (farInIR (atan2InFn fm Mathri.Atan.F64.CR.FastData.W Inst.accWBody "mathri_atan2_in").body
+    (farInIR (atan2InFn fm Mathri.Atan.F64.XData.W Inst.accWBody "mathri_atan2_in").body
         (if fm then "atan2_in_rest" else "atan2_in_rest_nf")).eval (flatEnv y x) =
-      (atan2InFn fm Mathri.Atan.F64.CR.FastData.W Inst.accWBody "mathri_atan2_in").body.eval
+      (atan2InFn fm Mathri.Atan.F64.XData.W Inst.accWBody "mathri_atan2_in").body.eval
         (.cons x (.cons y .nil)) :=
-  farInIR_run fm Mathri.Atan.F64.CR.FastData.W Inst.accWBody _ "mathri_atan2_in" y x
+  farInIR_run fm Mathri.Atan.F64.XData.W Inst.accWBody _ "mathri_atan2_in" y x
 
 /-- The certificate of `mathri_atan2_in` with or without FMA. -/
 def cert (fm : Bool) (theorem_ : String) : CertifiedAtan2In where
-  fn := z2InFn CR.ZInst.W (atan2ZKIR Mathri.Atan.F64.CR.FastData.W fm) (Inst.cert fm theorem_).fn
+  fn := z2InFn CR.ZInst.W (atan2ZKIR Mathri.Atan.F64.XData.W fm) (Inst.cert fm theorem_).fn
     (farInIR (Inst.cert fm theorem_).fn.body (if fm then "atan2_in_rest" else "atan2_in_rest_nf"))
     (if fm then "atan2_in_slow" else "atan2_in_slow_nf") "mathri_atan2_in"
   theorem_ := theorem_
