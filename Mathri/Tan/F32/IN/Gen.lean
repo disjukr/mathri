@@ -28,7 +28,7 @@ theorem ex_ok : ex.all (fun p => (Mathri.TMD.tanfInHard.lookup p.1.toNat).isSome
   decide +kernel
 
 /-- The hash of the exceptions (`tools/exhash.py --list tanfInHard`). -/
-def exH : Mathri.IR.ExHash := ⟨0x75b8dd19#32, 10⟩
+def exH : Mathri.IR.ExHash := ⟨0x00a28453#32, 9⟩
 
 private theorem exH_ok : exH.use ex = true :=
   Mathri.IR.ExHash.use_of_nodup (by decide +kernel) (by decide +kernel)

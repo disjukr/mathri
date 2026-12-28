@@ -15,6 +15,7 @@ public import Mathri.F32.Cell
 public import Mathri.F64.Mode
 public import Mathri.F64.ModeRound
 public import Mathri.IR.ExHash
+import Mathlib.Data.List.GetD
 
 @[expose] public section
 
@@ -124,6 +125,115 @@ theorem cpExc_look (m : Mode) (E : List (Nat × Nat)) (ux : BitVec 32) (k : Bina
 def cpSlotIR {Γ : List Ty} (H : ExHash) : Exp (.u32 :: Γ) .u32 :=
   .shr (.imul (v# 0) (.word H.mul)) (32 - H.bits)
 
+/-! ### Compact values
+
+A perfect hash of two hundred keys needs up to 2,048 slots, and a binary64 for each is 16 KB, nearly
+all of it empty. The keys stay by slot, as every input reads one; the values, which only an
+exception reads, are then in a dense table, behind a table of their numbers by slot. -/
+
+/-- The numbers of the values by slot, those of `cpDense`: `0` for a slot without one. -/
+def cpIdx (H : ExHash) : List (Nat × Nat) → List (BitVec 32)
+  | [] => List.replicate H.size 0
+  | p :: l => (cpIdx H l).set (H.slot (BitVec.ofNat 32 p.1)).toNat (BitVec.ofNat 32 (l.length + 1))
+
+/-- The words of the `z` by number, from the last pair of the list, after a `0`. -/
+def cpDense : List (Nat × Nat) → List (BitVec 64)
+  | [] => [0]
+  | p :: l => cpDense l ++ [BitVec.ofNat 64 p.2]
+
+/-- `cpDense`, filled with `0` up to a power of two. -/
+def cpDenseP (E : List (Nat × Nat)) : List (BitVec 64) :=
+  cpDense E ++ List.replicate (2 ^ Nat.clog 2 (E.length + 1) - (E.length + 1)) 0
+
+/-- Whether the values are stored densely. -/
+def cpCompact (H : ExHash) (E : List (Nat × Nat)) : Bool :=
+  decide (10 ≤ H.bits ∧ E.length < 2 ^ 16)
+
+/-- The word of the `z` at the slot of the input's word (in `v# 0`). -/
+def cpValIR {Γ : List Ty} (H : ExHash) (E : List (Nat × Nat)) : Exp (.u32 :: Γ) .u64 :=
+  if cpCompact H E then .table "" (cpDenseP E) (.table "" (cpIdx H E) (cpSlotIR H))
+  else .table "" (cpVals H E) (cpSlotIR H)
+
+private theorem cpIdx_length (H : ExHash) : ∀ E : List (Nat × Nat), (cpIdx H E).length = H.size
+  | [] => by simp [cpIdx]
+  | p :: l => by simp [cpIdx, cpIdx_length H l]
+
+private theorem cpDense_length : ∀ E : List (Nat × Nat), (cpDense E).length = E.length + 1
+  | [] => rfl
+  | p :: l => by simp [cpDense, cpDense_length l]
+
+private theorem cpDenseP_length (E : List (Nat × Nat)) :
+    (cpDenseP E).length = 2 ^ Nat.clog 2 (E.length + 1) := by
+  have := Nat.le_pow_clog (b := 2) (by norm_num) (E.length + 1)
+  simp only [cpDenseP, List.length_append, cpDense_length, List.length_replicate]
+  omega
+
+private theorem cpIdx_dense (H : ExHash) (i : Nat) : ∀ E : List (Nat × Nat), E.length < 2 ^ 16 →
+    ((cpIdx H E).getD i 0).toNat ≤ E.length ∧
+      (cpDense E).getD ((cpIdx H E).getD i 0).toNat 0 = (cpVals H E).getD i 0
+  | [], _ => by
+      have h : (List.replicate H.size (0 : BitVec 32)).getD i 0 = 0 := by
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_replicate]; split <;> rfl
+      have h' : (List.replicate H.size (0 : BitVec 64)).getD i 0 = 0 := by
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_replicate]; split <;> rfl
+      simp only [cpIdx, cpDense, cpVals, List.foldr_nil, h, h']
+      exact ⟨le_refl _, rfl⟩
+  | p :: l, hl => by
+      simp only [List.length_cons] at hl
+      obtain ⟨h1, h2⟩ := cpIdx_dense H i l (by omega)
+      have hv : cpVals H (p :: l) =
+        (cpVals H l).set (H.slot (BitVec.ofNat 32 p.1)).toNat (BitVec.ofNat 64 p.2) := rfl
+      rw [hv]
+      simp only [cpIdx, cpDense, List.length_cons]
+      by_cases hs : (H.slot (BitVec.ofNat 32 p.1)).toNat = i ∧ i < H.size
+      · obtain ⟨rfl, hlt⟩ := hs
+        have e1 : ((cpIdx H l).set (H.slot (BitVec.ofNat 32 p.1)).toNat
+            (BitVec.ofNat 32 (l.length + 1))).getD (H.slot (BitVec.ofNat 32 p.1)).toNat 0 =
+            BitVec.ofNat 32 (l.length + 1) := by
+          simp [List.getD_eq_getElem?_getD, cpIdx_length, hlt]
+        have e2 : ((cpVals H l).set (H.slot (BitVec.ofNat 32 p.1)).toNat
+            (BitVec.ofNat 64 p.2)).getD (H.slot (BitVec.ofNat 32 p.1)).toNat 0 =
+            BitVec.ofNat 64 p.2 := by
+          simp [List.getD_eq_getElem?_getD, cpVals_length, hlt]
+        rw [e1, e2, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+        refine ⟨le_refl _, ?_⟩
+        rw [List.getD_append_right _ _ _ _ (by rw [cpDense_length]), cpDense_length, Nat.sub_self]
+        rfl
+      · have e1 : ((cpIdx H l).set (H.slot (BitVec.ofNat 32 p.1)).toNat
+            (BitVec.ofNat 32 (l.length + 1))).getD i 0 = (cpIdx H l).getD i 0 := by
+          simp only [List.getD_eq_getElem?_getD, List.getElem?_set, cpIdx_length]
+          split_ifs with a b
+          · exact absurd ⟨a, a ▸ b⟩ hs
+          · rw [List.getElem?_eq_none (by rw [cpIdx_length]; omega)]
+          · rfl
+        have e2 : ((cpVals H l).set (H.slot (BitVec.ofNat 32 p.1)).toNat
+            (BitVec.ofNat 64 p.2)).getD i 0 = (cpVals H l).getD i 0 := by
+          simp only [List.getD_eq_getElem?_getD, List.getElem?_set, cpVals_length]
+          split_ifs with a b
+          · exact absurd ⟨a, a ▸ b⟩ hs
+          · rw [List.getElem?_eq_none (by rw [cpVals_length]; omega)]
+          · rfl
+        rw [e1, e2]
+        refine ⟨by omega, ?_⟩
+        rw [List.getD_append _ _ _ _ (by rw [cpDense_length]; omega), h2]
+
+/-- **`cpValIR` reads the value of the slot.** -/
+theorem cpValIR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} {H : ExHash}
+    (hb : H.bits ≤ 32) (E : List (Nat × Nat)) (ux : BitVec 32) (ρ : Env Γ) :
+    (cpValIR (Γ := Γ) H E).evalM m pool (.cons ux ρ) = (cpVals H E).getD (H.slot ux).toNat 0 := by
+  have hlt := H.slot_lt hb ux
+  have hs : (ux * H.mul) >>> (32 - H.bits) = H.slot ux := rfl
+  unfold cpValIR
+  split_ifs with hc
+  · simp only [cpCompact, decide_eq_true_eq] at hc
+    obtain ⟨h1, h2⟩ := cpIdx_dense H (H.slot ux).toNat E hc.2
+    have h3 : ((cpIdx H E).getD (H.slot ux).toNat 0).toNat < 2 ^ Nat.clog 2 (E.length + 1) :=
+      lt_of_lt_of_le (Nat.lt_succ_of_le h1) (Nat.le_pow_clog (by norm_num) _)
+    simp only [cpSlotIR, Exp.evalM, Env.get, hs, cpIdx_length, cpDenseP_length,
+      Nat.mod_eq_of_lt hlt, Nat.mod_eq_of_lt h3]
+    rw [← h2, cpDenseP, List.getD_append _ _ _ _ (by rw [cpDense_length]; omega)]
+  · simp only [cpSlotIR, Exp.evalM, Env.get, hs, cpVals_length, Nat.mod_eq_of_lt hlt]
+
 /-- The MathriIR of the exceptions, with the input's word in `v# 0`: the key at its slot, and if
 it is the input's word, `rnd(z)` for the `z` at that slot. The `let_` keeps the read of `z` out
 of the SPMD versions' common path: they run it only when some lane is an exception. -/
@@ -134,7 +244,7 @@ def cpExcIR {Γ : List Ty} (H : ExHash) (E : List (Nat × Nat)) (k : Exp (.u32 :
   | _ :: _ =>
     .note (.rem "Exceptions (perfect hash): a listed input gives its double, rounded.") <|
     .ite (.eq (.table "" (cpKeys H E) (cpSlotIR H)) (v# 0))
-      (.let_ "z" (.table "" (cpVals H E) (cpSlotIR H)) (.rnd (.ofBits64 (v# 0)))) k
+      (.let_ "z" (cpValIR H E) (.rnd (.ofBits64 (v# 0)))) k
 
 theorem cpExcIR_evalM (m : Mode) {H : ExHash} {E : List (Nat × Nat)}
     (hok : cpHashOK H E = true) (k : Exp [.u32, .f32] .f32) (ux : BitVec 32) (x : Binary32) :
@@ -153,7 +263,7 @@ theorem cpExcIR_evalM (m : Mode) {H : ExHash} {E : List (Nat × Nat)}
   | cons p l =>
     have hlt := H.slot_lt hb ux
     have hs : (ux * H.mul) >>> (32 - H.bits) = H.slot ux := rfl
-    simp only [cpExcIR, cpSlotIR, Exp.evalM, Env.get, hs, cpKeys_length, cpVals_length,
+    simp only [cpExcIR, cpSlotIR, Exp.evalM, Env.get, hs, cpKeys_length, cpValIR_evalM m _ hb,
       Nat.mod_eq_of_lt hlt, decide_eq_true_eq]
     by_cases hk : (cpKeys H (p :: l)).getD (H.slot ux).toNat 0 = ux
     · rw [ite_eq_left hk] at hL

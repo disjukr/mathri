@@ -10,7 +10,7 @@ every key:
     tools/exhash.py --list tanfHard
     ⟨0xd7d6e077#32, 9⟩
 
-The multipliers are tried in a fixed order (a seeded generator), so a rerun gives the same hash.
+The multipliers are tried in a fixed order (a seeded generator, then `FOUND`), so a rerun gives the same hash.
 Lean checks the hash (`ExHash.ok`), so the keys only need to be the list's: in Lean,
 `#eval ex.map (·.1.toNat)` prints them.
 """
@@ -21,13 +21,16 @@ import re
 import sys
 
 TRIES = 200_000
+# found by trying all 2^31 odd multipliers, where the random ones need one more bit: tgammafHard at
+# 10 bits, tanfInHard at 9
+FOUND = [0x0004d827, 0x00a28453]
 
 
 def find(keys):
     keys = sorted(set(keys))
     n = len(keys)
     rng = random.Random(0x6d617468)  # "math"
-    muls = [rng.getrandbits(32) | 1 for _ in range(TRIES)]
+    muls = [rng.getrandbits(32) | 1 for _ in range(TRIES)] + FOUND
     for bits in range(max(1, math.ceil(math.log2(n))), 33):
         sh = 32 - bits
         for m in muls:

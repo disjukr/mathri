@@ -189,12 +189,13 @@ theorem tinyIR_evalN (k : Kind) (ax ux : BitVec 32) (x : Binary32) :
       (.cons ax (.cons ux (.cons x .nil))) = tinyF k x ax := by
   cases k <;> simp only [tinyIR, hugeIR, Exp.evalM, Env.get, decide_eq_true_eq, tinyF] <;> rfl
 
-/-- The binary64 at the slot of `ax`, with the sign of `x` for an odd function. -/
+/-- The binary64 at the slot of `ax`, with the sign of `x` for an odd function. It is a `let_`, so that
+the SPMD versions read it only when some lane is an exception. -/
 def excIR (k : Kind) (X : List (Nat × Nat)) (H : ExHash) : Exp [.u32, .u32, .f32] .f64 :=
   if k.odd = true then
-    .let_ "" (.ofBits64 (.table "" (cpVals H X) (cpSlotIR H)))
+    .let_ "" (.ofBits64 (cpValIR H X))
       (.ite (.lt (v# 3) (.f32 0)) (.neg64 (v# 0)) (v# 0))
-  else .ofBits64 (.table "" (cpVals H X) (cpSlotIR H))
+  else .let_ "" (.ofBits64 (cpValIR H X)) (v# 0)
 
 /-- The core, in the context `[ax, ux, x]`. -/
 def coreIR (k : Kind) (W : CRWords) (X : List (Nat × Nat)) (H : ExHash) :
@@ -222,8 +223,7 @@ theorem coreIR_evalN (k : Kind) (W : CRWords) {X : List (Nat × Nat)} {H : ExHas
       else f64w ((cpVals H X).getD (H.slot ax).toNat 0).toNat := by
     unfold excIR
     split_ifs with h1 h2 h2 <;>
-      simp only [cpSlotIR, Exp.evalM, Env.get, cpVals_length, hs, Nat.mod_eq_of_lt hlt,
-        decide_eq_true_eq]
+      simp only [Exp.evalM, Env.get, cpValIR_evalM _ _ hb, decide_eq_true_eq]
     · rw [ite_eq_left h2.2]
     · rw [ite_eq_right (fun h => h2 ⟨h1, h⟩)]
     · exact absurd h2.1 h1

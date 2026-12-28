@@ -74,7 +74,7 @@ def tgInIR (W : TgWords) (X : List (Nat × Nat)) (H : ExHash) : Exp [.f32] (.tup
     | _ :: _ =>
       .note (.rem "A listed hard input: the ends around its stored binary64 value.") <|
       .ite (.eq (.table "" (cpKeys H X) (cpSlotIR H)) (v# 0))
-        (.let_ "z" (.ofBits64 (.table "" (cpVals H X) (cpSlotIR H))) tail3IR)
+        (.let_ "z" (.ofBits64 (cpValIR H X)) tail3IR)
         (endsInIR (.let_ "y" (.let_ "ax" (.and (v# 0) (.word 0x7fffffff#32)) (coreIR W)) tail2IR)))
 
 def tgInFn (W : TgWords) (X : List (Nat × Nat)) (H : ExHash) (name : String) : Fn1I :=
@@ -115,7 +115,7 @@ theorem tgInFn_runM (m : Mode) (W : TgWords) {X : List (Nat × Nat)} {H : ExHash
     have hb : H.bits ≤ 32 := by
       simp only [cpHashOK, Bool.and_eq_true, decide_eq_true_eq] at hok
       exact hok.1.1.1.2
-    simp only [cpSlotIR, Exp.evalM, Env.get, cpKeys_length, cpVals_length, decide_eq_true_eq,
+    simp only [cpSlotIR, Exp.evalM, Env.get, cpKeys_length, cpValIR_evalM m _ hb, decide_eq_true_eq,
       endsInIR_evalM, tail2IR_evalM, tail3IR_evalM, coreIR_evalM]
     generalize BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) = ux
     have hL := cpHash_look hok ux

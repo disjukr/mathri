@@ -203,7 +203,7 @@ def cpTail2IR {Γ : List Ty} (H : ExHash) (E : List (Nat × Nat)) (k : Exp (.u32
   | _ :: _ =>
     .note (.rem "Hard input: ends from its listed double; else from the kernel.") <|
     .ite (.eq (.table "" (cpKeys H E) (cpSlotIR H)) (v# 0))
-      (.let_ "z" (.ofBits64 (.table "" (cpVals H E) (cpSlotIR H))) tail2IR) (.let_ "v" k tail2IR)
+      (.let_ "z" (.ofBits64 (cpValIR H E)) tail2IR) (.let_ "v" k tail2IR)
 
 /-- `cpTailIR_evalM` for `cpTail2IR`. -/
 theorem cpTail2IR_evalM (m : Mode) {Γ : List Ty} {H : ExHash} {E : List (Nat × Nat)}
@@ -223,7 +223,7 @@ theorem cpTail2IR_evalM (m : Mode) {Γ : List Ty} {H : ExHash} {E : List (Nat ×
   | cons p l =>
     have hlt := H.slot_lt hb ux
     have hs : (ux * H.mul) >>> (32 - H.bits) = H.slot ux := rfl
-    simp only [cpTail2IR, cpSlotIR, Exp.evalM, Env.get, hs, cpKeys_length, cpVals_length,
+    simp only [cpTail2IR, cpSlotIR, Exp.evalM, Env.get, hs, cpKeys_length, cpValIR_evalM m _ hb,
       Nat.mod_eq_of_lt hlt, decide_eq_true_eq, tail2IR_evalM]
     by_cases hk : (cpKeys H (p :: l)).getD (H.slot ux).toNat 0 = ux
     · rw [ite_eq_left hk] at hL

@@ -195,6 +195,7 @@ public import Mathri.Sinh.F32.IN.Inst
 public import Mathri.Sinh.F32.IN.InstRN
 public import Mathri.Sinh.F32.Inst
 public import Mathri.Sinh.F64.CR.TanhQuickData
+public import Mathri.Tan.F32.CR.CellPoly.Data
 public import Mathri.Tan.F32.CR.CellPoly.HashData
 public import Mathri.Tan.F32.CR.RowData
 public import Mathri.Tan.F32.IN.Gen
@@ -937,8 +938,10 @@ def sharedTables : List (String × List Nat) :=
     (Mathri.CellPoly.cpVals Mathri.Exp2.F32.IN.Gen.H Mathri.Exp2.F32.IN.Gen.E) ++
   -- words of x (or |x|) of the exceptions of exp2m1f_cr, by hash slot
   tab "exp2m1f_cr_exc_key" Mathri.Exp2m1.F32.CR.Gen.K ++
-  -- binary64 words of their results
-  tab "exp2m1f_cr_exc_val" Mathri.Exp2m1.F32.CR.Gen.V ++
+  -- numbers of their results in exp2m1f_cr_exc_val, by hash slot
+  tab "exp2m1f_cr_exc_idx" (Mathri.CellPoly.cpIdx Mathri.Exp2m1.F32.CR.Gen.H Mathri.Exp2m1.F32.CR.Gen.E) ++
+  -- binary64 words of their results, by number
+  tab "exp2m1f_cr_exc_val" (Mathri.CellPoly.cpDenseP Mathri.Exp2m1.F32.CR.Gen.E) ++
   -- words of x (or |x|) of the exceptions of expf_cr, by hash slot
   tab "expf_cr_exc_key" (Mathri.CellPoly.cpKeys Mathri.Exp.F32.CR.Gen.H Mathri.Exp.F32.CR.Gen.X) ++
   -- binary64 words of their results
@@ -1085,8 +1088,11 @@ def sharedTables : List (String × List Nat) :=
   tab "tanf_cr_exc32_val" (Mathri.Tan.F32.Inst.exH.vals Mathri.Tan.F32.Inst.ex) ++
   -- words of x (or |x|) of the exceptions of tanf_cr, by hash slot
   tab "tanf_cr_exc_key" Mathri.Tan.F32.CR.CellPoly.HashData.K ++
-  -- binary64 words of their results
-  tab "tanf_cr_exc_val" Mathri.Tan.F32.CR.CellPoly.HashData.V ++
+  -- numbers of their results in tanf_cr_exc_val, by hash slot
+  tab "tanf_cr_exc_idx"
+    (Mathri.CellPoly.cpIdx Mathri.Tan.F32.CR.CellPoly.HashData.H Mathri.Tan.F32.CR.CellPoly.Data.E) ++
+  -- binary64 words of their results, by number
+  tab "tanf_cr_exc_val" (Mathri.CellPoly.cpDenseP Mathri.Tan.F32.CR.CellPoly.Data.E) ++
   -- words of x (or |x|) of the exceptions of tanf_in, by hash slot (the general program)
   tab "tanf_in_exc32_key" (Mathri.Tan.F32.IN.Gen.exH.keys Mathri.Tan.F32.IN.Gen.ex) ++
   -- binary32 words of their results
@@ -1113,8 +1119,10 @@ def sharedTables : List (String × List Nat) :=
     (Mathri.Pi.F32.Inst.tanH.vals (Mathri.Atan.exOf Mathri.TMD.tanpifHard)) ++
   -- words of x (or |x|) of the exceptions of tgammaf_cr, by hash slot
   tab "tgammaf_cr_exc_key" Mathri.Tgamma.F32.CR.Exc.K ++
-  -- binary64 words of their results
-  tab "tgammaf_cr_exc_val" Mathri.Tgamma.F32.CR.Exc.V
+  -- numbers of their results in tgammaf_cr_exc_val, by hash slot
+  tab "tgammaf_cr_exc_idx" (Mathri.CellPoly.cpIdx Mathri.Tgamma.F32.CR.Exc.H Mathri.Tgamma.F32.CR.Exc.X) ++
+  -- binary64 words of their results, by number
+  tab "tgammaf_cr_exc_val" (Mathri.CellPoly.cpDenseP Mathri.Tgamma.F32.CR.Exc.X)
 
 /-- The columns of the tables of cells of `lgamma` and `tgamma`: one table for each word of a cell. -/
 def gammaCellTables : List (String × List Nat) :=

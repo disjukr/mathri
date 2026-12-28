@@ -191,6 +191,8 @@ alone.
 - **What every CellPoly program shares** ([`Mathri/F32/CellPoly.lean`](../Mathri/F32/CellPoly.lean)):
   the exceptions behind a perfect hash, as MathriIR and as a model, and the rational checks of a
   generated instance (an exception's `z` in its cell, a hard input's result in each mode).
+  A slot of the hash holds a key and, where the hash has 1024 slots or more, a number of 8 or 16 bits:
+  the index of its `z` in a dense table (`cpValIR`), which only a listed input reads.
 - **The kernel** (`CR/Fn.lean`, `CR/Err.lean`): the MathriIR program runs as its model, and
   `|y - Q| ≤ 2^-51·Q` in every mode for both reductions, with `y = Q` at `r = 0`.
 - **The accuracy of Q** (`CR/Poly.lean`): `|Q - 2^x| ≤ 19·2^-54·2^x`, from the polynomial within

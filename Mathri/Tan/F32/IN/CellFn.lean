@@ -53,7 +53,7 @@ def tcpInVIR (H : ExHash) (E : List (Nat × Nat)) (k : Exp [.u32, .u32, .f32] .f
     .note (.rem "Exceptions, by a perfect hash on ax: the listed value z replaces the kernel's,") <|
     .note (.rem "with the sign of x.") <|
     .ite (.eq (.table "" (cpKeys H E) (cpSlotIR H)) (v# 0))
-      (.let_ "z" (.ofBits64 (.table "" (cpVals H E) (cpSlotIR H)))
+      (.let_ "z" (.ofBits64 (cpValIR H E))
         (.let_ "nz" (.neg64 (v# 0))
           (.ite (.eq (.shr (v# 3) 31) (.word 1#32)) (v# 0) (v# 1)))) k
 
@@ -121,7 +121,7 @@ private theorem tcpInVIR_evalM0 (m : Mode) {H : ExHash} {E : List (Nat × Nat)}
   | cons p l =>
     have hlt := H.slot_lt hb ax
     have hs : (ax * H.mul) >>> (32 - H.bits) = H.slot ax := rfl
-    simp only [tcpInVIR, cpSlotIR, Exp.evalM, Env.get, hs, cpKeys_length, cpVals_length,
+    simp only [tcpInVIR, cpSlotIR, Exp.evalM, Env.get, hs, cpKeys_length, cpValIR_evalM m _ hb,
       Nat.mod_eq_of_lt hlt, decide_eq_true_eq]
     by_cases hk : (cpKeys H (p :: l)).getD (H.slot ax).toNat 0 = ax
     · rw [ite_eq_left hk] at hL
