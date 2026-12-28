@@ -1065,7 +1065,7 @@ def tanpif : Fam where
 /-- `p0` is `cr`'s table with a quadratic (`Mathri.FastM.tail2F`). The work versions
 `Mathri.Exp2.F32.P0.GenDir` (`cr` inside the family's ends) are what `p0`, `p1`, `p6`, `p16` and the
 FMA-free `p6`, `p16` run outside round-to-nearest (`altModes32`, `altModes32NoFma`).
-Without FMA the scalar `p16` and `p20` are the programs of the SPMD versions under other names
+Without FMA the scalar `p0`, `p16` and `p20` are the programs of the SPMD versions under other names
 (`Mathri.Exp2.F32.P0.GenDirScalar`), which run `GenDirScalar.noFma` outside round-to-nearest. -/
 def exp2f : Fam where
   F := Exp2.exp2f
@@ -1082,9 +1082,10 @@ def exp2f : Fam where
       (prog Exp2.ofExp2f Exp2.F32.P20.Gen.p20NoFma),
     rungAt (.p 16) (prog Exp2.ofExp2f Exp2.F32.P0.GenDirScalar.p16)
       (prog Exp2.ofExp2f Exp2.F32.P16.NoFma.certified),
-    rungAt (.p 6) (prog Exp2.ofExp2f Exp2.F32.P0.NoFma.certified)
+    rungAt (.p 6) (prog Exp2.ofExp2f Exp2.F32.P0.GenDirScalar.p0)
       (prog Exp2.ofExp2f Exp2.F32.P6.NoFma.certified),
-    prog Exp2.ofExp2f Exp2.F32.P0.NoFma.certified,
+    rungAt (.p 0) (prog Exp2.ofExp2f Exp2.F32.P0.GenDirScalar.p0)
+      (prog Exp2.ofExp2f Exp2.F32.P0.NoFma.certified),
     rungAt .cr (prog Exp2.ofExp2fCR Exp2.F32.QuickInst.crNoFma) (prog Exp2.ofExp2fCR Exp2.F32.CR.NoFma.cr)]
   work := [prog Exp2.ofExp2f Exp2.F32.P0.GenDir.certified]
   workNoFma := [prog Exp2.ofExp2f Exp2.F32.P0.GenDir.noFma,
@@ -2668,7 +2669,11 @@ def sinh : Fam where
     prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP5,
     prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0,
     prog Sinh.ofSinhCR Sinh.F64.QuickInst.sinhCR]
-  ladderNoFma := [
+  -- on the Apple M4 in round-to-nearest the lanes of `p0` take 0.16 to 0.55 of the time of `p2`'s on
+  -- log-uniform inputs, and at 8 lanes up to a quarter more on typical ones; on x86 they were not compared
+  ladderNoFma := [prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0NoFma,
+    prog Sinh.ofSinhCR Sinh.F64.QuickInst.sinhCRNoFma]
+  ladderNoFmaX86 := [
     rungAt (.p 2) (prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0NoFma)
       (prog Sinh.ofSinh Sinh.F64.P2.NoFma.sinh_p2NoFma),
     prog Sinh.ofSinh Sinh.F64.QuickInst.sinhP0NoFma,
@@ -2696,7 +2701,11 @@ def tanh : Fam where
     prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP2,
     prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0,
     prog Sinh.ofTanhCR Sinh.F64.QuickInst.tanhCR]
-  ladderNoFma := [
+  -- on the Apple M4 in round-to-nearest the lanes of `p0` take 0.16 to 0.55 of the time of `p2`'s on
+  -- log-uniform inputs, and at 8 lanes up to a quarter more on typical ones; on x86 they were not compared
+  ladderNoFma := [prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0NoFma,
+    prog Sinh.ofTanhCR Sinh.F64.QuickInst.tanhCRNoFma]
+  ladderNoFmaX86 := [
     rungAt (.p 2) (prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0NoFma)
       (prog Sinh.ofTanh Sinh.F64.P2.NoFma.tanh_p2NoFma),
     prog Sinh.ofTanh Sinh.F64.QuickInst.tanhP0NoFma,
@@ -3864,7 +3873,6 @@ def anyModes32NoFma : List AnyMode32 :=
      "Mathri.Cbrt.F32.P2.Gen.noFma_any",
    Exp2.anyExp2f Exp2.F32.P0.NoFma.certified Exp2.F32.P0.NoFma.any
      "Mathri.Exp2.F32.P0.NoFma.any",
-   Exp.anyExpf Exp.F32.P0.NoFma.certified Exp.F32.P0.NoFma.any "Mathri.Exp.F32.P0.NoFma.any",
    Exp2.anyExp2f Exp2.F32.P0.GenDir.noFma Exp2.F32.P0.GenDir.noFma_any
      "Mathri.Exp2.F32.P0.GenDir.noFma_any" (some "Mathri.TMD.exp2f_cell"),
    Exp2.anyExp2f Exp2.F32.P0.GenDirScalar.noFma Exp2.F32.P0.GenDirScalar.noFma_any
@@ -5113,6 +5121,16 @@ def altModes32NoFma : List AltMode32 :=
    Asinh.altAtanhf Asinh.F32.P16.NoFma.atanhf_p16NoFma Asinh.F32.P0.Inst.atanhf_p0NoFma
      Asinh.F32.P0.Inst.atanhf_p0NoFma_any "Mathri.Asinh.F32.P0.Inst.atanhf_p0NoFma_any"
      Asinh.F32.P16.NoFma.atanhf_p16NoFma_any "Mathri.Asinh.F32.P16.NoFma.atanhf_p16NoFma_any",
+   Exp2.altExp2f Exp2.F32.P0.GenDirScalar.p0 Exp2.F32.P0.GenDirScalar.noFma
+     Exp2.F32.P0.GenDirScalar.noFma_any
+     "Mathri.Exp2.F32.P0.GenDirScalar.noFma_any"
+     (Exp2.exp2f_alt _ _ Exp2.F32.P0.GenDirScalar.noFma_any (by decide))
+     "Mathri.Exp2.exp2f_alt" (some "Mathri.TMD.exp2f_cell"),
+   Exp.altExpf Exp.F32.P0.NoFma.certified Exp.F32.P0.GenDirScalar.noFma
+     Exp.F32.P0.GenDirScalar.noFma_any
+     "Mathri.Exp.F32.P0.GenDirScalar.noFma_any"
+     (Exp.expf_alt _ _ Exp.F32.P0.GenDirScalar.noFma_any (by decide))
+     "Mathri.Exp.expf_alt" (some "Mathri.TMD.expf_cell"),
    Exp2.altExp2f Exp2.F32.P0.GenDirScalar.p16 Exp2.F32.P0.GenDirScalar.noFma
      Exp2.F32.P0.GenDirScalar.noFma_any
      "Mathri.Exp2.F32.P0.GenDirScalar.noFma_any"
@@ -5566,6 +5584,7 @@ def library : Entries where
   altDirs64NoFma := Registry.AnyNoFma.dirs
   altInsNoFma := Registry.AnyNoFma.ins ++ [Atan.F32.IN.AnyCr.asinf_in, Atan.F32.IN.AnyCr.acosf_in]
   tryInsNoFma := Registry.AnyNoFma.tryIns
+  tryInsNoFmaF := Registry.AnyNoFma.tryInsF
   tryDirsNoFma := Registry.AnyNoFma.tryDirs ++ [Atan2.Any.atan2fDirNoFma,
     Atanpi.F32.Any.atan2pifDirNoFma, Pow.F32.Any.NoFma.powfDir, Pow.F32.Any.NoFma.powrfDir,
     Hypot.F32.AnyMode.Inst.altDir]
@@ -5575,4 +5594,3 @@ def library : Entries where
   switchLanesNoFma := Registry.AnyNoFma.switchLanes
 
 end Mathri.Registry
-  tryInsNoFmaF := Registry.AnyNoFma.tryInsF

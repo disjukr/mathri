@@ -1,5 +1,5 @@
 /-
-`mathri_exp2f_p0_dir_scalar`: the FMA-free program that `mathri_exp2f_p16_scalar` and `_p20_scalar` run outside
+`mathri_exp2f_p0_dir_scalar`: the FMA-free program that `mathri_exp2f_p0_scalar`, `_p16_scalar` and `_p20_scalar` run outside
 round-to-nearest. It is the correctly rounded `QuickInst.crNoFma` with the family's ends after its slow path
 by selects (`Mathri.Exp2.e2SelFn`); its hot path stays as it is. Faithful in every mode.
 -/
@@ -11,6 +11,7 @@ public import Mathri.Exp2.F32.QuickInst
 public import Mathri.Exp2.F32.AnyMode.CRSel
 public import Mathri.Exp2.F32.P16.NoFma
 public import Mathri.Exp2.F32.P20.Gen
+public import Mathri.Exp2.F32.P0.NoFma
 import Mathri.F32.Class
 
 @[expose] public section
@@ -59,6 +60,12 @@ theorem noFma_any (m : Mode) : Exp2Spec32 (noFma.fn.runM m) 0 := spec m
 
 /-! The scalar `p16` and `p20`: the programs of the SPMD versions under other names, so that
 scalar code can take `noFma` outside round-to-nearest. -/
+
+def p0 : CertifiedExp2f where
+  fn := { P0.NoFma.certified.fn with name := "mathri_exp2f_p0_scalar" }
+  p := P0.NoFma.certified.p
+  theorem_ := P0.NoFma.certified.theorem_
+  sound := P0.NoFma.certified.sound
 
 def p16 : CertifiedExp2f where
   fn := { P16.NoFma.certified.fn with name := "mathri_exp2f_p16_scalar" }

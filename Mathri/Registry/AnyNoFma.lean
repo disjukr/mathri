@@ -180,7 +180,8 @@ def modes : List AltMode64 :=
     Log2p1.F64.AnyMode.NoFma.Inst.p12, Log2p1.F64.AnyMode.NoFma.Inst.p28,
     Log10p1.F64.AnyMode.NoFma.Inst.p0, Log10p1.F64.AnyMode.NoFma.Inst.p5,
     Log10p1.F64.AnyMode.NoFma.Inst.p12, Log10p1.F64.AnyMode.NoFma.Inst.p28,
-    Sinh.F64.AnyMode.NoFma.TanhInst.tanh_p0, Sinh.F64.AnyMode.NoFma.TanhInst.tanh_p2,
+    Sinh.F64.AnyMode.NoFma.Inst.sinh_p2, Sinh.F64.AnyMode.NoFma.TanhInst.tanh_p0,
+    Sinh.F64.AnyMode.NoFma.TanhInst.tanh_p2,
     Exp2m1.F64.AnyMode.NoFma.Inst.p0, Exp2m1.F64.AnyMode.NoFma.Inst.p9,
     Exp2m1.F64.AnyMode.NoFma.Inst.p10, Exp10m1.F64.AnyMode.NoFma.Inst.p0,
     Exp10m1.F64.AnyMode.NoFma.Inst.p8, Exp10m1.F64.AnyMode.NoFma.Inst.p9]

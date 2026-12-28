@@ -13,6 +13,7 @@ public import Mathri.Promise.AltDir64
 public import Mathri.Exp2.F64.AnyMode.NoFma.Ends
 public import Mathri.Sinh.F64.AnyMode.Inst
 public import Mathri.Sinh.F64.QuickInst
+public import Mathri.Sinh.F64.P2.NoFma
 public import Mathri.Exp.F64.AnyMode.Spec
 public import Mathri.Expm1.F64.AnyMode.NoFma.Inst
 import Mathri.Sinh.F64.AnyMode.NoFma.Huge
@@ -236,6 +237,14 @@ def sinh_p0 : AltMode64 :=
     fun m hm => sinh_alt64_nf le_rfl Sinh.F64.QuickInst.sinhP0NoFma.sound (fun m hm x hx => by
       unfold anySinh; rw [shaNfFn_runM]; exact shaNf_spec hm hx) m hm,
     "Mathri.Sinh.F64.AnyMode.NoFma.Inst.sinh_p0"⟩
+
+/-- `mathri_sinh_p2`, a name of x86, outside round-to-nearest. -/
+def sinh_p2 : AltMode64 :=
+  ⟨sinh, sinhOn64, fun _ a => by cases a <;> exact Iff.rfl, ofSinh Sinh.F64.P2.NoFma.sinh_p2NoFma,
+    anySinh "mathri_sinh_p2_any", wAll,
+    fun m hm => sinh_alt64_nf (by decide) Sinh.F64.P2.NoFma.sinh_p2NoFma.sound (fun m hm x hx => by
+      unfold anySinh; rw [shaNfFn_runM]; exact shaNf_spec hm hx) m hm,
+    "Mathri.Sinh.F64.AnyMode.NoFma.Inst.sinh_p2"⟩
 
 /-- `2^-960`: below it the test is not proved. -/
 def wCrLo : BitVec 64 := 0x03f0000000000000#64
