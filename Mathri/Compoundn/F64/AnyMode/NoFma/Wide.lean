@@ -113,7 +113,7 @@ structure XOK (x : Binary64) : Prop where
   mag : ((word64 x &&& wMag) - 0x3cd0000000000000#64).toNat < (0x3b40000000000000#64).toNat
   lt : (word64 x).toNat < (0xbff0000000000000#64).toNat
 
-private theorem gd_spec {m : Mode} {pool : Nat → Binary32} {x : Binary64} {n : BitVec 64}
+theorem gd_spec {m : Mode} {pool : Nat → Binary32} {x : Binary64} {n : BitVec 64}
     (h : cnGd.evalM m pool (.cons n (.cons x .nil)) = true) : XOK x ∧ n ≠ 0#64 := by
   simp only [cnGd, Exp.evalM, Env.get, decide_eq_true_eq] at h
   by_cases a : ((word64 x &&& wMag) - 0x3cd0000000000000#64).toNat < (0x3b40000000000000#64).toNat <;>
@@ -122,7 +122,7 @@ private theorem gd_spec {m : Mode} {pool : Nat → Binary32} {x : Binary64} {n :
   all_goals first | exact ⟨⟨a, b⟩, c⟩ | exact absurd h (by decide)
 
 /-- The guard of the fast path, on `x` and an exponent up to `2^53`. -/
-private theorem dom_of {x : Binary64} {k : BitVec 64} (G : XOK x)
+theorem dom_of {x : Binary64} {k : BitVec 64} (G : XOK x)
     (hk : (k + w53).toNat < (0x40000000000001#64).toNat) (k0 : k ≠ 0#64) : cnDom x k = true := by
   have a := G.mag
   have b := G.lt
@@ -133,7 +133,7 @@ private theorem dom_of {x : Binary64} {k : BitVec 64} (G : XOK x)
   simp only [a, b, hk, k0, ite_true, ite_false, BitVec.or_self]
 
 /-- What the kernel is given. -/
-private theorem x_in (md : Mode) {x : Binary64} (G : XOK x) :
+theorem x_in (md : Mode) {x : Binary64} (G : XOK x) :
     Fin64 x ∧ -1 < val x ∧ val x ≠ 0 ∧
       InLm (Real.logb 2 (1 + val x)) (rC md false T0 x) (s0M md T0 (xM md x)) (llC md false T0 x) := by
   obtain ⟨fx, x1, x0, -, -, -, -, -, H⟩ := compoundn_red md false (dom_of (k := 1#64) G (by decide) (by decide))
@@ -224,49 +224,40 @@ private theorem endNaN (cr : Bool) (m : Mode) :
     ExecFloat.Binary.isNaN (endV cr m nanD (d64 0) (d64 0)) = true := by
   cases cr <;> cases m <;> decide +kernel
 
-/-- Under `cnGd`: a sure result, or the ending of the kernel's `h + l`. -/
-private theorem kern_cases (cr : Bool) (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n : BitVec 64}
-    (G : XOK x) (n0 : n ≠ 0#64)
-    (h : ExecFloat.Binary.isNaN ((kernIR cr).evalM m pool (.cons n (.cons x .nil))) = false) :
-    (∃ (th : Binary64) (X : ℝ), (ExecFloat.Binary.toNatBits th < 2 ^ 63 → 1076 ≤ X) ∧
-        (¬ ExecFloat.Binary.toNatBits th < 2 ^ 63 → X ≤ -1076) ∧ (1 + val x) ^ n.toInt = (2 : ℝ) ^ X ∧
-        (kernIR cr).evalM m pool (.cons n (.cons x .nil)) = sureV cr m th) ∨
-      ∃ (X : ℝ) (h l tl : Binary64), (2 : ℝ) ^ X = (1 + val x) ^ n.toInt ∧ KerOK false X h l tl ∧
-        (kernIR cr).evalM m pool (.cons n (.cons x .nil)) = endV cr m h l tl := by
-  have nn : ExecFloat.Binary.isNaN (nanD) = true := by decide +kernel
-  obtain ⟨fx, x1, -, H⟩ := x_in m G
+/-- **In the kernel's range**, `|n| ≤ 2^53`: `h + l` stands for `(1 + x)^n`. -/
+theorem kern_ok (m : Mode) {x : Binary64} {n : BitVec 64} (G : XOK x) (n0 : n ≠ 0#64)
+    (b : ¬ w54.toNat < (n + w53).toNat)
+    (hr : kRange (thC m x n) (kTl m false (cvt64M m n) (rC m false T0 x) (s0M m T0 (xM m x))
+      (llC m false T0 x))) :
+    ∃ X : ℝ, (2 : ℝ) ^ X = (1 + val x) ^ n.toInt ∧ KerOK false X
+      (kH E256 m false (cvt64M m n) (rC m false T0 x) (s0M m T0 (xM m x)) (llC m false T0 x))
+      (kL E256 m false (cvt64M m n) (rC m false T0 x) (s0M m T0 (xM m x)) (llC m false T0 x))
+      (kTl m false (cvt64M m n) (rC m false T0 x) (s0M m T0 (xM m x)) (llC m false T0 x)) := by
+  obtain ⟨-, x1, -, -⟩ := x_in m G
+  have p : 0 < 1 + val x := by linarith only [x1]
+  have d : cnDom x n = true := by
+    refine dom_of G ?_ n0
+    unfold w54 at b
+    rw [show (0x40000000000000#64).toNat = 2 ^ 54 from rfl] at b
+    rw [show (0x40000000000001#64).toNat = 2 ^ 54 + 1 from rfl]; omega
+  obtain ⟨-, -, -, -, fy, vy, y1, y2, H'⟩ := compoundn_red m false d
+  have e : (2 : ℝ) ^ (val (cvt64M m n) * Real.logb 2 (1 + val x)) = (1 + val x) ^ n.toInt := by
+    rw [vy, mul_comm, Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) p,
+      Real.rpow_intCast]
+  exact ⟨_, e, ker_spec m false H' fy y1 y2
+    (X := val (cvt64M m n) * Real.logb 2 (1 + val x)) (by rw [sub_self, abs_zero]; positivity) hr⟩
+
+/-- **A sure overflow or underflow**: `(1 + x)^n` is `2^X` past the range, on the side of `th`. -/
+theorem sure_ok (m : Mode) {x : Binary64} {n : BitVec 64} (G : XOK x) (n0 : n ≠ 0#64)
+    (hs : SureW (thC m x n)) :
+    ∃ X : ℝ, (ExecFloat.Binary.toNatBits (thC m x n) < 2 ^ 63 → 1076 ≤ X) ∧
+      (¬ ExecFloat.Binary.toNatBits (thC m x n) < 2 ^ 63 → X ≤ -1076) ∧ (1 + val x) ^ n.toInt = (2 : ℝ) ^ X := by
+  obtain ⟨-, x1, -, H⟩ := x_in m G
   have p : 0 < 1 + val x := by linarith only [x1]
   have eX : ∀ t : ℝ, (2 : ℝ) ^ (t * Real.logb 2 (1 + val x)) = (1 + val x) ^ t := fun t => by
     rw [mul_comm, Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) p]
   have eZ : (2 : ℝ) ^ ((n.toInt : ℝ) * Real.logb 2 (1 + val x)) = (1 + val x) ^ n.toInt := by
     rw [eX, Real.rpow_intCast]
-  rw [kern_evalM] at h ⊢
-  have small : ¬ w54.toNat < (n + w53).toNat → cnDom x n = true := fun b => by
-    refine dom_of G ?_ n0
-    unfold w54 at b
-    rw [show (0x40000000000000#64).toNat = 2 ^ 54 from rfl] at b
-    rw [show (0x40000000000001#64).toNat = 2 ^ 54 + 1 from rfl]; omega
-  by_cases hr : kRange (thC m x n) (kTl m false (cvt64M m n) (rC m false T0 x) (s0M m T0 (xM m x))
-      (llC m false T0 x))
-  · rw [ite_eq_left hr] at h ⊢
-    by_cases b : w54.toNat < (n + w53).toNat
-    · rw [ite_eq_left b, nn] at h; exact absurd h (by simp)
-    rw [ite_eq_right b]
-    obtain ⟨-, -, -, -, fy, vy, y1, y2, H'⟩ := compoundn_red m false (small b)
-    have e : (2 : ℝ) ^ (val (cvt64M m n) * Real.logb 2 (1 + val x)) = (1 + val x) ^ n.toInt := by
-      rw [vy, eZ]
-    have K := ker_spec m false H' fy y1 y2
-      (X := val (cvt64M m n) * Real.logb 2 (1 + val x)) (by rw [sub_self, abs_zero]; positivity) hr
-    exact .inr ⟨_, _, _, _, e, K, rfl⟩
-  rw [ite_eq_right hr] at h ⊢
-  by_cases hs : SureW (thC m x n)
-  swap
-  · rw [ite_eq_right hs] at h
-    split_ifs at h
-    · rw [nn] at h; exact absurd h (by simp)
-    · rw [endNaN] at h; exact absurd h (by simp)
-  rw [ite_eq_left hs]
-  refine .inl ?_
   obtain ⟨fy, vy⟩ := cvt64M_spec m n
   have nz : |(n.toInt : ℝ)| ≤ 2 ^ 63 := by
     have h1 := n.toInt_lt
@@ -297,7 +288,7 @@ private theorem kern_cases (cr : Bool) (m : Mode) (pool : Nat → Binary32) {x :
     rw [abs_sub_comm (n.toInt : ℝ)] at t
     linarith only [t, ye, n1]
   obtain ⟨q1, q2⟩ := abs_le.1 P
-  refine ⟨thC m x n, n.toInt * L, ?_, ?_, ?_, rfl⟩
+  refine ⟨n.toInt * L, ?_, ?_, ?_⟩
   · intro h
     have a := up h
     rw [abs_of_nonneg (le_trans (by norm_num) a)] at q2
@@ -307,6 +298,36 @@ private theorem kern_cases (cr : Bool) (m : Mode) (pool : Nat → Binary32) {x :
     rw [abs_of_nonpos (a.trans (by norm_num))] at q1
     linarith only [a, q1]
   · rw [hL, eZ]
+
+/-- Under `cnGd`: a sure result, or the ending of the kernel's `h + l`. -/
+private theorem kern_cases (cr : Bool) (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n : BitVec 64}
+    (G : XOK x) (n0 : n ≠ 0#64)
+    (h : ExecFloat.Binary.isNaN ((kernIR cr).evalM m pool (.cons n (.cons x .nil))) = false) :
+    (∃ (th : Binary64) (X : ℝ), (ExecFloat.Binary.toNatBits th < 2 ^ 63 → 1076 ≤ X) ∧
+        (¬ ExecFloat.Binary.toNatBits th < 2 ^ 63 → X ≤ -1076) ∧ (1 + val x) ^ n.toInt = (2 : ℝ) ^ X ∧
+        (kernIR cr).evalM m pool (.cons n (.cons x .nil)) = sureV cr m th) ∨
+      ∃ (X : ℝ) (h l tl : Binary64), (2 : ℝ) ^ X = (1 + val x) ^ n.toInt ∧ KerOK false X h l tl ∧
+        (kernIR cr).evalM m pool (.cons n (.cons x .nil)) = endV cr m h l tl := by
+  have nn : ExecFloat.Binary.isNaN (nanD) = true := by decide +kernel
+  rw [kern_evalM] at h ⊢
+  by_cases hr : kRange (thC m x n) (kTl m false (cvt64M m n) (rC m false T0 x) (s0M m T0 (xM m x))
+      (llC m false T0 x))
+  · rw [ite_eq_left hr] at h ⊢
+    by_cases b : w54.toNat < (n + w53).toNat
+    · rw [ite_eq_left b, nn] at h; exact absurd h (by simp)
+    rw [ite_eq_right b]
+    obtain ⟨X, e, K⟩ := kern_ok m G n0 b hr
+    exact .inr ⟨_, _, _, _, e, K, rfl⟩
+  rw [ite_eq_right hr] at h ⊢
+  by_cases hs : SureW (thC m x n)
+  swap
+  · rw [ite_eq_right hs] at h
+    split_ifs at h
+    · rw [nn] at h; exact absurd h (by simp)
+    · rw [endNaN] at h; exact absurd h (by simp)
+  rw [ite_eq_left hs]
+  obtain ⟨X, u, l, e⟩ := sure_ok m G n0 hs
+  exact .inl ⟨thC m x n, X, u, l, e, rfl⟩
 
 /-! ## Outside the guard -/
 
@@ -338,7 +359,7 @@ private theorem nextIR_evalM (m : Mode) (pool : Nat → Binary32) (x : Binary64)
   · simp only [c, ite_false]; rfl
 
 /-- What `tinyC` gives. -/
-private theorem tiny_spec (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n : BitVec 64}
+theorem tiny_spec (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n : BitVec 64}
     (h : tinyC.evalM m pool (.cons n (.cons x .nil)) = true) :
     Fin64 x ∧ val x ≠ 0 ∧ n ≠ 0#64 ∧ -1 < val x ∧
       (upC x n = true → 1 < (1 + val x) ^ n.toInt ∧ (1 + val x) ^ n.toInt < 1 + 1 / 2 ^ 55) ∧
@@ -521,7 +542,7 @@ private theorem tiny_spec (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n
     field_simp
 
 /-- What `hugeC` gives. -/
-private theorem huge_spec (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n : BitVec 64}
+theorem huge_spec (m : Mode) (pool : Nat → Binary32) {x : Binary64} {n : BitVec 64}
     (h : hugeC.evalM m pool (.cons n (.cons x .nil)) = true) :
     Fin64 x ∧ val x ≠ 0 ∧ n ≠ 0#64 ∧ -1 < val x ∧
       ∃ X : ℝ, (1 + val x) ^ n.toInt = (2 : ℝ) ^ X ∧ (n.toNat < 2 ^ 63 → 1076 ≤ X) ∧

@@ -1154,7 +1154,8 @@ structure AltInRef where
 
 def altInRefs : List AltInRef :=
   reg.altInsNoFma.map (fun a => ⟨a.F.progs, a.fn, .all, a.theorem_⟩) ++
-    reg.tryInsNoFma.map fun a => ⟨a.F.progs, a.fn, .notNaNIn, a.theorem_⟩
+    reg.tryInsNoFma.map (fun a => ⟨a.F.progs, a.fn, .notNaNIn, a.theorem_⟩) ++
+    reg.tryInsNoFmaF.map fun a => ⟨a.F.progs, a.fn, .notNaNIn, a.theorem_⟩
 
 /-- The FMA-free interval version `p` with the program of an entry of `Mathri.Registry.altInsNoFma` outside
 round-to-nearest, in place of the rounding-mode guard: another program of the family that encloses in every
@@ -1163,7 +1164,9 @@ it but for the arguments it leaves to the change of mode. -/
 def withAltIn (p : Prog) : Except String Prog := do
   let some ⟨k, fn, dom, thm⟩ := altInRefs.find? (fun a => a.k.name a.fn == p.name) | return p
   if k.hasFma fn then throw s!"{p.name}: in Registry.altInsNoFma or tryInsNoFma with a program that uses FMA"
-  if k.hasFail fn != p.fails then throw s!"{p.name}: in Registry.altInsNoFma, one program can fail, one not"
+  -- a program that leaves arguments to `p`'s own may be one that cannot fail (`Mathri.TryInF`)
+  if k.hasFail fn != p.fails && !(dom matches .notNaNIn && p.fails) then
+    throw s!"{p.name}: in Registry.altInsNoFma, one program can fail, one not"
   if !p.ival then
     throw s!"{p.name}: in Registry.altInsNoFma or tryInsNoFma, but no interval version"
   let g := InKind.rename k fn (anyName p.name)
@@ -1977,6 +1980,9 @@ def check : IO (Option Checked) := do
   for a in reg.tryInsNoFma do
     if !progs.any (fun q => q.nfAltIn.isSome && q.name == a.F.progs.name a.fn) then
       fail s!"Registry.tryInsNoFma: {a.F.progs.name a.fn} reaches no program"
+  for a in reg.tryInsNoFmaF do
+    if !progs.any (fun q => q.nfAltIn.isSome && q.name == a.F.progs.name a.fn) then
+      fail s!"Registry.tryInsNoFmaF: {a.F.progs.name a.fn} reaches no program"
   let names := progs.map (·.name)
   for n in names do
     if (names.filter (· == n)).size > 1 then fail s!"{n}: two programs of that name"

@@ -100,7 +100,7 @@ def negN (x : Binary64) (n : BitVec 64) : Bool := (word64 x).msb && n.getLsbD 0
 def flipB (neg : Bool) (w : Binary64) : Binary64 :=
   if neg then ExecFloat.Binary.ofNatBits (word64 w ^^^ 0x8000000000000000#64).toNat else w
 
-private theorem sw_and (x : Binary64) (n : BitVec 64) :
+theorem sw_and (x : Binary64) (n : BitVec 64) :
     (word64 x &&& (n <<< 63)) &&& wSgn = if negN x n then wSgn else 0#64 := by
   have e : ∀ a b : BitVec 64, (a &&& (b <<< 63)) &&& wSgn = if a.msb && b.getLsbD 0 then wSgn else 0#64 := by
     intro a b
@@ -123,7 +123,7 @@ private theorem sw_and (x : Binary64) (n : BitVec 64) :
       · rw [BitVec.getLsbD_zero]
   exact e _ _
 
-private theorem flip_word (x : Binary64) (n : BitVec 64) (w : Binary64) :
+theorem flip_word (x : Binary64) (n : BitVec 64) (w : Binary64) :
     (ExecFloat.Binary.ofNatBits (word64 w ^^^ ((word64 x &&& (n <<< 63)) &&& wSgn)).toNat : Binary64) =
       flipB (negN x n) w := by
   rw [sw_and]
@@ -135,7 +135,7 @@ private theorem flip_word (x : Binary64) (n : BitVec 64) (w : Binary64) :
       rw [word64, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (toNatBits_lt64 w)]
     rw [this, ExecFloat.Binary.ofNatBits_toNatBits]
 
-private theorem flipB_val (neg : Bool) {w : Binary64} (f : Fin64 w) :
+theorem flipB_val (neg : Bool) {w : Binary64} (f : Fin64 w) :
     Fin64 (flipB neg w) ∧ val (flipB neg w) = sg neg (val w) := by
   unfold flipB
   cases neg
@@ -147,7 +147,7 @@ private theorem flipB_val (neg : Bool) {w : Binary64} (f : Fin64 w) :
     exact this
 
 /-- The kernel's `h + l`, signed, for the signed value. -/
-private theorem sgOK_flip {X : ℝ} {h l tl : Binary64} (K : KerOK false X h l tl) (neg : Bool) :
+theorem sgOK_flip {X : ℝ} {h l tl : Binary64} (K : KerOK false X h l tl) (neg : Bool) :
     SgOK false (sg neg ((2 : ℝ) ^ X)) (flipB neg h) (flipB neg l) tl := by
   have S := K.toSg rfl
   obtain ⟨fh, vh⟩ := flipB_val neg K.fh
@@ -167,7 +167,7 @@ private theorem sgOK_flip {X : ℝ} {h l tl : Binary64} (K : KerOK false X h l t
   · rw [vl, a, a]; exact S.l_le
 
 /-- `x^n` from `|x|^n`. -/
-private theorem zpow_sign {x : Binary64} (fx : Fin64 x) (_ : val x ≠ 0) (n : BitVec 64) :
+theorem zpow_sign {x : Binary64} (fx : Fin64 x) (_ : val x ≠ 0) (n : BitVec 64) :
     val x ^ n.toInt = sg (negN x n) (|val x| ^ n.toInt) := by
   have W := val_word_sign x fx
   have w : (word64 x).toNat = ExecFloat.Binary.toNatBits x := by
@@ -194,11 +194,11 @@ private theorem zpow_sign {x : Binary64} (fx : Fin64 x) (_ : val x ≠ 0) (n : B
 /-- `|x|`. -/
 def axV (x : Binary64) : Binary64 := ExecFloat.Binary.ofNatBits (word64 x &&& wMag).toNat
 
-private theorem axV_eq (x : Binary64) : axV x = ExecFloat.Binary.abs x := by
+theorem axV_eq (x : Binary64) : axV x = ExecFloat.Binary.abs x := by
   unfold axV
   rw [abs_eq_word, word64, wMag, word64_abs_toNat]
 
-private theorem word_axV (x : Binary64) : word64 (axV x) = word64 x &&& wMag := by
+theorem word_axV (x : Binary64) : word64 (axV x) = word64 x &&& wMag := by
   rw [axV_eq]
   apply BitVec.eq_of_toNat_eq
   rw [word64, word64, wMag, word64_abs_toNat, BitVec.toNat_ofNat, toNatBits_abs64, Nat.mod_eq_of_lt]
@@ -210,7 +210,7 @@ structure GdOK (x : Binary64) (n : BitVec 64) : Prop where
   ne1 : word64 x &&& wMag ≠ wOneW
   n0 : n ≠ 0#64
 
-private theorem gd_spec {m : Mode} {pool : Nat → Binary32} {x : Binary64} {n : BitVec 64}
+theorem gd_spec {m : Mode} {pool : Nat → Binary32} {x : Binary64} {n : BitVec 64}
     (h : pownGd.evalM m pool (.cons n (.cons x .nil)) = true) : GdOK x n := by
   simp only [pownGd, Exp.evalM, Env.get, decide_eq_true_eq] at h
   by_cases a : ((word64 x &&& wMag) - 0x0010000000000000#64).toNat < (0x7fe0000000000000#64).toNat <;>
@@ -219,7 +219,7 @@ private theorem gd_spec {m : Mode} {pool : Nat → Binary32} {x : Binary64} {n :
   all_goals first | exact ⟨a, b, c⟩ | exact absurd h (by decide)
 
 /-- The guard of the fast path of `pown`, on `|x|` and an exponent up to `2^53`. -/
-private theorem dom_ax {x : Binary64} {n k : BitVec 64} (G : GdOK x n)
+theorem dom_ax {x : Binary64} {n k : BitVec 64} (G : GdOK x n)
     (hk : (k + w53).toNat < (0x40000000000001#64).toNat) (k0 : k ≠ 0#64) : pownDom (axV x) k = true := by
   change Mathri.Pow.pq64FastNCRW (word64 (axV x)) k = true
   rw [word_axV]
@@ -231,7 +231,7 @@ private theorem dom_ax {x : Binary64} {n k : BitVec 64} (G : GdOK x n)
     ite_false, BitVec.or_self]
 
 /-- What `|x|` gives the kernel. -/
-private theorem ax_in (md : Mode) {x : Binary64} {n : BitVec 64} (G : GdOK x n) :
+theorem ax_in (md : Mode) {x : Binary64} {n : BitVec 64} (G : GdOK x n) :
     Fin64 x ∧ val x ≠ 0 ∧ val (axV x) = |val x| ∧
       InLm (Real.logb 2 |val x|) (rM md false Tl (axV x)) (s0M md Tl (axV x)) (llM Tl (axV x)) := by
   have d := dom_ax (k := 1#64) G (by decide) (by decide)
@@ -397,75 +397,37 @@ private theorem kIRn_evalM (cr : Bool) (m : Mode) (pool : Nat → Binary32) (x :
 
 /-! ## What the programs return -/
 
-/-- The value of the program under its guard: NaN, a sure result, or the ending of the kernel. -/
-private theorem nf_cases (cr : Bool) (m : Mode) (x : Binary64) (n : BitVec 64) (name : String)
-    (h : ExecFloat.Binary.isNaN ((⟨name, nfIR cr⟩ : Fn2ND).runM m x n) = false) :
-    Fin64 x ∧ val x ≠ 0 ∧ n ≠ 0#64 ∧
-      ((∃ (up : Bool) (X : ℝ), (up = true → 1076 ≤ X) ∧ (up = false → X ≤ -1076) ∧
-          val x ^ n.toInt = sg (negN x n) ((2 : ℝ) ^ X) ∧
-          (⟨name, nfIR cr⟩ : Fn2ND).runM m x n =
-            (if cr then ExecFloat.Binary.mul (d64 (if up then wHuge (negN x n) else wMin (negN x n)))
-              (d64 (if up then wHuge false else wMin false)) m
-            else d64 (if up then (if negN x n then 0xfff0000000000000 else 0x7ff0000000000000)
-              else (if negN x n then 0x8000000000000000 else 0)))) ∨
-        ∃ h l tl : Binary64, SgOK false (val x ^ n.toInt) h l tl ∧
-          (⟨name, nfIR cr⟩ : Fn2ND).runM m x n = endV cr m h l tl) := by
-  have g : (⟨name, nfIR cr⟩ : Fn2ND).runM m x n =
-      if pownGd.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) = true
-      then (kIRn cr).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil))
-      else (nanIR (Γ := [.u64, .f64])).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) :=
-    rfl
-  have nn : ExecFloat.Binary.isNaN (nanD) = true := by decide +kernel
-  rw [g] at h ⊢
-  by_cases hd : pownGd.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) = true
-  swap
-  · rw [ite_eq_right hd] at h
-    exact absurd (h.symm.trans (show _ = true from nn)) (by simp)
-  rw [ite_eq_left hd] at h ⊢
-  have G := gd_spec hd
+/-- **In the kernel's range**, `|n| ≤ 2^53`: `h + l`, with the sign, stands for `x^n`. -/
+theorem kern_ok (m : Mode) {x : Binary64} {n : BitVec 64} (G : GdOK x n) (b : ¬ w54.toNat < (n + w53).toNat)
+    (hr : kRange (thN m x n) (kTl m false (cvt64M m n) (rM m false Tl (axV x)) (s0M m Tl (axV x))
+      (llM Tl (axV x)))) :
+    SgOK false (val x ^ n.toInt)
+      (flipB (negN x n) (kH Ex m false (cvt64M m n) (rM m false Tl (axV x)) (s0M m Tl (axV x)) (llM Tl (axV x))))
+      (flipB (negN x n) (kL Ex m false (cvt64M m n) (rM m false Tl (axV x)) (s0M m Tl (axV x)) (llM Tl (axV x))))
+      (kTl m false (cvt64M m n) (rM m false Tl (axV x)) (s0M m Tl (axV x)) (llM Tl (axV x))) := by
+  obtain ⟨fx, x0, va, -⟩ := ax_in m G
+  have k : (n + w53).toNat < (0x40000000000001#64).toNat := by
+    unfold w54 at b
+    rw [show (0x40000000000000#64).toNat = 2 ^ 54 from rfl] at b
+    rw [show (0x40000000000001#64).toNat = 2 ^ 54 + 1 from rfl]; omega
+  have d := dom_ax G k G.n0
+  obtain ⟨X, e, K⟩ := pown_ker false m d hr
+  have S := sgOK_flip K (negN x n)
+  rw [e, va, ← zpow_sign fx x0 n] at S
+  exact S
+
+/-- **A sure overflow or underflow**: `x^n` is `±2^X` past the range, on the side of `th`. -/
+theorem sure_ok (m : Mode) {x : Binary64} {n : BitVec 64} (G : GdOK x n) (hs : SureW (thN m x n)) :
+    ∃ X : ℝ, (decide (ExecFloat.Binary.toNatBits (thN m x n) < 2 ^ 63) = true → 1076 ≤ X) ∧
+      (decide (ExecFloat.Binary.toNatBits (thN m x n) < 2 ^ 63) = false → X ≤ -1076) ∧
+      val x ^ n.toInt = sg (negN x n) ((2 : ℝ) ^ X) := by
   obtain ⟨fx, x0, va, H⟩ := ax_in m G
-  refine ⟨fx, x0, G.n0, ?_⟩
   have zs := zpow_sign fx x0 n
   have a0 : 0 < |val x| := abs_pos.2 x0
   have eX : ∀ t : ℝ, (2 : ℝ) ^ (t * Real.logb 2 |val x|) = |val x| ^ t := fun t => by
     rw [mul_comm, Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) a0]
   have eZ : (2 : ℝ) ^ ((n.toInt : ℝ) * Real.logb 2 |val x|) = |val x| ^ n.toInt := by
     rw [eX, Real.rpow_intCast]
-  rw [kIRn_evalM] at h ⊢
-  simp only [] at h ⊢
-  have small : ¬ w54.toNat < (n + w53).toNat →
-      Fin64 (cvt64M m n) ∧ val (cvt64M m n) = n.toInt ∧ pownDom (axV x) n = true := by
-    intro b
-    have k : (n + w53).toNat < (0x40000000000001#64).toNat := by
-      unfold w54 at b
-      rw [show (0x40000000000000#64).toNat = 2 ^ 54 from rfl] at b
-      rw [show (0x40000000000001#64).toNat = 2 ^ 54 + 1 from rfl]; omega
-    have d := dom_ax G k G.n0
-    have hg : Mathri.Pow.F64.Fs.pownG'.evalP Mathri.Pow.F64.Fs.P0 (.cons n (.cons (axV x) .nil)) = true := d
-    have hT : Mathri.Pow.F64.Dd.ddTabOK T0 = true := Mathri.Pow.F64.CR.DdData.ok
-    obtain ⟨-, -, -, -, n2, vn⟩ := Mathri.Pow.F64.Fs.pownG'_red hT hg
-    obtain ⟨fy, vy⟩ := cvt_exact m n2 vn
-    exact ⟨fy, vy, d⟩
-  by_cases hr : kRange (thN m x n) (kTl m false (cvt64M m n) (rM m false Tl (axV x)) (s0M m Tl (axV x))
-    (llM Tl (axV x)))
-  · rw [ite_eq_left hr] at h ⊢
-    by_cases b : w54.toNat < (n + w53).toNat
-    · rw [ite_eq_left b, nn] at h; exact absurd h (by simp)
-    rw [ite_eq_right b]
-    obtain ⟨-, -, d⟩ := small b
-    obtain ⟨X, e, K⟩ := pown_ker false m d hr
-    have S := sgOK_flip K (negN x n)
-    rw [e, va, ← zs] at S
-    exact .inr ⟨_, _, _, S, rfl⟩
-  rw [ite_eq_right hr] at h ⊢
-  by_cases hs : SureW (thN m x n)
-  swap
-  · rw [ite_eq_right hs] at h
-    split_ifs at h
-    · rw [nn] at h; exact absurd h (by simp)
-    · rw [endNaN_flip] at h; exact absurd h (by simp)
-  rw [ite_eq_left hs]
-  refine .inl ?_
   obtain ⟨fy, vy⟩ := cvt64M_spec m n
   have nz : |(n.toInt : ℝ)| ≤ 2 ^ 63 := by
     have h1 := n.toInt_lt
@@ -496,7 +458,7 @@ private theorem nf_cases (cr : Bool) (m : Mode) (x : Binary64) (n : BitVec 64) (
     rw [abs_sub_comm (n.toInt : ℝ)] at t
     linarith only [t, ye, n1]
   obtain ⟨q1, q2⟩ := abs_le.1 P
-  refine ⟨decide (ExecFloat.Binary.toNatBits (thN m x n) < 2 ^ 63), n.toInt * L, ?_, ?_, ?_, ?_⟩
+  refine ⟨n.toInt * L, ?_, ?_, ?_⟩
   · intro h
     have a := up (of_decide_eq_true h)
     rw [abs_of_nonneg (le_trans (by norm_num) a)] at q2
@@ -506,7 +468,56 @@ private theorem nf_cases (cr : Bool) (m : Mode) (x : Binary64) (n : BitVec 64) (
     rw [abs_of_nonpos (a.trans (by norm_num))] at q1
     linarith only [a, q1]
   · rw [zs, hL, eZ]
-  · cases cr <;> rfl
+
+/-- The value of the program under its guard: NaN, a sure result, or the ending of the kernel. -/
+private theorem nf_cases (cr : Bool) (m : Mode) (x : Binary64) (n : BitVec 64) (name : String)
+    (h : ExecFloat.Binary.isNaN ((⟨name, nfIR cr⟩ : Fn2ND).runM m x n) = false) :
+    Fin64 x ∧ val x ≠ 0 ∧ n ≠ 0#64 ∧
+      ((∃ (up : Bool) (X : ℝ), (up = true → 1076 ≤ X) ∧ (up = false → X ≤ -1076) ∧
+          val x ^ n.toInt = sg (negN x n) ((2 : ℝ) ^ X) ∧
+          (⟨name, nfIR cr⟩ : Fn2ND).runM m x n =
+            (if cr then ExecFloat.Binary.mul (d64 (if up then wHuge (negN x n) else wMin (negN x n)))
+              (d64 (if up then wHuge false else wMin false)) m
+            else d64 (if up then (if negN x n then 0xfff0000000000000 else 0x7ff0000000000000)
+              else (if negN x n then 0x8000000000000000 else 0)))) ∨
+        ∃ h l tl : Binary64, SgOK false (val x ^ n.toInt) h l tl ∧
+          (⟨name, nfIR cr⟩ : Fn2ND).runM m x n = endV cr m h l tl) := by
+  have g : (⟨name, nfIR cr⟩ : Fn2ND).runM m x n =
+      if pownGd.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) = true
+      then (kIRn cr).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil))
+      else (nanIR (Γ := [.u64, .f64])).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) :=
+    rfl
+  have nn : ExecFloat.Binary.isNaN (nanD) = true := by decide +kernel
+  rw [g] at h ⊢
+  by_cases hd : pownGd.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil)) = true
+  swap
+  · rw [ite_eq_right hd] at h
+    exact absurd (h.symm.trans (show _ = true from nn)) (by simp)
+  rw [ite_eq_left hd] at h ⊢
+  have G := gd_spec hd
+  obtain ⟨fx, x0, -, -⟩ := ax_in m G
+  refine ⟨fx, x0, G.n0, ?_⟩
+  rw [kIRn_evalM] at h ⊢
+  simp only [] at h ⊢
+  by_cases hr : kRange (thN m x n) (kTl m false (cvt64M m n) (rM m false Tl (axV x)) (s0M m Tl (axV x))
+    (llM Tl (axV x)))
+  · rw [ite_eq_left hr] at h ⊢
+    by_cases b : w54.toNat < (n + w53).toNat
+    · rw [ite_eq_left b, nn] at h; exact absurd h (by simp)
+    rw [ite_eq_right b]
+    exact .inr ⟨_, _, _, kern_ok m G b hr, rfl⟩
+  rw [ite_eq_right hr] at h ⊢
+  by_cases hs : SureW (thN m x n)
+  swap
+  · rw [ite_eq_right hs] at h
+    split_ifs at h
+    · rw [nn] at h; exact absurd h (by simp)
+    · rw [endNaN_flip] at h; exact absurd h (by simp)
+  rw [ite_eq_left hs]
+  refine .inl ?_
+  obtain ⟨X, u, l, e⟩ := sure_ok m G hs
+  refine ⟨decide (ExecFloat.Binary.toNatBits (thN m x n) < 2 ^ 63), X, u, l, e, ?_⟩
+  cases cr <;> rfl
 
 /-- **What the faithful program returns** when it is not NaN. -/
 theorem nf_alt {p : ℤ} (hp : 0 ≤ p) {m : Mode} (hm : m = .down ∨ m = .up ∨ m = .towardZero) (x : Binary64)

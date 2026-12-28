@@ -153,6 +153,60 @@ theorem fix_of_ker (f : Bool) {md : Mode} (hm : md = .down ∨ md = .up ∨ md =
     Fin64 z ∧ |val z - V| ≤ ulp V :=
   fix_of_sg hm (K.toSg eX)
 
+/-- What the rounding tests without FMA ask of the kernel's `h + l`, with the width `zivE`. -/
+theorem nearDD_of_sg (md : Mode) {V : ℝ} {h l tl : Binary64} (K : SgOK false V h l tl) :
+    Mathri.F64.NearDD (zivE md tl) h l V (val (zivE md tl))
+      (22 / 2 ^ 53 * |val tl| + 19 / 10 / 2 ^ 60) := by
+  have lo := K.lo
+  have hi := K.hi
+  have V0 : 0 < |V| := lt_of_lt_of_le (zpow_pos (by norm_num) _) lo
+  have fa : Fin64 (ExecFloat.Binary.abs tl) := Mathri.F64.abs_fin K.ft
+  have va : val (ExecFloat.Binary.abs tl) = |val tl| := Mathri.F64.val_abs K.ft
+  have e2 : 2 * η ≤ 1 / 2 ^ 1000 := by
+    rw [η]
+    norm_num
+  have s1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 120 :=
+    one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+  obtain ⟨fA, vA⟩ : Fin64 (d64 0x3ce8000000000000) ∧ val (d64 0x3ce8000000000000) = 3 / 2 ^ 50 := by
+    have := of_decodes (w := 0x3ce8000000000000) (q := 3 / 2 ^ 50) (by decide +kernel)
+    exact ⟨this.1, by rw [d64, this.2]; norm_num⟩
+  obtain ⟨fB, vB⟩ : Fin64 (d64 0x3c40000000000000) ∧ val (d64 0x3c40000000000000) = 1 / 2 ^ 59 := by
+    have := of_decodes (w := 0x3c40000000000000) (q := 1 / 2 ^ 59) (by decide +kernel)
+    exact ⟨this.1, by rw [d64, this.2]; norm_num⟩
+  have t0 := abs_nonneg (val tl)
+  have t1 := K.tl_le
+  have one : (1 : ℝ) ≤ 2 ^ (1023 : ℤ) := one_le_zpow₀ (by norm_num) (by norm_num)
+  have b1 : |val (ExecFloat.Binary.abs tl) * val (d64 0x3ce8000000000000)| ≤ 2 ^ (1023 : ℤ) := by
+    rw [va, vA, abs_of_nonneg (by positivity)]
+    exact le_trans (by linarith only [t1, t0]) one
+  obtain ⟨fm, em⟩ := mulM_err md fa fA b1
+  rw [va, vA] at em
+  rw [abs_of_nonneg (show (0 : ℝ) ≤ |val tl| * (3 / 2 ^ 50) by positivity), u] at em
+  have em' := abs_le.1 em
+  set m1 := ExecFloat.Binary.mul (ExecFloat.Binary.abs tl) (d64 0x3ce8000000000000) md with hm1
+  have m10 : 0 ≤ val m1 + 1 / 2 ^ 59 := by linarith only [em'.1, t0, e2, s1000]
+  have b2 : |val m1 + val (d64 0x3c40000000000000)| ≤ 2 ^ (1023 : ℤ) := by
+    rw [vB, abs_of_nonneg m10]
+    exact le_trans (by linarith only [em'.2, t0, t1, e2, s1000]) one
+  obtain ⟨fE, eE⟩ := addM_err md fm fB b2
+  rw [vB, u, abs_of_nonneg m10] at eE
+  have eE' := abs_le.1 eE
+  have ez : zivE md tl = ExecFloat.Binary.add m1 (d64 0x3c40000000000000) md := rfl
+  rw [← ez] at fE eE'
+  have elo : (|val tl| * (3 / 2 ^ 50) + 1 / 2 ^ 59) * (1 - 1 / 2 ^ 50) ≤ val (zivE md tl) := by
+    linarith only [eE'.1, em'.1, e2, s1000, t0]
+  have ehi : val (zivE md tl) ≤ 1 / 2 ^ 54 := by
+    linarith only [eE'.2, em'.2, e2, s1000, t0, t1]
+  have er := K.err
+  have lr := K.l_le
+  simp only [Bool.false_eq_true, ite_false] at er
+  refine ⟨K.fh, K.fl, fE, rfl, ehi, by positivity, ?_, ?_, ?_, ?_, ?_⟩
+  · linarith only [elo, t0]
+  · exact er
+  · refine lr.trans ?_; linarith only [V0]
+  · exact lo
+  · exact hi
+
 /-- **Rounded in the mode, or NaN**, in every mode, from what the kernel gives. -/
 theorem cr_of_sg {f : Bool} (md : Mode) {V : ℝ} {h l tl : Binary64} (K : SgOK f V h l tl) :
     let z := zivV md f h l tl
@@ -171,48 +225,7 @@ theorem cr_of_sg {f : Bool} (md : Mode) {V : ℝ} {h l tl : Binary64} (K : SgOK 
   have s1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 120 :=
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
   cases f with
-  | false =>
-    obtain ⟨fA, vA⟩ : Fin64 (d64 0x3ce8000000000000) ∧ val (d64 0x3ce8000000000000) = 3 / 2 ^ 50 := by
-      have := of_decodes (w := 0x3ce8000000000000) (q := 3 / 2 ^ 50) (by decide +kernel)
-      exact ⟨this.1, by rw [d64, this.2]; norm_num⟩
-    obtain ⟨fB, vB⟩ : Fin64 (d64 0x3c40000000000000) ∧ val (d64 0x3c40000000000000) = 1 / 2 ^ 59 := by
-      have := of_decodes (w := 0x3c40000000000000) (q := 1 / 2 ^ 59) (by decide +kernel)
-      exact ⟨this.1, by rw [d64, this.2]; norm_num⟩
-    have t0 := abs_nonneg (val tl)
-    have t1 := K.tl_le
-    have one : (1 : ℝ) ≤ 2 ^ (1023 : ℤ) := one_le_zpow₀ (by norm_num) (by norm_num)
-    have b1 : |val (ExecFloat.Binary.abs tl) * val (d64 0x3ce8000000000000)| ≤ 2 ^ (1023 : ℤ) := by
-      rw [va, vA, abs_of_nonneg (by positivity)]
-      exact le_trans (by linarith only [t1, t0]) one
-    obtain ⟨fm, em⟩ := mulM_err md fa fA b1
-    rw [va, vA] at em
-    rw [abs_of_nonneg (show (0 : ℝ) ≤ |val tl| * (3 / 2 ^ 50) by positivity), u] at em
-    have em' := abs_le.1 em
-    set m1 := ExecFloat.Binary.mul (ExecFloat.Binary.abs tl) (d64 0x3ce8000000000000) md with hm1
-    have m10 : 0 ≤ val m1 + 1 / 2 ^ 59 := by linarith only [em'.1, t0, e2, s1000]
-    have b2 : |val m1 + val (d64 0x3c40000000000000)| ≤ 2 ^ (1023 : ℤ) := by
-      rw [vB, abs_of_nonneg m10]
-      exact le_trans (by linarith only [em'.2, t0, t1, e2, s1000]) one
-    obtain ⟨fE, eE⟩ := addM_err md fm fB b2
-    rw [vB, u, abs_of_nonneg m10] at eE
-    have eE' := abs_le.1 eE
-    have ez : zivE md tl = ExecFloat.Binary.add m1 (d64 0x3c40000000000000) md := rfl
-    rw [← ez] at fE eE'
-    have elo : (|val tl| * (3 / 2 ^ 50) + 1 / 2 ^ 59) * (1 - 1 / 2 ^ 50) ≤ val (zivE md tl) := by
-      linarith only [eE'.1, em'.1, e2, s1000, t0]
-    have ehi : val (zivE md tl) ≤ 1 / 2 ^ 54 := by
-      linarith only [eE'.2, em'.2, e2, s1000, t0, t1]
-    have er := K.err
-    have lr := K.l_le
-    simp only [Bool.false_eq_true, ite_false] at er
-    refine zivDDN_spec md (E := zivE md tl) (e := val (zivE md tl))
-      (B := 22 / 2 ^ 53 * |val tl| + 19 / 10 / 2 ^ 60)
-      ⟨K.fh, K.fl, fE, rfl, ehi, by positivity, ?_, ?_, ?_, ?_, ?_⟩
-    · linarith only [elo, t0]
-    · exact er
-    · refine lr.trans ?_; linarith only [V0]
-    · exact lo
-    · exact hi
+  | false => exact zivDDN_spec md (nearDD_of_sg md K)
   | true =>
   have er := K.err
   simp only [ite_true] at er

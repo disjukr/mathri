@@ -13,6 +13,7 @@ public import Mathri.Promise.Dir64F
 public import Mathri.Promise.AltDir64
 public import Mathri.Promise.Try
 public import Mathri.Promise.TryIn
+public import Mathri.Promise.TryInF
 
 @[expose] public section
 
@@ -143,6 +144,7 @@ structure Entries where
   anyModesIn : List AnyModeIn := []
   altInsNoFma : List AnyModeIn := []
   tryInsNoFma : List TryIn := []
+  tryInsNoFmaF : List TryInF := []
   anyModes32 : List AnyMode32 := []
   anyModes32Of2 : List AnyMode32Of2 := []
   anyModes32NoFma : List AnyMode32 := []
@@ -184,6 +186,7 @@ def Entries.join (l : List Entries) : Entries where
   anyModesIn := l.flatMap (·.anyModesIn)
   altInsNoFma := l.flatMap (·.altInsNoFma)
   tryInsNoFma := l.flatMap (·.tryInsNoFma)
+  tryInsNoFmaF := l.flatMap (·.tryInsNoFmaF)
   anyModes32 := l.flatMap (·.anyModes32)
   anyModes32Of2 := l.flatMap (·.anyModes32Of2)
   anyModes32NoFma := l.flatMap (·.anyModes32NoFma)

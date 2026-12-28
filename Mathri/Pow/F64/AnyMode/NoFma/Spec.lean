@@ -29,7 +29,7 @@ set_option exponentiation.threshold 2000
 set_option maxRecDepth 8000
 
 /-- The magnitude word of `x`. -/
-private abbrev mag (x : Binary64) : ℕ := ExecFloat.Binary.toNatBits x % 2 ^ 63
+abbrev mag (x : Binary64) : ℕ := ExecFloat.Binary.toNatBits x % 2 ^ 63
 
 /-- The value of `farIR`. -/
 def far (x y : Binary64) : Binary64 :=
@@ -124,7 +124,7 @@ private theorem logb_far {x : Binary64} (fx : Fin64 x) (x0 : val x ≠ 0) :
     linarith only [this]
 
 /-- **The huge exponents**: `x^y` is `2^X`, `X = y·log2 |x|`, past `±2048` on the side of `|x| > 1 ↔ y > 0`. -/
-private theorem huge_facts {any : Bool} {x y : Binary64}
+theorem huge_facts {any : Bool} {x y : Binary64}
     (h : (hugeG any).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons y (.cons x .nil)) = true) :
     Fin64 x ∧ val x ≠ 0 ∧ Fin64 y ∧ (∃ k : ℤ, val y = ((k + k : ℤ) : ℝ)) ∧ val y ≠ 0 ∧
       mag x ≠ 0x3ff0000000000000 ∧ (any = false → 0 < val x) ∧
@@ -282,7 +282,7 @@ private theorem endNaN (cr : Bool) (m : Mode) :
   cases cr <;> cases m <;> decide +kernel
 
 /-- What the kernel gives under the guard: the two facts of a sure result. -/
-private theorem sure_dom (m : Mode) {x y : Binary64} (hd : powDom x y = true)
+theorem sure_dom (m : Mode) {x y : Binary64} (hd : powDom x y = true)
     (hs : SureW (kTh m y (rM m false Tl x) (s0M m Tl x))) :
     ∃ X : ℝ, powR (val x) (val y) = (2 : ℝ) ^ X ∧
       (ExecFloat.Binary.toNatBits (kTh m y (rM m false Tl x) (s0M m Tl x)) < 2 ^ 63 → 1076 ≤ X) ∧

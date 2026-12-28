@@ -61,6 +61,8 @@ public import Mathri.Rsqrt.F64.AnyMode.NoFma.In
 public import Mathri.Hypot.F64.AnyMode.NoFma.Inst
 public import Mathri.Hypot.F64.AnyMode.NoFma.In
 public import Mathri.Pow.F64.AnyMode.NoFma.Inst
+public import Mathri.Pow.F64.AnyMode.NoFma.TryInSpec
+public import Mathri.Compoundn.F64.AnyMode.NoFma.TryInSpec
 public import Mathri.Rootn.F64.AnyMode.NoFma.Inst
 public import Mathri.Compoundn.F64.AnyMode.NoFma.Inst
 
@@ -95,6 +97,11 @@ def tryIns : List TryIn :=
     Sinh.thTryIn, Atan2.Any.atan2fTryIn, Atanpi.F32.Any.atan2pifTryIn, Pow.F32.Any.powfTryIn,
     Pow.F32.Any.powrfTryIn, Tgamma.F64.AnyMode.NoFma.Inst.tryIn,
     Lgamma.F64.AnyMode.NoFma.Inst.tryIn]
+
+/-- The interval versions of the families that can fail. -/
+def tryInsF : List TryInF :=
+  [Pow.F64.AnyMode.NoFma.powTryIn, Pow.F64.AnyMode.NoFma.powrTryIn, Pow.F64.AnyMode.NoFma.pownTryIn,
+    Compoundn.F64.AnyMode.NoFma.tryIn]
 
 /-- The fast paths of the directed modes of `_cr`. -/
 def dirs : List AltDir64 :=

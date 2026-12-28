@@ -5575,3 +5575,4 @@ def library : Entries where
   switchLanesNoFma := Registry.AnyNoFma.switchLanes
 
 end Mathri.Registry
+  tryInsNoFmaF := Registry.AnyNoFma.tryInsF
