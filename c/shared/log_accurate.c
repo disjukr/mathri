@@ -86,50 +86,8 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log_accurate(uint64_t w)
   const uint64_t tm9 = v26 >> 32;
   // N = T / 2^64 if T >= 2^256, else T / 2^32: keep 8 limbs.
   // T = 0: convert a dummy value; the result is replaced by 0 below.
-  const uint64_t Np3 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P13, P12), 0);
-  const uint64_t Np4 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P14, P13), 0);
-  const uint64_t Np5 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P15, P14), 0);
-  const uint64_t Np6 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P16, P15), 256);
-  const uint64_t Np7 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, 0, P16), 0);
-  // N (8 limbs, 2^162 <= N < 2^225): a2, a1, a0 are its top nonzero limb (7,6 or 5) and the
-  // two below it.
-  const uint64_t a2 = mathri_sel64_lt64(0, Np7, Np7, mathri_sel64_lt64(0, Np6, Np6, Np5));
-  const uint64_t a1 = mathri_sel64_lt64(0, Np7, Np6, mathri_sel64_lt64(0, Np6, Np5, Np4));
-  const uint64_t a0 = mathri_sel64_lt64(0, Np7, Np5, mathri_sel64_lt64(0, Np6, Np4, Np3));
-  // ls: OR of all limbs below a0 (sticky bits).
-  const uint64_t s5 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P10, P9), 0) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P11, P10), 0) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P12, P11), 0);
-  const uint64_t s6 = s5 | Np3;
-  // bw = 32*(index of a0): bit position of a0 in N.
-  // M = top 64 bits of N, its lowest bit set if anything below is nonzero. log2 of the top
-  // limb, by binary search.
-  const uint64_t x = a2 >> 16;
-  const uint64_t c = mathri_bit64(0 < x);
-  const uint64_t curp = mathri_sel64_lt64(0, c, x, a2);
-  const uint64_t x_1 = curp >> 8;
-  const uint64_t c_1 = mathri_bit64(0 < x_1);
-  const uint64_t curp_1 = mathri_sel64_lt64(0, c_1, x_1, curp);
-  const uint64_t x_2 = curp_1 >> 4;
-  const uint64_t c_2 = mathri_bit64(0 < x_2);
-  const uint64_t curp_2 = mathri_sel64_lt64(0, c_2, x_2, curp_1);
-  const uint64_t x_3 = curp_2 >> 2;
-  const uint64_t c_3 = mathri_bit64(0 < x_3);
-  const uint64_t curp_3 = mathri_sel64_lt64(0, c_3, x_3, curp_2);
-  const uint64_t x_4 = curp_3 >> 1;
-  const uint64_t c_4 = mathri_bit64(0 < x_4);
-  const uint64_t lg = mathri_sel64_lt64(0, c, 16, 0) + mathri_sel64_lt64(0, c_1, 8, 0) + mathri_sel64_lt64(0, c_2, 4, 0) + mathri_sel64_lt64(0, c_3, 2, 0) + mathri_bit64(0 < c_4);
-  const uint64_t k = lg + 1;
-  const uint64_t M = (((((a1 << 32) | a0) >> (k & 63)) & 0xffffffff) + (((((a2 << 32) | a1) >> (k & 63)) & 0xffffffff) << 32)) | mathri_bit64(0 < (mathri_sel64_lt64(0, Np7, s6 | Np4, mathri_sel64_lt64(0, Np6, s6, s5)) | ((a0 << ((31 - lg) & 63)) & 0xffffffff)));
-  // e1 = log2(N) - 64.
-  // Round M to 53 bits, ties to even: q = M >> 11 plus the increment inc.
-  const uint64_t q = M >> 11;
-  // Pack: the hidden bit of H adds 1 to the exponent field e1 + 862, so does a carry of the
-  // rounding; sg gives the sign. Add 32 to the exponent if N dropped 64 bits rather than
-  // 32.
-  uint64_t v27;
-  if (0 < tm9) {
-    v27 = (s << 63) + ((mathri_sel64_lt64(0, Np7, 160, mathri_sel64_lt64(0, Np6, 128, 96)) + lg + 862) << 52) + q + ((M >> 10) & 1 & (mathri_bit64(0 < (M & 0x3ff)) | (q & 1))) + mathri_sel64_lt64(0, P16, UINT64_C(0x200000000000000), 0);
-  } else {
-    v27 = 0;
-  }
-  return mathri_double(v27);
+  const struct mathri_fix224_to_f64_r res_2 = mathri_fix224_to_f64((mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P11, P10), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P10, P9), 0), (mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P13, P12), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P12, P11), 0), (mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P15, P14), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P14, P13), 0), (mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, 0, P16), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, P16, P16, P15), 256), s);
+  const uint64_t bits = res_2.r0;
+  // Add 32 to the exponent if N dropped 64 bits rather than 32.
+  return mathri_double(mathri_sel64_lt64(0, tm9, bits + mathri_sel64_lt64(0, P16, UINT64_C(0x200000000000000), 0), 0));
 }

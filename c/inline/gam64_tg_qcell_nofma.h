@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_TG_QCELL_NOFMA_H
 #define MATHRI_INLINE_GAM64_TG_QCELL_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/gam64_f2s.h"
 
 struct mathri_gam64_tg_qcell_nofma_r { double r0; double r1; };
@@ -18,13 +19,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_tg_qcell_no
   const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(mathri_double(mathri_tab_tgamma_quick_cell[(r + 0) & 0x3ff]), p);
   const double h = res.r0;
   const double e = res.r1;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(z) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(c1h) + 0x4000000) >> 27) << 27);
-  const double al = z - ah;
-  const double bl = c1h - bh;
-  return (struct mathri_gam64_tg_qcell_nofma_r){ h, z * a + (e + (ah * bh - p + (ah * bl + al * bh) + al * bl) + mathri_double(mathri_tab_tgamma_quick_cell[(r + 1) & 0x3ff])) };
+  const double v0 = mathri_two_prod_err(z, c1h, p);
+  return (struct mathri_gam64_tg_qcell_nofma_r){ h, z * a + (e + v0 + mathri_double(mathri_tab_tgamma_quick_cell[(r + 1) & 0x3ff])) };
 }
 
 #endif

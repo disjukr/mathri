@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_EXP2_ANY_NF_KERNEL_X8_H
 #define MATHRI_INLINE_EXP2_ANY_NF_KERNEL_X8_H
 #include "../internal.h"
+#include "../inline/exp2_tab4096_nofma_x8.h"
 
 struct mathri_exp2_any_nf_kernel_x8_r { mv_f64x8 r0; mv_f64x8 r1; mv_u64x8 r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_any_nf_kernel_x8_r mathri_exp2_any_nf_kernel_x8(mv_f64x8 x, mv_mx8 act) {
@@ -17,20 +18,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_any_nf_kerne
   const mv_u64x8 sb = mv_bits_f64x8(s);
 
   // Double-double table entries of 2^(j/64) and of 2^(j/4096), j from the low bits of s
-  const mv_f64x8 t0h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow64_hi, mv_trunc_u64x8(mv_shr_u64x8(sb, 6)), 63u));
-  const mv_f64x8 t0l = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow64_lo, mv_trunc_u64x8(mv_shr_u64x8(sb, 6)), 63u));
-  const mv_f64x8 t1h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow4096_hi, mv_trunc_u64x8(sb), 63u));
-  const mv_f64x8 t1l = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow4096_lo, mv_trunc_u64x8(sb), 63u));
-
-  // Table product without FMA: split each high word; p = a0 * b0 is exact
-  const mv_f64x8 a0 = mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(t0h), 27), 27));
-  const mv_f64x8 b0 = mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(t1h), 26), 26));
-  const mv_f64x8 p = mv_mul_f64x8(a0, b0);
-  // u = the rest of (t0h + t0l) * (t1h + t1l) - p
-  const mv_f64x8 u = mv_add_f64x8(mv_add_f64x8(mv_mul_f64x8(a0, mv_sub_f64x8(t1h, b0)), mv_mul_f64x8(mv_sub_f64x8(t0h, a0), t1h)), mv_add_f64x8(mv_mul_f64x8(t0h, t1l), mv_mul_f64x8(t0l, t1h)));
-  // th + tl = p + u (Fast2Sum)
-  const mv_f64x8 th = mv_add_f64x8(p, u);
-  const mv_f64x8 tl = mv_add_f64x8(mv_sub_f64x8(p, th), u);
+  const struct mathri_exp2_tab4096_nofma_x8_r res = mathri_exp2_tab4096_nofma_x8(sb, act);
+  const mv_f64x8 th = res.r0;
+  const mv_f64x8 tl = res.r1;
 
   // P ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)
   const mv_f64x8 P = mv_add_f64x8(k_f64x8[0], mv_add_f64x8(mv_mul_f64x8(z, k_f64x8[1]), mv_mul_f64x8(mv_mul_f64x8(z, z), mv_add_f64x8(k_f64x8[2], mv_mul_f64x8(z, k_f64x8[3])))));

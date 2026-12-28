@@ -2,11 +2,12 @@
 #ifndef MATHRI_INLINE_TRIG64_ANY_NF_RED_H
 #define MATHRI_INLINE_TRIG64_ANY_NF_RED_H
 #include "../internal.h"
+#include "../inline/trig64_ph_nofma.h"
 
 struct mathri_trig64_any_nf_red_r { uint32_t r0; double r1; double r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_red_r mathri_trig64_any_nf_red(double x, uint64_t ux, uint64_t ax) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[10] MATHRI_POOL_ALIGN(10 * sizeof(double)) = {-0x1.d747f23e32ed7p-89, 0x1.a308d3131ap-47, 0x1.921fb54442p-6, 0x1.8p36, 0x1.45f306dc9c883p5, 0x1.921fb4p-6, 0x1.4442d18469899p-30, 0x1p-157, 0x1p-105, 0x1p-53};
+  static const double k_f64_tab[5] MATHRI_POOL_ALIGN(5 * sizeof(double)) = {-0x1.d747f23e32ed7p-89, 0x1.a308d3131ap-47, 0x1.921fb54442p-6, 0x1.8p36, 0x1.45f306dc9c883p5};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -14,11 +15,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_red
   const double kd2 = k_f64[2];
   const double kd3 = k_f64[3];
   const double kd4 = k_f64[4];
-  const double kd5 = k_f64[5];
-  const double kd6 = k_f64[6];
-  const double kd7 = k_f64[7];
-  const double kd8 = k_f64[8];
-  const double kd9 = k_f64[9];
   if (mathri_expect(ax < UINT64_C(0x4050000000000000), 1)) {
     // Cody-Waite without FMA, |x| < 64, in every rounding mode: kf = round(x*128/pi) from the
     // word of s, and rh + rl = x - kf*pi/128 by pieces of the constant whose products are
@@ -34,75 +30,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_red
     const double rl = r1 - rh - w - kf_ * kd0;
     return (struct mathri_trig64_any_nf_red_r){ (uint32_t)(b >> 16), rh, rl };
   } else {
-    // Payne-Hanek reduction. |x| = m*2^(e - 1075), and only a 192-bit window W of B =
-    // 2^1162/pi matters for x*128/pi mod 256: B shifted right by sft = 2046 - e.
-    const uint64_t sft = 2046 - (ax >> 52);
-    const uint32_t q = (uint32_t)(sft >> 5);
-    const uint64_t r = sft & 31;
-    // Seven 32-bit limbs of B from limb q = sft >> 5.
-    const uint64_t b0 = mathri_tab_sin_inv_pi_limbs[q & 63];
-    const uint64_t b1 = mathri_tab_sin_inv_pi_limbs[(q + 1) & 63];
-    const uint64_t b2 = mathri_tab_sin_inv_pi_limbs[(q + 2) & 63];
-    const uint64_t b3 = mathri_tab_sin_inv_pi_limbs[(q + 3) & 63];
-    const uint64_t b4 = mathri_tab_sin_inv_pi_limbs[(q + 4) & 63];
-    const uint64_t b5 = mathri_tab_sin_inv_pi_limbs[(q + 5) & 63];
-    const uint64_t b6 = mathri_tab_sin_inv_pi_limbs[(q + 6) & 63];
-    // The 32-bit limbs of W: two limbs of B shifted right by r = sft & 31.
-    const uint64_t w0 = (((b1 << 32) | b0) >> r) & 0xffffffff;
-    const uint64_t w1 = (((b2 << 32) | b1) >> r) & 0xffffffff;
-    const uint64_t w2 = (((b3 << 32) | b2) >> r) & 0xffffffff;
-    const uint64_t w3 = (((b4 << 32) | b3) >> r) & 0xffffffff;
-    const uint64_t w4 = (((b5 << 32) | b4) >> r) & 0xffffffff;
-    const uint64_t w5 = (((b6 << 32) | b5) >> r) & 0xffffffff;
-
-    // F = m*W mod 2^192, m the 53-bit significand, in exact 64-bit products of 32-bit halves.
-    const uint64_t m = mathri_low64(ax, 52) + UINT64_C(0x10000000000000);
-    const uint64_t mh = m >> 32;
-    const uint64_t ml = m & 0xffffffff;
-    // The carry chain of ml*W.
-    const uint64_t t0 = ml * w0;
-    const uint64_t t1 = ml * w1 + (t0 >> 32);
-    const uint64_t t2 = ml * w2 + (t1 >> 32);
-    const uint64_t t3 = ml * w3 + (t2 >> 32);
-    const uint64_t t4 = ml * w4 + (t3 >> 32);
-    const uint64_t t5 = ml * w5 + (t4 >> 32);
-    // The carry chain of mh*W, which is 32 bits higher.
-    const uint64_t u0 = mh * w0;
-    const uint64_t u1 = mh * w1 + (u0 >> 32);
-    const uint64_t u2 = mh * w2 + (u1 >> 32);
-    const uint64_t u3 = mh * w3 + (u2 >> 32);
-    const uint64_t u4 = mh * w4 + (u3 >> 32);
-    // Add the two chains column by column, with carries.
-    const uint64_t c1 = (t1 & 0xffffffff) + (u0 & 0xffffffff);
-    const uint64_t c2 = (t2 & 0xffffffff) + (u1 & 0xffffffff) + (c1 >> 32);
-    const uint64_t c3 = (t3 & 0xffffffff) + (u2 & 0xffffffff) + (c2 >> 32);
-    const uint64_t c4 = (t4 & 0xffffffff) + (u3 & 0xffffffff) + (c3 >> 32);
-    const uint64_t c5 = (t5 & 0xffffffff) + (u4 & 0xffffffff) + (c4 >> 32);
-    const uint64_t P0 = (t0 & 0xffffffff) + ((c1 & 0xffffffff) << 32);
-    const uint64_t P1 = (c2 & 0xffffffff) + ((c3 & 0xffffffff) << 32);
-    const uint64_t P2 = (c4 & 0xffffffff) + (c5 << 32);
-
-    // G = F + 2^183 rounds to the nearest multiple of pi/128: the index is G >> 184, and G
-    // mod 2^184, cut into n2, n1, n0 of 53, 52 and 52 bits, is the fraction.
-    const uint64_t G2 = P2 + UINT64_C(0x80000000000000);
-    const uint64_t n2 = (G2 << 8) >> 11;
-    const uint64_t n1 = ((G2 & 7) << 49) + (P1 >> 15);
-    const uint64_t n0 = ((P1 & 0x7fff) << 37) + (P0 >> 27);
-
-    // In floating point: f = n2/2^53 - 1/2 + n1/2^105 + n0/2^157, in [-1/2, 1/2), as sv + lo.
-    const double v2 = mathri_i2d(n2) * kd9 + (-0x1p-1);
-    const double v1 = mathri_i2d(n1) * kd8;
-    const double v0 = mathri_i2d(n0) * kd7;
-    const double sv = v2 + v1;
-    const double lo = v2 - sv + v1 + v0;
-    // rh + rl = (sv + lo)*pi/128 without FMA: pi/128 = Q1 + Q2, Q1 short so that svh*Q1 is
-    // exact.
-    const double svh = mathri_double((mathri_bits64(sv) >> 26) << 26);
-    const double a = svh * kd5;
-    const double b_1 = (sv - svh) * kd5 + sv * kd6;
-    const uint32_t i = (uint32_t)(G2 >> 56);
-    const double rh_1 = a + b_1;
-    const double rl_1 = a - rh_1 + b_1 + lo * kd5;
+    const struct mathri_trig64_ph_nofma_r res = mathri_trig64_ph_nofma(ax);
+    const uint32_t i = res.r0;
+    const double rh_1 = res.r1;
+    const double rl_1 = res.r2;
     // That was on |x|: negate the index and the remainder for x < 0.
     const uint32_t ni = 0 - i;
     return (struct mathri_trig64_any_nf_red_r){ mathri_sel32_pos64(ux, i, ni), mathri_xsgnd_64(rh_1, ux), mathri_xsgnd_64(rl_1, ux) };

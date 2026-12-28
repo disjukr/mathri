@@ -4,6 +4,10 @@
 #include "../inline/mul128_mrr_x2.h"
 #include "../inline/mul128_mrr_x4.h"
 #include "../inline/mul128_mrr_x8.h"
+#include "../inline/ends64.h"
+#include "../inline/ends64_x2.h"
+#include "../inline/ends64_x4.h"
+#include "../inline/ends64_x8.h"
 
 struct mathri_rsqrt_in_slow_r { double r0; double r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_rsqrt_in_slow_r mathri_rsqrt_in_slow(double x) {
@@ -865,20 +869,15 @@ MATHRI_IMPL mathri_f64_in mathri_impl_rsqrt_in_any(double x) {
     if (mathri_abits64(w) < mathri_sel64_eq64(mathri_bits64(lb), mathri_bits64(ub), mathri_abits64(d), 0)) {
       const double c = lb;
       const uint64_t e = mathri_bits64(d);
-      // Ends [lo, hi] around c from the sign word e of h - c (h: the exact value): c and its
-      // neighbour toward h, both c if h = c.
-      const uint64_t wc = mathri_bits64(c);
-      const uint64_t nz = (mathri_low64(e, 63) + UINT64_C(0x7fffffffffffffff)) >> 63;
-      const uint64_t dn = (nz + (e >> 63)) >> 1;
-      const uint64_t m = 0 - (wc >> 63);
-      return (struct mathri_f64_in){ mathri_double(wc - ((dn ^ m) - m)), mathri_double(wc + (((nz - dn) ^ m) - m)) };
-    } else {
-      const struct mathri_rsqrt_in_int_r res = mathri_rsqrt_in_int(x);
+      const struct mathri_ends64_r res = mathri_ends64(c, e);
       return (struct mathri_f64_in){ res.r0, res.r1 };
+    } else {
+      const struct mathri_rsqrt_in_int_r res_1 = mathri_rsqrt_in_int(x);
+      return (struct mathri_f64_in){ res_1.r0, res_1.r1 };
     }
   } else {
-    const struct mathri_rsqrt_in_int_r res_1 = mathri_rsqrt_in_int(x);
-    return (struct mathri_f64_in){ res_1.r0, res_1.r1 };
+    const struct mathri_rsqrt_in_int_r res_2 = mathri_rsqrt_in_int(x);
+    return (struct mathri_f64_in){ res_2.r0, res_2.r1 };
   }
 }
 #endif
@@ -1124,14 +1123,9 @@ MATHRI_IMPL mathri_f64x2_in mathri_impl_rsqrt_in_any_x2(mathri_f64x2 x) {
     if (mv_any_mdx2(v7)) {
       const mv_f64x2 c = lb;
       const mv_u64x2 e = mv_bits_f64x2(d);
-      // Ends [lo, hi] around c from the sign word e of h - c (h: the exact value): c and its
-      // neighbour toward h, both c if h = c.
-      const mv_u64x2 wc = mv_bits_f64x2(c);
-      const mv_u64x2 nz = mv_shr_u64x2(mv_add_u64x2(mv_and_u64x2(e, k_u64x2[7]), k_u64x2[7]), 63);
-      const mv_u64x2 dn = mv_shr_u64x2(mv_add_u64x2(nz, mv_shr_u64x2(e, 63)), 1);
-      const mv_u64x2 m = mv_sub_u64x2(k_u64x2[8], mv_shr_u64x2(wc, 63));
-      v17 = mv_ofbits_u64x2(mv_sub_u64x2(wc, mv_sub_u64x2(mv_xor_u64x2(dn, m), m)));
-      v18 = mv_ofbits_u64x2(mv_add_u64x2(wc, mv_sub_u64x2(mv_xor_u64x2(mv_sub_u64x2(nz, dn), m), m)));
+      const struct mathri_ends64_x2_r res = mathri_ends64_x2(c, e, mv_narrow_mdx2(v7));
+      v17 = res.r0;
+      v18 = res.r1;
     }
     if (mv_any_mdx2(v8)) {
       double v9[2];
@@ -1422,14 +1416,9 @@ MATHRI_IMPL mathri_f64x4_in mathri_impl_rsqrt_in_any_x4(mathri_f64x4 x) {
     if (mv_any_mdx4(v7)) {
       const mv_f64x4 c = lb;
       const mv_u64x4 e = mv_bits_f64x4(d);
-      // Ends [lo, hi] around c from the sign word e of h - c (h: the exact value): c and its
-      // neighbour toward h, both c if h = c.
-      const mv_u64x4 wc = mv_bits_f64x4(c);
-      const mv_u64x4 nz = mv_shr_u64x4(mv_add_u64x4(mv_and_u64x4(e, k_u64x4[7]), k_u64x4[7]), 63);
-      const mv_u64x4 dn = mv_shr_u64x4(mv_add_u64x4(nz, mv_shr_u64x4(e, 63)), 1);
-      const mv_u64x4 m = mv_sub_u64x4(k_u64x4[8], mv_shr_u64x4(wc, 63));
-      v17 = mv_ofbits_u64x4(mv_sub_u64x4(wc, mv_sub_u64x4(mv_xor_u64x4(dn, m), m)));
-      v18 = mv_ofbits_u64x4(mv_add_u64x4(wc, mv_sub_u64x4(mv_xor_u64x4(mv_sub_u64x4(nz, dn), m), m)));
+      const struct mathri_ends64_x4_r res = mathri_ends64_x4(c, e, mv_narrow_mdx4(v7));
+      v17 = res.r0;
+      v18 = res.r1;
     }
     if (mv_any_mdx4(v8)) {
       double v9[4];
@@ -1721,14 +1710,9 @@ MATHRI_IMPL mathri_f64x8_in mathri_impl_rsqrt_in_any_x8(mathri_f64x8 x) {
     if (mv_any_mdx8(v7)) {
       const mv_f64x8 c = lb;
       const mv_u64x8 e = mv_bits_f64x8(d);
-      // Ends [lo, hi] around c from the sign word e of h - c (h: the exact value): c and its
-      // neighbour toward h, both c if h = c.
-      const mv_u64x8 wc = mv_bits_f64x8(c);
-      const mv_u64x8 nz = mv_shr_u64x8(mv_add_u64x8(mv_and_u64x8(e, k_u64x8[7]), k_u64x8[7]), 63);
-      const mv_u64x8 dn = mv_shr_u64x8(mv_add_u64x8(nz, mv_shr_u64x8(e, 63)), 1);
-      const mv_u64x8 m = mv_sub_u64x8(k_u64x8[8], mv_shr_u64x8(wc, 63));
-      v17 = mv_ofbits_u64x8(mv_sub_u64x8(wc, mv_sub_u64x8(mv_xor_u64x8(dn, m), m)));
-      v18 = mv_ofbits_u64x8(mv_add_u64x8(wc, mv_sub_u64x8(mv_xor_u64x8(mv_sub_u64x8(nz, dn), m), m)));
+      const struct mathri_ends64_x8_r res = mathri_ends64_x8(c, e, mv_narrow_mdx8(v7));
+      v17 = res.r0;
+      v18 = res.r1;
     }
     if (mv_any_mdx8(v8)) {
       double v9[8];

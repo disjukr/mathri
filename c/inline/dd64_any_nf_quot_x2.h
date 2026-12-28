@@ -2,12 +2,10 @@
 #ifndef MATHRI_INLINE_DD64_ANY_NF_QUOT_X2_H
 #define MATHRI_INLINE_DD64_ANY_NF_QUOT_X2_H
 #include "../internal.h"
+#include "../inline/two_prod_err_x2.h"
 
 struct mathri_dd64_any_nf_quot_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_dd64_any_nf_quot_x2_r mathri_dd64_any_nf_quot_x2(mv_f64x2 h1, mv_f64x2 l1, mv_f64x2 h2, mv_f64x2 l2, mv_mx2 act) {
-  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(0x4000000)};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
-  MATHRI_OPAQUE(k_u64x2);
   static const mv_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p0)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
@@ -21,13 +19,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_dd64_any_nf_quot_
   const mv_f64x2 ri = mv_div_f64x2(k_f64x2[0], D);
   const mv_f64x2 q = mv_mul_f64x2(N, ri);
   const mv_f64x2 p = mv_mul_f64x2(q, D);
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x2 ah = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(q), k_u64x2[0]), 27), 27));
-  const mv_f64x2 bh = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(D), k_u64x2[0]), 27), 27));
-  const mv_f64x2 al = mv_sub_f64x2(q, ah);
-  const mv_f64x2 bl = mv_sub_f64x2(D, bh);
-  const mv_f64x2 pe = mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah, bh), p), mv_add_f64x2(mv_mul_f64x2(ah, bl), mv_mul_f64x2(al, bh))), mv_mul_f64x2(al, bl));
+  const mv_f64x2 pe = mathri_two_prod_err_x2(q, D, p, act);
   return (struct mathri_dd64_any_nf_quot_x2_r){ q, mv_mul_f64x2(mv_sub_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_sub_f64x2(N, p), pe), e1), mv_mul_f64x2(q, e2)), ri) };
 }
 

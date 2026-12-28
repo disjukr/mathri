@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_POW_CORE_CR_H
 #define MATHRI_INLINE_POW_CORE_CR_H
 #include "../internal.h"
+#include "../inline/exp2_tab4096.h"
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(const char *mathri_fn, uint64_t ax, double y) {
@@ -113,12 +114,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(con
               const uint64_t sb = mathri_bits64(s);
               // th + tl = 2^(j/4096), j = k mod 4096, as the product of
               // two double-double table entries (high and low 6 bits).
-              const double t0h = mathri_double(mathri_tab_exp2_pow64_hi[(sb >> 6) & 63]);
-              const double t0l = mathri_double(mathri_tab_exp2_pow64_lo[(sb >> 6) & 63]);
-              const double t1h = mathri_double(mathri_tab_exp2_pow4096_hi[sb & 63]);
-              const double t1l = mathri_double(mathri_tab_exp2_pow4096_lo[sb & 63]);
-              const double th_2 = t0h * t1h;
-              const double tl_2 = mathri_fma(t0h, t1h, -th_2) + (t0h * t1l + t0l * t1h);
+              const struct mathri_exp2_tab4096_r res = mathri_exp2_tab4096(sb);
+              const double th_2 = res.r0;
+              const double tl_2 = res.r1;
               // P = (2^z - 1)/z; fl = th*z*P + tl.
               const double P = kd15 + (z_1 * kd16 + z_1 * z_1 * (kd17 + z_1 * kd18));
               const double fl = th_2 * z_1 * P + tl_2;

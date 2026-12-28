@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_LNDD_NOFMA_H
 #define MATHRI_INLINE_GAM64_LNDD_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/gam64_f2s.h"
 #include "../inline/gam64_t2s.h"
 
@@ -30,13 +31,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lndd_nofma_
   const double ml = al * mathri_double(UINT64_C(0x7ff0000000000000) - (w & UINT64_C(0x7ff0000000000000))) * 0x1p-1;
   const double R = mathri_double(mathri_tab_lgamma_ln_inv[i]);
   const double p = m * R;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(m) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(R) + 0x4000000) >> 27) << 27);
-  const double al_1 = m - ah_1;
-  const double bl = R - bh;
-  const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(p - 0x1p0, ml * R + (ah_1 * bh - p + (ah_1 * bl + al_1 * bh) + al_1 * bl));
+  const double v0 = mathri_two_prod_err(m, R, p);
+  const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(p - 0x1p0, ml * R + v0);
   const double W = res.r0;
   const double wl = res.r1;
 
@@ -54,13 +50,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lndd_nofma_
   const double s2 = res_2.r0;
   const double e2 = res_2.r1;
   const double h = -(0x1p-1 * u2);
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_2 = mathri_double(((mathri_bits64(W) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(W) + 0x4000000) >> 27) << 27);
-  const double al_2 = W - ah_2;
-  const double bl_1 = W - bh_1;
-  const double he = -(0x1p-1 * (ah_2 * bh_1 - u2 + (ah_2 * bl_1 + al_2 * bh_1) + al_2 * bl_1));
+  const double v1 = mathri_two_prod_err(W, W, u2);
+  const double he = -(0x1p-1 * v1);
   const struct mathri_gam64_t2s_r res_3 = mathri_gam64_t2s(s2, h);
   const double s3 = res_3.r0;
   const double e3 = res_3.r1;

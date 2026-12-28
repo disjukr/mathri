@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_L2K_NOFMA_H
 #define MATHRI_INLINE_GAM64_L2K_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 
 struct mathri_gam64_l2k_nofma_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_l2k_nofma_r mathri_gam64_l2k_nofma(double off, double y) {
@@ -31,13 +32,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_l2k_nofma_r
 
   // w = z * R[j] - 1 = wh + zl, exactly.
   const double zr = z * r;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_2 = mathri_double(((mathri_bits64(z) + 0x4000000) >> 27) << 27);
-  const double bh_2 = mathri_double(((mathri_bits64(r) + 0x4000000) >> 27) << 27);
-  const double al_2 = z - ah_2;
-  const double bl_2 = r - bh_2;
-  const double zl = ah_2 * bh_2 - zr + (ah_2 * bl_2 + al_2 * bh_2) + al_2 * bl_2;
+  const double zl = mathri_two_prod_err(z, r, zr);
   const double wh = zr - 0x1p0;
   // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
   const double s0 = mathri_i2d(kk) - off + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
@@ -45,13 +40,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_l2k_nofma_r
   // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
   // the head of C1 + C2 * wh.
   const double uu = kd2 * wh;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(kd2) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(wh) + 0x4000000) >> 27) << 27);
-  const double al_1 = kd2 - ah_1;
-  const double bl_1 = wh - bh_1;
-  const double ul = ah_1 * bh_1 - uu + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1;
+  const double ul = mathri_two_prod_err(kd2, wh, uu);
   const double p1h = kd10 + uu;
   const double p1e = kd10 - p1h + uu;
   const double w2 = wh * wh;
@@ -61,13 +50,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_l2k_nofma_r
 
   // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
   const double th = wh * p1h;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(wh) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(p1h) + 0x4000000) >> 27) << 27);
-  const double al = wh - ah;
-  const double bl = p1h - bh;
-  const double tl = ah * bh - th + (ah * bl + al * bh) + al * bl + ((wh + zl) * lo + zl * p1h);
+  const double v0 = mathri_two_prod_err(wh, p1h, th);
+  const double tl = v0 + ((wh + zl) * lo + zl * p1h);
   const double h = s0 + th;
   const double e = s0 - h + th;
   return (struct mathri_gam64_l2k_nofma_r){ h, e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]) };

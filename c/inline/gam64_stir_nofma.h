@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_STIR_NOFMA_H
 #define MATHRI_INLINE_GAM64_STIR_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/gam64_ddaddd.h"
 #include "../inline/gam64_ddadd.h"
 #include "../inline/gam64_ddmul_nofma.h"
@@ -35,14 +36,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_stir_nofma_
   // Stirling for 8.5 <= y < 2^52, with (lh, ll) ~ log y:
   // (y - 1/2) log y - y + log(2 pi)/2 + series in 1/y. (r, rl) ~ 1/y.
   const double r = 0x1p0 / y;
-  const double p = r * y;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(r) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(y) + 0x4000000) >> 27) << 27);
-  const double al_1 = r - ah_1;
-  const double bl_1 = y - bh_1;
-  const double rr = 0x1p0 - r * y - (ah_1 * bh_1 - p + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1);
+  const double v0 = mathri_two_prod_err(r, y, r * y);
+  const double rr = 0x1p0 - r * y - v0;
   const double rl = rr * r;
 
   // Series: r * (s1 + q * S(q)), q = r^2.

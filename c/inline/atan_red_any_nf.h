@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_ATAN_RED_ANY_NF_H
 #define MATHRI_INLINE_ATAN_RED_ANY_NF_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/atan64_any_nf.h"
 
 struct mathri_atan_red_any_nf_r { double r0; double r1; };
@@ -18,25 +19,14 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_red_any_nf_r
   // wh + wl = 1 - a^2: p = y^2 rounded, z - wh exact, and Dekker's error of p.
   const double p = y * y;
   const double wh = z - p;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_2 = mathri_double(((mathri_bits64(y) + 0x4000000) >> 27) << 27);
-  const double bh_2 = mathri_double(((mathri_bits64(y) + 0x4000000) >> 27) << 27);
-  const double al_2 = y - ah_2;
-  const double bl_2 = y - bh_2;
-  const double wl = z - wh - p - (ah_2 * bh_2 - p + (ah_2 * bl_2 + al_2 * bh_2) + al_2 * bl_2);
+  const double v2 = mathri_two_prod_err(y, y, p);
+  const double wl = z - wh - p - v2;
   // sh + sl = sqrt(wh + wl): wh - sh^2 is exact from the rounded square.
   const double sh = mathri_sqrt(wh);
   const double ish = sh * (0x1p0 / wh);
   const double ps = -sh * sh;
-  const double a_2 = -sh;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(a_2) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(sh) + 0x4000000) >> 27) << 27);
-  const double al_1 = a_2 - ah_1;
-  const double bl_1 = sh - bh_1;
-  const double sr = ps + wh + (ah_1 * bh_1 - ps + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1);
+  const double v1 = mathri_two_prod_err(-sh, sh, ps);
+  const double sr = ps + wh + v1;
   const double sl = (sr + wl) * (0x1p-1 * ish);
 
   // The quotient num/den, den = sh + sl below 0.7 and num = sh + sl above, with R ~ 1/den:
@@ -47,14 +37,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_red_any_nf_r
   const double R = mathri_seld_lt64(mathri_bits64(a), UINT64_C(0x3fe6666666666666), ish, ia);
   const double qh = num * R;
   const double pr = -qh * den;
-  const double a_1 = -qh;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(a_1) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(den) + 0x4000000) >> 27) << 27);
-  const double al = a_1 - ah;
-  const double bl = den - bh;
-  const double rem = pr + num + (ah * bh - pr + (ah * bl + al * bh) + al * bl);
+  const double v0 = mathri_two_prod_err(-qh, den, pr);
+  const double rem = pr + num + v0;
   const double c1 = -qh * sl + rem;
   const double c2 = rem + sl;
   const struct mathri_atan64_any_nf_r res = mathri_atan64_any_nf(qh, mathri_seld_lt64(mathri_bits64(a), UINT64_C(0x3fe6666666666666), c1, c2) * R);

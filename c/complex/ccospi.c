@@ -3,6 +3,17 @@
 
 /* mathri_impl_ccospi_pe4: each part within 2^4 ulp.
    Lean: Mathri.Complex.Pi.ccospi_sound */
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_two_prod_err(double a, double b, double p) {
+  MATHRI_FP_EXCEPT
+  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
+  // 26-bit heads (ah, bh) and tails (al, bl).
+  const double ah = mathri_double(((mathri_bits64(a) + 0x4000000) >> 27) << 27);
+  const double bh = mathri_double(((mathri_bits64(b) + 0x4000000) >> 27) << 27);
+  const double al = a - ah;
+  const double bl = b - bh;
+  return ah * bh - p + (ah * bl + al * bh) + al * bl;
+}
+
 struct mathri_ccoshpi_special_r { double r0; double r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_ccoshpi_special_r mathri_ccoshpi_special(double x, double y) {
   MATHRI_FP_EXCEPT
@@ -74,13 +85,8 @@ static MATHRI_UNUSED struct mathri_ccoshpi_pe4_parts_r mathri_ccoshpi_pe4_parts(
       a = mathri_maxd(w, kd10);
     }
     const double p = kd7 * a;
-    // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-    // 26-bit heads (ah, bh) and tails (al, bl).
-    const double ah = mathri_double(((mathri_bits64(kd7) + 0x4000000) >> 27) << 27);
-    const double bh = mathri_double(((mathri_bits64(a) + 0x4000000) >> 27) << 27);
-    const double al = kd7 - ah;
-    const double bl = a - bh;
-    const double l = ah * bh - p + (ah * bl + al * bh) + al * bl + kd8 * a;
+    const double v10 = mathri_two_prod_err(kd7, a, p);
+    const double l = v10 + kd8 * a;
     const double c = mathri_cospi_cr(y);
     // Tiny y: sinpi at y*2^100, and k = 2^-100 undoes the scale in the product.
     double v7;

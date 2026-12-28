@@ -2,6 +2,8 @@
 #ifndef MATHRI_INLINE_POW_CORE_IN_NOFMA_H
 #define MATHRI_INLINE_POW_CORE_IN_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
+#include "../inline/exp2_tab4096_nofma.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_in_nofma(const char *mathri_fn, uint64_t ax, double y) {
   MATHRI_FP_EXCEPT
@@ -75,13 +77,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_in_nof
 
         // w = z * R[j] - 1 = wh + zl, exactly.
         const double zr = z * r;
-        // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-        // 26-bit heads (ah, bh) and tails (al, bl).
-        const double ah_2 = mathri_double(((mathri_bits64(z) + 0x4000000) >> 27) << 27);
-        const double bh_2 = mathri_double(((mathri_bits64(r) + 0x4000000) >> 27) << 27);
-        const double al_2 = z - ah_2;
-        const double bl_2 = r - bh_2;
-        const double zl = ah_2 * bh_2 - zr + (ah_2 * bl_2 + al_2 * bh_2) + al_2 * bl_2;
+        const double zl = mathri_two_prod_err(z, r, zr);
         const double wh = zr - 0x1p0;
         // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
         const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
@@ -89,13 +85,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_in_nof
         // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
         // the head of C1 + C2 * wh.
         const double uu = kd2 * wh;
-        // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-        // 26-bit heads (ah, bh) and tails (al, bl).
-        const double ah_1 = mathri_double(((mathri_bits64(kd2) + 0x4000000) >> 27) << 27);
-        const double bh_1 = mathri_double(((mathri_bits64(wh) + 0x4000000) >> 27) << 27);
-        const double al_1 = kd2 - ah_1;
-        const double bl_1 = wh - bh_1;
-        const double ul = ah_1 * bh_1 - uu + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1;
+        const double ul = mathri_two_prod_err(kd2, wh, uu);
         const double p1h = kd10 + uu;
         const double p1e = kd10 - p1h + uu;
         const double w2 = wh * wh;
@@ -105,13 +95,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_in_nof
 
         // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
         const double th = wh * p1h;
-        // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-        // 26-bit heads (ah, bh) and tails (al, bl).
-        const double ah = mathri_double(((mathri_bits64(wh) + 0x4000000) >> 27) << 27);
-        const double bh = mathri_double(((mathri_bits64(p1h) + 0x4000000) >> 27) << 27);
-        const double al = wh - ah;
-        const double bl = p1h - bh;
-        const double tl = ah * bh - th + (ah * bl + al * bh) + al * bl + ((wh + zl) * lo + zl * p1h);
+        const double v0 = mathri_two_prod_err(wh, p1h, th);
+        const double tl = v0 + ((wh + zl) * lo + zl * p1h);
         const double h = s0 + th;
         const double e = s0 - h + th;
         const double l = e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]);
@@ -121,43 +106,27 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_in_nof
 
         // Product: th + tl ~ y log2|x|, tl with the rounding error of y*hn
         const double th_1 = y * hn;
-        // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-        // 26-bit heads (ah, bh) and tails (al, bl).
-        const double ah_3 = mathri_double(((mathri_bits64(y) + 0x4000000) >> 27) << 27);
-        const double bh_3 = mathri_double(((mathri_bits64(hn) + 0x4000000) >> 27) << 27);
-        const double al_3 = y - ah_3;
-        const double bl_3 = hn - bh_3;
-        const double tl_1 = ah_3 * bh_3 - th_1 + (ah_3 * bl_3 + al_3 * bh_3) + al_3 * bl_3 + y * ln;
+        const double v7 = mathri_two_prod_err(y, hn, th_1);
+        const double tl_1 = v7 + y * ln;
         // th >= 1025: [largest finite, inf]; th <= -1076: [0, 2^-1074]. The fast path covers
         // -1021 < th < 1023; the accurate path the rest
         if (th_1 < kd11) {
           if (kd12 < th_1) {
             if (kd13 < th_1) {
               if (th_1 < kd14) {
-                const double v0 = th_1;
+                const double v3 = th_1;
                 // exp2 kernel on th: 2^th = 2^ie (thp + fl), ie held in sb above bit 12
                 // exp2 kernel without FMA: 2^x = 2^ie * (th + fl). SH = 1.5 * 2^40, so s - SH is x
                 // rounded to a multiple of 2^-12
-                const double s = v0 + kd19;
+                const double s = v3 + kd19;
                 // z = x - (s - SH), the rest, |z| <= 2^-13, exact
-                const double z_1 = v0 - (s - kd19);
+                const double z_1 = v3 - (s - kd19);
                 const uint64_t sb = mathri_bits64(s);
 
                 // Double-double table entries of 2^(j/64) and of 2^(j/4096), j from the low bits of s
-                const double t0h = mathri_double(mathri_tab_exp2_pow64_hi[(sb >> 6) & 63]);
-                const double t0l = mathri_double(mathri_tab_exp2_pow64_lo[(sb >> 6) & 63]);
-                const double t1h = mathri_double(mathri_tab_exp2_pow4096_hi[sb & 63]);
-                const double t1l = mathri_double(mathri_tab_exp2_pow4096_lo[sb & 63]);
-
-                // Table product without FMA: split each high word; p = a0 * b0 is exact
-                const double a0 = mathri_double((mathri_bits64(t0h) >> 27) << 27);
-                const double b0 = mathri_double((mathri_bits64(t1h) >> 26) << 26);
-                const double p = a0 * b0;
-                // u = the rest of (t0h + t0l) * (t1h + t1l) - p
-                const double u_1 = a0 * (t1h - b0) + (t0h - a0) * t1h + (t0h * t1l + t0l * t1h);
-                // th + tl = p + u (Fast2Sum)
-                const double th_2 = p + u_1;
-                const double tl_2 = p - th_2 + u_1;
+                const struct mathri_exp2_tab4096_nofma_r res = mathri_exp2_tab4096_nofma(sb);
+                const double th_2 = res.r0;
+                const double tl_2 = res.r1;
 
                 // P ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)
                 const double P = kd15 + (z_1 * kd16 + z_1 * z_1 * (kd17 + z_1 * kd18));
@@ -168,37 +137,37 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_in_nof
                 // e = the error bound of the sum (width of Ziv's test)
                 const double yp = th_2 + flp;
                 const double d = th_2 - yp + flp;
-                const double e_1 = th_2 * (mathri_fabs(v0) * kd20 + kd21);
+                const double e_1 = th_2 * (mathri_fabs(v3) * kd20 + kd21);
 
                 // No grid point within e: x^y is strictly inside one interval, yp or yp less one ulp
                 if (e_1 < mathri_fabs(d)) {
                   return mathri_bits64(yp) + ((sb >> 12) << 52) - (mathri_bits64(d) >> 63);
                 } else {
-                  uint64_t v1;
+                  uint64_t v4;
                   if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-                    v1 = UINT64_C(0x8000000000000000);
+                    v4 = UINT64_C(0x8000000000000000);
                   } else {
-                    v1 = 0;
+                    v4 = 0;
                   }
-                  return mathri_pow_accurate_in_nofma(mathri_fn, mathri_bits64(xp) | v1, mathri_bits64(y), ax, y);
+                  return mathri_pow_accurate_in_nofma(mathri_fn, mathri_bits64(xp) | v4, mathri_bits64(y), ax, y);
                 }
               } else {
-                uint64_t v2;
+                uint64_t v5;
                 if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-                  v2 = UINT64_C(0x8000000000000000);
+                  v5 = UINT64_C(0x8000000000000000);
                 } else {
-                  v2 = 0;
+                  v5 = 0;
                 }
-                return mathri_pow_accurate_in_nofma(mathri_fn, mathri_bits64(xp) | v2, mathri_bits64(y), ax, y);
+                return mathri_pow_accurate_in_nofma(mathri_fn, mathri_bits64(xp) | v5, mathri_bits64(y), ax, y);
               }
             } else {
-              uint64_t v3;
+              uint64_t v6;
               if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-                v3 = UINT64_C(0x8000000000000000);
+                v6 = UINT64_C(0x8000000000000000);
               } else {
-                v3 = 0;
+                v6 = 0;
               }
-              return mathri_pow_accurate_in_nofma(mathri_fn, mathri_bits64(xp) | v3, mathri_bits64(y), ax, y);
+              return mathri_pow_accurate_in_nofma(mathri_fn, mathri_bits64(xp) | v6, mathri_bits64(y), ax, y);
             }
           } else {
             return 0;

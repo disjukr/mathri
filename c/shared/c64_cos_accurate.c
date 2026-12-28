@@ -70,38 +70,6 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_c64_cos_accurate(uint64_
   const uint64_t S6 = res_1.r6;
   const uint64_t S7 = res_1.r7;
   const uint64_t S8 = res_1.r8;
-  // N (8 limbs, 2^162 <= N < 2^225): a2, a1, a0 are its top nonzero limb (7,6 or 5) and the
-  // two below it.
-  const uint64_t a2 = mathri_sel64_lt64(0, S7, S7, mathri_sel64_lt64(0, S6, S6, S5));
-  const uint64_t a1 = mathri_sel64_lt64(0, S7, S6, mathri_sel64_lt64(0, S6, S5, S4));
-  const uint64_t a0 = mathri_sel64_lt64(0, S7, S5, mathri_sel64_lt64(0, S6, S4, S3));
-  // ls: OR of all limbs below a0 (sticky bits).
-  const uint64_t s5 = S0 | S1 | S2;
-  const uint64_t s6 = s5 | S3;
-  // bw = 32*(index of a0): bit position of a0 in N.
-  // M = top 64 bits of N, its lowest bit set if anything below is nonzero. log2 of the top
-  // limb, by binary search.
-  const uint64_t x = a2 >> 16;
-  const uint64_t c = mathri_bit64(0 < x);
-  const uint64_t curp = mathri_sel64_lt64(0, c, x, a2);
-  const uint64_t x_1 = curp >> 8;
-  const uint64_t c_1 = mathri_bit64(0 < x_1);
-  const uint64_t curp_1 = mathri_sel64_lt64(0, c_1, x_1, curp);
-  const uint64_t x_2 = curp_1 >> 4;
-  const uint64_t c_2 = mathri_bit64(0 < x_2);
-  const uint64_t curp_2 = mathri_sel64_lt64(0, c_2, x_2, curp_1);
-  const uint64_t x_3 = curp_2 >> 2;
-  const uint64_t c_3 = mathri_bit64(0 < x_3);
-  const uint64_t curp_3 = mathri_sel64_lt64(0, c_3, x_3, curp_2);
-  const uint64_t x_4 = curp_3 >> 1;
-  const uint64_t c_4 = mathri_bit64(0 < x_4);
-  const uint64_t lg = mathri_sel64_lt64(0, c, 16, 0) + mathri_sel64_lt64(0, c_1, 8, 0) + mathri_sel64_lt64(0, c_2, 4, 0) + mathri_sel64_lt64(0, c_3, 2, 0) + mathri_bit64(0 < c_4);
-  const uint64_t k = lg + 1;
-  const uint64_t M = (((((a1 << 32) | a0) >> (k & 63)) & 0xffffffff) + (((((a2 << 32) | a1) >> (k & 63)) & 0xffffffff) << 32)) | mathri_bit64(0 < (mathri_sel64_lt64(0, S7, s6 | S4, mathri_sel64_lt64(0, S6, s6, s5)) | ((a0 << ((31 - lg) & 63)) & 0xffffffff)));
-  // e1 = log2(N) - 64.
-  // Round M to 53 bits, ties to even: q = M >> 11 plus the increment inc.
-  const uint64_t q_1 = M >> 11;
-  // Pack: the hidden bit of H adds 1 to the exponent field e1 + 862, so does a carry of the
-  // rounding; sg gives the sign.
-  return mathri_double((S8 << 63) + ((mathri_sel64_lt64(0, S7, 160, mathri_sel64_lt64(0, S6, 128, 96)) + lg + 862) << 52) + q_1 + ((M >> 10) & 1 & (mathri_bit64(0 < (M & 0x3ff)) | (q_1 & 1))));
+  const struct mathri_fix224_to_f64_r res_2 = mathri_fix224_to_f64((S1 << 32) | S0, (S3 << 32) | S2, (S5 << 32) | S4, (S7 << 32) | S6, S8);
+  return mathri_double(res_2.r0);
 }

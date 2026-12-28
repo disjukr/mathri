@@ -2,11 +2,12 @@
 #ifndef MATHRI_INLINE_ATAN_HL_ANY_NF_X2_H
 #define MATHRI_INLINE_ATAN_HL_ANY_NF_X2_H
 #include "../internal.h"
+#include "../inline/two_prod_err_x2.h"
 #include "../inline/atan64_any_nf_x2.h"
 
 struct mathri_atan_hl_any_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_hl_any_nf_x2_r mathri_atan_hl_any_nf_x2(mv_f64x2 x, mv_mx2 act) {
-  static const mv_u64x2 mv_u64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x406fe00000000000)), MV_K_u64x2(0x4000000), MV_K_u64x2(UINT64_C(0x8000000000000000)), MV_K_u64x2(UINT64_C(0x3e40000000000000)), MV_K_u64x2(UINT64_C(0x44f0000000000000)), MV_K_u64x2(UINT64_C(0x7fffffffffffffff))};
+  static const mv_u64x2 mv_u64x2_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x406fe00000000000)), MV_K_u64x2(UINT64_C(0x8000000000000000)), MV_K_u64x2(UINT64_C(0x3e40000000000000)), MV_K_u64x2(UINT64_C(0x44f0000000000000)), MV_K_u64x2(UINT64_C(0x7fffffffffffffff))};
   const mv_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
   static const mv_f64x2 mv_f64x2_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_f64x2)) = {MV_K_f64x2(0.0), MV_K_f64x2(0x1.1a62633145c07p-54), MV_K_f64x2(0x1.921fb54442d18p0), MV_K_f64x2(0x1p0)};
@@ -14,16 +15,16 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_hl_any_nf_x2
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // In any rounding mode, without FMA: h + l ~ arctan of x, |x| held in [2^-27, 2^80].
-  const mv_u64x2 ax = mv_and_u64x2(mv_bits_f64x2(x), k_u64x2[5]);
-  const mv_mdx2 v5 = mv_ult_u64x2(ax, k_u64x2[3]);
-  const mv_mdx2 v7 = mv_andn_mdx2(mv_widen_mx2(act), v5);
-  mv_u64x2 v11 = mv_zero_u64x2();
-  v11 = k_u64x2[3];
-  if (mv_any_mdx2(v7)) {
-    const mv_mdx2 v8 = mv_ult_u64x2(ax, k_u64x2[4]);
-    v11 = mv_seld_u64x2(v5, v11, mv_seld_u64x2(v8, ax, k_u64x2[4]));
+  const mv_u64x2 ax = mv_and_u64x2(mv_bits_f64x2(x), k_u64x2[4]);
+  const mv_mdx2 v6 = mv_ult_u64x2(ax, k_u64x2[2]);
+  const mv_mdx2 v8 = mv_andn_mdx2(mv_widen_mx2(act), v6);
+  mv_u64x2 v12 = mv_zero_u64x2();
+  v12 = k_u64x2[2];
+  if (mv_any_mdx2(v8)) {
+    const mv_mdx2 v9 = mv_ult_u64x2(ax, k_u64x2[3]);
+    v12 = mv_seld_u64x2(v6, v12, mv_seld_u64x2(v9, ax, k_u64x2[3]));
   }
-  const mv_f64x2 a = mv_ofbits_u64x2(v11);
+  const mv_f64x2 a = mv_ofbits_u64x2(v12);
   const mv_mdx2 v0 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
   const mv_mdx2 v1 = mv_and_mdx2(mv_widen_mx2(act), v0);
   const mv_mdx2 v2 = mv_andn_mdx2(mv_widen_mx2(act), v0);
@@ -41,13 +42,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_hl_any_nf_x2
     const mv_f64x2 q = mv_div_f64x2(k_f64x2[3], a);
     const mv_f64x2 mq = mv_neg_f64x2(q);
     const mv_f64x2 p = mv_mul_f64x2(mq, a);
-    // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-    // 26-bit heads (ah, bh) and tails (al, bl).
-    const mv_f64x2 ah = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(mq), k_u64x2[1]), 27), 27));
-    const mv_f64x2 bh = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(a), k_u64x2[1]), 27), 27));
-    const mv_f64x2 al = mv_sub_f64x2(mq, ah);
-    const mv_f64x2 bl = mv_sub_f64x2(a, bh);
-    const mv_f64x2 ql = mv_mul_f64x2(mv_add_f64x2(mv_add_f64x2(p, k_f64x2[3]), mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah, bh), p), mv_add_f64x2(mv_mul_f64x2(ah, bl), mv_mul_f64x2(al, bh))), mv_mul_f64x2(al, bl))), q);
+    const mv_f64x2 v3 = mathri_two_prod_err_x2(mq, a, p, mv_narrow_mdx2(v2));
+    const mv_f64x2 ql = mv_mul_f64x2(mv_add_f64x2(mv_add_f64x2(p, k_f64x2[3]), v3), q);
     const struct mathri_atan64_any_nf_x2_r res_1 = mathri_atan64_any_nf_x2(q, ql, mv_narrow_mdx2(v2));
     const mv_f64x2 h_1 = res_1.r0;
     const mv_f64x2 l_1 = res_1.r1;
@@ -56,7 +52,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_hl_any_nf_x2
     pl = mv_seld_f64x2(v0, pl, mv_add_f64x2(mv_sub_f64x2(k_f64x2[1], l_1), mv_sub_f64x2(mv_sub_f64x2(k_f64x2[2], h_2), h_1)));
   }
   // arctan is odd: the sign of x on both parts.
-  return (struct mathri_atan_hl_any_nf_x2_r){ mv_ofbits_u64x2(mv_xor_u64x2(mv_bits_f64x2(ph), mv_and_u64x2(mv_bits_f64x2(x), k_u64x2[2]))), mv_ofbits_u64x2(mv_xor_u64x2(mv_bits_f64x2(pl), mv_and_u64x2(mv_bits_f64x2(x), k_u64x2[2]))) };
+  return (struct mathri_atan_hl_any_nf_x2_r){ mv_ofbits_u64x2(mv_xor_u64x2(mv_bits_f64x2(ph), mv_and_u64x2(mv_bits_f64x2(x), k_u64x2[1]))), mv_ofbits_u64x2(mv_xor_u64x2(mv_bits_f64x2(pl), mv_and_u64x2(mv_bits_f64x2(x), k_u64x2[1]))) };
 }
 
 #endif

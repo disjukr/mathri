@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_DD64_ANY_NF_QUOT_H
 #define MATHRI_INLINE_DD64_ANY_NF_QUOT_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 
 struct mathri_dd64_any_nf_quot_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_dd64_any_nf_quot_r mathri_dd64_any_nf_quot(double h1, double l1, double h2, double l2) {
@@ -15,13 +16,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_dd64_any_nf_quot_
   const double ri = 0x1p0 / D;
   const double q = N * ri;
   const double p = q * D;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(q) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(D) + 0x4000000) >> 27) << 27);
-  const double al = q - ah;
-  const double bl = D - bh;
-  const double pe = ah * bh - p + (ah * bl + al * bh) + al * bl;
+  const double pe = mathri_two_prod_err(q, D, p);
   return (struct mathri_dd64_any_nf_quot_r){ q, (N - p - pe + e1 - q * e2) * ri };
 }
 

@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_DDMUL_NOFMA_H
 #define MATHRI_INLINE_GAM64_DDMUL_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/gam64_f2s.h"
 
 struct mathri_gam64_ddmul_nofma_r { double r0; double r1; };
@@ -9,13 +10,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_ddmul_nofma
   MATHRI_FP_EXCEPT
   // Product of the double-doubles (ah, al) and (bh, bl).
   const double p = ah * bh;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(ah) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(bh) + 0x4000000) >> 27) << 27);
-  const double al_1 = ah - ah_1;
-  const double bl_1 = bh - bh_1;
-  const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(p, ah_1 * bh_1 - p + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1 + (ah * bl + al * bh));
+  const double v0 = mathri_two_prod_err(ah, bh, p);
+  const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(p, v0 + (ah * bl + al * bh));
   return (struct mathri_gam64_ddmul_nofma_r){ res.r0, res.r1 };
 }
 

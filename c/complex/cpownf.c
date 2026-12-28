@@ -118,7 +118,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum5_5(doubl
   return mathri_clog_sum5_4(a_lo, b_lo, c_lo, d_lo, d);
 }
 
-static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_dk(double a, double b, double p) {
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_two_prod_err(double a, double b, double p) {
   MATHRI_FP_EXCEPT
   // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
   // 26-bit heads (ah, bh) and tails (al, bl).
@@ -127,6 +127,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_dk(double a,
   const double al = a - ah;
   const double bl = b - bh;
   return ah * bh - p + (ah * bl + al * bh) + al * bl;
+}
+
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_dk(double a, double b, double p) {
+  MATHRI_FP_EXCEPT
+  return mathri_two_prod_err(a, b, p);
 }
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_near(double d, double b) {

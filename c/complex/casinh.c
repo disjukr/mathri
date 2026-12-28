@@ -3,6 +3,17 @@
 
 /* mathri_impl_casinh_pe4_any: for the directed modes, in the caller's mode.
    Lean: Mathri.Complex.Asinh.F64.AnyMode.sinh_ok */
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_two_prod_err(double a, double b, double p) {
+  MATHRI_FP_EXCEPT
+  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
+  // 26-bit heads (ah, bh) and tails (al, bl).
+  const double ah = mathri_double(((mathri_bits64(a) + 0x4000000) >> 27) << 27);
+  const double bh = mathri_double(((mathri_bits64(b) + 0x4000000) >> 27) << 27);
+  const double al = a - ah;
+  const double bl = b - bh;
+  return ah * bh - p + (ah * bl + al * bh) + al * bl;
+}
+
 static MATHRI_UNUSED const uint64_t mathri_tab_7edd3809[128] = {
   0xc0863113d7fe0b62, 0xc08631088f588f38, 0xc08630fd36b22302, 0xc08630f1cddd20ac,
   0xc08630e654ab1dc0, 0xc08630dacaece6f0, 0xc08630cf30727b8c, 0xc08630c3850b08d4,
@@ -173,13 +184,7 @@ static MATHRI_UNUSED double mathri_casin_asinh(double x) {
     const double b = mathri_seld_lt64(ax - UINT64_C(0x3e53000000000000), UINT64_C(0x4180000000000000) - UINT64_C(0x3e53000000000000), a, 0x1p0);
     // t = a + sqrt(1 + a^2) as a double-double th + tl; a^2 = a2h + a2l exactly (Dekker).
     const double a2h = b * b;
-    // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-    // 26-bit heads (ah, bh) and tails (al, bl).
-    const double ah_1 = mathri_double(((mathri_bits64(b) + 0x4000000) >> 27) << 27);
-    const double bh_1 = mathri_double(((mathri_bits64(b) + 0x4000000) >> 27) << 27);
-    const double al_1 = b - ah_1;
-    const double bl_1 = b - bh_1;
-    const double a2l = ah_1 * bh_1 - a2h + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1;
+    const double a2l = mathri_two_prod_err(b, b, a2h);
     // sh + sl = 1 + a2h exactly: Fast2Sum, with the larger of 1 and a2h first.
     const double bg = mathri_maxd(a2h, 0x1p0);
     const double sm = mathri_mind(a2h, 0x1p0);
@@ -189,13 +194,7 @@ static MATHRI_UNUSED double mathri_casin_asinh(double x) {
     // residual sh - r^2 = (sh - p) - pe, p + pe = r^2
     const double r = mathri_sqrt(sh);
     const double p = r * r;
-    // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-    // 26-bit heads (ah, bh) and tails (al, bl).
-    const double ah = mathri_double(((mathri_bits64(r) + 0x4000000) >> 27) << 27);
-    const double bh = mathri_double(((mathri_bits64(r) + 0x4000000) >> 27) << 27);
-    const double al = r - ah;
-    const double bl = r - bh;
-    const double pe = ah * bh - p + (ah * bl + al * bh) + al * bl;
+    const double pe = mathri_two_prod_err(r, r, p);
     const double rl = (sh - p - pe + (sl + a2l)) / (r + r);
     // t = th + tl by Fast2Sum, since r >= a.
     const double th = r + b;
@@ -920,14 +919,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan64_any_nf_r m
     const double zh = n * R;
     const double p = -zh * dh;
     // r1 = n - zh dh, rounded once: n + p is exact.
-    const double a = -zh;
-    // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-    // 26-bit heads (ah, bh) and tails (al, bl).
-    const double ah = mathri_double(((mathri_bits64(a) + 0x4000000) >> 27) << 27);
-    const double bh = mathri_double(((mathri_bits64(dh) + 0x4000000) >> 27) << 27);
-    const double al = a - ah;
-    const double bl = dh - bh;
-    const double r1 = p + n + (ah * bh - p + (ah * bl + al * bh) + al * bl);
+    const double v0 = mathri_two_prod_err(-zh, dh, p);
+    const double r1 = p + n + v0;
     const double res = -zh * dl + (r1 + ql);
     const double S_1 = zh * zh;
     const double T = zh * S_1;

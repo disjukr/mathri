@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_TRIG64_ANY_NF_ROW_H
 #define MATHRI_INLINE_TRIG64_ANY_NF_ROW_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 
 struct mathri_trig64_any_nf_row_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_row_r mathri_trig64_any_nf_row(uint32_t i, double rh, double v, double c) {
@@ -15,13 +16,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_row
   const double ch = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
   const double cl = mathri_double(mathri_tab_sin_sincos[(j + 3) & 0x3ff]);
   const double p = ch * rh;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(ch) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(rh) + 0x4000000) >> 27) << 27);
-  const double al = ch - ah;
-  const double bl = rh - bh;
-  const double pe = ah * bh - p + (ah * bl + al * bh) + al * bl;
+  const double pe = mathri_two_prod_err(ch, rh, p);
   const double h = sh + p;
   const double he = sh - h + p;
   return (struct mathri_trig64_any_nf_row_r){ h, ch * v + (sh * c + (he + sl + (cl * rh + pe))) };

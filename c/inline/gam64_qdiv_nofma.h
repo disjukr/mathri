@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_QDIV_NOFMA_H
 #define MATHRI_INLINE_GAM64_QDIV_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 
 struct mathri_gam64_qdiv_nofma_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_qdiv_nofma_r mathri_gam64_qdiv_nofma(double h, double l, double D, double Dl) {
@@ -9,14 +10,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_qdiv_nofma_
   // (h + l)/(D + Dl) as q and its correction, from the residual h - q*D.
   const double r = 0x1p0 / D;
   const double q = h * r;
-  const double p = q * D;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(q) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(D) + 0x4000000) >> 27) << 27);
-  const double al = q - ah;
-  const double bl = D - bh;
-  return (struct mathri_gam64_qdiv_nofma_r){ q, (h - q * D - (ah * bh - p + (ah * bl + al * bh) + al * bl) + (-q * Dl + l)) * r };
+  const double v0 = mathri_two_prod_err(q, D, q * D);
+  return (struct mathri_gam64_qdiv_nofma_r){ q, (h - q * D - v0 + (-q * Dl + l)) * r };
 }
 
 #endif

@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_EXP2_ANY_NF_KERNEL_H
 #define MATHRI_INLINE_EXP2_ANY_NF_KERNEL_H
 #include "../internal.h"
+#include "../inline/exp2_tab4096_nofma.h"
 
 struct mathri_exp2_any_nf_kernel_r { double r0; double r1; uint64_t r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_any_nf_kernel_r mathri_exp2_any_nf_kernel(double x) {
@@ -22,20 +23,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_any_nf_kerne
   const uint64_t sb = mathri_bits64(s);
 
   // Double-double table entries of 2^(j/64) and of 2^(j/4096), j from the low bits of s
-  const double t0h = mathri_double(mathri_tab_exp2_pow64_hi[(sb >> 6) & 63]);
-  const double t0l = mathri_double(mathri_tab_exp2_pow64_lo[(sb >> 6) & 63]);
-  const double t1h = mathri_double(mathri_tab_exp2_pow4096_hi[sb & 63]);
-  const double t1l = mathri_double(mathri_tab_exp2_pow4096_lo[sb & 63]);
-
-  // Table product without FMA: split each high word; p = a0 * b0 is exact
-  const double a0 = mathri_double((mathri_bits64(t0h) >> 27) << 27);
-  const double b0 = mathri_double((mathri_bits64(t1h) >> 26) << 26);
-  const double p = a0 * b0;
-  // u = the rest of (t0h + t0l) * (t1h + t1l) - p
-  const double u = a0 * (t1h - b0) + (t0h - a0) * t1h + (t0h * t1l + t0l * t1h);
-  // th + tl = p + u (Fast2Sum)
-  const double th = p + u;
-  const double tl = p - th + u;
+  const struct mathri_exp2_tab4096_nofma_r res = mathri_exp2_tab4096_nofma(sb);
+  const double th = res.r0;
+  const double tl = res.r1;
 
   // P ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)
   const double P = kd0 + (z * kd1 + z * z * (kd2 + z * kd3));

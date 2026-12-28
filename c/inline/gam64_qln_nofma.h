@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_QLN_NOFMA_H
 #define MATHRI_INLINE_GAM64_QLN_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/gam64_t2s.h"
 
 struct mathri_gam64_qln_nofma_r { double r0; double r1; };
@@ -29,13 +30,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_qln_nofma_r
   const double R = mathri_double(mathri_tab_lgamma_ln_inv[i]);
   const double p = m * R;
   const double W = p - 0x1p0;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(m) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(R) + 0x4000000) >> 27) << 27);
-  const double al = m - ah;
-  const double bl = R - bh;
-  const double Wl = ml * R + (ah * bh - p + (ah * bl + al * bh) + al * bl);
+  const double v0 = mathri_two_prod_err(m, R, p);
+  const double Wl = ml * R + v0;
   // log(1 + W + Wl) by its series
   const double u2 = W * W;
   const double u4 = u2 * u2;

@@ -2,14 +2,12 @@
 #ifndef MATHRI_INLINE_GAM64_LG_CELL_NOFMA_X2_H
 #define MATHRI_INLINE_GAM64_LG_CELL_NOFMA_X2_H
 #include "../internal.h"
+#include "../inline/two_prod_err_x2.h"
 #include "../inline/gam64_f2s_x2.h"
 #include "../inline/gam64_t2s_x2.h"
 
 struct mathri_gam64_lgcell_nofma_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lgcell_nofma_x2_r mathri_gam64_lgcell_nofma_x2(mv_f64x2 z, mv_u32x2 i, mv_mx2 act) {
-  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(0x4000000)};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
-  MATHRI_OPAQUE(k_u64x2);
   (void)act;
   // Cell polynomial in z: the upper part p in double,
   // Coefficients c4..c12 of the cell by Estrin's scheme.
@@ -22,46 +20,26 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lgcell_nofm
   const struct mathri_gam64_t2s_x2_r res = mathri_gam64_t2s_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell6, i, 63u)), u3, act);
   const mv_f64x2 s3 = res.r0;
   const mv_f64x2 e3 = res.r1;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x2 ah_3 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(p), k_u64x2[0]), 27), 27));
-  const mv_f64x2 bh_3 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(z), k_u64x2[0]), 27), 27));
-  const mv_f64x2 al_3 = mv_sub_f64x2(p, ah_3);
-  const mv_f64x2 bl_3 = mv_sub_f64x2(z, bh_3);
-  const mv_f64x2 t3 = mv_add_f64x2(mv_add_f64x2(e3, mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah_3, bh_3), u3), mv_add_f64x2(mv_mul_f64x2(ah_3, bl_3), mv_mul_f64x2(al_3, bh_3))), mv_mul_f64x2(al_3, bl_3))), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell7, i, 63u)));
+  const mv_f64x2 v3 = mathri_two_prod_err_x2(p, z, u3, act);
+  const mv_f64x2 t3 = mv_add_f64x2(mv_add_f64x2(e3, v3), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell7, i, 63u)));
   const mv_f64x2 u2 = mv_mul_f64x2(s3, z);
   const struct mathri_gam64_t2s_x2_r res_1 = mathri_gam64_t2s_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell4, i, 63u)), u2, act);
   const mv_f64x2 s2 = res_1.r0;
   const mv_f64x2 e2 = res_1.r1;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x2 ah_2 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(s3), k_u64x2[0]), 27), 27));
-  const mv_f64x2 bh_2 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(z), k_u64x2[0]), 27), 27));
-  const mv_f64x2 al_2 = mv_sub_f64x2(s3, ah_2);
-  const mv_f64x2 bl_2 = mv_sub_f64x2(z, bh_2);
-  const mv_f64x2 t2 = mv_add_f64x2(mv_mul_f64x2(t3, z), mv_add_f64x2(mv_add_f64x2(e2, mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah_2, bh_2), u2), mv_add_f64x2(mv_mul_f64x2(ah_2, bl_2), mv_mul_f64x2(al_2, bh_2))), mv_mul_f64x2(al_2, bl_2))), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell5, i, 63u))));
+  const mv_f64x2 v2 = mathri_two_prod_err_x2(s3, z, u2, act);
+  const mv_f64x2 t2 = mv_add_f64x2(mv_mul_f64x2(t3, z), mv_add_f64x2(mv_add_f64x2(e2, v2), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell5, i, 63u))));
   const mv_f64x2 u1 = mv_mul_f64x2(s2, z);
   const struct mathri_gam64_t2s_x2_r res_2 = mathri_gam64_t2s_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell2, i, 63u)), u1, act);
   const mv_f64x2 s1 = res_2.r0;
   const mv_f64x2 e1 = res_2.r1;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x2 ah_1 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(s2), k_u64x2[0]), 27), 27));
-  const mv_f64x2 bh_1 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(z), k_u64x2[0]), 27), 27));
-  const mv_f64x2 al_1 = mv_sub_f64x2(s2, ah_1);
-  const mv_f64x2 bl_1 = mv_sub_f64x2(z, bh_1);
-  const mv_f64x2 t1 = mv_add_f64x2(mv_mul_f64x2(t2, z), mv_add_f64x2(mv_add_f64x2(e1, mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah_1, bh_1), u1), mv_add_f64x2(mv_mul_f64x2(ah_1, bl_1), mv_mul_f64x2(al_1, bh_1))), mv_mul_f64x2(al_1, bl_1))), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell3, i, 63u))));
+  const mv_f64x2 v1 = mathri_two_prod_err_x2(s2, z, u1, act);
+  const mv_f64x2 t1 = mv_add_f64x2(mv_mul_f64x2(t2, z), mv_add_f64x2(mv_add_f64x2(e1, v1), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell3, i, 63u))));
   const mv_f64x2 u0 = mv_mul_f64x2(s1, z);
   const struct mathri_gam64_t2s_x2_r res_3 = mathri_gam64_t2s_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cell_c0_hi, i, 63u)), u0, act);
   const mv_f64x2 s0 = res_3.r0;
   const mv_f64x2 e0 = res_3.r1;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x2 ah = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(s1), k_u64x2[0]), 27), 27));
-  const mv_f64x2 bh = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(z), k_u64x2[0]), 27), 27));
-  const mv_f64x2 al = mv_sub_f64x2(s1, ah);
-  const mv_f64x2 bl = mv_sub_f64x2(z, bh);
-  const mv_f64x2 t0 = mv_add_f64x2(mv_mul_f64x2(t1, z), mv_add_f64x2(mv_add_f64x2(e0, mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah, bh), u0), mv_add_f64x2(mv_mul_f64x2(ah, bl), mv_mul_f64x2(al, bh))), mv_mul_f64x2(al, bl))), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell1, i, 63u))));
+  const mv_f64x2 v0 = mathri_two_prod_err_x2(s1, z, u0, act);
+  const mv_f64x2 t0 = mv_add_f64x2(mv_mul_f64x2(t1, z), mv_add_f64x2(mv_add_f64x2(e0, v0), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_lgamma_cr_cell1, i, 63u))));
   const struct mathri_gam64_f2s_x2_r res_4 = mathri_gam64_f2s_x2(s0, t0, act);
   return (struct mathri_gam64_lgcell_nofma_x2_r){ res_4.r0, res_4.r1 };
 }

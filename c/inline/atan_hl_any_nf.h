@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_ATAN_HL_ANY_NF_H
 #define MATHRI_INLINE_ATAN_HL_ANY_NF_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/atan64_any_nf.h"
 
 struct mathri_atan_hl_any_nf_r { double r0; double r1; };
@@ -27,14 +28,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_hl_any_nf_r 
     // arctan a = pi/2 - arctan(1/a), 1/a = q + ql.
     const double q = 0x1p0 / a;
     const double p = -q * a;
-    const double a_1 = -q;
-    // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-    // 26-bit heads (ah, bh) and tails (al, bl).
-    const double ah = mathri_double(((mathri_bits64(a_1) + 0x4000000) >> 27) << 27);
-    const double bh = mathri_double(((mathri_bits64(a) + 0x4000000) >> 27) << 27);
-    const double al = a_1 - ah;
-    const double bl = a - bh;
-    const double ql = (p + 0x1p0 + (ah * bh - p + (ah * bl + al * bh) + al * bl)) * q;
+    const double v0 = mathri_two_prod_err(-q, a, p);
+    const double ql = (p + 0x1p0 + v0) * q;
     const struct mathri_atan64_any_nf_r res_1 = mathri_atan64_any_nf(q, ql);
     const double h_1 = res_1.r0;
     const double l_1 = res_1.r1;

@@ -2,12 +2,10 @@
 #ifndef MATHRI_INLINE_TRIG64_ANY_NF_ROW_X4_H
 #define MATHRI_INLINE_TRIG64_ANY_NF_ROW_X4_H
 #include "../internal.h"
+#include "../inline/two_prod_err_x4.h"
 
 struct mathri_trig64_any_nf_row_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_row_x4_r mathri_trig64_any_nf_row_x4(mv_u32x4 i, mv_f64x4 rh, mv_f64x4 v, mv_f64x4 c, mv_mx4 act) {
-  static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(0x4000000)};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
-  MATHRI_OPAQUE(k_u64x4);
   static const mv_u32x4 mv_u32x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x4)) = {MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1)};
   const mv_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
@@ -21,13 +19,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_row
   const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(j, k_u32x4[1]), 1023u));
   const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(j, k_u32x4[0]), 1023u));
   const mv_f64x4 p = mv_mul_f64x4(ch, rh);
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x4 ah = mv_ofbits_u64x4(mv_shl_u64x4(mv_shr_u64x4(mv_add_u64x4(mv_bits_f64x4(ch), k_u64x4[0]), 27), 27));
-  const mv_f64x4 bh = mv_ofbits_u64x4(mv_shl_u64x4(mv_shr_u64x4(mv_add_u64x4(mv_bits_f64x4(rh), k_u64x4[0]), 27), 27));
-  const mv_f64x4 al = mv_sub_f64x4(ch, ah);
-  const mv_f64x4 bl = mv_sub_f64x4(rh, bh);
-  const mv_f64x4 pe = mv_add_f64x4(mv_add_f64x4(mv_sub_f64x4(mv_mul_f64x4(ah, bh), p), mv_add_f64x4(mv_mul_f64x4(ah, bl), mv_mul_f64x4(al, bh))), mv_mul_f64x4(al, bl));
+  const mv_f64x4 pe = mathri_two_prod_err_x4(ch, rh, p, act);
   const mv_f64x4 h = mv_add_f64x4(sh, p);
   const mv_f64x4 he = mv_add_f64x4(mv_sub_f64x4(sh, h), p);
   return (struct mathri_trig64_any_nf_row_x4_r){ h, mv_add_f64x4(mv_mul_f64x4(ch, v), mv_add_f64x4(mv_mul_f64x4(sh, c), mv_add_f64x4(mv_add_f64x4(he, sl), mv_add_f64x4(mv_mul_f64x4(cl, rh), pe)))) };

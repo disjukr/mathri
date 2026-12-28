@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_LOGISTIC_EXP_H
 #define MATHRI_INLINE_LOGISTIC_EXP_H
 #include "../internal.h"
+#include "../../inline/exp2_tab4096_nofma.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_logistic_exp(double x) {
   MATHRI_FP_EXCEPT
@@ -49,19 +50,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_logistic_exp(doub
         const double z = zh - kd_ * kd3;
         // T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.
         const uint64_t sb = mathri_bits64(s);
-        const double t0h = mathri_double(mathri_tab_exp2_pow64_hi[(sb >> 6) & 63]);
-        const double t0l = mathri_double(mathri_tab_exp2_pow64_lo[(sb >> 6) & 63]);
-        const double t1h = mathri_double(mathri_tab_exp2_pow4096_hi[sb & 63]);
-        const double t1l = mathri_double(mathri_tab_exp2_pow4096_lo[sb & 63]);
-
-        // Without FMA: split the high table words so that p = a0*b0 is exact, then th + tl is the
-        // product of the two table entries.
-        const double a0 = mathri_double((mathri_bits64(t0h) >> 27) << 27);
-        const double b0 = mathri_double((mathri_bits64(t1h) >> 26) << 26);
-        const double p = a0 * b0;
-        const double u = a0 * (t1h - b0) + (t0h - a0) * t1h + (t0h * t1l + t0l * t1h);
-        const double th = p + u;
-        const double tl = p - th + u;
+        const struct mathri_exp2_tab4096_nofma_r res = mathri_exp2_tab4096_nofma(sb);
+        const double th = res.r0;
+        const double tl = res.r1;
         // q is about (e^z - 1 - z)/z.
         const double q = z * (0x1p-1 + z * (kd1 + z * kd2));
         const double tz = th * z;

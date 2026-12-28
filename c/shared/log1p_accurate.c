@@ -22,7 +22,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
   const uint64_t em = mE - 699;
   const uint64_t v2 = UINT64_C(1) << (em & 31);
   const uint64_t v3 = em >> 5;
-  const struct mathri_mul_64x384_r res = mathri_mul_64x384(((M >> 32) << 32) | (M & 0xffffffff), (mathri_sel64_eq64(v3, 1, v2, 0) << 32) | mathri_sel64_eq64(v3, 0, v2, 0), (mathri_sel64_eq64(v3, 3, v2, 0) << 32) | mathri_sel64_eq64(v3, 2, v2, 0), (mathri_sel64_eq64(v3, 5, v2, 0) << 32) | mathri_sel64_eq64(v3, 4, v2, 0), (mathri_sel64_eq64(v3, 7, v2, 0) << 32) | mathri_sel64_eq64(v3, 6, v2, 0), (mathri_sel64_eq64(v3, 9, v2, 0) << 32) | mathri_sel64_eq64(v3, 8, v2, 0), mathri_sel64_eq64(v3, 10, v2, 0));
+  const struct mathri_mul_64x384_r res = mathri_mul_64x384(M, (mathri_sel64_eq64(v3, 1, v2, 0) << 32) | mathri_sel64_eq64(v3, 0, v2, 0), (mathri_sel64_eq64(v3, 3, v2, 0) << 32) | mathri_sel64_eq64(v3, 2, v2, 0), (mathri_sel64_eq64(v3, 5, v2, 0) << 32) | mathri_sel64_eq64(v3, 4, v2, 0), (mathri_sel64_eq64(v3, 7, v2, 0) << 32) | mathri_sel64_eq64(v3, 6, v2, 0), (mathri_sel64_eq64(v3, 9, v2, 0) << 32) | mathri_sel64_eq64(v3, 8, v2, 0), mathri_sel64_eq64(v3, 10, v2, 0));
   const uint64_t v4 = mathri_sel64_eq64(v1, 0, v0, 0) + (res.r0 & 0xffffffff);
   const uint64_t v5 = mathri_sel64_eq64(v1, 1, v0, 0) + (res.r0 >> 32) + (v4 >> 32);
   const uint64_t v6 = mathri_sel64_eq64(v1, 2, v0, 0) + (res.r1 & 0xffffffff) + (v5 >> 32);
@@ -43,23 +43,9 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
   // top 53 bits of V with log2 V as a double's exponent,
   // so that it reduces like the word of a double
   // log2 W from its top nonzero limb (11 or 10).
-  const uint64_t cur = mathri_sel64_lt64(0, V11, V11, V10);
-  // log2 of the top limb, by binary search.
-  const uint64_t x = cur >> 16;
-  const uint64_t c = mathri_bit64(0 < x);
-  const uint64_t curp = mathri_sel64_lt64(0, c, x, cur);
-  const uint64_t x_1 = curp >> 8;
-  const uint64_t c_1 = mathri_bit64(0 < x_1);
-  const uint64_t curp_1 = mathri_sel64_lt64(0, c_1, x_1, curp);
-  const uint64_t x_2 = curp_1 >> 4;
-  const uint64_t c_2 = mathri_bit64(0 < x_2);
-  const uint64_t curp_2 = mathri_sel64_lt64(0, c_2, x_2, curp_1);
-  const uint64_t x_3 = curp_2 >> 2;
-  const uint64_t c_3 = mathri_bit64(0 < x_3);
-  const uint64_t curp_3 = mathri_sel64_lt64(0, c_3, x_3, curp_2);
-  const uint64_t x_4 = curp_3 >> 1;
-  const uint64_t c_4 = mathri_bit64(0 < x_4);
-  const uint64_t L = mathri_sel64_lt64(0, V11, 352, 320) + mathri_sel64_lt64(0, c, 16, 0) + mathri_sel64_lt64(0, c_1, 8, 0) + mathri_sel64_lt64(0, c_2, 4, 0) + mathri_sel64_lt64(0, c_3, 2, 0) + mathri_bit64(0 < c_4);
+  const struct mathri_log2_u32_r res_1 = mathri_log2_u32(mathri_sel64_lt64(0, V11, V11, V10));
+  const uint64_t lg = res_1.r0;
+  const uint64_t L = mathri_sel64_lt64(0, V11, 352, 320) + lg;
   const uint64_t r = L - 372;
 
   // q = k + 1024 is the exponent of the reduction and j the table interval of v
@@ -75,30 +61,30 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
   } else {
     v16 = 0;
   }
-  const struct mathri_mul_64x384_r res_1 = mathri_mul_64x384(v16, ((v5 & 0xffffffff) << 32) | (v4 & 0xffffffff), ((v7 & 0xffffffff) << 32) | (v6 & 0xffffffff), ((v9 & 0xffffffff) << 32) | (v8 & 0xffffffff), ((v11 & 0xffffffff) << 32) | (v10 & 0xffffffff), ((v13 & 0xffffffff) << 32) | (v12 & 0xffffffff), (V11 << 32) | V10);
+  const struct mathri_mul_64x384_r res_2 = mathri_mul_64x384(v16, ((v5 & 0xffffffff) << 32) | (v4 & 0xffffffff), ((v7 & 0xffffffff) << 32) | (v6 & 0xffffffff), ((v9 & 0xffffffff) << 32) | (v8 & 0xffffffff), ((v11 & 0xffffffff) << 32) | (v10 & 0xffffffff), ((v13 & 0xffffffff) << 32) | (v12 & 0xffffffff), (V11 << 32) | V10);
   const uint64_t b = j * 2;
-  const struct mathri_mul_64x448_r res_2 = mathri_mul_64x448(((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], ((res_1.r0 >> 32) << 32) | (res_1.r0 & 0xffffffff), ((res_1.r1 >> 32) << 32) | (res_1.r1 & 0xffffffff), ((res_1.r2 >> 32) << 32) | (res_1.r2 & 0xffffffff), ((res_1.r3 >> 32) << 32) | (res_1.r3 & 0xffffffff), ((res_1.r4 >> 32) << 32) | (res_1.r4 & 0xffffffff), ((res_1.r5 >> 32) << 32) | (res_1.r5 & 0xffffffff), res_1.r6 & 0xffffffff);
+  const struct mathri_mul_64x448_r res_3 = mathri_mul_64x448(((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_2.r0, res_2.r1, res_2.r2, res_2.r3, res_2.r4, res_2.r5, res_2.r6 & 0xffffffff);
 
   // Kernel: two 9-limb numbers whose difference is log2(1 + x) * 2^256.
-  const struct mathri_log1p_accurate_kernel_r res_3 = mathri_log1p_accurate_kernel(res_2.r0 & 0xffffffff, res_2.r0 >> 32, res_2.r1 & 0xffffffff, res_2.r1 >> 32, res_2.r2 & 0xffffffff, res_2.r2 >> 32, res_2.r3 & 0xffffffff, res_2.r3 >> 32, res_2.r4 & 0xffffffff, res_2.r4 >> 32, res_2.r5 & 0xffffffff, res_2.r5 >> 32, res_2.r6 & 0xffffffff, res_2.r6 >> 32, res_2.r7 & 0xffffffff, K, q, j);
-  const uint64_t S0 = res_3.r0;
-  const uint64_t S1 = res_3.r1;
-  const uint64_t S2 = res_3.r2;
-  const uint64_t S3 = res_3.r3;
-  const uint64_t S4 = res_3.r4;
-  const uint64_t S5 = res_3.r5;
-  const uint64_t S6 = res_3.r6;
-  const uint64_t S7 = res_3.r7;
-  const uint64_t S8 = res_3.r8;
-  const uint64_t S9 = res_3.r9;
-  const uint64_t S10 = res_3.r10;
-  const uint64_t S11 = res_3.r11;
-  const uint64_t S12 = res_3.r12;
-  const uint64_t S13 = res_3.r13;
-  const uint64_t S14 = res_3.r14;
-  const uint64_t S15 = res_3.r15;
-  const uint64_t S16 = res_3.r16;
-  const uint64_t S17 = res_3.r17;
+  const struct mathri_log1p_accurate_kernel_r res_4 = mathri_log1p_accurate_kernel(res_3.r0 & 0xffffffff, res_3.r0 >> 32, res_3.r1 & 0xffffffff, res_3.r1 >> 32, res_3.r2 & 0xffffffff, res_3.r2 >> 32, res_3.r3 & 0xffffffff, res_3.r3 >> 32, res_3.r4 & 0xffffffff, res_3.r4 >> 32, res_3.r5 & 0xffffffff, res_3.r5 >> 32, res_3.r6 & 0xffffffff, res_3.r6 >> 32, res_3.r7 & 0xffffffff, K, q, j);
+  const uint64_t S0 = res_4.r0;
+  const uint64_t S1 = res_4.r1;
+  const uint64_t S2 = res_4.r2;
+  const uint64_t S3 = res_4.r3;
+  const uint64_t S4 = res_4.r4;
+  const uint64_t S5 = res_4.r5;
+  const uint64_t S6 = res_4.r6;
+  const uint64_t S7 = res_4.r7;
+  const uint64_t S8 = res_4.r8;
+  const uint64_t S9 = res_4.r9;
+  const uint64_t S10 = res_4.r10;
+  const uint64_t S11 = res_4.r11;
+  const uint64_t S12 = res_4.r12;
+  const uint64_t S13 = res_4.r13;
+  const uint64_t S14 = res_4.r14;
+  const uint64_t S15 = res_4.r15;
+  const uint64_t S16 = res_4.r16;
+  const uint64_t S17 = res_4.r17;
 
   // T = |S1 - S2| and the sign s (1 if S1 < S2), from both differences.
   const uint64_t v17 = S0 + (0xffffffff - S9) + 1;
@@ -123,15 +109,15 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
 
   // Natural logarithm: T = floor(|d| * floor(log(2) * 2^256) /
   // 2^256) = log1p(x) * 2^256, then round T * 2^-256 to double.
-  const struct mathri_mul_256x320_r res_4 = mathri_mul_256x320(UINT64_C(0x8a0d175b8baafa2b), UINT64_C(0x40f343267298b62d), UINT64_C(0xc9e3b39803f2f6af), UINT64_C(0xb17217f7d1cf79ab), (mathri_sel64_lt64(0, s, v27 & 0xffffffff, v18 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v26 & 0xffffffff, v17 & 0xffffffff), (mathri_sel64_lt64(0, s, v29 & 0xffffffff, v20 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v28 & 0xffffffff, v19 & 0xffffffff), (mathri_sel64_lt64(0, s, v31 & 0xffffffff, v22 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v30 & 0xffffffff, v21 & 0xffffffff), (mathri_sel64_lt64(0, s, v33 & 0xffffffff, v24 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v32 & 0xffffffff, v23 & 0xffffffff), mathri_sel64_lt64(0, s, v34 & 0xffffffff, v25 & 0xffffffff));
-  const uint64_t P9 = res_4.r4 >> 32;
-  const uint64_t P10 = res_4.r5 & 0xffffffff;
-  const uint64_t P11 = res_4.r5 >> 32;
-  const uint64_t P12 = res_4.r6 & 0xffffffff;
-  const uint64_t P13 = res_4.r6 >> 32;
-  const uint64_t P14 = res_4.r7 & 0xffffffff;
-  const uint64_t P15 = res_4.r7 >> 32;
-  const uint64_t P16 = res_4.r8 & 0xffffffff;
+  const struct mathri_mul_256x320_r res_5 = mathri_mul_256x320(UINT64_C(0x8a0d175b8baafa2b), UINT64_C(0x40f343267298b62d), UINT64_C(0xc9e3b39803f2f6af), UINT64_C(0xb17217f7d1cf79ab), (mathri_sel64_lt64(0, s, v27 & 0xffffffff, v18 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v26 & 0xffffffff, v17 & 0xffffffff), (mathri_sel64_lt64(0, s, v29 & 0xffffffff, v20 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v28 & 0xffffffff, v19 & 0xffffffff), (mathri_sel64_lt64(0, s, v31 & 0xffffffff, v22 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v30 & 0xffffffff, v21 & 0xffffffff), (mathri_sel64_lt64(0, s, v33 & 0xffffffff, v24 & 0xffffffff) << 32) | mathri_sel64_lt64(0, s, v32 & 0xffffffff, v23 & 0xffffffff), mathri_sel64_lt64(0, s, v34 & 0xffffffff, v25 & 0xffffffff));
+  const uint64_t P9 = res_5.r4 >> 32;
+  const uint64_t P10 = res_5.r5 & 0xffffffff;
+  const uint64_t P11 = res_5.r5 >> 32;
+  const uint64_t P12 = res_5.r6 & 0xffffffff;
+  const uint64_t P13 = res_5.r6 >> 32;
+  const uint64_t P14 = res_5.r7 & 0xffffffff;
+  const uint64_t P15 = res_5.r7 >> 32;
+  const uint64_t P16 = res_5.r8 & 0xffffffff;
   const uint64_t T1 = ((P10 << 32) | P9) & 0xffffffff;
   const uint64_t T2 = ((P11 << 32) | P10) & 0xffffffff;
   const uint64_t T3 = ((P12 << 32) | P11) & 0xffffffff;
@@ -143,7 +129,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
 
   // Round T * 2^-256 to double with sign s. T -
   // 1 has a top limb that tells whether T is 0.
-  const uint64_t v35 = (((P9 << 32) | (res_4.r4 & 0xffffffff)) & 0xffffffff) + 0xfffffffe + 1;
+  const uint64_t v35 = (((P9 << 32) | (res_5.r4 & 0xffffffff)) & 0xffffffff) + 0xfffffffe + 1;
   const uint64_t v36 = T1 + 0xffffffff + (v35 >> 32);
   const uint64_t v37 = T2 + 0xffffffff + (v36 >> 32);
   const uint64_t v38 = T3 + 0xffffffff + (v37 >> 32);
@@ -155,50 +141,8 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
   const uint64_t tm9 = v43 >> 32;
   // N = T / 2^64 if T >= 2^256, else T / 2^32: keep 8 limbs.
   // T = 0: convert a dummy value; the result is replaced by 0 below.
-  const uint64_t Np3 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T5, T4), 0);
-  const uint64_t Np4 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T6, T5), 0);
-  const uint64_t Np5 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T7, T6), 0);
-  const uint64_t Np6 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T8, T7), 256);
-  const uint64_t Np7 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, 0, T8), 0);
-  // N (8 limbs, 2^162 <= N < 2^225): a2, a1, a0 are its top nonzero limb (7,6 or 5) and the
-  // two below it.
-  const uint64_t a2 = mathri_sel64_lt64(0, Np7, Np7, mathri_sel64_lt64(0, Np6, Np6, Np5));
-  const uint64_t a1 = mathri_sel64_lt64(0, Np7, Np6, mathri_sel64_lt64(0, Np6, Np5, Np4));
-  const uint64_t a0 = mathri_sel64_lt64(0, Np7, Np5, mathri_sel64_lt64(0, Np6, Np4, Np3));
-  // ls: OR of all limbs below a0 (sticky bits).
-  const uint64_t s5 = mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T2, T1), 0) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T3, T2), 0) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T4, T3), 0);
-  const uint64_t s6 = s5 | Np3;
-  // bw = 32*(index of a0): bit position of a0 in N.
-  // M = top 64 bits of N, its lowest bit set if anything below is nonzero. log2 of the top
-  // limb, by binary search.
-  const uint64_t x_5 = a2 >> 16;
-  const uint64_t c_5 = mathri_bit64(0 < x_5);
-  const uint64_t curp_4 = mathri_sel64_lt64(0, c_5, x_5, a2);
-  const uint64_t x_6 = curp_4 >> 8;
-  const uint64_t c_6 = mathri_bit64(0 < x_6);
-  const uint64_t curp_5 = mathri_sel64_lt64(0, c_6, x_6, curp_4);
-  const uint64_t x_7 = curp_5 >> 4;
-  const uint64_t c_7 = mathri_bit64(0 < x_7);
-  const uint64_t curp_6 = mathri_sel64_lt64(0, c_7, x_7, curp_5);
-  const uint64_t x_8 = curp_6 >> 2;
-  const uint64_t c_8 = mathri_bit64(0 < x_8);
-  const uint64_t curp_7 = mathri_sel64_lt64(0, c_8, x_8, curp_6);
-  const uint64_t x_9 = curp_7 >> 1;
-  const uint64_t c_9 = mathri_bit64(0 < x_9);
-  const uint64_t lg = mathri_sel64_lt64(0, c_5, 16, 0) + mathri_sel64_lt64(0, c_6, 8, 0) + mathri_sel64_lt64(0, c_7, 4, 0) + mathri_sel64_lt64(0, c_8, 2, 0) + mathri_bit64(0 < c_9);
-  const uint64_t k = lg + 1;
-  const uint64_t M_1 = (((((a1 << 32) | a0) >> (k & 63)) & 0xffffffff) + (((((a2 << 32) | a1) >> (k & 63)) & 0xffffffff) << 32)) | mathri_bit64(0 < (mathri_sel64_lt64(0, Np7, s6 | Np4, mathri_sel64_lt64(0, Np6, s6, s5)) | ((a0 << ((31 - lg) & 63)) & 0xffffffff)));
-  // e1 = log2(N) - 64.
-  // Round M to 53 bits, ties to even: q = M >> 11 plus the increment inc.
-  const uint64_t q_1 = M_1 >> 11;
-  // Pack: the hidden bit of H adds 1 to the exponent field e1 + 862, so does a carry of the
-  // rounding; sg gives the sign. Add 32 to the exponent if N dropped 64 bits rather than
-  // 32.
-  uint64_t v44;
-  if (0 < tm9) {
-    v44 = ((ux >> 63) << 63) + ((mathri_sel64_lt64(0, Np7, 160, mathri_sel64_lt64(0, Np6, 128, 96)) + lg + 862) << 52) + q_1 + ((M_1 >> 10) & 1 & (mathri_bit64(0 < (M_1 & 0x3ff)) | (q_1 & 1))) + mathri_sel64_lt64(0, T8, UINT64_C(0x200000000000000), 0);
-  } else {
-    v44 = 0;
-  }
-  return mathri_double(v44);
+  const struct mathri_fix224_to_f64_r res_6 = mathri_fix224_to_f64((mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T3, T2), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T2, T1), 0), (mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T5, T4), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T4, T3), 0), (mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T7, T6), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T6, T5), 0), (mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, 0, T8), 0) << 32) | mathri_sel64_lt64(0, tm9, mathri_sel64_lt64(0, T8, T8, T7), 256), ux >> 63);
+  const uint64_t bits = res_6.r0;
+  // Add 32 to the exponent if N dropped 64 bits rather than 32.
+  return mathri_double(mathri_sel64_lt64(0, tm9, bits + mathri_sel64_lt64(0, T8, UINT64_C(0x200000000000000), 0), 0));
 }

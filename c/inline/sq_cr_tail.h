@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_SQ_CR_TAIL_H
 #define MATHRI_INLINE_SQ_CR_TAIL_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 
 struct mathri_sq_cr_poly_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sq_cr_poly_r mathri_sq_cr_poly(double w) {
@@ -32,13 +33,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sq_cr_poly_r math
   const double kd20 = k_f64[20];
   // P(w), minimax polynomial of arcsin(sqrt w)/sqrt w, as ph + pl; w^2 = w2h + w2l.
   const double w2h = w * w;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_3 = mathri_double(((mathri_bits64(w) + 0x4000000) >> 27) << 27);
-  const double bh_3 = mathri_double(((mathri_bits64(w) + 0x4000000) >> 27) << 27);
-  const double al_3 = w - ah_3;
-  const double bl_3 = w - bh_3;
-  const double w2l = ah_3 * bh_3 - w2h + (ah_3 * bl_3 + al_3 * bh_3) + al_3 * bl_3;
+  const double w2l = mathri_two_prod_err(w, w, w2h);
   const double w4 = w2h * w2h;
   const double w8 = w4 * w4;
   // tail4 = c4 + w*(c5 + c6 w + ... + c17 w^12) in binary64, by Estrin's scheme.
@@ -57,31 +52,15 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sq_cr_poly_r math
   const double tail4 = w * tail5 + kd7;
   // Leading terms c0 + c1 w + c2 w^2 + c3 w^3 in double-double, then add w^4*tail4.
   const double t1h = w * kd5;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_2 = mathri_double(((mathri_bits64(w) + 0x4000000) >> 27) << 27);
-  const double bh_2 = mathri_double(((mathri_bits64(kd5) + 0x4000000) >> 27) << 27);
-  const double al_2 = w - ah_2;
-  const double bl_2 = kd5 - bh_2;
-  const double t1l = ah_2 * bh_2 - t1h + (ah_2 * bl_2 + al_2 * bh_2) + al_2 * bl_2 + w * kd6;
+  const double v2 = mathri_two_prod_err(w, kd5, t1h);
+  const double t1l = v2 + w * kd6;
   const double wc3 = w * kd4;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(w) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(kd4) + 0x4000000) >> 27) << 27);
-  const double al_1 = w - ah_1;
-  const double bl_1 = kd4 - bh_1;
-  const double wc3l = ah_1 * bh_1 - wc3 + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1;
+  const double wc3l = mathri_two_prod_err(w, kd4, wc3);
   const double u2h = kd2 + wc3;
   const double u2l = kd2 - u2h + wc3 + (kd3 + wc3l);
   const double t2h = w2h * u2h;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(w2h) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(u2h) + 0x4000000) >> 27) << 27);
-  const double al = w2h - ah;
-  const double bl = u2h - bh;
-  const double t2l = ah * bh - t2h + (ah * bl + al * bh) + al * bl + w2h * u2l + w2l * u2h;
+  const double v0 = mathri_two_prod_err(w2h, u2h, t2h);
+  const double t2l = v0 + w2h * u2l + w2l * u2h;
   const double p01h = kd1 + t1h;
   const double p01e = kd1 - p01h + t1h;
   const double p012h = p01h + t2h;
@@ -114,21 +93,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sq_cr_tail_r math
   const double qd = w4 * (w * kd0 + kd1) + (w2h * (w * kd2 + kd3) + (w * kd4 + kd5));
   // mw + mwl = ku*w + kl*w; prodh + prodl is that times P.
   const double mw = ku * w;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(ku) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(w) + 0x4000000) >> 27) << 27);
-  const double al_1 = ku - ah_1;
-  const double bl_1 = w - bh_1;
-  const double mwl = ah_1 * bh_1 - mw + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1 + kl * w;
+  const double v1 = mathri_two_prod_err(ku, w, mw);
+  const double mwl = v1 + kl * w;
   const double prodh = mw * ph;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(mw) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(ph) + 0x4000000) >> 27) << 27);
-  const double al = mw - ah;
-  const double bl = ph - bh;
-  const double prodl = ah * bh - prodh + (ah * bl + al * bh) + al * bl + (mw * pl + mwl * ph);
+  const double v0 = mathri_two_prod_err(mw, ph, prodh);
+  const double prodl = v0 + (mw * pl + mwl * ph);
   // Add C + K to the product: H = s0 + prodh, errors collected into L.
   const double s0 = ch + ku;
   const double e0 = ch - s0 + ku;

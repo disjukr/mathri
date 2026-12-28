@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_STIRLING_NOFMA_H
 #define MATHRI_INLINE_GAM64_STIRLING_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 #include "../inline/gam64_l2k_nofma.h"
 
 struct mathri_gam64_stirling_nofma_r { double r0; double r1; };
@@ -39,37 +40,37 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_stirling_no
   if (y < 0x1p4) {
     E = 0x1.8p1;
   } else {
-    double v4;
+    double v6;
     if (y < kd16) {
-      v4 = 0x1p2;
+      v6 = 0x1p2;
     } else {
-      double v3;
+      double v5;
       if (y < kd18) {
-        v3 = 0x1.4p2;
+        v5 = 0x1.4p2;
       } else {
-        v3 = mathri_seld_ltd(y, kd20, 0x1.8p2, 0x1.cp2);
+        v5 = mathri_seld_ltd(y, kd20, 0x1.8p2, 0x1.cp2);
       }
-      v4 = v3;
+      v6 = v5;
     }
-    E = v4;
+    E = v6;
   }
   double P;
   if (y < 0x1p4) {
     P = 0x1p-3;
   } else {
-    double v1;
+    double v3;
     if (y < kd16) {
-      v1 = kd17;
+      v3 = kd17;
     } else {
-      double v0;
+      double v2;
       if (y < kd18) {
-        v0 = kd19;
+        v2 = kd19;
       } else {
-        v0 = mathri_seld_ltd(y, kd20, kd21, kd22);
+        v2 = mathri_seld_ltd(y, kd20, kd21, kd22);
       }
-      v1 = v0;
+      v3 = v2;
     }
-    P = v1;
+    P = v3;
   }
   const double off = kd15;
   const double yp = y * P;
@@ -83,21 +84,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_stirling_no
   // Ah + Al = (y - 1/2) log2 y, Bh + Bl = -y/ln 2.
   const double a = y - 0x1p-1;
   const double Ah = a * Lh;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah_1 = mathri_double(((mathri_bits64(a) + 0x4000000) >> 27) << 27);
-  const double bh_1 = mathri_double(((mathri_bits64(Lh) + 0x4000000) >> 27) << 27);
-  const double al_1 = a - ah_1;
-  const double bl_1 = Lh - bh_1;
-  const double Al = ah_1 * bh_1 - Ah + (ah_1 * bl_1 + al_1 * bh_1) + al_1 * bl_1 + a * Ll;
+  const double v1 = mathri_two_prod_err(a, Lh, Ah);
+  const double Al = v1 + a * Ll;
   const double Bh = y * kd13;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(y) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(kd13) + 0x4000000) >> 27) << 27);
-  const double al = y - ah;
-  const double bl = kd13 - bh;
-  const double Bl = ah * bh - Bh + (ah * bl + al * bh) + al * bl + y * kd14;
+  const double v0 = mathri_two_prod_err(y, kd13, Bh);
+  const double Bl = v0 + y * kd14;
   // T = corrections, q * poly(q^2) with q = 4/y.
   const double q = 0x1p2 / y;
   const double s = q * q;

@@ -2,19 +2,15 @@
 #ifndef MATHRI_INLINE_GAM64_DDMD_NOFMA_H
 #define MATHRI_INLINE_GAM64_DDMD_NOFMA_H
 #include "../internal.h"
+#include "../inline/two_prod_err.h"
 
 struct mathri_gam64_ddmd_nofma_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_ddmd_nofma_r mathri_gam64_ddmd_nofma(double h, double l, double f) {
   MATHRI_FP_EXCEPT
   // Double-double (h, l) times the double f, not renormalised.
   const double p = h * f;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const double ah = mathri_double(((mathri_bits64(h) + 0x4000000) >> 27) << 27);
-  const double bh = mathri_double(((mathri_bits64(f) + 0x4000000) >> 27) << 27);
-  const double al = h - ah;
-  const double bl = f - bh;
-  return (struct mathri_gam64_ddmd_nofma_r){ p, l * f + (ah * bh - p + (ah * bl + al * bh) + al * bl) };
+  const double v0 = mathri_two_prod_err(h, f, p);
+  return (struct mathri_gam64_ddmd_nofma_r){ p, l * f + v0 };
 }
 
 #endif

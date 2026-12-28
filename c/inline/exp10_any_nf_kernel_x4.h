@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_EXP10_ANY_NF_KERNEL_X4_H
 #define MATHRI_INLINE_EXP10_ANY_NF_KERNEL_X4_H
 #include "../internal.h"
+#include "../inline/exp2_tab4096_nofma_x4.h"
 
 struct mathri_exp10_any_nf_kernel_x4_r { mv_f64x4 r0; mv_f64x4 r1; mv_u64x4 r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp10_any_nf_kernel_x4_r mathri_exp10_any_nf_kernel_x4(mv_f64x4 x, mv_mx4 act) {
@@ -17,19 +18,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp10_any_nf_kern
   const mv_f64x4 z = mv_sub_f64x4(zh, mv_mul_f64x4(kd_, k_f64x4[4]));
   // T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.
   const mv_u64x4 sb = mv_bits_f64x4(s);
-  const mv_f64x4 t0h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow64_hi, mv_trunc_u64x4(mv_shr_u64x4(sb, 6)), 63u));
-  const mv_f64x4 t0l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow64_lo, mv_trunc_u64x4(mv_shr_u64x4(sb, 6)), 63u));
-  const mv_f64x4 t1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow4096_hi, mv_trunc_u64x4(sb), 63u));
-  const mv_f64x4 t1l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow4096_lo, mv_trunc_u64x4(sb), 63u));
-
-  // Without FMA: split the high table words so that p = a0*b0 is exact, then th + tl is the
-  // product of the two table entries.
-  const mv_f64x4 a0 = mv_ofbits_u64x4(mv_shl_u64x4(mv_shr_u64x4(mv_bits_f64x4(t0h), 27), 27));
-  const mv_f64x4 b0 = mv_ofbits_u64x4(mv_shl_u64x4(mv_shr_u64x4(mv_bits_f64x4(t1h), 26), 26));
-  const mv_f64x4 p = mv_mul_f64x4(a0, b0);
-  const mv_f64x4 u = mv_add_f64x4(mv_add_f64x4(mv_mul_f64x4(a0, mv_sub_f64x4(t1h, b0)), mv_mul_f64x4(mv_sub_f64x4(t0h, a0), t1h)), mv_add_f64x4(mv_mul_f64x4(t0h, t1l), mv_mul_f64x4(t0l, t1h)));
-  const mv_f64x4 th = mv_add_f64x4(p, u);
-  const mv_f64x4 tl = mv_add_f64x4(mv_sub_f64x4(p, th), u);
+  const struct mathri_exp2_tab4096_nofma_x4_r res = mathri_exp2_tab4096_nofma_x4(sb, act);
+  const mv_f64x4 th = res.r0;
+  const mv_f64x4 tl = res.r1;
   // P is about (10^z - 1)/z.
   const mv_f64x4 P = mv_add_f64x4(k_f64x4[0], mv_mul_f64x4(z, mv_add_f64x4(k_f64x4[1], mv_mul_f64x4(z, mv_add_f64x4(k_f64x4[2], mv_mul_f64x4(z, k_f64x4[3]))))));
   const mv_f64x4 w = mv_mul_f64x4(z, P);

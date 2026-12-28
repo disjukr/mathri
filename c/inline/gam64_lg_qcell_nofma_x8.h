@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_LG_QCELL_NOFMA_X8_H
 #define MATHRI_INLINE_GAM64_LG_QCELL_NOFMA_X8_H
 #include "../internal.h"
+#include "../inline/two_prod_err_x8.h"
 #include "../inline/gam64_f2s_x8.h"
 
 struct mathri_gam64_lg_qcell_nofma_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
@@ -9,9 +10,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lg_qcell_no
   static const mv_u32x8 mv_u32x8_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x8)) = {MV_K_u32x8(0), MV_K_u32x8(1), MV_K_u32x8(2), MV_K_u32x8(3), MV_K_u32x8(12), MV_K_u32x8(11), MV_K_u32x8(10), MV_K_u32x8(9), MV_K_u32x8(8), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4)};
   const mv_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
-  static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(0x4000000)};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
-  MATHRI_OPAQUE(k_u64x8);
   (void)act;
   // A cell at z, its row of coefficients at r: q is the part of degree 2 and up, a = c1l +
   // z*q; c0 and c1 are double-doubles, and z*c1h is added to c0h exactly.
@@ -24,13 +22,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lg_qcell_no
   const struct mathri_gam64_f2s_x8_r res = mathri_gam64_f2s_x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgamma_quick_cell, mv_add_u32x8(r, k_u32x8[0]), 1023u)), p, act);
   const mv_f64x8 h = res.r0;
   const mv_f64x8 e = res.r1;
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x8 ah = mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_add_u64x8(mv_bits_f64x8(z), k_u64x8[0]), 27), 27));
-  const mv_f64x8 bh = mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_add_u64x8(mv_bits_f64x8(c1h), k_u64x8[0]), 27), 27));
-  const mv_f64x8 al = mv_sub_f64x8(z, ah);
-  const mv_f64x8 bl = mv_sub_f64x8(c1h, bh);
-  return (struct mathri_gam64_lg_qcell_nofma_x8_r){ h, mv_add_f64x8(mv_mul_f64x8(z, a), mv_add_f64x8(mv_add_f64x8(e, mv_add_f64x8(mv_add_f64x8(mv_sub_f64x8(mv_mul_f64x8(ah, bh), p), mv_add_f64x8(mv_mul_f64x8(ah, bl), mv_mul_f64x8(al, bh))), mv_mul_f64x8(al, bl))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgamma_quick_cell, mv_add_u32x8(r, k_u32x8[1]), 1023u)))) };
+  const mv_f64x8 v0 = mathri_two_prod_err_x8(z, c1h, p, act);
+  return (struct mathri_gam64_lg_qcell_nofma_x8_r){ h, mv_add_f64x8(mv_mul_f64x8(z, a), mv_add_f64x8(mv_add_f64x8(e, v0), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgamma_quick_cell, mv_add_u32x8(r, k_u32x8[1]), 1023u)))) };
 }
 
 #endif

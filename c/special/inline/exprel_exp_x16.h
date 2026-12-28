@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_EXPREL_EXP_X16_H
 #define MATHRI_INLINE_EXPREL_EXP_X16_H
 #include "../internal.h"
+#include "../inline/exp2_tab4096_nofma_x16.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_exprel_exp_x16(mv_f64x16 x, mv_mx16 act) {
   static const mv_u64x16 mv_u64x16_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_u64x16)) = {MV_K_u64x16(UINT64_C(0x7ff0000000000000)), MV_K_u64x16(UINT64_C(0x40862e42fefa39f0)), MV_K_u64x16(UINT64_C(0x8000000000000000)), MV_K_u64x16(UINT64_C(0xc0874910d52d3052)), MV_K_u64x16(UINT64_C(0x3c70000000000000)), MV_K_u64x16(UINT64_C(0x7fffffffffffffff)), MV_K_u64x16(UINT64_C(0x10000000000000)), MV_K_u64x16(UINT64_C(0xc086232bdd7abcd3)), MV_K_u64x16(UINT64_C(0x400000000000000)), MV_K_u64x16(UINT64_C(0xfff0000000000000)), MV_K_u64x16(UINT64_C(0x7ff8000000000000))};
@@ -48,19 +49,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_exprel_exp_x16
         const mv_f64x16 z = mv_sub_f64x16(zh, mv_mul_f64x16(kd_, k_f64x16[4]));
         // T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.
         const mv_u64x16 sb = mv_bits_f64x16(s);
-        const mv_f64x16 t0h = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow64_hi, mv_trunc_u64x16(mv_shr_u64x16(sb, 6)), 63u));
-        const mv_f64x16 t0l = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow64_lo, mv_trunc_u64x16(mv_shr_u64x16(sb, 6)), 63u));
-        const mv_f64x16 t1h = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow4096_hi, mv_trunc_u64x16(sb), 63u));
-        const mv_f64x16 t1l = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow4096_lo, mv_trunc_u64x16(sb), 63u));
-
-        // Without FMA: split the high table words so that p = a0*b0 is exact, then th + tl is the
-        // product of the two table entries.
-        const mv_f64x16 a0 = mv_ofbits_u64x16(mv_shl_u64x16(mv_shr_u64x16(mv_bits_f64x16(t0h), 27), 27));
-        const mv_f64x16 b0 = mv_ofbits_u64x16(mv_shl_u64x16(mv_shr_u64x16(mv_bits_f64x16(t1h), 26), 26));
-        const mv_f64x16 p = mv_mul_f64x16(a0, b0);
-        const mv_f64x16 u = mv_add_f64x16(mv_add_f64x16(mv_mul_f64x16(a0, mv_sub_f64x16(t1h, b0)), mv_mul_f64x16(mv_sub_f64x16(t0h, a0), t1h)), mv_add_f64x16(mv_mul_f64x16(t0h, t1l), mv_mul_f64x16(t0l, t1h)));
-        const mv_f64x16 th = mv_add_f64x16(p, u);
-        const mv_f64x16 tl = mv_add_f64x16(mv_sub_f64x16(p, th), u);
+        const struct mathri_exp2_tab4096_nofma_x16_r res = mathri_exp2_tab4096_nofma_x16(sb, mv_narrow_mdx16(v14));
+        const mv_f64x16 th = res.r0;
+        const mv_f64x16 tl = res.r1;
         // q is about (e^z - 1 - z)/z.
         const mv_f64x16 q = mv_mul_f64x16(z, mv_add_f64x16(k_f64x16[1], mv_mul_f64x16(z, mv_add_f64x16(k_f64x16[2], mv_mul_f64x16(z, k_f64x16[3])))));
         const mv_f64x16 tz = mv_mul_f64x16(th, z);

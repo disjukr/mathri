@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_GAM64_STIR_NOFMA_X2_H
 #define MATHRI_INLINE_GAM64_STIR_NOFMA_X2_H
 #include "../internal.h"
+#include "../inline/two_prod_err_x2.h"
 #include "../inline/gam64_ddaddd_x2.h"
 #include "../inline/gam64_ddadd_x2.h"
 #include "../inline/gam64_ddmul_nofma_x2.h"
@@ -12,21 +13,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_stir_nofma_
   static const mv_f64x2 mv_f64x2_k[21] MATHRI_POOL_ALIGN(21 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1.5555555555555p-4), MV_K_f64x2(0x1.5555555555555p-58), MV_K_f64x2(0x1p-1), MV_K_f64x2(0x1.d67f1c864beb5p-1), MV_K_f64x2(-0x1.65b5a1b7ff5dfp-55), MV_K_f64x2(-0x1.d1089b142d357p23), MV_K_f64x2(0x1.51a2089a6e11ap19), MV_K_f64x2(-0x1.1a198ae1c4ab8p15), MV_K_f64x2(0x1.12234e81b4e82p11), MV_K_f64x2(-0x1.39b2525cccc1bp7), MV_K_f64x2(0x1.ace44322ce006p3), MV_K_f64x2(-0x1.6476701181f3ap0), MV_K_f64x2(0x1.6fe96381e068p-3), MV_K_f64x2(-0x1.e4286cb0f5398p-6), MV_K_f64x2(0x1.a41a41a41a41ap-8), MV_K_f64x2(-0x1.f6ab0d9993c7dp-10), MV_K_f64x2(0x1.b951e2b18ff23p-11), MV_K_f64x2(-0x1.3813813813814p-11), MV_K_f64x2(0x1.a01a01a01a01ap-11), MV_K_f64x2(-0x1.6c16c16c16c17p-9), MV_K_f64x2(0x1p0)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
-  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(0x4000000)};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
-  MATHRI_OPAQUE(k_u64x2);
   (void)act;
   // Stirling for 8.5 <= y < 2^52, with (lh, ll) ~ log y:
   // (y - 1/2) log y - y + log(2 pi)/2 + series in 1/y. (r, rl) ~ 1/y.
   const mv_f64x2 r = mv_div_f64x2(k_f64x2[20], y);
-  const mv_f64x2 p = mv_mul_f64x2(r, y);
-  // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-  // 26-bit heads (ah, bh) and tails (al, bl).
-  const mv_f64x2 ah_1 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(r), k_u64x2[0]), 27), 27));
-  const mv_f64x2 bh_1 = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_add_u64x2(mv_bits_f64x2(y), k_u64x2[0]), 27), 27));
-  const mv_f64x2 al_1 = mv_sub_f64x2(r, ah_1);
-  const mv_f64x2 bl_1 = mv_sub_f64x2(y, bh_1);
-  const mv_f64x2 rr = mv_sub_f64x2(mv_sub_f64x2(k_f64x2[20], mv_mul_f64x2(r, y)), mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(mv_mul_f64x2(ah_1, bh_1), p), mv_add_f64x2(mv_mul_f64x2(ah_1, bl_1), mv_mul_f64x2(al_1, bh_1))), mv_mul_f64x2(al_1, bl_1)));
+  const mv_f64x2 v0 = mathri_two_prod_err_x2(r, y, mv_mul_f64x2(r, y), act);
+  const mv_f64x2 rr = mv_sub_f64x2(mv_sub_f64x2(k_f64x2[20], mv_mul_f64x2(r, y)), v0);
   const mv_f64x2 rl = mv_mul_f64x2(rr, r);
 
   // Series: r * (s1 + q * S(q)), q = r^2.

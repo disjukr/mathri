@@ -2,6 +2,8 @@
 #ifndef MATHRI_INLINE_EXPREL_EXPM1_H
 #define MATHRI_INLINE_EXPREL_EXPM1_H
 #include "../internal.h"
+#include "../../inline/two_prod_err.h"
+#include "../../inline/exp2_tab4096_nofma.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(double x) {
   MATHRI_FP_EXCEPT
@@ -69,13 +71,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(doub
         // the rounding test. x2h + x2l = x*x/2 exactly.
         const double hx = x_1 * 0x1p-1;
         const double x2h = x_1 * hx;
-        // Dekker's product without FMA: the error a*b - p of p = RN(a*b). a and b are split into
-        // 26-bit heads (ah, bh) and tails (al, bl).
-        const double ah = mathri_double(((mathri_bits64(x_1) + 0x4000000) >> 27) << 27);
-        const double bh = mathri_double(((mathri_bits64(hx) + 0x4000000) >> 27) << 27);
-        const double al = x_1 - ah;
-        const double bl = hx - bh;
-        const double x2l = ah * bh - x2h + (ah * bl + al * bh) + al * bl;
+        const double x2l = mathri_two_prod_err(x_1, hx, x2h);
         // Fast2Sum: s + e = x + x2h exactly.
         const double s_1 = x_1 + x2h;
         const double e_1 = x2h - (s_1 - x_1);
@@ -94,8 +90,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(doub
         const double q_1 = kd8 + x_2 * p1;
         const double n = x_1 * x2h * q_1;
         // l = e + x2l + n. Width w = |x|*(x2h*2^-51 + 2^-104).
-        const double v0 = e_1 + (x2l + n);
-        return s_1 + v0;
+        const double v1 = e_1 + (x2l + n);
+        return s_1 + v1;
       }
     } else {
       // Exp path: 1/16 <= |x| < 0x1.2b708872320e2p5, or x below 1024*log(2).
@@ -110,24 +106,14 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(doub
         const double z = zh - kd_ * kd19;
         // T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.
         const uint64_t sb = mathri_bits64(s_2);
-        const double t0h = mathri_double(mathri_tab_exp2_pow64_hi[(sb >> 6) & 63]);
-        const double t0l = mathri_double(mathri_tab_exp2_pow64_lo[(sb >> 6) & 63]);
-        const double t1h = mathri_double(mathri_tab_exp2_pow4096_hi[sb & 63]);
-        const double t1l = mathri_double(mathri_tab_exp2_pow4096_lo[sb & 63]);
-
-        // Without FMA: split the high table words so that p = a0*b0 is exact, then th + tl is the
-        // product of the two table entries.
-        const double a0 = mathri_double((mathri_bits64(t0h) >> 27) << 27);
-        const double b0 = mathri_double((mathri_bits64(t1h) >> 26) << 26);
-        const double p = a0 * b0;
-        const double u = a0 * (t1h - b0) + (t0h - a0) * t1h + (t0h * t1l + t0l * t1h);
-        const double th = p + u;
-        const double tl = p - th + u;
+        const struct mathri_exp2_tab4096_nofma_r res = mathri_exp2_tab4096_nofma(sb);
+        const double th = res.r0;
+        const double tl = res.r1;
         // q is about (e^z - 1 - z)/z.
         const double q_2 = z * (0x1p-1 + z * (kd18 + z * kd1));
         const double tz = th * z;
         // Return (th, fl, sb): th + fl is about the value before scaling by 2^ie.
-        const double v2 = tz + tz * q_2 + tl;
+        const double v3 = tz + tz * q_2 + tl;
         // K = ie*2^52, the exponent to add to the result; m = 2^-ie.
         const uint64_t K = (sb >> 12) << 52;
         const double m = mathri_double(UINT64_C(0x3ff0000000000000) - K);
@@ -140,12 +126,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(doub
         // 2^-ie, B = th, F = -fl (s + l = 2^-ie - T).
         const double A_1 = mathri_seld_lt64(UINT64_C(0x7fffffffffffffff), ux_1, m, th);
         const double B = mathri_seld_lt64(UINT64_C(0x7fffffffffffffff), ux_1, th, m709);
-        const double F = mathri_negd_lt64(UINT64_C(0x7fffffffffffffff), ux_1, v2);
+        const double F = mathri_negd_lt64(UINT64_C(0x7fffffffffffffff), ux_1, v3);
         // Fast2Sum: s = A - B, l = its error + F. Test width w = A*2^-62.
         const double s_3 = A_1 - B;
-        const double v3 = A_1 - s_3 - B + F;
+        const double v4 = A_1 - s_3 - B + F;
         // Round s + l, multiply by 2^ie in the exponent field, take the sign of x.
-        return mathri_double((mathri_bits64(s_3 + v3) + K) ^ (mathri_bits64(x_3) & UINT64_C(0x8000000000000000)));
+        return mathri_double((mathri_bits64(s_3 + v4) + K) ^ (mathri_bits64(x_3) & UINT64_C(0x8000000000000000)));
       } else {
         if (ux < UINT64_C(0x40862e42fefa39f0)) {
           const double x_4 = x;
@@ -158,24 +144,14 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(doub
           const double z_1 = zh_1 - kd__1 * kd19;
           // T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.
           const uint64_t sb_1 = mathri_bits64(s_4);
-          const double t0h_1 = mathri_double(mathri_tab_exp2_pow64_hi[(sb_1 >> 6) & 63]);
-          const double t0l_1 = mathri_double(mathri_tab_exp2_pow64_lo[(sb_1 >> 6) & 63]);
-          const double t1h_1 = mathri_double(mathri_tab_exp2_pow4096_hi[sb_1 & 63]);
-          const double t1l_1 = mathri_double(mathri_tab_exp2_pow4096_lo[sb_1 & 63]);
-
-          // Without FMA: split the high table words so that p = a0*b0 is exact, then th + tl is the
-          // product of the two table entries.
-          const double a0_1 = mathri_double((mathri_bits64(t0h_1) >> 27) << 27);
-          const double b0_1 = mathri_double((mathri_bits64(t1h_1) >> 26) << 26);
-          const double p_1 = a0_1 * b0_1;
-          const double u_1 = a0_1 * (t1h_1 - b0_1) + (t0h_1 - a0_1) * t1h_1 + (t0h_1 * t1l_1 + t0l_1 * t1h_1);
-          const double th_1 = p_1 + u_1;
-          const double tl_1 = p_1 - th_1 + u_1;
+          const struct mathri_exp2_tab4096_nofma_r res_1 = mathri_exp2_tab4096_nofma(sb_1);
+          const double th_1 = res_1.r0;
+          const double tl_1 = res_1.r1;
           // q is about (e^z - 1 - z)/z.
           const double q_3 = z_1 * (0x1p-1 + z_1 * (kd18 + z_1 * kd1));
           const double tz_1 = th_1 * z_1;
           // Return (th, fl, sb): th + fl is about the value before scaling by 2^ie.
-          const double v5 = tz_1 + tz_1 * q_3 + tl_1;
+          const double v6 = tz_1 + tz_1 * q_3 + tl_1;
           // K = ie*2^52, the exponent to add to the result; m = 2^-ie.
           const uint64_t K_1 = (sb_1 >> 12) << 52;
           const double m_1 = mathri_double(UINT64_C(0x3ff0000000000000) - K_1);
@@ -188,12 +164,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprel_expm1(doub
           // 2^-ie, B = th, F = -fl (s + l = 2^-ie - T).
           const double A_2 = th_1;
           const double B_1 = m709_1;
-          const double F_1 = v5;
+          const double F_1 = v6;
           // Fast2Sum: s = A - B, l = its error + F. Test width w = A*2^-62.
           const double s_5 = A_2 - B_1;
-          const double v6 = A_2 - s_5 - B_1 + F_1;
+          const double v7 = A_2 - s_5 - B_1 + F_1;
           // Round s + l, multiply by 2^ie in the exponent field, take the sign of x.
-          return mathri_double((mathri_bits64(s_5 + v6) + K_1) ^ (mathri_bits64(x_4) & UINT64_C(0x8000000000000000)));
+          return mathri_double((mathri_bits64(s_5 + v7) + K_1) ^ (mathri_bits64(x_4) & UINT64_C(0x8000000000000000)));
         } else {
           // x >= 1024*log(2), +inf or NaN; else x <= -0x1.2b708872320e2p5 or NaN.
           if (ux < UINT64_C(0x8000000000000000)) {
