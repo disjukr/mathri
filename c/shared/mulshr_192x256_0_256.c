@@ -12,9 +12,7 @@ MATHRI_HIDDEN struct mathri_mulshr_192x256_0_256_r mathri_mulshr_192x256_0_256(u
   const struct mathri_mul_add_r res_3 = mathri_mul_add(a1, b0, res.r0);
   const struct mathri_mul_add2_r res_4 = mathri_mul_add2(a1, b1, res_1.r0, res_3.r1);
   const struct mathri_mul_add2_r res_5 = mathri_mul_add2(a1, b2, res_2.r0, res_4.r1);
-  const struct mathri_mul_add2_r res_6 = mathri_mul_add2(a1, b3, res_2.r1, res_5.r1);
   const struct mathri_mul_add_r res_7 = mathri_mul_add(a2, b0, res_4.r0);
   const struct mathri_mul_add2_r res_8 = mathri_mul_add2(a2, b1, res_5.r0, res_7.r1);
-  const struct mathri_mul_add2_r res_9 = mathri_mul_add2(a2, b2, res_6.r0, res_8.r1);
   return (struct mathri_mulshr_192x256_0_256_r){ a0 * b0, res_3.r0, res_7.r0, res_8.r0 };
 }

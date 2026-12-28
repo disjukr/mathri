@@ -45,7 +45,8 @@ printed for every target otherwise. Each function and table records what it call
 (`Fun.refs`), so that a program's file can be given exactly the definitions it needs.
 
 Lets become `const` locals, and a let whose variable no printed code reads is dropped (the body is
-printed first, so a chain of dead lets goes as a whole). A table becomes a `static const` array
+printed first, so a chain of dead lets goes as a whole), and so is a call none of whose results is
+read. A table becomes a `static const` array
 of the file, one per distinct table, its entries in the narrowest unsigned type that holds them
 (`table`); the pools of binary32 and binary64 constants that are not cheap to write in place are
 `static const` arrays at the top of the function (`f32K`, `f64K`).
@@ -1276,7 +1277,12 @@ partial def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (Lis
       return ← finE mode (← exprE mode body
         ((split ts ((Ty.leavesL ts).map fun _ => ({ s := "?" } : CE))).reverse ++ ns))
     let old := (← get).autos
+    -- what `e` reads counts only if `e` stays: kept apart until the body is printed
+    let outer := (← get).used
+    modify fun st => { st with used := {} }
     let (s1, es) ← exprE none e ns
+    let read := (← get).used
+    modify fun st => { st with used := outer }
     let mut s1 := s1
     -- a component that is not a name of its type gets one, so that it is computed once; so does a
     -- component of a call's result, if the program has a name for it
@@ -1296,6 +1302,9 @@ partial def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (Lis
         xs := xs.push { s := v }
         fresh_ := fresh_.push (ty, v, x)
     let (s2, r) ← finE mode (← exprE mode body ((split ts xs.toList).reverse ++ ns))
+    -- a call whose results are read only by what was dropped goes, too, as an unread `let` does
+    if es.all (fun x => x.lit.isNone && x.s.contains '.') && !es.isEmpty && !xs.any ((← get).used.contains ·.s) then return (s2, r)
+    modify fun st => { st with used := read.fold (·.insert ·) st.used }
     let used := (← get).used
     let mut decls := #[]
     for (ty, v, x) in fresh_ do
