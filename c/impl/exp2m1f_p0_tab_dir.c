@@ -36,7 +36,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_exp2m1f_p0_tab_dir
         // Exceptions (perfect hash): a listed input gives its double, rounded.
         float v1;
         if (mathri_tab_exp2m1f_cr_exc_key[(ux * 0xe69752dd) >> 22] == ux) {
-          const uint64_t z = mathri_tab_exp2m1f_cr_exc_val[(ux * 0xe69752dd) >> 22];
+          const uint64_t z = mathri_tab_exp2m1f_cr_exc_val[mathri_tab_exp2m1f_cr_exc_idx[(ux * 0xe69752dd) >> 22]];
           v1 = mathri_d2f(mathri_double(z));
         } else {
           // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path

@@ -36,7 +36,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_exp2m1f_in_cell_r
           // v: the listed double of a hard input, else the kernel; its ends follow.
           double v;
           if (mathri_tab_exp2m1f_cr_exc_key[(ux * 0xe69752dd) >> 22] == ux) {
-            v = mathri_double(mathri_tab_exp2m1f_cr_exc_val[(ux * 0xe69752dd) >> 22]);
+            const uint64_t z = mathri_tab_exp2m1f_cr_exc_val[mathri_tab_exp2m1f_cr_exc_idx[(ux * 0xe69752dd) >> 22]];
+            v = mathri_double(z);
           } else {
             // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
             double v0;
@@ -159,7 +160,8 @@ MATHRI_IMPL mathri_f32_in mathri_impl_exp2m1f_in(float x) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             double v_1;
             if (mathri_tab_exp2m1f_cr_exc_key[(ux_1 * 0xe69752dd) >> 22] == ux_1) {
-              v_1 = mathri_double(mathri_tab_exp2m1f_cr_exc_val[(ux_1 * 0xe69752dd) >> 22]);
+              const uint64_t z = mathri_tab_exp2m1f_cr_exc_val[mathri_tab_exp2m1f_cr_exc_idx[(ux_1 * 0xe69752dd) >> 22]];
+              v_1 = mathri_double(z);
             } else {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               double v0;
@@ -277,7 +279,8 @@ MATHRI_IMPL mathri_f32_in mathri_impl_exp2m1f_in(float x) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             double v_1;
             if (mathri_tab_exp2m1f_cr_exc_key[(ux_1 * 0xe69752dd) >> 22] == ux_1) {
-              v_1 = mathri_double(mathri_tab_exp2m1f_cr_exc_val[(ux_1 * 0xe69752dd) >> 22]);
+              const uint64_t z = mathri_tab_exp2m1f_cr_exc_val[mathri_tab_exp2m1f_cr_exc_idx[(ux_1 * 0xe69752dd) >> 22]];
+              v_1 = mathri_double(z);
             } else {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               double v0;
@@ -447,9 +450,13 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_exp2m1f_in_x4(mathri_f32x4 x) {
           if (mv_any_mx4(v34)) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             const mv_mx4 v44 = mv_eq_u32x4(mv_gather_u32x4(mathri_tab_exp2m1f_cr_exc_key, mv_shr_u32x4(mv_mul_u32x4(ux_1, k_u32x4[12]), 22), 1023u), ux_1);
+            const mv_mx4 v45 = mv_and_mx4(v34, v44);
             const mv_mx4 v46 = mv_andn_mx4(v34, v44);
             mv_f64x4 v_1 = mv_zero_f64x4();
-            v_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2m1f_cr_exc_val, mv_shr_u32x4(mv_mul_u32x4(ux_1, k_u32x4[12]), 22), 1023u));
+            if (mv_any_mx4(v45)) {
+              const mv_u64x4 z = mv_gather_u64x4(mathri_tab_exp2m1f_cr_exc_val, mv_gather_u32x4(mathri_tab_exp2m1f_cr_exc_idx_w32, mv_shr_u32x4(mv_mul_u32x4(ux_1, k_u32x4[12]), 22), 1023u), 255u);
+              v_1 = mv_ofbits_u64x4(z);
+            }
             if (mv_any_mx4(v46)) {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               const mv_mx4 v47 = mv_ult_u32x4(mv_and_u32x4(ux_1, k_u32x4[0]), k_u32x4[13]);
@@ -639,9 +646,13 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_exp2m1f_in_x4(mathri_f32x4 x) {
           if (mv_any_mx4(v34)) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             const mv_mx4 v44 = mv_eq_u32x4(mv_gather_u32x4(mathri_tab_exp2m1f_cr_exc_key, mv_shr_u32x4(mv_mul_u32x4(ux_1, k_u32x4[12]), 22), 1023u), ux_1);
+            const mv_mx4 v45 = mv_and_mx4(v34, v44);
             const mv_mx4 v46 = mv_andn_mx4(v34, v44);
             mv_f64x4 v_1 = mv_zero_f64x4();
-            v_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2m1f_cr_exc_val, mv_shr_u32x4(mv_mul_u32x4(ux_1, k_u32x4[12]), 22), 1023u));
+            if (mv_any_mx4(v45)) {
+              const mv_u64x4 z = mv_gather_u64x4(mathri_tab_exp2m1f_cr_exc_val, mv_gather_u32x4(mathri_tab_exp2m1f_cr_exc_idx_w32, mv_shr_u32x4(mv_mul_u32x4(ux_1, k_u32x4[12]), 22), 1023u), 255u);
+              v_1 = mv_ofbits_u64x4(z);
+            }
             if (mv_any_mx4(v46)) {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               const mv_mx4 v47 = mv_ult_u32x4(mv_and_u32x4(ux_1, k_u32x4[0]), k_u32x4[13]);
@@ -835,9 +846,13 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_exp2m1f_in_x8(mathri_f32x8 x) {
           if (mv_any_mx8(v34)) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             const mv_mx8 v44 = mv_eq_u32x8(mv_gather_u32x8(mathri_tab_exp2m1f_cr_exc_key, mv_shr_u32x8(mv_mul_u32x8(ux_1, k_u32x8[12]), 22), 1023u), ux_1);
+            const mv_mx8 v45 = mv_and_mx8(v34, v44);
             const mv_mx8 v46 = mv_andn_mx8(v34, v44);
             mv_f64x8 v_1 = mv_zero_f64x8();
-            v_1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2m1f_cr_exc_val, mv_shr_u32x8(mv_mul_u32x8(ux_1, k_u32x8[12]), 22), 1023u));
+            if (mv_any_mx8(v45)) {
+              const mv_u64x8 z = mv_gather_u64x8(mathri_tab_exp2m1f_cr_exc_val, mv_gather_u32x8(mathri_tab_exp2m1f_cr_exc_idx_w32, mv_shr_u32x8(mv_mul_u32x8(ux_1, k_u32x8[12]), 22), 1023u), 255u);
+              v_1 = mv_ofbits_u64x8(z);
+            }
             if (mv_any_mx8(v46)) {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               const mv_mx8 v47 = mv_ult_u32x8(mv_and_u32x8(ux_1, k_u32x8[0]), k_u32x8[13]);
@@ -1027,9 +1042,13 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_exp2m1f_in_x8(mathri_f32x8 x) {
           if (mv_any_mx8(v34)) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             const mv_mx8 v44 = mv_eq_u32x8(mv_gather_u32x8(mathri_tab_exp2m1f_cr_exc_key, mv_shr_u32x8(mv_mul_u32x8(ux_1, k_u32x8[12]), 22), 1023u), ux_1);
+            const mv_mx8 v45 = mv_and_mx8(v34, v44);
             const mv_mx8 v46 = mv_andn_mx8(v34, v44);
             mv_f64x8 v_1 = mv_zero_f64x8();
-            v_1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2m1f_cr_exc_val, mv_shr_u32x8(mv_mul_u32x8(ux_1, k_u32x8[12]), 22), 1023u));
+            if (mv_any_mx8(v45)) {
+              const mv_u64x8 z = mv_gather_u64x8(mathri_tab_exp2m1f_cr_exc_val, mv_gather_u32x8(mathri_tab_exp2m1f_cr_exc_idx_w32, mv_shr_u32x8(mv_mul_u32x8(ux_1, k_u32x8[12]), 22), 1023u), 255u);
+              v_1 = mv_ofbits_u64x8(z);
+            }
             if (mv_any_mx8(v46)) {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               const mv_mx8 v47 = mv_ult_u32x8(mv_and_u32x8(ux_1, k_u32x8[0]), k_u32x8[13]);
@@ -1224,9 +1243,13 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_exp2m1f_in_x16(mathri_f32x16 x) {
           if (mv_any_mx16(v34)) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             const mv_mx16 v44 = mv_eq_u32x16(mv_gather_u32x16(mathri_tab_exp2m1f_cr_exc_key, mv_shr_u32x16(mv_mul_u32x16(ux_1, k_u32x16[12]), 22), 1023u), ux_1);
+            const mv_mx16 v45 = mv_and_mx16(v34, v44);
             const mv_mx16 v46 = mv_andn_mx16(v34, v44);
             mv_f64x16 v_1 = mv_zero_f64x16();
-            v_1 = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2m1f_cr_exc_val, mv_shr_u32x16(mv_mul_u32x16(ux_1, k_u32x16[12]), 22), 1023u));
+            if (mv_any_mx16(v45)) {
+              const mv_u64x16 z = mv_gather_u64x16(mathri_tab_exp2m1f_cr_exc_val, mv_gather_u32x16(mathri_tab_exp2m1f_cr_exc_idx_w32, mv_shr_u32x16(mv_mul_u32x16(ux_1, k_u32x16[12]), 22), 1023u), 255u);
+              v_1 = mv_ofbits_u64x16(z);
+            }
             if (mv_any_mx16(v46)) {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               const mv_mx16 v47 = mv_ult_u32x16(mv_and_u32x16(ux_1, k_u32x16[0]), k_u32x16[13]);
@@ -1416,9 +1439,13 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_exp2m1f_in_x16(mathri_f32x16 x) {
           if (mv_any_mx16(v34)) {
             // v: the listed double of a hard input, else the kernel; its ends follow.
             const mv_mx16 v44 = mv_eq_u32x16(mv_gather_u32x16(mathri_tab_exp2m1f_cr_exc_key, mv_shr_u32x16(mv_mul_u32x16(ux_1, k_u32x16[12]), 22), 1023u), ux_1);
+            const mv_mx16 v45 = mv_and_mx16(v34, v44);
             const mv_mx16 v46 = mv_andn_mx16(v34, v44);
             mv_f64x16 v_1 = mv_zero_f64x16();
-            v_1 = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2m1f_cr_exc_val, mv_shr_u32x16(mv_mul_u32x16(ux_1, k_u32x16[12]), 22), 1023u));
+            if (mv_any_mx16(v45)) {
+              const mv_u64x16 z = mv_gather_u64x16(mathri_tab_exp2m1f_cr_exc_val, mv_gather_u32x16(mathri_tab_exp2m1f_cr_exc_idx_w32, mv_shr_u32x16(mv_mul_u32x16(ux_1, k_u32x16[12]), 22), 1023u), 255u);
+              v_1 = mv_ofbits_u64x16(z);
+            }
             if (mv_any_mx16(v46)) {
               // Binary64 kernel y ~ 2^x - 1: the tiny path for |x| < 2^-7, else the table path
               const mv_mx16 v47 = mv_ult_u32x16(mv_and_u32x16(ux_1, k_u32x16[0]), k_u32x16[13]);

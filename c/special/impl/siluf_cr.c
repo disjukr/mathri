@@ -24,7 +24,7 @@ MATHRI_IMPL float mathri_impl_siluf_cr(float x) {
   if ((v0 & 0x7fffffff) < 0x7f800000) {
     // Exceptions (perfect hash): a listed input gives its double, rounded.
     if (mathri_tab_8e9aa4b2[(v0 * 0xb0abf64d) >> 22] == v0) {
-      const uint64_t z = mathri_tab_8cfc2add[(v0 * 0xb0abf64d) >> 22];
+      const uint64_t z = mathri_tab_a6becfe8[mathri_tab_03f68374[(v0 * 0xb0abf64d) >> 22]];
       return mathri_d2f(mathri_double(z));
     } else {
       const uint32_t ax = v0 & 0x7fffffff;
@@ -89,7 +89,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_siluf_cr_x4(mathri_f32x4 x) {
     const mv_mx4 v6 = mv_andn_mx4(v2, v4);
     mv_f32x4 v23 = mv_zero_f32x4();
     if (mv_any_mx4(v5)) {
-      const mv_u64x4 z = mv_gather_u64x4(mathri_tab_8cfc2add, mv_shr_u32x4(mv_mul_u32x4(v0, k_u32x4[2]), 22), 1023u);
+      const mv_u64x4 z = mv_gather_u64x4(mathri_tab_a6becfe8, mv_gather_u32x4(mathri_tab_08bfebd9, mv_shr_u32x4(mv_mul_u32x4(v0, k_u32x4[2]), 22), 1023u), 255u);
       v23 = mv_rnd_f64x4(mv_ofbits_u64x4(z));
     }
     if (mv_any_mx4(v6)) {
@@ -165,7 +165,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_siluf_cr_x8(mathri_f32x8 x) {
     const mv_mx8 v6 = mv_andn_mx8(v2, v4);
     mv_f32x8 v23 = mv_zero_f32x8();
     if (mv_any_mx8(v5)) {
-      const mv_u64x8 z = mv_gather_u64x8(mathri_tab_8cfc2add, mv_shr_u32x8(mv_mul_u32x8(v0, k_u32x8[2]), 22), 1023u);
+      const mv_u64x8 z = mv_gather_u64x8(mathri_tab_a6becfe8, mv_gather_u32x8(mathri_tab_08bfebd9, mv_shr_u32x8(mv_mul_u32x8(v0, k_u32x8[2]), 22), 1023u), 255u);
       v23 = mv_rnd_f64x8(mv_ofbits_u64x8(z));
     }
     if (mv_any_mx8(v6)) {
@@ -242,7 +242,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_siluf_cr_x16(mathri_f32x16 x) {
     const mv_mx16 v6 = mv_andn_mx16(v2, v4);
     mv_f32x16 v23 = mv_zero_f32x16();
     if (mv_any_mx16(v5)) {
-      const mv_u64x16 z = mv_gather_u64x16(mathri_tab_8cfc2add, mv_shr_u32x16(mv_mul_u32x16(v0, k_u32x16[2]), 22), 1023u);
+      const mv_u64x16 z = mv_gather_u64x16(mathri_tab_a6becfe8, mv_gather_u32x16(mathri_tab_08bfebd9, mv_shr_u32x16(mv_mul_u32x16(v0, k_u32x16[2]), 22), 1023u), 255u);
       v23 = mv_rnd_f64x16(mv_ofbits_u64x16(z));
     }
     if (mv_any_mx16(v6)) {
