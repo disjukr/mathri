@@ -11,6 +11,7 @@ and `θ = T[j] + r·h/F < 2^193`.
 -/
 module
 
+public import Mathri.IR.LinHorner
 public import Mathri.Atan.F64.CR.LinTheta
 public import Mathri.Atan.F64.CR.LinBound
 
@@ -33,10 +34,8 @@ def gHor (c : ℕ × ℕ × ℕ) (u : List ℕ) : List ℕ → Gen (List ℕ)
   | [a] => constLimbs a 6
   | a :: a' :: cs => do
       let h ⇐ gHor c u (a' :: cs)
-      let p ← gMulShr c u h 5 30 7
-      let k ← constLimbs a 7
-      let t ← gSubSat c k p
-      return t.take 6
+      let k ← constLimbs a 6
+      gHorSat 6 6 5 30 u h k
 
 private theorem gHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List ℕ} {U : ℕ} :
     ∀ cs : List ℕ, (∀ a ∈ cs, a < 2 ^ 191) →
@@ -61,15 +60,12 @@ private theorem gHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List 
         rw [Nat.div_lt_iff_lt_mul (by positivity)]
         calc U * arcHor U (a' :: cs) < 2 ^ (32 * 6) * 2 ^ 191 := Nat.mul_lt_mul'' hUlt hHb
           _ ≤ _ := by norm_num
-      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (by norm_num) 5 (by norm_num) 7 hp)
-        (fun vs hv => ⟨hc.mono (by ext_tac), hu.mono (by ext_tac), hh.mono hv⟩) fun p vs2 e2 hP => ?_
-      refine Spec.gen_step (gConst_spec ρ₀ (c := a) (n := 7) (lt_of_lt_of_le h1 (by norm_num)))
-        (fun _ _ => trivial) fun k vs3 e3 hk => ?_
-      refine Spec.gen_step (gSubSat_spec ρ₀ (c := c))
-        (fun vs hv => ⟨hc.mono (by ext_tac), hk.mono hv, hP.mono (by ext_tac)⟩) fun t vs4 e4 ht => ?_
+      refine Spec.gen_step (gConst_spec ρ₀ (c := a) (n := 6) (lt_of_lt_of_le h1 (by norm_num)))
+        (fun _ _ => trivial) fun k vs2 e2 hk => ?_
       have hle : a - U * arcHor U (a' :: cs) / 2 ^ (32 * 5 + 30) < 2 ^ 191 :=
         lt_of_le_of_lt (Nat.sub_le _ _) h1
-      refine Spec.ret fun vs hv => ⟨(ht.take 6 (by norm_num) (lt_of_lt_of_le hle (by norm_num))).mono hv, hle⟩
+      exact Spec.last (gHorSat_spec ρ₀ (by norm_num) (by norm_num) hp)
+        (fun vs hv => ⟨hu.mono (by ext_tac), hh.mono (by ext_tac), hk.mono hv⟩) fun o vs hv ho => ⟨ho, hle⟩
 
 /-! ## The arctangent -/
 

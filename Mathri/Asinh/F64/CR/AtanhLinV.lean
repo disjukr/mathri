@@ -35,7 +35,7 @@ def gAtLog3 (c : ℕ × ℕ × ℕ) (d : List ℕ) : Gen ℕ := do
   let b64 ⇐ Gen.emit (.const (ow 64))
   let b1 ⇐ Gen.emit (.sel (d.getD 1 0) b32 c.2.2)
   let base ⇐ Gen.emit (.sel (d.getD 2 0) b64 b1)
-  let lg ⇐ Mathri.F64.gLog c.2.2 cur
+  let lg ⇐ Mathri.F64.gLog cur
   Gen.emit (.add base lg)
 
 private theorem atCR_log3 {v : ℕ} (h1 : 1 ≤ v) (h2 : v < 2 ^ (32 * 3)) :
@@ -105,9 +105,9 @@ private theorem gAtLog3_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {d : Li
       rw [sem_sel (h2.mono (by ext_tac)) (hb64.mono (by ext_tac)) (hb1.mono hv), ow_toNat l2]
       split_ifs <;> rfl) fun base vs6 e6 hbase => ?_
   have hcw : (ow C).toNat = C := ow_toNat (by omega)
-  refine Spec.gen_step (Mathri.F64.gLog_spec ρ₀ (zr := c.2.2) (cur := cur) (C := ow C)
+  refine Spec.gen_step (Mathri.F64.gLog_spec ρ₀ (cur := cur) (C := ow C)
       (by rw [hcw]; exact hC1) (by rw [hcw]; exact hC2))
-    (fun vs hv => ⟨hc.2.2.mono (by ext_tac), hcur.mono (by ext_tac)⟩) fun lg vs7 e7 hlg => ?_
+    (fun vs hv => hcur.mono (by ext_tac)) fun lg vs7 e7 hlg => ?_
   refine Spec.last (Spec.emit (F := fun _ => True) (fun _ _ _ => trivial))
     (fun vs hv => ⟨by rw [sem_add (hbase.mono (by ext_tac)) (hlg.mono hv), hcw, ow_add, hL], trivial⟩)
     fun _ _ _ h => h.1

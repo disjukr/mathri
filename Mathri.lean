@@ -3586,7 +3586,9 @@ public import Mathri.IR
 public import Mathri.IR.Cold
 public import Mathri.IR.IntervalN
 public import Mathri.IR.Lin
+public import Mathri.IR.LinCallW
 public import Mathri.IR.LinGen
+public import Mathri.IR.LinHorner
 public import Mathri.IR.LinLimb
 public import Mathri.IR.LinMul
 public import Mathri.IR.LinNoFail
@@ -4545,7 +4547,6 @@ public import Mathri.Pow.F64.CR.LinExp
 public import Mathri.Pow.F64.CR.LinLog
 public import Mathri.Pow.F64.CR.LinOut
 public import Mathri.Pow.F64.CR.LinOutU
-public import Mathri.Pow.F64.CR.LinStep
 public import Mathri.Pow.F64.CR.LinT
 public import Mathri.Pow.F64.CR.LnCen
 public import Mathri.Pow.F64.CR.LnFn

@@ -25,7 +25,7 @@ def gSqrtBody (D : ArcAccData) : Gen (List ℕ) := do
   let AA ⇐ mulLimbs c.1 (List.range' 0 6) (List.range' 0 6)
   let FF ⇐ constLimbs (aF * aF) 12
   let W ⇐ gSubSat c FF AA
-  let L ⇐ Gen.noted "Normalize: k = (379 - log2 W) >> 1 gives F^2/4 <= W*4^k < F^2." (gLogW c W)
+  let L ⇐ Gen.noted "Normalize: k = (379 - log2 W) >> 1 gives F^2/4 <= W*4^k < F^2." (gLogW W)
   let c379 ⇐ Gen.emit (.const (ow 379))
   let t ⇐ Gen.emit (.sub c379 L)
   let k ⇐ Gen.emit (.shr t 1)

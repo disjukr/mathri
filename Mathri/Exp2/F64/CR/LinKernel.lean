@@ -9,7 +9,7 @@ of the 8 of the full product (`gMul4`). The Horner scheme (`gHor`) needs every p
 -/
 module
 
-public import Mathri.IR.LinLong
+public import Mathri.IR.LinHorner
 public import Mathri.Exp2.F64.CR.LinRed
 
 @[expose] public section
@@ -99,10 +99,8 @@ def gHor (mask : ℕ) (U : List ℕ) : List ℕ → Gen (List ℕ)
   | [c] => constLimbs c 4
   | c :: c' :: cs => do
       let h ⇐ gHor mask U (c' :: cs)
-      let m ⇐ gMul4 mask U h
       let k ⇐ constLimbs c 4
-      let s ⇐ addRow mask none k m
-      return s.take 4
+      gHorAdd 4 4 4 0 U h k
 
 theorem gHor_spec (ρ₀ : Env Γ₀) {mask : ℕ} (U : List ℕ) (hU4 : U.length = 4) :
     ∀ (cs : List ℕ), a64HorOK cs = true →
@@ -125,27 +123,21 @@ theorem gHor_spec (ρ₀ : Env Γ₀) {mask : ℕ} (U : List ℕ) (hU4 : U.lengt
       refine Spec.gen_step (gHor_spec ρ₀ U hU4 (c' :: cs) hd')
         (fun vs hv => ⟨hm.mono hv, Limbs.mono hzl hv, by rwa [lval_mono hzl hv]⟩)
         fun h vs1 e1 ⟨hh1, hh2, hh3⟩ => ?_
-      refine Spec.gen_step (gMul4_spec ρ₀ (mask := mask) U h hU4 hh2)
-        (fun vs hv => ⟨hm.mono (by ext_tac), Limbs.mono hzl (by ext_tac), Limbs.mono hh1 hv⟩)
-        fun m vs2 e2 ⟨hm1, hm2, hm3⟩ => ?_
-      rw [lval_mono hzl (by ext_tac), lval_mono hh1 e2, hh3, lval_mono hzl e1] at hm3
       refine Spec.gen_step (constLimbs_spec ρ₀ c 4) (fun _ _ => trivial)
-        fun k vs3 e3 ⟨hk1, hk2, hk3⟩ => ?_
+        fun k vs2 e2 ⟨hk1, hk2, hk3⟩ => ?_
       have hval := a64Hor_le hzv (c :: c' :: cs)
       have hc : c < 2 ^ 128 := by simp only [a64HorB] at hb; omega
       rw [Nat.mod_eq_of_lt (by norm_num; omega)] at hk3
-      refine Spec.gen_step (addRow_spec ρ₀ (mask := mask) none (C := 0) (by decide) k m (by rw [hk2, hm2]))
-        (fun vs hv => ⟨hm.mono (by ext_tac), rfl, Limbs.mono hk1 hv, Limbs.mono hm1 (by ext_tac)⟩)
-        fun s vs4 e4 ⟨hs1, hs2, hs3⟩ => ?_
-      rw [lval_mono hk1 e4, hk3, lval_mono hm1 (by ext_tac), hm3,
-        show BitVec.toNat (0 : BitVec 64) = 0 from rfl, Nat.add_zero] at hs3
-      refine Spec.ret fun vs hv => ?_
-      refine ⟨Limbs.mono (Limbs.take hs1 4) hv, by simp [hs2, hk2], ?_⟩
-      have hv' : a64Hor (lval vs0 U) (c :: c' :: cs) = c + a64Mul (lval vs0 U) (a64Hor (lval vs0 U) (c' :: cs)) :=
-        rfl
-      rw [lval_mono (Limbs.take hs1 4) hv, lval_take hs1, hs3, lval_mono hzl (show Ext vs0 vs by ext_tac), hv']
+      have hv' : a64Hor (lval vs0 U) (c :: c' :: cs) =
+        c + lval vs0 U * a64Hor (lval vs0 U) (c' :: cs) / 2 ^ (32 * 4 + 0) := rfl
       rw [hv'] at hval
-      exact Nat.mod_eq_of_lt (by norm_num; omega)
+      rw [lval_mono hzl e1] at hh3
+      refine Spec.last (gHorAdd_spec ρ₀ (nu := 4) (n := 4) (k := 4) (r := 0) (by norm_num) (by norm_num)
+          (U := lval vs0 U) (H := a64Hor (lval vs0 U) (c' :: cs)) (A := c) (by norm_num at hval ⊢; omega))
+        (fun vs hv => ⟨LV.mono ⟨hzl, hU4, rfl⟩ (e1.trans (e2.trans hv)), LV.mono ⟨hh1, hh2, hh3⟩ (e2.trans hv),
+          LV.mono ⟨hk1, hk2, hk3⟩ hv⟩) fun r vs hv h => ?_
+      rw [lval_mono hzl (e1.trans (e2.trans hv)), hv']
+      exact h
 
 /-! ## The table -/
 

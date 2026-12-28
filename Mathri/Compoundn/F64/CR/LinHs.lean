@@ -6,6 +6,7 @@ is not taken are garbage), and computes `cnHs` for `U ≤ 2^236`.
 module
 
 public import Mathri.IR.LinShrV
+public import Mathri.IR.LinHorner
 public import Mathri.Compoundn.F64.CR.Hs
 import Mathri.Real.Log2
 
@@ -21,26 +22,20 @@ set_option exponentiation.threshold 2000
 set_option maxRecDepth 20000
 
 /-- One step of the short Horner: `c ± ⌊U·q/2^288⌋` in 8 limbs, `+` when `neg ≠ 0`. -/
-def gCnHorStep (mask one neg : ℕ) (U q : List ℕ) (c : ℕ) : Gen (List ℕ) := do
-  let P ⇐ Gen.noted "One Horner step: c + floor(U*q/2^288) when neg, else c - floor(U*q/2^288)."
-      (mulLimbs mask U q)
+def gCnHorStep (neg : ℕ) (U q : List ℕ) (c : ℕ) : Gen (List ℕ) := do
   let C ⇐ constLimbs c 8
-  let zr ⇐ Gen.emit (.const 0)
-  let t8 := P.drop 9 ++ [zr]
-  let A ⇐ addRow mask none C t8
-  let B ⇐ subLimbs mask one C t8
-  selLimbs neg (A.take 8) (B.take 8)
+  gHorSel 8 8 9 0 neg U q C
 
 /-- **The short Horner** `cnHs` on the 8 limbs `U` and the sign word `neg`: `M` in 11 limbs. -/
-def gCnHs (D : PAccData) (mask one neg : ℕ) (U : List ℕ) : Gen (List ℕ) := do
+def gCnHs (D : PAccData) (mask neg : ℕ) (U : List ℕ) : Gen (List ℕ) := do
   let cs := cnCs D
   let q4 ⇐ Gen.noted "Short Horner for |log2(1 +- u)|*2^320 with u = U/2^288 <= 2^-52, from five"
       (Gen.noted "coefficients, top one first."
       (constLimbs (cs.getD 4 0) 8))
-  let q3 ⇐ gCnHorStep mask one neg U q4 (cs.getD 3 0)
-  let q2 ⇐ gCnHorStep mask one neg U q3 (cs.getD 2 0)
-  let q1 ⇐ gCnHorStep mask one neg U q2 (cs.getD 1 0)
-  let q0 ⇐ gCnHorStep mask one neg U q1 (cs.getD 0 0)
+  let q3 ⇐ gCnHorStep neg U q4 (cs.getD 3 0)
+  let q2 ⇐ gCnHorStep neg U q3 (cs.getD 2 0)
+  let q1 ⇐ gCnHorStep neg U q2 (cs.getD 1 0)
+  let q0 ⇐ gCnHorStep neg U q1 (cs.getD 0 0)
   let P ⇐ Gen.noted "\nM = floor(U*q/2^223)." (mulLimbs mask U q0)
   let c31 ⇐ Gen.emit (.const (ow 31))
   let M ⇐ shrWin mask c31 ((P.drop 6).take 10)
@@ -55,97 +50,48 @@ def cnStepV (nb : Bool) (U q c : ℕ) : ℕ :=
 def CnCoefB (c : ℕ) : Prop := 2 ^ 250 ≤ c ∧ c + 2 ^ 210 ≤ 2 ^ 256
 
 /-- **A step**: 8 limbs whatever the input, `cnStepV` under the bounds. -/
-theorem gCnHorStep_spec (ρ₀ : Env Γ₀) {mask one neg : ℕ} {nb : Bool} (U q : List ℕ) (c : ℕ)
+theorem gCnHorStep_spec (ρ₀ : Env Γ₀) {neg : ℕ} {nb : Bool} (U q : List ℕ) (c : ℕ)
     (hU : U.length = 8) (hq : q.length = 8) :
-    Spec ρ₀ (gCnHorStep mask one neg U q c)
-      (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Has vs neg (ow (if nb then 1 else 0)) ∧
-        Limbs vs U ∧ Limbs vs q)
+    Spec ρ₀ (gCnHorStep neg U q c)
+      (fun vs => Has vs neg (ow (if nb then 1 else 0)) ∧ Limbs vs U ∧ Limbs vs q)
       (fun o vs => Limbs vs o ∧ o.length = 8 ∧ (CnCoefB c → lval vs U ≤ 2 ^ 236 →
         lval vs q < 2 ^ 256 →
         lval vs o = cnStepV nb (lval vs U) (lval vs q) c ∧
           cnStepV nb (lval vs U) (lval vs q) c < 2 ^ 256 ∧
           c - 2 ^ 204 ≤ cnStepV nb (lval vs U) (lval vs q) c)) := by
   unfold gCnHorStep
-  refine Spec.start fun vs0 ⟨hm, hone, hneg, hUl, hql⟩ => ?_
-  refine Spec.gen_step (mulLimbs_spec ρ₀ (mask := mask) U q (by rw [hU, hq]; norm_num))
-    (fun vs hv => ⟨hm.mono hv, Limbs.mono hUl hv, Limbs.mono hql hv⟩)
-    fun P vs1 e1 ⟨hP1, hP2, hP3⟩ => ?_
-  rw [lval_mono hUl e1, lval_mono hql e1] at hP3
-  rw [hU, hq] at hP2
-  refine Spec.gen_step (constLimbs_spec ρ₀ c 8) (fun _ _ => trivial)
-    fun C vs2 e2 ⟨hC1, hC2, hC3⟩ => ?_
-  refine Spec.emit_step (w := 0) (fun _ _ => rfl) fun zr vs3 e3 hzr => ?_
-  have hzrl : Limbs vs3 [zr] := Limbs.of_has hzr (by decide)
-  have ht8 : Limbs vs3 (P.drop 9 ++ [zr]) :=
-    Limbs.append (Limbs.mono (Limbs.drop hP1 9) (by ext_tac)) hzrl
-  have ht8n : (P.drop 9 ++ [zr]).length = 8 := by simp [hP2]
-  have ht8v : lval vs3 (P.drop 9 ++ [zr]) = lval vs0 U * lval vs0 q / 2 ^ 288 := by
-    rw [lval_append, lval_mono (Limbs.drop hP1 9) (show Ext vs1 vs3 by ext_tac), lval_drop hP1,
-      hP3, show lval vs3 [zr] = 0 by rw [lval_single, hzr.2]; rfl, Nat.mul_zero, Nat.add_zero]
-  refine Spec.gen_step (addRow_spec ρ₀ (mask := mask) none (C := 0) (by decide) C
-      (P.drop 9 ++ [zr]) (by rw [hC2, ht8n]))
-    (fun vs hv => ⟨hm.mono (by ext_tac), rfl, Limbs.mono hC1 (by ext_tac), Limbs.mono ht8 hv⟩)
-    fun A vs4 e4 ⟨hA1, hA2, hA3⟩ => ?_
-  refine Spec.gen_step (subLimbs_spec ρ₀ (mask := mask) (one := one) C (P.drop 9 ++ [zr])
-      (by rw [hC2, ht8n]))
-    (fun vs hv => ⟨hm.mono (by ext_tac), hone.mono (by ext_tac), Limbs.mono hC1 (by ext_tac),
-      Limbs.mono ht8 (by ext_tac)⟩)
-    fun B vs5 e5 ⟨hB1, hB2, hB3⟩ => ?_
-  rw [hC2] at hA2 hB2 hB3
-  refine Spec.last (selLimbs_spec ρ₀ (c := neg) (w := ow (if nb then 1 else 0)) (A.take 8)
-      (B.take 8) (by simp [hA2, hB2]))
-    (fun vs hv => ⟨hneg.mono (by ext_tac), Limbs.mono (Limbs.take hA1 8) (by ext_tac),
-      Limbs.mono (Limbs.take hB1 8) (by ext_tac)⟩)
-    fun o vs hv ⟨ho1, ho2, ho3⟩ => ?_
-  have hUv : lval vs U = lval vs0 U := lval_mono hUl (by ext_tac)
-  have hqv : lval vs q = lval vs0 q := lval_mono hql (by ext_tac)
-  refine ⟨ho1, by rw [ho2]; simp [hA2], fun hc hUb hqb => ?_⟩
-  rw [hUv] at hUb
-  rw [hqv] at hqb
-  rw [hUv, hqv]
-  set Uv := lval vs0 U with hUvd
-  set qv := lval vs0 q with hqvd
-  have ht : Uv * qv / 2 ^ 288 ≤ 2 ^ 204 := by
+  refine Spec.start fun vs0 ⟨hneg, hUl, hql⟩ => ?_
+  refine Spec.gen_step (constLimbs_spec ρ₀ c 8) (fun _ _ => trivial) fun C vs1 e1 ⟨hC1, hC2, hC3⟩ => ?_
+  have h256 : (2 : ℕ) ^ (32 * 8) = 2 ^ 256 := by norm_num
+  have hU0 : lval vs0 U < 2 ^ 256 := by have := lval_lt hUl; rwa [hU, h256] at this
+  have hq0 : lval vs0 q < 2 ^ 256 := by have := lval_lt hql; rwa [hq, h256] at this
+  have hP : lval vs0 U * lval vs0 q / 2 ^ (32 * 9 + 0) < 2 ^ (32 * 8) := by
+    refine Nat.div_lt_of_lt_mul ?_
+    calc lval vs0 U * lval vs0 q < 2 ^ 256 * 2 ^ 256 := Nat.mul_lt_mul'' hU0 hq0
+      _ ≤ 2 ^ (32 * 9 + 0) * 2 ^ (32 * 8) := by
+        rw [← pow_add, ← pow_add]; exact Nat.pow_le_pow_right (by norm_num) (by norm_num)
+  refine Spec.last (gHorSel_mod ρ₀ (nu := 8) (n := 8) (k := 9) (r := 0) (by norm_num) (by norm_num)
+      (nb := nb) (U := lval vs0 U) (H := lval vs0 q) (A := c % 2 ^ (32 * 8)) hP)
+    (fun vs hv => ⟨hneg.mono (e1.trans hv), LV.mono ⟨hUl, hU, rfl⟩ (e1.trans hv),
+      LV.mono ⟨hql, hq, rfl⟩ (e1.trans hv), LV.mono ⟨hC1, hC2, hC3⟩ hv⟩) fun o vs hv ⟨ho1, ho2, ho3⟩ => ?_
+  refine ⟨ho1, ho2, fun hc hUb hqb => ?_⟩
+  rw [lval_mono hUl (e1.trans hv)] at hUb ⊢
+  rw [lval_mono hql (e1.trans hv)] at hqb ⊢
+  rw [show 32 * 9 + 0 = 288 by norm_num, h256] at ho3
+  have ht : lval vs0 U * lval vs0 q / 2 ^ 288 ≤ 2 ^ 204 := by
     refine Nat.div_le_of_le_mul ?_
-    calc Uv * qv ≤ 2 ^ 236 * 2 ^ 256 := Nat.mul_le_mul hUb hqb.le
+    calc lval vs0 U * lval vs0 q ≤ 2 ^ 236 * 2 ^ 256 := Nat.mul_le_mul hUb hqb.le
       _ = 2 ^ 288 * 2 ^ 204 := by rw [← pow_add, ← pow_add]
   obtain ⟨hc1, hc2⟩ := hc
-  have h210 : (2 : ℕ) ^ 204 ≤ 2 ^ 210 ∧ 2 ^ 204 ≤ 2 ^ 250 ∧ 2 ^ 204 < 2 ^ 210 :=
-    ⟨Nat.pow_le_pow_right (by norm_num) (by norm_num),
-      Nat.pow_le_pow_right (by norm_num) (by norm_num),
-      Nat.pow_lt_pow_right (by norm_num) (by norm_num)⟩
-  have h256 : (2 : ℕ) ^ (32 * 8) = 2 ^ 256 := by norm_num
-  set t := Uv * qv / 2 ^ 288 with htd
-  have hct : t ≤ c := ht.trans (h210.2.1.trans hc1)
-  have hsum : c + t < 2 ^ 256 := by
-    have := Nat.add_lt_add_left (lt_of_le_of_lt ht h210.2.2) c
-    omega
-  have hcm : c % 2 ^ (32 * 8) = c := Nat.mod_eq_of_lt (by rw [h256]; omega)
-  have hAv : lval vs5 (A.take 8) = c + t := by
-    rw [lval_mono (Limbs.take hA1 8) e5, lval_take hA1, hA3,
-      lval_mono hC1 (show Ext vs2 vs4 by ext_tac), hC3, hcm,
-      lval_mono ht8 (show Ext vs3 vs4 by ext_tac), ht8v,
-      show (0 : BitVec 64).toNat = 0 from rfl, Nat.add_zero,
-      Nat.mod_eq_of_lt (by rw [h256]; exact hsum)]
-  have hBv : lval vs5 (B.take 8) = c - t := by
-    rw [lval_take hB1]
-    have h3 := hB3
-    rw [lval_mono ht8 (show Ext vs3 vs5 by ext_tac), ht8v,
-      lval_mono hC1 (show Ext vs2 vs5 by ext_tac), hC3, hcm] at h3
-    rw [show lval vs5 B = (c - t) + 2 ^ (32 * 8) by omega, Nat.add_mod_right,
-      Nat.mod_eq_of_lt (by rw [h256]; omega)]
-  have hres : lval vs o = cnStepV nb Uv qv c := by
-    rw [ho3, lval_mono (Limbs.take hA1 8) (show Ext vs4 vs by ext_tac),
-      lval_mono (Limbs.take hB1 8) (show Ext vs5 vs by ext_tac),
-      ← lval_mono (Limbs.take hA1 8) e5, hAv, hBv]
-    unfold cnStepV
-    rw [← htd]
-    cases nb <;> simp
-  refine ⟨hres, ?_, ?_⟩
-  · unfold cnStepV; rw [← htd]; split_ifs
-    · exact hsum
-    · omega
-  · unfold cnStepV; rw [← htd]; split_ifs <;> omega
+  clear hP hU0 hq0
+  unfold cnStepV
+  generalize lval vs0 U * lval vs0 q / 2 ^ 288 = t at ho3 ht ⊢
+  have hcm : c % 2 ^ 256 = c := Nat.mod_eq_of_lt (by omega)
+  rw [hcm] at ho3
+  rw [ho3]
+  cases nb
+  · simp only [Bool.false_eq_true, ↓reduceIte]; omega
+  · simp only [↓reduceIte]; omega
 
 /-- The coefficients of the short Horner are in range. -/
 theorem cnCs_bounds {D : PAccData} (hD : PAccOK D) :
@@ -213,7 +159,7 @@ theorem cnCs_bounds {D : PAccData} (hD : PAccOK D) :
 `U ≤ 2^236`. -/
 theorem gCnHs_spec (ρ₀ : Env Γ₀) {D : PAccData} (hD : PAccOK D) {mask one neg : ℕ} {nb : Bool}
     (U : List ℕ) (hU : U.length = 8) :
-    Spec ρ₀ (gCnHs D mask one neg U)
+    Spec ρ₀ (gCnHs D mask neg U)
       (fun vs => Has vs mask 0xffffffff ∧ Has vs one 1 ∧ Has vs neg (ow (if nb then 1 else 0)) ∧
         Limbs vs U)
       (fun o vs => Limbs vs o ∧ o.length = 11 ∧ lval vs o < 2 ^ 288 ∧
@@ -228,19 +174,19 @@ theorem gCnHs_spec (ρ₀ : Env Γ₀) {D : PAccData} (hD : PAccOK D) {mask one 
     fun q4 vs1 e1 ⟨h41, h42, h43⟩ => ?_
   rw [Nat.mod_eq_of_lt (lt_of_lt_of_le c4 (by norm_num))] at h43
   refine Spec.gen_step (gCnHorStep_spec ρ₀ (nb := nb) U q4 d3 hU h42)
-    (fun vs hv => ⟨hm.mono (by ext_tac), hone.mono (by ext_tac), hneg.mono (by ext_tac),
+    (fun vs hv => ⟨hneg.mono (by ext_tac),
       Limbs.mono hUl (by ext_tac), Limbs.mono h41 hv⟩)
     fun q3 vs2 e2 ⟨h31, h32, h33⟩ => ?_
   refine Spec.gen_step (gCnHorStep_spec ρ₀ (nb := nb) U q3 d2 hU h32)
-    (fun vs hv => ⟨hm.mono (by ext_tac), hone.mono (by ext_tac), hneg.mono (by ext_tac),
+    (fun vs hv => ⟨hneg.mono (by ext_tac),
       Limbs.mono hUl (by ext_tac), Limbs.mono h31 hv⟩)
     fun q2 vs3 e3 ⟨h21, h22, h23⟩ => ?_
   refine Spec.gen_step (gCnHorStep_spec ρ₀ (nb := nb) U q2 d1 hU h22)
-    (fun vs hv => ⟨hm.mono (by ext_tac), hone.mono (by ext_tac), hneg.mono (by ext_tac),
+    (fun vs hv => ⟨hneg.mono (by ext_tac),
       Limbs.mono hUl (by ext_tac), Limbs.mono h21 hv⟩)
     fun q1 vs4 e4 ⟨h11, h12, h13⟩ => ?_
   refine Spec.gen_step (gCnHorStep_spec ρ₀ (nb := nb) U q1 d0 hU h12)
-    (fun vs hv => ⟨hm.mono (by ext_tac), hone.mono (by ext_tac), hneg.mono (by ext_tac),
+    (fun vs hv => ⟨hneg.mono (by ext_tac),
       Limbs.mono hUl (by ext_tac), Limbs.mono h11 hv⟩)
     fun q0 vs5 e5 ⟨h01, h02, h03⟩ => ?_
   refine Spec.gen_step (mulLimbs_spec ρ₀ (mask := mask) U q0 (by rw [hU, h02]; norm_num))

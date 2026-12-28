@@ -82,13 +82,8 @@ def gHorI (c : ℕ × ℕ × ℕ) (ws : List (BitVec 64)) (base : ℕ) (z NZ Z4 
   | _, 0 => return H
   | o, m + 1 => do
       let G ⇐ gHorI c ws base z NZ Z4 H (o + 4) m
-      let P ⇐ gMulShr c z G 2 4 4
-      let t ⇐ Gen.emit (.shr (G.getD 3 0) 31)
-      let Ns ⇐ selLimbs t NZ Z4
       let a ⇐ tabLimbs "" ws base o 4
-      let S1 ⇐ gAdd c a P
-      let S2 ⇐ gAdd c (S1.take 4) Ns
-      return S2.take 4
+      gCellStep z G NZ a
 
 theorem gHorI_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {ws : List (BitVec 64)}
     (hws : ∀ w ∈ ws, w.toNat < 2 ^ 32) (hlen : ws.length ≤ 2 ^ 32) {base : ℕ} {B : BitVec 64}
@@ -108,43 +103,14 @@ theorem gHorI_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {ws : List (BitVe
         (fun vs hv => ⟨hc.mono hv, hB.mono hv, hz.mono hv, hNZ.mono hv, hZ4.mono hv, hH.mono hv⟩)
         fun G vs1 e1 hG => ?_
       set h := eaHor Zt (tl ws B.toNat (o + 4) m ++ R) with hhd
-      have hh := hG.lt
-      have hZt := hz.lt
-      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (a := z) (b := G) (va := Zt) (vb := h)
-          (by norm_num) 2 (by norm_num) 4 ?_)
-        (fun vs hv => ⟨hc.mono (by ext_tac), hz.mono (by ext_tac), hG.mono hv⟩)
-        fun P vs2 e2 hP => ?_
-      · rw [Nat.div_lt_iff_lt_mul (by positivity)]
-        calc Zt * h < 2 ^ 64 * 2 ^ 128 := Nat.mul_lt_mul_of_lt_of_le hZt hh.le (by positivity)
-          _ ≤ _ := by norm_num
-      have h3 := hG.limb (k := 3) (by norm_num)
-      refine Spec.emit_step (w := ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31))
-        (fun vs hv => by rw [sem_shr (h3.mono (by ext_tac)), ow_shr (by omega)])
-        fun t vs3 e3 ht => ?_
-      refine Spec.gen_step (gSel_spec ρ₀ (s := t) (n := 4))
-        (fun vs hv => ⟨ht.mono hv, hNZ.mono (by ext_tac), hZ4.mono (by ext_tac)⟩)
-        fun Ns vs4 e4 hNs => ?_
       refine Spec.gen_step (tabLimbs_spec ρ₀ hws o 4 (by omega) hlen) (fun vs hv => hB.mono (by ext_tac))
-        fun a vs5 e5 ⟨ha1, ha2, ha3⟩ => ?_
-      have ha : LV vs5 a 4 (wsVal ws (B.toNat + o) 4) := ⟨ha1, ha2, ha3⟩
-      refine Spec.gen_step (gAdd_spec ρ₀ (c := c) (n := 4))
-        (fun vs hv => ⟨hc.mono (by ext_tac), ha.mono hv, hP.mono (by ext_tac)⟩)
-        fun S1 vs6 e6 hS1 => ?_
-      refine Spec.gen_step (gAdd_spec ρ₀ (c := c) (n := 4))
-        (fun vs hv => ⟨hc.mono (by ext_tac), (lv_takeMod hS1 4 (by omega)).mono hv, hNs.mono (by ext_tac)⟩)
-        fun S2 vs7 e7 hS2 => ?_
-      refine Spec.ret fun vs hv => ((lv_takeMod hS2 4 (by omega)).mono hv).eq ?_
+        fun a vs2 e2 ⟨ha1, ha2, ha3⟩ => ?_
+      have ha : LV vs2 a 4 (wsVal ws (B.toNat + o) 4) := ⟨ha1, ha2, ha3⟩
+      refine Spec.last (gCellStep_spec ρ₀) (fun vs hv => ⟨hz.mono (by ext_tac), hG.mono (by ext_tac),
+        hNZ.mono (by ext_tac), ha.mono hv⟩) fun o' vs hv ho => ho.eq ?_
       rw [show tl ws B.toNat o (m + 1) ++ R =
         wsVal ws (B.toNat + o) 4 :: (tl ws B.toNat (o + 4) m ++ R) from rfl,
         eaHor_cons (by simp [hR]), ← hhd]
-      have hsel : (if 0 < (ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31)).toNat then
-          (2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128 else 0) =
-          (if 2 ^ 127 ≤ h then (2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128 else 0) := by
-        rw [ow_toNat (by omega)]
-        by_cases hb : 2 ^ 127 ≤ h
-        · rw [ite_eq_left hb, ite_eq_left (by omega)]
-        · rw [ite_eq_right hb, ite_eq_right (by omega)]
-      rw [hsel, show 32 * 2 + 4 = 68 by norm_num, show 32 * 4 = 128 by norm_num, Nat.mod_add_mod]
 
 /-- The program, from the word `wb` of `x`. -/
 def gEcu (I : ℕ) (D : A64Data) (ws wh : List (BitVec 64)) (wb : ℕ) : Gen ℕ := do

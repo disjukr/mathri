@@ -26,14 +26,14 @@ set_option exponentiation.threshold 2000
 /-! ## `k` -/
 
 /-- `log₂ W` from the 12 limbs of `W ≥ 2^320`. -/
-def gLogW (c : ℕ × ℕ × ℕ) (W : List ℕ) : Gen ℕ := do
+def gLogW (W : List ℕ) : Gen ℕ := do
   let cur ⇐ Gen.noted
       "log2 W from its top nonzero limb (11 or 10)." <|
       Gen.emit (.sel (W.getD 11 0) (W.getD 11 0) (W.getD 10 0))
   let b1 ⇐ Gen.emit (.const (ow 352))
   let b0 ⇐ Gen.emit (.const (ow 320))
   let base ⇐ Gen.emit (.sel (W.getD 11 0) b1 b0)
-  let lg ⇐ Mathri.F64.gLog c.2.2 cur
+  let lg ⇐ Mathri.F64.gLog cur
   Gen.emit (.add base lg)
 
 private theorem logW_facts {Wv : ℕ} (h1 : 2 ^ 320 ≤ Wv) (h2 : Wv < 2 ^ (32 * 12)) :
@@ -59,7 +59,7 @@ private theorem logW_facts {Wv : ℕ} (h1 : 2 ^ 320 ≤ Wv) (h2 : Wv < 2 ^ (32 *
     have := Mathri.F64.log2_shift h1; omega
 
 theorem gLogW_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {W : List ℕ} {Wv : ℕ} (h1 : 2 ^ 320 ≤ Wv) :
-    Spec ρ₀ (gLogW c W) (fun vs => Cst vs c ∧ LV vs W 12 Wv) (fun o vs => Has vs o (ow Wv.log2)) := by
+    Spec ρ₀ (gLogW W) (fun vs => Cst vs c ∧ LV vs W 12 Wv) (fun o vs => Has vs o (ow Wv.log2)) := by
   unfold gLogW
   refine Spec.start fun vs0 ⟨hc, hW⟩ => ?_
   obtain ⟨hC1, hC2, hL⟩ := logW_facts h1 hW.lt
@@ -77,9 +77,9 @@ theorem gLogW_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {W : List ℕ} {W
       rw [sem_sel (h11.mono (by ext_tac)) (hb1.mono (by ext_tac)) (hb0.mono hv), ow_toNat ht64]
       split_ifs <;> rfl) fun base vs4 e4 hbase => ?_
   have hcw : (ow C).toNat = C := ow_toNat (by omega)
-  refine Spec.gen_step (Mathri.F64.gLog_spec ρ₀ (zr := c.2.2) (cur := cur) (C := ow C)
+  refine Spec.gen_step (Mathri.F64.gLog_spec ρ₀ (cur := cur) (C := ow C)
       (by rw [hcw]; exact hC1) (by rw [hcw]; exact hC2))
-    (fun vs hv => ⟨hc.2.2.mono (by ext_tac), hcur.mono (by ext_tac)⟩) fun lg vs5 e5 hlg => ?_
+    (fun vs hv => hcur.mono (by ext_tac)) fun lg vs5 e5 hlg => ?_
   refine Spec.last (Spec.emit (F := fun _ => True) (fun _ _ _ => trivial))
     (fun vs hv => ⟨by rw [sem_add (hbase.mono (by ext_tac)) (hlg.mono hv), hcw, ow_add, hL], trivial⟩)
     fun _ _ _ h => h.1

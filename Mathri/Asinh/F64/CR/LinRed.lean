@@ -29,7 +29,7 @@ set_option exponentiation.threshold 2000
 def gAsRed (D : L64AccData) (c : ℕ × ℕ × ℕ) (V : List ℕ) : Gen (ℕ × ℕ × List ℕ) := do
   let L ⇐ Gen.noted "Reduce v = V/2^376. wv = the top 53 bits of V with log2 V as a double's \
       exponent,\nso that it reduces like the word of a double"
-      (gLogW c V)
+      (gLogW V)
   let c372 ⇐ Gen.emit (.const (ow 372))
   let r ⇐ Gen.emit (.sub L c372)
   let N ⇐ shrWin c.1 r (V.drop 10 ++ [c.2.2])

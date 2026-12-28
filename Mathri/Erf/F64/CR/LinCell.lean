@@ -9,6 +9,7 @@ whatever `q`.
 -/
 module
 
+public import Mathri.IR.LinHorner
 public import Mathri.Erf.F64.CR.LinDec
 import Mathri.Erf.F64.CR.AccCell
 
@@ -105,24 +106,79 @@ theorem eaHor_cons {Zt a : ℕ} {L : List ℕ} (hL : L ≠ []) :
   | nil => exact absurd rfl hL
   | cons b L => rfl
 
+/-- One step of Horner's scheme modulo `2^128`, `a + ⌊z·H/2^68⌋` with `H` signed: `NZ = -z·2^60` is added
+when `H` is negative. -/
+def gCellStep (z H NZ a : List ℕ) : Gen (List ℕ) :=
+  gCallW "erf_cell_step" .dontCare [("z", 2), ("h", 4), ("nz", 4), ("c", 4)] 4
+    (fun xs => Gen.noted "A step of Horner's scheme modulo 2^128 on a signed h: c + floor(z*h / 2^68), and nz =" <|
+        Gen.noted "-z*2^60 more if h is negative" do
+      let c ← gCst
+      let H := xs.getD 1 []
+      let P ⇐ gMulShr c (xs.getD 0 []) H 2 4 4
+      let t ⇐ Gen.emit (.shr (H.getD 3 0) 31)
+      let Ns ⇐ selLimbs t (xs.getD 2 []) (List.replicate 4 c.2.2)
+      let S1 ⇐ gAdd c (xs.getD 3 []) P
+      let S2 ⇐ gAdd c (S1.take 4) Ns
+      return S2.take 4)
+    [z, H, NZ, a]
+
+/-- `n` limbs of a value modulo `2^(32n)`. -/
+theorem lv_takeMod {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (m : ℕ)
+    (hm : m ≤ n) : LV vs (l.take m) m (v % 2 ^ (32 * m)) :=
+  ⟨Limbs.take h.1 m, by simp [h.2.1, hm], by rw [lval_take h.1, h.2.2]⟩
+
+theorem gCellStep_spec (ρ₀ : Env Γ₀) {z H NZ a : List ℕ} {Zt h N A : ℕ} :
+    Spec ρ₀ (gCellStep z H NZ a)
+      (fun vs => LV vs z 2 Zt ∧ LV vs H 4 h ∧ LV vs NZ 4 N ∧ LV vs a 4 A)
+      (fun o vs => LV vs o 4 ((A + Zt * h / 2 ^ 68 + (if 2 ^ 127 ≤ h then N else 0)) % 2 ^ 128)) := by
+  refine (gCallW_spec ρ₀ [(2, Zt), (4, h), (4, N), (4, A)] rfl (fun xs => ?_) [z, H, NZ, a]).conseq
+    (fun vs h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2, trivial⟩) fun _ _ h => h
+  match xs with
+  | [] | [_] | [_, _] | [_, _, _] => exact fun _ h => by simp [LVs] at h
+  | _ :: _ :: _ :: _ :: _ :: _ => exact fun _ h => by simp [LVs] at h
+  | [z, H, NZ, a] =>
+    refine Spec.noted (Spec.noted (Spec.start fun vs0 ⟨hz, hH, hNZ, ha, _⟩ => ?_))
+    dsimp only at hz hH hNZ ha
+    have hh := hH.lt
+    have hZt := hz.lt
+    refine Spec.gen_step (gCst_spec _) (fun _ _ => trivial) fun c vs1 e1 hc => ?_
+    refine Spec.gen_step (gMulShr_spec _ (c := c) (a := z) (b := H) (va := Zt) (vb := h)
+        (by norm_num) 2 (by norm_num) 4 ?_)
+      (fun vs hv => ⟨hc.mono hv, hz.mono (by ext_tac), hH.mono (by ext_tac)⟩)
+      fun P vs2 e2 hP => ?_
+    · rw [Nat.div_lt_iff_lt_mul (by positivity)]
+      calc Zt * h < 2 ^ 64 * 2 ^ 128 := Nat.mul_lt_mul_of_lt_of_le hZt hh.le (by positivity)
+        _ ≤ _ := by norm_num
+    have h3 := hH.limb (k := 3) (by norm_num)
+    refine Spec.emit_step (w := ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31))
+      (fun vs hv => (sem_shr (h3.mono (by ext_tac)) 31).trans (ow_shr (by omega) 31))
+      fun t vs3 e3 ht => ?_
+    refine Spec.gen_step (gSel_spec _ (s := t) (n := 4))
+      (fun vs hv => ⟨ht.mono hv, hNZ.mono (by ext_tac), (LV.zeros hc.2.2 4).mono (by ext_tac)⟩)
+      fun Ns vs4 e4 hNs => ?_
+    refine Spec.gen_step (gAdd_spec _ (c := c) (n := 4))
+      (fun vs hv => ⟨hc.mono (by ext_tac), ha.mono (by ext_tac), hP.mono (by ext_tac)⟩)
+      fun S1 vs5 e5 hS1 => ?_
+    refine Spec.gen_step (gAdd_spec _ (c := c) (n := 4))
+      (fun vs hv => ⟨hc.mono (by ext_tac), (lv_takeMod hS1 4 (by omega)).mono hv, hNs.mono (by ext_tac)⟩)
+      fun S2 vs6 e6 hS2 => ?_
+    refine Spec.ret fun vs hv => ((lv_takeMod hS2 4 (by omega)).mono hv).eq ?_
+    have hsel : (if 0 < (ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31)).toNat then N else 0) =
+        (if 2 ^ 127 ≤ h then N else 0) := by
+      rw [ow_toNat (by omega)]
+      by_cases hb : 2 ^ 127 ≤ h
+      · rw [ite_eq_left hb, ite_eq_left (by omega)]
+      · rw [ite_eq_right hb, ite_eq_right (by omega)]
+    rw [hsel, show 32 * 2 + 4 = 68 by norm_num, show 32 * 4 = 128 by norm_num, Nat.mod_add_mod]
+
 /-- Horner's scheme from the coefficient at `base + o`, on `m + 1` coefficients. -/
 def gHorC (c : ℕ × ℕ × ℕ) (ws : List (BitVec 64)) (base : ℕ) (z NZ Z4 : List ℕ) :
     ℕ → ℕ → Gen (List ℕ)
   | o, 0 => tabLimbs "" ws base o 4
   | o, m + 1 => do
       let H ⇐ gHorC c ws base z NZ Z4 (o + 4) m
-      let P ⇐ gMulShr c z H 2 4 4
-      let t ⇐ Gen.emit (.shr (H.getD 3 0) 31)
-      let Ns ⇐ selLimbs t NZ Z4
       let a ⇐ tabLimbs "" ws base o 4
-      let S1 ⇐ gAdd c a P
-      let S2 ⇐ gAdd c (S1.take 4) Ns
-      return S2.take 4
-
-/-- `n` limbs of a value modulo `2^(32n)`. -/
-theorem lv_takeMod {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (m : ℕ)
-    (hm : m ≤ n) : LV vs (l.take m) m (v % 2 ^ (32 * m)) :=
-  ⟨Limbs.take h.1 m, by simp [h.2.1, hm], by rw [lval_take h.1, h.2.2]⟩
+      gCellStep z H NZ a
 
 theorem gHorC_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {ws : List (BitVec 64)}
     (hws : ∀ w ∈ ws, w.toNat < 2 ^ 32) (hlen : ws.length ≤ 2 ^ 32) {base : ℕ} {B : BitVec 64}
@@ -143,43 +199,14 @@ theorem gHorC_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {ws : List (BitVe
         (fun vs hv => ⟨hc.mono hv, hB.mono hv, hz.mono hv, hNZ.mono hv, hZ4.mono hv⟩)
         fun H vs1 e1 hH => ?_
       set h := eaHor Zt (tl ws B.toNat (o + 4) (m + 1)) with hhd
-      have hh := hH.lt
-      have hZt := hz.lt
-      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (a := z) (b := H) (va := Zt) (vb := h)
-          (by norm_num) 2 (by norm_num) 4 ?_)
-        (fun vs hv => ⟨hc.mono (by ext_tac), hz.mono (by ext_tac), hH.mono hv⟩)
-        fun P vs2 e2 hP => ?_
-      · rw [Nat.div_lt_iff_lt_mul (by positivity)]
-        calc Zt * h < 2 ^ 64 * 2 ^ 128 := Nat.mul_lt_mul_of_lt_of_le hZt hh.le (by positivity)
-          _ ≤ _ := by norm_num
-      have h3 := hH.limb (k := 3) (by norm_num)
-      refine Spec.emit_step (w := ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31))
-        (fun vs hv => by rw [sem_shr (h3.mono (by ext_tac)), ow_shr (by omega)])
-        fun t vs3 e3 ht => ?_
-      refine Spec.gen_step (gSel_spec ρ₀ (s := t) (n := 4))
-        (fun vs hv => ⟨ht.mono hv, hNZ.mono (by ext_tac), hZ4.mono (by ext_tac)⟩)
-        fun Ns vs4 e4 hNs => ?_
       refine Spec.gen_step (tabLimbs_spec ρ₀ hws o 4 (by omega) hlen) (fun vs hv => hB.mono (by ext_tac))
-        fun a vs5 e5 ⟨ha1, ha2, ha3⟩ => ?_
-      have ha : LV vs5 a 4 (wsVal ws (B.toNat + o) 4) := ⟨ha1, ha2, ha3⟩
-      refine Spec.gen_step (gAdd_spec ρ₀ (c := c) (n := 4))
-        (fun vs hv => ⟨hc.mono (by ext_tac), ha.mono hv, hP.mono (by ext_tac)⟩)
-        fun S1 vs6 e6 hS1 => ?_
-      refine Spec.gen_step (gAdd_spec ρ₀ (c := c) (n := 4))
-        (fun vs hv => ⟨hc.mono (by ext_tac), (lv_takeMod hS1 4 (by omega)).mono hv, hNs.mono (by ext_tac)⟩)
-        fun S2 vs7 e7 hS2 => ?_
-      refine Spec.ret fun vs hv => ((lv_takeMod hS2 4 (by omega)).mono hv).eq ?_
+        fun a vs2 e2 ⟨ha1, ha2, ha3⟩ => ?_
+      have ha : LV vs2 a 4 (wsVal ws (B.toNat + o) 4) := ⟨ha1, ha2, ha3⟩
+      refine Spec.last (gCellStep_spec ρ₀) (fun vs hv => ⟨hz.mono (by ext_tac), hH.mono (by ext_tac),
+        hNZ.mono (by ext_tac), ha.mono hv⟩) fun o' vs hv ho => ho.eq ?_
       have hne : tl ws B.toNat (o + 4) (m + 1) ≠ [] := by simp [tl]
       rw [show tl ws B.toNat o (m + 1 + 1) = wsVal ws (B.toNat + o) 4 :: tl ws B.toNat (o + 4) (m + 1)
         from rfl, eaHor_cons hne, ← hhd]
-      have hsel : (if 0 < (ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31)).toNat then
-          (2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128 else 0) =
-          (if 2 ^ 127 ≤ h then (2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128 else 0) := by
-        rw [ow_toNat (by omega)]
-        by_cases hb : 2 ^ 127 ≤ h
-        · rw [ite_eq_left hb, ite_eq_left (by omega)]
-        · rw [ite_eq_right hb, ite_eq_right (by omega)]
-      rw [hsel, show 32 * 2 + 4 = 68 by norm_num, show 32 * 4 = 128 by norm_num, Nat.mod_add_mod]
 
 /-! ## The decision -/
 

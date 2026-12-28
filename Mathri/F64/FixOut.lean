@@ -8,7 +8,7 @@ module
 
 public import Mathri.F64.Bits
 import Mathri.F64.Scale
-public import Mathri.IR.LinLong
+public import Mathri.IR.LinCallW
 
 @[expose] public section
 
@@ -457,20 +457,19 @@ private theorem gLogStep_spec (ρ₀ : Env Γ₀) {zr k cur acc : ℕ} {C A : Bi
     simp only [add_zero]
     exact ⟨hC1, by omega, by omega, trivial⟩
 
-/-- `log₂` of a word in `[1, 2^32)`, by binary search. -/
-def gLog (zr cur : ℕ) : Gen ℕ := do
-  let o1 ⇐ Gen.noted "log2 of the top limb, by binary search."
-      (gLogStep zr 16 cur zr)
+/-- `log₂` of a word in `[1, 2^32)`, by binary search: the body of `gLog`. -/
+def gLogB (zr cur : ℕ) : Gen ℕ := do
+  let o1 ⇐ gLogStep zr 16 cur zr
   let o2 ⇐ gLogStep zr 8 o1.1 o1.2
   let o3 ⇐ gLogStep zr 4 o2.1 o2.2
   let o4 ⇐ gLogStep zr 2 o3.1 o3.2
   let o5 ⇐ gLogStep zr 1 o4.1 o4.2
   return o5.2
 
-theorem gLog_spec (ρ₀ : Env Γ₀) {zr cur : ℕ} {C : BitVec 64} (hC1 : 1 ≤ C.toNat) (hC2 : C.toNat < 2 ^ 32) :
-    Spec ρ₀ (gLog zr cur) (fun vs => Has vs zr 0 ∧ Has vs cur C)
+private theorem gLogB_spec (ρ₀ : Env Γ₀) {zr cur : ℕ} {C : BitVec 64} (hC1 : 1 ≤ C.toNat) (hC2 : C.toNat < 2 ^ 32) :
+    Spec ρ₀ (gLogB zr cur) (fun vs => Has vs zr 0 ∧ Has vs cur C)
       (fun a vs => Has vs a (BitVec.ofNat 64 C.toNat.log2)) := by
-  unfold gLog
+  unfold gLogB
   refine Spec.start fun vs0 ⟨hz, hc⟩ => ?_
   refine Spec.gen_step (gLogStep_spec ρ₀ (zr := zr) (cur := cur) (acc := zr) (C := C) (A := 0) (k := 16)
     (by norm_num) hC1 (by simpa using hC2) (by decide)) (fun vs hv => ⟨hz.mono hv, hc.mono hv, hz.mono hv⟩)
@@ -498,6 +497,43 @@ theorem gLog_spec (ρ₀ : Env Γ₀) {zr cur : ℕ} {C : BitVec 64} (hC1 : 1 �
     have := (Nat.log2_lt (by omega : C.toNat ≠ 0)).2 hC2; omega)]
   omega
 
+/-- `log₂` of a word in `[1, 2^32)`, by a call. -/
+def gLog (cur : ℕ) : Gen ℕ := do
+  let r ← Gen.call "log2_u32" .dontCare 1
+    (Gen.noted "floor(log2(a)) for 1 <= a < 2^32, by binary search" do
+      let zr ← Gen.emit (.const 0)
+      let l ← gLogB zr 0
+      return [l])
+    [cur] ["a"]
+  return r.getD 0 0
+
+theorem gLog_spec (ρ₀ : Env Γ₀) {cur : ℕ} {C : BitVec 64} (hC1 : 1 ≤ C.toNat) (hC2 : C.toNat < 2 ^ 32) :
+    Spec ρ₀ (gLog cur) (fun vs => Has vs cur C)
+      (fun a vs => Has vs a (BitVec.ofNat 64 C.toNat.log2)) := by
+  have hb : Spec (Γ₀ := []) .nil
+      (Gen.noted "floor(log2(a)) for 1 <= a < 2^32, by binary search" (do
+        let zr ← Gen.emit (.const 0)
+        let l ← gLogB zr 0
+        return [l]))
+      (fun vs => Has vs 0 C) (fun r vs => r.length = 1 ∧ Has vs (r.getD 0 0) (BitVec.ofNat 64 C.toNat.log2)) := by
+    refine Spec.noted (Spec.start fun vs0 h => ?_)
+    refine Spec.emit_step (w := 0) (fun _ _ => rfl) fun zr vs1 e1 hz => ?_
+    refine Spec.gen_step (gLogB_spec _ hC1 hC2) (fun vs hv => ⟨hz.mono hv, h.mono (e1.trans hv)⟩)
+      fun l vs2 e2 hl => ?_
+    exact Spec.ret fun vs hv => ⟨rfl, hl.mono hv⟩
+  unfold gLog
+  refine Spec.start fun vs0 h => ?_
+  have ha : ∀ vs, Ext vs0 vs → (∀ i ∈ [cur], i < vs.length) ∧ Has ([cur].map (vs.getD · 0)) 0 C := by
+    intro vs hv
+    have h' := h.mono hv
+    refine ⟨fun i hi => ?_, by simp, h'.2⟩
+    rw [List.mem_singleton.1 hi]
+    exact h'.1
+  refine Spec.gen_step (Spec.call hb rfl) ha fun r vs1 e1 ⟨cw, _, ⟨h1, h2⟩, hl, hk⟩ => ?_
+  have h0 := hk 0 (by rw [hl, h1]; norm_num)
+  rw [h2.2] at h0
+  exact Spec.ret fun vs hv => h0.mono hv
+
 
 set_option maxRecDepth 20000
 
@@ -521,7 +557,7 @@ theorem inc_val {a o : ℕ} (s : ℕ) (ha : a < 2) (ho : o < 2) :
 
 /-- The top of the output: from the 8 limbs of `N`, the jammed top 64 bits `M` of `N`, the word
 `log₂N - 64`, and the words `0` and `1`. -/
-def gTop (Nl : List ℕ) : Gen (ℕ × ℕ × ℕ × ℕ) := do
+def gTopB (Nl : List ℕ) : Gen (ℕ × ℕ × ℕ × ℕ) := do
   let mask ⇐ Gen.emit (.const 0xffffffff)
   let zr ⇐ Gen.emit (.const 0)
   let one ⇐ Gen.emit (.const 1)
@@ -547,7 +583,7 @@ def gTop (Nl : List ℕ) : Gen (ℕ × ℕ × ℕ × ℕ) := do
   let yb ⇐ Gen.emit (.sel (Nl.getD 6 0) c128 c96)
   let bw ⇐ Gen.emit (.sel (Nl.getD 7 0) c160 yb)
   let lg ⇐ Gen.noted "M = top 64 bits of N, its lowest bit set if anything below is nonzero."
-      (gLog zr a2)
+      (gLog a2)
   let k ⇐ Gen.emit (.add lg one)
   let W ⇐ shrWin mask k [a0, a1, a2]
   let c31 ⇐ Gen.emit (.const 31)
@@ -563,37 +599,13 @@ def gTop (Nl : List ℕ) : Gen (ℕ × ℕ × ℕ × ℕ) := do
       (Gen.emit (.add bw lg))
   return (M, e1, zr, one)
 
-/-- The output: from the 8 limbs of `N` and a word that is `1` for a negative result, the word of
-`±RN(N/2^224)`. -/
-def gFixOut (Nl : List ℕ) (sg : ℕ) : Gen ℕ := do
-  let o ⇐ gTop Nl
-  let q ⇐ Gen.noted "Round M to 53 bits, ties to even: q = M >> 11 plus the increment inc."
-      (Gen.emit (.shr o.1 11))
-  let g1 ⇐ Gen.emit (.shr o.1 10)
-  let g ⇐ Gen.emit (.and g1 o.2.2.2)
-  let c3ff ⇐ Gen.emit (.const 0x3ff)
-  let lw ⇐ Gen.emit (.and o.1 c3ff)
-  let sl ⇐ Gen.emit (.ltu o.2.2.1 lw)
-  let od ⇐ Gen.emit (.and q o.2.2.2)
-  let t1 ⇐ Gen.emit (.or sl od)
-  let inc ⇐ Gen.emit (.and g t1)
-  let H ⇐ Gen.emit (.add q inc)
-  let c862 ⇐ Gen.noted "Pack: the hidden bit of H adds 1 to the exponent field e1 + 862, so"
-      (Gen.noted "does a carry of the rounding; sg gives the sign."
-      (Gen.emit (.const 862)))
-  let E ⇐ Gen.emit (.add o.2.1 c862)
-  let es ⇐ Gen.emit (.shl E 52)
-  let ss ⇐ Gen.emit (.shl sg 63)
-  let b1 ⇐ Gen.emit (.add ss es)
-  Gen.emit (.add b1 H)
-
-theorem gTop_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {N : ℕ} (hl : Nl.length = 8)
+theorem gTopB_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {N : ℕ} (hl : Nl.length = 8)
     (hlo : 2 ^ 162 ≤ N) (hhi : N < 2 ^ 225) :
-    Spec ρ₀ (gTop Nl) (fun vs => Limbs vs Nl ∧ lval vs Nl = N)
+    Spec ρ₀ (gTopB Nl) (fun vs => Limbs vs Nl ∧ lval vs Nl = N)
       (fun o vs => Has vs o.1 (BitVec.ofNat 64 (shiftRightJam N (N.log2 - 63))) ∧
         Has vs o.2.1 (BitVec.ofNat 64 (N.log2 - 64)) ∧ Has vs o.2.2.1 0 ∧ Has vs o.2.2.2 1 ∧
         shiftRightJam N (N.log2 - 63) < 2 ^ 64) := by
-  unfold gTop
+  unfold gTopB
   refine Spec.start fun vs0 ⟨hN1, hN2⟩ => ?_
   have hD : ∀ i < 8, Has vs0 (Nl.getD i 0) (BitVec.ofNat 64 (dg N i)) := fun i hi => by
     refine ⟨(limbs_has hN1 (by omega)).1, BitVec.eq_of_toNat_eq ?_⟩
@@ -677,8 +689,8 @@ theorem gTop_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {N : ℕ} (hl : Nl.length 
   set g := G.log2 with hg
   have hg32 : g < 32 := by have := (Nat.log2_lt (by omega : G ≠ 0)).2 hGb; omega
   have hG64 : (BitVec.ofNat 64 G).toNat = G := by rw [BitVec.toNat_ofNat]; omega
-  refine Spec.gen_step (gLog_spec ρ₀ (zr := zr) (cur := a2) (C := BitVec.ofNat 64 G) (by rw [hG64]; exact hG1)
-    (by rw [hG64]; exact hGb)) (fun vs hv => ⟨hzr.mono (by ext_tac), ha2.mono (by ext_tac)⟩)
+  refine Spec.gen_step (gLog_spec ρ₀ (cur := a2) (C := BitVec.ofNat 64 G) (by rw [hG64]; exact hG1)
+    (by rw [hG64]; exact hGb)) (fun vs hv => ha2.mono (by ext_tac))
     fun lg vs21 e21 hlg => ?_
   rw [hG64] at hlg
   have vlg : (BitVec.ofNat 64 g).toNat = g := by rw [BitVec.toNat_ofNat]; omega
@@ -798,11 +810,87 @@ theorem gTop_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {N : ℕ} (hl : Nl.length 
   refine Spec.ret fun vs hv => ⟨by rw [← hMjam]; exact hM.mono (by ext_tac), he1.mono hv,
     hzr.mono (by ext_tac), hone.mono (by ext_tac), by rw [← hMjam]; exact hMb⟩
 
-theorem gFixOut_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {sg N : ℕ} {sb : Bool} (hl : Nl.length = 8)
+/-- `gTopB` by a call of the C function `fix224_top`. -/
+def gTop (Nl : List ℕ) : Gen (ℕ × ℕ × ℕ × ℕ) := do
+  let r ← gCallR "fix224_top" .hot [("n", 8)]
+    (fun xs => Gen.noted "The top 64 bits of n, the lost ones jammed into the last, and floor(log2(n)) - 64" do
+      let o ← gTopB (xs.getD 0 [])
+      return [o.1, o.2.1])
+    [Nl]
+  let zr ← Gen.emit (.const 0)
+  let one ← Gen.emit (.const 1)
+  return (r.getD 0 0, r.getD 1 0, zr, one)
+
+theorem gTop_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {N : ℕ} (hl : Nl.length = 8)
     (hlo : 2 ^ 162 ≤ N) (hhi : N < 2 ^ 225) :
-    Spec ρ₀ (gFixOut Nl sg) (fun vs => Limbs vs Nl ∧ lval vs Nl = N ∧ Has vs sg (if sb then 1 else 0))
+    Spec ρ₀ (gTop Nl) (fun vs => Limbs vs Nl ∧ lval vs Nl = N)
+      (fun o vs => Has vs o.1 (BitVec.ofNat 64 (shiftRightJam N (N.log2 - 63))) ∧
+        Has vs o.2.1 (BitVec.ofNat 64 (N.log2 - 64)) ∧ Has vs o.2.2.1 0 ∧ Has vs o.2.2.2 1 ∧
+        shiftRightJam N (N.log2 - 63) < 2 ^ 64) := by
+  have hN0 : N ≠ 0 := by rintro rfl; exact absurd hlo (by norm_num)
+  have hL : 162 ≤ N.log2 := (Nat.le_log2 hN0).2 hlo
+  have hMb : shiftRightJam N (N.log2 - 63) < 2 ^ 64 := by
+    have h1 : N / 2 ^ (N.log2 - 63) < 2 ^ 64 := by
+      rw [Nat.div_lt_iff_lt_mul (by positivity), ← pow_add, show 64 + (N.log2 - 63) = N.log2 + 1 by omega]
+      exact Nat.lt_log2_self
+    unfold shiftRightJam
+    dsimp only
+    split_ifs <;> first
+      | exact h1
+      | exact Nat.or_lt_two_pow h1 (by norm_num)
+  unfold gTop
+  refine Spec.start fun vs0 ⟨h1, h2⟩ => ?_
+  refine Spec.gen_step (gCallR_spec ρ₀
+      (W := [BitVec.ofNat 64 (shiftRightJam N (N.log2 - 63)), BitVec.ofNat 64 (N.log2 - 64)])
+      [(8, N)] rfl (fun xs => ?_) [Nl])
+    (fun vs hv => ⟨LV.mono ⟨h1, hl, h2⟩ hv, trivial⟩) fun r vs1 e1 hr => ?_
+  · match xs with
+    | [] => exact fun _ h => by simp [LVs] at h
+    | _ :: _ :: _ => exact fun _ h => by simp [LVs] at h
+    | [x] =>
+      refine Spec.noted (Spec.start fun vs1 ⟨hx, _⟩ => ?_)
+      dsimp only at hx
+      refine Spec.gen_step (gTopB_spec _ (Nl := x) hx.2.1 hlo hhi)
+        (fun vs hv => ⟨(hx.mono hv).1, (hx.mono hv).2.2⟩) fun o vs2 e2 ⟨ho1, ho2, _⟩ => ?_
+      refine Spec.ret fun vs hv => ⟨rfl, fun i hi => ?_⟩
+      match i, hi with
+      | 0, _ => exact ho1.mono hv
+      | 1, _ => exact ho2.mono hv
+      | i + 2, h => exact absurd h (by simp)
+  refine Spec.emit_step (w := 0) (fun _ _ => rfl) fun zr vs2 e2 hz => ?_
+  refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun one vs3 e3 ho => ?_
+  exact Spec.ret fun vs hv => ⟨(hr 0 (by simp)).mono (e2.trans (e3.trans hv)),
+    (hr 1 (by simp)).mono (e2.trans (e3.trans hv)), hz.mono (e3.trans hv), ho.mono hv, hMb⟩
+
+/-- The output: from the 8 limbs of `N` and a word that is `1` for a negative result, the word of
+`±RN(N/2^224)`. -/
+def gFixOutB (Nl : List ℕ) (sg : ℕ) : Gen ℕ := do
+  let o ⇐ gTop Nl
+  let q ⇐ Gen.noted "Round M to 53 bits, ties to even: q = M >> 11 plus the increment inc."
+      (Gen.emit (.shr o.1 11))
+  let g1 ⇐ Gen.emit (.shr o.1 10)
+  let g ⇐ Gen.emit (.and g1 o.2.2.2)
+  let c3ff ⇐ Gen.emit (.const 0x3ff)
+  let lw ⇐ Gen.emit (.and o.1 c3ff)
+  let sl ⇐ Gen.emit (.ltu o.2.2.1 lw)
+  let od ⇐ Gen.emit (.and q o.2.2.2)
+  let t1 ⇐ Gen.emit (.or sl od)
+  let inc ⇐ Gen.emit (.and g t1)
+  let H ⇐ Gen.emit (.add q inc)
+  let c862 ⇐ Gen.noted "Pack: the hidden bit of H adds 1 to the exponent field e1 + 862, so"
+      (Gen.noted "does a carry of the rounding; sg gives the sign."
+      (Gen.emit (.const 862)))
+  let E ⇐ Gen.emit (.add o.2.1 c862)
+  let es ⇐ Gen.emit (.shl E 52)
+  let ss ⇐ Gen.emit (.shl sg 63)
+  let b1 ⇐ Gen.emit (.add ss es)
+  Gen.emit (.add b1 H)
+
+theorem gFixOutB_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {sg N : ℕ} {sb : Bool} (hl : Nl.length = 8)
+    (hlo : 2 ^ 162 ≤ N) (hhi : N < 2 ^ 225) :
+    Spec ρ₀ (gFixOutB Nl sg) (fun vs => Limbs vs Nl ∧ lval vs Nl = N ∧ Has vs sg (if sb then 1 else 0))
       (fun o vs => Has vs o (BitVec.ofNat 64 (c64Bits N sb))) := by
-  unfold gFixOut
+  unfold gFixOutB
   refine Spec.start fun vs0 ⟨hN1, hN2, hsg⟩ => ?_
   refine Spec.gen_step (gTop_spec ρ₀ hl hlo hhi) (fun vs hv => ⟨Limbs.mono hN1 hv, by rw [lval_mono hN1 hv, hN2]⟩)
     fun o vs30 e30 ⟨hM, he1, hzr, hone, hMb⟩ => ?_
@@ -874,5 +962,42 @@ theorem gFixOut_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {sg N : ℕ} {sb : Bool
     (fun vs hv => ⟨by
       rw [sem_add (hb1.mono hv) (hH.mono (by ext_tac)), ← BitVec.ofNat_add, ← BitVec.ofNat_add,
         c64Bits], trivial⟩) fun bits vs _ h => h.1
+
+/-- `gFixOutB` by a call of the C function `fix224_to_f64`. -/
+def gFixOut (Nl : List ℕ) (sg : ℕ) : Gen ℕ := do
+  let r ← gCallR "fix224_to_f64" .dontCare [("n", 8), ("sg", 1)]
+    (fun xs => Gen.noted "The binary64 word of n/2^224 rounded to nearest, 2^162 <= n < 2^225, with the sign sg" do
+      let o ← gFixOutB (xs.getD 0 []) ((xs.getD 1 []).getD 0 0)
+      return [o])
+    [Nl, [sg]]
+  return r.getD 0 0
+
+theorem gFixOut_spec (ρ₀ : Env Γ₀) {Nl : List ℕ} {sg N : ℕ} {sb : Bool} (hl : Nl.length = 8)
+    (hlo : 2 ^ 162 ≤ N) (hhi : N < 2 ^ 225) :
+    Spec ρ₀ (gFixOut Nl sg) (fun vs => Limbs vs Nl ∧ lval vs Nl = N ∧ Has vs sg (if sb then 1 else 0))
+      (fun o vs => Has vs o (BitVec.ofNat 64 (c64Bits N sb))) := by
+  unfold gFixOut
+  refine Spec.start fun vs0 ⟨h1, h2, h3⟩ => ?_
+  have h3' : Has vs0 sg (ow (if sb then 1 else 0)) := by cases sb <;> exact h3
+  refine Spec.gen_step (gCallR_spec ρ₀ (W := [BitVec.ofNat 64 (c64Bits N sb)])
+      [(8, N), (1, if sb then 1 else 0)] rfl (fun xs => ?_) [Nl, [sg]])
+    (fun vs hv => ⟨LV.mono ⟨h1, hl, h2⟩ hv, LV.single (h3'.mono hv) (by split_ifs <;> norm_num), trivial⟩)
+    fun r vs1 e1 hr => ?_
+  · match xs with
+    | [] | [_] => exact fun _ h => by simp [LVs] at h
+    | _ :: _ :: _ :: _ => exact fun _ h => by simp [LVs] at h
+    | [x, y] =>
+      refine Spec.noted (Spec.start fun vs1 ⟨hx, hy, _⟩ => ?_)
+      dsimp only at hx hy
+      have hy0 : Has vs1 (y.getD 0 0) (if sb then 1 else 0) := by
+        have := hy.limb (k := 0) (by norm_num)
+        cases sb <;> exact this
+      refine Spec.gen_step (gFixOutB_spec _ (Nl := x) (sb := sb) hx.2.1 hlo hhi)
+        (fun vs hv => ⟨(hx.mono hv).1, (hx.mono hv).2.2, hy0.mono hv⟩) fun o vs2 e2 ho => ?_
+      refine Spec.ret fun vs hv => ⟨rfl, fun i hi => ?_⟩
+      match i, hi with
+      | 0, _ => exact ho.mono hv
+      | i + 1, h => exact absurd h (by simp)
+  exact Spec.ret fun vs hv => (hr 0 (by simp)).mono hv
 
 end Mathri.F64

@@ -10,6 +10,7 @@ limbs and needs every partial sum below `2^256` (`paHorELinOK`); `R1` and `R` ar
 module
 
 public import Mathri.Pow.F64.CR.LinT
+public import Mathri.IR.LinHorner
 
 @[expose] public section
 
@@ -62,7 +63,7 @@ def gHorE (v : List ℕ) : List ℕ → Gen (List ℕ)
   | c :: c' :: cs => do
       let h ⇐ gHorE v (c' :: cs)
       let k ⇐ constLimbs c 8
-      gEStepC v h k
+      gHorAdd 8 8 8 0 v h k
 
 private theorem gHorE_spec (ρ₀ : Env Γ₀) {mask : ℕ} (v : List ℕ) (hv8 : v.length = 8) :
     ∀ (cs : List ℕ), paHorELinOK cs = true →
@@ -97,7 +98,8 @@ private theorem gHorE_spec (ρ₀ : Env Γ₀) {mask : ℕ} (v : List ℕ) (hv8 
         have h3 := Nat.div_le_div_right (c := 2 ^ 12) hHb
         unfold paMul at hp
         simp only [eB] at hb; omega
-      refine Spec.last (gEStepC_spec ρ₀ (V := A) (H := paHor A (c' :: cs)) (K := c) hlt)
+      refine Spec.last (gHorAdd_spec ρ₀ (nu := 8) (n := 8) (k := 8) (r := 0) (by norm_num) (by norm_num)
+          (U := A) (H := paHor A (c' :: cs)) (A := c) hlt)
         (fun vs hv => ⟨⟨Limbs.mono hzl (by ext_tac), hv8, lval_mono hzl (by ext_tac)⟩,
           ⟨Limbs.mono hh1 (by ext_tac), hh2, by rw [lval_mono hh1 (by ext_tac), hh3]⟩, hk.mono hv⟩)
         fun o vs hv ho => ⟨ho.1, ho.2.1, ?_⟩

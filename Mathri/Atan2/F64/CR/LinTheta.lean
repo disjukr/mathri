@@ -10,6 +10,7 @@ Horner's scheme at most a coefficient (`≤ F`), and `θ' < 2^312`.
 -/
 module
 
+public import Mathri.IR.LinHorner
 public import Mathri.Atan2.F64.CR.LinRot
 
 @[expose] public section
@@ -33,10 +34,8 @@ def gBHor (c : ℕ × ℕ × ℕ) (u : List ℕ) : List ℕ → Gen (List ℕ)
   | [a] => constLimbs a 8
   | a :: a' :: cs => do
       let h ⇐ gBHor c u (a' :: cs)
-      let p ⇐ Gen.noted "Horner step: a - u*h." (gMulShr c u h 7 30 9)
-      let k ⇐ constLimbs a 9
-      let t ⇐ gSubSat c k p
-      return t.take 8
+      let k ⇐ constLimbs a 8
+      gHorSat 9 8 7 30 u h k
 
 private theorem gBHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List ℕ} {U : ℕ} :
     ∀ cs : List ℕ, (∀ a ∈ cs, a ≤ 2 ^ 254) →
@@ -63,16 +62,12 @@ private theorem gBHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List
         calc U * bHor U (a' :: cs) ≤ U * 2 ^ 254 := Nat.mul_le_mul_left _ hHb
           _ < 2 ^ (32 * 9) * 2 ^ 254 := Nat.mul_lt_mul_of_pos_right hUlt (by positivity)
           _ = _ := by norm_num
-      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (by norm_num) 7 (by norm_num) 9 hp)
-        (fun vs hv => ⟨hc.mono (by ext_tac), hu.mono (by ext_tac), hh.mono hv⟩) fun p vs2 e2 hP => ?_
-      refine Spec.gen_step (gConst_spec ρ₀ (c := a) (n := 9) (lt_of_le_of_lt h1 (by norm_num)))
-        (fun _ _ => trivial) fun k vs3 e3 hk => ?_
-      refine Spec.gen_step (gSubSat_spec ρ₀ (c := c))
-        (fun vs hv => ⟨hc.mono (by ext_tac), hk.mono hv, hP.mono (by ext_tac)⟩) fun t vs4 e4 ht => ?_
+      refine Spec.gen_step (gConst_spec ρ₀ (c := a) (n := 8) (lt_of_le_of_lt h1 (by norm_num)))
+        (fun _ _ => trivial) fun k vs2 e2 hk => ?_
       have hle : a - U * bHor U (a' :: cs) / 2 ^ (32 * 7 + 30) ≤ 2 ^ 254 :=
         le_trans (Nat.sub_le _ _) h1
-      refine Spec.ret fun vs hv =>
-        ⟨(ht.take 8 (by norm_num) (lt_of_le_of_lt hle (by norm_num))).mono hv, hle⟩
+      exact Spec.last (gHorSat_spec ρ₀ (by norm_num) (by norm_num) hp)
+        (fun vs hv => ⟨hu.mono (by ext_tac), hh.mono (by ext_tac), hk.mono hv⟩) fun o vs hv ho => ⟨ho, hle⟩
 
 /-! ## The arctangent -/
 

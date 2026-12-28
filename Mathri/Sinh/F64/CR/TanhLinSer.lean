@@ -6,6 +6,7 @@ schemes `Hc`, `Hs` (`gThHor`, every partial value below `2F`), and the 7 limbs o
 -/
 module
 
+public import Mathri.IR.LinHorner
 public import Mathri.Sinh.F64.CR.TanhAccPoly
 import Mathri.Sinh.F64.CR.TanhLinDiv
 public import Mathri.Atan.F64.CR.LinDec
@@ -27,10 +28,8 @@ def gThHor (c : ℕ × ℕ × ℕ) (u : List ℕ) (f : ℕ → ℕ) : ℕ → �
   | _, 0 => constLimbs 0 6
   | k, m + 1 => do
       let h ⇐ gThHor c u f (k + 1) m
-      let p ⇐ gMulShr c u h 5 30 6
       let a ⇐ constLimbs (thCRc (f k)) 6
-      let t ⇐ gAdd c a p
-      return t.take 6
+      gHorAdd 6 6 5 30 u h a
 
 private theorem gThHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List ℕ} {U : ℕ} (hU : U * 64 ≤ aF)
     (f : ℕ → ℕ) : ∀ m k,
@@ -44,24 +43,13 @@ private theorem gThHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : Lis
       refine Spec.start fun vs0 ⟨hc, hu⟩ => ?_
       refine Spec.gen_step (gThHor_spec ρ₀ hU f m (k + 1))
         (fun vs hv => ⟨hc.mono hv, hu.mono hv⟩) fun h vs1 e1 hh => ?_
-      have hHb := thCRHor_le hU f m (k + 1)
-      have hUlt : U < 2 ^ 190 := by norm_num [aF] at hU; omega
-      have hp : U * thCRHor U f (k + 1) m / 2 ^ (32 * 5 + 30) < 2 ^ (32 * 6) := by
-        rw [Nat.div_lt_iff_lt_mul (by positivity)]
-        calc U * thCRHor U f (k + 1) m < 2 ^ 190 * 2 ^ 192 :=
-              Nat.mul_lt_mul_of_lt_of_le hUlt (by norm_num [aF] at hHb ⊢; omega) (by positivity)
-          _ ≤ _ := by norm_num
-      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (by norm_num) 5 (by norm_num) 6 hp)
-        (fun vs hv => ⟨hc.mono (by ext_tac), hu.mono (by ext_tac), hh.mono hv⟩) fun p vs2 e2 hP => ?_
       have hck := thCRc_le (f k)
       refine Spec.gen_step (gConst_spec ρ₀ (c := thCRc (f k)) (n := 6)
-          (lt_of_le_of_lt hck (by norm_num [aF]))) (fun _ _ => trivial) fun a vs3 e3 ha => ?_
-      refine Spec.gen_step (gAdd_spec ρ₀ (c := c))
-        (fun vs hv => ⟨hc.mono (by ext_tac), ha.mono hv, hP.mono (by ext_tac)⟩) fun t vs4 e4 ht => ?_
-      have hv : thCRc (f k) + U * thCRHor U f (k + 1) m / 2 ^ (32 * 5 + 30) = thCRHor U f k (m + 1) := rfl
-      rw [hv] at ht
+          (lt_of_le_of_lt hck (by norm_num [aF]))) (fun _ _ => trivial) fun a vs2 e2 ha => ?_
       have hle := thCRHor_le hU f (m + 1) k
-      exact Spec.ret fun vs hv' => (ht.take 6 (by norm_num) (by norm_num [aF] at hle ⊢; omega)).mono hv'
+      exact Spec.last (gHorAdd_spec ρ₀ (by norm_num) (by norm_num) (show thCRHor U f k (m + 1) < _ by
+          norm_num [aF] at hle ⊢; omega))
+        (fun vs hv => ⟨hu.mono (by ext_tac), hh.mono (by ext_tac), ha.mono hv⟩) fun o vs hv ho => ho
 
 /-- `(X1, Y1) ≈ (cosh a, sinh a)·2^197` for `A = a·2^190`, by the series. -/
 def thXY (A : ℕ) : ℕ × ℕ :=

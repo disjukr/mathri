@@ -71,7 +71,7 @@ def gCnLogB (D : PAccData) (xw Xw Tw qw : ℕ) : Gen (List ℕ × List ℕ × �
   -- arms C and A: `U`
   let U ⇐ Gen.noted "\nThe argument U of the short Horner and its term M2."
       (gCnU mask one zr isA be cF cH cA c511 mlo mhi xneg Xw Tw qw)
-  let M2 ⇐ gCnHs D mask one U.2.1 U.1
+  let M2 ⇐ gCnHs D mask U.2.1 U.1
   let S ⇐ Gen.noted "\nAdd up S1 and S2."
       (gCnAsm D mask one zr isA isC H.1 U.2.1 U.2.2 r.1 r.2.1 H.2 M2)
   return (S.1, S.2, mask, one)

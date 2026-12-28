@@ -7,7 +7,7 @@ the leading bit (`gLg256`) and the right shift by a variable amount (`gShrVar`).
 -/
 module
 
-public import Mathri.IR.LinLong
+public import Mathri.IR.LinCallW
 public import Mathri.Lgamma.F64.CR.Acc
 
 @[expose] public section
@@ -244,16 +244,14 @@ theorem gFmul_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {sz : ℕ} {az H 
 The product and Horner's step are C functions of their own: the accurate path runs about a hundred
 of them, and inlined they were most of its C. -/
 
-/-- The body of `lg_hstep`, on the words of `sz`, `az`, `H` and `a`. -/
-def gHStepB : Gen (List ℕ) := do
-  let c ⇐ Gen.noted "a + z*H/2^192, a step of Horner's scheme: z by its sign sz and |z| = az" gCst
-  let P ⇐ gFmul c 0 (List.range' 1 8) (List.range' 9 8)
-  gSAdd c (List.range' 17 8) P
-
 /-- `a + z·H/2^192` as the C function `lg_hstep`, `z` by its sign `sz` and magnitude `az`. -/
 def gHStepC (sz : ℕ) (az H a : List ℕ) : Gen (List ℕ) :=
-  Gen.call "lg_hstep" .cold 25 gHStepB ([sz] ++ az ++ H ++ a)
-    (params := "sz" :: ["az", "H", "a"].flatMap limbNames)
+  gCallW "lg_hstep" .cold [("sz", 1), ("az", 8), ("H", 8), ("a", 8)] 8
+    (fun xs => Gen.noted "a + z*H/2^192, a step of Horner's scheme: z by its sign sz and |z| = az" do
+      let c ← gCst
+      let P ⇐ gFmul c ((xs.getD 0 []).getD 0 0) (xs.getD 1 []) (xs.getD 2 [])
+      gSAdd c (xs.getD 3 []) P)
+    [[sz], az, H, a]
 
 theorem gHStepC_spec (ρ₀ : Env Γ₀) {sz : ℕ} {az Hl al : List ℕ} {z h a : ℤ}
     (hb : z.natAbs * h.natAbs < 2 ^ 447) (hs : |a + fmul z h| < 2 ^ 255) :
@@ -261,45 +259,28 @@ theorem gHStepC_spec (ρ₀ : Env Γ₀) {sz : ℕ} {az Hl al : List ℕ} {z h a
       (fun vs => Has vs sz (ow (if decide (z < 0) then 1 else 0)) ∧ LV vs az 8 z.natAbs ∧
         SV vs Hl h ∧ SV vs al a)
       (fun o vs => SV vs o (a + fmul z h)) := by
-  have hbody : Spec (Γ₀ := []) .nil gHStepB
-      (fun vs => Has vs 0 (ow (if decide (z < 0) then 1 else 0)) ∧
-        LV vs (List.range' 1 8) 8 z.natAbs ∧ SV vs (List.range' 9 8) h ∧
-        SV vs (List.range' 17 8) a)
-      (fun o vs => LV vs o 8 (w256 (a + fmul z h))) := by
-    unfold gHStepB
-    refine Spec.start fun vs0 ⟨h0, h1, h2, h3⟩ => ?_
-    refine Spec.gen_step (gCst_spec (Γ₀ := []) .nil) (fun _ _ => trivial) fun c vs1 e1 hc => ?_
-    refine Spec.gen_step (gFmul_spec (Γ₀ := []) .nil (c := c) (sz := 0) (z := z) hb)
-      (fun vs hx => ⟨hc.mono hx, h0.mono (by ext_tac), h1.mono (by ext_tac), h2.mono (by ext_tac)⟩)
-      fun P vs2 e2 hP => ?_
-    exact Spec.last (gSAdd_spec (Γ₀ := []) .nil (c := c) hs)
-      (fun vs hx => ⟨hc.mono (by ext_tac), h3.mono (by ext_tac), hP.mono hx⟩) fun _ _ _ h => h.1
-  unfold gHStepC
   refine Spec.intro fun vs0 ⟨h0, h1, h2, h3⟩ => ?_
-  have l1 := h1.2.1
-  have l2 := h2.1.2.1
-  have l3 := h3.1.2.1
-  have hl : ([sz] ++ az ++ Hl ++ al).length = 25 := by simp [l1, l2, l3]
-  have t1 : (([sz] ++ az ++ Hl ++ al).drop 1).take 8 = az := by
-    simp [l1]
-  have t2 : (([sz] ++ az ++ Hl ++ al).drop 9).take 8 = Hl := by
-    rw [show [sz] ++ az ++ Hl ++ al = ([sz] ++ az) ++ (Hl ++ al) by simp,
-      show 9 = ([sz] ++ az).length by simp [l1], List.drop_left,
-      List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
-  have t3 : (([sz] ++ az ++ Hl ++ al).drop 17).take 8 = al := by
-    rw [show 17 = ([sz] ++ az ++ Hl).length by simp [l1, l2], List.drop_left,
-      List.take_of_length_le (by omega)]
-  refine (callLV_spec ρ₀ (name := "lg_hstep") (hint := .cold) hbody hl).conseq
-    (fun vs h => ?_) (fun _ _ h => ⟨h, hs⟩)
-  subst h
-  refine ⟨fun ix hix => ?_, ⟨by simp, by simpa using h0.2⟩, LV.args h1 (by omega) t1,
-    ⟨LV.args h2.1 (by omega) t2, h2.2⟩, ⟨LV.args h3.1 (by omega) t3, h3.2⟩⟩
-  simp only [List.mem_append, List.mem_singleton] at hix
-  rcases hix with ((h | h) | h) | h
-  · rw [h]; exact h0.1
-  · exact (h1.1 ix h).1
-  · exact (h2.1.1 ix h).1
-  · exact (h3.1.1 ix h).1
+  refine (gCallW_spec ρ₀ [(1, if decide (z < 0) then 1 else 0), (8, z.natAbs), (8, w256 h), (8, w256 a)] rfl
+    (fun xs => ?_) [[sz], az, Hl, al]).conseq
+    (fun vs e => by
+      subst e
+      exact ⟨LV.single h0 (by split_ifs <;> norm_num), h1, h2.1, h3.1, trivial⟩) fun _ _ h => ⟨h, hs⟩
+  match xs with
+  | [] | [_] | [_, _] | [_, _, _] => exact fun _ h => by simp [LVs] at h
+  | _ :: _ :: _ :: _ :: _ :: _ => exact fun _ h => by simp [LVs] at h
+  | [s, x, y, w] =>
+    refine Spec.noted (Spec.start fun vs1 ⟨ks, kx, ky, kw, _⟩ => ?_)
+    dsimp only at ks kx ky kw
+    have k0 : Has vs1 (s.getD 0 0) (ow (if decide (z < 0) then 1 else 0)) := by
+      have := ks.limb (k := 0) (by norm_num)
+      cases hd : decide (z < 0) <;> rw [hd] at this <;> exact this
+    refine Spec.gen_step (gCst_spec _) (fun _ _ => trivial) fun c vs2 e2 hc => ?_
+    refine Spec.gen_step (gFmul_spec _ (c := c) (sz := s.getD 0 0) (z := z) (h := h) hb)
+      (fun vs hx => ⟨hc.mono hx, k0.mono (e2.trans hx), kx.mono (e2.trans hx), ky.mono (e2.trans hx), h2.2⟩)
+      fun P vs3 e3 hP => ?_
+    exact Spec.last (gSAdd_spec _ (c := c) hs)
+      (fun vs hx => ⟨hc.mono (e3.trans hx), ⟨kw.mono (e2.trans (e3.trans hx)), h3.2⟩, hP.mono hx⟩)
+      fun _ _ _ h => h.1
 
 /-- `gFmul` by the C function `lg_hstep`. -/
 def gFmulC (c : ℕ × ℕ × ℕ) (sz : ℕ) (az H : List ℕ) : Gen (List ℕ) :=

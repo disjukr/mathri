@@ -7,7 +7,7 @@ difference (never underflowing in the kernel) `gSub`, the Horner scheme `gHor`.
 -/
 module
 
-public import Mathri.IR.LinLong
+public import Mathri.IR.LinHorner
 public import Mathri.Sin.F64.CR.Lin
 
 @[expose] public section
@@ -159,12 +159,9 @@ def gHor (mask one : ℕ) (z : List ℕ) : List ℕ → Gen (List ℕ)
   | [] => constLimbs 0 8
   | [c] => constLimbs c 8
   | c :: c' :: cs => do
-      let h ⇐ Gen.noted
-        "Horner step in z, alternating signs: c - z*(value of the later coefficients)."
-        (gHor mask one z (c' :: cs))
-      let m ⇐ gMul z h
+      let h ⇐ gHor mask one z (c' :: cs)
       let k ⇐ constLimbs c 8
-      gSub mask one k m
+      gHorSub 8 8 7 0 z h k
 
 theorem gHor_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (z : List ℕ) (hz8 : z.length = 8) :
     ∀ (cs : List ℕ), c64Desc cs = true →
@@ -188,25 +185,17 @@ theorem gHor_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (z : List ℕ) (hz8 : z.l
       refine Spec.gen_step (gHor_spec ρ₀ z hz8 (c' :: cs) hd')
         (fun vs hv => ⟨hm.mono hv, h1.mono hv, Limbs.mono hzl hv, by rwa [lval_mono hzl hv]⟩)
         fun h vs1 e1 ⟨hh1, hh2, hh3⟩ => ?_
-      refine Spec.gen_step (gMul_spec ρ₀ z h hz8 hh2)
-        (fun vs hv => ⟨Limbs.mono hzl (by ext_tac),
-          Limbs.mono hh1 hv, by rwa [lval_mono hzl (by ext_tac)]⟩)
-        fun m vs2 e2 ⟨hm1, hm2, hm3⟩ => ?_
       refine Spec.gen_step (constLimbs_spec ρ₀ c 8) (fun _ _ => trivial)
-        fun k vs3 e3 ⟨hk1, hk2, hk3⟩ => ?_
-      have hhv : lval vs1 h ≤ c' := by rw [hh3, lval_mono hzl e1]; exact c64Hor_le _ _ _
-      have hmv : lval vs2 m ≤ c' := by
-        rw [hm3, lval_mono hh1 e2]
-        exact le_trans (c64Mul_le_right (by rw [lval_mono hzl (e1.trans e2)]; exact hzv)) hhv
-      have hkv : lval vs3 k = c := by rw [hk3, Nat.mod_eq_of_lt (by norm_num; omega)]
-      refine Spec.last (gSub_spec ρ₀ (mask := mask) (one := one) k m (by rw [hk2, hm2]))
-        (fun vs hv => ⟨hm.mono (by ext_tac), h1.mono (by ext_tac), Limbs.mono hk1 hv,
-          Limbs.mono hm1 (by ext_tac), by rw [lval_mono hk1 hv, lval_mono hm1 (by ext_tac), hkv]; omega⟩)
-        fun r vs hv ⟨hr1, hr2, hr3⟩ => ⟨hr1, by rw [hr2, hk2], ?_⟩
-      rw [hr3, lval_mono hk1 hv, hkv, lval_mono hm1 (by ext_tac), hm3,
-        lval_mono hh1 e2, hh3, lval_mono hzl (by ext_tac : Ext vs0 vs1), lval_mono hzl (by ext_tac : Ext vs0 vs2),
-        lval_mono hzl (by ext_tac : Ext vs0 vs)]
-      rfl
+        fun k vs2 e2 ⟨hk1, hk2, hk3⟩ => ?_
+      rw [Nat.mod_eq_of_lt (by norm_num; omega)] at hk3
+      rw [lval_mono hzl e1] at hh3
+      have hmv : lval vs0 z * c64Hor (lval vs0 z) (c' :: cs) / 2 ^ (32 * 7 + 0) ≤ c :=
+        ((c64Mul_le_right hzv).trans (c64Hor_le _ _ _)).trans hc'
+      refine Spec.last (gHorSub_spec ρ₀ (nu := 8) (n := 8) (k := 7) (r := 0) (by norm_num) (by norm_num) hmv)
+        (fun vs hv => ⟨LV.mono ⟨hzl, hz8, rfl⟩ (by ext_tac), LV.mono ⟨hh1, hh2, hh3⟩ (by ext_tac),
+          LV.mono ⟨hk1, hk2, hk3⟩ hv⟩) fun r vs hv h => ?_
+      rw [lval_mono hzl (show Ext vs0 vs by ext_tac)]
+      exact h
 
 private theorem c64Hor_le224 (z : ℕ) : ∀ cs : List ℕ, c64Desc cs = true → c64Hor z cs ≤ 2 ^ 224
   | [], _ => by simp [c64Hor]

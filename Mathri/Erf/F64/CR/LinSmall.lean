@@ -3,12 +3,13 @@ The small path of `erf_cr`'s accurate path (`Mathri.Erf.eaSmall`, `|x| < 1/16`) 
 straight-line word program (`gSmall`), from the word of `x`.
 
 `A = ⌊|x|·2^128⌋` as in `log2p1`'s small path, `U = ⌊A²/2^128⌋`, `T` by log2's Horner scheme
-(`gHorL`, all terms added), `V = M·T` in 6 limbs. `V` is doubled when `V < 2^180`, so that the
+(`gHorSmall`, each step a subtraction), `V = M·T` in 6 limbs. `V` is doubled when `V < 2^180`, so that the
 decision (`gDec`) is at `2^127` whatever `j`.
 -/
 module
 
 public import Mathri.Erf.F64.CR.LinDec
+public import Mathri.IR.LinHorner
 public import Mathri.Log2.F64.CR.LinKernel
 import Mathri.Erf.F64.CR.LinCell
 
@@ -22,6 +23,57 @@ variable {Γ₀ : List Ty}
 
 set_option maxRecDepth 20000
 set_option exponentiation.threshold 2000
+
+/-- `l64Hor false A cs` from the 4 limbs of `A`, the coefficients as constants: `Mathri.Log2.gHorL` for
+an alternating series, where each step only subtracts. -/
+def gHorSmall (a : List ℕ) : List ℕ → Gen (List ℕ)
+  | [] => constLimbs 0 4
+  | [c] => constLimbs c 4
+  | c :: c' :: cs => do
+      let h ⇐ gHorSmall a (c' :: cs)
+      let k ⇐ constLimbs c 4
+      gHorSub 4 4 4 0 a h k
+
+theorem gHorSmall_spec (ρ₀ : Env Γ₀) (a : List ℕ) (ha4 : a.length = 4) :
+    ∀ (cs : List ℕ), l64HorOK cs = true → l64HorLinOK cs = true →
+      Spec ρ₀ (gHorSmall a cs)
+        (fun vs => Limbs vs a ∧ lval vs a ≤ 2 ^ 120)
+        (fun r vs => Limbs vs r ∧ r.length = 4 ∧ lval vs r = l64Hor false (lval vs a) cs)
+  | [], _, _ => by
+      unfold gHorSmall
+      refine Spec.conseq (constLimbs_spec ρ₀ 0 4) (fun _ _ => trivial) fun r vs ⟨h1, h2, h3⟩ => ?_
+      exact ⟨h1, h2, by rw [h3]; rfl⟩
+  | [c], _, hl => by
+      unfold gHorSmall
+      have hc : c < 2 ^ 128 := by simp only [l64HorLinOK, Bool.and_eq_true, decide_eq_true_eq] at hl; exact hl.1
+      refine Spec.conseq (constLimbs_spec ρ₀ c 4) (fun _ _ => trivial) fun r vs ⟨h1, h2, h3⟩ => ?_
+      exact ⟨h1, h2, by rw [h3, l64Hor, Nat.mod_eq_of_lt (a := c) (by norm_num; omega)]⟩
+  | c :: c' :: cs, hd, hl => by
+      unfold gHorSmall
+      have hd' := hd
+      simp only [l64HorOK, Bool.and_eq_true, decide_eq_true_eq] at hd'
+      obtain ⟨hB, hd'⟩ := hd'
+      obtain ⟨hb, hl'⟩ : horB (c :: c' :: cs) < 2 ^ 128 ∧ l64HorLinOK (c' :: cs) = true := by
+        simpa [l64HorLinOK] using hl
+      refine Spec.start fun vs0 ⟨hzl, hzv⟩ => ?_
+      refine Spec.gen_step (gHorSmall_spec ρ₀ a ha4 (c' :: cs) hd' hl')
+        (fun vs hv => ⟨Limbs.mono hzl hv, by rwa [lval_mono hzl hv]⟩)
+        fun h vs1 e1 ⟨hh1, hh2, hh3⟩ => ?_
+      refine Spec.gen_step (constLimbs_spec ρ₀ c 4) (fun _ _ => trivial)
+        fun k vs2 e2 ⟨hk1, hk2, hk3⟩ => ?_
+      have hc : c < 2 ^ (32 * 4) := by simp only [horB] at hb; norm_num; omega
+      rw [Nat.mod_eq_of_lt hc] at hk3
+      rw [lval_mono hzl e1] at hh3
+      set A := lval vs0 a with hA
+      set H := l64Hor false A (c' :: cs) with hH
+      have hHb : H ≤ horB (c' :: cs) := l64Hor_le hzv _ hd'
+      have hp : A * H / 2 ^ (32 * 4 + 0) ≤ H / 256 := a64Mul_le256 H hzv
+      refine Spec.last (gHorSub_spec ρ₀ (nu := 4) (n := 4) (k := 4) (r := 0) (by norm_num) (by norm_num)
+          (U := A) (H := H) (A := c) (by omega))
+        (fun vs hv => ⟨LV.mono ⟨hzl, ha4, rfl⟩ (by ext_tac), LV.mono ⟨hh1, hh2, hh3⟩ (by ext_tac),
+          LV.mono ⟨hk1, hk2, hk3⟩ hv⟩) fun r vs hv h => ?_
+      rw [lval_mono hzl (show Ext vs0 vs by ext_tac)]
+      exact h
 
 /-- **The small path** from the word `wb` of `x`. -/
 def gSmall (C : List ℕ) (wb : ℕ) : Gen ℕ := do
@@ -53,7 +105,7 @@ def gSmall (C : List ℕ) (wb : ℕ) : Gen ℕ := do
   let P2 ⇐ gPow2 c t 7
   let A ⇐ gMulShr c [ms0, ms1] P2 4 0 4
   let U ⇐ gMulShr c A A 4 0 4
-  let T ⇐ gHorL c.1 c.2.1 c.2.2 U C
+  let T ⇐ gHorSmall U C
   let M0 ⇐ Gen.emit (.and M c.1)
   let M1 ⇐ Gen.emit (.shr M 32)
   let V ⇐ mulLimbs c.1 [M0, M1] T
@@ -217,10 +269,8 @@ theorem gSmall_spec (ρ₀ : Env Γ₀) {C : List ℕ} (hH : l64HorOK C = true) 
     (fun vs hv => ⟨hc.mono (by ext_tac), hAl.mono hv, hAl.mono hv⟩)
     fun U vs20 e20 hUl => ?_
   rw [show 32 * 4 + 0 = 128 by norm_num] at hUl hU
-  refine Spec.gen_step (gHorL_spec ρ₀ (mask := c.1) (one := c.2.1) (neg := c.2.2) (nb := false) U hUl.2.1
-      C hH hHL)
-    (fun vs hv => ⟨hc.1.mono (by ext_tac), hc.2.1.mono (by ext_tac), hc.2.2.mono (by ext_tac),
-      Limbs.mono hUl.1 hv, by rw [lval_mono hUl.1 hv, hUl.2.2]; exact hU⟩)
+  refine Spec.gen_step (gHorSmall_spec ρ₀ U hUl.2.1 C hH hHL)
+    (fun vs hv => ⟨Limbs.mono hUl.1 hv, by rw [lval_mono hUl.1 hv, hUl.2.2]; exact hU⟩)
     fun T vs21 e21 ⟨hT1, hT2, hT3⟩ => ?_
   rw [lval_mono hUl.1 e21, hUl.2.2] at hT3
   have hTl : LV vs21 T 4 (l64Hor false (Av * Av / 2 ^ 128) C) := ⟨hT1, hT2, hT3⟩

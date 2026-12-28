@@ -12,6 +12,7 @@ import Mathri.IR.LinInline
 public import Mathri.Cos.F64.CR.Acc
 public import Mathri.Tan.F64.CR.Acc
 import Mathri.IR.LinLong
+public import Mathri.IR.LinCallW
 import Mathri.Cos.F64.Lower
 import Mathri.Sin.F64.PHR
 
@@ -163,50 +164,16 @@ private theorem gSteps_spec (ρ₀ : Env Γ₀) {mask one : ℕ} (D : List ℕ) 
       rw [h5', lval_mono ho1 hv, lval_mono ho2 hv, lval_mono hDl (e1.trans hv), hov, tDiv,
         lval_mono hRl (e1.trans hv), lval_mono hQl (e1.trans hv)]
 
-/-- The body of `gDiv8`: eight steps on its arguments `R` (`0..5`), `Q` (`6..10`) and `D`
-(`11..16`), returning `R'` and `Q'` in eleven limbs. -/
-def gDiv8Body : Gen (List ℕ) := do
-  let mask ⇐ Gen.emit (.const 0xffffffff)
-  let one ⇐ Gen.emit (.const 1)
-  let o ⇐ Gen.noted
-      "Eight restoring division steps: bit = (D <= R), R = 2*(R - bit*D), Q = 2*Q + bit."
-    <| gSteps mask one 8 (List.range' 0 6) (List.range' 6 5) (List.range' 11 6)
-  return o.1 ++ o.2
-
-private theorem gDiv8Body_spec :
-    Spec (Γ₀ := []) .nil gDiv8Body
-      (fun vs => Limbs vs (List.range' 0 6) ∧ Limbs vs (List.range' 6 5) ∧
-        Limbs vs (List.range' 11 6) ∧ lval vs (List.range' 0 6) < 2 * lval vs (List.range' 11 6) ∧
-        lval vs (List.range' 11 6) < 2 ^ 161 ∧ lval vs (List.range' 6 5) < 2 ^ 151)
-      (fun r vs => Limbs vs r ∧ r.length = 11 ∧
-        lval vs r = (tDiv (lval vs (List.range' 11 6)) 8
-            (lval vs (List.range' 0 6), lval vs (List.range' 6 5))).1 +
-          2 ^ 192 * (tDiv (lval vs (List.range' 11 6)) 8
-            (lval vs (List.range' 0 6), lval vs (List.range' 6 5))).2) := by
-  unfold gDiv8Body
-  refine Spec.start fun vs0 ⟨hR, hQ, hD, hlt, hD161, hQb⟩ => ?_
-  refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs1 e1 hm => ?_
-  refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun one vs2 e2 h1 => ?_
-  refine Spec.gen_step (gSteps_spec .nil (mask := mask) (one := one) (List.range' 11 6) (by simp) 8
-      (List.range' 0 6) (List.range' 6 5) (by simp) (by simp) (by norm_num))
-    (fun vs hv => ⟨hm.mono (e2.trans hv), h1.mono hv, hR.mono (e1.trans (e2.trans hv)),
-      hQ.mono (e1.trans (e2.trans hv)), hD.mono (e1.trans (e2.trans hv)),
-      by rw [lval_mono hR (e1.trans (e2.trans hv)), lval_mono hD (e1.trans (e2.trans hv))]; exact hlt,
-      by rw [lval_mono hD (e1.trans (e2.trans hv))]; exact hD161,
-      by rw [lval_mono hQ (e1.trans (e2.trans hv))]; exact hQb⟩)
-    fun o vs3 e3 ⟨ho1, ho1l, ho2, ho2l, hov⟩ => ?_
-  refine Spec.ret fun vs hv => ?_
-  have e03 : Ext vs0 vs3 := e1.trans (e2.trans e3)
-  refine ⟨(ho1.append ho2).mono hv, by simp [ho1l, ho2l], ?_⟩
-  rw [lval_mono (ho1.append ho2) hv, lval_append, ho1l, lval_mono hR (e03.trans hv),
-    lval_mono hQ (e03.trans hv), lval_mono hD (e03.trans hv), ← lval_mono hR e03, ← lval_mono hQ e03,
-    ← lval_mono hD e03, ← hov]
-
-/-- Eight steps, as a call of the C function `c64_tan_div8` (`gDiv8Body`). -/
+/-- Eight steps, as a call of the C function `c64_tan_div8`: `R'` and `Q'` in eleven limbs. -/
 def gDiv8 (R Q D : List ℕ) : Gen (List ℕ) :=
-  Gen.call "c64_tan_div8" .dontCare 17 gDiv8Body (R ++ Q ++ D)
-    (params := ["r0", "r1", "r2", "r3", "r4", "r5", "q0", "q1", "q2", "q3", "q4",
-      "d0", "d1", "d2", "d3", "d4", "d5"])
+  gCallW "c64_tan_div8" .dontCare [("r", 6), ("q", 5), ("d", 6)] 11
+    (fun xs => Gen.noted
+        "Eight restoring division steps: bit = (D <= R), R = 2*(R - bit*D), Q = 2*Q + bit." do
+      let mask ← Gen.emit (.const 0xffffffff)
+      let one ← Gen.emit (.const 1)
+      let o ⇐ gSteps mask one 8 (xs.getD 0 []) (xs.getD 1 []) (xs.getD 2 [])
+      return o.1 ++ o.2)
+    [R, Q, D]
 
 private theorem gDiv8_spec (ρ₀ : Env Γ₀) (R Q D : List ℕ) (hR : R.length = 6) (hQ : Q.length = 5)
     (hD : D.length = 6) :
@@ -216,40 +183,36 @@ private theorem gDiv8_spec (ρ₀ : Env Γ₀) (R Q D : List ℕ) (hR : R.length
       (fun r vs => Limbs vs r ∧ r.length = 11 ∧
         lval vs r = (tDiv (lval vs D) 8 (lval vs R, lval vs Q)).1 +
           2 ^ 192 * (tDiv (lval vs D) 8 (lval vs R, lval vs Q)).2) := by
-  unfold gDiv8
-  have hl : (R ++ Q ++ D).length = 17 := by simp [hR, hQ, hD]
-  have tR : ((R ++ Q ++ D).drop 0).take 6 = R := by simp [hR]
-  have tQ : ((R ++ Q ++ D).drop 6).take 5 = Q := by
-    rw [List.append_assoc, List.drop_append_of_le_length (by omega), List.drop_of_length_le (by omega)]
-    simp [hQ]
-  have tD : ((R ++ Q ++ D).drop 11).take 6 = D := by
-    rw [show 11 = (R ++ Q).length by simp [hR, hQ], List.drop_left]
-    exact List.take_of_length_le (by omega)
-  refine Spec.intro fun vs0 ⟨hRl, hQl, hDl, hlt, hD161, hQb⟩ => ?_
-  refine Spec.conseq ((Spec.call (name := "c64_tan_div8") (hint := .dontCare) gDiv8Body_spec hl).frame
-      (ext_stable vs0)) (fun vs h => ?_) (fun r vs h => ?_)
-  · subst h
-    have aR := lval_args (vs := vs) (a := R ++ Q ++ D) (s := 0) (k := 6) (by omega)
-    have aQ := lval_args (vs := vs) (a := R ++ Q ++ D) (s := 6) (k := 5) (by omega)
-    have aD := lval_args (vs := vs) (a := R ++ Q ++ D) (s := 11) (k := 6) (by omega)
-    rw [tR] at aR; rw [tQ] at aQ; rw [tD] at aD
-    refine ⟨⟨fun ix hix => ?_, limbs_args (by omega) (by rw [tR]; exact hRl),
-      limbs_args (by omega) (by rw [tQ]; exact hQl), limbs_args (by omega) (by rw [tD]; exact hDl), by rw [aR, aD]; exact hlt, by rw [aD]; exact hD161,
-      by rw [aQ]; exact hQb⟩, [], by simp⟩
-    simp only [List.mem_append] at hix
-    rcases hix with (h | h) | h
-    · exact (hRl ix h).1
-    · exact (hQl ix h).1
-    · exact (hDl ix h).1
-  · obtain ⟨⟨cw, ⟨us, rfl⟩, ⟨hq1, hq2, hq3⟩, hrl, hrk⟩, ⟨ws, rfl⟩⟩ := h
-    have hw : ∀ ix ∈ List.range' 0 17, ix < ((R ++ Q ++ D).map ((vs0 ++ ws).getD · 0)).length := by
-      intro ix hix; simp at hix ⊢; omega
-    have ext : ∀ s k, s + k ≤ 17 → lval ((R ++ Q ++ D).map ((vs0 ++ ws).getD · 0) ++ us)
-        (List.range' s k) = lval (vs0 ++ ws) (((R ++ Q ++ D).drop s).take k) := fun s k h => by
-      rw [lval_ext (fun ix hix => hw ix (by simp at hix ⊢; omega)), lval_args (by omega)]
-    refine ⟨Limbs.reidx (by rw [hrl]) hq1 hrk, by rw [hrl, hq2], ?_⟩
-    rw [lval_reidx (by rw [hrl]) (fun k hk => (hrk k hk).2), hq3, ext 0 6 (by norm_num),
-      ext 6 5 (by norm_num), ext 11 6 (by norm_num), tR, tQ, tD]
+  refine Spec.start fun vs0 ⟨hRl, hQl, hDl, hlt, hD161, hQb⟩ => ?_
+  refine Spec.last (gCallW_spec ρ₀ (m := 11)
+      (v := (tDiv (lval vs0 D) 8 (lval vs0 R, lval vs0 Q)).1 +
+        2 ^ 192 * (tDiv (lval vs0 D) 8 (lval vs0 R, lval vs0 Q)).2)
+      [(6, lval vs0 R), (5, lval vs0 Q), (6, lval vs0 D)] rfl (fun xs => ?_) [R, Q, D])
+    (fun vs hv => ⟨LV.mono ⟨hRl, hR, rfl⟩ hv, LV.mono ⟨hQl, hQ, rfl⟩ hv, LV.mono ⟨hDl, hD, rfl⟩ hv, trivial⟩)
+    fun r vs hv ⟨h1, h2, h3⟩ => ⟨h1, h2, by
+      rw [h3, lval_mono hRl hv, lval_mono hQl hv, lval_mono hDl hv]⟩
+  generalize lval vs0 R = Rv at *
+  generalize lval vs0 Q = Qv at *
+  generalize lval vs0 D = Dv at *
+  match xs with
+  | [] | [_] | [_, _] => exact fun _ h => by simp [LVs] at h
+  | _ :: _ :: _ :: _ :: _ => exact fun _ h => by simp [LVs] at h
+  | [x, y, z] =>
+    refine Spec.noted (Spec.start fun vs1 ⟨hx, hy, hz, _⟩ => ?_)
+    dsimp only at hx hy hz
+    refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun mask vs2 e2 hm => ?_
+    refine Spec.emit_step (w := 1) (fun _ _ => rfl) fun one vs3 e3 h1 => ?_
+    refine Spec.gen_step (gSteps_spec _ (mask := mask) (one := one) z hz.2.1 8 x y hx.2.1 hy.2.1 (by norm_num))
+      (fun vs hv => ⟨hm.mono (e3.trans hv), h1.mono hv, (hx.mono (e2.trans (e3.trans hv))).1,
+        (hy.mono (e2.trans (e3.trans hv))).1, (hz.mono (e2.trans (e3.trans hv))).1,
+        by rw [(hx.mono (e2.trans (e3.trans hv))).2.2, (hz.mono (e2.trans (e3.trans hv))).2.2]; exact hlt,
+        by rw [(hz.mono (e2.trans (e3.trans hv))).2.2]; exact hD161,
+        by rw [(hy.mono (e2.trans (e3.trans hv))).2.2]; exact hQb⟩)
+      fun o vs4 e4 ⟨ho1, ho1l, ho2, ho2l, hov⟩ => ?_
+    have e14 := e2.trans (e3.trans e4)
+    rw [(hx.mono e14).2.2, (hy.mono e14).2.2, (hz.mono e14).2.2] at hov
+    refine Spec.ret fun vs hv => LV.mono ⟨ho1.append ho2, by simp [ho1l, ho2l], ?_⟩ hv
+    rw [lval_append, ho1l, ← hov]
 
 /-- `8k` steps, `k` calls. -/
 def gDivLoop (D : List ℕ) : ℕ → List ℕ → List ℕ → Gen (List ℕ × List ℕ)
@@ -376,7 +339,7 @@ def gNorm (mask zr : ℕ) (Nl : List ℕ) : Gen (List ℕ × ℕ) := do
     (gWin Nl 0 6)
   let lg ⇐ Gen.noted
       "Shift it right until its top bit is bit 160 of M."
-    (gLog zr (w.getD 5 0))
+    (gLog (w.getD 5 0))
   let M ⇐ shrWin mask lg (w ++ [zr])
   let c32 ⇐ Gen.noted
       "sh = the total right shift: 32 bits per limb skipped, plus lg."
@@ -420,9 +383,9 @@ private theorem gNorm_spec (ρ₀ : Env Γ₀) {mask zr : ℕ} {Nl : List ℕ} {
   have htop : Has vs1 (w.getD 5 0) (BitVec.ofNat 64 G) := by
     have := hw' 5 (by omega); rwa [show sb + 5 = t from hts.symm] at this
   have hG64 : (BitVec.ofNat 64 G).toNat = G := by rw [BitVec.toNat_ofNat]; omega
-  refine Spec.gen_step (gLog_spec ρ₀ (zr := zr) (cur := w.getD 5 0) (C := BitVec.ofNat 64 G)
+  refine Spec.gen_step (gLog_spec ρ₀ (cur := w.getD 5 0) (C := BitVec.ofNat 64 G)
       (by rw [hG64]; exact hG1) (by rw [hG64]; exact hGb))
-    (fun vs hv => ⟨hzr.mono (e1.trans hv), htop.mono hv⟩) fun lg vs2 e2 hlg => ?_
+    (fun vs hv => htop.mono hv) fun lg vs2 e2 hlg => ?_
   rw [hG64] at hlg
   have vlg : (BitVec.ofNat 64 g).toNat = g := by rw [BitVec.toNat_ofNat]; omega
   have hsrc : Limbs vs2 (w ++ [zr]) :=

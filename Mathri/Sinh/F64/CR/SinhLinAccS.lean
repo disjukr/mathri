@@ -10,6 +10,7 @@ scheme (`gShHor`: every partial value below `2^189`), the sum, and `atan`'s outp
 -/
 module
 
+public import Mathri.IR.LinHorner
 public import Mathri.Sinh.F64.CR.SinhAccS
 public import Mathri.Atan.F64.CR.LinAtan
 
@@ -34,10 +35,8 @@ def gShHor (c : ℕ × ℕ × ℕ) (u : List ℕ) : List ℕ → Gen (List ℕ)
   | [a] => constLimbs a 6
   | a :: a' :: cs => do
       let h ⇐ gShHor c u (a' :: cs)
-      let p ⇐ gMulShr c u h 5 30 6
       let k ⇐ constLimbs a 6
-      let t ⇐ gAdd c k p
-      return t.take 6
+      gHorAdd 6 6 5 30 u h k
 
 theorem gShHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List ℕ} {U : ℕ} (hU : U ≤ 2 ^ 188) :
     ∀ cs : List ℕ, (∀ a ∈ cs, a < 2 ^ 188) →
@@ -62,17 +61,11 @@ theorem gShHor_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {u : List ℕ} {
         calc U * shCRHor U (a' :: cs) < 2 ^ 188 * 2 ^ 189 :=
               lt_of_le_of_lt (Nat.mul_le_mul_right _ hU) (Nat.mul_lt_mul_of_pos_left hHb (by positivity))
           _ = 2 ^ 187 * 2 ^ (32 * 5 + 30) := by norm_num
-      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (by norm_num) 5 (by norm_num) 6
-          (lt_of_lt_of_le hp1 (by norm_num)))
-        (fun vs hv => ⟨hc.mono (by ext_tac), hu.mono (by ext_tac), hh.mono hv⟩) fun p vs2 e2 hP => ?_
       refine Spec.gen_step (gConst_spec ρ₀ (c := a) (n := 6) (lt_of_lt_of_le h1 (by norm_num)))
-        (fun _ _ => trivial) fun k vs3 e3 hk => ?_
-      refine Spec.gen_step (gAdd_spec ρ₀ (c := c))
-        (fun vs hv => ⟨hc.mono (by ext_tac), hk.mono hv, hP.mono (by ext_tac)⟩) fun t vs4 e4 ht => ?_
+        (fun _ _ => trivial) fun k vs2 e2 hk => ?_
       have hle : a + U * shCRHor U (a' :: cs) / 2 ^ (32 * 5 + 30) < 2 ^ 189 := by omega
-      have he : shCRHor U (a :: a' :: cs) = a + U * shCRHor U (a' :: cs) / 2 ^ (32 * 5 + 30) := rfl
-      rw [he]
-      exact Spec.ret fun vs hv => ⟨(ht.take 6 (by norm_num) (lt_of_lt_of_le hle (by norm_num))).mono hv, hle⟩
+      exact Spec.last (gHorAdd_spec ρ₀ (by norm_num) (by norm_num) (lt_of_lt_of_le hle (by norm_num)))
+        (fun vs hv => ⟨hu.mono (by ext_tac), hh.mono (by ext_tac), hk.mono hv⟩) fun o vs hv ho => ⟨ho, hle⟩
 
 /-- The coefficients are below `2^188`. -/
 theorem shCRc_lt (k : ℕ) : shCRc k < 2 ^ 188 := by

@@ -169,13 +169,22 @@ def andS (a b : WE) : WE :=
   | some x, some y => .const (x &&& y)
   | _, _ => .and a b
 
+/-- The word whose high half shifted into place is `a` and whose low half is `b`, if both are of one
+word: what splitting a word into limbs and joining them gives. -/
+def joinW : WE → WE → Option ℕ
+  | .shl (.shr (.ref i) 32) 32, .and (.ref j) (.const m) => if i = j ∧ m = 0xffffffff then some i else none
+  | _, _ => none
+
 /-- `a | b`. -/
 def orS (a b : WE) : WE :=
   match a.isC, b.isC with
   | some x, some y => .const (x ||| y)
   | some x, none => if x = 0 then b else .or a b
   | none, some y => if y = 0 then a else .or a b
-  | none, none => .or a b
+  | none, none =>
+    match joinW a b with
+    | some i => .ref i
+    | none => .or a b
 
 /-- `a ^ b`. -/
 def xorS (a b : WE) : WE :=
@@ -265,8 +274,30 @@ private theorem mulhiS_sem (a b : WE) : (mulhiS a b).sem ρ₀ vs = (WE.mulhi a 
   unfold mulhiS; norm_cases
 private theorem andS_sem (a b : WE) : (andS a b).sem ρ₀ vs = a.sem ρ₀ vs &&& b.sem ρ₀ vs := by
   unfold andS; norm_cases
+private theorem joinW_sem {a b : WE} {i : ℕ} (h : joinW a b = some i) :
+    (WE.ref i).sem ρ₀ vs = a.sem ρ₀ vs ||| b.sem ρ₀ vs := by
+  unfold joinW at h
+  split at h
+  · split at h
+    · rename_i hh
+      obtain ⟨rfl, rfl⟩ := hh
+      obtain rfl := Option.some.inj h
+      simp only [sem]
+      generalize vs.getD _ 0 = w
+      ext i hi
+      simp only [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_shiftLeft, BitVec.getElem_ushiftRight]
+      interval_cases i <;> simp
+    · exact absurd h (by simp)
+  · exact absurd h (by simp)
 private theorem orS_sem (a b : WE) : (orS a b).sem ρ₀ vs = a.sem ρ₀ vs ||| b.sem ρ₀ vs := by
-  unfold orS; norm_cases
+  unfold orS
+  split
+  · norm_cases
+  · norm_cases
+  · norm_cases
+  · split
+    · exact joinW_sem ‹_›
+    · rfl
 private theorem xorS_sem (a b : WE) : (xorS a b).sem ρ₀ vs = a.sem ρ₀ vs ^^^ b.sem ρ₀ vs := by
   unfold xorS; norm_cases
 private theorem shlS_sem (a : WE) (s : ℕ) : (shlS a s).sem ρ₀ vs = a.sem ρ₀ vs <<< s := by
@@ -308,6 +339,16 @@ end NormSem
 local macro "refs_cases" : tactic =>
   `(tactic| (repeat' split) <;> first | trivial | assumption | exact ⟨‹_›, ‹_›⟩ | exact ⟨‹_›, ‹_›, ‹_›⟩)
 
+private theorem joinW_refsLt {m i : ℕ} {a b : WE} (h : joinW a b = some i) (ha : a.RefsLt m) :
+    (WE.ref i).RefsLt m := by
+  unfold joinW at h
+  split at h
+  · split at h
+    · obtain rfl := Option.some.inj h
+      exact ha
+    · exact absurd h (by simp)
+  · exact absurd h (by simp)
+
 private theorem norm_refsLt {m : ℕ} : ∀ {e : WE}, e.RefsLt m → e.norm.RefsLt m
   | .ref _, h | .inp _, h | .const _, h => h
   | .add a b, h => by
@@ -321,7 +362,14 @@ private theorem norm_refsLt {m : ℕ} : ∀ {e : WE}, e.RefsLt m → e.norm.Refs
   | .and a b, h => by
       have := norm_refsLt (e := a) h.1; have := norm_refsLt (e := b) h.2; rw [norm]; unfold andS; refs_cases
   | .or a b, h => by
-      have := norm_refsLt (e := a) h.1; have := norm_refsLt (e := b) h.2; rw [norm]; unfold orS; refs_cases
+      have ha := norm_refsLt (e := a) h.1; have := norm_refsLt (e := b) h.2; rw [norm]; unfold orS
+      split
+      · trivial
+      · refs_cases
+      · refs_cases
+      · split
+        · exact joinW_refsLt ‹_› ha
+        · exact ⟨ha, this⟩
   | .xor a b, h => by
       have := norm_refsLt (e := a) h.1; have := norm_refsLt (e := b) h.2; rw [norm]; unfold xorS; refs_cases
   | .ltu a b, h => by

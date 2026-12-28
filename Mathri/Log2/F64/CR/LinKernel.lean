@@ -9,6 +9,7 @@ difference, `a·H/2^128 ≤ c`, which `l64HorOK` gives for `a ≤ 2^120`. `M = 2
 -/
 module
 
+public import Mathri.IR.LinHorner
 public import Mathri.Log2.F64.CR.LinRed
 public import Mathri.Log2.F64.CR.AccKernel
 
@@ -71,25 +72,8 @@ def gHorL (mask one neg : ℕ) (a : List ℕ) : List ℕ → Gen (List ℕ)
   | [c] => constLimbs c 4
   | c :: c' :: cs => do
       let h ⇐ gHorL mask one neg a (c' :: cs)
-      let m ⇐ gMul4 mask a h
       let k ⇐ constLimbs c 4
-      let s ⇐ addRow mask none k m
-      let t ⇐ subLimbs mask one k m
-      selLimbs neg (s.take 4) (t.take 4)
-
-/-- The value of one step of `gHorL`. -/
-private theorem hor_step {nb : Bool} {c p Ls Lt : ℕ} (hc : c + p < 2 ^ (32 * 4) ∨ nb = false)
-    (hp : nb = false → p ≤ c) (hs : Ls = c + p) (ht : Lt + p = c + 2 ^ (32 * 4)) (hc' : c < 2 ^ (32 * 4)) :
-    (if nb = true then Ls % 2 ^ (32 * 4) else Lt % 2 ^ (32 * 4)) =
-      if nb = true then c + p else c - p := by
-  cases nb
-  · simp only [Bool.false_eq_true, ↓reduceIte]
-    have := hp rfl
-    rw [show Lt = (c - p) + 2 ^ (32 * 4) by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-  · simp only [↓reduceIte]
-    rcases hc with hc | hc
-    · rw [hs, Nat.mod_eq_of_lt hc]
-    · exact absurd hc (by decide)
+      gHorSel 4 4 4 0 neg a h k
 
 theorem gHorL_spec (ρ₀ : Env Γ₀) {mask one neg : ℕ} {nb : Bool} (a : List ℕ) (ha4 : a.length = 4) :
     ∀ (cs : List ℕ), l64HorOK cs = true → l64HorLinOK cs = true →
@@ -116,41 +100,21 @@ theorem gHorL_spec (ρ₀ : Env Γ₀) {mask one neg : ℕ} {nb : Bool} (a : Lis
       refine Spec.gen_step (gHorL_spec ρ₀ (nb := nb) a ha4 (c' :: cs) hd' hl')
         (fun vs hv => ⟨hm.mono hv, hone.mono hv, hneg.mono hv, Limbs.mono hzl hv, by rwa [lval_mono hzl hv]⟩)
         fun h vs1 e1 ⟨hh1, hh2, hh3⟩ => ?_
-      refine Spec.gen_step (gMul4_spec ρ₀ (mask := mask) a h ha4 hh2)
-        (fun vs hv => ⟨hm.mono (by ext_tac), Limbs.mono hzl (by ext_tac), Limbs.mono hh1 hv⟩)
-        fun m vs2 e2 ⟨hm1, hm2, hm3⟩ => ?_
-      rw [lval_mono hzl (by ext_tac), lval_mono hh1 e2, hh3, lval_mono hzl e1] at hm3
       refine Spec.gen_step (constLimbs_spec ρ₀ c 4) (fun _ _ => trivial)
-        fun k vs3 e3 ⟨hk1, hk2, hk3⟩ => ?_
+        fun k vs2 e2 ⟨hk1, hk2, hk3⟩ => ?_
       have hc : c < 2 ^ (32 * 4) := by simp only [horB] at hb; norm_num; omega
       rw [Nat.mod_eq_of_lt hc] at hk3
-      refine Spec.gen_step (addRow_spec ρ₀ (mask := mask) none (C := 0) (by decide) k m (by rw [hk2, hm2]))
-        (fun vs hv => ⟨hm.mono (by ext_tac), rfl, Limbs.mono hk1 hv, Limbs.mono hm1 (by ext_tac)⟩)
-        fun s vs4 e4 ⟨hs1, hs2, hs3⟩ => ?_
-      rw [lval_mono hk1 e4, hk3, lval_mono hm1 (by ext_tac), hm3,
-        show BitVec.toNat (0 : BitVec 64) = 0 from rfl, Nat.add_zero] at hs3
-      refine Spec.gen_step (subLimbs_spec ρ₀ (mask := mask) (one := one) k m (by rw [hk2, hm2]))
-        (fun vs hv => ⟨hm.mono (by ext_tac), hone.mono (by ext_tac), Limbs.mono hk1 (by ext_tac),
-          Limbs.mono hm1 (by ext_tac)⟩)
-        fun t vs5 e5 ⟨ht1, ht2, ht3⟩ => ?_
-      rw [lval_mono hk1 (by ext_tac), hk3, lval_mono hm1 (by ext_tac), hm3, hk2] at ht3
-      refine Spec.last (selLimbs_spec ρ₀ (c := neg) (w := ow (if nb then 1 else 0)) (s.take 4) (t.take 4)
-        (by simp [hs2, ht2, hk2]))
-        (fun vs hv => ⟨hneg.mono (by ext_tac), Limbs.mono (Limbs.take hs1 4) (by ext_tac),
-          Limbs.mono (Limbs.take ht1 4) hv⟩)
-        fun r vs hv ⟨hr1, hr2, hr3⟩ => ?_
-      refine ⟨hr1, by simp [hr2, hs2, hk2], ?_⟩
+      rw [lval_mono hzl e1] at hh3
       set A := lval vs0 a with hA
       set H := l64Hor nb A (c' :: cs) with hH
       have hHb : H ≤ horB (c' :: cs) := l64Hor_le hzv _ hd'
-      have hp := a64Mul_le256 H hzv
-      rw [hr3, lval_mono (Limbs.take hs1 4) (by ext_tac), lval_take hs1,
-        lval_mono (Limbs.take ht1 4) (by ext_tac), lval_take ht1,
-        ow_sel (c := if nb then 1 else 0) (by split_ifs <;> norm_num), ite_pos01,
-        lval_mono hzl (show Ext vs0 vs by ext_tac)]
-      rw [hor_step (c := c) (p := a64Mul A H) (Lt := lval vs5 t)
-        (by simp only [horB] at hb; norm_num; omega) (fun _ => by omega) hs3 ht3 hc]
-      cases nb <;> rfl
+      have hp : A * H / 2 ^ (32 * 4 + 0) ≤ H / 256 := a64Mul_le256 H hzv
+      refine Spec.last (gHorSel_spec ρ₀ (nu := 4) (n := 4) (k := 4) (r := 0) (nb := nb) (by norm_num) (by norm_num)
+          (U := A) (H := H) (A := c) (by simp only [horB] at hb; norm_num at hp ⊢; omega) (fun _ => by omega))
+        (fun vs hv => ⟨hneg.mono (by ext_tac), LV.mono ⟨hzl, ha4, rfl⟩ (by ext_tac),
+          LV.mono ⟨hh1, hh2, hh3⟩ (by ext_tac), LV.mono ⟨hk1, hk2, hk3⟩ hv⟩) fun r vs hv h => ?_
+      rw [lval_mono hzl (show Ext vs0 vs by ext_tac)]
+      exact ⟨h.1, h.2.1, h.2.2.trans (by cases nb <;> rfl)⟩
 
 /-! ## The kernel -/
 

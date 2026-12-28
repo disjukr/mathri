@@ -13,7 +13,7 @@ module
 
 public import Mathri.Pow.F64.CR.AccCheck
 public import Mathri.Log2.F64.CR.LinKernel
-public import Mathri.Pow.F64.CR.LinStep
+public import Mathri.IR.LinHorner
 
 @[expose] public section
 
@@ -46,7 +46,7 @@ def gHorN (neg : ℕ) (a : List ℕ) : List ℕ → Gen (List ℕ)
   | c :: c' :: cs => do
       let h ⇐ gHorN neg a (c' :: cs)
       let k ⇐ constLimbs c 10
-      gLStepC neg a h k
+      gHorSel 4 10 4 0 neg a h k
 
 theorem gHorN_spec (ρ₀ : Env Γ₀) {mask one neg : ℕ} {nb : Bool} (a : List ℕ)
     (ha4 : a.length = 4) :
@@ -87,11 +87,11 @@ theorem gHorN_spec (ρ₀ : Env Γ₀) {mask one neg : ℕ} {nb : Bool} (a : Lis
       have hp : A * H / 2 ^ 128 ≤ H / 256 := a64Mul_le256 H hzv
       have hlt : c + A * H / 2 ^ 128 < 2 ^ (32 * 10) := by
         simp only [horB] at hb; norm_num; omega
-      refine Spec.last (gLStepC_spec ρ₀ (nb := nb) (A := A) (H := H) (K := c) hlt
+      refine Spec.last (gHorSel_spec ρ₀ (nu := 4) (n := 10) (k := 4) (r := 0) (by norm_num) (by norm_num)
+          (nb := nb) (U := A) (H := H) (A := c) hlt
           (fun _ => by omega))
-        (fun vs hv => ⟨⟨Limbs.mono hzl (by ext_tac), ha4, lval_mono hzl (by ext_tac)⟩,
-          ⟨Limbs.mono hh1 (by ext_tac), hh2, by rw [lval_mono hh1 (by ext_tac), hh3]⟩, hk.mono hv,
-          hneg.mono (by ext_tac)⟩)
+        (fun vs hv => ⟨hneg.mono (by ext_tac), ⟨Limbs.mono hzl (by ext_tac), ha4, lval_mono hzl (by ext_tac)⟩,
+          ⟨Limbs.mono hh1 (by ext_tac), hh2, by rw [lval_mono hh1 (by ext_tac), hh3]⟩, hk.mono hv⟩)
         fun o vs hv ho => ⟨ho.1, ho.2.1, ?_⟩
       rw [ho.2.2, lval_mono hzl (show Ext vs0 vs by ext_tac)]
       cases nb <;> rfl

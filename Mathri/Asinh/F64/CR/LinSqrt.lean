@@ -25,7 +25,7 @@ def gAsSqrtBody (D : ArcAccData) : Gen (List ℕ) := do
   let W := List.range' 0 12
   let L ⇐ Gen.noted "S ~= sqrt(W) for 2^320 <= W < 2^380.\nScale by 4^k, k = floor((379 - log2 \
       W)/2), and keep the top bits: wt"
-      (gLogW c W)
+      (gLogW W)
   let c379 ⇐ Gen.emit (.const (ow 379))
   let t ⇐ Gen.emit (.sub c379 L)
   let k ⇐ Gen.emit (.shr t 1)

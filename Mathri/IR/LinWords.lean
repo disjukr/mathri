@@ -6,7 +6,8 @@ A number in words is stated by `WV vs l v`: the words `l` are worth `v` in base 
 is the schoolbook one, row by row: each row adds `x·y` to the partial sum with one carry word, which
 fits because `(2^64 - 1)^2 + 2·(2^64 - 1) < 2^128`. `packW` and `unpackW` go from and to 32-bit limbs.
 
-A product is a C function of its own (`mulCall`), one for each shape, unless it is small.
+A product is a C function of its own (`mulCall`), one for each shape, unless it is a single
+multiplication.
 -/
 module
 
@@ -28,7 +29,7 @@ def wval (vs : List (BitVec 64)) : List ℕ → ℕ
 /-- The words `l` exist and are worth `v`. -/
 def WV (vs : List (BitVec 64)) (l : List ℕ) (v : ℕ) : Prop := (∀ i ∈ l, i < vs.length) ∧ wval vs l = v
 
-private theorem WV.mono {a b : List (BitVec 64)} {l : List ℕ} {v : ℕ} (h : WV a l v) (e : Ext a b) : WV b l v := by
+theorem WV.mono {a b : List (BitVec 64)} {l : List ℕ} {v : ℕ} (h : WV a l v) (e : Ext a b) : WV b l v := by
   obtain ⟨ws, rfl⟩ := e.dest
   induction l generalizing v with
   | nil => exact ⟨by simp, h.2⟩
@@ -40,7 +41,7 @@ private theorem WV.mono {a b : List (BitVec 64)} {l : List ℕ} {v : ℕ} (h : W
         rw [List.length_append]; omega
       · rw [wval, hl.2, List.getD_append _ _ _ _ hi]; exact h.2
 
-private theorem WV.nil {vs : List (BitVec 64)} : WV vs [] 0 := ⟨by simp, rfl⟩
+theorem WV.nil {vs : List (BitVec 64)} : WV vs [] 0 := ⟨by simp, rfl⟩
 
 private theorem WV.cons {vs : List (BitVec 64)} {i : ℕ} {l : List ℕ} {w : BitVec 64} {v : ℕ} (h : Has vs i w)
     (hl : WV vs l v) : WV vs (i :: l) (w.toNat + 2 ^ 64 * v) :=
@@ -80,7 +81,7 @@ def packW : List ℕ → Gen (List ℕ)
       return w :: r
   | a => pure a
 
-private theorem packW_spec (ρ₀ : Env Γ₀) : ∀ a : List ℕ,
+theorem packW_spec (ρ₀ : Env Γ₀) : ∀ a : List ℕ,
     Spec ρ₀ (packW a) (fun vs => Limbs vs a) (fun r vs => WV vs r (lval vs a))
   | [] => by unfold packW; exact Spec.pure fun vs _ => WV.nil
   | [x] => by
@@ -123,7 +124,7 @@ private theorem unpack_val (w u n : ℕ) (hw : w < 2 ^ 64) :
     Nat.mod_eq_of_lt hw, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hw, Nat.zero_add]
   omega
 
-private theorem unpackW_spec (ρ₀ : Env Γ₀) {mask : ℕ} : ∀ (n : ℕ) (l : List ℕ) (v : ℕ),
+theorem unpackW_spec (ρ₀ : Env Γ₀) {mask : ℕ} : ∀ (n : ℕ) (l : List ℕ) (v : ℕ),
     Spec ρ₀ (unpackW mask n l) (fun vs => Has vs mask 0xffffffff ∧ WV vs l v)
       (fun r vs => LV vs r n (v % 2 ^ (32 * n)))
   | 0, _, v => by
@@ -431,7 +432,7 @@ private theorem shrW_spec (ρ₀ : Env Γ₀) {s : ℕ} (hs : s < 64) : ∀ (n :
 
 /-! ## The C functions -/
 
-private theorem wval_reidx {vs ws : List (BitVec 64)} : ∀ {a b : List ℕ}, a.length = b.length →
+theorem wval_reidx {vs ws : List (BitVec 64)} : ∀ {a b : List ℕ}, a.length = b.length →
     (∀ k < a.length, vs.getD (a.getD k 0) 0 = ws.getD (b.getD k 0) 0) → wval vs a = wval ws b
   | [], [], _, _ => rfl
   | [], _ :: _, h, _ => by simp at h
@@ -443,7 +444,7 @@ private theorem wval_reidx {vs ws : List (BitVec 64)} : ∀ {a b : List ℕ}, a.
       simp only [List.getD_cons_zero] at this
       rw [this]
 
-private theorem wv_args {vs : List (BitVec 64)} {a : List ℕ} {s k v : ℕ} (h : s + k ≤ a.length)
+theorem wv_args {vs : List (BitVec 64)} {a : List ℕ} {s k v : ℕ} (h : s + k ≤ a.length)
     (hv : WV vs ((a.drop s).take k) v) : WV (a.map (vs.getD · 0)) (List.range' s k) v := by
   refine ⟨fun i hi => ?_, ?_⟩
   · rw [List.mem_range'_1] at hi; simp; omega
@@ -488,11 +489,13 @@ def mulNote (sn : Option (ℕ × ℕ)) : String :=
   | none => "a * b, all in 64-bit words from the lowest on"
   | some (s, n) => s!"floor(a * b / 2^{s}) mod 2^{64 * n}, all in 64-bit words from the lowest on"
 
-/-- `mulShrWI` by a call of a C function, one for each shape, unless it is so small that a call is not
-much shorter. -/
+/-- `mulShrWI` by a call of a C function, one for each shape, unless it is a single multiplication. The
+function is inline for up to four multiplications, which take no longer than a call and its result in
+memory. -/
 def mulCall (sn : Option (ℕ × ℕ)) (a b : List ℕ) : Gen (List ℕ) :=
-  if a.length * b.length ≤ 4 then mulShrWI sn a b else
-    Gen.call (mulName sn a.length b.length) .dontCare (a.length + b.length)
+  if a.length * b.length ≤ 1 then mulShrWI sn a b else
+    Gen.call (mulName sn a.length b.length) (if a.length * b.length ≤ 4 then .hot else .dontCare)
+      (a.length + b.length)
       (Gen.noted (mulNote sn) (mulShrWI sn (List.range' 0 a.length) (List.range' a.length b.length)))
       (a ++ b)
       (((List.range a.length).map fun i => s!"a{i}") ++ (List.range b.length).map fun i => s!"b{i}")
