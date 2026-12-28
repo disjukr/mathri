@@ -26,7 +26,8 @@ def ecuW (w : ℕ) : ℕ := ecuN Exp2.F64.Data.D Exp.F64.Inst.I F64.CR.AccData.c
 
 /-- The program on its data. -/
 def gEcuD (wb : ℕ) : Gen ℕ :=
-  gEcu Exp.F64.Inst.I Exp2.F64.Data.D (ecTab F64.CR.AccData.cells) wb
+  gEcu Exp.F64.Inst.I Exp2.F64.Data.D (ecTab F64.CR.AccData.cells)
+    (ecTabH F64.CR.AccData.cells) wb
 
 /-- **The word program computes the path.** -/
 theorem gEcu_out {Γ₀ : List Ty} (ρ₀ : Env Γ₀) {x : Binary64} (fx : Fin64 x)

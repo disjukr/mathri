@@ -893,6 +893,8 @@ def sharedTables : List (String × List Nat) :=
       ++
   -- cells of the accurate path of erfc, 4 limbs per number
   tab "erfc_acc_cell_coef" (Mathri.Erfc.ecTab Mathri.Erfc.F64.CR.AccData.cells) ++
+  -- the four leading coefficients of those cells
+  tab "erfc_acc_cell_lead" (Mathri.Erfc.ecTabH Mathri.Erfc.F64.CR.AccData.cells) ++
   -- rows of coefficients of erfcf, one per cell
   tab "erfcf_row" Mathri.Erfc.F32.CR.Estrin.Data.T ++
   -- words of x (or |x|) of the exceptions of erff_cr, by hash slot

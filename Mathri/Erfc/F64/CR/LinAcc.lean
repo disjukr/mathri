@@ -27,35 +27,127 @@ variable {Γ₀ : List Ty}
 
 set_option exponentiation.threshold 2000
 
-/-- The coefficients of the 96 cells modulo `2^128`, 25 per cell. -/
-def ecFlat (cells : List XACell) : List ℕ :=
-  (List.range 2400).map fun t => ((cells.getD (t / 25) XACell.dflt).A.getD (t % 25) 0 % 2 ^ 128).toNat
+/-- The coefficients `s … s + n - 1` of the 96 cells modulo `2^128`, `n` per cell. -/
+def ecFlat (cells : List XACell) (s n : ℕ) : List ℕ :=
+  (List.range (96 * n)).map fun t =>
+    ((cells.getD (t / n) XACell.dflt).A.getD (s + t % n) 0 % 2 ^ 128).toNat
 
-/-- Their table of 32-bit limbs, padded with zeros to a power of two (the printer's mask). -/
-def ecTab (cells : List XACell) : List (BitVec 64) := limbTab (ecFlat cells) 4 16384
+/-- The table of 32-bit limbs of the 21 lower coefficients of the cells, padded with zeros to a power
+of two (the printer's mask). All 25 in one table would leave 42% of it empty. -/
+def ecTab (cells : List XACell) : List (BitVec 64) := limbTab (ecFlat cells 0 21) 4 8192
+
+/-- The table of the 4 leading coefficients. -/
+def ecTabH (cells : List XACell) : List (BitVec 64) := limbTab (ecFlat cells 21 4) 4 2048
 
 private theorem ecCo_lt (a : ℤ) : (a % 2 ^ 128).toNat < 2 ^ 128 := by
   have h1 := Int.emod_nonneg a (show (2 : ℤ) ^ 128 ≠ 0 by norm_num)
   have h2 := Int.emod_lt_of_pos a (show (0 : ℤ) < 2 ^ 128 by norm_num)
   omega
 
-private theorem ecTab_val (cells : List XACell) {i k : ℕ} (hi : i < 96) (hk : k < 25) :
-    wsVal (ecTab cells) (100 * i + 4 * k) 4 =
-      ((cells.getD i XACell.dflt).A.map fun a : ℤ => (a % 2 ^ 128).toNat).getD k 0 := by
-  unfold ecTab
-  rw [show 100 * i + 4 * k = 4 * (25 * i + k) by ring,
-    limbTab_val (ecFlat cells) (n := 2400) (by omega) (by norm_num)]
+private theorem ecFlat_getD (cells : List XACell) {s n i k : ℕ} (hi : i < 96) (hk : k < n) :
+    (ecFlat cells s n).getD (n * i + k) 0 % 2 ^ (32 * 4) =
+      ((cells.getD i XACell.dflt).A.map fun a : ℤ => (a % 2 ^ 128).toNat).getD (s + k) 0 := by
+  have h1 : (n * i + k) / n = i := by
+    rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt hk, Nat.add_zero]
+  have h2 : (n * i + k) % n = k := by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hk]
+  have h3 : n * i + k < 96 * n := by
+    have := Nat.mul_le_mul_left n (show i + 1 ≤ 96 by omega)
+    rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm n 96] at this
+    omega
   unfold ecFlat
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range,
-    show (25 * i + k) / 25 = i by omega, show (25 * i + k) % 25 = k by omega,
+  rw [List.getD_eq_getElem _ _ (by simpa using h3), List.getElem_map, List.getElem_range, h1, h2,
     Nat.mod_eq_of_lt (ecCo_lt _)]
   generalize (cells.getD i XACell.dflt).A = A
-  by_cases hk' : k < A.length
+  by_cases hk' : s + k < A.length
   · rw [List.getD_eq_getElem _ _ hk', List.getD_eq_getElem _ _ (by simpa using hk'), List.getElem_map]
   · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by simp; omega)]; rfl
 
+private theorem ecTab_val (cells : List XACell) {i k : ℕ} (hi : i < 96) (hk : k < 21) :
+    wsVal (ecTab cells) (84 * i + 4 * k) 4 =
+      ((cells.getD i XACell.dflt).A.map fun a : ℤ => (a % 2 ^ 128).toNat).getD k 0 := by
+  unfold ecTab
+  rw [show 84 * i + 4 * k = 4 * (21 * i + k) by ring,
+    limbTab_val (ecFlat cells 0 21) (n := 2016) (by omega) (by norm_num), ecFlat_getD cells hi hk,
+    Nat.zero_add]
+
+private theorem ecTabH_val (cells : List XACell) {i k : ℕ} (hi : i < 96) (hk : k < 4) :
+    wsVal (ecTabH cells) (16 * i + 4 * k) 4 =
+      ((cells.getD i XACell.dflt).A.map fun a : ℤ => (a % 2 ^ 128).toNat).getD (21 + k) 0 := by
+  unfold ecTabH
+  rw [show 16 * i + 4 * k = 4 * (4 * i + k) by ring,
+    limbTab_val (ecFlat cells 21 4) (n := 384) (by omega) (by norm_num), ecFlat_getD cells hi hk]
+
+/-- Horner's scheme from `H`, on the `m` coefficients from `base + o` (`Mathri.Erf.gHorC` goes on). -/
+def gHorI (c : ℕ × ℕ × ℕ) (ws : List (BitVec 64)) (base : ℕ) (z NZ Z4 H : List ℕ) : ℕ → ℕ → Gen (List ℕ)
+  | _, 0 => return H
+  | o, m + 1 => do
+      let G ⇐ gHorI c ws base z NZ Z4 H (o + 4) m
+      let P ⇐ gMulShr c z G 2 4 4
+      let t ⇐ Gen.emit (.shr (G.getD 3 0) 31)
+      let Ns ⇐ selLimbs t NZ Z4
+      let a ⇐ tabLimbs "" ws base o 4
+      let S1 ⇐ gAdd c a P
+      let S2 ⇐ gAdd c (S1.take 4) Ns
+      return S2.take 4
+
+theorem gHorI_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {ws : List (BitVec 64)}
+    (hws : ∀ w ∈ ws, w.toNat < 2 ^ 32) (hlen : ws.length ≤ 2 ^ 32) {base : ℕ} {B : BitVec 64}
+    {z NZ Z4 H : List ℕ} {Zt : ℕ} {R : List ℕ} (hR : R ≠ []) :
+    ∀ (m o : ℕ), B.toNat + o + 4 * m ≤ ws.length →
+      Spec ρ₀ (gHorI c ws base z NZ Z4 H o m)
+        (fun vs => Cst vs c ∧ Has vs base B ∧ LV vs z 2 Zt ∧
+          LV vs NZ 4 ((2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128) ∧ LV vs Z4 4 0 ∧ LV vs H 4 (eaHor Zt R))
+        (fun H vs => LV vs H 4 (eaHor Zt (tl ws B.toNat o m ++ R)))
+  | 0, o, _ => by
+      unfold gHorI
+      exact Spec.start fun vs0 ⟨_, _, _, _, _, h⟩ => Spec.ret fun vs hv => h.mono hv
+  | m + 1, o, hb => by
+      unfold gHorI
+      refine Spec.start fun vs0 ⟨hc, hB, hz, hNZ, hZ4, hH⟩ => ?_
+      refine Spec.gen_step (gHorI_spec ρ₀ hws hlen hR m (o + 4) (by omega))
+        (fun vs hv => ⟨hc.mono hv, hB.mono hv, hz.mono hv, hNZ.mono hv, hZ4.mono hv, hH.mono hv⟩)
+        fun G vs1 e1 hG => ?_
+      set h := eaHor Zt (tl ws B.toNat (o + 4) m ++ R) with hhd
+      have hh := hG.lt
+      have hZt := hz.lt
+      refine Spec.gen_step (gMulShr_spec ρ₀ (c := c) (a := z) (b := G) (va := Zt) (vb := h)
+          (by norm_num) 2 (by norm_num) 4 ?_)
+        (fun vs hv => ⟨hc.mono (by ext_tac), hz.mono (by ext_tac), hG.mono hv⟩)
+        fun P vs2 e2 hP => ?_
+      · rw [Nat.div_lt_iff_lt_mul (by positivity)]
+        calc Zt * h < 2 ^ 64 * 2 ^ 128 := Nat.mul_lt_mul_of_lt_of_le hZt hh.le (by positivity)
+          _ ≤ _ := by norm_num
+      have h3 := hG.limb (k := 3) (by norm_num)
+      refine Spec.emit_step (w := ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31))
+        (fun vs hv => by rw [sem_shr (h3.mono (by ext_tac)), ow_shr (by omega)])
+        fun t vs3 e3 ht => ?_
+      refine Spec.gen_step (gSel_spec ρ₀ (s := t) (n := 4))
+        (fun vs hv => ⟨ht.mono hv, hNZ.mono (by ext_tac), hZ4.mono (by ext_tac)⟩)
+        fun Ns vs4 e4 hNs => ?_
+      refine Spec.gen_step (tabLimbs_spec ρ₀ hws o 4 (by omega) hlen) (fun vs hv => hB.mono (by ext_tac))
+        fun a vs5 e5 ⟨ha1, ha2, ha3⟩ => ?_
+      have ha : LV vs5 a 4 (wsVal ws (B.toNat + o) 4) := ⟨ha1, ha2, ha3⟩
+      refine Spec.gen_step (gAdd_spec ρ₀ (c := c) (n := 4))
+        (fun vs hv => ⟨hc.mono (by ext_tac), ha.mono hv, hP.mono (by ext_tac)⟩)
+        fun S1 vs6 e6 hS1 => ?_
+      refine Spec.gen_step (gAdd_spec ρ₀ (c := c) (n := 4))
+        (fun vs hv => ⟨hc.mono (by ext_tac), (lv_takeMod hS1 4 (by omega)).mono hv, hNs.mono (by ext_tac)⟩)
+        fun S2 vs7 e7 hS2 => ?_
+      refine Spec.ret fun vs hv => ((lv_takeMod hS2 4 (by omega)).mono hv).eq ?_
+      rw [show tl ws B.toNat o (m + 1) ++ R =
+        wsVal ws (B.toNat + o) 4 :: (tl ws B.toNat (o + 4) m ++ R) from rfl,
+        eaHor_cons (by simp [hR]), ← hhd]
+      have hsel : (if 0 < (ow (h / 2 ^ (32 * 3) % 2 ^ 32 / 2 ^ 31)).toNat then
+          (2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128 else 0) =
+          (if 2 ^ 127 ≤ h then (2 ^ 128 - Zt * 2 ^ 60) % 2 ^ 128 else 0) := by
+        rw [ow_toNat (by omega)]
+        by_cases hb : 2 ^ 127 ≤ h
+        · rw [ite_eq_left hb, ite_eq_left (by omega)]
+        · rw [ite_eq_right hb, ite_eq_right (by omega)]
+      rw [hsel, show 32 * 2 + 4 = 68 by norm_num, show 32 * 4 = 128 by norm_num, Nat.mod_add_mod]
+
 /-- The program, from the word `wb` of `x`. -/
-def gEcu (I : ℕ) (D : A64Data) (ws : List (BitVec 64)) (wb : ℕ) : Gen ℕ := do
+def gEcu (I : ℕ) (D : A64Data) (ws wh : List (BitVec 64)) (wb : ℕ) : Gen ℕ := do
   let c ⇐ Gen.noted "erfc(x) for 7/16 <= x < 27.25 in fixed point: erfc(x) = exp(-x^2)*erfcx(x).\nE = exponent field of x."
     (gCst)
   let e0 ⇐ Gen.emit (.shr wb 52)
@@ -82,12 +174,13 @@ def gEcu (I : ℕ) (D : A64Data) (ws : List (BitVec 64)) (wb : ℕ) : Gen ℕ :=
   let R ⇐ gKer D o.1 o.2.1
   let C128 ⇐ constLimbs (2 ^ 128) 6
   let V ⇐ gAdd c C128 R
-  let i0 ⇐ Gen.noted "\nCell of erfcx: i = top 16 bits of x, less those of 7/16. 25 coefficients per cell,\neach 4 limbs of the table."
+  let i0 ⇐ Gen.noted "\nCell of erfcx: i = top 16 bits of x, less those of 7/16. 25 coefficients per cell,\neach 4 limbs: the 21 lower ones in one table, the 4 leading ones in another."
     (Gen.emit (.shr wb 48))
   let k16348 ⇐ Gen.emit (.const (ow 16348))
   let i ⇐ Gen.emit (.sub i0 k16348)
-  let k100 ⇐ Gen.emit (.const (ow 100))
-  let base ⇐ Gen.emit (.mul i k100)
+  let k84 ⇐ Gen.emit (.const (ow 84))
+  let base ⇐ Gen.emit (.mul i k84)
+  let baseH ⇐ Gen.emit (.shl i 4)
   let c48 ⇐ Gen.noted "zt = low 48 bits of x, shifted to the top: the position in the cell."
     (Gen.emit (.const (ow (2 ^ 48 - 1))))
   let z48 ⇐ Gen.emit (.and wb c48)
@@ -99,8 +192,9 @@ def gEcu (I : ℕ) (D : A64Data) (ws : List (BitVec 64)) (wb : ℕ) : Gen ℕ :=
   let N ⇐ mulLimbs c.1 [z0, z1] C60
   let Z4 := List.replicate 4 c.2.2
   let NZ ⇐ subLimbs c.1 c.2.1 Z4 N
-  let Qh ⇐ Gen.noted "\nQh ~ erfcx(x) from the cell's polynomial of degree 24."
-    (gHorC c ws base [z0, z1] (NZ.take 4) Z4 0 24)
+  let Qt ⇐ Gen.noted "\nQh ~ erfcx(x) from the cell's polynomial of degree 24."
+    (gHorC c wh baseH [z0, z1] (NZ.take 4) Z4 0 3)
+  let Qh ⇐ gHorI c ws base [z0, z1] (NZ.take 4) Z4 Qt 0 21
   let T ⇐ Gen.noted "\nT = Qh*V, the product erfcx * exp; keep its words 2 and 3 (floor(T / 2^128))."
     (mulLimbs c.1 Qh (V.take 5))
   let Th := (T.drop 4).take 4
@@ -125,7 +219,7 @@ theorem gEcu_spec (ρ₀ : Env Γ₀) {I : ℕ} {D : A64Data} {cells : List XACe
     (h1 : 0x3fdc000000000000 ≤ w) (h2 : w < 0x403b400000000000) (hM : ecM w < 2 ^ 59)
     (hJ1 : 976 ≤ ecY I w / 2 ^ 128) (hJ2 : ecY I w / 2 ^ 128 ≤ 2047)
     (hV : 2 ^ 128 + (a64KerY D (ecY I w)).1 < 2 ^ 129) (hQ : ecQ cells w < 2 ^ 127) :
-    Spec ρ₀ (gEcu I D (ecTab cells) wb) (fun vs => Has vs wb (ow w))
+    Spec ρ₀ (gEcu I D (ecTab cells) (ecTabH cells) wb) (fun vs => Has vs wb (ow w))
       (fun o vs => Has vs o (ow (ecuN D I cells w))) := by
   obtain ⟨hi96, -, -, hE1, hE2, hZ, -, hAl⟩ := ec_word_nat hL h1 (by omega)
   have hw : w < 2 ^ 64 := by omega
@@ -223,10 +317,12 @@ theorem gEcu_spec (ρ₀ : Env Γ₀) {I : ℕ} {D : A64Data} {cells : List XACe
     (fun vs hv => by
       rw [sem_sub (hi0'.mono (by ext_tac)) (hk16.mono hv), ow_sub (by omega) (by omega), hIw])
     fun iw vs25 e25 hiw => ?_
-  refine Spec.emit_step (w := ow 100) (fun _ _ => rfl) fun k100 vs26 e26 hk100 => ?_
-  refine Spec.emit_step (w := ow (ecI w * 100))
-    (fun vs hv => by rw [sem_mul (hiw.mono (by ext_tac)) (hk100.mono hv), ow_mul])
-    fun base vs27 e27 hbase => ?_
+  refine Spec.emit_step (w := ow 84) (fun _ _ => rfl) fun k84 vs26 e26 hk84 => ?_
+  refine Spec.emit_step (w := ow (ecI w * 84))
+    (fun vs hv => by rw [sem_mul (hiw.mono (by ext_tac)) (hk84.mono hv), ow_mul])
+    fun base vs27' e27' hbase => ?_
+  refine Spec.emit_step (w := ow (ecI w * 2 ^ 4))
+    (fun vs hv => by rw [sem_shl (hiw.mono (by ext_tac)), ow_shl]) fun baseH vs27 e27 hbaseH => ?_
   refine Spec.emit_step (w := ow (2 ^ 48 - 1)) (fun _ _ => rfl) fun c48 vs28 e28 hc48 => ?_
   refine Spec.emit_step (w := ow (w % 2 ^ 48))
     (fun vs hv => by rw [sem_and (hwb.mono (by ext_tac)) (hc48.mono hv), ow_and hw (by norm_num)])
@@ -254,17 +350,33 @@ theorem gEcu_spec (ρ₀ : Env Γ₀) {I : ℕ} {D : A64Data} {cells : List XACe
   have hNZ : LV vs35 NZ (4 + 1) (2 ^ 128 - ecZ w * 2 ^ 60) :=
     ⟨hn1, by rw [hn2, List.length_replicate], by omega⟩
   have hNZ4 := lv_takeMod hNZ 4 (by omega)
-  have hTlen : (ecTab cells).length = 16384 := limbTab_length _ _ _
-  refine Spec.gen_step (gHorC_spec ρ₀ (ws := ecTab cells) (limbTab_lt _ _ _) (by rw [hTlen]; norm_num)
-      (B := ow (ecI w * 100)) (Zt := ecZ w) 24 0 (by rw [hTlen, ow_toNat (by omega)]; omega))
-    (fun vs hv => ⟨hc.mono (by ext_tac), hbase.mono (by ext_tac), hz.mono (by ext_tac),
+  have hTlen : (ecTab cells).length = 8192 := limbTab_length _ _ _
+  have hHlen : (ecTabH cells).length = 2048 := limbTab_length _ _ _
+  set C := (cells.getD (ecI w) XACell.dflt).A.map fun a : ℤ => (a % 2 ^ 128).toNat with hC
+  have hCl : C.length = 25 := by rw [hC, List.length_map, hAl]
+  refine Spec.gen_step (gHorC_spec ρ₀ (ws := ecTabH cells) (limbTab_lt _ _ _) (by rw [hHlen]; norm_num)
+      (B := ow (ecI w * 2 ^ 4)) (Zt := ecZ w) 3 0 (by rw [hHlen, ow_toNat (by omega)]; omega))
+    (fun vs hv => ⟨hc.mono (by ext_tac), hbaseH.mono (by ext_tac), hz.mono (by ext_tac),
       hNZ4.mono hv, hZ4.mono (by ext_tac)⟩)
+    fun Qt vs36' e36' hQt => ?_
+  have htlH : tl (ecTabH cells) (ow (ecI w * 2 ^ 4)).toNat 0 (3 + 1) = C.drop 21 := by
+    refine tl_eq _ _ 4 0 _ (by simp [hCl]) fun j hj => ?_
+    rw [ow_toNat (by omega), Nat.add_zero, show ecI w * 2 ^ 4 = 16 * ecI w by ring,
+      ecTabH_val cells hi96 hj, ← hC]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
+  rw [htlH] at hQt
+  refine Spec.gen_step (gHorI_spec ρ₀ (ws := ecTab cells) (limbTab_lt _ _ _) (by rw [hTlen]; norm_num)
+      (B := ow (ecI w * 84)) (Zt := ecZ w) (R := C.drop 21)
+      (by rw [← List.length_pos_iff, List.length_drop, hCl]; norm_num) 21 0
+      (by rw [hTlen, ow_toNat (by omega)]; omega))
+    (fun vs hv => ⟨hc.mono (by ext_tac), hbase.mono (by ext_tac), hz.mono (by ext_tac),
+      hNZ4.mono (by ext_tac), hZ4.mono (by ext_tac), hQt.mono hv⟩)
     fun Qh vs36 e36 hQh => ?_
-  have htl : tl (ecTab cells) (ow (ecI w * 100)).toNat 0 (24 + 1) =
-      (cells.getD (ecI w) XACell.dflt).A.map fun a : ℤ => (a % 2 ^ 128).toNat := by
-    refine tl_eq _ _ 25 0 _ (by rw [List.length_map, hAl]) fun j hj => ?_
-    rw [ow_toNat (by omega), Nat.add_zero, Nat.mul_comm (ecI w) 100, ecTab_val cells hi96 hj]
-  rw [htl] at hQh
+  have htl : tl (ecTab cells) (ow (ecI w * 84)).toNat 0 21 = C.take 21 := by
+    refine tl_eq _ _ 21 0 _ (by simp [hCl]) fun j hj => ?_
+    rw [ow_toNat (by omega), Nat.add_zero, Nat.mul_comm (ecI w) 84, ecTab_val cells hi96 hj, ← hC]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hj]
+  rw [htl, List.take_append_drop] at hQh
   change LV vs36 Qh 4 (ecQ cells w) at hQh
   -- `T = Q·V` and the top words of `⌊T/2^128⌋`
   refine Spec.gen_step (gMulLV_spec ρ₀ (c := c) (by norm_num))
