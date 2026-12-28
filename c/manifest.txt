@@ -52,7 +52,7 @@ mathri_exp2f_p16_scalar full 16 any
 mathri_exp2f_p16 full 16 any
 mathri_exp2f_p6_scalar full 6 fma
 mathri_exp2f_p6 full 6 any
-mathri_exp2f_p0_scalar full 0 fma
+mathri_exp2f_p0_scalar full 0 any
 mathri_exp2f_p1 full 1 fma
 mathri_exp2f_p0 full 0 any
 mathri_exp2f_cr full cr any

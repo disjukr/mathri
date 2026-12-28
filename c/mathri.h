@@ -294,8 +294,8 @@ MATHRI_GRID32(MATHRI_DECL32, tanpif)
    mathri_exp2f_p16..p19 run mathri_exp2f_p16_scalar (Lean: Mathri.Exp2.F32.QuickInst.p16), in the SPMD versions mathri_exp2f_p16 (Lean: Mathri.Exp2.F32.P16.Gen.p16),
    mathri_exp2f_p20..p22 run mathri_exp2f_p20_scalar (Lean: Mathri.Exp2.F32.QuickInst.p20), in the SPMD versions mathri_exp2f_p20 (Lean: Mathri.Exp2.F32.P20.Gen.p20).
    Without hardware FMA: mathri_exp2f_cr runs mathri_exp2f_cr_scalar (Lean: Mathri.Exp2.F32.QuickInst.crNoFma (axiom: Mathri.TMD.exp2f_cell)), in the SPMD versions mathri_exp2f_cr (Lean: Mathri.Exp2.F32.CR.NoFma.cr (axiom: Mathri.TMD.exp2f_cell)),
-   mathri_exp2f_p0..p5 run mathri_exp2f_p0 (Lean: Mathri.Exp2.F32.P0.NoFma.certified),
-   mathri_exp2f_p6..p15 run mathri_exp2f_p0 (Lean: Mathri.Exp2.F32.P0.NoFma.certified), in the SPMD versions mathri_exp2f_p6 (Lean: Mathri.Exp2.F32.P6.NoFma.certified),
+   mathri_exp2f_p0..p5 run mathri_exp2f_p0_scalar (Lean: Mathri.Exp2.F32.P0.NoFma.certified), in the SPMD versions mathri_exp2f_p0 (Lean: Mathri.Exp2.F32.P0.NoFma.certified),
+   mathri_exp2f_p6..p15 run mathri_exp2f_p0_scalar (Lean: Mathri.Exp2.F32.P0.NoFma.certified), in the SPMD versions mathri_exp2f_p6 (Lean: Mathri.Exp2.F32.P6.NoFma.certified),
    mathri_exp2f_p16..p19 run mathri_exp2f_p16_scalar (Lean: Mathri.Exp2.F32.P16.NoFma.certified), in the SPMD versions mathri_exp2f_p16 (Lean: Mathri.Exp2.F32.P16.NoFma.certified),
    mathri_exp2f_p20..p22 run mathri_exp2f_p20_scalar (Lean: Mathri.Exp2.F32.P20.Gen.p20NoFma), in the SPMD versions mathri_exp2f_p20 (Lean: Mathri.Exp2.F32.P20.Gen.p20NoFma).
    The versions _x4/_x8/_x16 run their own programs, where named, else the same programs lane by lane. */
@@ -892,6 +892,8 @@ MATHRI_GRID64(MATHRI_DECL64_2, atan2)
    mathri_sinh_p0..p4 run mathri_sinh_p0 (Lean: Mathri.Sinh.F64.QuickInst.sinhP0),
    mathri_sinh_p5..p51 run mathri_sinh_p5 (Lean: Mathri.Sinh.F64.QuickInst.sinhP5).
    Without hardware FMA: mathri_sinh_cr runs mathri_sinh_cr (Lean: Mathri.Sinh.F64.QuickInst.sinhCRNoFma (axiom: Mathri.TMD.sinh_tmd)),
+   mathri_sinh_p0..p51 run mathri_sinh_p0 (Lean: Mathri.Sinh.F64.QuickInst.sinhP0NoFma).
+   On x86 without hardware FMA: mathri_sinh_cr runs mathri_sinh_cr (Lean: Mathri.Sinh.F64.QuickInst.sinhCRNoFma (axiom: Mathri.TMD.sinh_tmd)),
    mathri_sinh_p0..p1 run mathri_sinh_p0 (Lean: Mathri.Sinh.F64.QuickInst.sinhP0NoFma),
    mathri_sinh_p2..p51 run mathri_sinh_p0 (Lean: Mathri.Sinh.F64.QuickInst.sinhP0NoFma), in the SPMD versions mathri_sinh_p2 (Lean: Mathri.Sinh.F64.P2.NoFma.sinh_p2NoFma).
    The versions _x2/_x4/_x8 run their own programs, where named, else the same programs lane by lane. */
@@ -917,6 +919,8 @@ MATHRI_GRID64(MATHRI_DECL64, cosh)
    mathri_tanh_p0..p1 run mathri_tanh_p0 (Lean: Mathri.Sinh.F64.QuickInst.tanhP0),
    mathri_tanh_p2..p51 run mathri_tanh_p2_tab (Lean: Mathri.Sinh.F64.QuickInst.tanhP2).
    Without hardware FMA: mathri_tanh_cr runs mathri_tanh_cr (Lean: Mathri.Sinh.F64.QuickInst.tanhCRNoFma (axiom: Mathri.TMD.tanh_tmd)),
+   mathri_tanh_p0..p51 run mathri_tanh_p0 (Lean: Mathri.Sinh.F64.QuickInst.tanhP0NoFma).
+   On x86 without hardware FMA: mathri_tanh_cr runs mathri_tanh_cr (Lean: Mathri.Sinh.F64.QuickInst.tanhCRNoFma (axiom: Mathri.TMD.tanh_tmd)),
    mathri_tanh_p0..p1 run mathri_tanh_p0 (Lean: Mathri.Sinh.F64.QuickInst.tanhP0NoFma),
    mathri_tanh_p2..p51 run mathri_tanh_p0 (Lean: Mathri.Sinh.F64.QuickInst.tanhP0NoFma), in the SPMD versions mathri_tanh_p2 (Lean: Mathri.Sinh.F64.P2.NoFma.tanh_p2NoFma).
    The versions _x2/_x4/_x8 run their own programs, where named, else the same programs lane by lane. */
@@ -3856,23 +3860,15 @@ mathri_f32x8 mathri_impl_exp2f_p6_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_exp2f_p6_x16(mathri_f32x16 x);
 #endif
-#if MATHRI_FMA
 float mathri_impl_exp2f_p0_scalar(float x);
-#endif
 #ifdef MATHRI_VEC128
-#if MATHRI_FMA
 mathri_f32x4 mathri_impl_exp2f_p0_scalar_x4(mathri_f32x4 x);
 #endif
-#endif
 #ifdef MATHRI_VEC256
-#if MATHRI_FMA
 mathri_f32x8 mathri_impl_exp2f_p0_scalar_x8(mathri_f32x8 x);
 #endif
-#endif
 #ifdef MATHRI_VEC512
-#if MATHRI_FMA
 mathri_f32x16 mathri_impl_exp2f_p0_scalar_x16(mathri_f32x16 x);
-#endif
 #endif
 #if MATHRI_FMA
 float mathri_impl_exp2f_p1(float x);
