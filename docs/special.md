@@ -33,7 +33,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`cosm1`](cosm1.md)** | cos(x)-1 | 83.1ᵖ / 20.9ᵖ | — | `_p0`: 74.5 / 19.4 | — |  |
 | **[`cosm1f`](cosm1.md)** | cos(x)-1 | 58.8ᵖ / 10.2ᵖ | — | `_p0`: 50.6 / 9.0 | — |  |
 | **[`cot`](cot.md)** | 1/tan(x) | 67.0ᵖ / 13.4ᵖ | — | `_p0`: 85.5 / 21.8 | — |  |
-| **[`cotf`](cotf.md)** | 1/tan(x) | 48.2ᵖ / 7.0ᵖ | 58.2 / 9.8 | `_p0`: 58.2 / 9.8 | 72.7 / 11.2 | [`cotf_cell`](../Mathri/Special/Cot/F32/CR/TMD.lean#L259) |
+| **[`cotf`](cotf.md)** | 1/tan(x) | 48.2ᵖ / 7.0ᵖ | 58.0 / 9.8 | `_p0`: 58.0 / 9.8 | 72.5 / 11.2 | [`cotf_cell`](../Mathri/Special/Cot/F32/CR/TMD.lean#L259) |
 | **[`coth`](sech.md)** | 1/tanh(x) | — | — | `_p0`: 105 / 24.4 | — |  |
 | **[`cothf`](sech.md)** | 1/tanh(x) | — | 87.5 / 16.9 | `_p0`: 87.5 / 16.9 | 102 / 18.5 | [`cothf_cell`](../Mathri/Special/Sech/F32/CR/TMD.lean#L97) |
 | **[`csc`](csc.md)** | 1/sin(x) | 83.8ᵖ / 18.3ᵖ | — | `_p0`: 84.5 / 17.7 | — |  |
@@ -66,8 +66,8 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`gdf`](gd.md)** | atan(sinh(x)), the Gudermannian | — | — | `_p0`: 129 / 54.7 | — |  |
 | **[`gelu`](gelu.md)** | x·Φ(x) | — | — | `_p5`: 110 / 37.2 | — |  |
 | **[`geluf`](geluf.md)** | x·Φ(x) | — | 90.3 / 17.0 | `_p0`: 90.3 / 17.0 | 110 / 24.0 | [`geluf_cell`](../Mathri/Special/Gelu/F32/CR/TMD.lean#L128) |
-| **[`i0f`](besseli.md)** | I₀(x) | 50.1ᵖ / 16.8ᵖ | 52.9 / 7.0 | `_p0`: 42.6 / 5.0 | 67.7 / 10.6 | [`i0f_cell`](../Mathri/Special/BesselI/F32/CR/TMD.lean#L213) |
-| **[`i1f`](besseli.md)** | I₁(x) | 52.5ᵖ / 8.0ᵖ | 52.7 / 7.0 | `_p0`: 43.3 / 5.0 | 67.8 / 10.7 | [`i1f_cell`](../Mathri/Special/BesselI/F32/CR/TMD.lean#L216) |
+| **[`i0f`](besseli.md)** | I₀(x) | 50.1ᵖ / 16.8ᵖ | 53.0 / 7.0 | `_p0`: 42.6 / 5.0 | 67.7 / 10.5 | [`i0f_cell`](../Mathri/Special/BesselI/F32/CR/TMD.lean#L213) |
+| **[`i1f`](besseli.md)** | I₁(x) | 52.5ᵖ / 8.0ᵖ | 52.6 / 7.0 | `_p0`: 43.3 / 5.0 | 67.8 / 10.7 | [`i1f_cell`](../Mathri/Special/BesselI/F32/CR/TMD.lean#L216) |
 | **[`invgdf`](invgd.md)** | asinh(tan(x)), its inverse | — | — | `_p0`: 168 / 43.0 | — |  |
 | **[`lambertw0f`](lambertw0f.md)** | W₀(x) | 586ˢ / 407ˢ | — | `_p0`: 164 / 39.7 | — |  |
 | **[`lambertwm1f`](lambertwm1f.md)** | W<sub>-1</sub>(x) | 326ˢ / 200ˢ | — | `_p0`: 165 / 37.2 | — |  |
@@ -80,7 +80,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`log_ndtrf`](log_ndtrf.md)** | log Φ(x) | — | — | `_p0`: 204 / 70.4 | — |  |
 | **[`logaddexpf`](logaddexpf.md)** | log(e<sup>x</sup>+e<sup>y</sup>) | — | — | `_p0`: 120 / 43.5 | — | [`logaddexpf_zero`](../Mathri/Special/Logaddexp/F32/P0/TMD.lean#L27) (for `_p0`) |
 | **[`logcoshf`](logcosh.md)** | log(cosh(x)) | 131ˢ / 34.2ˢ | — | `_p0`: 131 / 37.5 | — |  |
-| **[`logistic`](logistic.md)** | 1/(1+e<sup>-x</sup>) | 68.8ᵖ / 12.2ᵖ | — | `_p2`: 79.6 / 12.7 | — |  |
+| **[`logistic`](logistic.md)** | 1/(1+e<sup>-x</sup>) | 68.8ᵖ / 12.2ᵖ | — | `_p2`: 79.7 / 12.6 | — |  |
 | **[`logisticf`](logistic.md)** | 1/(1+e<sup>-x</sup>) | 53.1ᵖ / 6.6ᵖ | 105 / 27.1 | `_p0`: 105 / 27.1 | 121 / 29.4 | [`logisticf_cell`](../Mathri/Special/Logistic/F32/CR/TMD.lean#L165) |
 | **[`logit`](logistic.md)** | log(x/(1-x)) | 92.9ᵖ / 36.1ᵖ | — | `_p2`: 129 / 42.6 | — |  |
 | **[`logitf`](logistic.md)** | log(x/(1-x)) | 49.9ᵖ / 10.4ᵖ | 137 / 43.8 | `_p0`: 137 / 43.8 | 153 / 45.6 | [`logitf_cell`](../Mathri/Special/Logistic/F32/CR/TMD.lean#L171) |
@@ -93,7 +93,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`rgamma`](rgamma.md)** | 1/Γ(x) | 148ᵏ / 45.1ᵏ | — | `_p2`: 225 / 92.9 | — |  |
 | **[`rgammaf`](rgamma.md)** | 1/Γ(x) | 125ᵏ / 37.9ᵏ | — | `_p0`: 230 / 95.0 | — |  |
 | **[`sec`](sec.md)** | 1/cos(x) | 82.7ᵖ / 18.3ᵖ | — | `_p0`: 85.9 / 18.0 | — |  |
-| **[`secf`](secf.md)** | 1/cos(x) | 57.9ᵖ / 9.3ᵖ | 56.5 / 9.0 | `_p0`: 56.5 / 9.0 | 71.3 / 9.5 | [`secf_cell`](../Mathri/Special/Sec/F32/CR/TMD.lean#L286) |
+| **[`secf`](secf.md)** | 1/cos(x) | 57.9ᵖ / 9.3ᵖ | 56.6 / 9.0 | `_p0`: 56.6 / 9.0 | 71.3 / 9.5 | [`secf_cell`](../Mathri/Special/Sec/F32/CR/TMD.lean#L286) |
 | **[`sech`](sech.md)** | 1/cosh(x) | — | — | `_p0`: 103 / 21.7 | — |  |
 | **[`sechf`](sech.md)** | 1/cosh(x) | — | 66.0 / 15.4 | `_p0`: 66.0 / 15.4 | 80.9 / 17.0 | [`sechf_cell`](../Mathri/Special/Sech/F32/CR/TMD.lean#L91) |
 | **[`shif`](shif.md)** | ∫₀ˣ sinh(t)/t dt | 140ᵏ / 116ᵏ | — | `_p0`: 142 / 20.8 | — |  |
