@@ -477,9 +477,10 @@ open Mathri.IR in
 /-- The MathriIR of `rndWF`, raising underflow (`flag`) below `2^-126`: C's Annex F asks for it where
 the result is below `2^-126` and inexact. -/
 def rndWIR {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f32 :=
+  .call (ps := [.f64]) (params := ["a"]) "round_f32_any" .hot (
   .note (.rem "Round the double a to float on its bits (nearest, ties to even), in any") <|
   .note (.rem "rounding mode. A: |a|, E: exponent field, S: sign bit of the float.") <|
-  .let_ "b" (.bits64 a)
+  .let_ "b" (.bits64 (v# 0))
   (.let_ "A" (.and (v# 0) (.word 0x7fffffffffffffff#64))
   (.let_ "E" (.shr (v# 0) 52)
   (.let_ "S" (.shl (.shr (v# 2) 63) 31)
@@ -494,13 +495,14 @@ def rndWIR {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f32 :=
         (.word 1#64))) (.and (.shrv (v# 1) (v# 0)) (.word 1#64))) (v# 0)) (v# 3)))))))
     (.note (.rem "Normal: add half an ulp less one plus the odd bit, rebias, shift by 29.") <|
      .trunc (.iadd (.shr (.isub (.iadd (.iadd (v# 2) (.word 0xfffffff#64))
-      (.and (.shr (v# 2) 29) (.word 1#64))) (.word 0x3800000000000000#64)) 29) (v# 0))))))))
+      (.and (.shr (v# 2) 29) (.word 1#64))) (.word 0x3800000000000000#64)) 29) (v# 0)))))))))
+    (.tcons a .tnil)
 
 open Mathri.IR in
 set_option maxRecDepth 8000 in
 theorem rndWIR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} (a : Exp Γ .f64)
     (ρ : Env Γ) : (rndWIR a).evalM m pool ρ = rndWF (a.evalM m pool ρ) := by
-  simp only [rndWIR, Exp.evalM, Env.get]
+  simp only [rndWIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 end Mathri.F32

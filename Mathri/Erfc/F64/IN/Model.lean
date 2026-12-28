@@ -91,7 +91,8 @@ variable (pool : Nat → Binary32)
 theorem endsSIR_evalM' {Γ : List Ty} (c : Binary64) (e : BitVec 64) (ρ : Env Γ) :
     endsSIR.evalM .nearest pool (.cons e (.cons c ρ)) =
       ((endsSF c e).1, (endsSF c e).2, ()) := by
-  simp only [endsSIR, endsSF, Exp.evalM, Env.get]
+  simp only [endsSIR, endsSF, Exp.evalM, Env.pushT, Env.get]
+  rfl
 
 theorem zStepEIR_evalM {Γ : List Ty} (E l h : Binary64) (ρ : Env Γ) :
     (zStepEIR (Γ := Γ)).evalM .nearest pool (.cons E (.cons l (.cons h ρ))) = zStep E h l := by

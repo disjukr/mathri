@@ -35,25 +35,27 @@ noncomputable def ddStepN (ch cl z h l : Binary64) : Binary64 × Binary64 :=
 /-- `ddStepN` on `[l, h]` and `z` deeper in the context: the tuple `(sh, sl)`. -/
 def ddStepNIR (ch cl : Nat) {Γ : List Ty} (z : Var Γ .f64) :
     Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
-  -- ph: [l, h]
+  .call (ps := [.f64, .f64, .f64, .f64, .f64]) (params := ["ch", "cl", "z", "h", "l"]) "dd_step_nofma" .hot (
+  -- ph: [l, h, z, cl, ch]
   .note (.rem "Double-double Horner step (ch + cl) + z*(h + l), as the pair (sh, sl).") <|
-  .let_ "ph" (.mul64 (.var (.succ (.succ z))) (v# 1))
+  .let_ "ph" (.mul64 (v# 2) (v# 1))
   -- pl: [ph, l, h]
-  (.let_ "pl" (dkPCall (.var (.succ (.succ (.succ z)))) (v# 2) (v# 0))
+  (.let_ "pl" (dkPCall (v# 3) (v# 2) (v# 0))
   -- pl2: [pl, ph, l, h]
-  (.let_ "pl2" (.add64 (.mul64 (.var (.succ (.succ (.succ (.succ z))))) (v# 2)) (v# 0))
+  (.let_ "pl2" (.add64 (.mul64 (v# 4) (v# 2)) (v# 0))
   -- sh: [pl2, pl, ph, l, h]
-  (.let_ "sh" (.add64 (.f64 ch) (v# 2))
+  (.let_ "sh" (.add64 (v# 7) (v# 2))
   -- [sh, pl2, pl, ph, l, h]
   (.tcons (v# 0)
-    (.tcons (.add64 (.add64 (.sub64 (.f64 ch) (v# 0)) (v# 3)) (.add64 (.f64 cl) (v# 1))) .tnil)))))
+    (.tcons (.add64 (.add64 (.sub64 (v# 8) (v# 0)) (v# 3)) (.add64 (v# 7) (v# 1))) .tnil))))))
+    (.tcons (.f64 ch) (.tcons (.f64 cl) (.tcons (.var (.succ (.succ z))) (.tcons (v# 1) (.tcons (v# 0) .tnil)))))
 
 theorem ddStepNIR_eval (ch cl : Nat) {Γ : List Ty} (z : Var Γ .f64) (pool : Nat → Binary32)
     (h l : Binary64) (ρ : Env Γ) :
     (ddStepNIR ch cl z).evalP pool (.cons l (.cons h ρ)) =
       ((ddStepN (d64 ch) (d64 cl) (ρ.get z) h l).1, (ddStepN (d64 ch) (d64 cl) (ρ.get z) h l).2,
         ()) := by
-  simp only [ddStepNIR, dkPCall_eval, Exp.evalP, Env.get]
+  simp only [ddStepNIR, dkPCall_eval, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-! ## The error -/

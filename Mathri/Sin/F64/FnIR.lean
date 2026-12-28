@@ -178,9 +178,9 @@ theorem d1CW5IR_eval {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ
   rw [hk]
   rfl
 
-/-- Payne–Hanek, then the kernel and the sign, in the context `[ax, ux, x]` with
-`ax = ux & 0x7fff…`, `ux = bits(x)`. -/
-def d1PHIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : Exp [.u64, .u64, .f64] .f64 :=
+/-- Payne–Hanek (`d1PHR`), as the inline C function `trig64_ph`, in the context `[ax, …]`. -/
+def d1PHRIR {Γ : List Ty} : Exp (.u64 :: Γ) (.tup [.u32, .f64, .f64]) :=
+  .call (ps := [.u64]) (params := ["ax"]) "trig64_ph" .hot (
   .note (.rem "\nPayne-Hanek reduction. |x| = m*2^(e - 1075), and only a 192-bit window W of B = 2^1162/pi matters for x*128/pi mod 256: B shifted right by sft = 2046 - e.") <|
   .let_ "sft" (.isub (.word (0x7fe#64)) (.shr (v# 0) 52))
   (.let_ "q" (.trunc (.shr (v# 0) 5))
@@ -241,9 +241,25 @@ def d1PHIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : 
   (.note (.rem "The reduced argument rh + rl = f*pi/128.") <|
   .let_ "rh" (.mul64 (v# 2) (.f64 wPCH))
   (.let_ "rl" (.add64 (.fma64 (v# 3) (.f64 wPCH) (.neg64 (v# 0))) (.fma64 (v# 3) (.f64 wP2) (.mul64 (v# 2) (.f64 wPCH))))
+    (.tcons (v# 2) (.tcons (v# 1) (.tcons (v# 0) .tnil)))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (.tcons (v# 0) .tnil)
+
+set_option maxRecDepth 100000 in
+theorem d1PHRIR_eval {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
+    (d1PHRIR (Γ := Γ)).evalP (fun w => ExecFloat.Binary.ofNatBits w)
+      (.cons (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64) ρ) =
+      ((d1PHR x).1, (d1PHR x).2.1, (d1PHR x).2.2, ()) := by
+  simp only [d1PHRIR, Exp.evalP, Env.pushT, Env.get]
+  rfl
+
+/-- Payne–Hanek, then the kernel and the sign, in the context `[ax, ux, x]` with
+`ax = ux & 0x7fff…`, `ux = bits(x)`. -/
+def d1PHIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : Exp [.u64, .u64, .f64] .f64 :=
+  .unpack (names := ["i", "rh", "rl"]) d1PHRIR
   (.let_ "y" (kerIR)
+    -- [y, rl, rh, i, ax, ux, x]
     (.note (.rem "The kernel ran on the reduction of |x|: negate for x < 0.") <|
-      (.ite (.ult (v# 52) (.word (0x8000000000000000#64))) (v# 0) (.neg64 (v# 0))))))))))))))))))))))))))))))))))))))))))))))))))))))
+      (.ite (.ult (v# 5) (.word (0x8000000000000000#64))) (v# 0) (.neg64 (v# 0)))))
 
 set_option maxRecDepth 100000 in
 theorem d1PHIR_eval {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64} {ker : BitVec 32 → Binary64 → Binary64 → Binary64} (hk : D1KerIR kerIR ker) (x : Binary64) :
@@ -253,9 +269,8 @@ theorem d1PHIR_eval {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ)
       if (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)).toNat < (0x8000000000000000#64).toNat then
         ker (d1PHR x).1 (d1PHR x).2.1 (d1PHR x).2.2
       else -ker (d1PHR x).1 (d1PHR x).2.1 (d1PHR x).2.2 := by
-  simp only [d1PHIR, Exp.evalP, Env.get, decide_eq_true_eq]
+  simp only [d1PHIR, d1PHRIR_eval, Exp.evalP, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq]
   rw [hk]
-  rfl
 
 /-- The whole program, for a Cody–Waite program (with its kernel) and a kernel program. -/
 def d1IR (cwIR : Exp [.u64, .u64, .f64] .f64) (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : Exp [.f64] .f64 :=

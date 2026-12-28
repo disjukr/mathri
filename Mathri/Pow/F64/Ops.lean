@@ -188,7 +188,7 @@ theorem pdTPIR_fails (nf : Bool) {Γ : List Ty} (a b p : Exp Γ .f64) (pool : Na
   cases nf
   · rfl
   · simp only [pdTPIR, dkPCall, Exp.failsP]
-    erw [Exp.failsP_of_hasFail pool (dkPIR (Γ := Γ)) (by rfl)]
+    erw [Exp.failsP_of_hasFail pool (dkPIR (Γ := [])) (by rfl)]
     simp only [Bool.or_false, Bool.or_assoc]
 
 theorem pdMAIR_fails (nf : Bool) {Γ : List Ty} (a b c : Exp Γ .f64) (pool : Nat → Binary32)

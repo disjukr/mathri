@@ -175,6 +175,24 @@ def e64CRF (W : E64Words) (acc : BitVec 64 → Binary64) : Binary64 → Binary64
 def tabIR {Γ : List Ty} (T : List (BitVec 64)) (i : Exp Γ .u64) : Exp Γ .f64 :=
   .ofBits64 (.table "" T (.trunc i))
 
+/-- `2^(j/4096)` for the low 12 bits `j` of `sb`, the product of an entry of each table: `th + tl`, as the
+inline C function `exp2_tab4096`. -/
+def tab4096IR (W : E64Words) {Γ : List Ty} (sb : Exp Γ .u64) : Exp Γ (.tup [.f64, .f64]) :=
+  .call (ps := [.u64]) (params := ["sb"]) "exp2_tab4096" .hot (
+  .note (.rem "th + tl = 2^(j/4096), j the low 12 bits of sb, as the product of two double-double") <|
+    .note (.rem "table entries (high and low 6 bits).") <|
+    .let_ "t0h" (tabIR W.T0h (.shr (v# 0) 6))
+  (.let_ "t0l" (tabIR W.T0l (.shr (v# 1) 6))
+  (.let_ "t1h" (tabIR W.T1h (v# 2))
+  (.let_ "t1l" (tabIR W.T1l (v# 3))
+  -- th: [t1l, t1h, t0l, t0h, sb]
+  (.let_ "th" (.mul64 (v# 3) (v# 1))
+  -- tl: [th, t1l, t1h, t0l, t0h, sb]
+  (.let_ "tl" (.add64 (.fma64 (v# 4) (v# 2) (.neg64 (v# 0)))
+      (.add64 (.mul64 (v# 4) (v# 1)) (.mul64 (v# 3) (v# 2))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))))))))
+    (.tcons sb .tnil)
+
 /-- The kernel on `x` on top of the context: the tuple `(th, fl, sb)`. -/
 def e64KerIR (W : E64Words) {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64, .u64]) :=
   -- s
@@ -185,43 +203,30 @@ def e64KerIR (W : E64Words) {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64,
   (.let_ "z" (.sub64 (v# 1) (.sub64 (v# 0) (.f64 wSH64)))
   -- sb: [z, s, x]
   (.let_ "sb" (.bits64 (v# 1))
-  -- t0h, t0l, t1h, t1l: [sb, z, s, x]
+  -- [sb, z, s, x]
   (.note (.rem "th + tl = 2^(j/4096), j = k mod 4096, as the product of") <|
     .note (.rem "two double-double table entries (high and low 6 bits).") <|
-    .let_ "t0h" (tabIR W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR W.T1h (v# 2))
-  (.let_ "t1l" (tabIR W.T1l (v# 3))
-  -- th: [t1l, t1h, t0l, t0h, sb, z, s, x]
-  (.let_ "th" (.mul64 (v# 3) (v# 1))
-  -- tl: [th, t1l, t1h, t0l, t0h, sb, z, s, x]
-  (.let_ "tl" (.add64
-      (.fma64 (v# 4) (v# 2)
-        (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 4) (v# 1))
-        (.mul64 (v# 3) (v# 2))))
-  -- P: [tl, th, t1l, t1h, t0l, t0h, sb, z, s, x]
+    .unpack (names := ["th", "tl"]) (tab4096IR W (v# 0))
   (.note (.rem "P = (2^z - 1)/z; fl = th*z*P + tl.") <|
     .let_ "P" (.add64 (.f64 W.wC1)
-      (.add64 (.mul64 (v# 7)
+      (.add64 (.mul64 (v# 3)
           (.f64 W.wC2))
-        (.mul64 (.mul64 (v# 7)
-            (v# 7))
+        (.mul64 (.mul64 (v# 3)
+            (v# 3))
           (.add64 (.f64 W.wC3)
-            (.mul64 (v# 7)
+            (.mul64 (v# 3)
               (.f64 W.wC4))))))
-  -- [P, tl, th, t1l, t1h, t0l, t0h, sb, z, s, x]
   (.tcons (v# 2)
     (.tcons (.add64 (.mul64 (.mul64 (v# 2)
-        (v# 8))
+        (v# 4))
         (v# 0)) (v# 1))
-    (.tcons (v# 7) .tnil))))))))))))
+    (.tcons (v# 3) .tnil)))))))
 
 theorem e64KerIR_eval (W : E64Words) (pool : Nat → Binary32) {Γ : List Ty} (x : Binary64)
     (ρ : Env Γ) :
     (e64KerIR W).evalP pool (.cons x ρ) =
       ((e64Ker W x).1, (e64Ker W x).2.1, (e64Ker W x).2.2, ()) := by
-  simp only [e64KerIR, tabIR, Exp.evalP, Env.get]
+  simp only [e64KerIR, tab4096IR, tabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- `ofBits(bits(y) + ((sb >>> 12) <<< 52))`. -/

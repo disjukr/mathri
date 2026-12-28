@@ -989,8 +989,8 @@ def headerTypes : String := Id.run do
     out := out ++ s!"typedef int64_t mathri_i64x{L} __attribute__((vector_size({8 * L})));\n"
   return out ++ "#endif\n"
 
-/-- The expression without its `flag` nodes, outside the bodies of the functions it calls (which
-the scalar printer shares by name): the SPMD versions leave the exception flags unspecified, and
+/-- The expression without its `flag` nodes, in the inline functions it calls too but not in the cold
+ones (which the scalar printer shares by name): the SPMD versions leave the exception flags unspecified, and
 the analyses here (`cheap`, `chain`, `bound`, `mwidth`) see the program as it is without them. -/
 partial def dropFlags {Γ : List Ty} {t : Ty} : Exp Γ t → Exp Γ t
   | .flag _ _ e => dropFlags e
@@ -1048,7 +1048,9 @@ partial def dropFlags {Γ : List Ty} {t : Ty} : Exp Γ t → Exp Γ t
   | .tnil => .tnil
   | .tcons a b => .tcons (dropFlags a) (dropFlags b)
   | .unpack e body nms => .unpack (dropFlags e) (dropFlags body) nms
-  | .call name hint body args params => .call name hint body (dropFlags args) params
+  | .call name hint body args params =>
+    -- a cold function is the scalar one, called on each lane
+    .call name hint (if hint == .cold then body else dropFlags body) (dropFlags args) params
   | .prim p args => .prim p (dropFlags args)
   | .note n e => .note n (dropFlags e)
   | .fail args => .fail (dropFlags args)

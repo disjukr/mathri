@@ -4,6 +4,7 @@ without FMA, `e10nKer64` (`Mathri.Exp10.F64.NoFma.Kernel`), which keeps the boun
 -/
 module
 
+public import Mathri.Exp2.F64.NoFma
 public import Mathri.Exp10.F64.NoFma.Kernel
 public import Mathri.Exp10.F64.Spec
 
@@ -30,41 +31,19 @@ def e10nKer64IR (En : E10nWords) : Ker64IR := fun {_} =>
   (.note (.rem "T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.") <|
     .let_ "sb" (.bits64 (v# 3))
   -- t0h, t0l, t1h, t1l
-  (.let_ "t0h" (tabIR En.E.W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR En.E.W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR En.E.W.T1h (v# 2))
-  (.let_ "t1l" (tabIR En.E.W.T1l (v# 3))
-  -- a0 = hi(t0h, 27): [t1l, t1h, t0l, t0h, sb, z, …]
-  (.note (.rem "\nWithout FMA: split the high table words so that p = a0*b0 is exact,") <|
-    .note (.rem "then th + tl is the product of the two table entries.") <|
-    .let_ "a0" (hiIR (v# 3) 27)
-  -- b0 = hi(t1h, 26)
-  (.let_ "b0" (hiIR (v# 2) 26)
-  -- p: [b0, a0, t1l, t1h, t0l, t0h, …]
-  (.let_ "p" (.mul64 (v# 1) (v# 0))
-  -- u: [p, b0, a0, t1l, t1h, t0l, t0h, …]
-  (.let_ "u" (.add64 (.add64 (.mul64 (v# 2) (.sub64 (v# 4) (v# 1)))
-        (.mul64 (.sub64 (v# 6) (v# 2)) (v# 4)))
-      (.add64 (.mul64 (v# 6) (v# 3)) (.mul64 (v# 5) (v# 4))))
-  -- th: [u, p, …]
-  (.let_ "th" (.add64 (v# 1) (v# 0))
-  -- tl: [th, u, p, …]
-  (.let_ "tl" (.add64 (.sub64 (v# 2) (v# 0)) (v# 1))
-  -- P: [tl, th, u, p, b0, a0, t1l, t1h, t0l, t0h, sb, z, …]
+  (.unpack (names := ["th", "tl"]) (tab4096NIR En.E.W (v# 0))
   (.note (.rem "P is about (10^z - 1)/z.") <|
-    .let_ "P" (.add64 (.f64 En.E.wC1) (.mul64 (v# 11) (.add64 (.f64 En.E.wC2)
-      (.mul64 (v# 11) (.add64 (.f64 En.E.wC3) (.mul64 (v# 11) (.f64 En.E.wC4)))))))
-  -- w = z·P: [P, tl, th, …, sb, z, …]
-  (.let_ "w" (.mul64 (v# 12) (v# 0))
-  -- [w, P, tl, th, …, sb, …]
+    .let_ "P" (.add64 (.f64 En.E.wC1) (.mul64 (v# 3) (.add64 (.f64 En.E.wC2)
+      (.mul64 (v# 3) (.add64 (.f64 En.E.wC3) (.mul64 (v# 3) (.f64 En.E.wC4)))))))
+  (.let_ "w" (.mul64 (v# 4) (v# 0))
   (.note (.rem "Return (th, fl, sb): th + fl is about the value before scaling by 2^ie.") <|
     .tcons (v# 3)
     (.tcons (.add64 (.mul64 (v# 3) (v# 0)) (.add64 (v# 2) (.mul64 (v# 2) (v# 0))))
-    (.tcons (v# 12) .tnil)))))))))))))))))))
+    (.tcons (v# 4) .tnil))))))))))
 
 theorem e10nKer64IR_Eval (En : E10nWords) : Ker64IR.Eval (e10nKer64IR En) (e10nKer64 En) := by
   intro pool Γ x ρ
-  simp only [e10nKer64IR, hiIR, tabIR, Exp.evalP, Env.get]
+  simp only [e10nKer64IR, tab4096NIR, hiIR, tabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- `p0` without FMA. -/

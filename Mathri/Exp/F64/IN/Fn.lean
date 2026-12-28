@@ -24,7 +24,7 @@ module
 
 public import Mathri.Exp.F64.Fn
 public import Mathri.Exp2.F64.IN.Fn
-public import Mathri.F64.Dekker
+public import Mathri.F64.TwoProd
 
 @[expose] public section
 
@@ -76,28 +76,17 @@ def expInF (nf : Bool) (ker : Ker64) (acc : BitVec 64 → Binary64) : Binary64 �
 
 /-! ## The program -/
 
-/-- Dekker's square of `a`, given `p = a·a`, in a context `[p, a, …]`: `dkE a`. -/
-def dkIR {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
-  -- ah: [ah, p, a]
-  .note (.rem "Dekker's exact square without FMA: a = ah + al, ah rounded to 26 bits.") <|
-  .let_ "ah" (.ofBits64 (.shl (.shr (.iadd (.bits64 (v# 1)) (.word 0x4000000#64)) 27) 27))
-  -- al: [al, ah, p, a]
-  (.let_ "al" (.sub64 (v# 2) (v# 0))
-    (.add64 (.add64 (.sub64 (.mul64 (v# 1) (v# 1)) (v# 2))
-        (.mul64 (.add64 (v# 1) (v# 1)) (v# 0)))
-      (.mul64 (v# 0) (v# 0))))
-
 /-- `a² - p` in a context `[p, a, …]` (`sqErrF`). -/
 def sqErrIR {Γ : List Ty} : Bool → Exp (.f64 :: .f64 :: Γ) .f64
   | false => .fma64 (v# 1) (v# 1) (.neg64 (v# 0))
-  | true => dkIR
+  | true => dkSqCall (v# 1) (v# 0)
 
 private theorem sqErrIR_eval {Γ : List Ty} (nf : Bool) (a : Binary64) (ρ : Env Γ) :
     (sqErrIR nf).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons (a * a) (.cons a ρ)) =
       sqErrF nf a (a * a) := by
   cases nf
   · simp only [sqErrIR, sqErrF, Exp.evalP, Env.get]
-  · simp only [sqErrIR, sqErrF, dkIR, Exp.evalP, Env.get]
+  · simp only [sqErrIR, sqErrF, dkSqCall, dkSqIR, Exp.evalP, Env.pushT, Env.get]
     rfl
 
 /-- The tiny path, in the context `[x, ax, ux, x]`. -/

@@ -50,7 +50,7 @@ theorem sqErrIR_eval (nf : Bool) (a p : Exp Γ .f64) {A : Binary64}
   subst ha
   cases nf
   · simp only [sqErrIR, sqErr, Exp.evalP, hp]
-  · exact dkCall_eval a p ρ hp
+  · exact dkSqCall_eval a p _ ρ hp
 
 theorem rhoIR_eval (nf : Bool) (a r : Exp Γ .f64) {A R : Binary64}
     (ha : a.evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ = A)
@@ -60,7 +60,7 @@ theorem rhoIR_eval (nf : Bool) (a r : Exp Γ .f64) {A R : Binary64}
   cases nf
   · rfl
   · simp only [rhoIR, rhoF, Exp.evalP]
-    rw [dkCall_eval a (.mul64 a a) ρ rfl]
+    rw [dkSqCall_eval a (.mul64 a a) _ ρ rfl]
 
 /-- The rest of the sum of the squares, as the kernels write it. -/
 theorem sqE_eval (nf : Bool) {X Y : Binary64} {vX vY vP vQ vr : Exp Γ .f64}

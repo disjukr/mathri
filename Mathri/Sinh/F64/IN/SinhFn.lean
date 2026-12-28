@@ -126,7 +126,7 @@ theorem chBigInIR_dk_eval {kerIR : Ker64IR} {ker : Ker64} (hk : kerIR.Eval ker) 
     (chBigInIRG kerIR dkLoIR (Γ := Γ)).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
       chBigInK ker dkE a := by
   unfold Ker64IR.Eval at hk
-  simp only [chBigInIRG, dkLoIR, nfDkCall, nfDkIR, chBigInK, zStepWF, stepZ, chScaleK, Exp.evalP,
+  simp only [chBigInIRG, dkLoIR, dkSqCall, dkSqIR, chBigInK, zStepWF, stepZ, chScaleK, Exp.evalP,
     hk, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq, Mathri.Sin.mask_ofNat]
   rfl
 

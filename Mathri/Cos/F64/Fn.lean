@@ -179,9 +179,8 @@ theorem d1PHIR_eval_ux {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: 
       if ux.toNat < (0x8000000000000000#64).toNat then
         ker (d1PHR x).1 (d1PHR x).2.1 (d1PHR x).2.2
       else -ker (d1PHR x).1 (d1PHR x).2.1 (d1PHR x).2.2 := by
-  simp only [d1PHIR, Exp.evalP, Env.get, decide_eq_true_eq]
+  simp only [d1PHIR, d1PHRIR_eval, Exp.evalP, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq]
   rw [hk]
-  rfl
 
 /-- The whole program, for a Cody–Waite program (with its kernel) and a kernel program: the `sin`
 family's dispatch with `ax` in both word slots, and `1` below `2^-27`. -/

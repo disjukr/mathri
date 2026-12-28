@@ -81,45 +81,30 @@ def a2IR (W : E64Words) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- t0h, t0l, t1h, t1l: [sb, z, …]
   (.note (.rem "2^(j/4096) as the product of two double-double table entries,") <|
     .note (.rem "T0 for the high 6 bits of j and T1 for the low 6 bits.") <|
-    .let_ "t0h" (tabIR W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR W.T1h (v# 2))
-  (.let_ "t1l" (tabIR W.T1l (v# 3))
-  -- th: [t1l, t1h, t0l, t0h, sb, z, …]
-  (.note (.rem "th + tl = T0 * T1.") <|
-    .let_ "th" (.mul64 (v# 3) (v# 1))
-  -- tl: [th, t1l, t1h, t0l, t0h, sb, z, …]
-  (.let_ "tl" (.add64 (.fma64 (v# 4) (v# 2) (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 4) (v# 1)) (.mul64 (v# 3) (v# 2))))
-  -- P: [tl, th, t1l, t1h, t0l, t0h, sb, z, …]
+    .unpack (names := ["th", "tl"]) (tab4096IR W (v# 0))
   (.note (.rem "P = (2^z - 1)/z, fl = th*z*P + tl, so that") <|
     .note (.rem "th + fl approximates 2^(j/4096) * 2^z.") <|
     .let_ "P" (.add64 (.f64 W.wC1)
-      (.add64 (.mul64 (v# 7) (.f64 W.wC2))
-        (.mul64 (.mul64 (v# 7) (v# 7)) (.add64 (.f64 W.wC3) (.mul64 (v# 7) (.f64 W.wC4))))))
-  -- fl: [P, tl, th, t1l, t1h, t0l, t0h, sb, z, …]
-  (.let_ "fl" (.add64 (.mul64 (.mul64 (v# 2) (v# 8)) (v# 0)) (v# 1))
-  -- e: [fl, P, tl, th, t1l, t1h, t0l, t0h, sb, …]
+      (.add64 (.mul64 (v# 3) (.f64 W.wC2))
+        (.mul64 (.mul64 (v# 3) (v# 3)) (.add64 (.f64 W.wC3) (.mul64 (v# 3) (.f64 W.wC4))))))
+  (.let_ "fl" (.add64 (.mul64 (.mul64 (v# 2) (v# 4)) (v# 0)) (v# 1))
   (.note (.rem "Test: round th + (fl - e) and th + (fl + e), e = th*2^-61. If they differ") <|
     .note (.rem "return NaN (the caller then takes another path), else scale by 2^(k div 4096).") <|
     .let_ "e" (.mul64 (v# 3) (.f64 wE61))
-  -- lb: [e, fl, P, tl, th, t1l, t1h, t0l, t0h, sb, …]
   (.let_ "lb" (.add64 (v# 4) (.sub64 (v# 1) (v# 0)))
-  -- ub: [lb, e, fl, P, tl, th, t1l, t1h, t0l, t0h, sb, …]
   (.let_ "ub" (.add64 (v# 5) (.add64 (v# 2) (v# 1)))
-  -- [ub, lb, e, fl, P, tl, th, t1l, t1h, t0l, t0h, sb, …]
     (.ite (.ult (.word 0#64) (.xor (.bits64 (v# 1)) (.bits64 (v# 0))))
       (.ofBits64 (.word 0x7ff8000000000000#64))
-      (scaleIR (v# 1) (v# 11))))))))))))))))
+      (scaleIR (v# 1) (v# 7)))))))))))
 
 /-- The program, named `name`. -/
 def a2Fn (W : E64Words) (name : String) : Fn1D := ⟨name, a2IR W⟩
 
 theorem a2Fn_runM (W : E64Words) (name : String) (m : Mode) (x : Binary64) :
     (a2Fn W name).runM m x = a2F W m x := by
-  unfold a2Fn a2F acTest a2Ker a2Fl a2P acTT a2SB a2Z a2Kd a2S Fn1D.runM a2IR tabIR scaleIR
+  unfold a2Fn a2F acTest a2Ker a2Fl a2P acTT a2SB a2Z a2Kd a2S Fn1D.runM a2IR tab4096IR tabIR scaleIR
     scaleF
-  simp only [Exp.evalM, Env.get, decide_eq_true_eq]
+  simp only [Exp.evalM, Env.pushT, Env.get, decide_eq_true_eq]
   rfl
 
 end Mathri.Exp2

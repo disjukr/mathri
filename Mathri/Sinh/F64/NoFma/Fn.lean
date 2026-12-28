@@ -3,7 +3,7 @@ The FMA-free binary64 `cosh`, `sinh` and `tanh` (`p0`) as MathriIR programs, on 
 binary64 `exp` without FMA (`Mathri.Exp.efnKer64IR`): the programs of `Mathri.Sinh.F64.Fn`,
 `SinhFn` and `TanhFn` with
 
-* `lo = th² - RN(th²)` of the big path by Dekker's square (`Mathri.F64.dkE`, `nfDkCall`);
+* `lo = th² - RN(th²)` of the big path by Dekker's square (`Mathri.F64.dkE`, `dkSqCall`);
 * `tanh`'s polynomial by Horner's scheme with each `fma(z, h, c)` as `z·h + c`, and
   `y = a + a·(z·h)` (`Mathri.Sinh.nfThPolyF`);
 * `tanh`'s remainder `r = nh - q0·dh` by the split product (`Mathri.Sinh.nfRem`).
@@ -17,28 +17,13 @@ public import Mathri.Sinh.F64.NoFma.Div
 public import Mathri.Sinh.F64.NoFma.Poly
 public import Mathri.Sinh.F64.SinhFn
 public import Mathri.Exp.F64.NoFma
-public import Mathri.F64.Dekker
+public import Mathri.F64.TwoProd
 
 @[expose] public section
 
 namespace Mathri.Sinh
 
 open Mathri.IR Mathri.Exp Mathri.Exp2 Mathri.F64 Mathri.NoFma FloatLib.Floats
-
-/-- Dekker's square of `a`, given `p = a·a`, in a context `[p, a, …]`: `dkE a`. -/
-def nfDkIR {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
-  -- ah: [ah, p, a]
-  .note (.rem "Dekker's square: split a into ah (26 bits) + al, return the rounding error lo =") <|
-  .note (.rem "a*a - p of p = a*a without FMA.") <|
-  .let_ "ah" (.ofBits64 (.shl (.shr (.iadd (.bits64 (v# 1)) (.word 0x4000000#64)) 27) 27))
-  -- al: [al, ah, p, a]
-  (.let_ "al" (.sub64 (v# 2) (v# 0))
-    (.add64 (.add64 (.sub64 (.mul64 (v# 1) (v# 1)) (v# 2)) (.mul64 (.add64 (v# 1) (v# 1)) (v# 0)))
-      (.mul64 (v# 0) (v# 0))))
-
-/-- `nfDkIR` at `a`, `p`, inline. -/
-def nfDkCall {Γ : List Ty} (a p : Exp Γ .f64) : Exp Γ .f64 :=
-  .unpack (ts := [.f64, .f64]) (names := ["a", "p"]) (.tcons a (.tcons p .tnil)) nfDkIR
 
 /-- The remainder `nh - q0·dh` without FMA (`nfRem`), in a context `[q0, dl, nl, dh, nh, …]`. -/
 def nfRemIR {Γ : List Ty} : Exp (.f64 :: .f64 :: .f64 :: .f64 :: .f64 :: Γ) .f64 :=
@@ -106,7 +91,7 @@ def nfChBigIR (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
    .note (.rem "square).") <|
    .let_ "hi" (.mul64 (.var (.succ (.succ .zero))) (.var (.succ (.succ .zero))))
   -- [lo, hi, sb, fl, th, …]
-  (.let_ "lo" (nfDkCall (.var (.succ (.succ (.succ .zero)))) (.var .zero))
+  (.let_ "lo" (dkSqCall (.var (.succ (.succ (.succ .zero)))) (.var .zero))
   -- [m, lo, hi, sb, fl, th, …]
   (.let_ "m" (.mul64 (.var (.succ (.succ (.succ .zero)))) (.add64 (.add64 (.var (.succ (.succ (.succ (.succ .zero))))) (.var (.succ (.succ (.succ (.succ .zero)))))) (.var (.succ (.succ (.succ .zero))))))
   -- [K, m, lo, hi, sb, fl, th, …]
@@ -189,12 +174,6 @@ end
 
 /-! ## Runs -/
 
-private theorem nfDkCall_eval (pool : Nat → Binary32) {Γ : List Ty} (a p : Exp Γ .f64) (ρ : Env Γ)
-    (hp : p.evalP pool ρ = a.evalP pool ρ * a.evalP pool ρ) :
-    (nfDkCall a p).evalP pool ρ = dkE (a.evalP pool ρ) := by
-  simp only [nfDkCall, nfDkIR, Exp.evalP, Env.pushT, hp]
-  rfl
-
 private theorem nfThPolyIR_eval (pool : Nat → Binary32) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
     (nfThPolyIR (Γ := Γ)).evalP pool (.cons a ρ) = nfThPolyF a := by
   simp only [nfThPolyIR, nfThH3IR, Exp.evalP, Env.get]
@@ -212,7 +191,7 @@ private theorem nfChBigIR_eval (En : E64enWords) (pool : Nat → Binary32) {Γ :
     (ρ : Env Γ) : (nfChBigIR En).evalP pool (.cons a ρ) = chBigK (efnKer64 En) dkE a := by
   have hk := efnKer64IR_Eval En
   unfold Ker64IR.Eval at hk
-  simp only [nfChBigIR, nfDkCall, nfDkIR, Exp.evalP, hk, Env.pushT, List.reverseAux, Env.get]
+  simp only [nfChBigIR, dkSqCall, dkSqIR, Exp.evalP, hk, Env.pushT, List.reverseAux, Env.get]
   rfl
 
 private theorem nfShMidIR_eval (En : E64enWords) (pool : Nat → Binary32) {Γ : List Ty} (a : Binary64)

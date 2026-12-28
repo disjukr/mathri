@@ -146,7 +146,8 @@ theorem endsSIR_evalM {Γ : List Ty} (pool : Nat → Binary32) (c : Binary64) (e
     (ρ : Env Γ) :
     endsSIR.evalM .nearest pool (.cons e (.cons c ρ)) =
       ((endsSF c e).1, (endsSF c e).2, ()) := by
-  simp only [endsSIR, endsSF, Exp.evalM, Env.get]
+  simp only [endsSIR, endsSF, Exp.evalM, Env.pushT, Env.get]
+  rfl
 
 theorem erfInG_evalM (K : Exp [.u64, .u64, .f64] (.tup [.f64, .f64])) (B : Exp [.f64] .u64)
     (zE : List (BitVec 64)) (Ks : ℕ) (kp : Binary64 → Binary64 × Binary64)

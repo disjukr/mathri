@@ -92,9 +92,8 @@ theorem nfPHIR_eval_ux {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: 
       if ux.toNat < (0x8000000000000000#64).toNat then
         ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2
       else -ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2 := by
-  simp only [nfPHIR, Exp.evalP, Env.get, decide_eq_true_eq]
+  simp only [nfPHIR, nfPHRIR_eval, Exp.evalP, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq]
   rw [hk]
-  rfl
 
 /-- The whole program, for a kernel program: `nfIR` with `ax` in both word slots, and `1` below
 `2^-26`. -/

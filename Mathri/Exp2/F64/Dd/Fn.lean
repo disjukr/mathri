@@ -144,23 +144,13 @@ def ddExp2IR (E : E64Words) (Q : DdWords) {Γ : List Ty} :
   -- t0h: [ol2, cl0, ol, oe, oh, pl2, pl, ph, l1, h1, l2, h2, l0, t, rl, bb, rh, rh0, sb(18)]
   (.note (.rem "2^(j/4096) as the product of the table entries for") <|
     .note (.rem "the high and low 6 bits of j, both double-doubles.") <|
-    .let_ "t0h" (tabIR E.T0h (.shr (v# 18) 6))
-  (.let_ "t0l" (tabIR E.T0l (.shr (v# 19) 6))
-  (.let_ "t1h" (tabIR E.T1h (v# 20))
-  (.let_ "t1l" (tabIR E.T1l (v# 21))
-  -- th: [t1l, t1h, t0l, t0h, ol2, cl0, ol, oe, oh, …]
-  (.let_ "th" (.mul64 (v# 3) (v# 1))
-  -- tl: [th, t1l, t1h, t0l, t0h, …]
-  (.let_ "tl" (.add64 (.fma64 (v# 4) (v# 2) (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 4) (v# 1)) (.mul64 (v# 3) (v# 2))))
-  -- Rh: [tl, th, t1l, t1h, t0l, t0h, ol2, cl0, ol, oe, oh(10), …]
+    .unpack (names := ["th", "tl"]) (tab4096IR E (v# 18))
   (.note (.rem "Result Rh + Rl = (th + tl) * (oh + ol2), and sb for the exponent.") <|
-    .let_ "Rh" (.mul64 (v# 1) (v# 10))
-  -- [Rh, tl, th, t1l, t1h, t0l, t0h, ol2(7), cl0, ol, oe, oh(11), …, sb(25)]
+    .let_ "Rh" (.mul64 (v# 1) (v# 6))
   (.tcons (v# 0)
-    (.tcons (.add64 (.fma64 (v# 2) (v# 11) (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 2) (v# 7)) (.mul64 (v# 1) (v# 11))))
-    (.tcons (v# 25) .tnil))))))))))))))))))))))))))))
+    (.tcons (.add64 (.fma64 (v# 2) (v# 7) (.neg64 (v# 0)))
+      (.add64 (.mul64 (v# 2) (v# 3)) (.mul64 (v# 1) (v# 7))))
+    (.tcons (v# 21) .tnil)))))))))))))))))))))))
 
 /-- **`ddRoundW`** on `[Xh, Xl, w]`. -/
 def ddRoundIR (E : E64Words) (Q : DdWords) {Γ : List Ty} :

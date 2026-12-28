@@ -97,39 +97,25 @@ def efKer64IR (E : E64eWords) : Ker64IR := fun {_} =>
   (.note (.rem "T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.") <|
     .let_ "sb" (.bits64 (v# 3))
   -- t0h, t0l, t1h, t1l: [sb, z, …]
-  (.let_ "t0h" (tabIR E.W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR E.W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR E.W.T1h (v# 2))
-  (.let_ "t1l" (tabIR E.W.T1l (v# 3))
-  -- th: [t1l, t1h, t0l, t0h, sb, z, …]
-  (.let_ "th" (.mul64 (v# 3) (v# 1))
-  -- tl: [th, t1l, t1h, t0l, t0h, sb, z, …]
-  (.let_ "tl" (.add64
-      (.fma64 (v# 4) (v# 2)
-        (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 4) (v# 1))
-        (.mul64 (v# 3) (v# 2))))
-  -- q: [tl, th, t1l, t1h, t0l, t0h, sb, z, …]
+  (.unpack (names := ["th", "tl"]) (tab4096IR E.W (v# 0))
   (.note (.rem "q is about (e^z - 1 - z)/z.") <|
-    .let_ "q" (.mul64 (v# 7)
+    .let_ "q" (.mul64 (v# 3)
       (.add64 (.f64 E.wC2)
-        (.mul64 (v# 7)
+        (.mul64 (v# 3)
           (.add64 (.f64 E.wC3)
-            (.mul64 (v# 7)
+            (.mul64 (v# 3)
               (.f64 E.wC4))))))
-  -- tz: [q, tl, th, t1l, t1h, t0l, t0h, sb, z, …]
   (.let_ "tz" (.mul64 (v# 2)
-      (v# 8))
-  -- [tz, q, tl, th, t1l, t1h, t0l, t0h, sb, …]
+      (v# 4))
   (.note (.rem "Return (th, fl, sb): th + fl is about the value before scaling by 2^ie.") <|
     .tcons (v# 3)
     (.tcons (.add64 (.fma64 (v# 0) (v# 1) (v# 0))
         (v# 2))
-    (.tcons (v# 8) .tnil)))))))))))))))
+    (.tcons (v# 4) .tnil))))))))))
 
 theorem efKer64IR_Eval (E : E64eWords) : Ker64IR.Eval (efKer64IR E) (efKer64 E) := by
   intro pool Γ x ρ
-  simp only [efKer64IR, tabIR, Exp.evalP, Env.get]
+  simp only [efKer64IR, tab4096IR, tabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- `p0` as a function. -/

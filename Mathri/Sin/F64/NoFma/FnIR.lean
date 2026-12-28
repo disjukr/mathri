@@ -43,9 +43,9 @@ theorem nfKerIR_eval (ws : List (BitVec 64)) : D1KerIR (nfKerIR ws) (nfKer ws) :
   intro Γ i rh rl ρ
   simp only [nfKerIR, Exp.evalP, Env.get, nfKer, nfKS, hi, hiWord]
 
-/-- Payne–Hanek without FMA, then the kernel and the sign, in the context `[ax, ux, x]` with
-`ax = ux & 0x7fff…`, `ux = bits(x)`. -/
-def nfPHIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : Exp [.u64, .u64, .f64] .f64 :=
+/-- Payne–Hanek without FMA (`nfPHR`), as the inline C function `trig64_ph_nofma`, in the context `[ax, …]`. -/
+def nfPHRIR {Γ : List Ty} : Exp (.u64 :: Γ) (.tup [.u32, .f64, .f64]) :=
+  .call (ps := [.u64]) (params := ["ax"]) "trig64_ph_nofma" .hot (
   .note (.rem "\nPayne-Hanek reduction. |x| = m*2^(e - 1075), and only a 192-bit window W of B = 2^1162/pi matters for x*128/pi mod 256: B shifted right by sft = 2046 - e.") <|
   .let_ "sft" (.isub (.word (0x7fe#64)) (.shr (v# 0) 52))
   (.let_ "q" (.trunc (.shr (v# 0) 5))
@@ -109,9 +109,25 @@ def nfPHIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : 
   (.let_ "i" (.trunc (.shr (v# 11) 56))
   (.let_ "rh" (.add64 (v# 2) (v# 1))
   (.let_ "rl" (.add64 (.add64 (.sub64 (v# 3) (v# 0)) (v# 2)) (.mul64 (v# 5) (.f64 wQ1)))
+    (.tcons (v# 2) (.tcons (v# 1) (.tcons (v# 0) .tnil))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (.tcons (v# 0) .tnil)
+
+set_option maxRecDepth 100000 in
+theorem nfPHRIR_eval {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
+    (nfPHRIR (Γ := Γ)).evalP (fun w => ExecFloat.Binary.ofNatBits w)
+      (.cons (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64) ρ) =
+      ((nfPHR x).1, (nfPHR x).2.1, (nfPHR x).2.2, ()) := by
+  simp only [nfPHRIR, Exp.evalP, Env.pushT, Env.get]
+  rfl
+
+/-- Payne–Hanek without FMA, then the kernel and the sign, in the context `[ax, ux, x]` with
+`ax = ux & 0x7fff…`, `ux = bits(x)`. -/
+def nfPHIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : Exp [.u64, .u64, .f64] .f64 :=
+  .unpack (names := ["i", "rh", "rl"]) nfPHRIR
   (.let_ "y" (kerIR)
+    -- [y, rl, rh, i, ax, ux, x]
     (.note (.rem "The kernel ran on the reduction of |x|: negate for x < 0.") <|
-      (.ite (.ult (v# 55) (.word (0x8000000000000000#64))) (v# 0) (.neg64 (v# 0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+      (.ite (.ult (v# 5) (.word (0x8000000000000000#64))) (v# 0) (.neg64 (v# 0)))))
 
 set_option maxRecDepth 100000 in
 theorem nfPHIR_eval {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64} {ker : BitVec 32 → Binary64 → Binary64 → Binary64} (hk : D1KerIR kerIR ker) (x : Binary64) :
@@ -121,9 +137,8 @@ theorem nfPHIR_eval {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ)
       if (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)).toNat < (0x8000000000000000#64).toNat then
         ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2
       else -ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2 := by
-  simp only [nfPHIR, Exp.evalP, Env.get, decide_eq_true_eq]
+  simp only [nfPHIR, nfPHRIR_eval, Exp.evalP, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq]
   rw [hk]
-  rfl
 
 /-- The whole program, for a kernel program. -/
 def nfIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) : Exp [.f64] .f64 :=

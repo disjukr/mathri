@@ -646,15 +646,38 @@ def dkPIR {Γ : List Mathri.IR.Ty} : Mathri.IR.Exp (.f64 :: .f64 :: .f64 :: Γ) 
         (.add64 (.mul64 (v# 3) (v# 0)) (.mul64 (v# 1) (v# 2))))
       (.mul64 (v# 1) (v# 0))))))
 
-/-- `dkPIR` at `a`, `b`, `p`, inline. -/
+/-- `dkPIR` at `a`, `b`, `p`, as the inline C function `two_prod_err`. -/
 def dkPCall {Γ : List Mathri.IR.Ty} (a b p : Mathri.IR.Exp Γ .f64) : Mathri.IR.Exp Γ .f64 :=
-  .unpack (ts := [.f64, .f64, .f64]) (names := ["a", "b", "p"])
-    (.tcons a (.tcons b (.tcons p .tnil))) dkPIR
+  .call (ps := [.f64, .f64, .f64]) (params := ["a", "b", "p"]) "two_prod_err" .hot dkPIR
+    (.tcons a (.tcons b (.tcons p .tnil)))
 
 theorem dkPCall_eval {Γ : List Mathri.IR.Ty} (a b p : Mathri.IR.Exp Γ .f64) (pool : Nat → Binary32)
     (ρ : Mathri.IR.Env Γ) :
     (dkPCall a b p).evalP pool ρ = dkP (a.evalP pool ρ) (b.evalP pool ρ) (p.evalP pool ρ) := by
   simp only [dkPCall, dkPIR, Mathri.IR.Exp.evalP, Mathri.IR.Env.pushT]
+  rfl
+
+/-- Dekker's square of `a`, given `p = a·a`, in a context `[p, a, …]`: `dkE a`. -/
+def dkSqIR {Γ : List Mathri.IR.Ty} : Mathri.IR.Exp (.f64 :: .f64 :: Γ) .f64 :=
+  -- ah: [ah, p, a]
+  .note (.rem "Dekker's square without FMA: the error a^2 - p of p = RN(a^2). a is split into a") <|
+  .note (.rem "26-bit head ah and the tail al.") <|
+  .let_ "ah" (.ofBits64 (.shl (.shr (.iadd (.bits64 (v# 1)) (.word 0x4000000#64)) 27) 27))
+  -- al: [al, ah, p, a]
+  (.let_ "al" (.sub64 (v# 2) (v# 0))
+    (.add64 (.add64 (.sub64 (.mul64 (v# 1) (v# 1)) (v# 2))
+        (.mul64 (.add64 (v# 1) (v# 1)) (v# 0)))
+      (.mul64 (v# 0) (v# 0))))
+
+/-- `dkSqIR` at `a`, `p`, as the inline C function `two_sqr_err`. -/
+def dkSqCall {Γ : List Mathri.IR.Ty} (a p : Mathri.IR.Exp Γ .f64) : Mathri.IR.Exp Γ .f64 :=
+  .call (ps := [.f64, .f64]) (params := ["a", "p"]) "two_sqr_err" .hot dkSqIR
+    (.tcons a (.tcons p .tnil))
+
+theorem dkSqCall_eval {Γ : List Mathri.IR.Ty} (a p : Mathri.IR.Exp Γ .f64) (pool : Nat → Binary32)
+    (ρ : Mathri.IR.Env Γ) (hp : p.evalP pool ρ = a.evalP pool ρ * a.evalP pool ρ) :
+    (dkSqCall a p).evalP pool ρ = dkE (a.evalP pool ρ) := by
+  simp only [dkSqCall, dkSqIR, Mathri.IR.Exp.evalP, Mathri.IR.Env.pushT, hp]
   rfl
 
 end Mathri.F64

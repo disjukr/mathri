@@ -92,9 +92,9 @@ def acKerNfIR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64, .u64]) :=
 theorem acKerNfIR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
     acKerNfIR.evalM m pool (.cons x ρ) =
       ((acKerNf m x).1, (acKerNf m x).2.1, (acKerNf m x).2.2, ()) := by
-  unfold acKerNfIR efnKer64IR acKerNf acnFl acnQ acnTT acnU acnP acnSB acnZ acnZh acnKd acnS tabIR
+  unfold acKerNfIR efnKer64IR acKerNf acnFl acnQ acnTT acnU acnP acnSB acnZ acnZh acnKd acnS tab4096NIR tabIR
     hiIR
-  simp only [Exp.evalM, Env.get]
+  simp only [Exp.evalM, Env.pushT, Env.get]
   rfl
 
 end Mathri.Exp

@@ -15,6 +15,7 @@ open Mathri.IR FloatLib.Floats
 
 /-- The ends from `[e, c, …]` (`endsSF`). -/
 def endsSIR {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .u64]) (params := ["c", "e"]) "ends64" .hot (
   -- wc: [wc, e, c]
   .note (.rem "Ends [lo, hi] around c from the sign word e of h - c (h: the exact value): c and") <|
   .note (.rem "its neighbour toward h, both c if h = c.") <|
@@ -26,11 +27,13 @@ def endsSIR {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
   -- m: [m, dn, nz, wc, e, c]
   (.let_ "m" (.isub (.word 0#64) (.shr (v# 2) 63))
     (.tcons (.ofBits64 (.isub (v# 3) (.isub (.xor (v# 1) (v# 0)) (v# 0))))
-      (.tcons (.ofBits64 (.iadd (v# 3) (.isub (.xor (.isub (v# 2) (v# 1)) (v# 0)) (v# 0)))) .tnil)))))
+      (.tcons (.ofBits64 (.iadd (v# 3) (.isub (.xor (.isub (v# 2) (v# 1)) (v# 0)) (v# 0)))) .tnil))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 theorem endsSIR_eval {Γ : List Ty} (c : Binary64) (e : BitVec 64) (ρ : Env Γ) :
     endsSIR.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons e (.cons c ρ)) =
       ((endsSF c e).1, (endsSF c e).2, ()) := by
-  simp only [endsSIR, endsSF, Exp.evalP, Env.get]
+  simp only [endsSIR, endsSF, Exp.evalP, Env.pushT, Env.get]
+  rfl
 
 end Mathri.F64

@@ -32,27 +32,19 @@ def kerIR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64, .u64]) :=
   (.let_ "sb" (.bits64 (v# 1))
   (.note (.rem "2^(j/4096) as the product of two double-double table entries,") <|
     .note (.rem "T0 for the high 6 bits of j and T1 for the low 6 bits.") <|
-    .let_ "t0h" (tabIR W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR W.T1h (v# 2))
-  (.let_ "t1l" (tabIR W.T1l (v# 3))
-  (.note (.rem "th + tl = T0 * T1.") <|
-    .let_ "th" (.mul64 (v# 3) (v# 1))
-  (.let_ "tl" (.add64 (.fma64 (v# 4) (v# 2) (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 4) (v# 1)) (.mul64 (v# 3) (v# 2))))
+    .unpack (names := ["th", "tl"]) (tab4096IR W (v# 0))
   (.note (.rem "P = (2^z - 1)/z, fl = th*z*P + tl, so that") <|
     .note (.rem "th + fl approximates 2^(j/4096) * 2^z.") <|
     .let_ "P" (.add64 (.f64 W.wC1)
-      (.add64 (.mul64 (v# 7) (.f64 W.wC2))
-        (.mul64 (.mul64 (v# 7) (v# 7)) (.add64 (.f64 W.wC3) (.mul64 (v# 7) (.f64 W.wC4))))))
-  (.let_ "fl" (.add64 (.mul64 (.mul64 (v# 2) (v# 8)) (v# 0)) (v# 1))
-  -- [fl, p, tl, th, t1l, t1h, t0l, t0h, sb, …]
-    (.tcons (v# 3) (.tcons (v# 0) (.tcons (v# 8) .tnil)))))))))))))
+      (.add64 (.mul64 (v# 3) (.f64 W.wC2))
+        (.mul64 (.mul64 (v# 3) (v# 3)) (.add64 (.f64 W.wC3) (.mul64 (v# 3) (.f64 W.wC4))))))
+  (.let_ "fl" (.add64 (.mul64 (.mul64 (v# 2) (v# 4)) (v# 0)) (v# 1))
+    (.tcons (v# 3) (.tcons (v# 0) (.tcons (v# 4) .tnil))))))))
 
 theorem kerIR_eval : KerEval (Mathri.Exp2.a2Ker Mathri.Exp2.F64.Data.W) kerIR := by
   intro m pool Γ x ρ
-  unfold kerIR a2Ker a2Fl a2P acTT a2SB a2Z a2Kd a2S tabIR
-  simp only [Exp.evalM, Env.get]
+  unfold kerIR a2Ker a2Fl a2P acTT a2SB a2Z a2Kd a2S tab4096IR tabIR
+  simp only [Exp.evalM, Env.pushT, Env.get]
   rfl
 
 private theorem lam_bounds :

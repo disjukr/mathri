@@ -1,11 +1,12 @@
 /-
 The kernel of the correctly rounded binary64 `hypot` as a program (`hkIR`), with FMA or without
 (`nf`), and its run (`hkCall_eval`): the steps of `Mathri.Hypot.F64.CR.Root`, Dekker's square
-(`dkIR`) inline where there is no FMA, and the midpoint test `hypot_hard`
+(`Mathri.F64.dkSqIR`) inline where there is no FMA, and the midpoint test `hypot_hard`
 (`Mathri.Hypot.F64.CR.HardFn`) as a cold function.
 -/
 module
 
+public import Mathri.F64.TwoProd
 public import Mathri.Hypot.F64.CR.HardFn
 
 @[expose] public section
@@ -14,33 +15,15 @@ namespace Mathri.Hypot.F64
 
 open Mathri.IR Mathri.Hypot Mathri.F64 FloatLib.Floats
 
-/-- Dekker's square of `a`, given `p = a·a`, in a context `[p, a, …]`: `dkE a`. -/
-def dkIR {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
-  -- ah: [ah, p, a]
-  .note (.rem
-    "Dekker square without FMA: the exact error a^2 - p of p = a*a.") <|
-  .note (.rem
-    "ah has 26 significant bits, al = a - ah.") <|
-  .let_ "ah" (.ofBits64 (.shl (.shr (.iadd (.bits64 (v# 1)) (.word 0x4000000#64)) 27) 27))
-  -- al: [al, ah, p, a]
-  (.let_ "al" (.sub64 (v# 2) (v# 0))
-    (.add64 (.add64 (.sub64 (.mul64 (v# 1) (v# 1)) (v# 2))
-        (.mul64 (.add64 (v# 1) (v# 1)) (v# 0)))
-      (.mul64 (v# 0) (v# 0))))
-
-/-- `dkIR` at `a`, `p`, inline. -/
-def dkCall {Γ : List Ty} (a p : Exp Γ .f64) : Exp Γ .f64 :=
-  .unpack (names := ["a", "p"]) (ts := [.f64, .f64]) (.tcons a (.tcons p .tnil)) dkIR
-
 /-- `a² - a·a`, given `p = a·a` (`sqErr`). -/
 def sqErrIR {Γ : List Ty} : Bool → Exp Γ .f64 → Exp Γ .f64 → Exp Γ .f64
   | false, a, p => .fma64 a a (.neg64 p)
-  | true, a, p => dkCall a p
+  | true, a, p => dkSqCall a p
 
 /-- `RN(a² - r)` (`rhoF`). -/
 def rhoIR {Γ : List Ty} : Bool → Exp Γ .f64 → Exp Γ .f64 → Exp Γ .f64
   | false, a, r => .fma64 a a (.neg64 r)
-  | true, a, r => .add64 (.sub64 (.mul64 a a) r) (dkCall a (.mul64 a a))
+  | true, a, r => .add64 (.sub64 (.mul64 a a) r) (dkSqCall a (.mul64 a a))
 
 /-- The context after the steps of the kernel: `[hi, lo, eps, tl, th, e, r, Q, P, Y, X, …]`. -/
 abbrev PreCtx (Γ : List Ty) : List Ty :=
@@ -95,14 +78,6 @@ def hkIR (nf : Bool) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 := hkPre nf 
 def hkCall (nf : Bool) {Γ : List Ty} (X Y : Exp Γ .f64) : Exp Γ .f64 :=
   .unpack (names := ["X", "Y"]) (ts := [.f64, .f64]) (.tcons X (.tcons Y .tnil)) (hkIR nf)
 
-theorem dkCall_eval {Γ : List Ty} (a p : Exp Γ .f64) (ρ : Env Γ)
-    (hp : p.evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ =
-      a.evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ * a.evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ) :
-    (dkCall a p).evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ =
-      dkE (a.evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ) := by
-  simp only [dkCall, dkIR, Exp.evalP, Env.pushT, hp]
-  rfl
-
 set_option maxRecDepth 100000 in
 /-- The steps of the kernel leave `rHi`, `rLo`, `rEps`, `rTl` and `rTh` at the top. -/
 theorem hkPre_eval (nf : Bool) {Γ : List Ty} {t : Ty} (k : Exp (PreCtx Γ) t) (X Y : Binary64)
@@ -116,7 +91,7 @@ theorem hkPre_eval (nf : Bool) {Γ : List Ty} {t : Ty} (k : Exp (PreCtx Γ) t) (
   · simp only [hkPre, rLo, rHi, rTh, rTl, rEps, sqR, sqE, sqEW, sqErrIR, sqErr, rhoIR, rhoF,
       Exp.evalP, Env.get]
   · simp only [hkPre, rLo, rHi, rTh, rTl, rEps, sqR, sqE, sqEW, sqErrIR, sqErr, rhoIR, rhoF,
-      dkCall_eval, Exp.evalP, Env.get]
+      dkSqCall_eval, Exp.evalP, Env.get]
 
 private theorem hkIR_eval (nf : Bool) {Γ : List Ty} (X Y : Binary64) (ρ : Env Γ) :
     (hkIR nf).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons Y (.cons X ρ)) = hkF nf X Y := by

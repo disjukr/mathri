@@ -105,7 +105,7 @@ def fmaLoIR {Γ : List Ty} : Exp (.f64 :: .u64 :: .f64 :: .f64 :: Γ) .f64 :=
 
 /-- `lo` by Dekker's square. -/
 def dkLoIR {Γ : List Ty} : Exp (.f64 :: .u64 :: .f64 :: .f64 :: Γ) .f64 :=
-  nfDkCall (.var (.succ (.succ (.succ .zero)))) (.var .zero)
+  dkSqCall (.var (.succ (.succ (.succ .zero)))) (.var .zero)
 
 /-- The fast path of `cosh_in` on `[a, ax, ux, x]`. -/
 def chInFastIR (kerIR : Ker64IR) (lo : {Γ : List Ty} → Exp (.f64 :: .u64 :: .f64 :: .f64 :: Γ) .f64) :
@@ -130,8 +130,8 @@ theorem chInFastIR_dk {kerIR : Ker64IR} {ker : Ker64} (hk : kerIR.Eval ker) :
     HypFastIR (chInFastIR kerIR dkLoIR) (chInFastK ker dkE) := by
   intro a ρ
   unfold Ker64IR.Eval at hk
-  simp only [chInFastIR, chInFastK, chMidInIR, chBigInIRG, dkLoIR, nfDkCall,
-    nfDkIR, chMidInK, chBigInK, zStepWF, zStepW, stepZ, chScaleK, scaleIR, Exp.evalP,
+  simp only [chInFastIR, chInFastK, chMidInIR, chBigInIRG, dkLoIR, dkSqCall,
+    dkSqIR, chMidInK, chBigInK, zStepWF, zStepW, stepZ, chScaleK, scaleIR, Exp.evalP,
     hk, Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq, Mathri.Sin.mask_ofNat]
   rfl
 

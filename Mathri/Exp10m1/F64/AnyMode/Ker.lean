@@ -19,7 +19,7 @@ namespace Mathri.Exp10m1.F64.AnyMode
 open Mathri.IR Mathri.Expm1 Mathri.F64 FloatLib.Floats
 open Mathri.Exp10
 open Mathri.Exp (acTT acSB acZ acZh acKd acS wSH52)
-open Mathri.Exp2 (tabIR)
+open Mathri.Exp2 (tab4096IR tabIR)
 
 set_option exponentiation.threshold 2000
 
@@ -34,24 +34,17 @@ def kerIR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64, .u64]) :=
   (.let_ "z" (.fma64 (.neg64 (v# 1)) (.f64 E.wL2L) (v# 0))
   (.note (.rem "2^(k/4096) = th + tl, the product of two table entries picked by the bits of s.") <|
     .let_ "sb" (.bits64 (v# 3))
-  (.let_ "t0h" (tabIR E.W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR E.W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR E.W.T1h (v# 2))
-  (.let_ "t1l" (tabIR E.W.T1l (v# 3))
-  (.let_ "th" (.mul64 (v# 3) (v# 1))
-  (.let_ "tl" (.add64 (.fma64 (v# 4) (v# 2) (.neg64 (v# 0)))
-      (.add64 (.mul64 (v# 4) (v# 1)) (.mul64 (v# 3) (v# 2))))
+  (.unpack (names := ["th", "tl"]) (tab4096IR E.W (v# 0))
   (.note (.rem "p is about (10^z - 1)/z; th + fl is about 2^(j/4096)*10^z.") <|
-    .let_ "p" (.fma64 (v# 7) (.fma64 (v# 7) (.fma64 (v# 7) (.f64 E.wC4) (.f64 E.wC3)) (.f64 E.wC2))
+    .let_ "p" (.fma64 (v# 3) (.fma64 (v# 3) (.fma64 (v# 3) (.f64 E.wC4) (.f64 E.wC3)) (.f64 E.wC2))
       (.f64 E.wC1))
-  (.let_ "fl" (.fma64 (.mul64 (v# 2) (v# 8)) (v# 0) (v# 1))
-  -- [fl, p, tl, th, t1l, t1h, t0l, t0h, sb, …]
-    (.tcons (v# 3) (.tcons (v# 0) (.tcons (v# 8) .tnil)))))))))))))))
+  (.let_ "fl" (.fma64 (.mul64 (v# 2) (v# 4)) (v# 0) (v# 1))
+    (.tcons (v# 3) (.tcons (v# 0) (.tcons (v# 4) .tnil))))))))))
 
 theorem kerIR_eval : KerEval (Mathri.Exp10.a10Ker Mathri.Exp10.F64.Inst.E) kerIR := by
   intro m pool Γ x ρ
-  unfold kerIR a10Ker a10Fl a10P acTT acSB acZ acZh acKd acS a10E tabIR
-  simp only [Exp.evalM, Env.get]
+  unfold kerIR a10Ker a10Fl a10P acTT acSB acZ acZh acKd acS a10E tab4096IR tabIR
+  simp only [Exp.evalM, Env.pushT, Env.get]
   rfl
 
 private theorem lam_bounds :

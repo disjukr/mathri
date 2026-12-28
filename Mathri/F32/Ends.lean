@@ -462,6 +462,7 @@ theorem rn_ne_zero {a : ℝ} (h : 2 ^ (-150 : ℤ) < |a|) : Model.roundAt fmt a 
 open Mathri.IR in
 /-- `tailF` as a program, on the binary64 `v` in front of the context. -/
 def tailIR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
+  .call (ps := [.f64]) (params := ["v"]) "ends32" .hot (
   -- c: [c, v, …]
   .note (.rem "Ends [lo, hi] of floats around the double v: c = v rounded to float,") <|
   .note (.rem "we = bits of v - c, whose sign says on which side of c v lies.") <|
@@ -480,7 +481,7 @@ def tailIR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
   (.let_ "m" (.isub (.word 0#32) (.shr (v# 2) 31))
     (.tcons (.ofBits (.isub (v# 3) (.isub (.xor (.trunc (v# 1)) (v# 0)) (v# 0))))
       (.tcons (.ofBits (.iadd (v# 3) (.isub (.xor (.trunc (.isub (v# 2) (v# 1))) (v# 0)) (v# 0))))
-        .tnil)))))))
+        .tnil)))))))) (.tcons (v# 0) .tnil)
 
 open Mathri.IR in
 theorem tailIR_eval {Γ : List Ty} (v : Binary64) (ρ : Env Γ) :

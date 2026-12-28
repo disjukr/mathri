@@ -288,7 +288,7 @@ private theorem nfPHRIR_evalM (m : Mode) {Γ : List Ty} (x : Binary64) (ρ : Env
     (nfPHRIR (Γ := Γ)).evalM m (fun w => ExecFloat.Binary.ofNatBits w)
       (.cons (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64) ρ) =
       ((nfPHRM m x).1, (nfPHRM m x).2.1, (nfPHRM m x).2.2, ()) := by
-  simp only [nfPHRIR, Exp.evalM, Env.get]
+  simp only [nfPHRIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 /-- **The program computes `nfRedM` in every mode.** -/

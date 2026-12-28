@@ -74,8 +74,8 @@ theorem a10KerNfIR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} (x 
     (ρ : Env Γ) : a10KerNfIR.evalM m pool (.cons x ρ) =
       ((a10KerNf m x).1, (a10KerNf m x).2.1, (a10KerNf m x).2.2, ()) := by
   unfold a10KerNfIR e10nKer64IR a10KerNf a10nFl a10nW Mathri.Exp.acnTT Mathri.Exp.acnU
-    Mathri.Exp.acnP a10nSB a10nZ a10nZh a10nKd a10nS tabIR hiIR
-  simp only [Exp.evalM, Env.get]
+    Mathri.Exp.acnP a10nSB a10nZ a10nZh a10nKd a10nS tab4096NIR tabIR hiIR
+  simp only [Exp.evalM, Env.pushT, Env.get]
   rfl
 
 end Mathri.Exp10

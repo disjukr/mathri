@@ -13,6 +13,33 @@ namespace Mathri.Exp2
 
 open Mathri.IR Mathri.F64 Mathri.NoFma FloatLib.Floats
 
+/-- `tab4096IR` without FMA, as the inline C function `exp2_tab4096_nofma`. -/
+def tab4096NIR (W : E64Words) {Γ : List Ty} (sb : Exp Γ .u64) : Exp Γ (.tup [.f64, .f64]) :=
+  .call (ps := [.u64]) (params := ["sb"]) "exp2_tab4096_nofma" .hot (
+  .note (.rem "th + tl = 2^(j/4096), j the low 12 bits of sb, as the product of two double-double") <|
+    .note (.rem "table entries (high and low 6 bits).") <|
+    .let_ "t0h" (tabIR W.T0h (.shr (v# 0) 6))
+  (.let_ "t0l" (tabIR W.T0l (.shr (v# 1) 6))
+  (.let_ "t1h" (tabIR W.T1h (v# 2))
+  (.let_ "t1l" (tabIR W.T1l (v# 3))
+  -- a0 = hi(t0h, 27): [t1l, t1h, t0l, t0h, sb]
+  (.note (.rem "Without FMA: split each high word, so that p = a0 * b0 is exact; u is the rest.") <|
+    .let_ "a0" (hiIR (v# 3) 27)
+  -- b0 = hi(t1h, 26): [a0, t1l, t1h, t0l, t0h, sb]
+  (.let_ "b0" (hiIR (v# 2) 26)
+  -- p: [b0, a0, t1l, t1h, t0l, t0h, sb]
+  (.let_ "p" (.mul64 (v# 1) (v# 0))
+  -- u: [p, b0, a0, t1l, t1h, t0l, t0h, sb]
+  (.let_ "u" (.add64 (.add64 (.mul64 (v# 2) (.sub64 (v# 4) (v# 1)))
+        (.mul64 (.sub64 (v# 6) (v# 2)) (v# 4)))
+      (.add64 (.mul64 (v# 6) (v# 3)) (.mul64 (v# 5) (v# 4))))
+  -- th: [u, p, …]
+  (.let_ "th" (.add64 (v# 1) (v# 0))
+  -- tl: [th, u, p, …]
+  (.let_ "tl" (.add64 (.sub64 (v# 2) (v# 0)) (v# 1))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))))))))))))
+    (.tcons sb .tnil)
+
 /-- The kernel without FMA on `x` on top of the context: the tuple `(th, fl, sb)`. -/
 def e64nKerIR (W : E64Words) {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64, .u64]) :=
   -- s
@@ -24,43 +51,22 @@ def e64nKerIR (W : E64Words) {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f64, .f64
     .let_ "z" (.sub64 (v# 1) (.sub64 (v# 0) (.f64 wSH64)))
   -- sb: [z, s, x]
   (.let_ "sb" (.bits64 (v# 1))
-  -- t0h, t0l, t1h, t1l: [sb, z, s, x]
+  -- [sb, z, s, x]
   (.note (.rem "\nDouble-double table entries of 2^(j/64) and of 2^(j/4096), j from the low") <|
   .note (.rem "bits of s") <|
-    .let_ "t0h" (tabIR W.T0h (.shr (v# 0) 6))
-  (.let_ "t0l" (tabIR W.T0l (.shr (v# 1) 6))
-  (.let_ "t1h" (tabIR W.T1h (v# 2))
-  (.let_ "t1l" (tabIR W.T1l (v# 3))
-  -- a0 = hi(t0h, 27): [t1l, t1h, t0l, t0h, sb, z, s, x]
-  (.note (.rem "\nTable product without FMA: split each high word; p = a0 * b0 is exact") <|
-    .let_ "a0" (hiIR (v# 3) 27)
-  -- b0 = hi(t1h, 26): [a0, t1l, t1h, t0l, t0h, ...]
-  (.let_ "b0" (hiIR (v# 2) 26)
-  -- p: [b0, a0, t1l, t1h, t0l, t0h, ...]
-  (.let_ "p" (.mul64 (v# 1) (v# 0))
-  -- u: [p, b0, a0, t1l, t1h, t0l, t0h, ...]
-  (.note (.rem "u = the rest of (t0h + t0l) * (t1h + t1l) - p") <|
-    .let_ "u" (.add64 (.add64 (.mul64 (v# 2) (.sub64 (v# 4) (v# 1)))
-        (.mul64 (.sub64 (v# 6) (v# 2)) (v# 4)))
-      (.add64 (.mul64 (v# 6) (v# 3)) (.mul64 (v# 5) (v# 4))))
-  -- th: [u, p, b0, a0, t1l, t1h, t0l, t0h, ...]
-  (.note (.rem "th + tl = p + u (Fast2Sum)") <|
-    .let_ "th" (.add64 (v# 1) (v# 0))
-  -- tl: [th, u, p, b0, a0, t1l, t1h, t0l, t0h, sb, z, s, x]
-  (.let_ "tl" (.add64 (.sub64 (v# 2) (v# 0)) (v# 1))
-  -- P: [tl, th, u, p, b0, a0, t1l, t1h, t0l, t0h, sb, z, s, x]
+    .unpack (names := ["th", "tl"]) (tab4096NIR W (v# 0))
   (.note (.rem "\nP ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)") <|
     .let_ "P" (.add64 (.f64 W.wC1)
-      (.add64 (.mul64 (v# 11) (.f64 W.wC2))
-        (.mul64 (.mul64 (v# 11) (v# 11))
-          (.add64 (.f64 W.wC3) (.mul64 (v# 11) (.f64 W.wC4))))))
+      (.add64 (.mul64 (v# 3) (.f64 W.wC2))
+        (.mul64 (.mul64 (v# 3) (v# 3))
+          (.add64 (.f64 W.wC3) (.mul64 (v# 3) (.f64 W.wC4))))))
   (.tcons (v# 2)
-    (.tcons (.add64 (.mul64 (.mul64 (v# 2) (v# 12)) (v# 0)) (v# 1))
-    (.tcons (v# 11) .tnil))))))))))))))))
+    (.tcons (.add64 (.mul64 (.mul64 (v# 2) (v# 4)) (v# 0)) (v# 1))
+    (.tcons (v# 3) .tnil)))))))
 
 theorem e64nKerIR_Eval (W : E64Words) : Ker64IR.Eval (e64nKerIR W) (e64nKer W) := by
   intro pool Γ x ρ
-  simp only [e64nKerIR, hiIR, tabIR, Exp.evalP, Env.get]
+  simp only [e64nKerIR, tab4096NIR, hiIR, tabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- `p0` without FMA. -/

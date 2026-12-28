@@ -47,7 +47,7 @@ theorem ddExp2IR_eval (E : E64Words) (Q : DdWords) (pool : Nat → Binary32) {Γ
     (Xh Xl : Binary64) (ρ : Env Γ) :
     (ddExp2IR E Q).evalP pool (.cons Xh (.cons Xl ρ)) =
       ((ddExp2 E Q Xh Xl).1, (ddExp2 E Q Xh Xl).2.1, (ddExp2 E Q Xh Xl).2.2, ()) := by
-  simp only [ddExp2IR, ddExp2, ddStepIR_eval, tabIR, tabF, Exp.evalP, Env.get, Env.pushT,
+  simp only [ddExp2IR, ddExp2, ddStepIR_eval, tab4096IR, tabIR, tabF, Exp.evalP, Env.get, Env.pushT,
     List.reverseAux]
 
 attribute [local irreducible] ddExp2 ddExp2IR ExecFloat.Binary.ofNatBits in
@@ -70,12 +70,12 @@ theorem ddRoundInIR_eval (E : E64Words) (Q : DdWords) (pool : Nat → Binary32) 
 theorem ddRoundIR_fails (E : E64Words) (Q : DdWords) (pool : Nat → Binary32) {Γ : List Ty}
     (Xh Xl w : Binary64) (ρ : Env Γ) :
     (ddRoundIR E Q).failsP pool (.cons Xh (.cons Xl (.cons w ρ))) = false := by
-  simp [ddRoundIR, ddExp2IR, ddStepIR, tabIR, Exp.failsP]
+  simp [ddRoundIR, ddExp2IR, ddStepIR, tab4096IR, tabIR, Exp.failsP]
 
 theorem ddRoundInIR_fails (E : E64Words) (Q : DdWords) (pool : Nat → Binary32) {Γ : List Ty}
     (Xh Xl w : Binary64) (ρ : Env Γ) :
     (ddRoundInIR E Q).failsP pool (.cons Xh (.cons Xl (.cons w ρ))) = false := by
-  simp [ddRoundInIR, ddExp2IR, ddStepIR, tabIR, Exp.failsP]
+  simp [ddRoundInIR, ddExp2IR, ddStepIR, tab4096IR, tabIR, Exp.failsP]
 
 /-! ## The error and the words -/
 

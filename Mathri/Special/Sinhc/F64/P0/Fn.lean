@@ -70,7 +70,7 @@ def shcBigIR (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- [hi, sb, fl, th, h, a, …]
   (.let_ "hi" (.mul64 (v# 2) (v# 2))
   -- [lo, hi, sb, fl, th, h, a, …]
-  (.let_ "lo" (nfDkCall (v# 3) (v# 0))
+  (.let_ "lo" (dkSqCall (v# 3) (v# 0))
   -- [m, lo, hi, sb, fl, th, h, a, …]
   (.let_ "m" (.mul64 (v# 3) (.add64 (.add64 (v# 4) (v# 4)) (v# 3)))
   -- [K, m, lo, hi, sb, fl, th, h, a, …]
@@ -98,7 +98,7 @@ theorem shcBigIR_eval (En : E64enWords) {Γ : List Ty} (a : Binary64) (ρ : Env 
       shcBig (efnKer64 En) dkE a := by
   have hk := efnKer64IR_Eval En
   unfold Ker64IR.Eval at hk
-  simp only [shcBigIR, nfDkCall, nfDkIR, Exp.evalP, hk, Env.pushT, List.reverseAux, Env.get,
+  simp only [shcBigIR, dkSqCall, dkSqIR, Exp.evalP, hk, Env.pushT, List.reverseAux, Env.get,
     dqPairIR_eval]
   rfl
 

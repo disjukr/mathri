@@ -69,7 +69,7 @@ def nfChBigCRIR (En : E64enWords) (acc : (Γ : List Ty) → Exp (.u64 :: Γ) .f6
   (.note (.rem "(th + fl)^2 = hi + lo + m: hi + lo = th^2 exactly (Dekker product, no FMA)") <|
   .let_ "hi" (.mul64 (.var (.succ (.succ .zero))) (.var (.succ (.succ .zero))))
   -- [lo, hi, sb, fl, th, …]
-  (.let_ "lo" (nfDkCall (.var (.succ (.succ (.succ .zero)))) (.var .zero))
+  (.let_ "lo" (dkSqCall (.var (.succ (.succ (.succ .zero)))) (.var .zero))
   -- [m, lo, hi, sb, fl, th, …]
   (.let_ "m" (.mul64 (.var (.succ (.succ (.succ .zero)))) (.add64 (.add64 (.var (.succ (.succ (.succ (.succ .zero))))) (.var (.succ (.succ (.succ (.succ .zero)))))) (.var (.succ (.succ (.succ .zero))))))
   -- [K, m, lo, hi, sb, fl, th, h, a, …]
@@ -212,7 +212,7 @@ private theorem nfChBigCRIR_eval (En : E64enWords) {acc : (Γ : List Ty) → Exp
   have hk := efnKer64IR_Eval En
   unfold Ker64IR.Eval at hk
   unfold AccIR at hacc
-  simp only [nfChBigCRIR, chBigCRK, nfDkCall, nfDkIR, chZivWF, chScaleK, Exp.evalP, hk, hacc,
+  simp only [nfChBigCRIR, chBigCRK, dkSqCall, dkSqIR, chZivWF, chScaleK, Exp.evalP, hk, hacc,
     Env.pushT, List.reverseAux, Env.get, decide_eq_true_eq]
   rfl
 
