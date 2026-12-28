@@ -58,10 +58,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_a64_k2_r mathri_a
     const double S_1 = hh * hh;
     // c: Taylor terms of arctan hh past hh. Th + hh = sH + se exactly.
     const double c = hh * (S_1 * (kd0 + S_1 * (kd1 + S_1 * (kd2 + S_1 * (kd3 + S_1 * kd4)))));
-    const double th = mathri_double(mathri_tab_atan_cr_hi[j & 0x1ff]);
+    const double th = mathri_double(mathri_tab_atan_ext_hi[j & 0x3ff]);
     const double sH = th + hh;
     const double se = hh - (th + hh - th);
-    return (struct mathri_a64_k2_r){ sH, se + (mathri_double(mathri_tab_atan_cr_lo[j & 0x1ff]) + (hl + c)) };
+    return (struct mathri_a64_k2_r){ sH, se + (mathri_double(mathri_tab_atan_ext_lo[j & 0x3ff]) + (hl + c)) };
   }
 }
 

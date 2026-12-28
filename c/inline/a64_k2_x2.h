@@ -66,11 +66,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_a64_k2_x2_r mathr
     const mv_f64x2 S_1 = mv_mul_f64x2(hh, hh);
     // c: Taylor terms of arctan hh past hh. Th + hh = sH + se exactly.
     const mv_f64x2 c = mv_mul_f64x2(hh, mv_mul_f64x2(S_1, mv_add_f64x2(k_f64x2[0], mv_mul_f64x2(S_1, mv_add_f64x2(k_f64x2[1], mv_mul_f64x2(S_1, mv_add_f64x2(k_f64x2[2], mv_mul_f64x2(S_1, mv_add_f64x2(k_f64x2[3], mv_mul_f64x2(S_1, k_f64x2[4]))))))))));
-    const mv_f64x2 th = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_atan_cr_hi, j, 511u));
+    const mv_f64x2 th = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_atan_ext_hi, j, 1023u));
     const mv_f64x2 sH = mv_add_f64x2(th, hh);
     const mv_f64x2 se = mv_sub_f64x2(hh, mv_sub_f64x2(mv_add_f64x2(th, hh), th));
     v3 = mv_seld_f64x2(v0, v3, sH);
-    v4 = mv_seld_f64x2(v0, v4, mv_add_f64x2(se, mv_add_f64x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_atan_cr_lo, j, 511u)), mv_add_f64x2(hl, c))));
+    v4 = mv_seld_f64x2(v0, v4, mv_add_f64x2(se, mv_add_f64x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_atan_ext_lo, j, 1023u)), mv_add_f64x2(hl, c))));
   }
   return (struct mathri_a64_k2_x2_r){ v3, v4 };
 }

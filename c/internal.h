@@ -3135,8 +3135,6 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_atan_p0_full(double x);
 MATHRI_HIDDEN extern const uint64_t mathri_tab_atan_cell_p0_top[512];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_atan_cell_p0[2048];
 MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_atan_accurate(uint64_t ux);
-MATHRI_HIDDEN extern const uint64_t mathri_tab_atan_cr_lo[512];
-MATHRI_HIDDEN extern const uint64_t mathri_tab_atan_cr_hi[512];
 MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_atan_rest(double x);
 MATHRI_HIDDEN extern const uint64_t mathri_tab_atan_cell_cr_top[1024];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_atan_cell_cr[2048];
