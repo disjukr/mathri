@@ -469,16 +469,16 @@ theorem lg_low {x : Binary64} (hx : Fin64 x) (hreg : ∀ n : ℕ, val x ≠ -(n 
     rw [← Int.cast_abs]; exact_mod_cast Int.one_le_abs ne
   rcases le_or_gt (1 / 2) X with hp | hp
   · have near : ∀ i : ℕ, i = 8 ∨ i = 16 → ∀ c : ℕ,
-        (F64.CR.AccData.gcells.getD i ⟨0, 0, [], 0, 0, 0, 0, 0⟩).c = c →
+        (F64.CR.AccData.gcells.getD i ⟨0, 0, [], 0, 0, 0, 0, 0, 0⟩).c = c →
         X ≠ c → |X - c| ≤ 1 / 32 → 1 / 2 ^ 60 ≤ |lgam X| := by
       intro i hi c hcc hne hn
-      set g := (F64.CR.AccData.gcells.getD i ⟨0, 0, [], 0, 0, 0, 0, 0⟩).rel with hg
+      set g := (F64.CR.AccData.gcells.getD i ⟨0, 0, [], 0, 0, 0, 0, 0, 0⟩).rel with hg
       have ok : g.ok1 = true := by
         rcases hi with rfl | rfl
         · exact F64.CR.AccCert.cell8_ok1 _
         · exact F64.CR.AccCert.cell16_ok1 _
       have hr : (1 : ℚ) / 32 ≤ g.r := by
-        have : (1 : ℚ) / 32 ≤ (F64.CR.AccData.gcells.getD i ⟨0, 0, [], 0, 0, 0, 0, 0⟩).r := by
+        have : (1 : ℚ) / 32 ≤ (F64.CR.AccData.gcells.getD i ⟨0, 0, [], 0, 0, 0, 0, 0, 0⟩).r := by
           rcases hi with rfl | rfl <;> decide +kernel
         exact this
       have hrR : (1 : ℝ) / 32 ≤ g.r := by

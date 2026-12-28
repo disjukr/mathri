@@ -11,6 +11,7 @@ public import Mathri.Lgamma.F64.CR.AccData
 public import Mathri.Lgamma.F64.CR.AccLn
 public import Mathri.Log2.F64.CR.AccSpec
 public import Mathri.IR.LinNoFail
+import Mathri.Lgamma.F64.CR.AccG
 
 @[expose] public section
 
@@ -84,101 +85,15 @@ private theorem cells_bnd :
     (F64.CR.AccData.gcells.all fun g => decide (mbnd g.A < 2 ^ 224)) = true := by
   decide +kernel
 
-private theorem idx_arith {a b p : ℕ} (hb : 0 < b) (hlo : 16 * b ≤ a) (hhi : a < 32 * b)
-    (hp1 : 191 ≤ p) (hp : p ≤ 196 ∨ p = 197 ∧ a < 17 * b) :
-    let v := a / b - 16
-    let i := (v + 1) / 2
-    let e : ℕ := if i = 8 then p + 1 - 191 else p - 191
-    let i' := if i = 8 then 0 else i
-    8 * e + i' < 49 ∧ (p ≤ 196 → ((a : ℤ) - ((16 + 2 * i) * b : ℕ)).natAbs ≤ b) ∧
-      (p = 197 → i = 0) := by
-  intro v i e i'
-  have hq1 : 16 ≤ a / b := (Nat.le_div_iff_mul_le hb).2 hlo
-  have hq2 : a / b < 32 := (Nat.div_lt_iff_lt_mul hb).2 hhi
-  have h197 : p = 197 → a / b = 16 := fun h => by
-    have : a / b < 17 := (Nat.div_lt_iff_lt_mul hb).2 (by omega)
-    omega
-  have hi0 : p = 197 → i = 0 := fun h => by
-    have := h197 h; simp only [i, v, this]
-  have hlo' : a / b * b ≤ a := Nat.div_mul_le_self _ _
-  have hhi' : a < (a / b + 1) * b := by
-    have := Nat.lt_div_mul_add (a := a) hb
-    rw [add_mul, one_mul]; exact this
-  have hi : 16 + 2 * i = a / b ∨ 16 + 2 * i = a / b + 1 := by
-    simp only [i, v]; omega
-  refine ⟨?_, fun _ => ?_, hi0⟩
-  · simp only [e, i']
-    have hi8 : i ≤ 8 := by simp only [i, v]; omega
-    split_ifs with h
-    · rcases hp with h' | ⟨h', -⟩
-      · omega
-      · have := hi0 h'; omega
-    · rcases hp with h' | ⟨h', -⟩
-      · omega
-      · have := hi0 h'; omega
-  · have near : ∀ y : ℕ, a ≤ y + b → y ≤ a + b → ((a : ℤ) - (y : ℤ)).natAbs ≤ b :=
-      fun y h1 h2 => by clear * - h1 h2; omega
-    have e1 := Nat.add_one_mul (a / b) b
-    rcases hi with h | h <;> rw [h]
-    · exact near _ (by omega) (by omega)
-    · exact near _ (by omega) (by omega)
-
-private theorem gIdx_bnd {A : ℕ} (hp1 : 191 ≤ Nat.log2 A) (hp2 : Nat.log2 A < 198)
-    (hlo : 2 ^ Nat.log2 A ≤ A) (hhi : A < 2 ^ (Nat.log2 A + 1)) (h2 : A < 33 * 2 ^ 192) :
-    (gIdx A).1 < 49 ∧ (gIdx A).2.natAbs ≤ 2 ^ 192 := by
-  unfold gIdx
-  dsimp only
-  generalize Nat.log2 A = p at hp1 hp2 hlo hhi ⊢
-  set b := 2 ^ (p - 4) with hb
-  have hb0 : 0 < b := by positivity
-  have h16 : 2 ^ p = 16 * b := by
-    rw [hb, show (16 : ℕ) = 2 ^ 4 by norm_num, ← Nat.pow_add]; congr 1; omega
-  have h32 : 2 ^ (p + 1) = 32 * b := by rw [pow_succ, h16]; ring
-  rw [h16] at hlo
-  rw [h32] at hhi
-  have hcase : p ≤ 196 ∨ p = 197 ∧ A < 17 * b := by
-    by_cases h : p ≤ 196
-    · exact Or.inl h
-    · have h' : p = 197 := by omega
-      refine Or.inr ⟨h', ?_⟩
-      have e : 17 * b = 34 * 2 ^ 192 := by
-        rw [hb, h', show 197 - 4 = 192 + 1 by norm_num, pow_succ]; ring
-      rw [e]; exact lt_of_lt_of_le h2 (Nat.mul_le_mul_right _ (by norm_num))
-  obtain ⟨k1, k2, k3⟩ := idx_arith hb0 hlo hhi hp1 hcase
-  refine ⟨k1, ?_⟩
-  set i := (A / b - 16 + 1) / 2 with hi
-  have hcentre : (8 + if i = 8 then 0 else i) *
-      2 ^ ((if i = 8 then p + 1 - 191 else p - 191) + 188) = (16 + 2 * i) * b := by
-    split_ifs with h
-    · rw [h, show p + 1 - 191 + 188 = (p - 4) + 2 by omega, pow_add, ← hb]; ring
-    · rw [show p - 191 + 188 = (p - 4) + 1 by omega, pow_succ, ← hb]; ring
-  rw [hcentre]
-  rcases hcase with h | ⟨h, ha⟩
-  · refine le_trans (k2 h) ?_
-    rw [hb]; exact Nat.pow_le_pow_right (by norm_num) (by omega)
-  · have i0 : i = 0 := k3 h
-    have e : b = 2 * 2 ^ 192 := by
-      rw [hb, h, show 197 - 4 = 192 + 1 by norm_num, pow_succ]; ring
-    have h16' : 16 * b = 32 * 2 ^ 192 := by rw [e]; ring
-    rw [i0, Nat.mul_zero, Nat.add_zero, h16']
-    rw [h16'] at hlo
-    clear * - hlo h2
-    omega
-
 /-- The cell of an argument in `[1/2, 33)`: its index, its `z`, and the value. -/
 theorem cell_ok {A : ℕ} (h1 : 2 ^ 191 ≤ A) (h2 : A < 33 * 2 ^ 192) :
-    (gIdx A).1 < 49 ∧ (gIdx A).2.natAbs ≤ 2 ^ 192 ∧ |gEval A| < 2 ^ 224 := by
-  have ha : A ≠ 0 := by omega
-  have hp1 : 191 ≤ Nat.log2 A := (Nat.le_log2 ha).2 h1
-  have hp2 : Nat.log2 A < 198 := (Nat.log2_lt ha).2 (lt_of_lt_of_le h2 (by norm_num))
-  have hlo : 2 ^ Nat.log2 A ≤ A := Nat.log2_self_le ha
-  have hhi : A < 2 ^ (Nat.log2 A + 1) := Nat.lt_log2_self
-  have key : (gIdx A).1 < 49 ∧ (gIdx A).2.natAbs ≤ 2 ^ 192 :=
-    gIdx_bnd hp1 hp2 hlo hhi h2
+    (gIdx A).1 < 49 ∧ ((gIdx A).2 * 2 ^ (gCell (gIdx A).1).s).natAbs ≤ 2 ^ 192 ∧
+      |gEval A| < 2 ^ 224 := by
+  have key := gIdx_bnd h1 h2
   refine ⟨key.1, key.2, ?_⟩
   have hb : ∀ g ∈ F64.CR.AccData.gcells, mbnd g.A < 2 ^ 224 := fun g hg =>
     of_decide_eq_true (List.all_eq_true.1 cells_bnd g hg)
-  have hmb : mbnd (F64.CR.AccData.gcells.getD (gIdx A).1 ⟨0, 0, [], 0, 0, 0, 0, 0⟩).A < 2 ^ 224 :=
+  have hmb : mbnd (F64.CR.AccData.gcells.getD (gIdx A).1 ⟨0, 0, [], 0, 0, 0, 0, 0, 0⟩).A < 2 ^ 224 :=
       by
     have hl : (gIdx A).1 < F64.CR.AccData.gcells.length := by
       have : F64.CR.AccData.gcells.length = 49 := rfl

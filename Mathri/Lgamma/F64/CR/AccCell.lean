@@ -1,7 +1,8 @@
 /-
 The cells of `log Γ` of the accurate path of the correctly rounded binary64 `lgamma` and `tgamma`:
-on `|z| ≤ r` around a center `c > r`, a polynomial `P(z) = Σ A k·z^k/2^192` (the coefficients signed
-multiples of `2^-192`) within `2^-150` of `log Γ(c + z)`.
+on `|z| ≤ r` around a center `c > r`, a polynomial `P(z) = Σ A k·(z·2^s)^k/2^192` (the coefficients
+signed multiples of `2^-192`) within `2^-150` of `log Γ(c + z)`. The shift `s` puts `z·2^s` in
+`[-1, 1]`, so that the coefficients get smaller with the degree and take fewer limbs in the table.
 
 The check (`GCellA.ok`), on rationals: the Taylor model `Mathri.Real.lgTMK` of
 `log Γ(c + h) - log Γ(c)` and FloatLib's enclosure `[lo, hi]` of `log Γ(c)` give
@@ -23,9 +24,9 @@ namespace Mathri.Lgamma
 
 open Mathri.Real FloatLib.Numerics
 
-/-- A cell: center `c`, radius `r`, the coefficients `A` (times `2^192`), and the parameters of the
+/-- A cell: center `c`, radius `r`, the coefficients `A` in `z·2^s` (times `2^192`), the parameters of the
 Taylor model (`N` terms, enclosures at precision `n`, midpoints at `2^-K`, partial sums of `ζ` at
-`2^-B`) and of the enclosure of `log Γ(c)` (precision `p`). -/
+`2^-B`) and of the enclosure of `log Γ(c)` (precision `p`), and the shift `s`. -/
 structure GCellA where
   c : ℚ
   r : ℚ
@@ -35,11 +36,32 @@ structure GCellA where
   K : ℕ
   B : ℕ
   p : ℕ
+  s : ℕ
+
+/-- The coefficients in `z` of `m·Σ A k·(q·z)^k`. -/
+def scaleP (q : ℚ) : ℚ → List ℤ → List ℚ
+  | _, [] => []
+  | m, a :: A => (a * m) :: scaleP q (m * q) A
+
+theorem scaleP_length (q : ℚ) : ∀ (m : ℚ) (A : List ℤ), (scaleP q m A).length = A.length
+  | _, [] => rfl
+  | m, a :: A => by simp [scaleP, scaleP_length q (m * q) A]
+
+theorem pv_scaleP (q : ℚ) (z : ℝ) : ∀ (m : ℚ) (A : List ℤ),
+    pv (scaleP q m A) z = m * 2 ^ 192 * pv (A.map fun a : ℤ => (a : ℚ) / 2 ^ 192) (q * z)
+  | _, [] => by simp [scaleP]
+  | m, a :: A => by
+      have h : pv ((a :: A).map fun a : ℤ => (a : ℚ) / 2 ^ 192) (q * z) =
+          (a : ℝ) / 2 ^ 192 + q * z * pv (A.map fun a : ℤ => (a : ℚ) / 2 ^ 192) (q * z) := by
+        rw [List.map_cons, pv_cons]; push_cast; rfl
+      rw [h, scaleP, pv_cons, pv_scaleP q z (m * q) A]
+      push_cast
+      ring
 
 namespace GCellA
 
-/-- The polynomial, on rationals. -/
-def P (g : GCellA) : List ℚ := g.A.map fun a => (a : ℚ) / 2 ^ 192
+/-- The polynomial in `z`, on rationals. -/
+def P (g : GCellA) : List ℚ := scaleP (2 ^ g.s) (1 / 2 ^ 192) g.A
 
 /-- The Taylor model of `log Γ(c + h) - log Γ(c)` on `|h| ≤ r`. -/
 def T (g : GCellA) : TMod :=

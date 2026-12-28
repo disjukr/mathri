@@ -7,6 +7,7 @@ evaluates that cell from tables: `u = x·2^s - C` and Horner's scheme.
 module
 
 public import Mathri.Lgamma.F64.CR.LinCell
+public import Mathri.Lgamma.F64.CR.LinPack
 import Mathri.Lgamma.F64.CR.AccCert
 
 @[expose] public section
@@ -320,9 +321,17 @@ def zsTab : List (BitVec 64) :=
 /-- `C` of each cell, 8 limbs. -/
 def zcTab : List (BitVec 64) := coefTab (F64.CR.AccData.zcells.map fun z => [z.getD 1 0]) 1 256
 
-/-- The coefficients in `u` of each cell (constant term `kw` first), 31 per cell. -/
+/-- The limbs of each coefficient of the cells, 136 in all. -/
+def zW : List ℕ := [1, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4,
+  3, 3, 3, 3, 3, 3, 3]
+
+/-- The coefficients in `u` of each cell (constant term `kw` first), 31 per cell, packed. -/
 def zzTab : List (BitVec 64) :=
-  coefTab (F64.CR.AccData.zcells.map fun z => padZ 31 (z.drop 3)) 31 8192
+  packTab (F64.CR.AccData.zcells.map fun z => padZ 31 (z.drop 3)) zW 136 4096
+
+private theorem zW_ok :
+    (F64.CR.AccData.zcells.all fun z => packOK zW (padZ 31 (z.drop 3))) = true := by
+  decide +kernel
 
 /-- The value of the cell of index `idx` at `-xa` (`xa` the limbs of `|x|`). -/
 def gZ (c : ℕ × ℕ × ℕ) (idx : ℕ) (xa : List ℕ) : Gen (List ℕ) := do
@@ -337,11 +346,11 @@ def gZ (c : ℕ × ℕ × ℕ) (idx : ℕ) (xa : List ℕ) : Gen (List ℕ) := d
   let t ⇐ gSAdd c (X.take 8) C
   let u ⇐ gNeg c t
   let su ⇐ gAbs c u
-  let k248 ⇐ Gen.noted "\nHorner's scheme in u over the 31" <|
-    Gen.noted "coefficients of the cell (31 * 8 words)" <|
-    Gen.emit (.const (ow 248))
-  let base ⇐ Gen.emit (.mul idx k248)
-  gFhor c zzTab base su.1 su.2 0 30
+  let k136 ⇐ Gen.noted "\nHorner's scheme in u over the 31" <|
+    Gen.noted "coefficients of the cell (136 words)" <|
+    Gen.emit (.const (ow 136))
+  let base ⇐ Gen.emit (.mul idx k136)
+  gPhor c zzTab base su.1 su.2 zW 0
 
 private theorem zVal_eq {z : List ℤ} (hz : ZGood z) (u : ℤ) : zVal z u = fhor u
     (padZ 31 (z.drop 3)) := by
@@ -408,7 +417,7 @@ theorem gZ_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {idx : ℕ} {xa : Li
   have hcrow : (F64.CR.AccData.zcells.map fun z => [z.getD 1 0]).getD i [] = [C] := by
     rw [List.getD_eq_getElem _ _ (by omega), List.getElem_map, hC, hzd,
       List.getD_eq_getElem _ _ hil]
-  have htl : zzTab.length = 8192 := coefTab_length _ _ _
+  have htl : zzTab.length = 4096 := packTab_length _ _ _ _
   have hcl : zcTab.length = 256 := coefTab_length _ _ _
   have hsl : zsTab.length = 32 := by simp [zsTab]
   have htab : zsTab.getD (i % zsTab.length) 0 = ow s := by
@@ -465,19 +474,20 @@ theorem gZ_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {idx : ℕ} {xa : Li
   have huw' : SV vs8 uw u := huw.eq (by rw [hu]; push_cast; ring)
   refine Spec.gen_step (gAbs_spec ρ₀ (c := c) (x := uw) (a := u))
     (fun vs hv => ⟨hc.mono (by ext_tac), huw'.mono hv⟩) fun su vs9 e9 ⟨s1, s2⟩ => ?_
-  refine Spec.emit_step (w := ow 248) (fun _ _ => rfl) fun k248 vs10 e10 h248 => ?_
-  refine Spec.emit_step (w := ow (i * 248))
-    (fun vs hv => by rw [sem_mul (hidx.mono (by ext_tac)) (h248.mono hv), ow_mul])
+  refine Spec.emit_step (w := ow 136) (fun _ _ => rfl) fun k136 vs10 e10 h136 => ?_
+  refine Spec.emit_step (w := ow (i * 136))
+    (fun vs hv => by rw [sem_mul (hidx.mono (by ext_tac)) (h136.mono hv), ow_mul])
     fun base vs11 e11 hbase => ?_
-  have hbn : (ow (i * 248)).toNat = i * 248 := ow_toNat (by omega)
-  refine Spec.last (gFhor_spec ρ₀ (c := c) (ws := zzTab) (coefTab_lt _ _ _) (by omega)
-      (base := base) (sz := su.1) (B := ow (i * 248)) (az := su.2) hun (padZ 31 (z.drop 3)) 30 0
-      (padZ_length _ _) (by omega) (fun j hj => ?_) g.bnd)
+  have hbn : (ow (i * 136)).toNat = i * 136 := ow_toNat (by omega)
+  have hsW : zW.sum = 136 := rfl
+  refine Spec.last (gPhor_spec ρ₀ (c := c) (ws := zzTab) (packTab_lt _ _ _ _) (by omega)
+      (base := base) (sz := su.1) (B := ow (i * 136)) (az := su.2) hun zW (padZ 31 (z.drop 3)) 0
+      (List.all_eq_true.1 zW_ok z hmem) (by omega) (fun l hl => ?_) g.bnd)
     (fun vs hv => ⟨hc.mono (by ext_tac), hbase.mono hv, s1.mono (by ext_tac),
       s2.mono (by ext_tac)⟩)
     fun H vs _ h => h.eq (zVal_eq g u).symm
-  rw [hbn, show i * 248 + 0 + 8 * j = 8 * (31 * i + j) by ring]
+  rw [hbn, Nat.add_zero]
   unfold zzTab
-  rw [coefTab_val _ (by omega) (by omega) (by rw [hrows]; norm_num), hrow]
+  rw [packTab_getD (by omega) (by omega) (by rw [hrows]; norm_num), hrow]
 
 end Mathri.Lgamma

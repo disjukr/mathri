@@ -61,9 +61,12 @@ def gIdx (a : ℕ) : ℕ × ℤ :=
   let i' := if i = 8 then 0 else i
   (8 * e + i', (a : ℤ) - ((8 + i') * 2 ^ (e + 188) : ℕ))
 
+/-- The cell `k`. -/
+abbrev gCell (k : ℕ) : GCellA := F64.CR.AccData.gcells.getD k ⟨0, 0, [], 0, 0, 0, 0, 0, 0⟩
+
 /-- `log Γ(a/2^192)·2^192` from the cell of `a`. -/
 def gEval (a : ℕ) : ℤ :=
-  fhor (gIdx a).2 ((F64.CR.AccData.gcells.getD (gIdx a).1 ⟨0, 0, [], 0, 0, 0, 0, 0⟩).A)
+  fhor ((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s) (gCell (gIdx a).1).A
 
 /-! ## Logarithms -/
 

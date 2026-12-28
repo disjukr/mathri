@@ -1,7 +1,7 @@
 /-
 The cells `c = 1` and `c = 2` of `log Γ`, where `log Γ(c) = 0`: the absolute `2^-150` of
 `GCellA.ok` is not enough near the zero, so these two are also checked relatively
-(`GCellA.ok1`): on `|z| ≤ r`, `P(z)` is within `2^-140·|log Γ(c + z)|` of `log Γ(c + z)`, and
+(`GCellA.ok1`): on `|z| ≤ r`, `P(z)` is within `2^-141·|log Γ(c + z)|` of `log Γ(c + z)`, and
 `|z|/4 ≤ |log Γ(c + z)|` (`GCellA.ok1_spec`).
 
 The check, on rationals: the relative Taylor model `Mathri.Real.lgTM1K` of
@@ -36,7 +36,7 @@ def low1 (g : GCellA) : ℚ := |g.P.getD 1 0| - g.r * pabs g.P.tail.tail g.r - g
 /-- The relative check of a cell at `c = 1` or `c = 2`. -/
 def ok1 (g : GCellA) : Bool :=
   (decide (g.c = 1) || decide (g.c = 2)) && decide (0 < g.r) && decide (g.r < g.c) &&
-    decide (2 ≤ g.A.length) && decide (g.A.headI = 0) && decide (g.err1 ≤ 1 / 2 ^ 142) &&
+    decide (2 ≤ g.A.length) && decide (g.A.headI = 0) && decide (g.err1 ≤ 1 / 2 ^ 143) &&
     decide (1 / 4 ≤ g.low1)
 
 end GCellA
@@ -50,7 +50,7 @@ private theorem pv_eq_mul_tail {p : List ℚ} (h : p.headI = 0) (z : ℝ) :
 /-- **A cell of `log Γ` at `1` or `2`**: relative to `log Γ(c + z)`, which is at least `|z|/4`. -/
 theorem GCellA.ok1_spec {g : GCellA} (hok : g.ok1 = true) {z : ℝ} (hz : |z| ≤ g.r) :
     |pv g.P z - Real.log (Real.Gamma (g.c + z))| ≤
-        1 / 2 ^ 140 * |Real.log (Real.Gamma (g.c + z))| ∧
+        1 / 2 ^ 141 * |Real.log (Real.Gamma (g.c + z))| ∧
       |z| / 4 ≤ |Real.log (Real.Gamma (g.c + z))| := by
   simp only [GCellA.ok1, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨⟨⟨⟨⟨hc12, hr⟩, hrc⟩, hlen⟩, hA0⟩, herr⟩, hlow⟩ := hok
@@ -69,8 +69,8 @@ theorem GCellA.ok1_spec {g : GCellA} (hok : g.ok1 = true) {z : ℝ} (hz : |z| �
     cases hA : g.A with
     | nil => rfl
     | cons a t =>
-      rw [hA] at hA0; simp only [List.headI] at hA0; simp [hA0]
-  have hPlen : 2 ≤ g.P.length := by simpa [GCellA.P] using hlen
+      rw [hA] at hA0; simp only [List.headI] at hA0; simp [scaleP, hA0]
+  have hPlen : 2 ≤ g.P.length := by simpa [GCellA.P, scaleP_length] using hlen
   have hTp : g.T1.p.headI = 0 := by rw [hT]; rfl
   have hD0 : (padd g.P (psmul (-1) g.T1.p)).headI = 0 := by
     have h2 : g.P ≠ [] := by intro h; rw [h] at hPlen; simp at hPlen
@@ -119,7 +119,7 @@ theorem GCellA.ok1_spec {g : GCellA} (hok : g.ok1 = true) {z : ℝ} (hz : |z| �
   have hlowR : (1 : ℝ) / 4 ≤ (g.low1 : ℝ) := by
     have := (Rat.cast_le (K := ℝ)).2 hlow
     simpa using this
-  have herrR : (g.err1 : ℝ) ≤ 1 / 2 ^ 142 := by
+  have herrR : (g.err1 : ℝ) ≤ 1 / 2 ^ 143 := by
     have := (Rat.cast_le (K := ℝ)).2 herr
     simpa using this
   have hL : |z| / 4 ≤ |Real.log (Real.Gamma (g.c + z))| := by
@@ -134,8 +134,8 @@ theorem GCellA.ok1_spec {g : GCellA} (hok : g.ok1 = true) {z : ℝ} (hz : |z| �
     linarith only [h2, h3]
   refine ⟨?_, hL⟩
   have h4 := mul_le_mul_of_nonneg_right herrR hza
-  have h5 : (1 : ℝ) / 2 ^ 142 * |z| ≤ 1 / 2 ^ 140 * |Real.log (Real.Gamma (g.c + z))| := by
-    have e : (1 : ℝ) / 2 ^ 142 * |z| = 1 / 2 ^ 140 * (|z| / 4) := by ring
+  have h5 : (1 : ℝ) / 2 ^ 143 * |z| ≤ 1 / 2 ^ 141 * |Real.log (Real.Gamma (g.c + z))| := by
+    have e : (1 : ℝ) / 2 ^ 143 * |z| = 1 / 2 ^ 141 * (|z| / 4) := by ring
     rw [e]
     exact mul_le_mul_of_nonneg_left hL (by positivity)
   linarith only [hE, h4, h5]

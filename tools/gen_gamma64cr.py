@@ -4,7 +4,7 @@
 
 * `AccData.lean`: the 49 cells of `log Γ` (`Mathri.Lgamma.GCellA`: center `2^e·(1 + i/8)`,
   `e = -1 … 4`, and `32`; radius `2^e/16`, `1` for `32`; the Taylor coefficients
-  `ψ^(k-1)(c)/k!` at `2^-192`, as many as put the tail below `2^-150`), the zero cells
+  `ψ^(k-1)(c)/k!·2^(-s·k)` at `2^-192`, `2^s·r = 1`, as many as put the tail below `2^-150`), the zero cells
   (`zcells`: the negative zeros of `log |Γ|` in the cells of `lgamma_p0`,
   `Mathri.Lgamma.F64.Data.zc`: the shift `s`, the center `C = c·2^(192+s)` near the zero, the
   radius in `u = (x - c)·2^s`, `log |Γ(c)|` and the coefficients of `u`, all at `2^-192`),
@@ -47,6 +47,11 @@ def radius(e):
     return min(Fraction(2) ** e / 16, 1)
 
 
+def shift(e):
+    """The `s` with 2^s·radius(e) = 1."""
+    return max(4 - e, 0)
+
+
 def f192(v):
     n = int(mp.nint(v * TWO ** FB))
     assert abs(n) < 2 ** 255
@@ -72,7 +77,8 @@ def gcells():
             a = coefs(c, 80)
             K = next(K for K in range(2, 80)
                      if sum(abs(a[k]) * r ** k for k in range(K + 1, 80)) < TWO ** -152)
-            A = [f192(v) for v in a[:K + 1]]
+            s = shift(e)
+            A = [f192(v * TWO ** (-s * k)) for k, v in enumerate(a[:K + 1])]
             if c in (1, 2):
                 A[0] = 0
             out.append((e, i, K, A))
@@ -157,7 +163,7 @@ def gcells : List GCellA := [
         r = radius(e)
         n, KK = params(e)
         body.append(f'  ⟨{rat(c)}, {rat(r)},\n    {lst(A)},\n'
-                    f'    {K + 3}, {n}, {KK}, {KK}, {KK}⟩')
+                    f'    {K + 3}, {n}, {KK}, {KK}, {KK}, {shift(e)}⟩')
     s = hdr + ',\n'.join(body) + ']\n\n'
     s += '/-- The zero cells: `[s, C, ρ, kw, b₁, …]`. -/\ndef zcells : List (List ℤ) := [\n'
     s += ',\n'.join('  ' + lst(z) for z in zs) + ']\n\n'

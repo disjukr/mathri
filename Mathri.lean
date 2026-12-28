@@ -5044,6 +5044,7 @@ public import Mathri.Lgamma.F64.CR.LinEngine
 public import Mathri.Lgamma.F64.CR.LinLn
 public import Mathri.Lgamma.F64.CR.LinNewt
 public import Mathri.Lgamma.F64.CR.LinOut
+public import Mathri.Lgamma.F64.CR.LinPack
 public import Mathri.Lgamma.F64.CR.LinPath
 public import Mathri.Lgamma.F64.CR.LinStir
 public import Mathri.Lgamma.F64.CR.LinStirC

@@ -647,13 +647,13 @@ def lgammaTables : List (String × List Nat) :=
   tab "lgamma_zero_c0_lo" (Mathri.Lgamma.ZTb.getD 6 []) ++
   -- next coefficient of the zero cell
   tab "lgamma_zero_c1" (Mathri.Lgamma.ZTb.getD 7 []) ++
-  -- all cells' accurate coefficients, 37 per cell, 8 limbs each
+  -- all cells' accurate coefficients, 37 per cell in 156 words: signed, of 7 to 2 limbs
   tab "lgamma_acc_cell_coef" Mathri.Lgamma.gTab ++
   -- shift s of each accurate zero cell
   tab "lgamma_zero_shift" Mathri.Lgamma.zsTab ++
   -- centre C of each accurate zero cell, 8 limbs
   tab "lgamma_zero_center" Mathri.Lgamma.zcTab ++
-  -- accurate zero cell coefficients, 31 per cell, 8 limbs each
+  -- accurate zero cell coefficients, 31 per cell in 136 words: signed, of 6 to 3 limbs
   tab "lgamma_zero_acc_coef" Mathri.Lgamma.zzTab ++
   -- the quick kernel on -1.59 < x < 2.4, 64 cells x 16 words: 13 coefficients, then the error bounds
   tab "lgamma_quick_cell" Mathri.Lgamma.F64.QuickData.lgT

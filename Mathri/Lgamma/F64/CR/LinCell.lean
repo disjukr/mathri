@@ -1,14 +1,14 @@
 /-
 The cells of `log Γ` as a word program: `gGIdx` computes the index and `z = a - c` of
 `Mathri.Lgamma.gIdx` from the 8 limbs of `a`, `gEval` then runs Horner's scheme over the table
-of all cells' coefficients (`gTab`, padded to 37 coefficients). It is called as the C function
+of all cells' coefficients (`gTab`, padded to 37 coefficients), in `z·2^s`, `|z·2^s| ≤ 1`. It is called as the C function
 `lg_geval` (`gCellC`).
 -/
 module
 
 public import Mathri.Lgamma.F64.CR.LinBits
+public import Mathri.Lgamma.F64.CR.LinPack
 public import Mathri.Lgamma.F64.CR.AccData
-import Mathri.Lgamma.F64.CR.AccCert
 
 @[expose] public section
 
@@ -291,65 +291,118 @@ theorem gGIdx_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {a : List ℕ} {A
 
 /-! ## The cells -/
 
-/-- The table of all cells' coefficients, 37 per cell. -/
+/-- The limbs of each coefficient of the cells, 156 in all. -/
+def gW : List ℕ :=
+  [7, 7, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
+    2, 2, 2, 2, 2]
+
+/-- The table of all cells' coefficients in `z·2^s`, 37 per cell, packed. -/
 def gTab : List (BitVec 64) :=
-  coefTab (F64.CR.AccData.gcells.map fun g => padZ 37 g.A) 37 16384
+  packTab (F64.CR.AccData.gcells.map fun g => padZ 37 g.A) gW 156 8192
 
 private theorem cell_coeffs :
     (F64.CR.AccData.gcells.all fun g =>
-      decide (g.A.length ≤ 37) && decide (mbnd (padZ 37 g.A) < 2 ^ 254)) = true := by
+      decide (g.A.length ≤ 37) && decide (mbnd (padZ 37 g.A) < 2 ^ 254) &&
+        packOK gW (padZ 37 g.A)) = true := by
+  decide +kernel
+
+/-- The shift of the cell `k`, from its binade `k/8`. -/
+private theorem cell_shift : ∀ k < 49,
+    2 ^ (gCell k).s = 32 / 2 ^ (k / 8) + if 32 / 2 ^ (k / 8) < 1 then 1 else 0 := by
   decide +kernel
 
 /-- `gEval` from the 8 limbs `a`. -/
 def gCellW (c : ℕ × ℕ × ℕ) (a : List ℕ) : Gen (List ℕ) := do
   let p ⇐ gGIdx c a
-  let s ⇐ Gen.noted "\nHorner's scheme in z (sign, magnitude) over the cell's 37 coefficients;" <|
-    Gen.noted "each cell takes 37 * 8 = 296 table words" <|
+  let s ⇐ Gen.noted "\nu = z*2^s (sign, magnitude) is in [-1, 1]: 2^s = max(32 >> e, 1)" <|
     gAbs c p.2
-  let k ⇐ Gen.emit (.const (ow 296))
+  let e ⇐ Gen.emit (.shr p.1 3)
+  let k32 ⇐ Gen.emit (.const (ow 32))
+  let m ⇐ Gen.emit (.shrv k32 e)
+  let m0 ⇐ Gen.emit (.ltu m c.2.1)
+  let f ⇐ Gen.emit (.add m m0)
+  let u ⇐ mulLimbs c.1 [f] s.2
+  let k ⇐ Gen.noted "\nHorner's scheme in u over the cell's 37 coefficients (156 words)" <|
+    Gen.emit (.const (ow 156))
   let base ⇐ Gen.emit (.mul p.1 k)
-  gFhor c gTab base s.1 s.2 0 36
+  gPhor c gTab base s.1 (u.take 8) gW 0
 
 theorem gEval_word_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {a : List ℕ} {A : ℕ} (h1 : 2 ^ 191 ≤ A)
-    (h2 : A < 33 * 2 ^ 192) (hidx : (gIdx A).1 < 49) (hz : (gIdx A).2.natAbs ≤ 2 ^ 192) :
+    (h2 : A < 33 * 2 ^ 192) (hidx : (gIdx A).1 < 49)
+    (hz : ((gIdx A).2 * 2 ^ (gCell (gIdx A).1).s).natAbs ≤ 2 ^ 192) :
     Spec ρ₀ (gCellW c a) (fun vs => Cst vs c ∧ LV vs a 8 A)
       (fun o vs => SV vs o (Mathri.Lgamma.gEval A)) := by
-  set g := F64.CR.AccData.gcells.getD (gIdx A).1 ⟨0, 0, [], 0, 0, 0, 0, 0⟩ with hg
+  have hsh := cell_shift _ hidx
+  set g := gCell (gIdx A).1 with hg
   have hlen : F64.CR.AccData.gcells.length = 49 := rfl
   have hmem : g ∈ F64.CR.AccData.gcells := by
-    rw [hg, List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [hg, gCell, List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
   have hco := List.all_eq_true.1 cell_coeffs g hmem
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hco
-  obtain ⟨hgl, hmb⟩ := hco
-  have hval : Mathri.Lgamma.gEval A = fhor (gIdx A).2 (padZ 37 g.A) := by
+  obtain ⟨⟨hgl, hmb⟩, hpk⟩ := hco
+  have hval : Mathri.Lgamma.gEval A = fhor ((gIdx A).2 * 2 ^ g.s) (padZ 37 g.A) := by
     rw [fhor_padZ _ hgl]; rfl
-  have htl : gTab.length = 16384 := coefTab_length _ _ _
+  have htl : gTab.length = 8192 := packTab_length _ _ _ _
   have hrows : (F64.CR.AccData.gcells.map fun g => padZ 37 g.A).length = 49 := by
     rw [List.length_map, hlen]
   have hrow : (F64.CR.AccData.gcells.map fun g => padZ 37 g.A).getD (gIdx A).1 [] = padZ 37 g.A :=
       by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getElem_map, hg,
+    rw [List.getD_eq_getElem _ _ (by omega), List.getElem_map, hg, gCell,
       List.getD_eq_getElem _ _ (by omega)]
+  have hab : ((gIdx A).2 * 2 ^ g.s).natAbs = 2 ^ g.s * (gIdx A).2.natAbs := by
+    rw [Int.natAbs_mul, Int.natAbs_pow, Nat.mul_comm]; rfl
+  have hsg : decide ((gIdx A).2 * 2 ^ g.s < 0) = decide ((gIdx A).2 < 0) :=
+    decide_eq_decide.2 (by rw [← not_le, ← not_le, mul_nonneg_iff_of_pos_right (by positivity)])
+  obtain ⟨M, hM⟩ : ∃ M, M = 32 / 2 ^ ((gIdx A).1 / 8) := ⟨_, rfl⟩
+  have hM32 : M ≤ 32 := hM ▸ Nat.div_le_self _ _
+  rw [← hM] at hsh
   unfold gCellW
   refine Spec.start fun vs0 ⟨hc, ha⟩ => ?_
   refine Spec.gen_step (gGIdx_spec ρ₀ (c := c) (a := a) h1 h2)
     (fun vs hx => ⟨hc.mono hx, ha.mono hx⟩) fun p vs1 e1 ⟨hp1, hp2⟩ => ?_
   refine Spec.gen_step (gAbs_spec ρ₀ (c := c) (x := p.2) (a := (gIdx A).2))
     (fun vs hx => ⟨hc.mono (by ext_tac), hp2.mono hx⟩) fun s vs2 e2 ⟨hs1, hs2⟩ => ?_
-  refine Spec.emit_step (w := ow 296) (fun _ _ => rfl) fun k vs3 e3 hk => ?_
-  refine Spec.emit_step (w := ow ((gIdx A).1 * 296))
+  refine Spec.emit_step (w := ow ((gIdx A).1 / 8))
+    (fun vs hx => by rw [sem_shr (hp1.mono (by ext_tac)), ow_shr (by omega)]; rfl)
+    fun e vs3 e3 he => ?_
+  refine Spec.emit_step (w := ow 32) (fun _ _ => rfl) fun k32 vs4 e4 h32 => ?_
+  refine Spec.emit_step (w := ow M)
+    (fun vs hx => by
+      rw [sem_shrv (h32.mono hx) (he.mono (by ext_tac)), ow_toNat (by omega),
+        Nat.mod_eq_of_lt (by omega), ow_shr (by norm_num), hM])
+    fun m vs5 e5 hm => ?_
+  refine Spec.emit_step (w := ow (if M < 1 then 1 else 0))
+    (fun vs hx => by
+      rw [sem_ltu (hm.mono hx) (hc.2.1.mono (by ext_tac)), ow_toNat (by omega),
+        show (1 : BitVec 64).toNat = 1 from rfl]
+      split_ifs <;> rfl)
+    fun m0 vs6 e6 hm0 => ?_
+  refine Spec.emit_step (w := ow (2 ^ g.s))
+    (fun vs hx => by rw [sem_add (hm.mono (by ext_tac)) (hm0.mono hx), ow_add, hsh])
+    fun f vs7 e7 hf => ?_
+  have hf1 : LV vs7 [f] 1 (2 ^ g.s) := LV.single hf (by rw [hsh]; split_ifs <;> omega)
+  refine Spec.gen_step (gMulLV_spec ρ₀ (c := c) (a := [f]) (b := s.2) (na := 1) (nb := 8)
+      (by norm_num))
+    (fun vs hx => ⟨hc.mono (by ext_tac), hf1.mono hx, hs2.mono (by ext_tac)⟩)
+    fun u vs8 e8 hu => ?_
+  have hu8 : LV vs8 (u.take 8) 8 ((gIdx A).2 * 2 ^ g.s).natAbs :=
+    (hu.takeMod 8 (by omega)).eq (by
+      rw [← hab, Nat.mod_eq_of_lt (lt_of_le_of_lt hz (by norm_num))])
+  refine Spec.emit_step (w := ow 156) (fun _ _ => rfl) fun k vs9 e9 hk => ?_
+  refine Spec.emit_step (w := ow ((gIdx A).1 * 156))
     (fun vs hx => by rw [sem_mul (hp1.mono (by ext_tac)) (hk.mono hx), ow_mul])
-    fun base vs4 e4 hbase => ?_
-  have hB : (ow ((gIdx A).1 * 296)).toNat = (gIdx A).1 * 296 := ow_toNat (by omega)
-  refine Spec.last (gFhor_spec ρ₀ (c := c) (ws := gTab) (coefTab_lt _ _ _) (by omega)
-      (base := base) (sz := s.1) (B := ow ((gIdx A).1 * 296)) (az := s.2) hz (padZ 37 g.A) 36 0
-      (padZ_length _ _) (by omega) (fun j hj => ?_) hmb)
-    (fun vs hx => ⟨hc.mono (by ext_tac), hbase.mono hx, hs1.mono (by ext_tac),
-      hs2.mono (by ext_tac)⟩)
+    fun base vs10 e10 hbase => ?_
+  have hB : (ow ((gIdx A).1 * 156)).toNat = (gIdx A).1 * 156 := ow_toNat (by omega)
+  have hsW : gW.sum = 156 := rfl
+  refine Spec.last (gPhor_spec ρ₀ (c := c) (ws := gTab) (packTab_lt _ _ _ _) (by omega)
+      (base := base) (sz := s.1) (B := ow ((gIdx A).1 * 156)) (az := u.take 8) hz gW (padZ 37 g.A)
+      0 hpk (by omega) (fun l hl => ?_) hmb)
+    (fun vs hx => ⟨hc.mono (by ext_tac), hbase.mono hx, by rw [hsg]; exact hs1.mono (by ext_tac),
+      hu8.mono (by ext_tac)⟩)
     fun H vs _ h => h.eq hval.symm
-  rw [hB, show (gIdx A).1 * 296 + 0 + 8 * j = 8 * (37 * (gIdx A).1 + j) by ring]
+  rw [hB, Nat.add_zero]
   unfold gTab
-  rw [coefTab_val _ (by omega) (by omega) (by rw [hrows]; norm_num), hrow]
+  rw [packTab_getD (by omega) (by omega) (by rw [hrows]; norm_num), hrow]
 
 /-- `log Γ` of a cell as the C function `lg_geval`. -/
 def gCellC (a : List ℕ) : Gen (List ℕ) :=
@@ -361,7 +414,7 @@ def gCellC (a : List ℕ) : Gen (List ℕ) :=
 
 theorem gCellC_spec (ρ₀ : Env Γ₀) {a : List ℕ} {A : ℕ} (hal : a.length = 8) (h1 : 2 ^ 191 ≤ A)
     (h2 : A < 33 * 2 ^ 192)
-    (hidx : (gIdx A).1 < 49) (hz : (gIdx A).2.natAbs ≤ 2 ^ 192)
+    (hidx : (gIdx A).1 < 49) (hz : ((gIdx A).2 * 2 ^ (gCell (gIdx A).1).s).natAbs ≤ 2 ^ 192)
     (hb : |Mathri.Lgamma.gEval A| < 2 ^ 255) :
     Spec ρ₀ (gCellC a) (fun vs => LV vs a 8 A) (fun o vs => SV vs o (Mathri.Lgamma.gEval A)) := by
   unfold gCellC

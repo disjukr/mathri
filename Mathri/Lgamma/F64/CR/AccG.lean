@@ -18,7 +18,7 @@ open Mathri.Real Mathri.Lgamma.F64.CR
 set_option exponentiation.threshold 2000
 
 /-- The default cell of `gEval`. -/
-private abbrev dG : GCellA := ⟨0, 0, [], 0, 0, 0, 0, 0⟩
+private abbrev dG : GCellA := ⟨0, 0, [], 0, 0, 0, 0, 0, 0⟩
 
 /-- The center and radius of the cell `k`, and the number of its coefficients. -/
 private theorem cell_data :
@@ -26,13 +26,15 @@ private theorem cell_data :
       let g := AccData.gcells.getD k dG
       decide (g.c = (8 + (k % 8 : ℕ)) * 2 ^ (k / 8) / 16) &&
         decide (g.r = if k = 48 then 1 else 2 ^ (k / 8) / 32) &&
-        decide (g.A.length ≤ 60)) = true := by
+        decide (g.A.length ≤ 60 ∧ g.r * 2 ^ g.s ≤ 1 ∧ g.s ≤ 5)) = true := by
   decide +kernel
 
 private theorem cell_c_r {k : ℕ} (hk : k < 49) :
     (AccData.gcells.getD k dG).c = (8 + (k % 8 : ℕ)) * 2 ^ (k / 8) / 16 ∧
       (AccData.gcells.getD k dG).r = (if k = 48 then 1 else 2 ^ (k / 8) / 32) ∧
-      (AccData.gcells.getD k dG).A.length ≤ 60 := by
+      (AccData.gcells.getD k dG).A.length ≤ 60 ∧
+      (AccData.gcells.getD k dG).r * 2 ^ (AccData.gcells.getD k dG).s ≤ 1 ∧
+      (AccData.gcells.getD k dG).s ≤ 5 := by
   have h := List.all_eq_true.1 cell_data k (List.mem_range.2 hk)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -209,46 +211,93 @@ private theorem hErr_le_length {R : ℝ} (hR : 0 ≤ R) (h1 : R ≤ 1) : ∀ n, 
     push_cast at ih ⊢
     linarith only [ih, h2]
 
-private theorem hErr_le_two {R : ℝ} (hR : 0 ≤ R) (h1 : R ≤ 1 / 2) : ∀ n, hErr R n ≤ 2
-  | 0 => by simp [hErr]
-  | 1 => by simp [hErr]
-  | n + 2 => by
-    have ih := hErr_le_two hR h1 (n + 1)
-    have h0 := hErr_nonneg hR (n + 1)
-    have h2 := mul_le_mul h1 ih h0 (by norm_num)
-    simp only [hErr]
-    linarith only [h2]
+private theorem pv_P (g : GCellA) (z : ℝ) : pv g.P z = pv (fixP g.A) (z * 2 ^ g.s) := by
+  have h : ∀ A : List ℤ, fixP A = A.map fun a : ℤ => (a : ℚ) / 2 ^ 192 := fun A => by
+    induction A with
+    | nil => rfl
+    | cons a A ih => rw [List.map_cons, ← ih]; rfl
+  unfold GCellA.P
+  rw [pv_scaleP, h, mul_comm z]
+  push_cast
+  field_simp
 
-private theorem fixP_eq_P (g : GCellA) : fixP g.A = g.P := rfl
+/-- `z·2^s` of the cell of `a`, in fixed point: at most `1`. -/
+private theorem gIdx_u {a : ℕ} (h1 : 2 ^ 191 ≤ a) (h2 : a < 33 * 2 ^ 192) :
+    ((((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s : ℤ)) : ℝ) / 2 ^ 192 =
+        ((gIdx a).2 : ℝ) / 2 ^ 192 * 2 ^ (gCell (gIdx a).1).s ∧
+      |(((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s : ℤ) : ℝ) / 2 ^ 192| ≤ 1 := by
+  obtain ⟨hk, -, hzr⟩ := gIdx_spec h1 h2
+  obtain ⟨-, -, -, hrs, -⟩ := cell_c_r hk
+  have e : ((((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s : ℤ)) : ℝ) / 2 ^ 192 =
+      ((gIdx a).2 : ℝ) / 2 ^ 192 * 2 ^ (gCell (gIdx a).1).s := by push_cast; ring
+  refine ⟨e, ?_⟩
+  have hR : ((gCell (gIdx a).1).r : ℝ) * 2 ^ (gCell (gIdx a).1).s ≤ 1 := by exact_mod_cast hrs
+  rw [e, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ (gCell (gIdx a).1).s)]
+  exact (mul_le_mul_of_nonneg_right hzr (by positivity)).trans hR
+
+/-- The index of the cell of `a`, and `z·2^s` in integers. -/
+theorem gIdx_bnd {a : ℕ} (h1 : 2 ^ 191 ≤ a) (h2 : a < 33 * 2 ^ 192) :
+    (gIdx a).1 < 49 ∧ ((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s).natAbs ≤ 2 ^ 192 := by
+  refine ⟨(gIdx_spec h1 h2).1, ?_⟩
+  have h := (gIdx_u h1 h2).2
+  rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ 192), div_le_one (by positivity)] at h
+  have h' : |(gIdx a).2 * 2 ^ (gCell (gIdx a).1).s| ≤ (2 : ℤ) ^ 192 := by exact_mod_cast h
+  rw [Int.abs_eq_natAbs] at h'
+  exact_mod_cast h'
+
+/-- Horner's scheme for `|z| ≤ 1`: one unit, and `n·|z|` for the later steps. -/
+private theorem fhor_err_rel {z : ℤ} (hz : |(z : ℝ) / 2 ^ 192| ≤ 1) : ∀ as : List ℤ,
+    |(fhor z as : ℝ) - 2 ^ 192 * pv (fixP as) ((z : ℝ) / 2 ^ 192)| ≤
+      (1 : ℝ) + (as.length : ℝ) * |(z : ℝ) / 2 ^ 192|
+  | [] => by simp [fhor, fixP]
+  | [a] => by
+      have h := fhor_err hz [a]
+      have := abs_nonneg ((z : ℝ) / 2 ^ 192)
+      simp only [hErr, List.length_cons, List.length_nil] at h ⊢
+      push_cast
+      linarith only [h, this]
+  | a :: a' :: as => by
+      have ih := (fhor_err hz (a' :: as)).trans (hErr_le_length zero_le_one le_rfl _)
+      set v : ℝ := (z : ℝ) / 2 ^ 192 with hv
+      set H := fhor z (a' :: as) with hH
+      set S := pv (fixP (a' :: as)) v with hS
+      have hP : pv (fixP (a :: a' :: as)) v = (a : ℝ) / 2 ^ 192 + v * S := by simp [fixP, hS]
+      have hf : fhor z (a :: a' :: as) = a + fmul z H := rfl
+      have e1 := abs_fmul_sub_le z H
+      have e2 : |v * ((H : ℝ) - 2 ^ 192 * S)| ≤ |v| * (a' :: as).length := by
+        rw [abs_mul]; exact mul_le_mul_of_nonneg_left ih (abs_nonneg _)
+      have hsplit : (fhor z (a :: a' :: as) : ℝ) - 2 ^ 192 * pv (fixP (a :: a' :: as)) v =
+          ((fmul z H : ℝ) - (z : ℝ) * H / 2 ^ 192) + v * ((H : ℝ) - 2 ^ 192 * S) := by
+        rw [hf, hP, hv]; push_cast; field_simp; ring
+      rw [hsplit]
+      have h0 := abs_nonneg v
+      have e3 : ((a :: a' :: as).length : ℝ) = (a' :: as).length + 1 := by
+        rw [List.length_cons]; push_cast; ring
+      rw [e3]
+      have h3 := abs_add_le ((fmul z H : ℝ) - (z : ℝ) * H / 2 ^ 192) (v * ((H : ℝ) - 2 ^ 192 * S))
+      generalize ((a' :: as).length : ℝ) = n at e2 ⊢
+      refine (h3.trans (add_le_add e1 e2)).trans ?_
+      rw [add_mul, one_mul, mul_comm |v| n]
+      linarith only [h0]
 
 /-- **The cells**: on `2^191 ≤ a < 33·2^192`, `gEval a` is within `2^43` of `log Γ(a/2^192)·2^192`
 (the cells to `2^-150`, Horner's scheme to `2^-186`). -/
 theorem gEval_spec {a : ℕ} (h1 : 2 ^ 191 ≤ a) (h2 : a < 33 * 2 ^ 192) :
     |(gEval a : ℝ) - 2 ^ 192 * Real.log (Real.Gamma ((a : ℝ) / 2 ^ 192))| ≤ 2 ^ 43 := by
   obtain ⟨hk, hz, hzr⟩ := gIdx_spec h1 h2
-  obtain ⟨-, hr, hlen⟩ := cell_c_r hk
-  have hr1 : (AccData.gcells.getD (gIdx a).1 dG).r ≤ 1 := by
-    rw [hr]
-    split_ifs with h48
-    · exact le_rfl
-    · have : (gIdx a).1 / 8 ≤ 5 := by omega
-      have h5 := pow_le_pow_right₀ (show (1 : ℚ) ≤ 2 by norm_num) this
-      rw [div_le_one (by norm_num)]
-      exact h5.trans (by norm_num)
-  have hr1R : ((AccData.gcells.getD (gIdx a).1 dG).r : ℝ) ≤ 1 := by exact_mod_cast hr1
+  obtain ⟨-, -, hlen, -⟩ := cell_c_r hk
   have hok := AccCert.cell_ok _ hk dG
   have hP := GCellA.ok_spec hok hzr
   have e : ((AccData.gcells.getD (gIdx a).1 dG).c : ℝ) + ((gIdx a).2 : ℝ) / 2 ^ 192 =
       (a : ℝ) / 2 ^ 192 := by rw [hz]; ring
   rw [e] at hP
-  have hH := fhor_err hzr (AccData.gcells.getD (gIdx a).1 dG).A
-  have hrR : (0 : ℝ) ≤ (AccData.gcells.getD (gIdx a).1 dG).r := (abs_nonneg _).trans hzr
-  have hEl := hErr_le_length hrR hr1R (AccData.gcells.getD (gIdx a).1 dG).A.length
-  have hlenR : ((AccData.gcells.getD (gIdx a).1 dG).A.length : ℝ) ≤ 60 := by exact_mod_cast hlen
-  rw [fixP_eq_P] at hH
-  have hg : gEval a = fhor (gIdx a).2 (AccData.gcells.getD (gIdx a).1 dG).A := rfl
-  rw [hg]
-  set H := (fhor (gIdx a).2 (AccData.gcells.getD (gIdx a).1 dG).A : ℝ) with hHd
+  obtain ⟨hue, hu⟩ := gIdx_u h1 h2
+  have hH := fhor_err hu (gCell (gIdx a).1).A
+  have hEl := hErr_le_length zero_le_one le_rfl (gCell (gIdx a).1).A.length
+  have hlenR : ((gCell (gIdx a).1).A.length : ℝ) ≤ 60 := by exact_mod_cast hlen
+  rw [hue, ← pv_P] at hH
+  unfold gEval
+  set H := (fhor ((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s) (gCell (gIdx a).1).A : ℝ) with hHd
   set Q := pv (AccData.gcells.getD (gIdx a).1 dG).P (((gIdx a).2 : ℝ) / 2 ^ 192) with hQd
   set L := Real.log (Real.Gamma ((a : ℝ) / 2 ^ 192)) with hLd
   have hP2 : |2 ^ 192 * Q - 2 ^ 192 * L| ≤ 2 ^ 42 := by
@@ -267,12 +316,7 @@ theorem gEval_spec_rel {a : ℕ} (h1 : 2 ^ 191 ≤ a) (h2 : a < 33 * 2 ^ 192)
         1 / 2 ^ 140 * (2 ^ 192 * |Real.log (Real.Gamma ((a : ℝ) / 2 ^ 192))|) + 2 ∧
       |((gIdx a).2 : ℝ) / 2 ^ 192| / 4 ≤ |Real.log (Real.Gamma ((a : ℝ) / 2 ^ 192))| := by
   obtain ⟨hk49, hz, hzr⟩ := gIdx_spec h1 h2
-  obtain ⟨-, hr, -⟩ := cell_c_r hk49
-  have hr8 : (AccData.gcells.getD (gIdx a).1 dG).r ≤ 1 / 2 := by
-    rw [hr]; rcases hk with h | h <;> rw [h] <;> norm_num
-  have hr8R : ((AccData.gcells.getD (gIdx a).1 dG).r : ℝ) ≤ 1 / 2 := by
-    have := (Rat.cast_le (K := ℝ)).2 hr8
-    simpa using this
+  obtain ⟨-, -, hlen, -, hs5⟩ := cell_c_r hk49
   have hok : (AccData.gcells.getD (gIdx a).1 dG).rel.ok1 = true := by
     rcases hk with h | h <;> rw [h]
     · exact AccCert.cell8_ok1 dG
@@ -281,7 +325,7 @@ theorem gEval_spec_rel {a : ℕ} (h1 : 2 ^ 191 ≤ a) (h2 : a < 33 * 2 ^ 192)
   change |pv (AccData.gcells.getD (gIdx a).1 dG).P (((gIdx a).2 : ℝ) / 2 ^ 192) -
       Real.log (Real.Gamma (((AccData.gcells.getD (gIdx a).1 dG).c : ℝ) +
         ((gIdx a).2 : ℝ) / 2 ^ 192))| ≤
-      1 / 2 ^ 140 * |Real.log (Real.Gamma (((AccData.gcells.getD (gIdx a).1 dG).c : ℝ) +
+      1 / 2 ^ 141 * |Real.log (Real.Gamma (((AccData.gcells.getD (gIdx a).1 dG).c : ℝ) +
         ((gIdx a).2 : ℝ) / 2 ^ 192))| ∧
       |((gIdx a).2 : ℝ) / 2 ^ 192| / 4 ≤ |Real.log (Real.Gamma
         (((AccData.gcells.getD (gIdx a).1 dG).c : ℝ) + ((gIdx a).2 : ℝ) / 2 ^ 192))| at hP
@@ -289,21 +333,35 @@ theorem gEval_spec_rel {a : ℕ} (h1 : 2 ^ 191 ≤ a) (h2 : a < 33 * 2 ^ 192)
       (a : ℝ) / 2 ^ 192 := by rw [hz]; ring
   rw [e] at hP
   refine ⟨?_, hP.2⟩
-  have hH := fhor_err hzr (AccData.gcells.getD (gIdx a).1 dG).A
-  have hrR : (0 : ℝ) ≤ (AccData.gcells.getD (gIdx a).1 dG).r := (abs_nonneg _).trans hzr
-  have hEl := hErr_le_two hrR hr8R (AccData.gcells.getD (gIdx a).1 dG).A.length
-  rw [fixP_eq_P] at hH
-  have hg : gEval a = fhor (gIdx a).2 (AccData.gcells.getD (gIdx a).1 dG).A := rfl
-  rw [hg]
-  set H := (fhor (gIdx a).2 (AccData.gcells.getD (gIdx a).1 dG).A : ℝ) with hHd
+  obtain ⟨hue, hu⟩ := gIdx_u h1 h2
+  have hH := fhor_err_rel hu (gCell (gIdx a).1).A
+  have hlenR : ((gCell (gIdx a).1).A.length : ℝ) ≤ 60 := by exact_mod_cast hlen
+  have hsR : (2 : ℝ) ^ (gCell (gIdx a).1).s ≤ 32 :=
+    (pow_le_pow_right₀ one_le_two hs5).trans (by norm_num)
+  rw [hue, ← pv_P, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ (gCell (gIdx a).1).s)] at hH
+  unfold gEval
+  set H := (fhor ((gIdx a).2 * 2 ^ (gCell (gIdx a).1).s) (gCell (gIdx a).1).A : ℝ) with hHd
   set Q := pv (AccData.gcells.getD (gIdx a).1 dG).P (((gIdx a).2 : ℝ) / 2 ^ 192) with hQd
   set L := Real.log (Real.Gamma ((a : ℝ) / 2 ^ 192)) with hLd
-  have hP2 : |2 ^ 192 * Q - 2 ^ 192 * L| ≤ 1 / 2 ^ 140 * (2 ^ 192 * |L|) := by
+  have hz0 := abs_nonneg (((gIdx a).2 : ℝ) / 2 ^ 192)
+  have hE : ((gCell (gIdx a).1).A.length : ℝ) *
+      (|((gIdx a).2 : ℝ) / 2 ^ 192| * 2 ^ (gCell (gIdx a).1).s) ≤ 7680 * |L| := by
+    have h3 := mul_le_mul_of_nonneg_left hsR hz0
+    have h4 := mul_le_mul hlenR h3 (by positivity) (by norm_num)
+    linarith only [h4, hP.2]
+  have hP2 : |2 ^ 192 * Q - 2 ^ 192 * L| ≤ 1 / 2 ^ 141 * (2 ^ 192 * |L|) := by
     rw [← mul_sub, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 ^ 192)]
     have := mul_le_mul_of_nonneg_left hP.1 (by positivity : (0 : ℝ) ≤ 2 ^ 192)
     exact this.trans_eq (by ring)
   have t := abs_sub_le H (2 ^ 192 * Q) (2 ^ 192 * L)
-  rw [add_comm (1 / 2 ^ 140 * (2 ^ 192 * |L|))]
-  exact t.trans (add_le_add (hH.trans hEl) hP2)
+  have hL0 := abs_nonneg L
+  have h51 : 7680 * |L| + 1 / 2 ^ 141 * (2 ^ 192 * |L|) ≤ 1 / 2 ^ 140 * (2 ^ 192 * |L|) := by
+    have e : (1 : ℝ) / 2 ^ 140 * (2 ^ 192 * |L|) = 2 ^ 52 * |L| := by ring
+    have e' : (1 : ℝ) / 2 ^ 141 * (2 ^ 192 * |L|) = 2 ^ 51 * |L| := by ring
+    rw [e, e']
+    linarith only [hL0]
+  have hH' := hH.trans (add_le_add le_rfl hE)
+  refine (t.trans (add_le_add hH' hP2)).trans ?_
+  linarith only [h51]
 
 end Mathri.Lgamma
