@@ -2,18 +2,18 @@
 """Build the Mathri modules in parallel within a memory budget.
 
 A whole `lake build` runs every ready module at once, and their own memory adds up past the cap of
-tools/leanw. Here each module is its own `lake build M`, started as soon as its Mathri imports are
-built (so no two Lakes write the same files; Lake locks only its configuration), those on the
-longest remaining path first, while
+tools/leanw. Here a module is started as soon as its Mathri imports are built (so no two Lakes
+write the same files; Lake locks only its configuration), those on the longest remaining path first, while
 
     in use now + sum over running modules of (estimate - private memory so far) + its estimate
         <= budget,
 
 where `in use` is measured on the whole process tree as tools/leanw.py does (tools/memtree.py: the
-private memory of every process plus the shared, memory-mapped .olean pages once), and an estimate
-is a module's peak private memory plus its Lake's. A module's private memory is that of the `lean`
-process below its `lake build`. Every second the total is measured; above the budget
-the newest module is killed, its estimate raised, and it is queued again. A single module above 12 GB
+private memory of every process plus the shared, memory-mapped .olean pages once, as the largest share of
+a `lean` running now, and 3.6 GB at least), and an estimate
+is a module's peak private memory plus its Lake's. A module's private memory is that of its `lean`
+process. Every second the total is measured; above the budget
+the newest Lake is killed, the estimate of its largest module raised, and its modules are queued again. A single module above 12 GB
 (or its own cap in tools/leancaps.txt) is a runaway proof: it is killed and counts as failed. Each module's peak private
 memory and time are kept in .lake/buildcost.json for the next run; unknown modules are assumed
 heavy. A final plain `lake build` catches whatever the test of `outdated` below missed. The whole run is
@@ -23,6 +23,13 @@ budget for a second before the newest is stopped, and the backstop must not end 
 On Windows, Lean reads the imported .olean files into each process's private memory instead of
 sharing one mapping (Mathlib alone commits about 6 GB per process), so nothing is counted as shared
 there, and an unmeasured module's estimate includes its imports.
+
+Each Lake first checks the traces of everything below its modules, several seconds of CPU time however
+little there is to build, so modules are started in batches, `lake build M1 M2 …`: the scheduler waits
+until --batch N of them (else BUILDPAR_BATCH, else 4) fit at once, or every module that is ready does, or
+as many as are still running, or one of those that fit takes 20 s or more. A batch holds nothing back: a module counts as built, and those above it as ready, once its own trace is
+written, while the rest of its batch still runs. On Windows, where the command line that tells which
+`lean` builds which module is not read, a batch is one module.
 
 The budget is --budget GB, else BUILDPAR_BUDGET (GB), else the larger of 80% of the memory available
 at the start and 8 GB.
@@ -35,10 +42,10 @@ root named, so a large set of certificates can be split across machines.
 Lake's own work on N threads: about N threads in all, for a machine that must stay responsive. The
 `lean` threads are set through Lake's configuration (`lake -R -K leanThreads=1`, lakefile.lean), which
 Lake keeps for later runs: the run sets it at the start and elaborates the configuration again without
-it at the end. A run killed in between leaves it set until the next `lake -R` (or edit of
-lakefile.lean).
+it at the end. A run killed in between leaves it set; the next run without --jobs resets it (so do not
+start one beside a run with --jobs).
 
-Usage: tools/buildpar.py [--budget GB] [--jobs N] [--root M]... [--dry-run]
+Usage: tools/buildpar.py [--budget GB] [--jobs N] [--batch N] [--root M]... [--dry-run]
 """
 import argparse
 import json
@@ -66,6 +73,8 @@ GB = 1 << 30
 WIN = sys.platform == 'win32'
 DEFAULT = {'mem': 8.0 if WIN else 2.0, 'time': 10.0}
 MARGIN = 0.5  # GB kept free below the budget
+SHARED = 0.0 if WIN else 3.6  # GB: the .olean pages, counted once, at least (a new `lean` has yet to read its own)
+LONG = 20.0  # s: a module that does not wait for a batch
 LAKE = 0.3  # GB: a Lake process of its own, and a lean process's start
 MIN_BUDGET = 8.0  # GB: the default budget is at least this
 RUNAWAY = 18.0 if WIN else 12.0  # GB: a module above it (or its line in tools/leancaps.txt) has failed
@@ -225,7 +234,9 @@ def outdated(deps, order):
 
 def load_costs():
     try:
-        return json.loads(COSTS.read_text(encoding='utf-8'))
+        costs = json.loads(COSTS.read_text(encoding='utf-8'))
+        costs.pop('_shared', None)  # an older version kept the largest ever seen
+        return costs
     except (OSError, ValueError):
         return {}
 
@@ -238,25 +249,58 @@ def cost(costs, m):
     return {**DEFAULT, **costs.get(m, {})}
 
 
-def lean_usage(running, procs, kids):
-    """{module: [(rss, private)]} of the `lean` processes below each running `lake build`."""
-    return {m: [u for p in memtree.tree(j.p.pid, kids)
-                if procs.get(p, (0, ''))[1] == 'lean' and (u := memtree.usage(p)) is not None]
-            for m, j in running.items()}
+def built(m, deps):
+    """Whether a Lake that is still running has finished the module: its trace, which Lake writes after
+    the outputs, is current, and so is the hash of its .olean, which Lake removes before it builds."""
+    return (OLEAN / (m.replace('.', '/') + '.olean.hash')).exists() and up_to_date(m, deps)
+
+
+def commands(pids):
+    """{pid: command line}."""
+    out = subprocess.run(['ps', '-ww', '-o', 'pid=,command=', '-p', ','.join(map(str, pids))],
+                         capture_output=True, text=True).stdout
+    return {int(f[0]): f[1] for line in out.splitlines() if len(f := line.split(None, 1)) == 2}
 
 
 class Job:
-    """`lake build M`, its output gathered in a thread."""
+    """`lake build M1 M2 …`, its output gathered in a thread. `left` are its modules not yet built,
+    `peak` their peak private memory, `lean` the module that each `lean` process below it builds."""
 
-    def __init__(self, mod):
-        self.mod, self.t0, self.peak, self.out, self.runaway = mod, time.time(), 0, [], ''
+    def __init__(self, mods):
+        self.left, self.t0, self.out, self.runaway = list(mods), time.time(), [], ''
+        self.peak, self.lean, self.live = dict.fromkeys(mods, 0), {}, set()
         group = ({'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else
                  {'start_new_session': True})
-        self.p = subprocess.Popen(['lake', 'build', mod], cwd=ROOT, stdout=subprocess.PIPE,
+        self.p = subprocess.Popen(['lake', 'build', *mods], cwd=ROOT, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True, encoding='utf-8',
                                   errors='replace', **group)
         self.reader = threading.Thread(target=lambda: self.out.extend(self.p.stdout), daemon=True)
         self.reader.start()
+
+    def sample(self, procs, kids):
+        """Update `peak` and `live`, the modules with a `lean` now; the (rss, private) of each `lean`."""
+        pids = [p for p in memtree.tree(self.p.pid, kids) if procs.get(p, (0, ''))[1] == 'lean']
+        new = [p for p in pids if p not in self.lean]
+        if len(self.peak) == 1:
+            self.lean.update(dict.fromkeys(new, next(iter(self.peak))))
+        elif new:
+            for p, c in commands(new).items():
+                m = next((m for m in self.peak if f' {src(m)} ' in c), None)
+                if m:  # else not `lean` itself yet: look again in a second
+                    self.lean[p] = m
+        us = {p: u for p in pids if (u := memtree.usage(p)) is not None}
+        self.live = {self.lean[p] for p in pids if p in self.lean}
+        for p, (_, fp) in us.items():
+            if p in self.lean:
+                self.peak[self.lean[p]] = max(self.peak[self.lean[p]], fp)
+        return list(us.values())
+
+    def failures(self):
+        """After its end, those of `left` that failed: the ones Lake lists, or all if it lists none."""
+        if self.p.returncode == 0:
+            return set()
+        listed = set(re.findall(r'^- (\S+)', ''.join(self.out), re.M))
+        return {m for m in self.left if m in listed} or set(self.left)
 
     def kill(self):
         if os.name == 'nt':
@@ -271,95 +315,122 @@ class Job:
         self.p.wait()
 
 
-def schedule(deps, order, todo, costs, budget, jobs, dry):
+def schedule(deps, order, todo, costs, budget, jobs, batch, dry):
     users = {m: [u for u in deps if m in deps[u]] for m in deps}
     prio = {}  # time along the longest path from the module to the end
     for m in reversed(order):
         prio[m] = cost(costs, m)['time'] + max((prio[u] for u in users[m]), default=0)
     done = set(deps) - todo
-    running = {}
+    running = []  # the Lakes
     failed = set()
     total = len(todo)
 
-    def tag(extra=0):  # the progress: modules built of those to build
-        return f'buildpar ({total - len(todo) + extra}/{total}):'
+    def tag():  # the progress: modules built of those to build
+        return f'buildpar ({total - len(todo)}/{total}):'
+
+    def finish(m, j=None):
+        done.add(m)
+        todo.discard(m)
+        if j:
+            j.left.remove(m)
+            print(f'{tag()} built {m}{measured(m, j)}', flush=True)
+
+    def measured(m, j):
+        if not j.peak[m]:  # just Lake finding the module up to date
+            return ' (no lean ran)'
+        c = costs[m] = {**cost(costs, m), 'time': round(time.time() - j.t0, 1),
+                        'mem': round(j.peak[m] / GB, 2)}
+        save_costs(costs)
+        return f' ({c["time"]}s, {j.peak[m] / GB:.1f} GB)'
+
+    def fail(m):  # keep going: drop the module and everything above it
+        failed.add(m)
+        stack = [m]
+        while stack:
+            x = stack.pop()
+            todo.discard(x)
+            stack += [u for u in users[x] if u in todo]
 
     while todo or running:
-        shared = 0.0 if WIN else costs.get('_shared', 3.6)  # the .olean pages, counted once
+        if dry:  # nothing runs: a batch finishes at the next step
+            for m in [m for ms in running for m in ms]:
+                finish(m)
+            running = []
+        shared = SHARED  # or the largest of the `lean`s running now
         procs = {} if dry else memtree.processes()
         kids = memtree.children(procs)
-        for m, us in ({} if dry else lean_usage(running, procs, kids)).items():
-            j = running[m]
-            j.peak = max([j.peak] + [fp for _, fp in us])
-            cap = leanw.table_cap([m]) or RUNAWAY
-            if j.peak / GB > cap and j.p.poll() is None:
+        for j in list(running):
+            for rss, fp in j.sample(procs, kids):
+                if not WIN:
+                    shared = max(shared, (rss - fp) / GB)
+            over = [m for m in j.left if j.peak[m] / GB > (leanw.table_cap([m]) or RUNAWAY)]
+            ended = j.p.poll() is not None
+            if over and not ended:
                 j.kill()
-                j.runaway = f'buildpar: killed {m} (memory {j.peak / GB:.1f} GB > {cap:g} GB)\n'
-            for rss, fp in ([] if WIN else us):
-                if (rss - fp) / GB > shared:  # the largest seen
-                    shared = costs['_shared'] = round((rss - fp) / GB, 2)
-        # finished modules
-        for m, j in list(running.items()):
-            if dry or j.p.poll() is not None:
-                del running[m]
-                if dry:
-                    rc = 0
-                else:
-                    j.reader.join()
-                    rc = j.p.returncode
-                    c = cost(costs, m)
-                    if j.peak and not j.runaway:  # a lean ran: not just Lake finding the module up to date
-                        c = costs[m] = {**c, 'time': round(time.time() - j.t0, 1),
-                                        'mem': round(j.peak / GB, 2)}
-                        save_costs(costs)
-                    text = ''.join(j.out) + j.runaway
-                    note = f' ({c["time"]}s, {j.peak / GB:.1f} GB)' if j.peak else ' (no lean ran)'
-                    print(f'{tag(rc == 0)} {"built" if rc == 0 else "FAILED"} {m}{note}', flush=True)
-                    if rc != 0 or re.search(r'warning|error', text):
-                        sys.stdout.write(text)
-                if rc != 0:  # keep going: drop the module and everything above it
-                    failed.add(m)
-                    stack = [m]
-                    while stack:
-                        x = stack.pop()
-                        todo.discard(x)
-                        stack += [u for u in users[x] if u in todo]
-                    continue
-                done.add(m)
-                todo.discard(m)
-        # over the budget: kill the newest module and queue it again
-        used = 0 if dry else memtree.measure(memtree.tree(os.getpid(), kids))[0] / GB
-        if used > budget and len(running) > 1:
-            m, j = max(running.items(), key=lambda kv: kv[1].t0)
+                m = over[0]
+                j.runaway = (f'buildpar: killed {m} (memory {j.peak[m] / GB:.1f} GB > '
+                             f'{leanw.table_cap([m]) or RUNAWAY:g} GB)\n')
+            # finished modules
+            for m in [m for m in j.left if j.peak[m] and m not in j.live and built(m, deps)]:
+                finish(m, j)
+            if not (ended or j.runaway):
+                continue
+            running.remove(j)
+            j.reader.join()
+            bad = {over[0]} if j.runaway else j.failures()
+            for m in list(j.left):
+                if m in bad:
+                    print(f'{tag()} FAILED {m} ({time.time() - j.t0:.1f}s, {j.peak[m] / GB:.1f} GB)',
+                          flush=True)
+                    fail(m)
+                elif not j.runaway:  # after a runaway the rest of its batch is still to do
+                    finish(m, j)
+            text = ''.join(j.out) + j.runaway
+            if bad or re.search(r'warning|error', text):
+                sys.stdout.write(text)
+        # over the budget: kill the newest Lake and queue its modules again
+        used, private = (0, 0) if dry else (x / GB for x in memtree.measure(memtree.tree(os.getpid(), kids))[:2])
+        if used > budget and sum(len(j.left) for j in running) > 1:
+            j = max(running, key=lambda j: j.t0)
             j.kill()
-            del running[m]
+            running.remove(j)
+            m = max(j.left, key=lambda m: j.peak[m])
             c = costs.setdefault(m, dict(DEFAULT))
-            c['mem'] = round(max(c['mem'], j.peak / GB) * 1.5, 2)
+            c['mem'] = round(max(c['mem'], j.peak[m] / GB) * 1.5, 2)
             save_costs(costs)
-            print(f'{tag()} {used:.1f} GB in use; stopped {m}, to retry later', flush=True)
+            print(f'{tag()} {used:.1f} GB in use; stopped {" ".join(j.left)}, to retry later', flush=True)
         # start ready modules that fit
-        est = max(used, shared) + sum(max(cost(costs, m)['mem'] + LAKE - j.peak / GB, 0)
-                                      for m, j in running.items())
-        ready = sorted((m for m in todo if m not in running and all(d in done for d in deps[m])),
-                       key=lambda m: -prio[m])
+        busy = {m for j in running for m in j.left}
+        est = private + shared + sum(max(cost(costs, m)['mem'] + LAKE - j.peak[m] / GB, 0)
+                                      for j in running for m in j.left)
+
+        def waiting():
+            return sorted((m for m in todo if m not in busy and all(d in done for d in deps[m])),
+                          key=lambda m: -prio[m])
+        ready = waiting()
         # a module whose imports came out of their builds with the same public .olean (a `module`
         # importing a changed proof) is up to date after all: skip it without starting Lake
         while not dry and ready and (fresh := [m for m in ready if up_to_date(m, deps)]):
             for m in fresh:
-                print(f'{tag(1)} up to date {m}', flush=True)
-                done.add(m)
-                todo.discard(m)
-            ready = sorted((m for m in todo if m not in running and all(d in done for d in deps[m])),
-                           key=lambda m: -prio[m])
+                finish(m)
+                print(f'{tag()} up to date {m}', flush=True)
+            ready = waiting()
+        group = []
         for m in ready:
             c = cost(costs, m)['mem'] + LAKE
-            if running and (est + c > budget or jobs and len(running) >= jobs):
+            n = len(busy) + len(group)
+            if n and (est + c > budget or jobs and n >= jobs):
                 break
-            print(f'{tag()} start {m} (est. {est + c:.1f} GB)', flush=True)
-            running[m] = None if dry else Job(m)
+            group.append(m)
             est += c
-            if dry:  # nothing runs: finish it at the next step
-                running[m] = type('J', (), {'t0': 0, 'peak': 0})()
+        # wait until a whole batch fits, or all that is ready, or as many as still run (a small budget);
+        # not with a long module, for which a Lake's start is little
+        if group and (len(group) >= min(batch, len(ready), len(busy))
+                      or any(cost(costs, m)['time'] >= LONG for m in group)):
+            for k in range(0, len(group), batch):
+                ms = group[k:k + batch]
+                print(f'{tag()} start {" ".join(ms)} (est. {est:.1f} GB in all)', flush=True)
+                running.append(ms if dry else Job(ms))
         if not dry:
             time.sleep(1)
     if failed:
@@ -372,12 +443,19 @@ def reconfigure(*opts):
     subprocess.run(['lake', '-R', *opts, 'env', 'true'], cwd=ROOT, check=True)
 
 
+def limit_left():
+    """Whether a run with --jobs that was killed left its limit in Lake's configuration."""
+    return any(re.search(r'"leanThreads"', f.read_text(encoding='utf-8'))
+               for f in (ROOT / '.lake' / 'config').glob('*/lakefile.olean.trace'))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--budget', type=float, metavar='GB',
                     default=float(os.environ.get('BUILDPAR_BUDGET') or 0) or None)
     ap.add_argument('--jobs', type=int, metavar='N',
                     default=int(os.environ.get('BUILDPAR_JOBS') or 0) or None)
+    ap.add_argument('--batch', type=int, metavar='N', default=int(os.environ.get('BUILDPAR_BATCH') or 4))
     ap.add_argument('--root', action='append', metavar='M')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
@@ -406,8 +484,12 @@ def main():
         print(f'buildpar: at most {args.jobs} modules at once, one thread each', flush=True)
         os.environ['LEAN_NUM_THREADS'] = str(args.jobs)  # Lake's own threads
         reconfigure('-K', 'leanThreads=1')
+    elif not args.dry_run and limit_left():
+        print('buildpar: a killed run left one thread per module set; resetting', flush=True)
+        reconfigure()
     try:
-        rc = schedule(deps, order, todo, costs, args.budget - MARGIN, args.jobs, args.dry_run)
+        rc = schedule(deps, order, todo, costs, args.budget - MARGIN, args.jobs,
+                      1 if WIN else max(args.batch, 1), args.dry_run)
         if rc == 0 and not args.dry_run:
             target = [] if args.root == ['Mathri'] else args.root
             rc = subprocess.run(['lake', 'build', *target], cwd=ROOT).returncode
