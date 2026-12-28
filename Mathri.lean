@@ -4545,6 +4545,7 @@ public import Mathri.Pow.F64.CR.LinExp
 public import Mathri.Pow.F64.CR.LinLog
 public import Mathri.Pow.F64.CR.LinOut
 public import Mathri.Pow.F64.CR.LinOutU
+public import Mathri.Pow.F64.CR.LinStep
 public import Mathri.Pow.F64.CR.LinT
 public import Mathri.Pow.F64.CR.LnCen
 public import Mathri.Pow.F64.CR.LnFn
@@ -5040,7 +5041,6 @@ public import Mathri.Lgamma.F64.CR.LinCell
 public import Mathri.Lgamma.F64.CR.LinData
 public import Mathri.Lgamma.F64.CR.LinEngBase
 public import Mathri.Lgamma.F64.CR.LinEngine
-public import Mathri.Lgamma.F64.CR.LinHor
 public import Mathri.Lgamma.F64.CR.LinLn
 public import Mathri.Lgamma.F64.CR.LinNewt
 public import Mathri.Lgamma.F64.CR.LinOut

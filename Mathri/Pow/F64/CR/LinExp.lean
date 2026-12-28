@@ -56,19 +56,17 @@ private theorem paHor_le_eB {v : ℕ} (hv : v < 2 ^ 244) : ∀ cs : List ℕ, pa
       omega
 
 /-- `paHor v cs` in 8 limbs, from the 8 limbs of `v`. -/
-def gHorE (mask : ℕ) (v : List ℕ) : List ℕ → Gen (List ℕ)
+def gHorE (v : List ℕ) : List ℕ → Gen (List ℕ)
   | [] => constLimbs 0 8
   | [c] => constLimbs c 8
   | c :: c' :: cs => do
-      let h ⇐ gHorE mask v (c' :: cs)
-      let m ⇐ mulLimbs mask v h
+      let h ⇐ gHorE v (c' :: cs)
       let k ⇐ constLimbs c 8
-      let s ⇐ addRow mask none k (m.drop 8)
-      return s.take 8
+      gEStepC v h k
 
 private theorem gHorE_spec (ρ₀ : Env Γ₀) {mask : ℕ} (v : List ℕ) (hv8 : v.length = 8) :
     ∀ (cs : List ℕ), paHorELinOK cs = true →
-      Spec ρ₀ (gHorE mask v cs)
+      Spec ρ₀ (gHorE v cs)
         (fun vs => Has vs mask 0xffffffff ∧ Limbs vs v ∧ lval vs v < 2 ^ 244)
         (fun r vs => Limbs vs r ∧ r.length = 8 ∧ lval vs r = paHor (lval vs v) cs)
   | [], _ => by
@@ -77,45 +75,33 @@ private theorem gHorE_spec (ρ₀ : Env Γ₀) {mask : ℕ} (v : List ℕ) (hv8 
       exact ⟨h1, h2, by rw [h3]; rfl⟩
   | [c], hl => by
       unfold gHorE
-      have hc : c < 2 ^ 256 := by simp only [paHorELinOK, Bool.and_eq_true, decide_eq_true_eq] at hl; exact hl.1
+      have hc : c < 2 ^ 256 := by
+        simp only [paHorELinOK, Bool.and_eq_true, decide_eq_true_eq] at hl; exact hl.1
       refine Spec.conseq (constLimbs_spec ρ₀ c 8) (fun _ _ => trivial) fun r vs ⟨h1, h2, h3⟩ => ?_
       exact ⟨h1, h2, by rw [h3, paHor, Nat.mod_eq_of_lt (a := c) (by norm_num; omega)]⟩
   | c :: c' :: cs, hl => by
       unfold gHorE
       obtain ⟨hb, hl'⟩ := paHorELinOK_cons.1 hl
       refine Spec.start fun vs0 ⟨hm, hzl, hzv⟩ => ?_
-      refine Spec.gen_step (gHorE_spec ρ₀ v hv8 (c' :: cs) hl')
+      refine Spec.gen_step (gHorE_spec ρ₀ (mask := mask) v hv8 (c' :: cs) hl')
         (fun vs hv => ⟨hm.mono hv, Limbs.mono hzl hv, by rwa [lval_mono hzl hv]⟩)
         fun h vs1 e1 ⟨hh1, hh2, hh3⟩ => ?_
-      refine Spec.gen_step (mulLimbs_spec ρ₀ (mask := mask) v h (by rw [hv8, hh2]; norm_num))
-        (fun vs hv => ⟨hm.mono (by ext_tac), Limbs.mono hzl (by ext_tac), Limbs.mono hh1 hv⟩)
-        fun m vs2 e2 ⟨hm1, hm2, hm3⟩ => ?_
-      rw [lval_mono hzl (by ext_tac), lval_mono hh1 e2, hh3, lval_mono hzl e1] at hm3
-      rw [hv8, hh2] at hm2
-      have hpl : Limbs vs2 (m.drop 8) := Limbs.drop hm1 8
-      have hpv : lval vs2 (m.drop 8) = paMul (lval vs0 v) (paHor (lval vs0 v) (c' :: cs)) := by
-        rw [lval_drop hm1, hm3]; rfl
-      have hpn : (m.drop 8).length = 8 := by simp [hm2]
-      refine Spec.gen_step (constLimbs_spec ρ₀ c 8) (fun _ _ => trivial)
-        fun k vs3 e3 ⟨hk1, hk2, hk3⟩ => ?_
+      rw [lval_mono hzl e1] at hh3
       have hc : c < 2 ^ (32 * 8) := by simp only [eB] at hb; norm_num; omega
-      rw [Nat.mod_eq_of_lt hc] at hk3
-      refine Spec.gen_step (addRow_spec ρ₀ (mask := mask) none (C := 0) (by decide) k (m.drop 8)
-          (by rw [hk2, hpn]))
-        (fun vs hv => ⟨hm.mono (by ext_tac), rfl, Limbs.mono hk1 hv, Limbs.mono hpl (by ext_tac)⟩)
-        fun s vs4 e4 ⟨hs1, hs2, hs3⟩ => ?_
-      rw [lval_mono hk1 e4, hk3, lval_mono hpl (by ext_tac), hpv,
-        show BitVec.toNat (0 : BitVec 64) = 0 from rfl, Nat.add_zero] at hs3
-      refine Spec.ret fun vs hv => ?_
+      refine Spec.gen_step (gConst_spec ρ₀ (c := c) (n := 8) hc) (fun _ _ => trivial)
+        fun k vs2 e2 hk => ?_
       set A := lval vs0 v with hA
-      have hHb : paHor A (c' :: cs) ≤ eB (c' :: cs) := paHor_le_eB hzv _
-      have hp := paMul_le4096 (paHor A (c' :: cs)) hzv
-      have hlt : c + paMul A (paHor A (c' :: cs)) < 2 ^ (32 * 8) := by
+      have hlt : c + A * paHor A (c' :: cs) / 2 ^ 256 < 2 ^ 256 := by
+        have hHb : paHor A (c' :: cs) ≤ eB (c' :: cs) := paHor_le_eB hzv _
+        have hp := paMul_le4096 (paHor A (c' :: cs)) hzv
         have h3 := Nat.div_le_div_right (c := 2 ^ 12) hHb
-        simp only [eB] at hb; norm_num; omega
-      refine ⟨Limbs.mono (Limbs.take hs1 8) hv, by simp [hs2, hk2], ?_⟩
-      rw [lval_mono (Limbs.take hs1 8) hv, lval_take hs1, hs3, Nat.mod_eq_of_lt hlt,
-        lval_mono hzl (show Ext vs0 vs by ext_tac)]
+        unfold paMul at hp
+        simp only [eB] at hb; omega
+      refine Spec.last (gEStepC_spec ρ₀ (V := A) (H := paHor A (c' :: cs)) (K := c) hlt)
+        (fun vs hv => ⟨⟨Limbs.mono hzl (by ext_tac), hv8, lval_mono hzl (by ext_tac)⟩,
+          ⟨Limbs.mono hh1 (by ext_tac), hh2, by rw [lval_mono hh1 (by ext_tac), hh3]⟩, hk.mono hv⟩)
+        fun o vs hv ho => ⟨ho.1, ho.2.1, ?_⟩
+      rw [ho.2.2, lval_mono hzl (show Ext vs0 vs by ext_tac)]
       rfl
 
 /-! ## The exponential -/
@@ -127,9 +113,8 @@ private theorem toff_fields (T : ℕ) :
       T / 2 ^ 224 % 2 ^ 32 / 2 ^ 20 % 2 ^ 6 = T % 2 ^ 256 / 2 ^ 244 % 64 := by
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
-/-- `R` from the 9 limbs of `Toff`, in 9 limbs, with `hor` a program of Horner's scheme on `D.E`
-(`gHorE`, or one that calls a C function per step). -/
-def gPExpG (hor : List ℕ → Gen (List ℕ)) (mask : ℕ) (D : PAccData) (Tf : List ℕ) :
+/-- `R` from the 9 limbs of `Toff`, in 9 limbs: the body of `pow_accurate_exp`. -/
+def gPExpB (mask : ℕ) (D : PAccData) (Tf : List ℕ) :
     Gen (List ℕ) := do
   let i0 ⇐ Gen.noted "f = Tf mod 2^256 is the low 8 limbs. Split its top" <|
       Gen.noted "limb: f = i0 * 2^250 + i1 * 2^244 + v" <|
@@ -149,7 +134,7 @@ def gPExpG (hor : List ℕ → Gen (List ℕ)) (mask : ℕ) (D : PAccData) (Tf :
   let H ⇐ Gen.noted "\nPolynomial: pm / 2^256 ~ 2^(v / 2^256) - 1," <|
       Gen.noted "Taylor series by Horner's scheme," <|
       Gen.noted "every product truncated" <|
-      hor (Tf.take 7 ++ [v7])
+      gHorE (Tf.take 7 ++ [v7]) D.E
   let pm ⇐ mulLimbs mask (Tf.take 7 ++ [v7]) H
   let m1 ⇐ Gen.noted "\nR1 = (1 + t0)(1 + t1) - 1 = t0 + t1 + t0 t1, in 9 limbs" <|
       mulLimbs mask t0 t1
@@ -172,17 +157,13 @@ private theorem paMul_lt' {a b : ℕ} (ha : a < 2 ^ 288) (hb : b < 2 ^ 256) : pa
   rw [Nat.div_lt_iff_lt_mul (by positivity)]
   calc a * b < 2 ^ 288 * 2 ^ 256 := Nat.mul_lt_mul'' ha hb
 
-/-- **The exponential as a word program**, for any program of Horner's scheme. -/
-theorem gPExpG_spec (ρ₀ : Env Γ₀) {hor : List ℕ → Gen (List ℕ)} {mask : ℕ} {D : PAccData}
-    (hhor : ∀ v : List ℕ, v.length = 8 → Spec ρ₀ (hor v)
-      (fun vs => Has vs mask 0xffffffff ∧ Limbs vs v ∧ lval vs v < 2 ^ 244)
-      (fun r vs => Limbs vs r ∧ r.length = 8 ∧ lval vs r = paHor (lval vs v) D.E))
+private theorem gPExpB_spec (ρ₀ : Env Γ₀) {mask : ℕ} {D : PAccData}
     (hA0 : ∀ i < 64, D.A0.getD i 0 < 2 ^ 256) (hA1 : ∀ i < 64, D.A1.getD i 0 < 2 ^ 256)
-    {Tf : List ℕ} (hTf : Tf.length = 9) :
-    Spec ρ₀ (gPExpG hor mask D Tf) (fun vs => Has vs mask 0xffffffff ∧ Limbs vs Tf)
+    (hE : paHorELinOK D.E = true) {Tf : List ℕ} (hTf : Tf.length = 9) :
+    Spec ρ₀ (gPExpB mask D Tf) (fun vs => Has vs mask 0xffffffff ∧ Limbs vs Tf)
       (fun o vs => Limbs vs o ∧ o.length = 9 ∧ lval vs o = paExp D (lval vs Tf) ∧
         lval vs o < 7 * 2 ^ 256) := by
-  unfold gPExpG
+  unfold gPExpB
   refine Spec.start fun vs0 ⟨hm, hT⟩ => ?_
   set TV := lval vs0 Tf with hTV
   have hTlt : TV < 2 ^ 288 := by have := lval_lt hT; rwa [hTf] at this
@@ -241,7 +222,7 @@ theorem gPExpG_spec (ρ₀ : Env Γ₀) {hor : List ℕ → Gen (List ℕ)} {mas
   have hT0lt : T0 < 2 ^ 256 := hA0 _ hi0'
   have hT1lt : T1 < 2 ^ 256 := hA1 _ hi1'
   -- the polynomial
-  refine Spec.gen_step (hhor vl hvn)
+  refine Spec.gen_step (gHorE_spec ρ₀ vl hvn D.E hE)
     (fun vs hv => ⟨hm.mono (by ext_tac), Limbs.mono hvL (by ext_tac), by rw [lval_mono hvL (by ext_tac), hvv]; exact hvlt⟩)
     fun H vs12 e12 ⟨hH1, hH2, hH3⟩ => ?_
   rw [lval_mono hvL (by ext_tac), hvv] at hH3
@@ -333,9 +314,18 @@ theorem gPExpG_spec (ρ₀ : Env Γ₀) {hor : List ℕ → Gen (List ℕ)} {mas
   rw [hRv, lval_mono hT (show Ext vs0 vs by ext_tac), ← hTV]
   rfl
 
-/-- `R` from the 9 limbs of `Toff`, in 9 limbs. -/
-def gPExp (mask : ℕ) (D : PAccData) (Tf : List ℕ) : Gen (List ℕ) :=
-  gPExpG (fun v => gHorE mask v D.E) mask D Tf
+/-- `R` from the 9 limbs of `Toff`, in 9 limbs: a call, on the low 8, of the C function
+`pow_accurate_exp`, which every accurate path built on `pow`'s exponential shares. -/
+def gPExp (_mask : ℕ) (D : PAccData) (Tf : List ℕ) : Gen (List ℕ) :=
+  Gen.call "pow_accurate_exp" .cold 8
+    (do
+      let mask ⇐ Gen.emit (.const 0xffffffff)
+      let z ⇐ Gen.emit (.const 0)
+      gPExpB mask D (List.range' 0 8 ++ [z])) (Tf.take 8) (params := limbNames "f")
+
+private theorem paExp_mod (D : PAccData) (T : ℕ) : paExp D (T % 2 ^ (32 * 8)) = paExp D T := by
+  unfold paExp
+  rw [show 32 * 8 = 256 by norm_num, Nat.mod_mod]
 
 /-- **The exponential as a word program.** -/
 theorem gPExp_spec (ρ₀ : Env Γ₀) {mask : ℕ} {D : PAccData}
@@ -343,7 +333,33 @@ theorem gPExp_spec (ρ₀ : Env Γ₀) {mask : ℕ} {D : PAccData}
     (hE : paHorELinOK D.E = true) {Tf : List ℕ} (hTf : Tf.length = 9) :
     Spec ρ₀ (gPExp mask D Tf) (fun vs => Has vs mask 0xffffffff ∧ Limbs vs Tf)
       (fun o vs => Limbs vs o ∧ o.length = 9 ∧ lval vs o = paExp D (lval vs Tf) ∧
-        lval vs o < 7 * 2 ^ 256) :=
-  gPExpG_spec ρ₀ (fun v hv => gHorE_spec ρ₀ v hv D.E hE) hA0 hA1 hTf
+        lval vs o < 7 * 2 ^ 256) := by
+  refine Spec.start fun vs0 ⟨_, hT⟩ => ?_
+  set T := lval vs0 Tf with hTV
+  have hf : LV vs0 (Tf.take 8) 8 (T % 2 ^ (32 * 8)) :=
+    LV.takeMod (n := 9) ⟨hT, hTf, rfl⟩ 8 (by norm_num)
+  have hbody : Spec (Γ₀ := []) .nil (do
+      let mask ⇐ Gen.emit (.const 0xffffffff)
+      let z ⇐ Gen.emit (.const 0)
+      gPExpB mask D (List.range' 0 8 ++ [z]))
+      (fun vs => LV vs (List.range' 0 8) 8 (T % 2 ^ (32 * 8)))
+      (fun o vs => LV vs o 9 (paExp D T) ∧ paExp D T < 7 * 2 ^ 256) := by
+    refine Spec.start fun ws0 h => ?_
+    refine Spec.emit_step (w := 0xffffffff) (fun _ _ => rfl) fun m ws1 e1 hm => ?_
+    refine Spec.emit_step (w := 0) (fun _ _ => rfl) fun z ws2 e2 hz => ?_
+    have hp : LV ws2 (List.range' 0 8 ++ [z]) 9 (T % 2 ^ (32 * 8)) :=
+      LV.pad (h.mono (by ext_tac)) hz 1
+    refine Spec.last (gPExpB_spec .nil (mask := m) hA0 hA1 hE hp.2.1)
+      (fun vs hv => ⟨hm.mono (by ext_tac), Limbs.mono hp.1 hv⟩) fun o vs hv ⟨h1, h2, h3, h4⟩ => ?_
+    rw [lval_mono hp.1 hv, hp.2.2, paExp_mod] at h3
+    exact ⟨⟨h1, h2, h3⟩, h3 ▸ h4⟩
+  unfold gPExp
+  refine Spec.last (Spec.call (ρ₀ := ρ₀) (name := "pow_accurate_exp") (hint := .cold)
+      (params := limbNames "f") hbody hf.2.1)
+    (fun vs hv => ⟨fun i hi => ((hf.mono hv).1 i hi).1,
+      LV.args (hf.mono hv) (by rw [hf.2.1]) (by rw [List.drop_zero, List.take_take, Nat.min_self])⟩)
+    fun o vs hv ⟨cw, _, ⟨⟨hq1, hq2, hq3⟩, hb⟩, hl, hk⟩ => ?_
+  have h3 : lval vs o = paExp D T := by rw [← hq3]; exact lval_reidx hl fun i hi => (hk i hi).2
+  exact ⟨Limbs.reidx hl hq1 hk, hl.trans hq2, by rw [h3, hTV, lval_mono hT hv], h3 ▸ hb⟩
 
 end Mathri.Pow

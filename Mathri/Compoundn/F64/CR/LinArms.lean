@@ -98,7 +98,7 @@ theorem cnAB_le {mx be : ℕ} (hm : mx < 2 ^ 53) (h : mx * 2 ^ (be - 947) ≤ 2 
 
 /-- Arm B (`a = mx·2^(be - 947)`, as `⌊mx·2^96/2^(1043 - be)⌋`), or arm A's `w`: the long Horner
 on the selected `a`; gives its sign and the term. -/
-def gCnH (D : PAccData) (mask one zr isA be xneg mlo mhi c511 : ℕ) (wa : List ℕ) (w2 : ℕ) :
+def gCnH (D : PAccData) (mask _one zr isA be xneg mlo mhi c511 : ℕ) (wa : List ℕ) (w2 : ℕ) :
     Gen (ℕ × List ℕ) := do
   let c1043 ⇐ Gen.noted "\nFor |x| <= 2^-8: a = |x|*2^128, the significand shifted right by 1043 - be,"
       (Gen.noted "with be the biased exponent."
@@ -111,7 +111,7 @@ def gCnH (D : PAccData) (mask one zr isA be xneg mlo mhi c511 : ℕ) (wa : List 
       (Gen.noted "|x| > 2^-8, with its sign. The term is a*H/2^96."
       (selLimbs isA wa (aB.take 4)))
   let hneg ⇐ Gen.emit (.sel isA w2 xneg)
-  let H ⇐ gHorN mask one hneg a D.C
+  let H ⇐ gHorN hneg a D.C
   let aq ⇐ mulLimbs mask a H
   return (hneg, aq.drop 3)
 

@@ -3,14 +3,15 @@
 program (`gTgCell`), from `V = ±A` (`A < 2^202` in 7 limbs, the sign as a word):
 
     `Toff` in 9 limbs (`gTgToff`);
-    `R = paExp D Toff` in 9 limbs (`Mathri.Pow.gPExpG`);
+    `R = paExp D Toff` in 9 limbs (`Mathri.Pow.gPExp`);
     the cell (`gTgOut`), from `R` and the top limb of `Toff`.
 -/
 module
 
 public import Mathri.Pow.F64.CR.LinOut
 public import Mathri.Tgamma.F64.CR.Acc
-public import Mathri.Lgamma.F64.CR.LinHor
+public import Mathri.Lgamma.F64.CR.LinArith
+public import Mathri.Pow.F64.CR.LinAcc
 
 @[expose] public section
 
@@ -449,7 +450,7 @@ theorem gTgOut_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {R : List ℕ} {
 def gTgCell (D : Pow.PAccData) (c : ℕ × ℕ × ℕ) (A : List ℕ) (s : ℕ) : Gen ℕ := do
   let T ⇐ Gen.noted "Cell of |Gamma(x)| from V = log|Gamma(x)| * 2^192: 2^x, then round."
     (gTgToff c A s)
-  let R ⇐ Pow.gPExpG (fun v => gHorEC v D.E) c.1 D T
+  let R ⇐ Pow.gPExp c.1 D T
   gTgOut c R (T.getD 8 0)
 
 theorem gTgCell_spec (ρ₀ : Env Γ₀) {D : Pow.PAccData}
@@ -472,8 +473,7 @@ theorem gTgCell_spec (ρ₀ : Env Γ₀) {D : Pow.PAccData}
     (fun vs hv => ⟨hc.mono hv, h0.2.1.mono hv, h0.2.2.mono hv⟩)
     fun T vs1 e1 ⟨hT, hTb⟩ => ?_
   rw [← hTV] at hT hTb
-  refine Spec.gen_step (Pow.gPExpG_spec ρ₀ (hor := fun v => gHorEC v D.E) (mask := c.1)
-      (D := D) (fun v hv => gHorEC_spec ρ₀ v hv D.E hE) hA0 hA1 (Tf := T) hT.2.1)
+  refine Spec.gen_step (Pow.gPExp_spec ρ₀ (mask := c.1) (D := D) hA0 hA1 hE (Tf := T) hT.2.1)
     (fun vs hv => ⟨hc.1.mono (by ext_tac), Limbs.mono hT.1 hv⟩)
     fun R vs2 e2 ⟨hR1, hR2, hR3, hR4⟩ => ?_
   rw [lval_mono hT.1 e2, hT.2.2] at hR3

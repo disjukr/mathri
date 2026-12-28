@@ -115,7 +115,7 @@ def gCmB (D : PAccData) (a0 a1 nb yb eb : ℕ) : Gen ℕ := do
   let l1 ⇐ Gen.emit (.shr a0 32)
   let l2 ⇐ Gen.emit (.and a1 mask)
   let l3 ⇐ Gen.emit (.shr a1 32)
-  let H ⇐ gHorN mask one nb [l0, l1, l2, l3] D.C
+  let H ⇐ gHorN nb [l0, l1, l2, l3] D.C
   let aq ⇐ mulLimbs mask [l0, l1, l2, l3] H
   let S1 ⇐
     Gen.noted

@@ -371,4 +371,95 @@ theorem getD_lt_of_all {L : List ℕ} {b : ℕ} (h : L.all (fun v => decide (v <
   | none => simpa using hb
   | some v => simpa using h v (List.mem_of_getElem? hL)
 
+/-! ## Limbs of a value, and calls -/
+
+/-- `n` limbs of a value modulo `2^(32n)`. -/
+theorem LV.takeMod {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (m : ℕ)
+    (hm : m ≤ n) : LV vs (l.take m) m (v % 2 ^ (32 * m)) :=
+  ⟨Limbs.take h.1 m, by simp [h.2.1, hm], by rw [lval_take h.1, h.2.2]⟩
+
+/-- The limbs from `k` on. -/
+theorem LV.dropDiv {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (k : ℕ) :
+    LV vs (l.drop k) (n - k) (v / 2 ^ (32 * k)) :=
+  ⟨Limbs.drop h.1 k, by simp [h.2.1], by rw [lval_drop h.1, h.2.2]⟩
+
+theorem gSubL_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {x y : List ℕ} {n vx vy : ℕ} :
+    Spec ρ₀ (subLimbs c.1 c.2.1 x y) (fun vs => Cst vs c ∧ LV vs x n vx ∧ LV vs y n vy)
+      (fun o vs => LV vs o (n + 1) (vx + 2 ^ (32 * n) - vy)) := by
+  refine Spec.start fun vs0 ⟨hc, hx, hy⟩ => ?_
+  refine Spec.last (subLimbs_spec ρ₀ (mask := c.1) (one := c.2.1) x y (by rw [hx.2.1, hy.2.1]))
+    (fun vs hv => ⟨hc.1.mono hv, hc.2.1.mono hv, Limbs.mono hx.1 hv, Limbs.mono hy.1 hv⟩)
+    fun o vs hv ⟨h1, h2, h3⟩ => ⟨h1, by rw [h2, hx.2.1], ?_⟩
+  rw [lval_mono hx.1 hv, lval_mono hy.1 hv, hx.2.2, hy.2.2, hx.2.1] at h3
+  omega
+
+/-- The names `<s>0`, …, `<s>7` of the 8 limbs of `s`, as a callee's parameters. -/
+def limbNames (s : String) (n : ℕ := 8) : List String := (List.range n).map fun i => s!"{s}{i}"
+
+/-- The result of a call in limbs, from the callee's. -/
+theorem callLV_spec (ρ₀ : Env Γ₀) {name : String} {hint : Inline} {n m v : ℕ} {g : Gen (List ℕ)}
+    {args : List ℕ} {params : List String} {P : List (BitVec 64) → Prop}
+    (hg : Spec (Γ₀ := []) .nil g P (fun r vs => LV vs r m v)) (hn : args.length = n) :
+    Spec ρ₀ (Gen.call name hint n g args params)
+      (fun vs => (∀ a ∈ args, a < vs.length) ∧ P (args.map (vs.getD · 0)))
+      (fun r vs => LV vs r m v) := by
+  refine (Spec.call (ρ₀ := ρ₀) (name := name) (hint := hint) hg hn).conseq (fun _ h => h)
+    fun r vs h => ?_
+  obtain ⟨cw, _, ⟨hq1, hq2, hq3⟩, hrl, hrk⟩ := h
+  exact ⟨Limbs.reidx (by rw [hrl]) hq1 hrk, by rw [hrl, hq2],
+    by rw [lval_reidx (by rw [hrl]) (fun k hk => (hrk k hk).2), hq3]⟩
+
+/-- Limbs among the arguments of a call. -/
+theorem LV.args {vs : List (BitVec 64)} {a l : List ℕ} {s k v : ℕ} (h : LV vs l k v)
+    (hs : s + k ≤ a.length) (e : (a.drop s).take k = l) :
+    LV (a.map (vs.getD · 0)) (List.range' s k) k v :=
+  ⟨limbs_args hs (by rw [e]; exact h.1), by simp, by rw [lval_args hs, e, h.2.2]⟩
+
+/-- Limbs of three numbers, as the arguments of a call. -/
+theorem LV.mem3 {vs : List (BitVec 64)} {x y z : List ℕ} {n m k a b c : ℕ}
+    (h1 : LV vs x n a) (h2 : LV vs y m b) (h3 : LV vs z k c) :
+    ∀ i ∈ x ++ y ++ z, i < vs.length := fun i hi => by
+  simp only [List.mem_append] at hi
+  rcases hi with (h | h) | h
+  · exact (h1.1 i h).1
+  · exact (h2.1 i h).1
+  · exact (h3.1 i h).1
+
+private theorem LV.reidx {cw vs : List (BitVec 64)} {r r₀ : List ℕ} (hl : r.length = r₀.length)
+    (hk : ∀ k < r.length, Has vs (r.getD k 0) (cw.getD (r₀.getD k 0) 0)) {s m v : ℕ}
+    (h : LV cw ((r₀.drop s).take m) m v) : LV vs ((r.drop s).take m) m v := by
+  have e : ((r.drop s).take m).length = ((r₀.drop s).take m).length := by simp [hl]
+  have hk' : ∀ k < ((r.drop s).take m).length,
+      Has vs (((r.drop s).take m).getD k 0) (cw.getD (((r₀.drop s).take m).getD k 0) 0) := by
+    intro k hk1
+    simp only [List.length_take, List.length_drop] at hk1
+    have := hk (s + k) (by omega)
+    simpa [List.getD_eq_getElem?_getD, List.getElem?_take, List.getElem?_drop,
+      show k < m by omega] using this
+  exact ⟨Limbs.reidx e h.1 hk', e.trans h.2.1, (lval_reidx e fun k hk1 => (hk' k hk1).2).trans h.2.2⟩
+
+/-- **A call that returns two numbers**, one after the other: `r.take m₁` and `r.drop m₁`. -/
+theorem callLV2_spec (ρ₀ : Env Γ₀) {name : String} {hint : Inline} {n m₁ m₂ v₁ v₂ : ℕ}
+    {g : Gen (List ℕ)} {args : List ℕ} {params : List String} {P : List (BitVec 64) → Prop}
+    (hg : Spec (Γ₀ := []) .nil g P (fun r vs => LV vs (r.take m₁) m₁ v₁ ∧ LV vs (r.drop m₁) m₂ v₂))
+    (hn : args.length = n) :
+    Spec ρ₀ (Gen.call name hint n g args params)
+      (fun vs => (∀ a ∈ args, a < vs.length) ∧ P (args.map (vs.getD · 0)))
+      (fun r vs => LV vs (r.take m₁) m₁ v₁ ∧ LV vs (r.drop m₁) m₂ v₂) := by
+  refine (Spec.call (ρ₀ := ρ₀) (name := name) (hint := hint) hg hn).conseq (fun _ h => h)
+    fun r vs ⟨cw, _, ⟨h1, h2⟩, hl, hk⟩ => ⟨?_, ?_⟩
+  · exact LV.reidx (s := 0) hl hk h1
+  · have h2l := h2.2.1
+    have e : (r.drop m₁).take m₂ = r.drop m₁ := List.take_of_length_le (by
+      simp only [List.length_drop] at h2l ⊢; omega)
+    rw [← e]
+    refine LV.reidx hl hk ?_
+    rwa [List.take_of_length_le h2l.le]
+
+/-- The result of a body that returns `a ++ b`, as `callLV2_spec` takes it. -/
+theorem LV.pair {vs : List (BitVec 64)} {a b : List ℕ} {m₁ m₂ v₁ v₂ : ℕ} (h1 : LV vs a m₁ v₁)
+    (h2 : LV vs b m₂ v₂) : LV vs ((a ++ b).take m₁) m₁ v₁ ∧ LV vs ((a ++ b).drop m₁) m₂ v₂ := by
+  rw [← h1.2.1, List.take_left, List.drop_left, h1.2.1]
+  exact ⟨h1, h2⟩
+
 end Mathri.IR.Lin

@@ -51,16 +51,6 @@ theorem SV.nat {vs : List (BitVec 64)} {l : List ℕ} {v : ℤ} (h : SV vs l v) 
   rw [abs_of_nonneg h0] at this
   unfold w256; omega
 
-/-- `n` limbs of a value modulo `2^(32n)`. -/
-theorem LV.takeMod {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (m : ℕ)
-    (hm : m ≤ n) : LV vs (l.take m) m (v % 2 ^ (32 * m)) :=
-  ⟨Limbs.take h.1 m, by simp [h.2.1, hm], by rw [lval_take h.1, h.2.2]⟩
-
-/-- The limbs from `k` on. -/
-theorem LV.dropDiv {vs : List (BitVec 64)} {l : List ℕ} {n v : ℕ} (h : LV vs l n v) (k : ℕ) :
-    LV vs (l.drop k) (n - k) (v / 2 ^ (32 * k)) :=
-  ⟨Limbs.drop h.1 k, by simp [h.2.1], by rw [lval_drop h.1, h.2.2]⟩
-
 /-! ## Sums and differences -/
 
 /-- `x + y` modulo `2^256`. -/
@@ -82,16 +72,6 @@ theorem gSAdd_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {x y : List ℕ} 
 def gSSub (c : ℕ × ℕ × ℕ) (x y : List ℕ) : Gen (List ℕ) := do
   let t ⇐ subLimbs c.1 c.2.1 x y
   return t.take 8
-
-theorem gSubL_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {x y : List ℕ} {n vx vy : ℕ} :
-    Spec ρ₀ (subLimbs c.1 c.2.1 x y) (fun vs => Cst vs c ∧ LV vs x n vx ∧ LV vs y n vy)
-      (fun o vs => LV vs o (n + 1) (vx + 2 ^ (32 * n) - vy)) := by
-  refine Spec.start fun vs0 ⟨hc, hx, hy⟩ => ?_
-  refine Spec.last (subLimbs_spec ρ₀ (mask := c.1) (one := c.2.1) x y (by rw [hx.2.1, hy.2.1]))
-    (fun vs hv => ⟨hc.1.mono hv, hc.2.1.mono hv, Limbs.mono hx.1 hv, Limbs.mono hy.1 hv⟩)
-    fun o vs hv ⟨h1, h2, h3⟩ => ⟨h1, by rw [h2, hx.2.1], ?_⟩
-  rw [lval_mono hx.1 hv, lval_mono hy.1 hv, hx.2.2, hy.2.2, hx.2.1] at h3
-  omega
 
 theorem gSSub_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {x y : List ℕ} {a b : ℤ} (h : |a - b| < 2 ^ 255) :
     Spec ρ₀ (gSSub c x y) (fun vs => Cst vs c ∧ SV vs x a ∧ SV vs y b)
@@ -263,28 +243,6 @@ theorem gFmul_spec (ρ₀ : Env Γ₀) {c : ℕ × ℕ × ℕ} {sz : ℕ} {az H 
 
 The product and Horner's step are C functions of their own: the accurate path runs about a hundred
 of them, and inlined they were most of its C. -/
-
-/-- The names `<s>0`, …, `<s>7` of the 8 limbs of `s`, as a callee's parameters. -/
-def limbNames (s : String) (n : ℕ := 8) : List String := (List.range n).map fun i => s!"{s}{i}"
-
-/-- The result of a call in limbs, from the callee's. -/
-theorem callLV_spec (ρ₀ : Env Γ₀) {name : String} {hint : Inline} {n m v : ℕ} {g : Gen (List ℕ)}
-    {args : List ℕ} {params : List String} {P : List (BitVec 64) → Prop}
-    (hg : Spec (Γ₀ := []) .nil g P (fun r vs => LV vs r m v)) (hn : args.length = n) :
-    Spec ρ₀ (Gen.call name hint n g args params)
-      (fun vs => (∀ a ∈ args, a < vs.length) ∧ P (args.map (vs.getD · 0)))
-      (fun r vs => LV vs r m v) := by
-  refine (Spec.call (ρ₀ := ρ₀) (name := name) (hint := hint) hg hn).conseq (fun _ h => h)
-    fun r vs h => ?_
-  obtain ⟨cw, _, ⟨hq1, hq2, hq3⟩, hrl, hrk⟩ := h
-  exact ⟨Limbs.reidx (by rw [hrl]) hq1 hrk, by rw [hrl, hq2],
-    by rw [lval_reidx (by rw [hrl]) (fun k hk => (hrk k hk).2), hq3]⟩
-
-/-- Limbs among the arguments of a call. -/
-theorem LV.args {vs : List (BitVec 64)} {a l : List ℕ} {s k v : ℕ} (h : LV vs l k v)
-    (hs : s + k ≤ a.length) (e : (a.drop s).take k = l) :
-    LV (a.map (vs.getD · 0)) (List.range' s k) k v :=
-  ⟨limbs_args hs (by rw [e]; exact h.1), by simp, by rw [lval_args hs, e, h.2.2]⟩
 
 /-- The body of `lg_hstep`, on the words of `sz`, `az`, `H` and `a`. -/
 def gHStepB : Gen (List ℕ) := do
