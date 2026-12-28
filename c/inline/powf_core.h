@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_POWF_CORE_H
 #define MATHRI_INLINE_POWF_CORE_H
 #include "../internal.h"
+#include "../inline/exp2_pow64.h"
 #include "../inline/powf_log2.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint32_t mathri_powf_core(uint32_t ax, double yd) {
@@ -38,7 +39,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint32_t mathri_powf_core(uint3
       // E = 2^t by the exp2f core; the tail turns it into the result.
       // 2^t = te*(1 + P(r)): te = table value of 2^(j/N) times 2^k from the word sb, P(r) about
       // 2^r - 1 by Estrin's scheme.
-      const double te = mathri_double(mathri_tab_exp2_pow64_hi[sb & 63]) * mathri_double(((sb >> 6) << 52) + UINT64_C(0x3ff0000000000000));
+      const double te = mathri_exp2_pow64(sb);
       const double r2 = r * r;
       const double E = te + te * (r * kd2 + r2 * (kd3 + r * kd4 + r2 * (kd5 + r * kd6)));
       const double v2 = E;

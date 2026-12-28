@@ -4,6 +4,7 @@
 #include "../inline/two_prod_err_x2.h"
 #include "../inline/two_prod_err_x4.h"
 #include "../inline/two_prod_err_x8.h"
+#include "../inline/log2_dd.h"
 #include "../inline/acosh_any_nf_kernel.h"
 #include "../inline/acosh_any_nf_kernel_x2.h"
 #include "../inline/acosh_any_nf_kernel_x4.h"
@@ -12,7 +13,7 @@
 #if MATHRI_FMA
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_acosh_p0_full(double x) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[14] MATHRI_POOL_ALIGN(14 * sizeof(double)) = {0x1.777d0ffda0d24p-56, 0x1.71547652b82fep0, 0x1.a61762a7aded9p-3, -0x1.ec709dc3a03fdp-3, 0x1.2776c50ef9bfep-2, -0x1.71547652b82fep-2, 0x1.ec709dc3a03fdp-2, -0x1.71547652b82fep-1, 0x1.62e42fefa39efp-1, 0x1.abc9e3b39803fp-56, 0x1p10, -0x1.777d0ffda0d24p-57, 0x1.484b13d7c02a9p-3, -0x1.71547652b82fep-3};
+  static const double k_f64_tab[11] MATHRI_POOL_ALIGN(11 * sizeof(double)) = {0x1.777d0ffda0d24p-56, 0x1.71547652b82fep0, 0x1.a61762a7aded9p-3, -0x1.ec709dc3a03fdp-3, 0x1.2776c50ef9bfep-2, -0x1.71547652b82fep-2, 0x1.ec709dc3a03fdp-2, -0x1.71547652b82fep-1, 0x1.62e42fefa39efp-1, 0x1.abc9e3b39803fp-56, 0x1p10};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -26,9 +27,6 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_acosh_p0_full(dou
   const double kd8 = k_f64[8];
   const double kd9 = k_f64[9];
   const double kd10 = k_f64[10];
-  const double kd11 = k_f64[11];
-  const double kd12 = k_f64[12];
-  const double kd13 = k_f64[13];
   // acosh, binary64. The word ux of x: below 1 (x >= +0) is NaN, 1 is +0, then finite x >
   // 1; +inf returns x; NaN and negative x give NaN.
   const uint64_t ux = mathri_bits64(x);
@@ -113,39 +111,9 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_acosh_p0_full(dou
         // log2's kernel gives h + l ~= log2(X); a = 1024 is its exponent offset.
         const double a_1 = kd10;
         const double x_4 = x_3;
-        // (h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,
-        // z in [0.7, 1.4), j = table index.
-        const uint64_t ix_1 = mathri_bits64(x_4);
-        const uint64_t u_2 = ix_1 + UINT64_C(0x19955555555555);
-        const uint64_t kk_1 = u_2 >> 52;
-        const uint64_t iw_1 = u_2 >> 45;
-        const double z_1 = mathri_double(ix_1 - (kk_1 << 52) + UINT64_C(0x4000000000000000));
-        const double r_2 = mathri_double(mathri_tab_log2_inv[iw_1 & 127]);
-
-        // w = z * R[j] - 1 = wh + zl, exactly.
-        const double zr_1 = z_1 * r_2;
-        const double zl_1 = mathri_fma(z_1, r_2, -zr_1);
-        const double wh_1 = zr_1 - 0x1p0;
-        // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
-        const double s0_1 = mathri_i2d(kk_1) - a_1 + mathri_double(mathri_tab_log2_log_hi[iw_1 & 127]);
-
-        // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
-        // the head of C1 + C2 * wh.
-        const double uu = kd7 * wh_1;
-        const double ul = mathri_fma(kd7, wh_1, -uu);
-        const double p1h = kd1 + uu;
-        const double p1e = kd1 - p1h + uu;
-        const double w2_1 = wh_1 * wh_1;
-        const double w4 = w2_1 * w2_1;
-        const double q_1 = mathri_fma(wh_1, mathri_fma(w4, mathri_fma(wh_1, kd12, kd13), mathri_fma(w2_1, mathri_fma(wh_1, kd2, kd3), mathri_fma(wh_1, kd4, kd5))), kd6);
-        const double lo_1 = mathri_fma(wh_1 * (wh_1 + (zl_1 + zl_1)), q_1, p1e + ul + kd0 + mathri_fma(kd11, wh_1, kd7 * zl_1));
-
-        // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
-        const double th_3 = wh_1 * p1h;
-        const double tl_1 = mathri_fma(wh_1, p1h, -th_3) + mathri_fma(wh_1 + zl_1, lo_1, zl_1 * p1h);
-        const double h_1 = s0_1 + th_3;
-        const double e_1 = s0_1 - h_1 + th_3;
-        const double l_1 = e_1 + tl_1 + mathri_double(mathri_tab_log2_log_lo[iw_1 & 127]);
+        const struct mathri_log2_dd_r res = mathri_log2_dd(a_1, x_4);
+        const double h_1 = res.r0;
+        const double l_1 = res.r1;
         // Times log 2 = LH + LL: rh + t + l*LH, with t the low part of h*(LH + LL); c joins t
         const double rh_1 = h_1 * kd8;
         const double t_1 = mathri_fma(h_1, kd9, mathri_fma(h_1, kd8, -rh_1));

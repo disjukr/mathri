@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_SINF_NOFMA_H
 #define MATHRI_INLINE_SINF_NOFMA_H
 #include "../internal.h"
+#include "../inline/sinf_cr_kernel.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED float mathri_sinf_nofma(float x) {
   MATHRI_FP_EXCEPT
@@ -10,7 +11,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED float mathri_sinf_nofma(float x
   MATHRI_OPAQUE(k_f32);
   const float kf0 = k_f32[0];
   const float kf1 = k_f32[1];
-  static const double k_f64_tab[10] MATHRI_POOL_ALIGN(10 * sizeof(double)) = {-0x1.a51a662515056p-14, 0x1.9f9c21837d338p-29, -0x1.3bd3cc9bb44c3p-12, 0x1.03c1705264214p-26, 0x1.45f306ep5, 0x1.8p52, -0x1.b1bbead603d8bp-26, 0x1.45f306dc9c883p5, 0x1p-56, 0x1p-101};
+  static const double k_f64_tab[6] MATHRI_POOL_ALIGN(6 * sizeof(double)) = {0x1.45f306ep5, 0x1.8p52, -0x1.b1bbead603d8bp-26, 0x1.45f306dc9c883p5, 0x1p-56, 0x1p-101};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -19,10 +20,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED float mathri_sinf_nofma(float x
   const double kd3 = k_f64[3];
   const double kd4 = k_f64[4];
   const double kd5 = k_f64[5];
-  const double kd6 = k_f64[6];
-  const double kd7 = k_f64[7];
-  const double kd8 = k_f64[8];
-  const double kd9 = k_f64[9];
   // Correctly rounded sine, in round-to-nearest.
   const uint32_t ux = mathri_bits(x);
   const uint32_t ax = ux & 0x7fffffff;
@@ -35,20 +32,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED float mathri_sinf_nofma(float x
       if (mathri_fabsf(x) < kf1) {
         // Fast reduction (|x| < 2^20): x*128/pi = K + t; kf = x*128/pi + 1.5*2^52.
         const double xd = mathri_f2d(x);
-        const double kf_ = xd * kd7 + kd5;
-        const double t = xd * kd4 - (kf_ - kd5) + xd * kd6;
+        const double kf_ = xd * kd3 + kd1;
+        const double t = xd * kd0 - (kf_ - kd1) + xd * kd2;
         // The low bits of kf hold K; the table index is K mod 256.
         const uint32_t i = (uint32_t)mathri_bits64(kf_);
-
-        // Kernel: sin(2*pi*(i + t)/256) from tables, s = sin, c = cos * 2*pi/256 at i.
-        const double s = mathri_double(mathri_tab_sinf_cr_sin[i & 0xff]);
-        const double c = mathri_double(mathri_tab_sinf_cr_cos[i & 0xff]);
-        const double t2 = t * t;
-        const double ct = c * t;
-        // cos(step*t) = 1 + t^2*pc, sin(step*t) = step*t*(1 + t^2*ps), step = 2*pi/256.
-        const double pc = kd2 + kd3 * t2;
-        const double ps = kd0 + kd1 * t2;
-        return mathri_d2f(s + s * t2 * pc + (ct + ct * t2 * ps));
+        const double v0 = mathri_sinf_cr_kernel(t, i);
+        return mathri_d2f(v0);
       } else {
         // Payne-Hanek reduction (|x| >= 2^20): mantissa m and biased exponent b of |x|.
         const uint64_t m = (ux & 0x7fffff) + 0x800000;
@@ -67,18 +56,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED float mathri_sinf_nofma(float x
         const uint64_t rem = mathri_low64(r, 56) - UINT64_C(0x80000000000000);
         const uint64_t lb = fhi & 0xff;
         // The rest t of the fraction as a double, in two parts to keep its precision.
-        const double t_1 = mathri_i2d(rem - lb) * kd8 + mathri_i2d((lb << 45) + (flo >> 19)) * kd9;
+        const double t_1 = mathri_i2d(rem - lb) * kd4 + mathri_i2d((lb << 45) + (flo >> 19)) * kd5;
         const uint32_t i_1 = (uint32_t)(r >> 56);
-
-        // Kernel: sin(2*pi*(i + t)/256) from tables, s = sin, c = cos * 2*pi/256 at i.
-        const double s_1 = mathri_double(mathri_tab_sinf_cr_sin[i_1]);
-        const double c_1 = mathri_double(mathri_tab_sinf_cr_cos[i_1]);
-        const double t2_1 = t_1 * t_1;
-        const double ct_1 = c_1 * t_1;
-        // cos(step*t) = 1 + t^2*pc, sin(step*t) = step*t*(1 + t^2*ps), step = 2*pi/256.
-        const double pc_1 = kd2 + kd3 * t2_1;
-        const double ps_1 = kd0 + kd1 * t2_1;
-        const float y = mathri_d2f(s_1 + s_1 * t2_1 * pc_1 + (ct_1 + ct_1 * t2_1 * ps_1));
+        const double v1 = mathri_sinf_cr_kernel(t_1, i_1);
+        const float y = mathri_d2f(v1);
         // The reduction used |x|; sine is odd.
         return mathri_negf_ltf(x, 0.0f, y);
       }

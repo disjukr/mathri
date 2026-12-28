@@ -8,16 +8,21 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_norm(double 
   return a * a + b * b;
 }
 
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_two_sum_err(double a, double b, double s) {
+  MATHRI_FP_EXCEPT
+  // 2Sum: the error a + b - s of s = RN(a + b).
+  const double bb = s - a;
+  return a - (s - bb) + (b - bb);
+}
+
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum3(double p, double q, double r) {
   MATHRI_FP_EXCEPT
   // 2Sum of p and q: a and its error a_lo
   const double a = p + q;
-  const double a_bb = a - p;
-  const double a_lo = p - (a - a_bb) + (q - a_bb);
+  const double a_lo = mathri_two_sum_err(p, q, a);
   // 2Sum of a and r: b and its error b_lo
   const double b = a + r;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (r - b_bb);
+  const double b_lo = mathri_two_sum_err(a, r, b);
   // both error terms go into the last addition
   return b + (a_lo + b_lo);
 }
@@ -32,17 +37,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum5_1(doubl
   MATHRI_FP_EXCEPT
   // one pass of 2Sum over q1..q5: the sum d and the four errors, unchanged in total
   const double a = q1 + q2;
-  const double a_bb = a - q1;
-  const double a_lo = q1 - (a - a_bb) + (q2 - a_bb);
+  const double a_lo = mathri_two_sum_err(q1, q2, a);
   const double b = a + q3;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (q3 - b_bb);
+  const double b_lo = mathri_two_sum_err(a, q3, b);
   const double c = b + q4;
-  const double c_bb = c - b;
-  const double c_lo = b - (c - c_bb) + (q4 - c_bb);
+  const double c_lo = mathri_two_sum_err(b, q4, c);
   const double d = c + q5;
-  const double d_bb = d - c;
-  const double d_lo = c - (d - d_bb) + (q5 - d_bb);
+  const double d_lo = mathri_two_sum_err(c, q5, d);
   return mathri_clog_sum5_0(a_lo, b_lo, c_lo, d_lo, d);
 }
 
@@ -50,17 +51,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum5_2(doubl
   MATHRI_FP_EXCEPT
   // one pass of 2Sum over q1..q5: the sum d and the four errors, unchanged in total
   const double a = q1 + q2;
-  const double a_bb = a - q1;
-  const double a_lo = q1 - (a - a_bb) + (q2 - a_bb);
+  const double a_lo = mathri_two_sum_err(q1, q2, a);
   const double b = a + q3;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (q3 - b_bb);
+  const double b_lo = mathri_two_sum_err(a, q3, b);
   const double c = b + q4;
-  const double c_bb = c - b;
-  const double c_lo = b - (c - c_bb) + (q4 - c_bb);
+  const double c_lo = mathri_two_sum_err(b, q4, c);
   const double d = c + q5;
-  const double d_bb = d - c;
-  const double d_lo = c - (d - d_bb) + (q5 - d_bb);
+  const double d_lo = mathri_two_sum_err(c, q5, d);
   return mathri_clog_sum5_1(a_lo, b_lo, c_lo, d_lo, d);
 }
 
@@ -68,17 +65,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum5_3(doubl
   MATHRI_FP_EXCEPT
   // one pass of 2Sum over q1..q5: the sum d and the four errors, unchanged in total
   const double a = q1 + q2;
-  const double a_bb = a - q1;
-  const double a_lo = q1 - (a - a_bb) + (q2 - a_bb);
+  const double a_lo = mathri_two_sum_err(q1, q2, a);
   const double b = a + q3;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (q3 - b_bb);
+  const double b_lo = mathri_two_sum_err(a, q3, b);
   const double c = b + q4;
-  const double c_bb = c - b;
-  const double c_lo = b - (c - c_bb) + (q4 - c_bb);
+  const double c_lo = mathri_two_sum_err(b, q4, c);
   const double d = c + q5;
-  const double d_bb = d - c;
-  const double d_lo = c - (d - d_bb) + (q5 - d_bb);
+  const double d_lo = mathri_two_sum_err(c, q5, d);
   return mathri_clog_sum5_2(a_lo, b_lo, c_lo, d_lo, d);
 }
 
@@ -86,17 +79,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum5_4(doubl
   MATHRI_FP_EXCEPT
   // one pass of 2Sum over q1..q5: the sum d and the four errors, unchanged in total
   const double a = q1 + q2;
-  const double a_bb = a - q1;
-  const double a_lo = q1 - (a - a_bb) + (q2 - a_bb);
+  const double a_lo = mathri_two_sum_err(q1, q2, a);
   const double b = a + q3;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (q3 - b_bb);
+  const double b_lo = mathri_two_sum_err(a, q3, b);
   const double c = b + q4;
-  const double c_bb = c - b;
-  const double c_lo = b - (c - c_bb) + (q4 - c_bb);
+  const double c_lo = mathri_two_sum_err(b, q4, c);
   const double d = c + q5;
-  const double d_bb = d - c;
-  const double d_lo = c - (d - d_bb) + (q5 - d_bb);
+  const double d_lo = mathri_two_sum_err(c, q5, d);
   return mathri_clog_sum5_3(a_lo, b_lo, c_lo, d_lo, d);
 }
 
@@ -104,17 +93,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum5_5(doubl
   MATHRI_FP_EXCEPT
   // one pass of 2Sum over q1..q5: the sum d and the four errors, unchanged in total
   const double a = q1 + q2;
-  const double a_bb = a - q1;
-  const double a_lo = q1 - (a - a_bb) + (q2 - a_bb);
+  const double a_lo = mathri_two_sum_err(q1, q2, a);
   const double b = a + q3;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (q3 - b_bb);
+  const double b_lo = mathri_two_sum_err(a, q3, b);
   const double c = b + q4;
-  const double c_bb = c - b;
-  const double c_lo = b - (c - c_bb) + (q4 - c_bb);
+  const double c_lo = mathri_two_sum_err(b, q4, c);
   const double d = c + q5;
-  const double d_bb = d - c;
-  const double d_lo = c - (d - d_bb) + (q5 - d_bb);
+  const double d_lo = mathri_two_sum_err(c, q5, d);
   return mathri_clog_sum5_4(a_lo, b_lo, c_lo, d_lo, d);
 }
 

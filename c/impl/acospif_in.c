@@ -3,6 +3,7 @@
 #include "../inline/acospi_p3_nf_tail.h"
 #include "../inline/acospi_p3_nf_tail_x4.h"
 #include "../inline/acospi_p3_nf_tail_x8.h"
+#include "../inline/ends32_off.h"
 
 struct mathri_acospif_in_full_r { float r0; float r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_acospif_in_full_r mathri_acospif_in_full(float x) {
@@ -23,15 +24,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_acospif_in_full_r
     // Hard input: ends from its listed double; else from the kernel.
     if (mathri_tab_acospif_in_exc_key[(ux * 0x1ea1fc15) >> 29] == ux) {
       const double z = mathri_double(mathri_tab_acospif_in_exc_val[(ux * 0x1ea1fc15) >> 29]);
-      // Ends around the double v, which is no float: c = v rounded to float; the ends are [c -
-      // ulp, c] if v < c, else [c, c + ulp], by stepping its bits.
-      const float c = mathri_d2f(z);
-      const uint32_t wc = mathri_bits(c);
-      const uint32_t d = (0 - (wc >> 31)) | 1;
-      const uint32_t lo = wc - d;
-      const uint32_t hi = wc + d;
-      const double t_arg = mathri_f2d(c);
-      return (struct mathri_acospif_in_full_r){ mathri_float(mathri_sel32_ltd(z, t_arg, lo, wc)), mathri_float(mathri_sel32_ltd(z, t_arg, wc, hi)) };
+      const struct mathri_ends32_off_r res = mathri_ends32_off(z);
+      return (struct mathri_acospif_in_full_r){ res.r0, res.r1 };
     } else {
       // a = |x| and s = sqrt(1 - a^2).
       const uint32_t ax = ux & 0x7fffffff;
@@ -39,21 +33,21 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_acospif_in_full_r
       const double s = mathri_sqrt(0x1p0 - a * a);
       // acos(a) = atan(s/a): T[i] + v for x > 0; for x < 0, pi - that = Tn[i] -
       // v.
-      const double t_2 = s / a;
+      const double t = s / a;
       // arctan(t), one polynomial for all cells.
       // k = exponent and top four bits of t; i = the cell (0 below 2^-6, 193 from 64 up).
-      const uint32_t k = (uint32_t)(mathri_bits64(t_2) >> 48);
+      const uint32_t k = (uint32_t)(mathri_bits64(t) >> 48);
       const uint32_t k_1 = k;
       const uint32_t i = mathri_sel32_lt32(k_1, 0x3f90, 0, mathri_sel32_lt32(k_1, 0x4050, k_1 - 0x3f8f, 193));
-      const double c_2 = mathri_double(mathri_tab_atanf_cr_centre[i & 0xff]);
+      const double c = mathri_double(mathri_tab_atanf_cr_centre[i & 0xff]);
 
       // With c = C[i]: atan(t) = atan(c) + atan(h), h = (t - c)/(1 + t*c) (t - c
       // exact); h = -1/t from t = 64 up, where atan(c) is pi/2.
       double h;
       if (k < 0x4050) {
-        h = (t_2 - c_2) / (0x1p0 + t_2 * c_2);
+        h = (t - c) / (0x1p0 + t * c);
       } else {
-        h = -0x1p0 / t_2;
+        h = -0x1p0 / t;
       }
       const double r2 = h * h;
       // atan(h) = h + h*q, q = r2*(c2 + r2*(c4 + r2*c6)), r2 = h^2.
@@ -62,15 +56,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_acospif_in_full_r
       const double yp = mathri_double(mathri_tab_atanf_cr_atan[i & 0xff]) + v_1;
       const double yn = mathri_double(mathri_tab_acosf_cr_atan_neg[i & 0xff]) + (-v_1);
       const double v = mathri_seld_pos32(ux, yp, yn) * kd3;
-      // Ends around the double v, which is no float: c = v rounded to float; the ends are [c -
-      // ulp, c] if v < c, else [c, c + ulp], by stepping its bits.
-      const float c_1 = mathri_d2f(v);
-      const uint32_t wc_1 = mathri_bits(c_1);
-      const uint32_t d_1 = (0 - (wc_1 >> 31)) | 1;
-      const uint32_t lo_1 = wc_1 - d_1;
-      const uint32_t hi_1 = wc_1 + d_1;
-      const double t_arg_1 = mathri_f2d(c_1);
-      return (struct mathri_acospif_in_full_r){ mathri_float(mathri_sel32_ltd(v, t_arg_1, lo_1, wc_1)), mathri_float(mathri_sel32_ltd(v, t_arg_1, wc_1, hi_1)) };
+      const struct mathri_ends32_off_r res_1 = mathri_ends32_off(v);
+      return (struct mathri_acospif_in_full_r){ res_1.r0, res_1.r1 };
     }
   } else {
     // |x| < 2^-25: [1/2, 1/2] at 0, else the ends of a double beside 1/2.
@@ -79,15 +66,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_acospif_in_full_r
         return (struct mathri_acospif_in_full_r){ mathri_float(0x3f000000), mathri_float(0x3f000000) };
       } else {
         const double y = mathri_seld_pos32(ux, kd4, kd5);
-        // Ends around the double v, which is no float: c = v rounded to float; the ends are [c -
-        // ulp, c] if v < c, else [c, c + ulp], by stepping its bits.
-        const float c_3 = mathri_d2f(y);
-        const uint32_t wc_2 = mathri_bits(c_3);
-        const uint32_t d_2 = (0 - (wc_2 >> 31)) | 1;
-        const uint32_t lo_2 = wc_2 - d_2;
-        const uint32_t hi_2 = wc_2 + d_2;
-        const double t_arg_2 = mathri_f2d(c_3);
-        return (struct mathri_acospif_in_full_r){ mathri_float(mathri_sel32_ltd(y, t_arg_2, lo_2, wc_2)), mathri_float(mathri_sel32_ltd(y, t_arg_2, wc_2, hi_2)) };
+        const struct mathri_ends32_off_r res_2 = mathri_ends32_off(y);
+        return (struct mathri_acospif_in_full_r){ res_2.r0, res_2.r1 };
       }
     } else {
       // +1 gives [0, 0], -1 gives [1, 1]; |x| > 1, infinities and NaN give NaN.

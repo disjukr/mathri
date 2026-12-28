@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_POWF_CORE_CR_FMA_H
 #define MATHRI_INLINE_POWF_CORE_CR_FMA_H
 #include "../internal.h"
+#include "../inline/exp2_pow64.h"
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_powf_log2_fma(float x, uint32_t ux) {
@@ -74,7 +75,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint32_t mathri_powf_core_cr_fm
       const uint64_t sb = mathri_bits64(s);
       // E = 2^t as in exp2f; the tail rounds it to binary32.
       // te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.
-      const double te = mathri_double(mathri_tab_exp2_pow64_hi[sb & 63]) * mathri_double(((sb >> 6) << 52) + UINT64_C(0x3ff0000000000000));
+      const double te = mathri_exp2_pow64(sb);
       const double tr = te * r;
       // y = te + te*r*h(r), h(r) = c1 + c2*r + ... + c5*r^4 by Horner with FMA.
       const double E = mathri_fma(tr, mathri_fma(r, mathri_fma(r, mathri_fma(r, mathri_fma(r, kd4, kd5), kd6), kd7), kd8), te);

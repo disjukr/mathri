@@ -6,6 +6,8 @@
 #include "../inline/two_prod_err_x8.h"
 #include "../inline/exp2_tab4096.h"
 #include "../inline/exp2_tab4096_nofma.h"
+#include "../inline/log2_dd.h"
+#include "../inline/log2_dd_nofma.h"
 #include "../inline/ends64.h"
 #include "../inline/ends64_x2.h"
 #include "../inline/ends64_x4.h"
@@ -30,7 +32,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED uint64_t mathri_pown_accurate_i
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in(const char *mathri_fn, uint64_t ax, uint64_t n) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[25] MATHRI_POOL_ALIGN(25 * sizeof(double)) = {0x1.777d0ffda0d24p-56, -0x1.777d0ffda0d24p-57, -0x1.71547652b82fep-1, 0x1.484b13d7c02a9p-3, -0x1.71547652b82fep-3, 0x1.a61762a7aded9p-3, -0x1.ec709dc3a03fdp-3, 0x1.2776c50ef9bfep-2, -0x1.71547652b82fep-2, 0x1.ec709dc3a03fdp-2, 0x1.71547652b82fep0, 0x1.004p10, -0x1.0dp10, -0x1.fe8p9, 0x1.ff8p9, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p52, 0x1.0dp10, 0x1p10};
+  static const double k_f64_tab[14] MATHRI_POOL_ALIGN(14 * sizeof(double)) = {0x1.004p10, -0x1.0dp10, -0x1.fe8p9, 0x1.ff8p9, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p52, 0x1.0dp10, 0x1p10};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -47,17 +49,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in(co
   const double kd11 = k_f64[11];
   const double kd12 = k_f64[12];
   const double kd13 = k_f64[13];
-  const double kd14 = k_f64[14];
-  const double kd15 = k_f64[15];
-  const double kd16 = k_f64[16];
-  const double kd17 = k_f64[17];
-  const double kd18 = k_f64[18];
-  const double kd19 = k_f64[19];
-  const double kd20 = k_f64[20];
-  const double kd21 = k_f64[21];
-  const double kd22 = k_f64[22];
-  const double kd23 = k_f64[23];
-  const double kd24 = k_f64[24];
   // Core of the interval pown. |n| <= 2^53: n is exact as a binary64, use the pow core
   if (n + UINT64_C(0x20000000000000) < UINT64_C(0x40000000000001)) {
     return mathri_pow_core_in(mathri_fn, ax, mathri_i2d(n));
@@ -70,50 +61,20 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in(co
       // scaled by 2^52 and the offset a adjusted
       double a;
       if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-        a = kd23;
+        a = kd12;
       } else {
-        a = kd24;
+        a = kd13;
       }
       double xp;
       if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-        xp = mathri_double(ax) * kd22;
+        xp = mathri_double(ax) * kd11;
       } else {
         xp = mathri_double(ax);
       }
       // (h, l) ~ log2|x| as a double-double
-      // (h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,
-      // z in [0.7, 1.4), j = table index.
-      const uint64_t ix = mathri_bits64(xp);
-      const uint64_t u = ix + UINT64_C(0x19955555555555);
-      const uint64_t kk = u >> 52;
-      const uint64_t iw = u >> 45;
-      const double z = mathri_double(ix - (kk << 52) + UINT64_C(0x4000000000000000));
-      const double r = mathri_double(mathri_tab_log2_inv[iw & 127]);
-
-      // w = z * R[j] - 1 = wh + zl, exactly.
-      const double zr = z * r;
-      const double zl = mathri_fma(z, r, -zr);
-      const double wh = zr - 0x1p0;
-      // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
-      const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
-
-      // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
-      // the head of C1 + C2 * wh.
-      const double uu = kd2 * wh;
-      const double ul = mathri_fma(kd2, wh, -uu);
-      const double p1h = kd10 + uu;
-      const double p1e = kd10 - p1h + uu;
-      const double w2 = wh * wh;
-      const double w4 = w2 * w2;
-      const double q = mathri_fma(wh, mathri_fma(w4, mathri_fma(wh, kd3, kd4), mathri_fma(w2, mathri_fma(wh, kd5, kd6), mathri_fma(wh, kd7, kd8))), kd9);
-      const double lo = mathri_fma(wh * (wh + (zl + zl)), q, p1e + ul + kd0 + mathri_fma(kd1, wh, kd2 * zl));
-
-      // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
-      const double th = wh * p1h;
-      const double tl = mathri_fma(wh, p1h, -th) + mathri_fma(wh + zl, lo, zl * p1h);
-      const double h = s0 + th;
-      const double e = s0 - h + th;
-      const double l = e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]);
+      const struct mathri_log2_dd_r res = mathri_log2_dd(a, xp);
+      const double h = res.r0;
+      const double l = res.r1;
       // Renormalize: hn + ln = h + l
       const double hn = h + l;
       const double ln = h - hn + l;
@@ -121,15 +82,15 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in(co
       // Split n = nh + nl exactly: nh = (binary64) n, nl = n - nh, from the integer significand
       // of nh
       const double nh = mathri_i2d(n);
-      const uint64_t u_1 = mathri_bits64(nh);
-      const uint64_t be = (u_1 >> 52) & 0x7ff;
+      const uint64_t u = mathri_bits64(nh);
+      const uint64_t be = (u >> 52) & 0x7ff;
       double nl;
       if (1075 < be) {
         uint64_t v4;
-        if ((u_1 >> 63) == 1) {
-          v4 = 0 - ((mathri_low64(u_1, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63));
+        if ((u >> 63) == 1) {
+          v4 = 0 - ((mathri_low64(u, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63));
         } else {
-          v4 = (mathri_low64(u_1, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63);
+          v4 = (mathri_low64(u, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63);
         }
         nl = mathri_i2d(n - v4);
       } else {
@@ -140,39 +101,39 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in(co
       // the head and its rounding error to tl
       const double th0 = nh * hn;
       const double c = nl * hn;
-      const double th_1 = th0 + c;
-      const double tl_1 = mathri_fma(nh, hn, -th0) + nh * ln + (th0 - th_1 + c);
+      const double th = th0 + c;
+      const double tl = mathri_fma(nh, hn, -th0) + nh * ln + (th0 - th + c);
       // th >= 1025: [largest finite, inf]; th <= -1076: [0, 2^-1074]. The fast path covers
       // -1021 < th < 1023; the accurate path the rest
-      if (th_1 < kd11) {
-        if (kd12 < th_1) {
-          if (kd13 < th_1) {
-            if (th_1 < kd14) {
-              const double v0 = th_1;
+      if (th < kd0) {
+        if (kd1 < th) {
+          if (kd2 < th) {
+            if (th < kd3) {
+              const double v0 = th;
               // exp2 kernel on th: 2^th = 2^ie (thp + fl), ie held in sb above bit 12
               // Kernel: 2^x = 2^floor(k/4096) * (th + fl), with k = about
               // 4096*x in the low bits of s = x + big constant; z = x - k/4096.
-              const double s = v0 + kd19;
-              const double z_1 = v0 - (s - kd19);
+              const double s = v0 + kd8;
+              const double z = v0 - (s - kd8);
               const uint64_t sb = mathri_bits64(s);
               // th + tl = 2^(j/4096), j = k mod 4096, as the product of
               // two double-double table entries (high and low 6 bits).
-              const struct mathri_exp2_tab4096_r res = mathri_exp2_tab4096(sb);
-              const double th_2 = res.r0;
-              const double tl_2 = res.r1;
+              const struct mathri_exp2_tab4096_r res_1 = mathri_exp2_tab4096(sb);
+              const double th_1 = res_1.r0;
+              const double tl_1 = res_1.r1;
               // P = (2^z - 1)/z; fl = th*z*P + tl.
-              const double P = kd15 + (z_1 * kd16 + z_1 * z_1 * (kd17 + z_1 * kd18));
-              const double fl = th_2 * z_1 * P + tl_2;
+              const double P = kd4 + (z * kd5 + z * z * (kd6 + z * kd7));
+              const double fl = th_1 * z * P + tl_1;
               // Apply tl: 2^(th + tl) ~ 2^th (1 + tl log 2)
-              const double flp = mathri_fma(th_2 + fl, tl_1 * kd15, fl);
+              const double flp = mathri_fma(th_1 + fl, tl * kd4, fl);
               // yp + d = thp + flp exactly;
               // e = the error bound of the sum (width of Ziv's test)
-              const double yp = th_2 + flp;
-              const double d = th_2 - yp + flp;
-              const double e_1 = th_2 * mathri_fma(mathri_fabs(v0), kd20, kd21);
+              const double yp = th_1 + flp;
+              const double d = th_1 - yp + flp;
+              const double e = th_1 * mathri_fma(mathri_fabs(v0), kd9, kd10);
 
               // No grid point within e: x^n is strictly inside one interval, yp or yp less one ulp
-              if (e_1 < mathri_fabs(d)) {
+              if (e < mathri_fabs(d)) {
                 return mathri_bits64(yp) + ((sb >> 12) << 52) - (mathri_bits64(d) >> 63);
               } else {
                 uint64_t v1;
@@ -281,7 +242,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_slow_r ma
 struct mathri_pown_in_full_r { double r0; double r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_full_r mathri_pown_in_full(const char *mathri_fn, double x, uint64_t n) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[19] MATHRI_POOL_ALIGN(19 * sizeof(double)) = {0x1.777d0ffda0d24p-56, -0x1.777d0ffda0d24p-57, -0x1.71547652b82fep-1, 0x1.484b13d7c02a9p-3, -0x1.71547652b82fep-3, 0x1.a61762a7aded9p-3, -0x1.ec709dc3a03fdp-3, 0x1.2776c50ef9bfep-2, -0x1.71547652b82fep-2, 0x1.ec709dc3a03fdp-2, 0x1.71547652b82fep0, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p10};
+  static const double k_f64_tab[8] MATHRI_POOL_ALIGN(8 * sizeof(double)) = {0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p10};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -292,112 +253,71 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_full_r ma
   const double kd5 = k_f64[5];
   const double kd6 = k_f64[6];
   const double kd7 = k_f64[7];
-  const double kd8 = k_f64[8];
-  const double kd9 = k_f64[9];
-  const double kd10 = k_f64[10];
-  const double kd11 = k_f64[11];
-  const double kd12 = k_f64[12];
-  const double kd13 = k_f64[13];
-  const double kd14 = k_f64[14];
-  const double kd15 = k_f64[15];
-  const double kd16 = k_f64[16];
-  const double kd17 = k_f64[17];
-  const double kd18 = k_f64[18];
   // Fast path of pown_in: normal x > 0, x != 1, 0 < |n| <= 2^53, n != 1, so that y = n is
   // exact; the slow function elsewhere
   if ((mathri_nbit64(mathri_bits64(x) - UINT64_C(0x10000000000000) < UINT64_C(0x7fe0000000000000)) | mathri_nbit64(n + UINT64_C(0x20000000000000) < UINT64_C(0x40000000000001)) | mathri_bit64(mathri_bits64(x) == UINT64_C(0x3ff0000000000000)) | mathri_bit64(n == 0) | mathri_bit64(n == 1)) == 0) {
     const double y = mathri_i2d(n);
-    const double a = kd18;
+    const double a = kd7;
     const double v0 = x;
     // (h, l) ~ log2(x) as a double-double
-    // (h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,
-    // z in [0.7, 1.4), j = table index.
-    const uint64_t ix = mathri_bits64(v0);
-    const uint64_t u = ix + UINT64_C(0x19955555555555);
-    const uint64_t kk = u >> 52;
-    const uint64_t iw = u >> 45;
-    const double z = mathri_double(ix - (kk << 52) + UINT64_C(0x4000000000000000));
-    const double r = mathri_double(mathri_tab_log2_inv[iw & 127]);
-
-    // w = z * R[j] - 1 = wh + zl, exactly.
-    const double zr = z * r;
-    const double zl = mathri_fma(z, r, -zr);
-    const double wh = zr - 0x1p0;
-    // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
-    const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
-
-    // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
-    // the head of C1 + C2 * wh.
-    const double uu = kd2 * wh;
-    const double ul = mathri_fma(kd2, wh, -uu);
-    const double p1h = kd10 + uu;
-    const double p1e = kd10 - p1h + uu;
-    const double w2 = wh * wh;
-    const double w4 = w2 * w2;
-    const double q = mathri_fma(wh, mathri_fma(w4, mathri_fma(wh, kd3, kd4), mathri_fma(w2, mathri_fma(wh, kd5, kd6), mathri_fma(wh, kd7, kd8))), kd9);
-    const double lo = mathri_fma(wh * (wh + (zl + zl)), q, p1e + ul + kd0 + mathri_fma(kd1, wh, kd2 * zl));
-
-    // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
-    const double th = wh * p1h;
-    const double tl = mathri_fma(wh, p1h, -th) + mathri_fma(wh + zl, lo, zl * p1h);
-    const double h = s0 + th;
-    const double e = s0 - h + th;
-    const double l = e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]);
+    const struct mathri_log2_dd_r res = mathri_log2_dd(a, v0);
+    const double h = res.r0;
+    const double l = res.r1;
     // Renormalize: hn + ln = h + l
     const double hn = h + l;
     const double ln = h - hn + l;
     // Product: th + tl ~ n log2(x)
-    const double th_1 = y * hn;
-    const double tl_1 = mathri_fma(y, hn, -th_1) + y * ln;
+    const double th = y * hn;
+    const double tl = mathri_fma(y, hn, -th) + y * ln;
     // Only |th| < 1021 is handled here
-    if (mathri_abits64(th_1) < UINT64_C(0x408fe80000000000)) {
-      const double v1 = th_1;
+    if (mathri_abits64(th) < UINT64_C(0x408fe80000000000)) {
+      const double v1 = th;
       // exp2 kernel on th: 2^th = 2^ie (thp + fl), ie held in sb above bit 12
       // Kernel: 2^x = 2^floor(k/4096) * (th + fl), with k = about
       // 4096*x in the low bits of s = x + big constant; z = x - k/4096.
-      const double s = v1 + kd15;
-      const double z_1 = v1 - (s - kd15);
+      const double s = v1 + kd4;
+      const double z = v1 - (s - kd4);
       const uint64_t sb = mathri_bits64(s);
       // th + tl = 2^(j/4096), j = k mod 4096, as the product of
       // two double-double table entries (high and low 6 bits).
-      const struct mathri_exp2_tab4096_r res = mathri_exp2_tab4096(sb);
-      const double th_2 = res.r0;
-      const double tl_2 = res.r1;
+      const struct mathri_exp2_tab4096_r res_1 = mathri_exp2_tab4096(sb);
+      const double th_1 = res_1.r0;
+      const double tl_1 = res_1.r1;
       // P = (2^z - 1)/z; fl = th*z*P + tl.
-      const double P = kd11 + (z_1 * kd12 + z_1 * z_1 * (kd13 + z_1 * kd14));
-      const double fl = th_2 * z_1 * P + tl_2;
+      const double P = kd0 + (z * kd1 + z * z * (kd2 + z * kd3));
+      const double fl = th_1 * z * P + tl_1;
       // Apply tl: 2^(th + tl) ~ 2^th (1 + tl log 2)
-      const double flp = mathri_fma(th_2 + fl, tl_1 * kd11, fl);
+      const double flp = mathri_fma(th_1 + fl, tl * kd0, fl);
       // yp + d = thp + flp exactly; e = the error bound of the sum
-      const double yp = th_2 + flp;
-      const double d = th_2 - yp + flp;
-      const double e_1 = th_2 * mathri_fma(mathri_fabs(v1), kd16, kd17);
+      const double yp = th_1 + flp;
+      const double d = th_1 - yp + flp;
+      const double e = th_1 * mathri_fma(mathri_fabs(v1), kd5, kd6);
       // No grid point within e: the interval is yp or one ulp below, by the sign of d
-      if (e_1 < mathri_fabs(d)) {
+      if (e < mathri_fabs(d)) {
         // Ends of a positive result from its word: a top bit set means a single point
         const uint64_t m = mathri_bits64(yp) + ((sb >> 12) << 52) - (mathri_bits64(d) >> 63);
         const uint64_t a_1 = mathri_low64(m, 63);
-        const uint64_t lo_1 = mathri_sel64_lt64(a_1, UINT64_C(0x7fefffffffffffff), a_1, UINT64_C(0x7fefffffffffffff));
-        const uint64_t hi = lo_1 + 1 - (m >> 63);
-        return (struct mathri_pown_in_full_r){ mathri_double(lo_1), mathri_double(hi) };
+        const uint64_t lo = mathri_sel64_lt64(a_1, UINT64_C(0x7fefffffffffffff), a_1, UINT64_C(0x7fefffffffffffff));
+        const uint64_t hi = lo + 1 - (m >> 63);
+        return (struct mathri_pown_in_full_r){ mathri_double(lo), mathri_double(hi) };
       } else {
-        const struct mathri_pown_in_slow_r res_1 = mathri_pown_in_slow(mathri_fn, x, n);
-        return (struct mathri_pown_in_full_r){ res_1.r0, res_1.r1 };
+        const struct mathri_pown_in_slow_r res_2 = mathri_pown_in_slow(mathri_fn, x, n);
+        return (struct mathri_pown_in_full_r){ res_2.r0, res_2.r1 };
       }
     } else {
-      const struct mathri_pown_in_slow_r res_2 = mathri_pown_in_slow(mathri_fn, x, n);
-      return (struct mathri_pown_in_full_r){ res_2.r0, res_2.r1 };
+      const struct mathri_pown_in_slow_r res_3 = mathri_pown_in_slow(mathri_fn, x, n);
+      return (struct mathri_pown_in_full_r){ res_3.r0, res_3.r1 };
     }
   } else {
-    const struct mathri_pown_in_slow_r res_3 = mathri_pown_in_slow(mathri_fn, x, n);
-    return (struct mathri_pown_in_full_r){ res_3.r0, res_3.r1 };
+    const struct mathri_pown_in_slow_r res_4 = mathri_pown_in_slow(mathri_fn, x, n);
+    return (struct mathri_pown_in_full_r){ res_4.r0, res_4.r1 };
   }
 }
 #endif
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in_nofma(const char *mathri_fn, uint64_t ax, uint64_t n) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[25] MATHRI_POOL_ALIGN(25 * sizeof(double)) = {0x1.777d0ffda0d24p-56, -0x1.777d0ffda0d24p-57, -0x1.71547652b82fep-1, 0x1.ec709dc3a03fdp-2, -0x1.71547652b82fep-2, 0x1.2776c50ef9bfep-2, -0x1.ec709dc3a03fdp-3, 0x1.a61762a7aded9p-3, -0x1.71547652b82fep-3, 0x1.484b13d7c02a9p-3, 0x1.71547652b82fep0, 0x1.004p10, -0x1.0dp10, -0x1.fe8p9, 0x1.ff8p9, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p52, 0x1.0dp10, 0x1p10};
+  static const double k_f64_tab[14] MATHRI_POOL_ALIGN(14 * sizeof(double)) = {0x1.004p10, -0x1.0dp10, -0x1.fe8p9, 0x1.ff8p9, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p52, 0x1.0dp10, 0x1p10};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -414,17 +334,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in_no
   const double kd11 = k_f64[11];
   const double kd12 = k_f64[12];
   const double kd13 = k_f64[13];
-  const double kd14 = k_f64[14];
-  const double kd15 = k_f64[15];
-  const double kd16 = k_f64[16];
-  const double kd17 = k_f64[17];
-  const double kd18 = k_f64[18];
-  const double kd19 = k_f64[19];
-  const double kd20 = k_f64[20];
-  const double kd21 = k_f64[21];
-  const double kd22 = k_f64[22];
-  const double kd23 = k_f64[23];
-  const double kd24 = k_f64[24];
   // Core of the interval pown. |n| <= 2^53: n is exact as a binary64, use the pow core
   if (n + UINT64_C(0x20000000000000) < UINT64_C(0x40000000000001)) {
     return mathri_pow_core_in_nofma(mathri_fn, ax, mathri_i2d(n));
@@ -437,51 +346,20 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in_no
       // scaled by 2^52 and the offset a adjusted
       double a;
       if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-        a = kd23;
+        a = kd12;
       } else {
-        a = kd24;
+        a = kd13;
       }
       double xp;
       if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-        xp = mathri_double(ax) * kd22;
+        xp = mathri_double(ax) * kd11;
       } else {
         xp = mathri_double(ax);
       }
       // (h, l) ~ log2|x| as a double-double
-      // (h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,
-      // z in [0.7, 1.4), j = table index.
-      const uint64_t ix = mathri_bits64(xp);
-      const uint64_t u = ix + UINT64_C(0x19955555555555);
-      const uint64_t kk = u >> 52;
-      const uint64_t iw = u >> 45;
-      const double z = mathri_double(ix - (kk << 52) + UINT64_C(0x4000000000000000));
-      const double r = mathri_double(mathri_tab_log2_inv[iw & 127]);
-
-      // w = z * R[j] - 1 = wh + zl, exactly.
-      const double zr = z * r;
-      const double zl = mathri_two_prod_err(z, r, zr);
-      const double wh = zr - 0x1p0;
-      // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
-      const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
-
-      // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
-      // the head of C1 + C2 * wh.
-      const double uu = kd2 * wh;
-      const double ul = mathri_two_prod_err(kd2, wh, uu);
-      const double p1h = kd10 + uu;
-      const double p1e = kd10 - p1h + uu;
-      const double w2 = wh * wh;
-      const double w4 = w2 * w2;
-      const double q = kd3 + (wh * kd4 + (w2 * (kd5 + wh * kd6) + w4 * (kd7 + wh * kd8 + w2 * kd9)));
-      const double lo = p1e + ul + kd0 + (kd1 * wh + kd2 * zl) + wh * (wh + (zl + zl)) * q;
-
-      // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
-      const double th = wh * p1h;
-      const double v0 = mathri_two_prod_err(wh, p1h, th);
-      const double tl = v0 + ((wh + zl) * lo + zl * p1h);
-      const double h = s0 + th;
-      const double e = s0 - h + th;
-      const double l = e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]);
+      const struct mathri_log2_dd_nofma_r res = mathri_log2_dd_nofma(a, xp);
+      const double h = res.r0;
+      const double l = res.r1;
       // Renormalize: hn + ln = h + l
       const double hn = h + l;
       const double ln = h - hn + l;
@@ -489,17 +367,17 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in_no
       // Split n = nh + nl exactly: nh = (binary64) n, nl = n - nh, from the integer significand
       // of nh
       const double nh = mathri_i2d(n);
-      const uint64_t u_1 = mathri_bits64(nh);
-      const uint64_t be = (u_1 >> 52) & 0x7ff;
+      const uint64_t u = mathri_bits64(nh);
+      const uint64_t be = (u >> 52) & 0x7ff;
       double nl;
       if (1075 < be) {
-        uint64_t v8;
-        if ((u_1 >> 63) == 1) {
-          v8 = 0 - ((mathri_low64(u_1, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63));
+        uint64_t v5;
+        if ((u >> 63) == 1) {
+          v5 = 0 - ((mathri_low64(u, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63));
         } else {
-          v8 = (mathri_low64(u_1, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63);
+          v5 = (mathri_low64(u, 52) | UINT64_C(0x10000000000000)) << ((be - 1075) & 63);
         }
-        nl = mathri_i2d(n - v8);
+        nl = mathri_i2d(n - v5);
       } else {
         nl = mathri_double(0);
       }
@@ -508,69 +386,69 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pown_core_in_no
       // the head and its rounding error to tl
       const double th0 = nh * hn;
       const double c = nl * hn;
-      const double th_1 = th0 + c;
-      const double v7 = mathri_two_prod_err(nh, hn, th0);
-      const double tl_1 = v7 + nh * ln + (th0 - th_1 + c);
+      const double th = th0 + c;
+      const double v4 = mathri_two_prod_err(nh, hn, th0);
+      const double tl = v4 + nh * ln + (th0 - th + c);
       // th >= 1025: [largest finite, inf]; th <= -1076: [0, 2^-1074]. The fast path covers
       // -1021 < th < 1023; the accurate path the rest
-      if (th_1 < kd11) {
-        if (kd12 < th_1) {
-          if (kd13 < th_1) {
-            if (th_1 < kd14) {
-              const double v3 = th_1;
+      if (th < kd0) {
+        if (kd1 < th) {
+          if (kd2 < th) {
+            if (th < kd3) {
+              const double v0 = th;
               // exp2 kernel on th: 2^th = 2^ie (thp + fl), ie held in sb above bit 12
               // exp2 kernel without FMA: 2^x = 2^ie * (th + fl). SH = 1.5 * 2^40, so s - SH is x
               // rounded to a multiple of 2^-12
-              const double s = v3 + kd19;
+              const double s = v0 + kd8;
               // z = x - (s - SH), the rest, |z| <= 2^-13, exact
-              const double z_1 = v3 - (s - kd19);
+              const double z = v0 - (s - kd8);
               const uint64_t sb = mathri_bits64(s);
 
               // Double-double table entries of 2^(j/64) and of 2^(j/4096), j from the low bits of s
-              const struct mathri_exp2_tab4096_nofma_r res = mathri_exp2_tab4096_nofma(sb);
-              const double th_2 = res.r0;
-              const double tl_2 = res.r1;
+              const struct mathri_exp2_tab4096_nofma_r res_1 = mathri_exp2_tab4096_nofma(sb);
+              const double th_1 = res_1.r0;
+              const double tl_1 = res_1.r1;
 
               // P ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)
-              const double P = kd15 + (z_1 * kd16 + z_1 * z_1 * (kd17 + z_1 * kd18));
-              const double fl = th_2 * z_1 * P + tl_2;
+              const double P = kd4 + (z * kd5 + z * z * (kd6 + z * kd7));
+              const double fl = th_1 * z * P + tl_1;
               // Apply tl: 2^(th + tl) ~ 2^th (1 + tl log 2)
-              const double flp = (th_2 + fl) * (tl_1 * kd15) + fl;
+              const double flp = (th_1 + fl) * (tl * kd4) + fl;
               // yp + d = thp + flp exactly;
               // e = the error bound of the sum (width of Ziv's test)
-              const double yp = th_2 + flp;
-              const double d = th_2 - yp + flp;
-              const double e_1 = th_2 * (mathri_fabs(v3) * kd20 + kd21);
+              const double yp = th_1 + flp;
+              const double d = th_1 - yp + flp;
+              const double e = th_1 * (mathri_fabs(v0) * kd9 + kd10);
 
               // No grid point within e: x^n is strictly inside one interval, yp or yp less one ulp
-              if (e_1 < mathri_fabs(d)) {
+              if (e < mathri_fabs(d)) {
                 return mathri_bits64(yp) + ((sb >> 12) << 52) - (mathri_bits64(d) >> 63);
               } else {
-                uint64_t v4;
+                uint64_t v1;
                 if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-                  v4 = UINT64_C(0x8000000000000000);
+                  v1 = UINT64_C(0x8000000000000000);
                 } else {
-                  v4 = 0;
+                  v1 = 0;
                 }
-                return mathri_pown_accurate_in(mathri_fn, mathri_bits64(xp) | v4, n, ax, nh, nl);
+                return mathri_pown_accurate_in(mathri_fn, mathri_bits64(xp) | v1, n, ax, nh, nl);
               }
             } else {
-              uint64_t v5;
+              uint64_t v2;
               if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-                v5 = UINT64_C(0x8000000000000000);
+                v2 = UINT64_C(0x8000000000000000);
               } else {
-                v5 = 0;
+                v2 = 0;
               }
-              return mathri_pown_accurate_in(mathri_fn, mathri_bits64(xp) | v5, n, ax, nh, nl);
+              return mathri_pown_accurate_in(mathri_fn, mathri_bits64(xp) | v2, n, ax, nh, nl);
             }
           } else {
-            uint64_t v6;
+            uint64_t v3;
             if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-              v6 = UINT64_C(0x8000000000000000);
+              v3 = UINT64_C(0x8000000000000000);
             } else {
-              v6 = 0;
+              v3 = 0;
             }
-            return mathri_pown_accurate_in(mathri_fn, mathri_bits64(xp) | v6, n, ax, nh, nl);
+            return mathri_pown_accurate_in(mathri_fn, mathri_bits64(xp) | v3, n, ax, nh, nl);
           }
         } else {
           return 0;
@@ -648,7 +526,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_nofma_slo
 struct mathri_pown_in_nofma_full_r { double r0; double r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_nofma_full_r mathri_pown_in_nofma_full(const char *mathri_fn, double x, uint64_t n) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[19] MATHRI_POOL_ALIGN(19 * sizeof(double)) = {0x1.777d0ffda0d24p-56, -0x1.777d0ffda0d24p-57, -0x1.71547652b82fep-1, 0x1.ec709dc3a03fdp-2, -0x1.71547652b82fep-2, 0x1.2776c50ef9bfep-2, -0x1.ec709dc3a03fdp-3, 0x1.a61762a7aded9p-3, -0x1.71547652b82fep-3, 0x1.484b13d7c02a9p-3, 0x1.71547652b82fep0, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p10};
+  static const double k_f64_tab[8] MATHRI_POOL_ALIGN(8 * sizeof(double)) = {0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x1p10};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -659,109 +537,67 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_pown_in_nofma_ful
   const double kd5 = k_f64[5];
   const double kd6 = k_f64[6];
   const double kd7 = k_f64[7];
-  const double kd8 = k_f64[8];
-  const double kd9 = k_f64[9];
-  const double kd10 = k_f64[10];
-  const double kd11 = k_f64[11];
-  const double kd12 = k_f64[12];
-  const double kd13 = k_f64[13];
-  const double kd14 = k_f64[14];
-  const double kd15 = k_f64[15];
-  const double kd16 = k_f64[16];
-  const double kd17 = k_f64[17];
-  const double kd18 = k_f64[18];
   // Fast path of pown_in: normal x > 0, x != 1, 0 < |n| <= 2^53, n != 1, so that y = n is
   // exact; the slow function elsewhere
   if ((mathri_nbit64(mathri_bits64(x) - UINT64_C(0x10000000000000) < UINT64_C(0x7fe0000000000000)) | mathri_nbit64(n + UINT64_C(0x20000000000000) < UINT64_C(0x40000000000001)) | mathri_bit64(mathri_bits64(x) == UINT64_C(0x3ff0000000000000)) | mathri_bit64(n == 0) | mathri_bit64(n == 1)) == 0) {
     const double y = mathri_i2d(n);
-    const double a = kd18;
+    const double a = kd7;
     const double v0 = x;
     // (h, l) ~ log2(x) as a double-double
-    // (h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,
-    // z in [0.7, 1.4), j = table index.
-    const uint64_t ix = mathri_bits64(v0);
-    const uint64_t u = ix + UINT64_C(0x19955555555555);
-    const uint64_t kk = u >> 52;
-    const uint64_t iw = u >> 45;
-    const double z = mathri_double(ix - (kk << 52) + UINT64_C(0x4000000000000000));
-    const double r = mathri_double(mathri_tab_log2_inv[iw & 127]);
-
-    // w = z * R[j] - 1 = wh + zl, exactly.
-    const double zr = z * r;
-    const double zl = mathri_two_prod_err(z, r, zr);
-    const double wh = zr - 0x1p0;
-    // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
-    const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
-
-    // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
-    // the head of C1 + C2 * wh.
-    const double uu = kd2 * wh;
-    const double ul = mathri_two_prod_err(kd2, wh, uu);
-    const double p1h = kd10 + uu;
-    const double p1e = kd10 - p1h + uu;
-    const double w2 = wh * wh;
-    const double w4 = w2 * w2;
-    const double q = kd3 + (wh * kd4 + (w2 * (kd5 + wh * kd6) + w4 * (kd7 + wh * kd8 + w2 * kd9)));
-    const double lo = p1e + ul + kd0 + (kd1 * wh + kd2 * zl) + wh * (wh + (zl + zl)) * q;
-
-    // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
-    const double th = wh * p1h;
-    const double v1 = mathri_two_prod_err(wh, p1h, th);
-    const double tl = v1 + ((wh + zl) * lo + zl * p1h);
-    const double h = s0 + th;
-    const double e = s0 - h + th;
-    const double l = e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]);
+    const struct mathri_log2_dd_nofma_r res = mathri_log2_dd_nofma(a, v0);
+    const double h = res.r0;
+    const double l = res.r1;
     // Renormalize: hn + ln = h + l
     const double hn = h + l;
     const double ln = h - hn + l;
     // Product: th + tl ~ n log2(x)
-    const double th_1 = y * hn;
-    const double v5 = mathri_two_prod_err(y, hn, th_1);
-    const double tl_1 = v5 + y * ln;
+    const double th = y * hn;
+    const double v2 = mathri_two_prod_err(y, hn, th);
+    const double tl = v2 + y * ln;
     // Only |th| < 1021 is handled here
-    if (mathri_abits64(th_1) < UINT64_C(0x408fe80000000000)) {
-      const double v4 = th_1;
+    if (mathri_abits64(th) < UINT64_C(0x408fe80000000000)) {
+      const double v1 = th;
       // exp2 kernel on th: 2^th = 2^ie (thp + fl), ie held in sb above bit 12
       // exp2 kernel without FMA: 2^x = 2^ie * (th + fl). SH = 1.5 * 2^40, so s - SH is x
       // rounded to a multiple of 2^-12
-      const double s = v4 + kd15;
+      const double s = v1 + kd4;
       // z = x - (s - SH), the rest, |z| <= 2^-13, exact
-      const double z_1 = v4 - (s - kd15);
+      const double z = v1 - (s - kd4);
       const uint64_t sb = mathri_bits64(s);
 
       // Double-double table entries of 2^(j/64) and of 2^(j/4096), j from the low bits of s
-      const struct mathri_exp2_tab4096_nofma_r res = mathri_exp2_tab4096_nofma(sb);
-      const double th_2 = res.r0;
-      const double tl_2 = res.r1;
+      const struct mathri_exp2_tab4096_nofma_r res_1 = mathri_exp2_tab4096_nofma(sb);
+      const double th_1 = res_1.r0;
+      const double tl_1 = res_1.r1;
 
       // P ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)
-      const double P = kd11 + (z_1 * kd12 + z_1 * z_1 * (kd13 + z_1 * kd14));
-      const double fl = th_2 * z_1 * P + tl_2;
+      const double P = kd0 + (z * kd1 + z * z * (kd2 + z * kd3));
+      const double fl = th_1 * z * P + tl_1;
       // Apply tl: 2^(th + tl) ~ 2^th (1 + tl log 2)
-      const double flp = (th_2 + fl) * (tl_1 * kd11) + fl;
+      const double flp = (th_1 + fl) * (tl * kd0) + fl;
       // yp + d = thp + flp exactly; e = the error bound of the sum
-      const double yp = th_2 + flp;
-      const double d = th_2 - yp + flp;
-      const double e_1 = th_2 * (mathri_fabs(v4) * kd16 + kd17);
+      const double yp = th_1 + flp;
+      const double d = th_1 - yp + flp;
+      const double e = th_1 * (mathri_fabs(v1) * kd5 + kd6);
       // No grid point within e: the interval is yp or one ulp below, by the sign of d
-      if (e_1 < mathri_fabs(d)) {
+      if (e < mathri_fabs(d)) {
         // Ends of a positive result from its word: a top bit set means a single point
         const uint64_t m = mathri_bits64(yp) + ((sb >> 12) << 52) - (mathri_bits64(d) >> 63);
         const uint64_t a_1 = mathri_low64(m, 63);
-        const uint64_t lo_1 = mathri_sel64_lt64(a_1, UINT64_C(0x7fefffffffffffff), a_1, UINT64_C(0x7fefffffffffffff));
-        const uint64_t hi = lo_1 + 1 - (m >> 63);
-        return (struct mathri_pown_in_nofma_full_r){ mathri_double(lo_1), mathri_double(hi) };
+        const uint64_t lo = mathri_sel64_lt64(a_1, UINT64_C(0x7fefffffffffffff), a_1, UINT64_C(0x7fefffffffffffff));
+        const uint64_t hi = lo + 1 - (m >> 63);
+        return (struct mathri_pown_in_nofma_full_r){ mathri_double(lo), mathri_double(hi) };
       } else {
-        const struct mathri_pown_in_nofma_slow_r res_1 = mathri_pown_in_nofma_slow(mathri_fn, x, n);
-        return (struct mathri_pown_in_nofma_full_r){ res_1.r0, res_1.r1 };
+        const struct mathri_pown_in_nofma_slow_r res_2 = mathri_pown_in_nofma_slow(mathri_fn, x, n);
+        return (struct mathri_pown_in_nofma_full_r){ res_2.r0, res_2.r1 };
       }
     } else {
-      const struct mathri_pown_in_nofma_slow_r res_2 = mathri_pown_in_nofma_slow(mathri_fn, x, n);
-      return (struct mathri_pown_in_nofma_full_r){ res_2.r0, res_2.r1 };
+      const struct mathri_pown_in_nofma_slow_r res_3 = mathri_pown_in_nofma_slow(mathri_fn, x, n);
+      return (struct mathri_pown_in_nofma_full_r){ res_3.r0, res_3.r1 };
     }
   } else {
-    const struct mathri_pown_in_nofma_slow_r res_3 = mathri_pown_in_nofma_slow(mathri_fn, x, n);
-    return (struct mathri_pown_in_nofma_full_r){ res_3.r0, res_3.r1 };
+    const struct mathri_pown_in_nofma_slow_r res_4 = mathri_pown_in_nofma_slow(mathri_fn, x, n);
+    return (struct mathri_pown_in_nofma_full_r){ res_4.r0, res_4.r1 };
   }
 }
 

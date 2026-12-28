@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_POWF_Q_CORE_H
 #define MATHRI_INLINE_POWF_Q_CORE_H
 #include "../internal.h"
+#include "../inline/exp2_pow64.h"
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_powf_q_log2(float x, uint32_t ux) {
@@ -63,7 +64,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint32_t mathri_powf_q_core(uin
       const double r = t - (s - kd5);
       const uint64_t sb = mathri_bits64(s);
       // 2^t = te*(1 + r*p(r)); te = 2^k * 2^(j/64) (table), k and j from the word sb.
-      const double te = mathri_double(mathri_tab_exp2_pow64_hi[sb & 63]) * mathri_double(((sb >> 6) << 52) + UINT64_C(0x3ff0000000000000));
+      const double te = mathri_exp2_pow64(sb);
       return mathri_bits(mathri_d2f(mathri_fma(te * r, mathri_fma(r, mathri_fma(r, kd2, kd3), kd4), te)));
     } else {
       mathri_flag_overflow_f(0x1p127f);

@@ -3,11 +3,12 @@
 #define MATHRI_INLINE_POW_CORE_CR_H
 #include "../internal.h"
 #include "../inline/exp2_tab4096.h"
+#include "../inline/log2_dd.h"
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(const char *mathri_fn, uint64_t ax, double y) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[27] MATHRI_POOL_ALIGN(27 * sizeof(double)) = {0x1.777d0ffda0d24p-56, -0x1.777d0ffda0d24p-57, -0x1.71547652b82fep-1, 0x1.484b13d7c02a9p-3, -0x1.71547652b82fep-3, 0x1.a61762a7aded9p-3, -0x1.ec709dc3a03fdp-3, 0x1.2776c50ef9bfep-2, -0x1.71547652b82fep-2, 0x1.ec709dc3a03fdp-2, 0x1.71547652b82fep0, 0x1.004p10, -0x1.0dp10, -0x1.fe8p9, 0x1.ff8p9, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x0.0000000000001p-1022, 0x1p1023, 0x1p52, 0x1.0dp10, 0x1p10};
+  static const double k_f64_tab[16] MATHRI_POOL_ALIGN(16 * sizeof(double)) = {0x1.004p10, -0x1.0dp10, -0x1.fe8p9, 0x1.ff8p9, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-3, 0x1.c6b08d704a0cp-5, 0x1.3b2ab6fba4e77p-7, 0x1.8p40, 0x1p-63, 0x1p-62, 0x0.0000000000001p-1022, 0x1p1023, 0x1p52, 0x1.0dp10, 0x1p10};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -26,17 +27,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(con
   const double kd13 = k_f64[13];
   const double kd14 = k_f64[14];
   const double kd15 = k_f64[15];
-  const double kd16 = k_f64[16];
-  const double kd17 = k_f64[17];
-  const double kd18 = k_f64[18];
-  const double kd19 = k_f64[19];
-  const double kd20 = k_f64[20];
-  const double kd21 = k_f64[21];
-  const double kd22 = k_f64[22];
-  const double kd23 = k_f64[23];
-  const double kd24 = k_f64[24];
-  const double kd25 = k_f64[25];
-  const double kd26 = k_f64[26];
   // |y| < 2^64: the core.
   if (mathri_abits64(y) < UINT64_C(0x43f0000000000000)) {
     // |y| < 2^-70: x^y rounds to 1.
@@ -47,84 +37,54 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(con
       // Scale a subnormal x by 2^52; a is the exponent offset for the log2 kernel.
       double a;
       if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-        a = kd25;
+        a = kd14;
       } else {
-        a = kd26;
+        a = kd15;
       }
       double xp;
       if (mathri_expect(ax < UINT64_C(0x10000000000000), 0)) {
-        xp = mathri_double(ax) * kd24;
+        xp = mathri_double(ax) * kd13;
       } else {
         xp = mathri_double(ax);
       }
       // (h, l) is log2 x; then th + tl = y*(h + l) is the exponent of the result.
-      // (h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,
-      // z in [0.7, 1.4), j = table index.
-      const uint64_t ix = mathri_bits64(xp);
-      const uint64_t u = ix + UINT64_C(0x19955555555555);
-      const uint64_t kk = u >> 52;
-      const uint64_t iw = u >> 45;
-      const double z = mathri_double(ix - (kk << 52) + UINT64_C(0x4000000000000000));
-      const double r = mathri_double(mathri_tab_log2_inv[iw & 127]);
-
-      // w = z * R[j] - 1 = wh + zl, exactly.
-      const double zr = z * r;
-      const double zl = mathri_fma(z, r, -zr);
-      const double wh = zr - 0x1p0;
-      // s0 = k + Lh[j] is exact; Lh[j] + Ll[j] ~ -log2(R[j]).
-      const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
-
-      // P1 ~ log2(1 + w) / w = C1 + C2 * w + w^2 * (C3 + ... + C9 * w^6), as p1h + lo, with p1h
-      // the head of C1 + C2 * wh.
-      const double uu = kd2 * wh;
-      const double ul = mathri_fma(kd2, wh, -uu);
-      const double p1h = kd10 + uu;
-      const double p1e = kd10 - p1h + uu;
-      const double w2 = wh * wh;
-      const double w4 = w2 * w2;
-      const double q = mathri_fma(wh, mathri_fma(w4, mathri_fma(wh, kd3, kd4), mathri_fma(w2, mathri_fma(wh, kd5, kd6), mathri_fma(wh, kd7, kd8))), kd9);
-      const double lo = mathri_fma(wh * (wh + (zl + zl)), q, p1e + ul + kd0 + mathri_fma(kd1, wh, kd2 * zl));
-
-      // th + tl ~ w * P1; then h = s0 + th and l = its error + tl + Ll[j].
-      const double th = wh * p1h;
-      const double tl = mathri_fma(wh, p1h, -th) + mathri_fma(wh + zl, lo, zl * p1h);
-      const double h = s0 + th;
-      const double e = s0 - h + th;
-      const double l = e + tl + mathri_double(mathri_tab_log2_log_lo[iw & 127]);
+      const struct mathri_log2_dd_r res = mathri_log2_dd(a, xp);
+      const double h = res.r0;
+      const double l = res.r1;
       const double hn = h + l;
       const double ln = h - hn + l;
-      const double th_1 = y * hn;
-      const double tl_1 = mathri_fma(y, hn, -th_1) + y * ln;
+      const double th = y * hn;
+      const double tl = mathri_fma(y, hn, -th) + y * ln;
       // th >= 1025 overflows, th <= -1076 underflows to 0. The fast path covers -1021 < th <
       // 1023; the accurate path covers the rest.
       uint64_t v11;
-      if (th_1 < kd11) {
+      if (th < kd0) {
         uint64_t v10;
-        if (kd12 < th_1) {
+        if (kd1 < th) {
           uint64_t v9;
-          if (kd13 < th_1) {
+          if (kd2 < th) {
             uint64_t v6;
-            if (th_1 < kd14) {
+            if (th < kd3) {
               // 2^th = 2^n*(thp + fl): the exponential kernel.
-              const double v0 = th_1;
+              const double v0 = th;
               // Kernel: 2^x = 2^floor(k/4096) * (th + fl), with k = about
               // 4096*x in the low bits of s = x + big constant; z = x - k/4096.
-              const double s = v0 + kd19;
-              const double z_1 = v0 - (s - kd19);
+              const double s = v0 + kd8;
+              const double z = v0 - (s - kd8);
               const uint64_t sb = mathri_bits64(s);
               // th + tl = 2^(j/4096), j = k mod 4096, as the product of
               // two double-double table entries (high and low 6 bits).
-              const struct mathri_exp2_tab4096_r res = mathri_exp2_tab4096(sb);
-              const double th_2 = res.r0;
-              const double tl_2 = res.r1;
+              const struct mathri_exp2_tab4096_r res_1 = mathri_exp2_tab4096(sb);
+              const double th_1 = res_1.r0;
+              const double tl_1 = res_1.r1;
               // P = (2^z - 1)/z; fl = th*z*P + tl.
-              const double P = kd15 + (z_1 * kd16 + z_1 * z_1 * (kd17 + z_1 * kd18));
-              const double fl = th_2 * z_1 * P + tl_2;
-              const double flp = mathri_fma(th_2 + fl, tl_1 * kd15, fl);
+              const double P = kd4 + (z * kd5 + z * z * (kd6 + z * kd7));
+              const double fl = th_1 * z * P + tl_1;
+              const double flp = mathri_fma(th_1 + fl, tl * kd4, fl);
               // e = the error bound; lb and ub are the two ends of Ziv's test.
-              const double e_1 = th_2 * mathri_fma(mathri_fabs(v0), kd20, kd21);
-              const double lb = th_2 + (flp - e_1);
-              const double ub = th_2 + (flp + e_1);
+              const double e = th_1 * mathri_fma(mathri_fabs(v0), kd9, kd10);
+              const double lb = th_1 + (flp - e);
+              const double ub = th_1 + (flp + e);
               // Both ends round alike: scale by 2^n. Else the accurate path.
               uint64_t v3;
               if (mathri_bits64(lb) == mathri_bits64(ub)) {
@@ -163,12 +123,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(con
           }
           v10 = v9;
         } else {
-          mathri_flag_underflow_d(kd22);
+          mathri_flag_underflow_d(kd11);
           v10 = 0;
         }
         v11 = v10;
       } else {
-        mathri_flag_overflow_d(kd23);
+        mathri_flag_overflow_d(kd12);
         v11 = UINT64_C(0x7ff0000000000000);
       }
       v14 = v11;
@@ -180,10 +140,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core_cr(con
       return UINT64_C(0x3ff0000000000000);
     } else {
       if (mathri_bit64(ax < UINT64_C(0x3ff0000000000000)) == mathri_bit64(UINT64_C(0x7fffffffffffffff) < mathri_bits64(y))) {
-        mathri_flag_overflow_d(kd23);
+        mathri_flag_overflow_d(kd12);
         return UINT64_C(0x7ff0000000000000);
       } else {
-        mathri_flag_underflow_d(kd22);
+        mathri_flag_underflow_d(kd11);
         return 0;
       }
     }

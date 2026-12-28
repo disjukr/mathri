@@ -4,6 +4,10 @@
 #include "../../inline/round_f32_any_x4.h"
 #include "../../inline/round_f32_any_x8.h"
 #include "../../inline/round_f32_any_x16.h"
+#include "../../inline/exp2_pow64.h"
+#include "../../inline/exp2_pow64_x4.h"
+#include "../../inline/exp2_pow64_x8.h"
+#include "../../inline/exp2_pow64_x16.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprelf_any_exp(float x, uint32_t ux) {
   MATHRI_FP_EXCEPT
@@ -29,7 +33,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_exprelf_any_exp(f
   // e^x = 2^(k/64) * 2^r: table for 2^(k/64), polynomial for 2^r.
   const uint64_t sb = mathri_bits64(s);
   // te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.
-  const double te = mathri_double(mathri_tab_exp2_pow64_hi[sb & 63]) * mathri_double(((sb >> 6) << 52) + UINT64_C(0x3ff0000000000000));
+  const double te = mathri_exp2_pow64(sb);
   // q = c1*r + ... + c5*r^5, approximately 2^r - 1; y = te + te*q.
   const double q = r * (kd0 + r * (kd1 + r * (kd2 + r * (kd3 + r * kd4))));
   return te + te * q;
@@ -39,9 +43,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_exprelf_any_exp
   static const mv_f64x4 mv_f64x4_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1.62e42fefa39efp-1), MV_K_f64x4(0x1.ebfbdff82c58fp-3), MV_K_f64x4(0x1.c6b08d704a0cp-5), MV_K_f64x4(0x1.3b2ab6fba4e77p-7), MV_K_f64x4(0x1.5d87fe78a6731p-10), MV_K_f64x4(0x1.8p46), MV_K_f64x4(0x1.5c17f0bbbe88p-31), MV_K_f64x4(0x1.7154765p0)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x3ff0000000000000))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
-  MATHRI_OPAQUE(k_u64x4);
   (void)ux;
   (void)act;
   // Kernel in binary64: split x/log 2 = k/64 + r.
@@ -54,7 +55,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_exprelf_any_exp
   // e^x = 2^(k/64) * 2^r: table for 2^(k/64), polynomial for 2^r.
   const mv_u64x4 sb = mv_bits_f64x4(s);
   // te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.
-  const mv_f64x4 te = mv_mul_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow64_hi, mv_trunc_u64x4(sb), 63u)), mv_ofbits_u64x4(mv_add_u64x4(mv_shl_u64x4(mv_shr_u64x4(sb, 6), 52), k_u64x4[0])));
+  const mv_f64x4 te = mathri_exp2_pow64_x4(sb, act);
   // q = c1*r + ... + c5*r^5, approximately 2^r - 1; y = te + te*q.
   const mv_f64x4 q = mv_mul_f64x4(r, mv_add_f64x4(k_f64x4[0], mv_mul_f64x4(r, mv_add_f64x4(k_f64x4[1], mv_mul_f64x4(r, mv_add_f64x4(k_f64x4[2], mv_mul_f64x4(r, mv_add_f64x4(k_f64x4[3], mv_mul_f64x4(r, k_f64x4[4])))))))));
   return mv_add_f64x4(te, mv_mul_f64x4(te, q));
@@ -64,9 +65,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_exprelf_any_exp
   static const mv_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.62e42fefa39efp-1), MV_K_f64x8(0x1.ebfbdff82c58fp-3), MV_K_f64x8(0x1.c6b08d704a0cp-5), MV_K_f64x8(0x1.3b2ab6fba4e77p-7), MV_K_f64x8(0x1.5d87fe78a6731p-10), MV_K_f64x8(0x1.8p46), MV_K_f64x8(0x1.5c17f0bbbe88p-31), MV_K_f64x8(0x1.7154765p0)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x3ff0000000000000))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
-  MATHRI_OPAQUE(k_u64x8);
   (void)ux;
   (void)act;
   // Kernel in binary64: split x/log 2 = k/64 + r.
@@ -79,7 +77,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_exprelf_any_exp
   // e^x = 2^(k/64) * 2^r: table for 2^(k/64), polynomial for 2^r.
   const mv_u64x8 sb = mv_bits_f64x8(s);
   // te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.
-  const mv_f64x8 te = mv_mul_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow64_hi, mv_trunc_u64x8(sb), 63u)), mv_ofbits_u64x8(mv_add_u64x8(mv_shl_u64x8(mv_shr_u64x8(sb, 6), 52), k_u64x8[0])));
+  const mv_f64x8 te = mathri_exp2_pow64_x8(sb, act);
   // q = c1*r + ... + c5*r^5, approximately 2^r - 1; y = te + te*q.
   const mv_f64x8 q = mv_mul_f64x8(r, mv_add_f64x8(k_f64x8[0], mv_mul_f64x8(r, mv_add_f64x8(k_f64x8[1], mv_mul_f64x8(r, mv_add_f64x8(k_f64x8[2], mv_mul_f64x8(r, mv_add_f64x8(k_f64x8[3], mv_mul_f64x8(r, k_f64x8[4])))))))));
   return mv_add_f64x8(te, mv_mul_f64x8(te, q));
@@ -89,9 +87,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_exprelf_any_ex
   static const mv_f64x16 mv_f64x16_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.62e42fefa39efp-1), MV_K_f64x16(0x1.ebfbdff82c58fp-3), MV_K_f64x16(0x1.c6b08d704a0cp-5), MV_K_f64x16(0x1.3b2ab6fba4e77p-7), MV_K_f64x16(0x1.5d87fe78a6731p-10), MV_K_f64x16(0x1.8p46), MV_K_f64x16(0x1.5c17f0bbbe88p-31), MV_K_f64x16(0x1.7154765p0)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u64x16 mv_u64x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x16)) = {MV_K_u64x16(UINT64_C(0x3ff0000000000000))};
-  const mv_u64x16 *k_u64x16 = mv_u64x16_k;
-  MATHRI_OPAQUE(k_u64x16);
   (void)ux;
   (void)act;
   // Kernel in binary64: split x/log 2 = k/64 + r.
@@ -104,7 +99,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_exprelf_any_ex
   // e^x = 2^(k/64) * 2^r: table for 2^(k/64), polynomial for 2^r.
   const mv_u64x16 sb = mv_bits_f64x16(s);
   // te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.
-  const mv_f64x16 te = mv_mul_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow64_hi, mv_trunc_u64x16(sb), 63u)), mv_ofbits_u64x16(mv_add_u64x16(mv_shl_u64x16(mv_shr_u64x16(sb, 6), 52), k_u64x16[0])));
+  const mv_f64x16 te = mathri_exp2_pow64_x16(sb, act);
   // q = c1*r + ... + c5*r^5, approximately 2^r - 1; y = te + te*q.
   const mv_f64x16 q = mv_mul_f64x16(r, mv_add_f64x16(k_f64x16[0], mv_mul_f64x16(r, mv_add_f64x16(k_f64x16[1], mv_mul_f64x16(r, mv_add_f64x16(k_f64x16[2], mv_mul_f64x16(r, mv_add_f64x16(k_f64x16[3], mv_mul_f64x16(r, k_f64x16[4])))))))));
   return mv_add_f64x16(te, mv_mul_f64x16(te, q));

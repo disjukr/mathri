@@ -3,16 +3,21 @@
 
 /* mathri_impl_clog2p1f_pe0: each part within 2^0 ulp.
    Lean: Mathri.Complex.Log2p1.clog2p1fPE0 */
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_two_sum_err(double a, double b, double s) {
+  MATHRI_FP_EXCEPT
+  // 2Sum: the error a + b - s of s = RN(a + b).
+  const double bb = s - a;
+  return a - (s - bb) + (b - bb);
+}
+
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_clog_sum3(double p, double q, double r) {
   MATHRI_FP_EXCEPT
   // 2Sum of p and q: a and its error a_lo
   const double a = p + q;
-  const double a_bb = a - p;
-  const double a_lo = p - (a - a_bb) + (q - a_bb);
+  const double a_lo = mathri_two_sum_err(p, q, a);
   // 2Sum of a and r: b and its error b_lo
   const double b = a + r;
-  const double b_bb = b - a;
-  const double b_lo = a - (b - b_bb) + (r - b_bb);
+  const double b_lo = mathri_two_sum_err(a, r, b);
   // both error terms go into the last addition
   return b + (a_lo + b_lo);
 }
