@@ -119,8 +119,7 @@ def x1TabIR {Γ : List Ty} (W : X1Words) : Exp (.f64 :: Γ) .f64 :=
   .let_ "sb" (.bits64 (v# 1)) <|
   -- te: [te, sb, r, …]
   .note (.rem "te = 2^(k/64) from the table, exact.") <|
-  .let_ "te" (.mul64 (.ofBits64 (.table "" W.TH (.trunc (v# 0))))
-      (.ofBits64 (.iadd (.shl (.shr (v# 0) 6) 52) (.word wBias)))) <|
+  .let_ "te" (e2TeIR W.TH (v# 0)) <|
   -- q: [q, te, sb, r, …]
   .note (.rem "2^r - 1 = q; the result is (te - 1) + te*(q + TL(k)), TL the low word.") <|
   .let_ "q" (.mul64 (v# 2) (hornerIR (v# 2) W.Q)) <|
@@ -141,7 +140,7 @@ theorem x1KerIR_evalM (m : Mode) (W : X1Words) (ux : BitVec 32) (x : Binary32)
     (x1KerIR W).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons ux (.cons x .nil)) =
       x1KerM m W x := by
   subst hux
-  simp only [x1KerIR, x1TabIR, Exp.evalM, Env.get, hornerIR_evalM, x1KerM, x1SmallM, x1TabM, x1CoreM,
+  simp only [x1KerIR, x1TabIR, Exp2.e2TeIR, Exp.evalM, Env.pushT, Env.get, hornerIR_evalM, x1KerM, x1SmallM, x1TabM, x1CoreM,
     x1RedM, x1SB, x1Tab, e2ScaleF, decide_eq_true_eq]
   rfl
 

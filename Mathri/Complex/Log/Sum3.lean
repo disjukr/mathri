@@ -28,14 +28,12 @@ def sum3F (p q r : Binary64) : Binary64 :=
 def sum3IR : Exp [.f64, .f64, .f64] .f64 :=
   .note (.rem "2Sum of p and q: a and its error a_lo") <|
   .let_ "a" (.add64 (v# 2) (v# 1)) <|
-  .let_ "a_bb" (.sub64 (v# 0) (v# 3)) <|
-  .let_ "a_lo" (.add64 (.sub64 (v# 4) (.sub64 (v# 1) (v# 0))) (.sub64 (v# 3) (v# 0))) <|
+  .let_ "a_lo" (t2eCall (v# 3) (v# 2) (v# 0)) <|
   .note (.rem "2Sum of a and r: b and its error b_lo") <|
-  .let_ "b" (.add64 (v# 2) (v# 3)) <|
-  .let_ "b_bb" (.sub64 (v# 0) (v# 3)) <|
-  .let_ "b_lo" (.add64 (.sub64 (v# 4) (.sub64 (v# 1) (v# 0))) (.sub64 (v# 5) (v# 0))) <|
+  .let_ "b" (.add64 (v# 1) (v# 2)) <|
+  .let_ "b_lo" (t2eCall (v# 2) (v# 3) (v# 0)) <|
   .note (.rem "both error terms go into the last addition") <|
-  .add64 (v# 2) (.add64 (v# 3) (v# 0))
+  .add64 (v# 1) (.add64 (v# 2) (v# 0))
 
 /-- A call of `sum3IR`. -/
 def sum3E {Γ : List Ty} (p q r : Exp Γ .f64) : Exp Γ .f64 :=

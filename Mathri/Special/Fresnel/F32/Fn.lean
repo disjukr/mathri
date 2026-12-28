@@ -128,7 +128,8 @@ end
 private theorem ker_evalM {Γ : List Ty} (m : Mode) (pool : Nat → Binary32) (W : CRWords)
     (i : BitVec 32) (t : Binary64) (ρ : Env Γ) :
     (crKerIR W).evalM m pool (.cons i (.cons t ρ)) = pfKerM m W t i := by
-  simp only [crKerIR, Exp.evalM, Env.get, pfKerM, Mathri.Pi.pfKFM]
+  simp only [crKerIR, Exp.evalM, Env.pushT, Env.get, pfKerM, Mathri.Pi.pfKFM]
+  rfl
 
 /-- The program. -/
 def fresFn (T : CRWords) (W : Words) (c : Bool) (name : String) : Fn1 :=

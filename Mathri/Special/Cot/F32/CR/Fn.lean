@@ -93,7 +93,7 @@ def ndQIR {Γ : List Ty} (k : Kind) (W : CRWords) : Exp (.u32 :: .f64 :: Γ) .f6
 private theorem crKerIR_evalN {Γ : List Ty} (pool : Nat → Binary32) (W : CRWords) (i : BitVec 32)
     (t : Binary64) (ρ : Env Γ) :
     (crKerIR W).evalM .nearest pool (.cons i (.cons t ρ)) = crKerF W t i := by
-  simp only [crKerIR, Exp.evalM, Env.get, crKerF, crKF]
+  simp only [crKerIR, Exp.evalM, Env.pushT, Env.get, crKerF, crKF]
   rfl
 
 theorem ndQIR_evalN {Γ : List Ty} (k : Kind) (pool : Nat → Binary32) (W : CRWords) (i : BitVec 32)

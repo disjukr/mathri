@@ -8,6 +8,7 @@ module
 
 public import Mathri.F64.EFT
 public import Mathri.F64.Err
+public import Mathri.IR
 import Mathri.F64.FastSum
 
 @[expose] public section
@@ -33,6 +34,14 @@ def t2s (a b : Binary64) : Binary64 × Binary64 :=
   let s := a + b
   let bb := s - a
   (s, (a - (s - bb)) + (b - bb))
+
+/-- The error of `s = a + b` by 2Sum, as the inline C function `two_sum_err`. -/
+def t2eCall {Γ : List Mathri.IR.Ty} (a b s : Mathri.IR.Exp Γ .f64) : Mathri.IR.Exp Γ .f64 :=
+  .call (ps := [.f64, .f64, .f64]) (params := ["a", "b", "s"]) "two_sum_err" .hot (
+  .note (.rem "2Sum: the error a + b - s of s = RN(a + b).") <|
+  .let_ "bb" (.sub64 (v# 0) (v# 2)) <|
+  .add64 (.sub64 (v# 3) (.sub64 (v# 1) (v# 0))) (.sub64 (v# 2) (v# 0)))
+    (.tcons a (.tcons b (.tcons s .tnil)))
 
 theorem big900 : (2 : ℝ) ^ 1000 ≤ 2 ^ (1023 : ℤ) := by
   rw [show (1023 : ℤ) = ((1023 : ℕ) : ℤ) by norm_num, zpow_natCast]

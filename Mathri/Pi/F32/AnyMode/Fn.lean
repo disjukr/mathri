@@ -197,7 +197,8 @@ def pfFnW (W : CRWords) (fn : PiFn) (name : String) : Fn1 := ⟨name, pfIRW W fn
 private theorem pfKerIR_evalM {Γ : List Ty} (m : Mode) (pool : Nat → Binary32) (W : CRWords)
     (i : BitVec 32) (t : Binary64) (ρ : Env Γ) :
     (crKerIR W).evalM m pool (.cons i (.cons t ρ)) = pfKerM m W t i := by
-  simp only [crKerIR, Exp.evalM, Env.get, pfKerM, pfKFM]
+  simp only [crKerIR, Exp.evalM, Env.pushT, Env.get, pfKerM, pfKFM]
+  rfl
 
 private theorem pfCleanIR_evalM {Γ : List Ty} (m : Mode) (pool : Nat → Binary32) (r : Exp Γ .f64)
     (ρ : Env Γ) : (pfCleanIR r).evalM m pool ρ = pfClean (r.evalM m pool ρ) := by

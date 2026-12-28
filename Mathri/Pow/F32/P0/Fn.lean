@@ -35,7 +35,7 @@ namespace Mathri.Pow
 open Mathri.IR Mathri.F64 FloatLib.Floats
 open Mathri.F32 (wordOf)
 open Mathri.Log2 (L2Ctx l2KerG l2KerIRG)
-open Mathri.Exp2 (wSH wBias e2TabF e2ScaleF)
+open Mathri.Exp2 (e2TeIR wSH wBias e2TabF e2ScaleF)
 
 /-! ## The coefficients -/
 
@@ -89,15 +89,14 @@ def pqCoreF (sb : BitVec 64) (r : Binary64) : Binary64 :=
 def pqCoreIR {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) .f64 :=
   -- te: [sb, r, …]
   .note (.rem "2^t = te*(1 + r*p(r)); te = 2^k * 2^(j/64) (table), k and j from the word sb.") <|
-  .let_ "te" (.mul64 (.ofBits64 (.table "" Exp2.F32.Inst.W.T (.trunc (v# 0))))
-      (.ofBits64 (.iadd (.shl (.shr (v# 0) 6) 52) (.word wBias))))
+  .let_ "te" (e2TeIR Exp2.F32.Inst.W.T (v# 0))
   -- [te, sb, r, …]
   (.fma64 (.mul64 (v# 0) (v# 2)) (.fma64 (v# 2) (.fma64 (v# 2) (.f64 pqE3) (.f64 pqE2)) (.f64 pqE1))
     (v# 0))
 
 theorem pqCoreIR_eval (pool : Nat → Binary32) {Γ : List Ty} (sb : BitVec 64) (r : Binary64)
     (ρ : Env Γ) : (pqCoreIR (Γ := Γ)).evalP pool (.cons sb (.cons r ρ)) = pqCoreF sb r := by
-  simp only [pqCoreIR, Exp.evalP, Env.get]
+  simp only [pqCoreIR, e2TeIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- `E ≈ 2^t`. -/

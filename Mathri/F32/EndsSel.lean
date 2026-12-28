@@ -40,6 +40,7 @@ def tail2FM (m : Mode) (v : Binary64) : Ends32 :=
 /-- `tail2FM` as a program, on the binary64 `v` in front of the context. Both ends are named
 before the choice, so that each is a select. -/
 def tail2IR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
+  .call (ps := [.f64]) (params := ["v"]) "ends32_off" .hot (
   -- c: [c, v, …]
   .note (.rem "Ends around the double v, which is no float: c = v rounded to float; the") <|
   .note (.rem "ends are [c - ulp, c] if v < c, else [c, c + ulp], by stepping its bits.") <|
@@ -55,7 +56,8 @@ def tail2IR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
   -- t: [t, hi, lo, d, wc, c, v, …]
   (.let_ "t" (.lt64 (v# 5) (.ext (v# 4)))
     (.tcons (.ofBits (.ite (v# 0) (v# 2) (v# 4)))
-      (.tcons (.ofBits (.ite (v# 0) (v# 4) (v# 1))) .tnil)))))))
+      (.tcons (.ofBits (.ite (v# 0) (v# 4) (v# 1))) .tnil))))))))
+    (.tcons (v# 0) .tnil)
 
 theorem tail2IR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} (v : Binary64) (ρ : Env Γ) :
     (tail2IR (Γ := Γ)).evalM m pool (.cons v ρ) = tail2FM m v :=

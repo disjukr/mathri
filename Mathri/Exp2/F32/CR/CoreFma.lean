@@ -30,8 +30,7 @@ set_option exponentiation.threshold 2000
 def e2CoreCPFmaIR (W : E2Words) {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) .f64 :=
   -- te: context [sb, r, …]
   .note (.rem "te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.") <|
-  .let_ "te" (.mul64 (.ofBits64 (.table "" W.T (.trunc (v# 0))))
-      (.ofBits64 (.iadd (.shl (.shr (v# 0) 6) 52) (.word wBias))))
+  .let_ "te" (e2TeIR W.T (v# 0))
   -- tr: context [te, sb, r, …]
   (.let_ "tr" (.mul64 (v# 0) (v# 2))
     -- y: context [tr, te, sb, r, …]
@@ -59,7 +58,7 @@ end
 theorem e2CoreCPFmaIR_evalM (m : Mode) (W : E2Words) (pool : Nat → Binary32) {Γ : List Ty}
     (sb : BitVec 64) (r : Binary64) (ρ : Env Γ) :
     (e2CoreCPFmaIR W).evalM m pool (.cons sb (.cons r ρ)) = e2CoreCPFmaM m W sb r := by
-  simp only [e2CoreCPFmaIR, Exp.evalM, Env.get]
+  simp only [e2CoreCPFmaIR, e2TeIR, Env.pushT, Exp.evalM, Env.get]
   rfl
 
 /-- One FMA in the mode `m` up to `2^1023`: finite, the rounding of the exact result. -/

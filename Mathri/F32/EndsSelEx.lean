@@ -36,6 +36,7 @@ def tail3FM (m : Mode) (v : Binary64) : Ends32 :=
 
 /-- `tail3FM` as a program, on the binary64 `v` in front of the context. -/
 def tail3IR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
+  .call (ps := [.f64]) (params := ["v"]) "ends32_any" .hot (
   -- c: [c, v, …]
   .note (.rem "Ends around the double v: c = v rounded to float; lo steps one float below c") <|
   .note (.rem "if v < c, hi one float above c if c < v. [c, c] when v = c.") <|
@@ -55,7 +56,8 @@ def tail3IR {Γ : List Ty} : Exp (.f64 :: Γ) (.tup [.f32, .f32]) :=
   -- u: [u, t, e, hi, lo, d, wc, c, v, …]
   (.let_ "u" (.lt64 (v# 1) (v# 7))
     (.tcons (.ofBits (.ite (v# 1) (v# 4) (v# 6)))
-      (.tcons (.ofBits (.ite (v# 0) (v# 3) (v# 6))) .tnil)))))))))
+      (.tcons (.ofBits (.ite (v# 0) (v# 3) (v# 6))) .tnil))))))))))
+    (.tcons (v# 0) .tnil)
 
 theorem tail3IR_evalM (m : Mode) (pool : Nat → Binary32) {Γ : List Ty} (v : Binary64) (ρ : Env Γ) :
     (tail3IR (Γ := Γ)).evalM m pool (.cons v ρ) = tail3FM m v :=

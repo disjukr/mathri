@@ -163,6 +163,7 @@ def l64TabIR {Γ : List Ty} (T : List (BitVec 64)) (i : Exp Γ .u64) : Exp Γ .f
 product: the tuple `(h, l)`. -/
 def l64KerIRP (tp : ∀ {Γ : List Ty}, Exp Γ .f64 → Exp Γ .f64 → Exp Γ .f64 → Exp Γ .f64)
     (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .f64]) (params := ["a", "x"]) "log2_dd_nofma" .hot (
   -- ix: [x, a]
   .note (.rem "(h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,")
     <| .note (.rem "z in [0.7, 1.4), j = table index.")
@@ -219,10 +220,12 @@ def l64KerIRP (tp : ∀ {Γ : List Ty}, Exp Γ .f64 → Exp Γ .f64 → Exp Γ .
   -- e: [h, tl, th, lo, q, p1e, p1h, ul, uu, s0, wh, zl, zr, r, z, iw, kk, u, ix, x, a]
   (.let_ "e" (.add64 (.sub64 (v# 9) (v# 0)) (v# 2))
   -- [e, h, tl, th, lo, q, p1e, p1h, ul, uu, s0, wh, zl, zr, r, z, iw, kk, u, ix, x, a]
-  (.tcons (v# 1) (.tcons (.add64 (.add64 (v# 0) (v# 2)) (l64TabIR W.Ll (v# 16))) .tnil)))))))))))))))))))))
+  (.tcons (v# 1) (.tcons (.add64 (.add64 (v# 0) (v# 2)) (l64TabIR W.Ll (v# 16))) .tnil))))))))))))))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 /-- The kernel as a program (`l64Ker`), on `[x, a, …]`. -/
 def l64KerIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
+  .call (ps := [.f64, .f64]) (params := ["a", "x"]) "log2_dd" .hot (
   -- ix: [x, a]
   .note (.rem "(h, l) ~ log2(x) + 1024 - a on x = 2^(kk - 1024) * z,")
     <| .note (.rem "z in [0.7, 1.4), j = table index.")
@@ -282,12 +285,13 @@ def l64KerIR (W : L64Words) {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f6
   -- e: [h, tl, th, lo, q, p1e, p1h, ul, uu, s0, wh, zl, zr, r, z, iw, kk, u, ix, x, a]
   (.let_ "e" (.add64 (.sub64 (v# 9) (v# 0)) (v# 2))
   -- [e, h, tl, th, lo, q, p1e, p1h, ul, uu, s0, wh, zl, zr, r, z, iw, kk, u, ix, x, a]
-  (.tcons (v# 1) (.tcons (.add64 (.add64 (v# 0) (v# 2)) (l64TabIR W.Ll (v# 16))) .tnil)))))))))))))))))))))
+  (.tcons (v# 1) (.tcons (.add64 (.add64 (v# 0) (v# 2)) (l64TabIR W.Ll (v# 16))) .tnil))))))))))))))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 theorem l64KerIR_eval (W : L64Words) (pool : Nat → Binary32) {Γ : List Ty} (x a : Binary64)
     (ρ : Env Γ) :
     (l64KerIR W).evalP pool (.cons x (.cons a ρ)) = ((l64Ker W x a).1, (l64Ker W x a).2, ()) := by
-  simp only [l64KerIR, l64TabIR, Exp.evalP, Env.get]
+  simp only [l64KerIR, l64TabIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- `cr`'s main path around a kernel program, for an accurate path program on the word on top of

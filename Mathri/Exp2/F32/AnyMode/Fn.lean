@@ -67,7 +67,7 @@ def e2IRGW (hi lo : Nat) (ker : Exp [.u32, .f32] .f64) : Exp [.f32] .f32 :=
 theorem e2CoreIR_evalM (m : Mode) (W : E2Words) (pool : Nat → Binary32) {Γ : List Ty}
     (sb : BitVec 64) (r : Binary64) (ρ : Env Γ) :
     (e2CoreIR W).evalM m pool (.cons sb (.cons r ρ)) = e2CoreM m W sb r := by
-  simp only [e2CoreIR, Exp.evalM, Env.get]
+  simp only [e2CoreIR, e2TeIR, Exp.evalM, Env.pushT, Env.get]
   rfl
 
 theorem e2IRGW_evalM (m : Mode) (hi lo : Nat) {ker : Exp [.u32, .f32] .f64}

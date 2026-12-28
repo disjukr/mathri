@@ -26,12 +26,10 @@ def sum5F : ℕ → Binary64 → Binary64 → Binary64 → Binary64 → Binary64
     sum5F n a.2 b.2 c.2 d.2 d.1
 
 /-- 2Sum: the sum and the error, bound innermost. -/
-def t2sLet {Γ : List Ty} {t : Ty} (s bb lo : String) (a b : Var Γ .f64)
-    (k : Exp (.f64 :: .f64 :: .f64 :: Γ) t) : Exp Γ t :=
+def t2sLet {Γ : List Ty} {t : Ty} (s lo : String) (a b : Var Γ .f64)
+    (k : Exp (.f64 :: .f64 :: Γ) t) : Exp Γ t :=
   .let_ s (.add64 (.var a) (.var b)) <|
-  .let_ bb (.sub64 (v# 0) (.var a.succ)) <|
-  .let_ lo (.add64 (.sub64 (.var a.succ.succ) (.sub64 (v# 1) (v# 0)))
-    (.sub64 (.var b.succ.succ) (v# 0))) k
+  .let_ lo (t2eCall (.var a.succ) (.var b.succ) (v# 0)) k
 
 /-- `sum5F n` on the parameters `q1`, …, `q5`: each pass a function that calls the next. -/
 def sum5IR : ℕ → Exp [.f64, .f64, .f64, .f64, .f64] .f64
@@ -41,15 +39,13 @@ def sum5IR : ℕ → Exp [.f64, .f64, .f64, .f64, .f64] .f64
   | n + 1 =>
     -- `[a.2, _, a.1, q5, q4, q3, q2, q1]`, and so on
     .note (.rem "one pass of 2Sum over q1..q5: the sum d and the four errors, unchanged in total") <|
-    t2sLet "a" "a_bb" "a_lo" (.succ (.succ (.succ (.succ .zero)))) (.succ (.succ (.succ .zero))) <|
-    t2sLet "b" "b_bb" "b_lo" (.succ (.succ .zero)) (.succ (.succ (.succ (.succ (.succ .zero))))) <|
-    t2sLet "c" "c_bb" "c_lo" (.succ (.succ .zero))
-      (.succ (.succ (.succ (.succ (.succ (.succ (.succ .zero))))))) <|
-    t2sLet "d" "d_bb" "d_lo" (.succ (.succ .zero))
-      (.succ (.succ (.succ (.succ (.succ (.succ (.succ (.succ (.succ .zero))))))))) <|
+    t2sLet "a" "a_lo" (.succ (.succ (.succ (.succ .zero)))) (.succ (.succ (.succ .zero))) <|
+    t2sLet "b" "b_lo" (.succ .zero) (.succ (.succ (.succ (.succ .zero)))) <|
+    t2sLet "c" "c_lo" (.succ .zero) (.succ (.succ (.succ (.succ (.succ .zero))))) <|
+    t2sLet "d" "d_lo" (.succ .zero) (.succ (.succ (.succ (.succ (.succ (.succ .zero)))))) <|
     .call (ps := [.f64, .f64, .f64, .f64, .f64]) (params := ["q1", "q2", "q3", "q4", "q5"])
       s!"clog_sum5_{n}" .hot (sum5IR n)
-      (.tcons (v# 9) (.tcons (v# 6) (.tcons (v# 3) (.tcons (v# 0) (.tcons (v# 2) .tnil)))))
+      (.tcons (v# 6) (.tcons (v# 4) (.tcons (v# 2) (.tcons (v# 0) (.tcons (v# 1) .tnil)))))
 
 theorem sum5IR_eval (n : ℕ) : ∀ q1 q2 q3 q4 q5 : Binary64,
     (sum5IR n).eval (.cons q5 (.cons q4 (.cons q3 (.cons q2 (.cons q1 .nil))))) =

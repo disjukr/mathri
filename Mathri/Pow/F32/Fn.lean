@@ -39,7 +39,7 @@ namespace Mathri.Pow
 open Mathri.IR Mathri.F64 FloatLib.Floats
 open Mathri.F32 (wordOf)
 open Mathri.Log2 (L2Words L2Ctx l2KerF l2KerIR l2KerG l2KerIRG)
-open Mathri.Exp2 (E2Words e2CoreF e2CoreIR wSH wBias e2TabF e2ScaleF)
+open Mathri.Exp2 (E2Words e2CoreF e2CoreIR e2TeIR wSH wBias e2TabF e2ScaleF)
 
 /-- The binary32 value of a word. -/
 abbrev ofW32 (w : BitVec 32) : Binary32 := ExecFloat.Binary.ofNatBits w.toNat
@@ -143,8 +143,7 @@ def pwE2CoreIR (W : E2Words) {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) .f64 :=
   -- te: [te, sb, r, …]
   .note (.rem "2^t = te*(1 + P(r)): te = table value of 2^(j/N) times 2^k from the word sb,") <|
   .note (.rem "P(r) about 2^r - 1 by Estrin's scheme.") <|
-  .let_ "te" (.mul64 (.ofBits64 (.table "" W.T (.trunc (v# 0))))
-      (.ofBits64 (.iadd (.shl (.shr (v# 0) 6) 52) (.word wBias))))
+  .let_ "te" (e2TeIR W.T (v# 0))
   -- r2: [r2, te, sb, r, …]
   (.let_ "r2" (.mul64 (v# 2) (v# 2))
     (.add64 (v# 1) (.mul64 (v# 1)
@@ -156,7 +155,7 @@ def pwE2CoreIR (W : E2Words) {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) .f64 :=
 theorem pwE2CoreIR_eval (W : E2Words) (pool : Nat → Binary32) {Γ : List Ty} (sb : BitVec 64)
     (r : Binary64) (ρ : Env Γ) :
     (pwE2CoreIR W (Γ := Γ)).evalP pool (.cons sb (.cons r ρ)) = pwE2Core W sb r := by
-  simp only [pwE2CoreIR, Exp.evalP, Env.get, pwE2Core, pwE2Poly]
+  simp only [pwE2CoreIR, e2TeIR, Exp.evalP, Env.pushT, Env.get, pwE2Core, pwE2Poly]
   rfl
 
 /-! ## The core -/

@@ -98,7 +98,8 @@ def crSinF (W : CRWords) (x : Binary32) : Binary32 :=
 
 /-- The kernel, with the index at variable 0 and `t` at variable 1. -/
 def crKerIR {Γ : List Ty} (W : CRWords) : Exp (.u32 :: .f64 :: Γ) .f64 :=
-  .note (.rem "\nKernel: sin(2*pi*(i + t)/256) from tables, s = sin, c = cos * 2*pi/256 at i.") <|
+  .call (ps := [.f64, .u32]) (params := ["t", "i"]) "sinf_cr_kernel" .hot (
+  .note (.rem "Kernel: sin(2*pi*(i + t)/256) from tables, s = sin, c = cos * 2*pi/256 at i.") <|
   .let_ "s" (.ofBits64 (.table "" W.SN (v# 0)))
   (.let_ "c" (.ofBits64 (.table "" W.CS (v# 1)))
   (.let_ "t2" (.mul64 (v# 3) (v# 3))
@@ -112,12 +113,14 @@ def crKerIR {Γ : List Ty} (W : CRWords) : Exp (.u32 :: .f64 :: Γ) .f64 :=
           (v# 3)) (v# 1)))
       (.add64 (v# 2)
         (.mul64 (.mul64 (v# 2) (v# 3))
-          (v# 0)))))))))
+          (v# 0))))))))))
+    (.tcons (v# 1) (.tcons (v# 0) .tnil))
 
 theorem crKerIR_eval {Γ : List Ty} (pool : Nat → Binary32) (W : CRWords) (i : BitVec 32)
     (t : Binary64) (ρ : Env Γ) :
     (crKerIR W).evalP pool (.cons i (.cons t ρ)) = crKerF W t i := by
-  simp only [crKerIR, Exp.evalP, Env.get, crKerF, crKF]
+  simp only [crKerIR, Exp.evalP, Env.pushT, Env.get, crKerF, crKF]
+  rfl
 
 /-- The fast path, in the context `[ax, ux, x]`. -/
 def crFastIR (W : CRWords) : Exp [.u32, .u32, .f32] .f32 :=

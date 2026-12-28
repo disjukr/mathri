@@ -297,7 +297,7 @@ theorem l64KerIRP_eval (tp : ∀ {Γ : List Ty}, Exp Γ .f64 → Exp Γ .f64 →
     (W : L64Words) {Γ : List Ty} (x a : Binary64) (ρ : Env Γ) :
     (l64KerIRP tp W).evalP pool (.cons x (.cons a ρ)) =
       ((l64KerB (l64BodyP P W) W x a).1, (l64KerB (l64BodyP P W) W x a).2, ()) := by
-  simp only [l64KerIRP, l64TabIR, Exp.evalP, Env.get, htp]
+  simp only [l64KerIRP, l64TabIR, Exp.evalP, Env.pushT, Env.get, htp]
   rfl
 
 end Mathri.Log2

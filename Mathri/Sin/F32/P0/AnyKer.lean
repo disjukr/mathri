@@ -66,7 +66,7 @@ structure KerImpl where
 def KerImpl.plain : KerImpl where
   F := crKFM
   IR W _ := crKerIR W
-  evalM m W Γ pool i t ρ := by simp only [crKerIR, Exp.evalM, Env.get, kerAt, crKFM]
+  evalM m W Γ pool i t ρ := by simp only [crKerIR, Exp.evalM, Env.pushT, Env.get, kerAt, crKFM]; rfl
   round m := fun _ _ _ _ _ _ _ => crK_roundM m
 
 /-- The table's `Kb` is at most `G`. -/

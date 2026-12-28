@@ -117,12 +117,20 @@ abbrev e2F (W : E2Words) (ex : List (BitVec 32 × BitVec 32)) : Binary32 → Bin
 
 /-! ## The program -/
 
+/-- `2^(k/64)` from the word `sb` of `s`, `T` the table of `2^(j/64)`, as the inline C function
+`exp2_pow64`. -/
+def e2TeIR {Γ : List Ty} (T : List (BitVec 64)) (sb : Exp Γ .u64) : Exp Γ .f64 :=
+  .call (ps := [.u64]) (params := ["sb"]) "exp2_pow64" .hot (
+  .note (.rem "2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.") <|
+  .mul64 (.ofBits64 (.table "" T (.trunc (v# 0))))
+    (.ofBits64 (.iadd (.shl (.shr (v# 0) 6) 52) (.word wBias))))
+    (.tcons sb .tnil)
+
 /-- The core of the kernel, in a context `[sb, r, …]`. -/
 def e2CoreIR (W : E2Words) {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) .f64 :=
   -- te: context [sb, r, …]
   .note (.rem "te = 2^(k/64) = T[k mod 64] * 2^floor(k/64), k being the low bits of sb.") <|
-  .let_ "te" (.mul64 (.ofBits64 (.table "" W.T (.trunc (v# 0))))
-      (.ofBits64 (.iadd (.shl (.shr (v# 0) 6) 52) (.word wBias))))
+  .let_ "te" (e2TeIR W.T (v# 0))
   -- q: context [te, sb, r, ...]
   (.note (.rem "q = c1*r + ... + c5*r^5, approximately 2^r - 1; y = te + te*q.") <|
     .let_ "q" (.mul64 (v# 2)
@@ -136,7 +144,7 @@ def e2CoreIR (W : E2Words) {Γ : List Ty} : Exp (.u64 :: .f64 :: Γ) .f64 :=
 theorem e2CoreIR_eval (W : E2Words) (pool : Nat → Binary32) {Γ : List Ty} (sb : BitVec 64)
     (r : Binary64) (ρ : Env Γ) :
     (e2CoreIR W).evalP pool (.cons sb (.cons r ρ)) = e2CoreF W sb r := by
-  simp only [e2CoreIR, Exp.evalP, Env.get]
+  simp only [e2CoreIR, e2TeIR, Exp.evalP, Env.pushT, Env.get]
   rfl
 
 /-- The kernel, in the context `[ux, x]`. -/
