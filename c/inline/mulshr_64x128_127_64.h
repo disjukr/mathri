@@ -2,14 +2,14 @@
 #ifndef MATHRI_INLINE_MULSHR_64X128_127_64_H
 #define MATHRI_INLINE_MULSHR_64X128_127_64_H
 #include "../internal.h"
+#include "../inline/mul_add.h"
 
 struct mathri_mulshr_64x128_127_64_r { uint64_t r0; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_mulshr_64x128_127_64_r mathri_mulshr_64x128_127_64(uint64_t a0, uint64_t b0, uint64_t b1) {
   MATHRI_FP_EXCEPT
   // floor(a * b / 2^127) mod 2^64, all in 64-bit words from the lowest on
-  const uint64_t hi = mathri_umulhi64(a0, b0);
-  const uint64_t sum = a0 * b1 + hi;
-  return (struct mathri_mulshr_64x128_127_64_r){ (sum >> 63) | ((mathri_umulhi64(a0, b1) + mathri_bit64(sum < hi)) << 1) };
+  const struct mathri_mul_add_r res = mathri_mul_add(a0, b1, mathri_umulhi64(a0, b0));
+  return (struct mathri_mulshr_64x128_127_64_r){ (res.r0 >> 63) | (res.r1 << 1) };
 }
 
 #endif

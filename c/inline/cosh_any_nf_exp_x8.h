@@ -2,15 +2,13 @@
 #ifndef MATHRI_INLINE_COSH_ANY_NF_EXP_X8_H
 #define MATHRI_INLINE_COSH_ANY_NF_EXP_X8_H
 #include "../internal.h"
+#include "../inline/exp2_tab512_x8.h"
 
 struct mathri_cosh_any_nf_exp_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cosh_any_nf_exp_x8_r mathri_cosh_any_nf_exp_x8(mv_f64x8 x, mv_mx8 act) {
   static const mv_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p-1), MV_K_f64x8(0x1.5555555555555p-3), MV_K_f64x8(0x1.5555555555555p-5), MV_K_f64x8(0x1.1111111111111p-7), MV_K_f64x8(-0x1.62e42fef8p-1), MV_K_f64x8(-0x1.1cf79abc9e3b4p-36), MV_K_f64x8(0x1.8p43), MV_K_f64x8(0x1.71547652b82fep0)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x8)) = {MV_K_u64x8(1), MV_K_u64x8(0x1ff)};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
-  MATHRI_OPAQUE(k_u64x8);
   (void)act;
   // e^x is about t + t*q, for |x| < 690 in any rounding mode: s = 1.5*2^43 + n/512.
   const mv_f64x8 s = mv_add_f64x8(mv_mul_f64x8(x, k_f64x8[7]), k_f64x8[6]);
@@ -19,9 +17,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cosh_any_nf_exp_x
   const mv_f64x8 z = mv_add_f64x8(mv_add_f64x8(x, mv_mul_f64x8(k, k_f64x8[4])), mv_mul_f64x8(k, k_f64x8[5]));
   // Table lookup: n is in the low bits of s; 2^(n/512) is about t*(1 + tr).
   const mv_u64x8 sb = mv_bits_f64x8(s);
-  const mv_u64x8 idx = mv_shl_u64x8(mv_and_u64x8(sb, k_u64x8[1]), 1);
-  const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow512_any, mv_trunc_u64x8(idx), 1023u), mv_shl_u64x8(mv_shr_u64x8(sb, 9), 52)));
-  const mv_f64x8 tr = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow512_any, mv_trunc_u64x8(mv_add_u64x8(idx, k_u64x8[0])), 1023u));
+  const mv_u64x8 v0 = sb;
+  const struct mathri_exp2_tab512_x8_r res = mathri_exp2_tab512_x8(v0, act);
+  const mv_f64x8 t = res.r0;
+  const mv_f64x8 tr = res.r1;
   // Polynomial: q is about e^z - 1 plus the table's tail tr.
   const mv_f64x8 z2 = mv_mul_f64x8(z, z);
   const mv_f64x8 P = mv_add_f64x8(mv_add_f64x8(k_f64x8[0], mv_mul_f64x8(z, k_f64x8[1])), mv_mul_f64x8(z2, mv_add_f64x8(k_f64x8[2], mv_mul_f64x8(z, k_f64x8[3]))));

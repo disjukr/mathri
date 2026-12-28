@@ -2,15 +2,16 @@
 #ifndef MATHRI_INLINE_MUL_64X256_H
 #define MATHRI_INLINE_MUL_64X256_H
 #include "../internal.h"
+#include "../inline/mul_add.h"
 
 struct mathri_mul_64x256_r { uint64_t r0; uint64_t r1; uint64_t r2; uint64_t r3; uint64_t r4; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_mul_64x256_r mathri_mul_64x256(uint64_t a0, uint64_t b0, uint64_t b1, uint64_t b2, uint64_t b3) {
   MATHRI_FP_EXCEPT
   // a * b, all in 64-bit words from the lowest on
-  const uint64_t hi = mathri_umulhi64(a0, b0);
-  const uint64_t hi_1 = mathri_umulhi64(a0, b1) + mathri_bit64(a0 * b1 + hi < hi);
-  const uint64_t hi_2 = mathri_umulhi64(a0, b2) + mathri_bit64(a0 * b2 + hi_1 < hi_1);
-  return (struct mathri_mul_64x256_r){ a0 * b0, a0 * b1 + hi, a0 * b2 + hi_1, a0 * b3 + hi_2, mathri_umulhi64(a0, b3) + mathri_bit64(a0 * b3 + hi_2 < hi_2) };
+  const struct mathri_mul_add_r res = mathri_mul_add(a0, b1, mathri_umulhi64(a0, b0));
+  const struct mathri_mul_add_r res_1 = mathri_mul_add(a0, b2, res.r1);
+  const struct mathri_mul_add_r res_2 = mathri_mul_add(a0, b3, res_1.r1);
+  return (struct mathri_mul_64x256_r){ a0 * b0, res.r0, res_1.r0, res_2.r0, res_2.r1 };
 }
 
 #endif

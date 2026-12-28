@@ -2,6 +2,7 @@
 #ifndef MATHRI_INLINE_COSH_ANY_NF_EXP_H
 #define MATHRI_INLINE_COSH_ANY_NF_EXP_H
 #include "../internal.h"
+#include "../inline/exp2_tab512.h"
 
 struct mathri_cosh_any_nf_exp_r { double r0; double r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cosh_any_nf_exp_r mathri_cosh_any_nf_exp(double x) {
@@ -23,9 +24,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cosh_any_nf_exp_r
   const double z = x + k * kd3 + k * kd4;
   // Table lookup: n is in the low bits of s; 2^(n/512) is about t*(1 + tr).
   const uint64_t sb = mathri_bits64(s);
-  const uint64_t idx = (sb & 0x1ff) << 1;
-  const double t = mathri_double(mathri_tab_exp2_pow512_any[(uint32_t)idx] + ((sb >> 9) << 52));
-  const double tr = mathri_double(mathri_tab_exp2_pow512_any[(uint32_t)(idx + 1)]);
+  const uint64_t v0 = sb;
+  const struct mathri_exp2_tab512_r res = mathri_exp2_tab512(v0);
+  const double t = res.r0;
+  const double tr = res.r1;
   // Polynomial: q is about e^z - 1 plus the table's tail tr.
   const double z2 = z * z;
   const double P = 0x1p-1 + z * kd0 + z2 * (kd1 + z * kd2);

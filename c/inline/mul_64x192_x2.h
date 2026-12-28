@@ -3,39 +3,41 @@
 #define MATHRI_INLINE_MUL_64X192_X2_H
 #include "../internal.h"
 
-struct mathri_mul_64x192_x2_r { mv_u64x2 r0; mv_u64x2 r1; mv_u64x2 r2; mv_u64x2 r3; };
-static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_mul_64x192_x2_r mathri_mul_64x192_x2(mv_u64x2 a0, mv_u64x2 b0, mv_u64x2 b1, mv_u64x2 b2, mv_mx2 act) {
+struct mathri_mul_add_x2_r { mv_u64x2 r0; mv_u64x2 r1; };
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_mul_add_x2_r mathri_mul_add_x2(mv_u64x2 x, mv_u64x2 y, mv_u64x2 a, mv_mx2 act) {
   static const mv_u64x2 mv_u64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x2)) = {MV_K_u64x2(0xffffffff), MV_K_u64x2(1), MV_K_u64x2(0)};
   const mv_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
   (void)act;
-  // a * b, all in 64-bit words from the lowest on
-  const mv_u64x2 v20 = mv_and_u64x2(a0, k_u64x2[0]);
-  const mv_u64x2 v21 = mv_shr_u64x2(a0, 32);
-  const mv_u64x2 v22 = mv_and_u64x2(b0, k_u64x2[0]);
-  const mv_u64x2 v23 = mv_shr_u64x2(b0, 32);
-  const mv_u64x2 v24 = mv_mulw_u64x2(v20, v23);
-  const mv_u64x2 v25 = mv_mulw_u64x2(v21, v22);
-  const mv_u64x2 v26 = mv_add_u64x2(mv_add_u64x2(mv_shr_u64x2(mv_mulw_u64x2(v20, v22), 32), mv_and_u64x2(v24, k_u64x2[0])), mv_and_u64x2(v25, k_u64x2[0]));
-  const mv_u64x2 hi = mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_mulw_u64x2(v21, v23), mv_shr_u64x2(v24, 32)), mv_shr_u64x2(v25, 32)), mv_shr_u64x2(v26, 32));
-  const mv_u64x2 v10 = mv_and_u64x2(a0, k_u64x2[0]);
-  const mv_u64x2 v11 = mv_shr_u64x2(a0, 32);
-  const mv_u64x2 v12 = mv_and_u64x2(b1, k_u64x2[0]);
-  const mv_u64x2 v13 = mv_shr_u64x2(b1, 32);
-  const mv_u64x2 v14 = mv_mulw_u64x2(v10, v13);
-  const mv_u64x2 v15 = mv_mulw_u64x2(v11, v12);
-  const mv_u64x2 v16 = mv_add_u64x2(mv_add_u64x2(mv_shr_u64x2(mv_mulw_u64x2(v10, v12), 32), mv_and_u64x2(v14, k_u64x2[0])), mv_and_u64x2(v15, k_u64x2[0]));
-  const mv_mdx2 v17 = mv_ult_u64x2(mv_add_u64x2(mv_mul_u64x2(a0, b1), hi), hi);
-  const mv_u64x2 hi_1 = mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_mulw_u64x2(v11, v13), mv_shr_u64x2(v14, 32)), mv_shr_u64x2(v15, 32)), mv_shr_u64x2(v16, 32)), mv_seld_u64x2(v17, k_u64x2[1], k_u64x2[2]));
-  const mv_u64x2 v0 = mv_and_u64x2(a0, k_u64x2[0]);
-  const mv_u64x2 v1 = mv_shr_u64x2(a0, 32);
-  const mv_u64x2 v2 = mv_and_u64x2(b2, k_u64x2[0]);
-  const mv_u64x2 v3 = mv_shr_u64x2(b2, 32);
+  // x * y + a as two words, the low one first
+  const mv_u64x2 v0 = mv_and_u64x2(x, k_u64x2[0]);
+  const mv_u64x2 v1 = mv_shr_u64x2(x, 32);
+  const mv_u64x2 v2 = mv_and_u64x2(y, k_u64x2[0]);
+  const mv_u64x2 v3 = mv_shr_u64x2(y, 32);
   const mv_u64x2 v4 = mv_mulw_u64x2(v0, v3);
   const mv_u64x2 v5 = mv_mulw_u64x2(v1, v2);
   const mv_u64x2 v6 = mv_add_u64x2(mv_add_u64x2(mv_shr_u64x2(mv_mulw_u64x2(v0, v2), 32), mv_and_u64x2(v4, k_u64x2[0])), mv_and_u64x2(v5, k_u64x2[0]));
-  const mv_mdx2 v7 = mv_ult_u64x2(mv_add_u64x2(mv_mul_u64x2(a0, b2), hi_1), hi_1);
-  return (struct mathri_mul_64x192_x2_r){ mv_mul_u64x2(a0, b0), mv_add_u64x2(mv_mul_u64x2(a0, b1), hi), mv_add_u64x2(mv_mul_u64x2(a0, b2), hi_1), mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_mulw_u64x2(v1, v3), mv_shr_u64x2(v4, 32)), mv_shr_u64x2(v5, 32)), mv_shr_u64x2(v6, 32)), mv_seld_u64x2(v7, k_u64x2[1], k_u64x2[2])) };
+  const mv_mdx2 v7 = mv_ult_u64x2(mv_add_u64x2(mv_mul_u64x2(x, y), a), a);
+  return (struct mathri_mul_add_x2_r){ mv_add_u64x2(mv_mul_u64x2(x, y), a), mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_mulw_u64x2(v1, v3), mv_shr_u64x2(v4, 32)), mv_shr_u64x2(v5, 32)), mv_shr_u64x2(v6, 32)), mv_seld_u64x2(v7, k_u64x2[1], k_u64x2[2])) };
+}
+
+struct mathri_mul_64x192_x2_r { mv_u64x2 r0; mv_u64x2 r1; mv_u64x2 r2; mv_u64x2 r3; };
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_mul_64x192_x2_r mathri_mul_64x192_x2(mv_u64x2 a0, mv_u64x2 b0, mv_u64x2 b1, mv_u64x2 b2, mv_mx2 act) {
+  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(0xffffffff)};
+  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  MATHRI_OPAQUE(k_u64x2);
+  (void)act;
+  // a * b, all in 64-bit words from the lowest on
+  const mv_u64x2 v0 = mv_and_u64x2(a0, k_u64x2[0]);
+  const mv_u64x2 v1 = mv_shr_u64x2(a0, 32);
+  const mv_u64x2 v2 = mv_and_u64x2(b0, k_u64x2[0]);
+  const mv_u64x2 v3 = mv_shr_u64x2(b0, 32);
+  const mv_u64x2 v4 = mv_mulw_u64x2(v0, v3);
+  const mv_u64x2 v5 = mv_mulw_u64x2(v1, v2);
+  const mv_u64x2 v6 = mv_add_u64x2(mv_add_u64x2(mv_shr_u64x2(mv_mulw_u64x2(v0, v2), 32), mv_and_u64x2(v4, k_u64x2[0])), mv_and_u64x2(v5, k_u64x2[0]));
+  const struct mathri_mul_add_x2_r res = mathri_mul_add_x2(a0, b1, mv_add_u64x2(mv_add_u64x2(mv_add_u64x2(mv_mulw_u64x2(v1, v3), mv_shr_u64x2(v4, 32)), mv_shr_u64x2(v5, 32)), mv_shr_u64x2(v6, 32)), act);
+  const struct mathri_mul_add_x2_r res_1 = mathri_mul_add_x2(a0, b2, res.r1, act);
+  return (struct mathri_mul_64x192_x2_r){ mv_mul_u64x2(a0, b0), res.r0, res_1.r0, res_1.r1 };
 }
 
 #endif

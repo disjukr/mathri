@@ -4,6 +4,7 @@
 #include "../internal.h"
 #include "../inline/exp2_tab4096.h"
 #include "../inline/log2_dd.h"
+#include "../inline/pow_log2_hl.h"
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core(uint64_t ax, double y) {
@@ -134,7 +135,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_core(uint64
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_ln_core(uint64_t ax, double y) {
   MATHRI_FP_EXCEPT
-  static const double k_f64_tab[16] MATHRI_POOL_ALIGN(16 * sizeof(double)) = {0x1.c71c71c71c71cp-4, 0x1.2492492492492p-3, -0x1.5555555555555p-3, 0x1.999999999999ap-3, 0x1.5555555555555p-2, 0x1.62e42fefa39efp-1, 0x1.abc9e3b39803fp-56, 0x1.71547652b82fep0, 0x1.777d0ffda0d24p-56, 0x1p10, 0x1.5d87fe78a6731p-10, 0x1.3b2ab6fba4e77p-7, 0x1.c6b08d704a0cp-5, 0x1.ebfbdff82c58fp-3, 0x1.ebfbdff82c58fp-2, 0x1.8p44};
+  static const double k_f64_tab[10] MATHRI_POOL_ALIGN(10 * sizeof(double)) = {0x1.71547652b82fep0, 0x1.777d0ffda0d24p-56, 0x1p10, 0x1.5d87fe78a6731p-10, 0x1.3b2ab6fba4e77p-7, 0x1.c6b08d704a0cp-5, 0x1.ebfbdff82c58fp-3, 0x1.62e42fefa39efp-1, 0x1.ebfbdff82c58fp-2, 0x1.8p44};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
   const double kd0 = k_f64[0];
@@ -147,62 +148,20 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_ln_core(uin
   const double kd7 = k_f64[7];
   const double kd8 = k_f64[8];
   const double kd9 = k_f64[9];
-  const double kd10 = k_f64[10];
-  const double kd11 = k_f64[11];
-  const double kd12 = k_f64[12];
-  const double kd13 = k_f64[13];
-  const double kd14 = k_f64[14];
-  const double kd15 = k_f64[15];
   // |x|^y as a binary64 word, ax = bits of |x|.
   // Fast path (normal x != 1, 2^-70 <= |y| < 2^64): y*log2(x) = th + tl in double-double,
   // then 2^(th + tl).
   if ((mathri_nbit64(ax - UINT64_C(0x10000000000000) < UINT64_C(0x7fe0000000000000)) | mathri_nbit64(mathri_abits64(y) - UINT64_C(0x3b90000000000000) < UINT64_C(0x860000000000000)) | mathri_bit64(ax == UINT64_C(0x3ff0000000000000))) == 0) {
     const double x = mathri_double(ax);
     // th + tl ~ y log2(x): yh + yl ~ y/log 2 times H + L ~ log(x)
-    const double a = kd9;
+    const double a = kd2;
     const double v0 = x;
-    // log(x) as H + L, x = 2^k z with a table entry R ~ 1/z.
-    // kk is k in the offset form of a
-    const uint64_t ix = mathri_bits64(v0);
-    const uint64_t u = ix + UINT64_C(0x19955555555555);
-    const uint64_t kk = u >> 52;
-    const uint64_t iw = u >> 45;
-    const double z = mathri_double(ix - (kk << 52) + UINT64_C(0x4000000000000000));
-
-    // Table reads R[j] and Lh + Ll ~ -log2 R[j]; s0 = k + Lh
-    const double r = mathri_double(mathri_tab_log2_inv[iw & 127]);
-    const double s0 = mathri_i2d(kk) - a + mathri_double(mathri_tab_log2_log_hi[iw & 127]);
-    const double ll = mathri_double(mathri_tab_log2_log_lo[iw & 127]);
-
-    // Ah + Al ~ (s0 + Ll) log 2 in double-double
-    const double Ah = s0 * kd5;
-    const double Al = mathri_fma(s0, kd5, -Ah) + (s0 * kd6 + ll * kd5);
-
-    // w = z R - 1 exactly as wh + zl, by FMA
-    const double zr = z * r;
-    const double zl = mathri_fma(z, r, -zr);
-    const double wh = zr - 0x1p0;
-    // Sum Ah + wh (Fast2Sum, error e1),
-    // then hi = t2 - wh^2/2 and its rounding error e2
-    const double rr = wh * wh;
-    const double hw = -0x1p-1 * wh;
-    const double t2 = Ah + wh;
-    const double e1 = Ah - t2 + wh;
-    const double hi = mathri_fma(hw, wh, t2);
-    const double e2 = mathri_fma(hw, wh, t2 - hi);
-
-    // p ~ (log(1 + w) - w + w^2/2) / w^3, the series 1/3 - w/4 + ..., by Estrin
-    const double r3 = wh * rr;
-    const double w4 = rr * rr;
-    const double p = mathri_fma(w4, mathri_fma(rr, kd0, mathri_fma(wh, -0x1p-3, kd1)), mathri_fma(rr, mathri_fma(wh, kd2, kd3), mathri_fma(wh, -0x1p-2, kd4)));
-
-    // lo collects the tail; H + L = log(x), L being the rounding error of hi + lo
-    const double lo = mathri_fma(r3, p, Al + e1 + mathri_fma(zl, rr - wh, zl));
-    const double H = hi + lo;
-    const double L = hi - H + lo + e2;
+    const struct mathri_pow_log2_hl_r res = mathri_pow_log2_hl(a, v0);
+    const double H = res.r0;
+    const double L = res.r1;
     // y/log 2 as a double-double, with IL2H + IL2L ~ 1/log 2
-    const double yh = y * kd7;
-    const double yl = mathri_fma(y, kd7, -yh) + y * kd8;
+    const double yh = y * kd0;
+    const double yl = mathri_fma(y, kd0, -yh) + y * kd1;
     // Product yh*H with its error, plus the cross terms
     const double th = yh * H;
     const double tl = mathri_fma(yh, H, -th) + mathri_fma(yh, L, yl * H);
@@ -210,18 +169,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED uint64_t mathri_pow_ln_core(uin
     if (mathri_abits64(th) < UINT64_C(0x408fa00000000000)) {
       const double v1 = th;
       // 2^(th + tl) on |th| < 1012. s = th + 3*2^43 rounds th to a multiple of 1/256
-      const double s = v1 + kd15;
+      const double s = v1 + kd9;
       // r = th - n/256, the reduced argument
-      const double r_1 = v1 - (s - kd15);
+      const double r = v1 - (s - kd9);
       const uint64_t sb = mathri_bits64(s);
       // Table: 2^(n/256) = 2^k t[j] with n = 256 k + j;
       // tr is the relative correction of t
       const uint64_t idx = (sb & 0xff) << 1;
       const double t = mathri_double(mathri_tab_exp2_pow256_pairs[(uint32_t)idx] + ((sb >> 8) << 52));
       const double tr = mathri_double(mathri_tab_exp2_pow256_pairs[(uint32_t)(idx + 1)]);
-      const double r2 = r_1 * r_1;
+      const double r2 = r * r;
       // q ~ 2^(r + tl) (1 + tr) - 1, with tl to first order; then t + t q
-      const double q = mathri_fma(r_1, mathri_fma(r2, mathri_fma(r2, kd10, mathri_fma(r_1, kd11, kd12)), mathri_fma(r_1, kd13, kd5)), mathri_fma(tl, mathri_fma(r_1, kd14, kd5), tr));
+      const double q = mathri_fma(r, mathri_fma(r2, mathri_fma(r2, kd3, mathri_fma(r, kd4, kd5)), mathri_fma(r, kd6, kd7)), mathri_fma(tl, mathri_fma(r, kd8, kd7), tr));
       return mathri_bits64(mathri_fma(t, q, t));
     } else {
       return mathri_pow_core(ax, y);

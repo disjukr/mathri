@@ -45,7 +45,7 @@ Programs are terms of `Exp` ([`Mathri/IR.lean`](Mathri/IR.lean)), and [`Mathri/E
 
 A `_cr` program holds the accurate path of its `_in` too (its directed modes), and the accurate paths of a family differ in little but their reduction and rounding. So a kernel that they share is a C function whose generator is itself the call (`gPLog`, `gKer`, `gAsKer`, `gSerXY`): its `Spec` is that of the body, and no user's proof sees the difference.
 
-The programs keep numbers as 32-bit limbs, but products run on 64-bit words ([`Mathri/IR/LinWords.lean`](Mathri/IR/LinWords.lean)): `mulLimbs` and `gMulShr` pack the limbs, multiply with `mathri_umulhi64`, and unpack the result. Each shape is one C function, `mul_128x192` or, with a shift and a cut, `mulshr_192x192_190_256` (the bits of the operands, the shift, the bits of the result); a product of two single words is written out, and one of up to four multiplications is `.hot`: a call that returns three words through memory took 4 of the 40 cycles of `sinpi` near 0.
+The programs keep numbers as 32-bit limbs, but products run on 64-bit words ([`Mathri/IR/LinWords.lean`](Mathri/IR/LinWords.lean)): `mulLimbs` and `gMulShr` pack the limbs, multiply with `mul_add` and `mul_add2` (`x * y + a (+ b)` in two words, on `mathri_umulhi64`), and unpack the result; sums and differences from four limbs on are `add_N` and `sub_N`. Each shape is one C function, `mul_128x192` or, with a shift and a cut, `mulshr_192x192_190_256` (the bits of the operands, the shift, the bits of the result); a product of two single words is written out, and one of up to four multiplications is `.hot`: a call that returns three words through memory took 4 of the 40 cycles of `sinpi` near 0.
 
 ## Ladders
 
