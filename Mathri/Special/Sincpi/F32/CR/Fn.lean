@@ -205,7 +205,7 @@ theorem small_arm {x : Binary32} (hx : F32.Fin32 x) (h : |F32.val x| < 1 / 2 ^ 1
   have d0 : 1 - 1 / 2 ^ 26 ≤ val (d64 0x3ff0000000000000 - extF x * extF x) := by
     norm_num at r3 c1 t1 ⊢; linarith only [r3.1, c1, t1, c0]
   obtain ⟨g, e⟩ := rnd_spec_ovf f3 (by norm_num at d0; linarith only [d0])
-    (by norm_num; linarith only [d1])
+    (by linarith only [d1])
   rw [F32.round_one_lo d0 d1] at e
   obtain ⟨o1, o2⟩ := F32.one_spec
   have k := F32.bits_eq_of_val (e.trans o2.symm) (by rw [o2]; norm_num)

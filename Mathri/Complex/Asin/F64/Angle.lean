@@ -13,6 +13,8 @@ import Mathri.F64.Sign
 
 @[expose] public section
 
+set_option exponentiation.threshold 1100
+
 namespace Mathri.Complex.Asin
 
 open FloatLib.Floats Mathri.IR

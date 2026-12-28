@@ -188,7 +188,7 @@ theorem gateInFn_runM {core : Exp [.bool, .u32, .u32, .f32] .f64}
     intro Γ v ρ
     unfold gateEndsIR gateEnds
     simp only [Exp.evalM, Env.get, Env.pushT, List.reverseAux, tail2IR_evalM, endsW]
-    split_ifs <;> first | rfl | (simp_all)
+    split_ifs <;> rfl
   unfold gateInFn Fn1I.runM gateInIR gateInF
   simp only [Exp.evalM, Env.get, decide_eq_true_eq, erfcZIR_evalM m hok, gateYIR_evalM hc, ends,
     endsWIR, endsW]

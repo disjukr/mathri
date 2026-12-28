@@ -21,7 +21,7 @@ namespace Mathri.Special.LogNdtr
 open Mathri.IR Mathri.F64 FloatLib.Floats FloatLib.Numerics
 
 -- below 1075, so that `norm_num` leaves `η = 2^-1075` alone
-set_option exponentiation.threshold 1074
+set_option exponentiation.threshold 1075
 
 theorem sq_half (a : ℝ) : (a / √2) ^ 2 = a ^ 2 / 2 := by
   rw [div_pow, Real.sq_sqrt (by norm_num)]
