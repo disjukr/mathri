@@ -1,13 +1,19 @@
 /-
-`mathri_asinpi_in`, with FMA and without: `Mathri.Atanpi.asinpi64InIR` around the cold call of the
-truncating accurate path `asinpi_accurate_in` (`Mathri.Atanpi.asinpiColdIR` with `z`), which
+`mathri_asinpi_in` with FMA before its fast path: `Mathri.Atanpi.asinpi64InIR` around the cold call of
+the truncating accurate path `asinpi_accurate_in` (`Mathri.Atanpi.asinpiColdIR` with `z`), which
 encloses `asinpi x` (`acc_spec`: the tiny path `Mathri.Atanpi.tiny_in` below `2^-60`,
-`Mathri.Atanpi.asinpiAccIn_spec` above, both under the axiom `Mathri.TMD.asinpi_in_tmd`).
+`Mathri.Atanpi.asinpiAccIn_spec` above, both under the axiom `Mathri.TMD.asinpi_in_tmd`). Without
+FMA a double-double of `x/π` stands in front for a tiny `x` (`asinpiNoFmaIR`), with the same truncating
+path for the inputs that it cannot decide.
 -/
 module
 
 public import Mathri.Atanpi.F64.IN.AsinSpec
 public import Mathri.Atan.F64.CR.AccData
+public import Mathri.Atanpi.F64.TnFn
+public import Mathri.F64.InShellM
+import all Mathri.Atanpi.F64.TnFn
+import Mathri.Atanpi.F64.TnSpec
 import Mathri.Atan.F64.CR.Inst
 import Mathri.Atanpi.F64.AccSpecSin
 import Mathri.Atanpi.F64.CR.Spec
@@ -24,7 +30,7 @@ namespace Mathri.Atanpi.F64.IN.AsinGen
 
 open Mathri.IR Mathri.Atan Mathri.Atanpi Mathri.F64 FloatLib.Floats
 
-/-- The cold truncating accurate path, built once and shared by both programs. -/
+/-- The cold truncating accurate path, built once and shared by the programs. -/
 def body : Exp [.u64] .f64 := asinpiColdIR Mathri.Atan.F64.CR.AccData.D true
 
 private theorem call_ir :
@@ -75,10 +81,68 @@ def asinpi_in : CertifiedAsinpiIn where
   theorem_ := "Mathri.Atanpi.F64.IN.AsinGen.asinpi_in"
   sound := by exact asinpi64InFn_spec call_ir acc_spec _
 
-/-- `mathri_asinpi_in` without FMA. -/
+/-- The program without FMA behind its tiny arm. -/
+def asinpiNoFmaBody : Fn1DI := asinpi64InFn false (apCall "asinpi_accurate_in" body) "mathri_asinpi_in"
+
+private theorem noFmaBody_spec : AsinpiSpec64In asinpiNoFmaBody.run := by
+  exact asinpi64InFn_spec call_ir acc_spec _
+
+/-- `x / π` on a double-double for `2^-1018 ≤ |x| < 2^-32` (`Mathri.Atanpi.tnInIR`), whose undecided
+inputs take the truncating accurate path, then `asinpiNoFmaBody`. -/
+def asinpiNoFmaIR : Exp [.f64] (.tup [.f64, .f64]) :=
+  .ite (.expect tnDomIR true)
+    (tnInIR true (truncEndsIR (.let_ "ux" (.bits64 (v# 7)) (apCall "asinpi_accurate_in" body _))))
+    asinpiNoFmaBody.body
+
+/-- Its Lean model. -/
+def asinpiNoFmaF (x : Binary64) : Binary64 × Binary64 :=
+  if tnDom x then tnIn true x (truncEnds (asinpiColdF Mathri.Atan.F64.CR.AccData.D (bits64 x) true))
+  else asinpiNoFmaBody.run x
+
+private theorem noFmaIR_run (name : String) :
+    (⟨name, asinpiNoFmaIR⟩ : Fn1DI).run = asinpiNoFmaF := by
+  funext x
+  have key : asinpiNoFmaIR.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons x .nil) =
+      ((asinpiNoFmaF x).1, (asinpiNoFmaF x).2, ()) := by
+    unfold asinpiNoFmaIR asinpiNoFmaF
+    by_cases hd : tnDom x
+    · rw [ite_eq_left hd]
+      refine (a64ite_T _ (by exact decide_eq_true hd)).trans ?_
+      refine tnInIR_eval true fun a b c d e f k => truncEndsIR_eval _ _ ?_
+      rw [a64let_eval]
+      exact call_ir _ _ (bits64 x)
+    · rw [ite_eq_right hd]
+      refine (a64ite_F _ (by exact decide_eq_false hd)).trans ?_
+      rfl
+  unfold Fn1DI.run Exp.eval
+  dsimp only
+  rw [key]
+
+/-- `mathri_asinpi_in` without FMA, to nearest. -/
 def asinpi_inNoFma : CertifiedAsinpiIn where
-  fn := asinpi64InFn false (apCall "asinpi_accurate_in" body) "mathri_asinpi_in"
+  fn := ⟨"mathri_asinpi_in", asinpiNoFmaIR⟩
   theorem_ := "Mathri.Atanpi.F64.IN.AsinGen.asinpi_inNoFma"
-  sound := by exact asinpi64InFn_spec call_ir acc_spec _
+  sound := by
+    rw [noFmaIR_run]
+    obtain ⟨h, h1, h2⟩ := noFmaBody_spec
+    have out : ∀ x : Binary64, ¬ (2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
+        ExecFloat.Binary.toNatBits x % 2 ^ 63 < 0x3df0000000000000) →
+        asinpiNoFmaF x = asinpiNoFmaBody.run x :=
+      fun x hx => ite_eq_right (tnDom_out hx)
+    refine ⟨fun x hx hx1 => ?_, fun x hx => ?_, fun x hx h0 => ?_⟩
+    · unfold asinpiNoFmaF
+      split_ifs with hd
+      · have lo : 4 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
+            ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1023 * 2 ^ 52 := by
+          have := mt tnDom_out (not_not_intro hd)
+          push Not at this
+          omega
+        obtain ⟨-, hE⟩ := acc_spec x hx lo.1 lo.2
+        have hi := abs_lt_of_word hx (T := 1023) (by norm_num) (by omega)
+        rw [show (2 : ℝ) ^ ((1023 : ℕ) - 1023 : ℤ) = 1 by norm_num] at hi
+        exact tnIn_spec true tnReal_asinpi hd (asinpi_strict hx hE hi (abs_ge4 hx lo.1))
+      · exact h x hx hx1
+    · rw [out x (fun hc => hx (sp64_dom (by unfold wOne64; omega)))]; exact h1 x hx
+    · rw [out x (by rw [sp64_zero hx h0]; omega)]; exact h2 x hx h0
 
 end Mathri.Atanpi.F64.IN.AsinGen

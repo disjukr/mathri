@@ -1035,6 +1035,7 @@ public import Mathri.Atanpi.F64.AnyMode.Cell
 public import Mathri.Atanpi.F64.AnyMode.Fn
 public import Mathri.Atanpi.F64.AnyMode.Inst
 public import Mathri.Atanpi.F64.AnyMode.Mul
+public import Mathri.Atanpi.F64.AnyMode.NoFma.AsinTiny
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Atan2Fn
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Atan2In
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Atan2InSlow
@@ -1382,9 +1383,9 @@ public import Mathri.Compoundn.F32.Shell
 public import Mathri.Compoundn.F64.AnyMode.Fn
 public import Mathri.Compoundn.F64.AnyMode.Inst
 public import Mathri.Compoundn.F64.AnyMode.NoFma.Inst
-public import Mathri.Compoundn.F64.AnyMode.NoFma.Wide
 public import Mathri.Compoundn.F64.AnyMode.NoFma.TryIn
 public import Mathri.Compoundn.F64.AnyMode.NoFma.TryInSpec
+public import Mathri.Compoundn.F64.AnyMode.NoFma.Wide
 public import Mathri.Compoundn.F64.CR.Acc
 public import Mathri.Compoundn.F64.CR.AccMid
 public import Mathri.Compoundn.F64.CR.AccMidNF
@@ -1596,11 +1597,11 @@ public import Mathri.Log2.F64.Dd.Series
 public import Mathri.Log2.F64.Dd.Spec
 public import Mathri.Log2.F64.Dd.Sum
 public import Mathri.Log2.F64.Dd.W
-public import Mathri.Real.ArcGeo
 public import Mathri.Pow.F64.AnyMode.NoFma.TryEnds
 public import Mathri.Pow.F64.AnyMode.NoFma.TryIn
 public import Mathri.Pow.F64.AnyMode.NoFma.TryInSpec
 public import Mathri.Promise.TryInF
+public import Mathri.Real.ArcGeo
 public import Mathri.Real.Log2Red
 public import Mathri.Log.F64.AnyMode.CrErr
 public import Mathri.Log.F64.AnyMode.CrFn
@@ -4371,9 +4372,9 @@ public import Mathri.Pi.F64.TauReal
 public import Mathri.Pi.F64.TauSide
 public import Mathri.Pi.Promise
 public import Mathri.Pi.Spec
-public import Mathri.Pow.F32.AnyMode.Ends
 public import Mathri.Pow.F32.AnyMode.Clamp
 public import Mathri.Pow.F32.AnyMode.ClampErr
+public import Mathri.Pow.F32.AnyMode.Ends
 public import Mathri.Pow.F32.AnyMode.Exp
 public import Mathri.Pow.F32.AnyMode.Fn
 public import Mathri.Pow.F32.AnyMode.In

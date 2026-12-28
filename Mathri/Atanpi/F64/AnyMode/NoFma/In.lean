@@ -2,11 +2,13 @@
 `atanpi_in`, `asinpi_in` and `acospi_in` of every rounding mode without FMA, on the double-doubles
 `anpHL`, `ansHL` and `ancHL`: the shell of `Mathri.F64.endsDD` with the truncating accurate paths of
 `atanpi_in`, `asinpi_in` and `acospi_in`, which are in integer arithmetic. The other inputs take the
-ends of the round-to-nearest programs, which are constants or in integer arithmetic.
+ends of the round-to-nearest programs, which are constants or in integer arithmetic; `asinpi_in` has
+a double-double of its own for `2^-1018 ≤ |x| < 2^-32` (`Mathri.Atanpi.F64.AnyMode.tnAnyIR`).
 -/
 module
 
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Spec
+public import Mathri.Atanpi.F64.AnyMode.NoFma.AsinTiny
 public import Mathri.Atanpi.F64.IN.Gen
 public import Mathri.Atanpi.F64.IN.AsinGen
 public import Mathri.Atanpi.F64.IN.AcosGen
@@ -25,6 +27,7 @@ import Mathri.Atanpi.F64.IN.AcosSpec
 import Mathri.Atanpi.F64.IN.Ends
 import Mathri.Atanpi.F64.IN.TMD
 import Mathri.Atanpi.F64.TinySpec
+import Mathri.Atanpi.F64.TnSpec
 import Mathri.Atan.F64.SpecWord
 import Mathri.Atan.F64.SpecReal
 import Mathri.Log2.F64.IN.AccOut
@@ -156,7 +159,9 @@ def anpInFn (name : String) : Fn1DI :=
 
 /-- `asinpi_in` without FMA. -/
 def ansInFn (name : String) : Fn1DI :=
-  ⟨name, inShellIR "asinpi_in: the two neighboring doubles around asin(x)/pi, the lower one first. The       float operations may round in any mode." anfAsinMidIR
+  ⟨name, tnShellIR "asinpi_in: the two neighboring doubles around asin(x)/pi, the lower one first. The \
+      float operations may round in any mode." (tnAnyIR
+      (truncEndsIR (.let_ "ux" (v# 10) (apCall "asinpi_accurate_in" IN.AsinGen.body _)))) anfAsinMidIR
     (.call (ps := [.f64]) (params := ["x"]) "asinpi_hl_any_nf" .hot ansHLIR (.tcons (v# 2) .tnil)) wIvE
     (truncEndsIR (.let_ "ux" (v# 7) (apCall "asinpi_accurate_in" IN.AsinGen.body _))) ansRestIR⟩
 
@@ -482,7 +487,11 @@ theorem anpIn_spec (name : String) (m : Mode) : AtanpiSpec64In ((anpInFn name).r
 
 /-- **`asinpi_in` without FMA in the mode `m`** (axiom `Mathri.TMD.asinpi_in_tmd`). -/
 theorem ansIn_spec (name : String) (m : Mode) : AsinpiSpec64In ((ansInFn name).runM m) := by
-  have run : ∀ x, (ansInFn name).runM m x = _ := fun x =>
+  set F : Fn1DI := ⟨name, inShellIR "asinpi_in: the two neighboring doubles around asin(x)/pi, the lower one \
+      first. The float operations may round in any mode." anfAsinMidIR
+    (.call (ps := [.f64]) (params := ["x"]) "asinpi_hl_any_nf" .hot ansHLIR (.tcons (v# 2) .tnil)) wIvE
+    (truncEndsIR (.let_ "ux" (v# 7) (apCall "asinpi_accurate_in" IN.AsinGen.body _))) ansRestIR⟩ with hF
+  have run : ∀ x, F.runM m x = _ := fun x =>
     inShellIR_cases m rfl (by
         simp only [truncEndsIR, Exp.noRnd, anpCall_noRnd _ _ ansBody_noRnd, Bool.true_and]; rfl)
       ansRest_noRnd name x
@@ -494,14 +503,14 @@ theorem ansIn_spec (name : String) (m : Mode) : AsinpiSpec64In ((ansInFn name).r
     asinpi64InF_spec asinpi_acc
   have out : ∀ x, ¬ (997 * 2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
         ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1023 * 2 ^ 52) →
-      (ansInFn name).runM m x =
+      F.runM m x =
         asinpi64InF false (asinpiColdF Mathri.Atan.F64.CR.AccData.D · true) x := by
     intro x h
     rw [run, ite_eq_right (mt (anfAsin_mid_eval x).1 h)]
     exact ans_rest_eval x h
   have mid : ∀ x, Fin64 x → 997 * 2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 →
       ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1023 * 2 ^ 52 →
-      EnclX ((ansInFn name).runM m x).1 ((ansInFn name).runM m x).2 (asinpiR (val x)) := by
+      EnclX (F.runM m x).1 (F.runM m x).2 (asinpiR (val x)) := by
     intro x hx h1 h2
     have big := (le_abs_of_word hx (T := 997) (by norm_num) (by omega)).1
     rw [show (2 : ℝ) ^ ((997 : ℕ) - 1023 : ℤ) = 1 / 2 ^ 26 by norm_num] at big
@@ -521,20 +530,61 @@ theorem ansIn_spec (name : String) (m : Mode) : AsinpiSpec64In ((ansInFn name).r
     obtain ⟨-, hE⟩ := asinpi_acc x hx h4 h2
     exact endsDD_enclX m (anp_dd p1 p2 er el v0 v1)
       (asinpi_strict hx hE hi (abs_ge4 hx h4))
+  have main : AsinpiSpec64In (F.runM m) := by
+    refine ⟨fun x hx hx1 => ?_, fun x hx => ?_, fun x hx h0 => ?_⟩
+    · by_cases h : 997 * 2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
+          ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1023 * 2 ^ 52
+      · exact mid x hx h.1 h.2
+      · rw [out x h]; exact old.1 x hx hx1
+    · rw [out x]
+      · exact old.2.1 x hx
+      · intro h
+        have fx : Fin64 x := (fin_iff_word64 x).2 (by omega)
+        have := abs_lt_of_word fx (T := 1023) (by norm_num) (by omega)
+        rw [show (2 : ℝ) ^ ((1023 : ℕ) - 1023 : ℤ) = 1 by norm_num] at this
+        exact hx ⟨fx, this.le⟩
+    · rw [out x (by have := sp64_zero hx h0; omega)]
+      exact old.2.2 x hx h0
+  -- the tiny arm in front
+  have front : ∀ x, (ansInFn name).runM m x = if tnDom x then
+      ((tnAny m x (truncEnds (asinpiColdF Mathri.Atan.F64.CR.AccData.D (bits64 x) true))).1,
+        (tnAny m x (truncEnds (asinpiColdF Mathri.Atan.F64.CR.AccData.D (bits64 x) true))).2)
+      else F.runM m x := by
+    intro x
+    unfold ansInFn
+    rw [tnShellIR_runM]
+    split_ifs
+    · rw [tnAnyIR_evalM m _ x (truncEnds (asinpiColdF Mathri.Atan.F64.CR.AccData.D (bits64 x) true))
+        fun d ub lb w l h z X K => by
+          rw [Exp.evalM_of_noRnd m _ _ (by
+            simp only [truncEndsIR, Exp.noRnd, anpCall_noRnd _ _ ansBody_noRnd, Bool.true_and]; rfl)]
+          exact truncEndsIR_eval _ _ rfl]
+    · rfl
+  have off : ∀ x, ¬ (2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
+      ExecFloat.Binary.toNatBits x % 2 ^ 63 < 0x3df0000000000000) → (ansInFn name).runM m x = F.runM m x :=
+    fun x h => by rw [front, ite_eq_right (tnDom_out h)]
   refine ⟨fun x hx hx1 => ?_, fun x hx => ?_, fun x hx h0 => ?_⟩
-  · by_cases h : 997 * 2 ^ 52 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
-        ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1023 * 2 ^ 52
-    · exact mid x hx h.1 h.2
-    · rw [out x h]; exact old.1 x hx hx1
-  · rw [out x]
-    · exact old.2.1 x hx
+  · rw [front]
+    split_ifs with hd
+    · have lo : 4 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 63 ∧
+          ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1023 * 2 ^ 52 := by
+        have := mt tnDom_out (not_not_intro hd)
+        push Not at this
+        omega
+      obtain ⟨-, hE⟩ := asinpi_acc x hx lo.1 lo.2
+      have hi := abs_lt_of_word hx (T := 1023) (by norm_num) (by omega)
+      rw [show (2 : ℝ) ^ ((1023 : ℕ) - 1023 : ℤ) = 1 by norm_num] at hi
+      exact tnAny_encl m hd (asinpi_strict hx hE hi (abs_ge4 hx lo.1))
+    · exact main.1 x hx hx1
+  · rw [off x]
+    · exact main.2.1 x hx
     · intro h
       have fx : Fin64 x := (fin_iff_word64 x).2 (by omega)
       have := abs_lt_of_word fx (T := 1023) (by norm_num) (by omega)
       rw [show (2 : ℝ) ^ ((1023 : ℕ) - 1023 : ℤ) = 1 by norm_num] at this
       exact hx ⟨fx, this.le⟩
-  · rw [out x (by have := sp64_zero hx h0; omega)]
-    exact old.2.2 x hx h0
+  · rw [off x (by have := sp64_zero hx h0; omega)]
+    exact main.2.2 x hx h0
 
 /-- **`acospi_in` without FMA in the mode `m`** (axiom `Mathri.TMD.acospi_in_tmd`). -/
 theorem ancIn_spec (name : String) (m : Mode) : AcospiSpec64In ((ancInFn name).runM m) := by
