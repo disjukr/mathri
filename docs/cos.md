@@ -109,6 +109,8 @@ Its axiom `Mathri.TMD.cos_in_tmd` ([`Mathri/Cos/F64/IN/TMD.lean`](../Mathri/Cos/
 
 As for `sin` ([sin.md](sin.md#directed-rounding-modes)), with the table row `k + 64`: with FMA and `|x| < 2^29`, a program of the caller's mode ([`Mathri/Cos/F64/AnyMode/`](../Mathri/Cos/F64/AnyMode/)), faithful for the `pN` and with a rounding test for `cr`; otherwise the end of `mathri_cos_in` that the mode selects (`Mathri.Dir64.isRound`), or the `pN`'s own program in round-to-nearest.
 
+Without FMA, as for `sin` too: the `pN`, `cr`'s first test and `_in` run in the caller's mode on every finite `x` ([`Mathri/Cos/F64/AnyMode/`](../Mathri/Cos/F64/AnyMode/), kernels in [`Mathri/Sin/F64/AnyMode/NoFma/`](../Mathri/Sin/F64/AnyMode/NoFma/)), with the same bound 336·2<sup>-69</sup>.
+
 ## Without FMA
 
 `mathri_cos_in` has the stages of [`mathri_sin_in` without FMA](sin.md#without-fma) at the entry `k + 64`, from 2<sup>-27</sup> up ([`Mathri/Cos/F64/IN/NoFma/Fn.lean`](../Mathri/Cos/F64/IN/NoFma/Fn.lean)). In its setting, before and now (the M4 cells above are those of the former program):

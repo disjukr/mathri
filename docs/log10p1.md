@@ -105,7 +105,7 @@ or without (`nf`, Dekker's products in place of the FMAs):
       rh = h·LH,  tl = fma(l, LH, ((fms(h, LH, rh) + h·LL) + c·C1h))
 
 **`mathri_log10p1_p0`** (`Mathri.Log10p1.F64.P0.Inst`, the slow path of the program above) returns `x·C1h` below 2<sup>-60</sup>, `RN(rh + tl)` of `smallT` below
-2<sup>-30</sup>, of `mainT` above. It runs behind the rounding-mode guard (round-to-nearest only),
+2<sup>-30</sup>, of `mainT` above. It is proved in round-to-nearest ([other modes](#directed-rounding-modes)),
 and has two programs: without FMA (`log10p1_p0NoFma`), the IR above on `nf`; with FMA
 (`Mathri.Log10p1.F64.P0.Inst.log10p1_p0`, `p0P` in `Mathri/Log10p1/F64/P0/Fn.lean`), `mainP` in
 place of `mainT`: the same steps on the kernel of `log2_p0` ([log2.md](log2.md),
@@ -124,7 +124,7 @@ double-double steps), about 15 cycles shorter. Special values on the words: `±0
 `1.07·2^-26·|log(1 + x)|`; the product by `C` (`|C - 1/ln 10| ≤ 2^-56`) and its rounding keep the
 whole below `1.08·2^-26·|F| ≤ 2^-25·|F| ≤ 2^28·ulp(F)` (`l10p1_64_fast`,
 `Mathri/Log10p1/F64/PnSpec.lean`). Without FMA, the FMA-free fast path of `log_p26` and the
-FMA-free `p0`. It runs behind the rounding-mode guard, as `p0`. Theorems
+FMA-free `p0`. It is proved in round-to-nearest, as `p0`. Theorems
 `Mathri.Log10p1.F64.P28.Gen.p28`, `p28NoFma`: `Log10p1Spec64 fn.run 28`, with no axiom.
 
 **`mathri_log10p1_p5`** (`Mathri/Log10p1/F64/P5/Fn.lean`; with FMA a work version now, as `p4` is faster and closer; the FMA-free one is no longer printed, `P5.NoFma.p5` above replaces it): on the same inputs as
@@ -145,6 +145,8 @@ no axiom. (`2^4` is out of reach: the kernel alone is `8·ulp(log X)`, up to `2^
 ## Directed rounding modes
 
 With FMA and `|x| < 2^1000`, `log10p1` runs another program in the caller's mode ([`Mathri/Log1p/F64/AnyMode/`](../Mathri/Log1p/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), shared by the three functions: the kernel that [`log10_cr`](log.md#directed-rounding-modes) uses there, on `x` itself below 2<sup>-8</sup> and otherwise on `u = 1 + x` rounded, with `(1 + x - u)/u` added to the low part. Below 2<sup>-56</sup> the result comes from `x/ln b` alone. The `pN` return a faithful sum and `cr` the rounded one if its test decides; fewer than 0.2% of the inputs fail, except near exact results. They take the end of `mathri_log10p1_in` that the mode selects, in round-to-nearest.
+
+Without FMA, `log10p1` runs the programs of the caller's mode of [`log1p`](log1p.md#directed-rounding-modes) in base 10 ([`Mathri/Log1p/F64/AnyMode/NoFma/`](../Mathri/Log1p/F64/AnyMode/NoFma/)).
 
 
 ## Error

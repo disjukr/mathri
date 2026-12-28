@@ -32,28 +32,28 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | | All (log-uniform) | 129 / 24.0<br>(119 / 17.0) | 320 / 75.0<br>(160 / 27.6) | 321 / 75.2<br>(160 / 27.6) | 331 / 75.4<br>(162 / 28.3) |
 | `mathri_asinh_cr_x8` | [-π/2, π/2] | 124 / 11.6<br>(167 / 16.8) | 143 / 13.3<br>(213 / 24.2) | 143 / 13.3<br>(213 / 24.2) | 143 / 13.2<br>(214 / 24.3) |
 | | All (log-uniform) | 237 / 29.0<br>(168 / 16.9) | 445 / 54.8<br>(224 / 25.4) | 447 / 55.0<br>(224 / 25.3) | 458 / 54.8<br>(230 / 26.1) |
-| `mathri_asinh_p0` | [-π/2, π/2] | 63.9 / 11.2<br>(90.5 / 23.3) | 90.5 / 19.6<br>(126 / 27.4) | 90.4 / 19.4<br>(126 / 27.5) | 90.5 / 19.6<br>(126 / 27.5) |
-| | All (log-uniform) | 42.9 / 21.3<br>(50.1 / 21.6) | 83.7 / 81.1<br>(77.7 / 25.9) | 83.8 / 81.1<br>(77.7 / 25.9) | 83.8 / 81.1<br>(77.7 / 25.9) |
-| `mathri_asinh_p0_x2` | [-π/2, π/2] | 77.2 / 10.7<br>(91.2 / 16.4) | 98.2 / 13.6<br>(107 / 18.0) | 98.2 / 13.7<br>(107 / 17.9) | 98.2 / 13.7<br>(107 / 18.0) |
-| | All (log-uniform) | 59.3 / 11.3<br>(69.3 / 13.4) | 186 / 84.4<br>(91.0 / 17.3) | 187 / 84.5<br>(90.9 / 17.3) | 186 / 84.4<br>(90.8 / 17.3) |
-| `mathri_asinh_p0_x4` | [-π/2, π/2] | 104 / 10.5<br>(120 / 15.9) | 130 / 14.7<br>(140 / 17.8) | 130 / 14.6<br>(140 / 17.8) | 130 / 14.6<br>(140 / 17.8) |
-| | All (log-uniform) | 92.4 / 10.6<br>(106 / 13.9) | 296 / 69.2<br>(136 / 17.8) | 296 / 68.7<br>(137 / 17.8) | 295 / 68.9<br>(137 / 17.8) |
-| `mathri_asinh_p0_x8` | [-π/2, π/2] | 116 / 10.0<br>(152 / 14.4) | 145 / 12.2<br>(172 / 17.3) | 145 / 12.2<br>(172 / 17.2) | 145 / 12.2<br>(172 / 17.3) |
-| | All (log-uniform) | 119 / 10.8<br>(138 / 13.3) | 377 / 45.2<br>(175 / 17.7) | 374 / 45.1<br>(175 / 17.7) | 375 / 45.1<br>(175 / 17.7) |
-| `mathri_asinh_p3_x2` | [-π/2, π/2] | 82.5 / 8.6<br>(—) | 98.2 / 13.7<br>(—) | 98.2 / 13.7<br>(—) | 98.1 / 13.7<br>(—) |
-| | All (log-uniform) | 64.4 / 12.0<br>(—) | 195 / 88.8<br>(—) | 195 / 89.0<br>(—) | 195 / 88.8<br>(—) |
-| `mathri_asinh_p3_x4` | [-π/2, π/2] | 107 / 9.0<br>(—) | 131 / 15.2<br>(—) | 131 / 15.1<br>(—) | 131 / 15.0<br>(—) |
-| | All (log-uniform) | 94.1 / 11.2<br>(—) | 299 / 69.5<br>(—) | 299 / 69.6<br>(—) | 298 / 69.6<br>(—) |
-| `mathri_asinh_p3_x8` | [-π/2, π/2] | 120 / 8.2<br>(—) | 145 / 12.2<br>(—) | 144 / 12.3<br>(—) | 145 / 12.3<br>(—) |
-| | All (log-uniform) | 131 / 12.0<br>(—) | 384 / 46.1<br>(—) | 386 / 46.0<br>(—) | 386 / 45.9<br>(—) |
-| `mathri_asinh_p26` | [-π/2, π/2] | 58.9 / 7.0<br>(67.0 / 7.6) | 90.7 / 19.3<br>(126 / 27.4) | 90.7 / 19.3<br>(127 / 27.4) | 90.4 / 19.4<br>(127 / 27.4) |
-| | All (log-uniform) | 36.0 / 19.4<br>(39.6 / 19.4) | 79.6 / 77.3<br>(77.8 / 25.9) | 79.6 / 77.2<br>(77.7 / 25.9) | 79.5 / 77.0<br>(77.8 / 25.9) |
-| `mathri_asinh_p26_x2` | [-π/2, π/2] | 72.0 / 6.1<br>(80.8 / 7.2) | 97.3 / 13.5<br>(105 / 17.9) | 97.4 / 13.5<br>(105 / 17.9) | 97.2 / 13.5<br>(105 / 17.9) |
-| | All (log-uniform) | 67.0 / 8.5<br>(72.9 / 9.0) | 195 / 89.3<br>(89.3 / 16.9) | 195 / 88.9<br>(89.3 / 17.0) | 195 / 89.3<br>(89.4 / 17.0) |
-| `mathri_asinh_p26_x4` | [-π/2, π/2] | 93.8 / 6.6<br>(102 / 7.6) | 130 / 14.6<br>(140 / 17.7) | 130 / 14.7<br>(140 / 17.6) | 130 / 14.6<br>(140 / 17.7) |
-| | All (log-uniform) | 92.9 / 6.8<br>(99.0 / 7.7) | 292 / 68.4<br>(136 / 17.5) | 293 / 68.5<br>(136 / 17.4) | 292 / 68.5<br>(137 / 17.5) |
-| `mathri_asinh_p26_x8` | [-π/2, π/2] | 97.0 / 6.5<br>(107 / 7.1) | 145 / 12.3<br>(172 / 17.3) | 145 / 12.2<br>(173 / 17.3) | 145 / 12.2<br>(172 / 17.3) |
-| | All (log-uniform) | 96.9 / 6.4<br>(107 / 7.1) | 356 / 42.0<br>(173 / 17.6) | 356 / 42.2<br>(173 / 17.6) | 355 / 42.2<br>(174 / 17.6) |
+| `mathri_asinh_p0` | [-π/2, π/2] | 63.9 / 11.3<br>(89.5 / 23.2) | 90.1 / 19.4<br>(126 / 27.4) | 90.5 / 19.6<br>(126 / 27.4) | 90.5 / 19.7<br>(126 / 27.4) |
+| | All (log-uniform) | 43.1 / 21.3<br>(50.0 / 21.6) | 83.7 / 81.4<br>(77.7 / 25.9) | 83.3 / 81.1<br>(77.7 / 25.9) | 83.8 / 81.2<br>(77.7 / 25.8) |
+| `mathri_asinh_p0_x2` | [-π/2, π/2] | 77.3 / 10.8<br>(91.2 / 16.4) | 98.2 / 13.7<br>(107 / 18.0) | 98.2 / 13.7<br>(107 / 18.1) | 98.1 / 13.7<br>(107 / 18.0) |
+| | All (log-uniform) | 59.2 / 11.2<br>(69.2 / 13.5) | 188 / 85.2<br>(91.0 / 17.4) | 188 / 85.2<br>(91.3 / 17.4) | 188 / 85.1<br>(91.0 / 17.4) |
+| `mathri_asinh_p0_x4` | [-π/2, π/2] | 104 / 10.5<br>(120 / 15.9) | 130 / 14.6<br>(140 / 17.8) | 130 / 14.7<br>(140 / 17.9) | 130 / 14.7<br>(140 / 17.9) |
+| | All (log-uniform) | 92.4 / 10.6<br>(105 / 13.9) | 294 / 68.8<br>(137 / 17.8) | 296 / 68.8<br>(137 / 17.8) | 295 / 68.8<br>(137 / 17.8) |
+| `mathri_asinh_p0_x8` | [-π/2, π/2] | 115 / 10.1<br>(152 / 14.4) | 145 / 12.2<br>(172 / 17.3) | 145 / 12.2<br>(172 / 17.4) | 145 / 12.2<br>(172 / 17.3) |
+| | All (log-uniform) | 119 / 10.8<br>(138 / 13.3) | 378 / 45.8<br>(175 / 17.8) | 379 / 45.9<br>(175 / 17.8) | 380 / 45.8<br>(175 / 17.7) |
+| `mathri_asinh_p3_x2` | [-π/2, π/2] | 82.5 / 8.6<br>(—) | 98.2 / 13.7<br>(—) | 98.1 / 13.7<br>(—) | 98.2 / 13.6<br>(—) |
+| | All (log-uniform) | 64.9 / 12.0<br>(—) | 197 / 89.6<br>(—) | 197 / 89.6<br>(—) | 197 / 89.5<br>(—) |
+| `mathri_asinh_p3_x4` | [-π/2, π/2] | 107 / 9.1<br>(—) | 131 / 15.1<br>(—) | 131 / 15.0<br>(—) | 131 / 15.2<br>(—) |
+| | All (log-uniform) | 94.0 / 11.2<br>(—) | 299 / 69.5<br>(—) | 299 / 69.6<br>(—) | 299 / 69.7<br>(—) |
+| `mathri_asinh_p3_x8` | [-π/2, π/2] | 120 / 8.3<br>(—) | 145 / 12.3<br>(—) | 145 / 12.2<br>(—) | 145 / 12.2<br>(—) |
+| | All (log-uniform) | 131 / 12.0<br>(—) | 386 / 46.4<br>(—) | 386 / 46.5<br>(—) | 386 / 46.5<br>(—) |
+| `mathri_asinh_p26` | [-π/2, π/2] | 58.9 / 7.0<br>(67.1 / 7.6) | 90.4 / 19.3<br>(127 / 27.2) | 90.3 / 19.4<br>(126 / 27.3) | 90.4 / 19.4<br>(127 / 27.4) |
+| | All (log-uniform) | 35.9 / 19.3<br>(39.7 / 19.4) | 79.5 / 77.3<br>(77.7 / 25.9) | 79.6 / 77.2<br>(77.8 / 25.8) | 79.7 / 77.1<br>(77.7 / 25.9) |
+| `mathri_asinh_p26_x2` | [-π/2, π/2] | 72.0 / 6.2<br>(80.3 / 7.2) | 97.4 / 13.5<br>(105 / 18.0) | 97.5 / 13.4<br>(105 / 18.0) | 97.4 / 13.5<br>(105 / 18.1) |
+| | All (log-uniform) | 67.0 / 8.5<br>(72.8 / 9.1) | 194 / 88.8<br>(89.3 / 17.1) | 194 / 88.8<br>(89.3 / 17.1) | 194 / 88.8<br>(89.4 / 17.1) |
+| `mathri_asinh_p26_x4` | [-π/2, π/2] | 94.2 / 6.6<br>(103 / 7.6) | 130 / 14.6<br>(140 / 17.6) | 130 / 14.6<br>(140 / 17.7) | 130 / 14.6<br>(140 / 17.7) |
+| | All (log-uniform) | 93.0 / 6.8<br>(101 / 7.7) | 292 / 68.7<br>(136 / 17.5) | 292 / 68.7<br>(136 / 17.5) | 292 / 68.6<br>(136 / 17.5) |
+| `mathri_asinh_p26_x8` | [-π/2, π/2] | 97.0 / 6.4<br>(107 / 7.2) | 145 / 12.2<br>(172 / 17.3) | 145 / 12.2<br>(172 / 17.3) | 145 / 12.2<br>(173 / 17.4) |
+| | All (log-uniform) | 96.9 / 6.4<br>(107 / 7.2) | 354 / 41.9<br>(174 / 17.6) | 355 / 41.9<br>(174 / 17.6) | 355 / 41.9<br>(174 / 17.6) |
 | `mathri_asinh_in` | [-π/2, π/2] | 68.3 / 15.9<br>(94.2 / 28.1) | 157 / 157<br>(144 / 37.2) | 157 / 158<br>(144 / 37.2) | 157 / 157<br>(144 / 37.2) |
 | | All (log-uniform) | 55.6 / 25.8<br>(60.8 / 26.9) | 142 / 141<br>(95.7 / 32.9) | 142 / 141<br>(95.7 / 33.0) | 142 / 141<br>(95.6 / 33.0) |
 | `mathri_asinh_in_x2` | [-π/2, π/2] | 82.9 / 15.3<br>(93.0 / 21.0) | 183 / 90.8<br>(124 / 28.9) | 183 / 90.6<br>(124 / 28.8) | 182 / 90.6<br>(124 / 28.9) |
@@ -86,28 +86,28 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | | All (log-uniform) | 88.2 / 12.7<br>(42.9 / 6.5) | 232 / 52.2<br>(88.2 / 13.3) | 233 / 52.2<br>(88.5 / 13.4) | 245 / 53.4<br>(90.6 / 14.4) |
 | `mathri_atanh_cr_x8` | (-1, 1) | 109 / 10.0<br>(149 / 15.0) | 134 / 11.9<br>(191 / 23.4) | 134 / 11.8<br>(191 / 23.3) | 134 / 11.9<br>(192 / 23.5) |
 | | All (log-uniform) | 154 / 18.5<br>(66.6 / 6.4) | 287 / 33.4<br>(137 / 13.4) | 287 / 33.7<br>(137 / 13.3) | 297 / 34.0<br>(143 / 14.4) |
-| `mathri_atanh_p0` | (-1, 1) | 54.0 / 10.5<br>(82.5 / 19.1) | 81.3 / 17.1<br>(115 / 22.8) | 81.1 / 17.1<br>(115 / 22.8) | 81.1 / 17.0<br>(115 / 22.8) |
-| | All (log-uniform) | 7.0 / 4.8<br>(7.8 / 5.0) | 7.8 / 5.8<br>(8.6 / 6.9) | 7.8 / 5.8<br>(8.6 / 6.9) | 7.8 / 5.8<br>(8.6 / 6.9) |
-| `mathri_atanh_p0_x2` | (-1, 1) | 64.6 / 8.6<br>(85.4 / 14.3) | 92.8 / 12.6<br>(97.9 / 15.9) | 92.8 / 12.6<br>(97.9 / 15.9) | 92.8 / 12.6<br>(98.1 / 16.0) |
-| | All (log-uniform) | 10.2 / 3.0<br>(11.2 / 3.2) | 13.9 / 4.4<br>(14.1 / 5.3) | 13.9 / 4.4<br>(14.1 / 5.3) | 13.9 / 4.4<br>(14.1 / 5.4) |
-| `mathri_atanh_p0_x4` | (-1, 1) | 87.5 / 8.7<br>(115 / 14.4) | 124 / 13.2<br>(132 / 16.2) | 124 / 13.2<br>(132 / 16.3) | 124 / 13.2<br>(132 / 16.1) |
-| | All (log-uniform) | 34.7 / 3.7<br>(38.8 / 5.1) | 48.2 / 5.8<br>(49.4 / 7.2) | 48.2 / 5.8<br>(49.4 / 7.2) | 48.0 / 5.8<br>(49.4 / 7.2) |
-| `mathri_atanh_p0_x8` | (-1, 1) | 100 / 8.6<br>(139 / 12.8) | 140 / 11.3<br>(157 / 14.1) | 140 / 11.4<br>(156 / 13.9) | 139 / 11.4<br>(156 / 14.0) |
-| | All (log-uniform) | 52.4 / 4.4<br>(57.8 / 5.0) | 64.9 / 5.7<br>(68.9 / 6.9) | 65.0 / 5.7<br>(69.4 / 6.9) | 64.9 / 5.7<br>(69.1 / 6.8) |
-| `mathri_atanh_p2_x2` | (-1, 1) | 66.2 / 6.5<br>(—) | 92.8 / 12.6<br>(—) | 92.8 / 12.6<br>(—) | 92.9 / 12.6<br>(—) |
-| | All (log-uniform) | 10.3 / 3.0<br>(—) | 13.5 / 4.7<br>(—) | 13.6 / 4.7<br>(—) | 13.6 / 4.7<br>(—) |
-| `mathri_atanh_p2_x4` | (-1, 1) | 89.0 / 7.0<br>(—) | 124 / 13.4<br>(—) | 124 / 13.5<br>(—) | 124 / 13.4<br>(—) |
-| | All (log-uniform) | 35.9 / 4.3<br>(—) | 48.1 / 6.3<br>(—) | 48.2 / 6.4<br>(—) | 48.0 / 6.3<br>(—) |
-| `mathri_atanh_p2_x8` | (-1, 1) | 93.1 / 6.8<br>(—) | 139 / 11.3<br>(—) | 139 / 11.4<br>(—) | 139 / 11.3<br>(—) |
-| | All (log-uniform) | 48.7 / 4.0<br>(—) | 64.7 / 5.7<br>(—) | 64.7 / 5.8<br>(—) | 64.9 / 5.7<br>(—) |
-| `mathri_atanh_p26` | (-1, 1) | 60.1 / 6.3<br>(61.2 / 7.4) | 81.2 / 17.2<br>(115 / 22.7) | 81.1 / 17.2<br>(115 / 22.8) | 81.0 / 17.2<br>(115 / 22.7) |
-| | All (log-uniform) | 6.1 / 4.4<br>(6.2 / 4.4) | 7.9 / 6.9<br>(8.4 / 6.2) | 7.9 / 6.8<br>(8.4 / 6.1) | 7.9 / 6.8<br>(8.4 / 6.1) |
-| `mathri_atanh_p26_x2` | (-1, 1) | 60.3 / 5.2<br>(70.6 / 6.6) | 92.9 / 12.6<br>(99.4 / 16.0) | 92.8 / 12.6<br>(99.3 / 16.0) | 92.8 / 12.6<br>(99.7 / 16.0) |
-| | All (log-uniform) | 7.5 / 2.5<br>(7.9 / 3.5) | 13.9 / 4.4<br>(12.3 / 4.9) | 13.9 / 4.4<br>(12.3 / 4.9) | 13.9 / 4.5<br>(12.3 / 4.9) |
-| `mathri_atanh_p26_x4` | (-1, 1) | 81.4 / 5.6<br>(92.9 / 6.8) | 124 / 13.2<br>(132 / 16.0) | 124 / 13.2<br>(132 / 15.9) | 124 / 13.2<br>(132 / 15.9) |
-| | All (log-uniform) | 29.3 / 3.1<br>(30.5 / 2.7) | 47.8 / 6.0<br>(48.8 / 6.5) | 47.8 / 6.0<br>(48.8 / 6.5) | 47.9 / 6.0<br>(48.8 / 6.5) |
-| `mathri_atanh_p26_x8` | (-1, 1) | 87.4 / 5.7<br>(97.4 / 6.6) | 140 / 11.3<br>(156 / 14.1) | 140 / 11.4<br>(156 / 13.9) | 140 / 11.3<br>(156 / 14.0) |
-| | All (log-uniform) | 37.2 / 3.2<br>(37.4 / 3.4) | 64.9 / 5.7<br>(68.9 / 6.9) | 65.0 / 5.7<br>(69.3 / 6.9) | 65.0 / 5.7<br>(69.4 / 6.9) |
+| `mathri_atanh_p0` | (-1, 1) | 54.0 / 10.5<br>(82.9 / 19.1) | 81.4 / 16.9<br>(115 / 22.7) | 81.3 / 17.0<br>(115 / 22.7) | 81.1 / 16.9<br>(115 / 22.7) |
+| | All (log-uniform) | 7.0 / 4.8<br>(7.8 / 5.0) | 7.8 / 5.8<br>(8.6 / 6.9) | 7.8 / 5.8<br>(8.6 / 6.9) | 7.7 / 5.8<br>(8.6 / 6.9) |
+| `mathri_atanh_p0_x2` | (-1, 1) | 64.7 / 8.6<br>(85.6 / 14.6) | 92.9 / 12.6<br>(97.9 / 15.8) | 92.8 / 12.6<br>(98.1 / 15.9) | 92.8 / 12.6<br>(98.0 / 15.9) |
+| | All (log-uniform) | 10.2 / 3.0<br>(11.2 / 3.2) | 13.9 / 4.4<br>(14.1 / 5.3) | 13.9 / 4.4<br>(14.1 / 5.3) | 13.9 / 4.4<br>(14.1 / 5.3) |
+| `mathri_atanh_p0_x4` | (-1, 1) | 87.5 / 8.7<br>(114 / 14.4) | 124 / 13.2<br>(132 / 16.3) | 124 / 13.2<br>(132 / 16.2) | 124 / 13.2<br>(132 / 16.3) |
+| | All (log-uniform) | 34.7 / 3.7<br>(38.7 / 5.1) | 47.8 / 5.8<br>(49.4 / 7.2) | 48.0 / 5.8<br>(49.3 / 7.2) | 47.8 / 5.8<br>(49.5 / 7.2) |
+| `mathri_atanh_p0_x8` | (-1, 1) | 100 / 8.6<br>(139 / 12.8) | 140 / 11.3<br>(156 / 14.1) | 139 / 11.3<br>(157 / 14.0) | 140 / 11.3<br>(156 / 14.1) |
+| | All (log-uniform) | 52.5 / 4.4<br>(58.4 / 5.0) | 64.9 / 5.7<br>(69.1 / 6.9) | 64.8 / 5.7<br>(69.4 / 6.9) | 64.7 / 5.7<br>(69.6 / 6.9) |
+| `mathri_atanh_p2_x2` | (-1, 1) | 66.2 / 6.5<br>(—) | 92.9 / 12.6<br>(—) | 92.8 / 12.6<br>(—) | 92.9 / 12.5<br>(—) |
+| | All (log-uniform) | 10.2 / 3.0<br>(—) | 13.5 / 4.7<br>(—) | 13.6 / 4.7<br>(—) | 13.6 / 4.7<br>(—) |
+| `mathri_atanh_p2_x4` | (-1, 1) | 89.0 / 7.0<br>(—) | 124 / 13.3<br>(—) | 124 / 13.4<br>(—) | 124 / 13.4<br>(—) |
+| | All (log-uniform) | 36.0 / 4.3<br>(—) | 48.2 / 6.3<br>(—) | 48.0 / 6.3<br>(—) | 48.1 / 6.3<br>(—) |
+| `mathri_atanh_p2_x8` | (-1, 1) | 93.1 / 6.8<br>(—) | 140 / 11.3<br>(—) | 140 / 11.4<br>(—) | 140 / 11.3<br>(—) |
+| | All (log-uniform) | 48.7 / 4.1<br>(—) | 64.9 / 5.7<br>(—) | 64.8 / 5.7<br>(—) | 64.7 / 5.7<br>(—) |
+| `mathri_atanh_p26` | (-1, 1) | 60.1 / 6.3<br>(61.2 / 7.3) | 81.0 / 17.2<br>(115 / 22.8) | 81.1 / 17.2<br>(115 / 22.9) | 81.1 / 17.2<br>(115 / 22.8) |
+| | All (log-uniform) | 6.1 / 4.4<br>(6.2 / 4.4) | 7.9 / 6.8<br>(8.4 / 6.1) | 7.9 / 6.8<br>(8.4 / 6.1) | 7.8 / 6.8<br>(8.4 / 6.1) |
+| `mathri_atanh_p26_x2` | (-1, 1) | 59.8 / 5.2<br>(70.6 / 6.6) | 92.9 / 12.6<br>(99.9 / 16.1) | 92.9 / 12.6<br>(99.6 / 16.1) | 92.8 / 12.6<br>(99.4 / 16.1) |
+| | All (log-uniform) | 7.5 / 2.5<br>(7.9 / 3.5) | 13.9 / 4.4<br>(12.3 / 4.9) | 14.0 / 4.4<br>(12.3 / 4.9) | 13.9 / 4.4<br>(12.3 / 4.9) |
+| `mathri_atanh_p26_x4` | (-1, 1) | 81.8 / 5.5<br>(92.9 / 6.8) | 124 / 13.2<br>(132 / 16.0) | 124 / 13.2<br>(132 / 16.0) | 124 / 13.2<br>(132 / 16.0) |
+| | All (log-uniform) | 29.4 / 3.1<br>(31.2 / 2.7) | 47.6 / 6.0<br>(48.7 / 6.5) | 47.7 / 6.0<br>(48.7 / 6.5) | 47.8 / 6.0<br>(48.8 / 6.5) |
+| `mathri_atanh_p26_x8` | (-1, 1) | 86.9 / 5.7<br>(97.6 / 6.5) | 140 / 11.3<br>(156 / 13.9) | 139 / 11.3<br>(156 / 14.1) | 140 / 11.3<br>(156 / 14.0) |
+| | All (log-uniform) | 37.1 / 3.2<br>(39.2 / 3.4) | 65.1 / 5.7<br>(69.9 / 7.0) | 65.1 / 5.7<br>(69.4 / 6.9) | 64.9 / 5.7<br>(69.4 / 6.9) |
 | `mathri_atanh_in` | (-1, 1) | 59.0 / 14.1<br>(86.0 / 23.7) | 148 / 149<br>(132 / 31.9) | 149 / 149<br>(132 / 31.9) | 149 / 149<br>(132 / 31.9) |
 | | All (log-uniform) | 23.7 / 7.8<br>(24.1 / 8.1) | 106 / 105<br>(26.1 / 9.3) | 106 / 105<br>(26.1 / 9.2) | 106 / 102<br>(26.1 / 9.3) |
 | `mathri_atanh_in_x2` | (-1, 1) | 63.8 / 12.0<br>(87.8 / 18.6) | 167 / 83.9<br>(116 / 25.8) | 167 / 83.9<br>(116 / 25.7) | 167 / 83.9<br>(116 / 25.8) |
@@ -437,11 +437,13 @@ The cubic is within `3·2^-30·|w|` of `log(1 + w)` on the interval of the table
 
 With FMA, `mathri_<f>_p0`, `p1`, `p2`, `p3` and `p26` and their SPMD versions run, in round-down, round-up and round-toward-zero and below a bound on `|x|` read off the word, a program of their own in the caller's mode, with no change of mode (`Mathri.AltMode64`, entries `Asinh.F64.AnyMode.{Asinh,Acosh,Atanh}Inst.<f>_<acc>` of `Mathri.Registry.altModes64`, printed as `mathri_<f>_<acc>_any`); every other input, and round-to-nearest, goes to the name's own program. The bound is `2^25` for `asinh` and `acosh` (`p0`'s `log(2x)` branch needs `lnAddF`'s accuracy, which the directed kernel does not have) and `1` for `atanh`. The programs ([`Mathri/Asinh/F64/AnyMode/`](../Mathri/Asinh/F64/AnyMode/)) keep `p0`'s reductions on the same IR (`asinhTIR`, `acoshTIR`, `atanhTIR`) and replace the logarithm with `lnAddM`: the kernel of `log2_p0` in the caller's mode (`Mathri.Log2.l2mKerB`, [log2.md](log2.md#directed-rounding-modes)), `log`'s product by `log 2` (`lnHeadM`), and the correction of `Mathri.F64.fixDD`, faithful against any `T` within `|T|/2^60` of `log x + c` (`lnAddM_spec` in `LnAdd.lean`; `lnDDM_spec` in `LnDD.lean` for `th + tl` within `T/2^90`).
 
-In a directed mode every rounding of the reductions at most doubles its error, and the steps that are exact in round-to-nearest stay exact: the first step of each Fast2Sum (`Mathri.F64.f2s_first_onGrid`), `x - 1` (`sub1_exact`), `u + u`, `r + r` and `atanh`'s halving. So `th + tl` stays within `T/2^94` of `a + √(1 + a²)` (`asmT_spec`), of `x + √(x² - 1)` (`acmT_spec`) and, for `atanh`, `q + ql` within `t/2^96` of `(1 + a)/(1 - a)` (`atmT_spec`). `asm_spec`, `acm_spec` and `atm_spec` make the programs faithful, and `asinh_alt64_spec`, `acosh_alt64_spec` and `atanh_alt64_spec` give the promises with `p ≥ 0` in every mode. `acosh`'s program also sees `x < 1` and negative `x` (the bound is on `|x|`) and returns a NaN with the invalid flag there, as `p0` (`acm_nan`). The FMA-free programs keep the mode switch.
+In a directed mode every rounding of the reductions at most doubles its error, and the steps that are exact in round-to-nearest stay exact: the first step of each Fast2Sum (`Mathri.F64.f2s_first_onGrid`), `x - 1` (`sub1_exact`), `u + u`, `r + r` and `atanh`'s halving. So `th + tl` stays within `T/2^94` of `a + √(1 + a²)` (`asmT_spec`), of `x + √(x² - 1)` (`acmT_spec`) and, for `atanh`, `q + ql` within `t/2^96` of `(1 + a)/(1 - a)` (`atmT_spec`). `asm_spec`, `acm_spec` and `atm_spec` make the programs faithful, and `asinh_alt64_spec`, `acosh_alt64_spec` and `atanh_alt64_spec` give the promises with `p ≥ 0` in every mode. `acosh`'s program also sees `x < 1` and negative `x` (the bound is on `|x|`) and returns a NaN with the invalid flag there, as `p0` (`acm_nan`). Those of the build without FMA are described below.
 
 In round-down, round-up and round-toward-zero, with FMA, `asinh_p0` goes from 188 / 190 to 101 / 19.8 cycles, `acosh_p0` from 181 / 183 to 91.5 / 20.1 and `atanh_p0` from 178 / 183 to 90.8 / 16.9; `_x8` from 255 / 30.9, 256 / 30.7 and 247 / 29.6 to 146 / 12.3, 150 / 12.8 and 140 / 11.4.
 
 With FMA, `cr` runs one there too (`Mathri.AltDir64`, `Mathri.Asinh.F64.AnyMode.CrInst`, [`CrFn.lean`](../Mathri/Asinh/F64/AnyMode/CrFn.lean)): the same `th + tl` through the kernel that [`log_cr`](log.md#directed-rounding-modes) has for these modes, `log(u + u·d)`, and its rounding test, which gives the rounded value or NaN. Below 2<sup>-8</sup>, `asinh` and `atanh` test `x` plus their odd polynomial. It covers `2^-40 ≤ |x| < 2^1021` for `asinh`, `1 + 2^-16 ≤ x < 2^1021` for `acosh` and `2^-40 ≤ |x| < 1` for `atanh`, and leaves fewer than 0.1% of the inputs there undecided. Those and the rest take the end of `mathri_<f>_in` that the mode selects, in round-to-nearest.
+
+Without FMA, outside round-to-nearest, the three functions run in the caller's mode ([`Mathri/Asinh/F64/AnyMode/NoFma/`](../Mathri/Asinh/F64/AnyMode/NoFma/)): the double-doubles `th + tl` above on Dekker's products, and the FMA-free log kernel on them, `h + l` within `w = v²·wV + |h|·2^-62`. Every `pN` returns it faithfully rounded and `cr` first tries the test of that width, with no axiom; `_in` takes its ends from it, with its integer accurate path where that does not decide.
 
 ### Interval versions
 

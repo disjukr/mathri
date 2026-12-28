@@ -46,6 +46,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
   of `sinc x` relatively, and the one rounding to binary32 gives one of the two neighbours
   (`Mathri.F64.rnd_p0`), subnormal results included.
 
+Outside round-to-nearest, `mathri_sincf_p0` runs `mathri_sincf_p0_any`: `sin x / x` in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Sinc/F32/P0/Any.lean)).
+
 ## The binary64 program
 
 `mathri_sinc_p0` (`Mathri/Special/Sinc/F64/Fn.lean`) is within an ulp on every finite input, with no axiom and no FMA
@@ -66,6 +68,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
   (`Mathri.Special.Sinc.scale_spec`).
 
 There is no `_cr` and no `_in` in either format: they need a search of the hardest cases, which has not been made.
+
+Outside round-to-nearest, for `|x| < 2^900`, `_p0` runs the double-double of `sin` in the caller's mode divided by `x`, within an ulp with no axiom ([`Mathri/Special/Sinc/F64/AnyMode/`](../Mathri/Special/Sinc/F64/AnyMode/)).
 
 ## Tests
 

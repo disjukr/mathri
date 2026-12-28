@@ -21,7 +21,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## What it promises
 
-`mathri_expintf_p0` is within an ulp for every finite binary32 `x ≠ 0` with `Ei(x) < 2^128`, that is `x < 93.2471…`, next to the zero included, and gives `+∞` above (`Mathri.Special.Expint.F32.P0.Gen.p0`). `±0` give `-∞`, `-∞` gives `-0`, `+∞` gives `+∞`, NaN gives NaN. Every name `mathri_expintf_p0`, `_p1`, … runs it. The proof is for round-to-nearest, which the C sets for the call. It uses no axiom but Lean's three. There is no `_cr` or `_in` version: the hard cases have not been searched.
+`mathri_expintf_p0` is within an ulp for every finite binary32 `x ≠ 0` with `Ei(x) < 2^128`, that is `x < 93.2471…`, next to the zero included, and gives `+∞` above (`Mathri.Special.Expint.F32.P0.Gen.p0`). `±0` give `-∞`, `-∞` gives `-0`, `+∞` gives `+∞`, NaN gives NaN. Every name `mathri_expintf_p0`, `_p1`, … runs it. The proof is for round-to-nearest. Outside it, `_p0` runs `mathri_expintf_p0_any`, within an ulp in every rounding mode with no axiom: the same value in binary64 in the caller's mode, rounded to nearest on its words. It uses no axiom but Lean's three. There is no `_cr` or `_in` version: the hard cases have not been searched.
 
 `Ei` is defined as the limit, as `ε → 0⁺`, of the integral over `(-∞, x]` without `(-ε, ε)` (`Mathri.Special.Expint.expintR`).
 

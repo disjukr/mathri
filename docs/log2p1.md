@@ -133,9 +133,8 @@ The program with FMA is a work version now (`p4` is faster and closer), and the 
 ### `mathri_log2p1_p0`
 
 The slow path of `mathri_log2p1_p0`, its whole program before the kernel above: faithful with no axiom, with FMA (`Mathri.Log2p1.F64.P0.Inst.certified`) and its
-FMA-free variant under the same name (`noFma`), a program of its own. Both run in
-round-to-nearest, behind the rounding-mode guard of `mathri_log2_p0` (in another mode the program
-reruns in round-to-nearest and restores the mode): faithful in every mode.
+FMA-free variant under the same name (`noFma`), a program of its own. Both are proved in
+round-to-nearest; for the other modes see [Directed rounding modes](#directed-rounding-modes).
 
 The shell (`Mathri/Log2p1/F64/Shell.lean`), on the word `ux` of `x` and `ax`, that of `|x|`:
 
@@ -183,6 +182,8 @@ below 1, any word): the same flags except the missing inexact at `x = ±2^k` bel
 ## Directed rounding modes
 
 With FMA and `|x| < 2^1000`, `log2p1` runs another program in the caller's mode ([`Mathri/Log1p/F64/AnyMode/`](../Mathri/Log1p/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), shared by the three functions: the kernel that [`log2_cr`](log.md#directed-rounding-modes) uses there, on `x` itself below 2<sup>-8</sup> and otherwise on `u = 1 + x` rounded, with `(1 + x - u)/u` added to the low part. Below 2<sup>-56</sup> the result comes from `x/ln b` alone. The `pN` return a faithful sum and `cr` the rounded one if its test decides; fewer than 0.2% of the inputs fail, except near exact results. They take the end of `mathri_log2p1_in` that the mode selects, in round-to-nearest.
+
+Without FMA, `log2p1` runs the programs of the caller's mode of [`log1p`](log1p.md#directed-rounding-modes) in base 2 ([`Mathri/Log2p1/F64/AnyMode/NoFma/`](../Mathri/Log2p1/F64/AnyMode/NoFma/)).
 
 
 ## Correct rounding

@@ -83,7 +83,7 @@ The path from `7/16` works as follows:
 
 `Ph + Pl` is a double-double, from the shared head `Mathri.F64.hddM`, as in `erf`. Its cell is `(word(a) >> 48) - 0x3fdc`, centered at `c`, with `z = a - c` exact. Every operation rounds in the caller's mode; the program uses no FMA, and serves both ladders.
 
-In the directed modes `MATHRI_RM_ALT64` runs `mathri_erfc_p0_any` (`fixDD` last) below `|x| = 26`, and `mathri_erfc_p0` in round-to-nearest from there on. Beyond `26` the result can be subnormal (from about `26.55`). In round-to-nearest, the final `·2^-600` then rounds a second time, but the result stays faithful. In a directed mode it would not.
+In the directed modes `MATHRI_RM_ALT64` runs `mathri_erfc_p0_any` (`fixDD` last): with FMA below `|x| = 26`, and `mathri_erfc_p0` in round-to-nearest from there on; without FMA on every finite input, faithful within an ulp with no axiom ([`Tail.lean`](../Mathri/Erfc/F64/AnyMode/NoFma/Tail.lean)). Beyond `26` the result can be subnormal (from about `26.55`). In round-to-nearest, the final `·2^-600` then rounds a second time, but the result stays faithful. In a directed mode it would not.
 
 ## Proof
 
@@ -206,10 +206,10 @@ The SPMD versions choose among the first three without a branch and run the big 
 * **`mathri_erfc_in`** (`Mathri.Erfc.F64.IN.Row.Gen`): the same kernel value and range with the neighbour test, its `w` from the constant of the row's rounding test for the sign of `x`, from `|x| = 2^-60` on. Where the ends are those next to `0`, `1` or `2` they are constants (`Mathri.Erfc.erfcInTail`); the other inputs, and those that fail the test, take the program below, `mathri_erfc_in_full`.
 * **`mathri_erfc_p5`** (`Mathri.Erfc.F64.P5.Row.Gen`): the table of `mathri_erfcf_cr` ([erfcf.md](erfcf.md#the-cells-of-_cr)) on the binary64 argument, within `2^-49·erfc x` for `|x| ≥ 2^-30` and `-125/32 < x < 191/64`: the certificates of its cells hold for every real argument. For `-95/16 < x ≤ -125/32` the result is `2 - erfc |x|`, by the big path.
 
-Outside round-to-nearest `_p0` and `_p5` run `mathri_erfc_p0_any` and `mathri_erfc_p5_any` below `|x| = 26`, as before.
+Outside round-to-nearest `_p0` and `_p5` run `mathri_erfc_p0_any` and `mathri_erfc_p5_any`, below `|x| = 26` with FMA and on every finite input without.
 
 ## `mathri_erfc_in`
 
 `mathri_erfc_in` (`Mathri/Erfc/F64/IN/Fn.lean`) gives a strict enclosure of `erfc x`, on the axioms of `erfc_cr` (`erfc_tmd`, and `erf_tmd` for the cells it shares with `erf`), which are on the 54-bit grid and so need no strict counterpart. The tiny, small and big paths share their programs with `erfc_cr` up to the pair `(H, L)` and the bound of Ziv's test (`Mathri.Erfc.csPre`, `cfPre`, `cfPreF`); in place of the test they take `sin_in`'s step (`Mathri.Sin.zStep`) with twice that bound, which gives the truncation of `H + L` and the side of `erfc x`, or sends the input to the accurate path; the big path scales the ends by `2^-K` as `erfc_cr` does. The cold function returns the cell of the 54-bit grid holding `erfc x`, and the ends are its words (`Mathri.F64.cellInW`). `|x| < 2^-55` gives the cell next to `1` on the side of `-x`; from `27.25`, `[+0, 2^-1074]`; up to `-95/16`, `[2 - 2^-52, 2]`; `±0` give `[1, 1]`, `+∞` `[+0, +0]`, `-∞` `[2, 2]`, NaN `[NaN, NaN]`.
 
-This program is the slow path of the one [above](#_p0-_p5-and-_in): `Mathri.Erfc.F64.IN.GenFma`, on the kernels of `erfc_cr` with FMA, and `Mathri.Erfc.F64.IN.Gen` without. The proofs hold in round-to-nearest: the C keeps the rounding-mode guard.
+This program is the slow path of the one [above](#_p0-_p5-and-_in): `Mathri.Erfc.F64.IN.GenFma`, on the kernels of `erfc_cr` with FMA, and `Mathri.Erfc.F64.IN.Gen` without. The proofs hold in round-to-nearest: with FMA the C keeps the rounding-mode guard. Without FMA, outside round-to-nearest, `_in` first runs a program of the caller's mode ([`Mathri/Erfc/F64/AnyMode/NoFma/`](../Mathri/Erfc/F64/AnyMode/NoFma/)): the FMA-free rows of `erfc_cr` for `-95/16 < x < 65/32` as `h + l` with a two-ended test, and the ends next to 0, 1 or 2 outside; where it cannot decide, the guarded program runs.

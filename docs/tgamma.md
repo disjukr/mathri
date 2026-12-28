@@ -121,7 +121,7 @@ The axiom comes from [`tools/tmd_tgammaf_cell.c`](../tools/tmd_tgammaf_cell.c) `
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing. Outside round-to-nearest the `p0` programs run behind the rounding-mode guard, and `_cr` takes the ends of `_in`.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing. Outside round-to-nearest the `p0` programs run behind the rounding-mode guard, without FMA only where [the quick kernel](#the-quick-kernel) does not decide, and `_cr` takes the ends of `_in`.
 
 | Function | Domain | RN | RD | RU | RZ |
 |---|---|---|---|---|---|
@@ -248,4 +248,6 @@ The chain is taken only as far as `n` needs: none for `n = 1`, one product for `
 `mathri_tgamma_in` returns a strict enclosure `[lo, hi]` of `Γ(x)` (`TgammaSpec64In`; `Mathri.Tgamma.F64.IN.Gen.tgamma_in` and `tgamma_inNoFma`, on the same axiom, proved in `Mathri/Tgamma/F64/IN/Spec.lean`), with no `fail` node. Behind [the quick kernel](#the-quick-kernel), the program for every input follows the cases of `_cr`: overflow gives `[max finite, +∞]` or `[-∞, -max finite]`, `x = 1 … 23` give `[(x - 1)!, (x - 1)!]`, the other cases give the ends of the cell of `|Γ(x)|`, and the fast path's test is replaced by one that the whole interval `h + l ± e` lies between two neighbouring binary64s. `±0` give `[±∞, ±∞]`, `+∞` gives `[+∞, +∞]`, the negative integers, `-∞` and NaN NaN.
 
 **Directed modes.** In round-down, round-up and round-toward-zero `mathri_tgamma_cr` returns the end of `mathri_tgamma_in` the mode selects (`Mathri.Dir64` in `Mathri.Registry.dirs64`). The overflow flag is raised above `0x1.573fae561f647p+7` and for `-2^-1024 ≤ x < 2^-1024` (`Mathri.Emit.Library.dirOverflow`).
+
+Without FMA, outside round-to-nearest, [the quick kernel](#the-quick-kernel) runs first in the caller's mode on `-1.59 < x < 2.4` (`|z| ≤ 1/64` there), with `1/x` below 2<sup>-110</sup> and the overflow from 256 on, for `_cr`, `_p0`, `_p3` and `_in` ([`Mathri/Tgamma/F64/AnyMode/NoFma/`](../Mathri/Tgamma/F64/AnyMode/NoFma/)); elsewhere, and where a test fails, they go on as above, behind the mode switch. On AArch64 the x8 versions of the FMA-free `tgamma_p0` and `p3` change the mode at once, so outside round-to-nearest their results may differ in the last place from the narrower widths'.
 

@@ -173,7 +173,7 @@ With FMA and for `|x| < 304`, `mathri_exp10_in` runs the kernel of [`cr`'s first
 
 ## Directed rounding modes
 
-`mathri_exp10_p0` (with and without FMA) runs, in round-down, round-up and round-toward-zero and on `|x| < 300` (read off the word), a program of its own in the caller's mode, with no change of mode (`Mathri.AltMode64`, `Mathri.Registry.altModes64`, `MATHRI_RM_ALT64`); every other input goes to the round-to-nearest program behind the mode switch. That program ([`Mathri/Exp10/F64/AnyMode/`](../Mathri/Exp10/F64/AnyMode/)) is [`exp`'s](exp.md#directed-rounding-modes) with `log10 2` for `log 2`:
+With FMA, `mathri_exp10_p0` runs, in round-down, round-up and round-toward-zero and on `|x| < 300` (read off the word), a program of its own in the caller's mode, with no change of mode (`Mathri.AltMode64`, `Mathri.Registry.altModes64`, `MATHRI_RM_ALT64`); every other input goes to the round-to-nearest program behind the mode switch. That program ([`Mathri/Exp10/F64/AnyMode/`](../Mathri/Exp10/F64/AnyMode/)) is [`exp`'s](exp.md#directed-rounding-modes) with `log10 2` for `log 2`:
 
     s  = fma(x, LG, SH);  k = s - SH                   LG ≈ log2 10: k = n/512, |x/log10 2 - n/512| ≤ 1/511
     z  = fma(k, -L10L, fma(k, -L10H, x))               L10H: log10 2 to 32 bits
@@ -183,7 +183,9 @@ With FMA and for `|x| < 304`, `mathri_exp10_in` runs the kernel of [`cr`'s first
 
 Without FMA, as `exp`'s. `|z| ≤ 1/1698`, `z` within 2<sup>-60</sup> of `x - n·log10 2/512`, `q` within 3·2<sup>-60</sup> of `10^z - 1 + tr`, and `V = t + t·q` within 53·2<sup>-60</sup> of 10<sup>x</sup> (`e10TQ_spec`), which `Mathri.F64.fixR_faithful` turns into a faithful result (`e10Any_spec`, `e10nAny_spec`).
 
-In round-down, round-up and round-toward-zero, `mathri_exp10_cr` takes the end of `mathri_exp10_in` that the mode selects (entry `exp10` of `Mathri.Registry.dirs64`), as the binary64 `exp` does ([exp.md](exp.md#directed-rounding-modes)); without FMA it takes the FMA-free interval version. `mathri_exp10_in` ([`Mathri/Exp10/F64/IN/`](../Mathri/Exp10/F64/IN)) promises a strict enclosure of `10^x` (`Exp10Spec64In`, `Mathri.F64.EnclX`; theorems `Mathri.Exp10.F64.IN.Gen.certified` and `.inNoFma`, each proved on its own). It is `mathri_exp2_in`'s shell and main path on `x·log2 10` (`Fn.lean`), around `mathri_exp10_cr`'s kernel, with one change in front:
+Without FMA, outside round-to-nearest, everything runs in the caller's mode ([`Mathri/Exp10/F64/AnyMode/NoFma/`](../Mathri/Exp10/F64/AnyMode/NoFma/)). Every `pN` runs the program above on `|x| < 300` and the accurate path of `cr` next to the ends of the range, faithful with no axiom. `cr` first tries its rounding test on the FMA-free kernel of the mode, within 27·2<sup>-66</sup> relatively, on `|x| < 307`. `_in` has the two-ended test on that kernel for `2^-56 ≤ |x| < 256` and the exact cases and integer accurate path elsewhere, on `exp10_in_tmd`.
+
+In round-down, round-up and round-toward-zero, `mathri_exp10_cr` takes the end of `mathri_exp10_in` that the mode selects (entry `exp10` of `Mathri.Registry.dirs64`), as the binary64 `exp` does ([exp.md](exp.md#directed-rounding-modes)); without FMA it takes the FMA-free interval version, in the caller's mode. `mathri_exp10_in` ([`Mathri/Exp10/F64/IN/`](../Mathri/Exp10/F64/IN)) promises a strict enclosure of `10^x` (`Exp10Spec64In`, `Mathri.F64.EnclX`; theorems `Mathri.Exp10.F64.IN.Gen.certified` and `.inNoFma`, each proved on its own). It is `mathri_exp2_in`'s shell and main path on `x·log2 10` (`Fn.lean`), around `mathri_exp10_cr`'s kernel, with one change in front:
 
     x an exact integer in 1 … 22:  [10^x, 10^x]
     otherwise:  exp2_in's main path, its fast path from x·log2 10 ≥ -1021 up

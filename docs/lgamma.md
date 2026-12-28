@@ -140,7 +140,7 @@ A work version, which no public name runs: the same binary64 with the last round
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing. Outside round-to-nearest the `p0` programs run behind the rounding-mode guard, and `_cr` takes the ends of `_in`.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing. Outside round-to-nearest the binary64 programs are those of [Directed modes](#interval-version-binary64).
 
 | Function | Domain | RN | RD | RU | RZ |
 |---|---|---|---|---|---|
@@ -251,4 +251,6 @@ The kernels (`FastKer.lean`) are 33 cells of `log Γ(1 + t)` of degree 12 with d
 `mathri_lgamma_in` returns a strict enclosure `[lo, hi]` of `log |Γ(x)|` (`LgammaSpec64In`; `Mathri.Lgamma.F64.IN.Gen.lgamma_in` and `lgamma_inNoFma`, on the same axiom, proved in `Mathri/Lgamma/F64/IN/Spec.lean`), and never fails (`lgInW_nofail`). `1` and `2` give `[+0, +0]`, the poles and `±∞` `[+∞, +∞]`, NaN NaN, and `x` above the overflow threshold `[max finite, +∞]`. Behind [the quick kernel](#the-quick-kernel), it is the program of `_cr` for every input with the fast path's test replaced by one that the whole interval `h + l ± e` lies between two neighbouring binary64s, and the accurate path's cell giving both ends (`Mathri.F64.cellInW`).
 
 **Directed modes.** In round-down, round-up and round-toward-zero `mathri_lgamma_cr` returns the end of `mathri_lgamma_in` the mode selects (`Mathri.Dir64` in `Mathri.Registry.dirs64`), with the overflow flag above `0x1.754d9278b51a7p+1014` (`Mathri.Emit.Library.dirOverflow`).
+
+Without FMA, `_cr`, `_p0` and `_in` first run a program of the caller's mode there, with no axiom ([`Mathri/Lgamma/F64/AnyMode/NoFma/`](../Mathri/Lgamma/F64/AnyMode/NoFma/)): `-log |x|` for `2^-1022 ≤ |x| < 2^-70` and `x·(log x - 1)` for `2^70 ≤ x < 2^880`, as `h + l` within 2<sup>-63</sup> relatively, and for `|x| < 4` the logarithm of the double-double of [`tgamma`'s quick kernel](tgamma.md#the-quick-kernel). `_p0` returns it faithfully rounded, `_cr` tries its rounding test and `_in` a two-ended one. Elsewhere, and where a test fails, they go on behind the mode switch.
 

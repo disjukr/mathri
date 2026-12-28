@@ -38,16 +38,16 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | | All (log-uniform) | 89.8 / 6.9<br>(—) | 90.3 / 7.0<br>(—) | 90.3 / 7.0<br>(—) | 90.3 / 7.0<br>(—) |
 | `mathri_exp2f_cr_cp_x16` | [-π/2, π/2] | 95.8 / 4.2<br>(—) | 96.3 / 4.1<br>(—) | 95.7 / 4.1<br>(—) | 95.3 / 4.1<br>(—) |
 | | All (log-uniform) | 128 / 6.1<br>(—) | 128 / 6.1<br>(—) | 128 / 6.1<br>(—) | 128 / 6.1<br>(—) |
-| `mathri_exp2f_p0` | [-π/2, π/2] | 32.9 / 4.0<br>(35.2 / 7.0) | 37.2 / 8.0<br>(48.1 / 8.0) | 37.2 / 8.0<br>(48.1 / 8.0) | 37.2 / 8.0<br>(48.2 / 8.0) |
-| | All (log-uniform) | 37.2 / 23.1<br>(35.0 / 17.4) | 34.3 / 27.1<br>(42.7 / 17.9) | 34.3 / 27.2<br>(42.6 / 18.0) | 34.3 / 27.2<br>(42.5 / 17.9) |
-| `mathri_exp2f_p0_scalar` | [-π/2, π/2] | 34.3 / 4.0<br>(—) | 37.2 / 8.0<br>(—) | 37.2 / 8.0<br>(—) | 37.2 / 8.0<br>(—) |
-| | All (log-uniform) | 30.4 / 8.3<br>(—) | 34.3 / 27.2<br>(—) | 34.3 / 27.2<br>(—) | 34.3 / 27.2<br>(—) |
-| `mathri_exp2f_p0_x4` | [-π/2, π/2] | 38.5 / 2.1<br>(50.5 / 4.8) | 50.1 / 4.8<br>(65.3 / 7.1) | 50.0 / 4.8<br>(64.2 / 7.2) | 49.7 / 4.8<br>(65.0 / 7.2) |
-| | All (log-uniform) | 53.0 / 6.7<br>(50.9 / 5.0) | 59.2 / 12.2<br>(63.1 / 7.2) | 59.7 / 12.2<br>(63.1 / 7.3) | 59.5 / 12.2<br>(63.2 / 7.3) |
-| `mathri_exp2f_p0_x8` | [-π/2, π/2] | 61.3 / 2.0<br>(74.7 / 4.4) | 90.3 / 4.9<br>(98.2 / 6.8) | 90.2 / 4.9<br>(98.2 / 6.8) | 90.2 / 4.9<br>(98.1 / 6.8) |
-| | All (log-uniform) | 76.4 / 3.8<br>(74.7 / 4.4) | 104 / 7.9<br>(98.1 / 6.8) | 103 / 7.9<br>(98.3 / 6.8) | 103 / 7.9<br>(98.2 / 6.8) |
-| `mathri_exp2f_p0_x16` | [-π/2, π/2] | 63.5 / 2.1<br>(102 / 4.5) | 111 / 5.0<br>(130 / 6.5) | 112 / 5.0<br>(130 / 6.5) | 112 / 5.0<br>(130 / 6.5) |
-| | All (log-uniform) | 78.1 / 3.1<br>(102 / 4.5) | 137 / 6.5<br>(131 / 6.6) | 137 / 6.5<br>(131 / 6.6) | 137 / 6.5<br>(131 / 6.6) |
+| `mathri_exp2f_p0` | [-π/2, π/2] | 32.6 / 4.0<br>(35.2 / 7.0) | 37.2 / 8.0<br>(48.2 / 8.0) | 37.2 / 8.0<br>(48.3 / 8.0) | 37.3 / 8.0<br>(48.2 / 8.0) |
+| | All (log-uniform) | 37.3 / 23.0<br>(35.1 / 17.3) | 34.3 / 27.2<br>(42.5 / 18.0) | 34.2 / 27.2<br>(42.5 / 18.0) | 34.3 / 27.2<br>(42.5 / 17.9) |
+| `mathri_exp2f_p0_scalar` | [-π/2, π/2] | 34.3 / 4.0<br>(35.2 / 7.0) | 37.2 / 8.0<br>(47.1 / 8.0) | 37.2 / 8.0<br>(46.9 / 8.0) | 37.2 / 8.0<br>(47.0 / 8.0) |
+| | All (log-uniform) | 30.3 / 8.4<br>(35.0 / 17.4) | 34.3 / 27.1<br>(35.7 / 11.3) | 34.3 / 27.1<br>(35.6 / 11.3) | 34.4 / 27.2<br>(35.6 / 11.3) |
+| `mathri_exp2f_p0_x4` | [-π/2, π/2] | 37.6 / 2.1<br>(50.4 / 4.8) | 50.1 / 4.8<br>(64.7 / 7.1) | 49.8 / 4.8<br>(64.6 / 7.2) | 50.0 / 4.8<br>(64.8 / 7.1) |
+| | All (log-uniform) | 53.1 / 6.7<br>(50.9 / 5.1) | 59.1 / 12.1<br>(63.1 / 7.3) | 59.7 / 12.1<br>(63.1 / 7.3) | 59.5 / 12.1<br>(63.1 / 7.3) |
+| `mathri_exp2f_p0_x8` | [-π/2, π/2] | 61.3 / 2.0<br>(74.8 / 4.3) | 90.3 / 4.9<br>(98.2 / 6.8) | 90.3 / 4.9<br>(98.1 / 6.8) | 90.3 / 4.9<br>(98.1 / 6.8) |
+| | All (log-uniform) | 76.6 / 3.8<br>(74.7 / 4.4) | 103 / 7.8<br>(98.3 / 6.8) | 104 / 7.8<br>(98.3 / 6.8) | 103 / 7.9<br>(98.3 / 6.9) |
+| `mathri_exp2f_p0_x16` | [-π/2, π/2] | 63.4 / 2.1<br>(102 / 4.5) | 112 / 5.0<br>(128 / 6.5) | 112 / 5.0<br>(129 / 6.5) | 112 / 5.0<br>(130 / 6.5) |
+| | All (log-uniform) | 78.0 / 3.1<br>(102 / 4.6) | 136 / 6.5<br>(131 / 6.7) | 137 / 6.5<br>(131 / 6.7) | 137 / 6.5<br>(131 / 6.7) |
 | `mathri_exp2f_p1` | [-π/2, π/2] | 29.2 / 5.0<br>(—) | 37.2 / 8.0<br>(—) | 37.2 / 8.0<br>(—) | 37.2 / 8.0<br>(—) |
 | | All (log-uniform) | 35.6 / 22.8<br>(—) | 34.3 / 27.2<br>(—) | 34.2 / 27.2<br>(—) | 34.2 / 27.2<br>(—) |
 | `mathri_exp2f_p1_x4` | [-π/2, π/2] | 29.0 / 1.4<br>(—) | 50.5 / 4.8<br>(—) | 50.4 / 4.8<br>(—) | 49.7 / 4.8<br>(—) |
@@ -233,6 +233,8 @@ The previous program ran the kernel of [Programs](#programs) behind the mode swi
 `mathri_exp2f_p1` computes in binary32 arithmetic with FMA; outside round-to-nearest it returns `mathri_exp2f_p0_dir` instead, as `mathri_expf_p1` does `mathri_expf_p0_dir` ([expf.md](expf.md#directed-rounding-modes); theorem `Mathri.Registry.exp2f_p1_any`). With `mathri_exp2f_p0` as the fallback, in round-down the scalar function was 13.9 / 2.6 ns, where the guard's mode switch cost 26.3 / 26.3.
 
 `mathri_exp2f_p0_dir` (`Mathri.Exp2.F32.P0.GenDir`, with FMA or without) is `mathri_exp2f_cr` in the shell of `mathri_expf_p0_dir`, with the thresholds of `exp2f`: `|x| < 128` runs `cr`; otherwise a finite `x ≥ 128` gives `+∞`, `x ≤ -150` gives `+0`, and the rest runs `cr`. `Mathri.Exp2.e2FnGCD_spec` proves it faithful in every mode (theorems `Mathri.Exp2.F32.P0.GenDir.any`, `.noFma_any`), on `cr`'s axiom `Mathri.TMD.exp2f_cell`. On the M4 in the directed modes it takes `p1`, `p6` and `p16` from about 51 / 10 cycles to 38 / 8.0 with FMA, and from 48.5 / 10 to 48.3 / 8.0 without; `_x16` from about 150 / 7.0 to 119–127 / 5.1–5.3 (FMA) and 146 / 6.8 to 135 / 5.8 (FMA-free).
+
+Without FMA the scalar `p0`, `p16` and `p20` run `mathri_exp2f_p0_dir_scalar` outside round-to-nearest instead, the same function with the ends chosen by selects after `cr`'s slow path ([`GenDirScalar.lean`](../Mathri/Exp2/F32/P0/GenDirScalar.lean)), on `exp2f_cell`.
 
 `mathri_exp2f_cr` and its SPMD versions have no rounding-mode guard either: the same program is correctly rounded in each mode ([Correct rounding](#correct-rounding); `Mathri.Registry.crModes32`). `tools/check_c.py` tests them on every input in round-down, round-up and round-toward-zero, the scalar function and the widest SPMD version, against MPFR, and the flags (`tests/exhaustive32.c`). The exceptions are read through a perfect hash of their words (`tools/exhash.py`): a table of keys, and one of the words of their binary64 `z`, which the SPMD versions read only when a lane is an exception.
 

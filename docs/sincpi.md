@@ -57,6 +57,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 It has no FMA, so that both ladders run it.
 
+Outside round-to-nearest, `mathri_sincpif_p0` runs `mathri_sincpif_p0_any`: the sine in binary64 in the caller's mode, from the FMA-free kernel of `mathri_sinpif_p0`, divided by `πx` and rounded to nearest on its words, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Sincpi/F32/P0/Any.lean)).
+
 ## `mathri_sincpif_cr` and `mathri_sincpif_in`
 
 As for `sinhcf` ([sinhc.md](sinhc.md)), both run the binary64 `mathri_sincpi_p0` below on the exact binary64 `x` and

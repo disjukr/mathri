@@ -55,6 +55,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 * Below `-64` a non-integer binary32 is `2^-17` or more from the integers and `|1/Γ(x)| ≥ 2^200`. The sign is that of
   `x - 2M`, `M` the integer nearest to `x/2` (`Mathri/Special/Rgamma/Parity.lean`, exact in binary64).
 
+Outside round-to-nearest, `mathri_rgammaf_p0` runs `mathri_rgammaf_p0_any`: `1/(y·p)` in binary64 in the caller's mode, `y` the kernel of the FMA-free `mathri_tgammaf_p0`, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Rgamma/F32/P0/Any.lean)).
+
 ## The binary64 program
 
 `mathri_rgamma_p2` (`Mathri/Special/Rgamma/F64/Fn.lean`) is within 4 ulp on every finite input, with no axiom
@@ -76,6 +78,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 Neither program has an FMA, so that both ladders run them. There is no `_cr` and no `_in` in either format: they need a
 search of the hardest cases, which has not been made.
+
+Outside round-to-nearest, `_p2` first takes, in the caller's mode, the reciprocal of the double-double of the quick kernel of [`tgamma`](tgamma.md#the-quick-kernel) on `-1.59 < x < 2.4`, with `x` itself below 2<sup>-60</sup> and `+0` from 256 on; other `x` go behind the mode switch ([`Any.lean`](../Mathri/Special/Rgamma/F64/P2/Any.lean)).
 
 ## Tests
 

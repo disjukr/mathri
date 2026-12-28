@@ -162,9 +162,10 @@ positive `x`, inside the shell of `Mathri/Rsqrt/F64/Shell.lean` (the ends of `_c
 root and the quotient each are within `u = 2^-53` relatively, so the result is within `4u/√x` of
 `1/√x` (`Mathri.Rsqrt.chain_err`, shared with `rsqrtf_p2`), that is within `2^2` ulp, since
 `ulp(v) ≥ u·|v|`. No range problem arises (`2^-512 ≤ 1/√x ≤ 2^537`). It uses no FMA, so one program
-serves both ladders. Outside round-to-nearest the name runs `mathri_rsqrt_cr` on every finite
-input (`Mathri.AltMode64`, `Mathri/Rsqrt/F64/CR/Any.lean`: a correctly rounded result is within one
-ulp in every mode), which keeps the cost of the directed modes near `_cr`'s.
+serves both ladders. Outside round-to-nearest the name runs the same square root and quotient
+in the caller's mode, within `2^2` ulp in every mode (`Mathri.AltMode64`, [`Mathri/Rsqrt/F64/AnyMode/NoFma/Fn.lean`](../Mathri/Rsqrt/F64/AnyMode/NoFma/Fn.lean)). Without FMA,
+`_cr` first tries a rounding test on `√y·(1/y)`, `y = x·4^-i`, and its correction, within 2<sup>-65</sup>, and `_in` the two ends of the
+same pair, both in the caller's mode.
 
 ## `mathri_rsqrt_p43`: a bit-trick seed and one Newton step
 

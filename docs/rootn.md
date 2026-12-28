@@ -230,7 +230,7 @@ The axiom `Mathri.TMD.rootnf_tmd` (`Mathri/Rootn/F32/CR/TMD.lean`) is decided by
 
 ### Directed rounding: `mathri_rootnf_in`
 
-Outside round-to-nearest, `rootnf` first runs another program in the caller's mode ([`Mathri/Rootn/F32/AnyMode/`](../Mathri/Rootn/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `2^(log2|x|/n)` on the kernels and with the endings of [`powf`](powf.md#the-interval-versions-and-the-directed-modes), for normal `|x| ≠ 1`. What follows is about the other arguments of `cr`, and the few its test leaves undecided.
+Outside round-to-nearest, `rootnf` (without FMA its `pN` only) first runs another program in the caller's mode ([`Mathri/Rootn/F32/AnyMode/`](../Mathri/Rootn/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `2^(log2|x|/n)` on the kernels and with the endings of [`powf`](powf.md#the-interval-versions-and-the-directed-modes), for normal `|x| ≠ 1`. What follows is about the other arguments of `cr`, and the few its test leaves undecided.
 
 In the directed modes `mathri_rootnf_cr` takes the ends of `mathri_rootnf_in`, a strict enclosure
 `[lo, hi]` of `x^(1/n)` (`RootnSpec32In`, `Mathri.Dir32N`), as `pownf_cr` does. `rootnf_in` runs the
@@ -267,6 +267,8 @@ These `_cr` and `_in` programs are those behind the kernel, with FMA and without
 ## binary64 `_cr` and `_in`
 
 Outside round-to-nearest and with FMA, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Rootn/F64/AnyMode/`](../Mathri/Rootn/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), for normal `x > 0`: the kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes) with `1/n` as a double-double in place of `y`. A negative `x`, and where the test of `cr` does not decide (exact roots among them, but not `n = 1`, which gives `x`), leave the programs below.
+
+Without FMA they do too ([`Mathri/Rootn/F64/AnyMode/NoFma/`](../Mathri/Rootn/F64/AnyMode/NoFma/)), with the FMA-free kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes). On AArch64 the x8 versions of the FMA-free `rootn_cr`, `p0`, `p12` and `p25` change the mode instead, so outside round-to-nearest the results of those `pN` may differ in the last place from the narrower widths'.
 
 The programs behind the kernels, `rootn_cr` (`Mathri/Rootn/F64/CR`) and `rootn_in` (`Mathri/Rootn/F64/IN`), run the
 shell of `rootn_p0` around cores of three tiers, on the word of `|x|` and `n`. `n = 1` returns `|x|`

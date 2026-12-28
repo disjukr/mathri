@@ -43,14 +43,14 @@ On an Apple M4, measured as in [timings.md](timings.md) with the latency chained
 | | All (log-uniform) | 136 / 26.0<br>(143 / 27.3) | 331 / 77.5<br>(179 / 37.4) | 331 / 77.4<br>(179 / 37.3) | 331 / 77.6<br>(179 / 37.3) |
 | `mathri_compoundn_p25_x8` | (0, π/2] × {-4, …, 4} | 125 / 12.3<br>(136 / 13.5) | 199 / 21.9<br>(267 / 31.2) | 198 / 21.9<br>(267 / 31.2) | 199 / 21.9<br>(267 / 31.2) |
 | | All (log-uniform) | 198 / 22.8<br>(212 / 24.4) | 472 / 57.6<br>(311 / 37.2) | 472 / 57.4<br>(311 / 37.3) | 472 / 57.5<br>(311 / 37.4) |
-| `mathri_compoundn_in` | (0, π/2] × {-4, …, 4} | 71.6 / 23.6<br>(97.4 / 36.2) | 167 / 168<br>(194 / 196) | 167 / 168<br>(194 / 196) | 166 / 168<br>(194 / 196) |
-| | All (log-uniform) | 39.7 / 33.4<br>(44.5 / 37.9) | 137 / 138<br>(146 / 148) | 137 / 138<br>(146 / 148) | 137 / 138<br>(145 / 148) |
-| `mathri_compoundn_in_x2` | (0, π/2] × {-4, …, 4} | 114 / 33.6<br>(133 / 43.0) | 217 / 111<br>(235 / 119) | 217 / 110<br>(235 / 119) | 217 / 110<br>(235 / 119) |
-| | All (log-uniform) | 108 / 46.4<br>(116 / 49.8) | 199 / 101<br>(208 / 105) | 199 / 101<br>(208 / 105) | 200 / 101<br>(208 / 105) |
-| `mathri_compoundn_in_x4` | (0, π/2] × {-4, …, 4} | 171 / 31.5<br>(193 / 39.2) | 259 / 64.9<br>(288 / 72.2) | 258 / 64.8<br>(288 / 72.3) | 258 / 64.8<br>(288 / 72.2) |
-| | All (log-uniform) | 197 / 43.4<br>(210 / 46.9) | 293 / 72.9<br>(305 / 76.1) | 291 / 73.1<br>(304 / 76.1) | 292 / 73.0<br>(305 / 76.0) |
-| `mathri_compoundn_in_x8` | (0, π/2] × {-4, …, 4} | 231 / 27.3<br>(294 / 35.5) | 338 / 42.2<br>(404 / 50.5) | 337 / 42.2<br>(404 / 50.4) | 337 / 42.2<br>(405 / 50.4) |
-| | All (log-uniform) | 355 / 44.4<br>(406 / 50.6) | 470 / 58.7<br>(518 / 64.8) | 468 / 58.8<br>(518 / 64.8) | 470 / 58.6<br>(517 / 64.9) |
+| `mathri_compoundn_in` | (0, π/2] × {-4, …, 4} | 71.7 / 23.7<br>(97.3 / 36.1) | 167 / 170<br>(118 / 48.5) | 167 / 169<br>(118 / 48.5) | 167 / 170<br>(118 / 48.4) |
+| | All (log-uniform) | 39.8 / 33.4<br>(44.5 / 37.9) | 137 / 141<br>(49.1 / 33.6) | 137 / 139<br>(49.1 / 33.7) | 138 / 140<br>(49.1 / 33.7) |
+| `mathri_compoundn_in_x2` | (0, π/2] × {-4, …, 4} | 114 / 33.6<br>(134 / 42.8) | 217 / 110<br>(155 / 49.5) | 217 / 110<br>(155 / 49.6) | 217 / 110<br>(155 / 49.5) |
+| | All (log-uniform) | 108 / 46.4<br>(116 / 49.9) | 199 / 100<br>(111 / 43.5) | 199 / 101<br>(110 / 43.5) | 199 / 100<br>(110 / 43.5) |
+| `mathri_compoundn_in_x4` | (0, π/2] × {-4, …, 4} | 170 / 31.5<br>(193 / 39.1) | 259 / 65.0<br>(223 / 48.5) | 258 / 65.1<br>(222 / 48.4) | 259 / 64.9<br>(222 / 48.5) |
+| | All (log-uniform) | 197 / 43.4<br>(211 / 46.8) | 291 / 72.8<br>(189 / 43.7) | 291 / 73.1<br>(190 / 43.9) | 291 / 72.7<br>(189 / 43.7) |
+| `mathri_compoundn_in_x8` | (0, π/2] × {-4, …, 4} | 230 / 27.1<br>(293 / 35.4) | 337 / 42.3<br>(393 / 48.1) | 338 / 42.2<br>(392 / 47.9) | 338 / 42.3<br>(391 / 48.1) |
+| | All (log-uniform) | 357 / 44.6<br>(405 / 50.4) | 471 / 58.9<br>(363 / 44.9) | 470 / 58.8<br>(363 / 45.0) | 471 / 59.1<br>(363 / 44.9) |
 | `mathri_compoundnf_cr` | (0, π/2] × {-4, …, 4} | 37.6 / 16.2<br>(47.7 / 17.7) | 68.8 / 22.5<br>(196 / 196) | 69.0 / 22.5<br>(197 / 197) | 69.0 / 22.6<br>(197 / 197) |
 | | All (log-uniform) | 75.8 / 50.2<br>(91.4 / 60.0) | 73.6 / 58.5<br>(213 / 214) | 73.7 / 58.5<br>(214 / 215) | 73.7 / 58.5<br>(214 / 217) |
 | `mathri_compoundnf_cr_x4` | (0, π/2] × {-4, …, 4} | 113 / 17.1<br>(130 / 19.3) | 148 / 26.9<br>(243 / 61.5) | 148 / 26.9<br>(243 / 61.4) | 148 / 26.9<br>(242 / 61.5) |
@@ -363,6 +363,8 @@ calls to the integer path.
 ### Directed modes
 
 Outside round-to-nearest and with FMA, the `pN` and `cr` first run another program in the caller's mode ([`Mathri/Compoundn/F64/AnyMode/`](../Mathri/Compoundn/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes) on the logarithm of `1 + x`, whose rounding error goes into the low part. It covers `2^-50 ≤ |x| < 2^898` under the limits given there, with `1` for `n = 0` and, in `cr`, the sum `1 + x` for `n = 1`. What follows is about `cr` on the other inputs, and where its test does not decide.
+
+Without FMA they do too ([`Mathri/Compoundn/F64/AnyMode/NoFma/`](../Mathri/Compoundn/F64/AnyMode/NoFma/)), on the FMA-free kernel of [`pow`](pow.md#the-interval-versions-and-the-directed-modes), and also make the sure overflows, underflows and results next to 1 at once. `_in` first takes both ends from that kernel and the error bound of `cr`'s test, and runs the guarded program where it cannot decide.
 
 In round-down, round-up and round-toward-zero `mathri_compoundn_cr` returns the end of
 `mathri_compoundn_in` the mode selects (`Mathri.Dir64N`, `Mathri.Registry.dirs64N`), or aborts

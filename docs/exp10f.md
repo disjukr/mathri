@@ -148,6 +148,8 @@ Without FMA (`Mathri/Exp10/F32/NoFma/`; `Mathri.Exp10.F32.P6.NoFma.certified`, `
 
 Outside round-to-nearest all four run `mathri_exp10f_p0_dir` (`Mathri.Exp10.F32.P0.GenDir`, with FMA or without), with no rounding-mode guard (`MATHRI_RM_ALT`; `Mathri.Registry.exp10f_p7_any`, `exp10f_p16_any` in `altModes32`, `exp10f_p6nf_any`, `exp10f_p16nf_any` in `altModes32NoFma`). That program is `mathri_exp10f_cr` inside the family's ends, the shell of the `p0` programs (`Mathri.Exp2.e2FnGC` in `Mathri/Exp2/F32/AnyMode/CREnds.lean`), with one test in front for the inputs far from the ends:
 
+Without FMA the scalar `p16` and `p20` run `mathri_exp10f_p0_dir_scalar` there instead, the same function with the ends chosen by selects after `cr`'s slow path ([`GenDirScalar.lean`](../Mathri/Exp10/F32/P0/GenDirScalar.lean)), on `exp10f_cell`.
+
     |x| < 37.5:    cr(x) in the caller's mode
     x finite:      x ≥ 0x1.344136p5 → +∞,  x < -0x1.693c6ap5 → +0,  otherwise cr(x)
     x non-finite:  +∞ → +∞, -∞ → +0, NaN → NaN

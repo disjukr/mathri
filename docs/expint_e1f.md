@@ -23,7 +23,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## What it promises
 
-`mathri_expint_e1f_p0` is within an ulp for every finite binary32 `x > 0` (`Mathri.Special.ExpintE1.F32.P0.Gen.p0`); from `x ≈ 99.4` on the result underflows to `+0`. `±0` give `+∞`, `+∞` gives `+0`, and NaN, `-∞` and `x < 0` give NaN. Every name `mathri_expint_e1f_p0`, `_p1`, … runs it. The proof is for round-to-nearest, which the C sets for the call. It uses no axiom but Lean's three. There is no `_cr` or `_in` version: the hard cases have not been searched.
+`mathri_expint_e1f_p0` is within an ulp for every finite binary32 `x > 0` (`Mathri.Special.ExpintE1.F32.P0.Gen.p0`); from `x ≈ 99.4` on the result underflows to `+0`. `±0` give `+∞`, `+∞` gives `+0`, and NaN, `-∞` and `x < 0` give NaN. Every name `mathri_expint_e1f_p0`, `_p1`, … runs it. The proof is for round-to-nearest. Outside it, `_p0` runs `mathri_expint_e1f_p0_any`, within an ulp in every rounding mode with no axiom: the same value in binary64 in the caller's mode, rounded to nearest on its words. It uses no axiom but Lean's three. There is no `_cr` or `_in` version: the hard cases have not been searched.
 
 ## The program
 

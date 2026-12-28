@@ -4,7 +4,7 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ), where `_p0` runs in round-to-nearest behind the rounding-mode guard and `_cr` returns the end of `_in` that the mode selects.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ), see [Directed rounding modes](#directed-rounding-modes).
 
 | Function | Domain | RN | RD | RU | RZ |
 |---|---|---|---|---|---|
@@ -64,14 +64,14 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | | All (log-uniform) | 45.4 / 3.8<br>(45.3 / 3.8) | 143 / 20.4<br>(116 / 15.5) | 141 / 20.3<br>(117 / 15.5) | 143 / 20.4<br>(117 / 15.6) |
 | `mathri_asinpi_p27_x8` | [-1, 1] | 88.8 / 6.4<br>(82.2 / 7.0) | 185 / 17.0<br>(118 / 9.2) | 186 / 16.9<br>(118 / 9.2) | 185 / 17.0<br>(118 / 9.1) |
 | | All (log-uniform) | 57.9 / 4.2<br>(58.4 / 4.2) | 196 / 20.1<br>(167 / 16.5) | 196 / 20.1<br>(167 / 16.6) | 196 / 20.1<br>(167 / 16.7) |
-| `mathri_asinpi_in` | [-1, 1] | 61.1 / 21.1<br>(145 / 65.5) | 148 / 152<br>(184 / 63.8) | 148 / 152<br>(183 / 63.9) | 148 / 152<br>(183 / 63.8) |
-| | All (log-uniform) | 59.6 / 18.5<br>(104 / 66.6) | 143 / 141<br>(105 / 66.8) | 142 / 141<br>(105 / 67.0) | 142 / 141<br>(105 / 66.9) |
-| `mathri_asinpi_in_x2` | [-1, 1] | 85.5 / 21.9<br>(134 / 39.8) | 184 / 92.8<br>(168 / 45.0) | 184 / 93.0<br>(168 / 45.0) | 183 / 92.9<br>(168 / 44.9) |
-| | All (log-uniform) | 57.5 / 17.4<br>(174 / 70.8) | 156 / 78.3<br>(180 / 70.1) | 156 / 78.1<br>(180 / 70.2) | 155 / 78.3<br>(180 / 70.2) |
-| `mathri_asinpi_in_x4` | [-1, 1] | 130 / 22.0<br>(206 / 39.7) | 231 / 58.0<br>(224 / 40.1) | 232 / 58.0<br>(224 / 40.1) | 232 / 58.0<br>(224 / 40.1) |
-| | All (log-uniform) | 110 / 18.7<br>(347 / 83.0) | 202 / 50.2<br>(361 / 87.0) | 203 / 50.2<br>(361 / 87.0) | 203 / 50.1<br>(361 / 86.9) |
-| `mathri_asinpi_in_x8` | [-1, 1] | 192 / 21.1<br>(339 / 38.3) | 309 / 38.3<br>(324 / 36.1) | 309 / 38.2<br>(324 / 36.0) | 309 / 38.2<br>(324 / 36.0) |
-| | All (log-uniform) | 185 / 20.9<br>(681 / 84.8) | 295 / 36.2<br>(700 / 87.1) | 295 / 36.2<br>(700 / 87.3) | 296 / 36.2<br>(700 / 87.0) |
+| `mathri_asinpi_in` | [-1, 1] | 61.2 / 21.1<br>(145 / 65.5) | 148 / 152<br>(183 / 64.0) | 148 / 152<br>(183 / 64.1) | 148 / 152<br>(183 / 64.0) |
+| | All (log-uniform) | 59.6 / 18.5<br>(63.0 / 20.4) | 143 / 141<br>(65.0 / 22.2) | 143 / 141<br>(65.2 / 22.2) | 143 / 140<br>(65.1 / 22.2) |
+| `mathri_asinpi_in_x2` | [-1, 1] | 85.7 / 21.9<br>(137 / 42.0) | 183 / 92.8<br>(171 / 46.3) | 185 / 92.8<br>(171 / 46.1) | 183 / 92.7<br>(171 / 46.2) |
+| | All (log-uniform) | 57.5 / 17.4<br>(65.0 / 19.1) | 156 / 78.3<br>(75.9 / 20.4) | 156 / 78.2<br>(75.9 / 20.4) | 156 / 78.4<br>(75.9 / 20.4) |
+| `mathri_asinpi_in_x4` | [-1, 1] | 130 / 21.9<br>(211 / 41.3) | 232 / 58.1<br>(227 / 41.0) | 232 / 58.0<br>(227 / 40.9) | 232 / 57.9<br>(226 / 40.8) |
+| | All (log-uniform) | 110 / 18.8<br>(121 / 21.2) | 203 / 50.7<br>(137 / 22.5) | 203 / 50.6<br>(137 / 22.4) | 203 / 50.8<br>(137 / 22.4) |
+| `mathri_asinpi_in_x8` | [-1, 1] | 192 / 20.9<br>(348 / 39.7) | 310 / 38.4<br>(331 / 37.6) | 310 / 38.3<br>(330 / 37.6) | 309 / 38.4<br>(330 / 37.6) |
+| | All (log-uniform) | 185 / 20.8<br>(223 / 25.2) | 296 / 36.2<br>(237 / 26.0) | 296 / 36.2<br>(237 / 25.9) | 296 / 36.2<br>(237 / 26.0) |
 
 ### On a cloud x86 machine
 
@@ -152,7 +152,9 @@ The proof is `Mathri.Atanpi.asinpi64CRF_spec` (`Mathri/Atanpi/F64/CR/AsinSpec.le
 
 ## Directed rounding modes
 
-With FMA, `asinpi` runs another program in the caller's mode for `|x| < 1` ([`Mathri/Atanpi/F64/AnyMode/`](../Mathri/Atanpi/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the double-double that [`asin`](atan.md#directed-rounding-modes) has there, times `1/π`. The `pN` return the faithful product, `cr` the rounded one from 2<sup>-1019</sup> on if its test decides, which fails on about 0.4% of the inputs. These and the other `x` take the end of the interval version that the mode selects, in round-to-nearest, as all do without FMA.
+With FMA, `asinpi` runs another program in the caller's mode for `|x| < 1` ([`Mathri/Atanpi/F64/AnyMode/`](../Mathri/Atanpi/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the double-double that [`asin`](atan.md#directed-rounding-modes) has there, times `1/π`. The `pN` return the faithful product, `cr` the rounded one from 2<sup>-1019</sup> on if its test decides, which fails on about 0.4% of the inputs. These and the other `x` take the end of the interval version that the mode selects, in round-to-nearest.
+
+Without FMA, outside round-to-nearest, `asinpi` runs in the caller's mode ([`Mathri/Atanpi/F64/AnyMode/NoFma/`](../Mathri/Atanpi/F64/AnyMode/NoFma/)): the FMA-free double-double of [`asin`](atan.md#directed-rounding-modes) times `1/π`, within 122·2<sup>-69</sup> of the result. The `pN` of `asinpi` are those of `asin` times `1/π`, faithful (`p0`, `p3`) or within 2<sup>20</sup> ulp (`p27`), `cr` first tries its rounding test, and `_in` takes its ends from it, with a double-double of its own for `2^-1018 ≤ |x| < 2^-32`, where `asinpi x` is `x/π` to 2<sup>-65</sup>, and its integer accurate path where that does not decide.
 
 ## `mathri_asinpi_in`
 

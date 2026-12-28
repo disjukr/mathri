@@ -246,7 +246,9 @@ proofs use no table-maker's-dilemma axiom. That of the integer program:
 They need neither the test of `cr` nor its last two degrees. Each has a variant without FMA, the same text with a
 product and a sum for every FMA (`Mathri.F64.ma`), proved with it (`maE`): the rounding of `t` is then
 `2^-53`, which leaves `p0` within one ulp still (0.93 measured, 0.60 with FMA). The other `x`, and every finite
-one outside round-to-nearest (`Mathri.AltMode64`), run the integer program below.
+one outside round-to-nearest (`Mathri.AltMode64`), run the integer program below. Without FMA, outside
+round-to-nearest, `_p15` and `_p24` instead run `_p15`'s table program in the caller's mode on normal `x`, within `2^15` ulp
+([`Mathri/Cbrt/F64/AnyMode/NoFma/Fn.lean`](../Mathri/Cbrt/F64/AnyMode/NoFma/Fn.lean)).
 
 The proof splits as the program does. `Mathri.Cbrt.F64.w_red` (`F64/Red.lean`) is the reduction, whatever the
 polynomial: `∛x = g·(1 + W) = g·(1 + lam)·(1 + V)`, with `(1 + W)³` within `2^-51` of `M·R[j]` and `(1 + V)³` within

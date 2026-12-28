@@ -96,6 +96,8 @@ The scheme is a chain, so the time grows with `|x|`. An asymptotic form for larg
   hash;
 - otherwise the series.
 
+Outside round-to-nearest, `mathri_i0f_p0` and `mathri_i1f_p0` run `…_p0_any`: the series of the `p0` programs in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Mathri/Special/BesselI/F32/P0/Any.lean`](../Mathri/Special/BesselI/F32/P0/Any.lean)).
+
 ## Proof
 
 - **Rounding** (`Mathri.Special.BesselI.horn_err`). All the coefficients and `t` are positive, so nothing cancels:

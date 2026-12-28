@@ -168,7 +168,9 @@ The accurate path (`Mathri/Atanpi/F64/LinAcc.lean`, a straight-line word program
 
 ## Directed rounding modes
 
-With FMA, `atanpi` runs another program in the caller's mode for every finite `x` ([`Mathri/Atanpi/F64/AnyMode/`](../Mathri/Atanpi/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the double-double that [`atan`](atan.md#directed-rounding-modes) has there, times `1/π`. The `pN` return the faithful product, `cr` the rounded one from 2<sup>-1019</sup> on if its test decides, which fails on about 0.4% of the inputs. These and the other `x` take the end of the interval version that the mode selects, in round-to-nearest, as all do without FMA.
+With FMA, `atanpi` runs another program in the caller's mode for every finite `x` ([`Mathri/Atanpi/F64/AnyMode/`](../Mathri/Atanpi/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the double-double that [`atan`](atan.md#directed-rounding-modes) has there, times `1/π`. The `pN` return the faithful product, `cr` the rounded one from 2<sup>-1019</sup> on if its test decides, which fails on about 0.4% of the inputs. These and the other `x` take the end of the interval version that the mode selects, in round-to-nearest.
+
+Without FMA, outside round-to-nearest, `atanpi` runs in the caller's mode ([`Mathri/Atanpi/F64/AnyMode/NoFma/`](../Mathri/Atanpi/F64/AnyMode/NoFma/)): the FMA-free double-double of [`atan`](atan.md#directed-rounding-modes) times `1/π`, within 122·2<sup>-69</sup> of the result. The `pN` return the faithful product, `cr` first tries its rounding test, and `_in` takes its ends from it, and its integer accurate path where that does not decide.
 
 ## `mathri_atanpi_in`
 

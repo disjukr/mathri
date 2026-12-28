@@ -78,7 +78,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`log1pmxf`](exprel.md)** | log(1+x)-x | 48.2ᵖ / 7.7ᵖ | — | `_p0`: 119 / 38.8 | — |  |
 | **[`log_ndtr`](log_ndtr.md)** | log Φ(x) | — | — | `_p5`: 235 / 96.8 | — |  |
 | **[`log_ndtrf`](log_ndtrf.md)** | log Φ(x) | — | — | `_p0`: 204 / 70.4 | — |  |
-| **[`logaddexpf`](logaddexpf.md)** | log(e<sup>x</sup>+e<sup>y</sup>) | — | — | `_p0`: 120 / 44.2 | — | [`logaddexpf_zero`](../Mathri/Special/Logaddexp/F32/P0/TMD.lean#L27) (for `_p0`) |
+| **[`logaddexpf`](logaddexpf.md)** | log(e<sup>x</sup>+e<sup>y</sup>) | — | — | `_p0`: 120 / 43.5 | — | [`logaddexpf_zero`](../Mathri/Special/Logaddexp/F32/P0/TMD.lean#L27) (for `_p0`) |
 | **[`logcoshf`](logcosh.md)** | log(cosh(x)) | 131ˢ / 34.2ˢ | — | `_p0`: 131 / 37.5 | — |  |
 | **[`logistic`](logistic.md)** | 1/(1+e<sup>-x</sup>) | 68.8ᵖ / 12.2ᵖ | — | `_p2`: 79.6 / 12.7 | — |  |
 | **[`logisticf`](logistic.md)** | 1/(1+e<sup>-x</sup>) | 53.1ᵖ / 6.6ᵖ | 105 / 27.1 | `_p0`: 105 / 27.1 | 121 / 29.4 | [`logisticf_cell`](../Mathri/Special/Logistic/F32/CR/TMD.lean#L165) |

@@ -152,9 +152,9 @@ With FMA, `mathri_log10_cr` first runs [the fast path](log.md#the-fast-path-of-c
     rh = h·LH;  t = fma(h, LL, fma(h, LH, -rh));  lo = fma(l, LH, t)       LH + LL ≈ log10 2
     y = rh + lo;  e = (rh - y) + lo;  result y + (e + e)
 
-`fma(h, LH, -rh)` stays exact in any mode (`Mathri.F64.twoProdM'`); the two other roundings cost `2^-52` each (`lg_sumGM`), and `rh + lo` stays within `2^-54 - 2^-60` of `log10 x`, relatively, under which the correction is faithful (`Mathri.F64.fixR_faithful`). The FMA-free `p0` keeps the mode switch. `mathri_log10_p4` and `mathri_log10_p27` (with FMA) run the same program of every mode outside round-to-nearest (`Mathri.Log10.F64.AnyMode.Inst.p4`, `p27`, printed as `mathri_log10_p4_any` and `mathri_log10_p27_any`); without FMA they keep the mode switch.
+`fma(h, LH, -rh)` stays exact in any mode (`Mathri.F64.twoProdM'`); the two other roundings cost `2^-52` each (`lg_sumGM`), and `rh + lo` stays within `2^-54 - 2^-60` of `log10 x`, relatively, under which the correction is faithful (`Mathri.F64.fixR_faithful`). `mathri_log10_p4` and `mathri_log10_p27` (with FMA) run the same program of every mode outside round-to-nearest (`Mathri.Log10.F64.AnyMode.Inst.p4`, `p27`, printed as `mathri_log10_p4_any` and `mathri_log10_p27_any`).
 
-As for `log` ([log.md](log.md#directed-rounding-modes)): in round-down, round-up and round-toward-zero, `mathri_log10_cr` returns the end of `mathri_log10_in` that the mode selects (entry `log10` of `Mathri.Registry.dirs64`), and without FMA the FMA-free interval version's.
+As for `log` ([log.md](log.md#directed-rounding-modes)): in round-down, round-up and round-toward-zero, `mathri_log10_cr` returns the end of `mathri_log10_in` that the mode selects (entry `log10` of `Mathri.Registry.dirs64`), and without FMA the FMA-free interval version's. Without FMA, the `pN`, `cr`'s first test and `_in` are those of [`log`](log.md#directed-rounding-modes) in base 10, in the caller's mode ([`Mathri/Log/F64/AnyMode/NoFma/`](../Mathri/Log/F64/AnyMode/NoFma/)).
 
 ## Tests
 

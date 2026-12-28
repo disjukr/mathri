@@ -67,3 +67,5 @@ the smaller of the two, which meet. With `(a, b) = (1, √(1 - k²))` that is `K
 The factors `1 - k` and `1 + k` keep the relative accuracy near the poles, where `1 - k²` would lose it. The number of
 steps is fixed for the worst `b`, `2^-26.5`. The binary32 program (`Mathri.IR.via64`) runs this one on the binary32
 argument and rounds once.
+
+Outside round-to-nearest, `_p5` runs its own program in the caller's mode, within 32 ulp with no axiom ([`AnyMode/NoFma.lean`](../Mathri/Special/CompEllint1/F64/AnyMode/NoFma.lean)).

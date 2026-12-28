@@ -27,7 +27,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## The program
 
-One program (`Mathri.Special.Erfcx.ecFn`), without FMA, serves every target. It is proved in round-to-nearest, which the C sets for the call. It calls the bodies of `mathri_exp_p0` and `mathri_erfc_p0`, both without FMA:
+One program (`Mathri.Special.Erfcx.ecFn`), without FMA, serves every target. It is proved in round-to-nearest. A second FMA-free program, within 8 ulp in every rounding mode with no axiom ([`Mathri/Special/Erfcx/F64/P3/NoFma.lean`](../Mathri/Special/Erfcx/F64/P3/NoFma.lean)), is what `mathri_erfcx_p3` runs without FMA, and outside round-to-nearest with FMA. It calls the bodies of `mathri_exp_p0` and `mathri_erfc_p0`, both without FMA:
 
 | x | result |
 |---|---|

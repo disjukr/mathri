@@ -7,9 +7,9 @@
 
 NaN gives NaN. ISO C has none of the four. They are stated in `Mathri/Special/Exprel/Real.lean`, their promises in `Mathri/Special/Exprel/Promise.lean`.
 
-`_p0` in binary32: within one ulp in round-to-nearest, which the guard sets in the other modes, with no axiom. `log1mexpf` also has `_cr`, correctly rounded in every mode, and `_in`, on the axiom `Mathri.TMD.log1mexpf_cell`. The others have neither: no search of their hardest cases was made. `sqrt1pm1` is exact at thousands of inputs (`x = k² - 1` and more), and `exprel`, `log1pmx` and `sqrt1pm1` lie next to points of the grid near `0`, so a search would need a treatment of its own for each.
+`_p0` in binary32: within one ulp in round-to-nearest with no axiom. Outside it, `exprelf`, `log1pmxf` and `sqrt1pm1f` run programs in binary64 in the caller's mode (`mathri_<f>_p0_any`), rounded to nearest on their words and within one ulp in every mode; for the others the guard sets round-to-nearest. `log1mexpf` also has `_cr`, correctly rounded in every mode, and `_in`, on the axiom `Mathri.TMD.log1mexpf_cell`. The others have neither: no search of their hardest cases was made. `sqrt1pm1` is exact at thousands of inputs (`x = k² - 1` and more), and `exprel`, `log1pmx` and `sqrt1pm1` lie next to points of the grid near `0`, so a search would need a treatment of its own for each.
 
-In binary64, in round-to-nearest, with no axiom: `sqrt1pm1` from `_p2` on (within 2<sup>2</sup> ulp), `exprel` and `log1mexp` from `_p3` on (within 2<sup>3</sup> ulp). There is no binary64 `log1pmx`: near `0` it needs a long certified series, since `log(1 + x) - x` cancels up to all 53 bits.
+In binary64, in round-to-nearest, with no axiom: `sqrt1pm1` from `_p2` on (within 2<sup>2</sup> ulp), `exprel` and `log1mexp` from `_p3` on (within 2<sup>3</sup> ulp). Outside round-to-nearest, `sqrt1pm1` `_p2` runs a program of the caller's mode, within 4 ulp. There is no binary64 `log1pmx`: near `0` it needs a long certified series, since `log(1 + x) - x` cancels up to all 53 bits.
 
 ## Timings
 
@@ -53,14 +53,14 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | | All (log-uniform) | 418 / 47.9<br>(418 / 47.6) | 533 / 65.7<br>(533 / 65.3) | 534 / 65.5<br>(535 / 65.6) | 544 / 66.5<br>(545 / 66.7) |
 | `mathri_log1mexpf_cr_x16` | [-π/2, 0) | 1053 / 64.7<br>(1050 / 64.5) | 1181 / 73.2<br>(1179 / 73.1) | 1179 / 73.2<br>(1181 / 73.2) | 1192 / 73.6<br>(1193 / 73.7) |
 | | All (log-uniform) | 961 / 59.0<br>(961 / 59.0) | 1090 / 67.6<br>(1088 / 67.5) | 1088 / 67.6<br>(1091 / 67.7) | 1102 / 68.0<br>(1099 / 68.0) |
-| `mathri_log1mexpf_p0` | [-π/2, 0) | 168 / 55.5<br>(168 / 55.5) | 249 / 250<br>(251 / 252) | 250 / 250<br>(251 / 252) | 250 / 250<br>(251 / 252) |
-| | All (log-uniform) | 61.0 / 29.6<br>(60.3 / 29.4) | 152 / 151<br>(151 / 153) | 151 / 151<br>(151 / 153) | 151 / 152<br>(151 / 153) |
-| `mathri_log1mexpf_p0_x4` | [-π/2, 0) | 194 / 38.5<br>(194 / 38.5) | 281 / 70.8<br>(281 / 70.9) | 281 / 70.8<br>(281 / 70.7) | 281 / 70.9<br>(281 / 70.9) |
-| | All (log-uniform) | 190 / 35.9<br>(190 / 35.7) | 269 / 68.2<br>(269 / 68.2) | 269 / 68.4<br>(270 / 68.4) | 269 / 68.2<br>(269 / 68.4) |
-| `mathri_log1mexpf_p0_x8` | [-π/2, 0) | 291 / 31.4<br>(291 / 31.4) | 384 / 46.9<br>(385 / 46.9) | 384 / 46.9<br>(384 / 46.8) | 385 / 46.9<br>(385 / 46.8) |
-| | All (log-uniform) | 375 / 41.9<br>(374 / 42.0) | 479 / 58.9<br>(479 / 58.9) | 478 / 58.8<br>(479 / 58.8) | 480 / 58.9<br>(479 / 58.9) |
-| `mathri_log1mexpf_p0_x16` | [-π/2, 0) | 563 / 34.5<br>(563 / 34.3) | 674 / 41.2<br>(673 / 41.6) | 674 / 41.4<br>(671 / 41.4) | 675 / 41.7<br>(672 / 41.5) |
-| | All (log-uniform) | 786 / 48.1<br>(790 / 48.3) | 897 / 55.9<br>(901 / 55.9) | 901 / 56.0<br>(899 / 56.0) | 901 / 55.9<br>(900 / 56.0) |
+| `mathri_log1mexpf_p0` | [-π/2, 0) | 168 / 55.5<br>(168 / 55.5) | 250 / 250<br>(250 / 250) | 250 / 250<br>(250 / 251) | 250 / 250<br>(250 / 250) |
+| | All (log-uniform) | 60.8 / 29.4<br>(60.8 / 29.4) | 151 / 153<br>(151 / 152) | 151 / 151<br>(151 / 151) | 151 / 151<br>(151 / 151) |
+| `mathri_log1mexpf_p0_x4` | [-π/2, 0) | 193 / 38.4<br>(194 / 38.5) | 280 / 70.9<br>(281 / 70.8) | 281 / 71.0<br>(281 / 70.9) | 281 / 70.9<br>(280 / 70.8) |
+| | All (log-uniform) | 190 / 35.7<br>(190 / 35.7) | 270 / 68.2<br>(269 / 68.2) | 270 / 68.3<br>(269 / 68.3) | 270 / 68.2<br>(269 / 68.2) |
+| `mathri_log1mexpf_p0_x8` | [-π/2, 0) | 291 / 31.4<br>(291 / 31.4) | 385 / 46.9<br>(385 / 46.8) | 385 / 47.0<br>(385 / 46.9) | 384 / 46.9<br>(385 / 46.9) |
+| | All (log-uniform) | 374 / 42.0<br>(374 / 41.9) | 479 / 58.7<br>(479 / 58.9) | 479 / 58.8<br>(479 / 58.9) | 478 / 58.7<br>(478 / 58.7) |
+| `mathri_log1mexpf_p0_x16` | [-π/2, 0) | 565 / 34.2<br>(563 / 34.2) | 669 / 41.3<br>(672 / 41.3) | 672 / 41.4<br>(674 / 41.4) | 674 / 41.5<br>(673 / 41.6) |
+| | All (log-uniform) | 787 / 48.3<br>(788 / 48.3) | 898 / 55.9<br>(900 / 56.0) | 899 / 55.9<br>(900 / 56.1) | 899 / 55.9<br>(903 / 56.0) |
 | GSL `gsl_sf_log1pmx` | (-1, π/2] | 111 / 45.4 | 111 / 44.4 | 111 / 44.9 | 111 / 44.9 |
 | | All (log-uniform) | 95.0 / 27.2 | 94.9 / 28.1 | 95.3 / 28.1 | 95.0 / 28.1 |
 | pxfm `f_log1pmxf` | (-1, π/2] | 48.2 / 7.7 | 48.3 / 7.7 | 48.3 / 7.7 | 48.3 / 7.7 |

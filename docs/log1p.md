@@ -251,6 +251,8 @@ in place of midpoints, checked by `tools/tmd_log1p64.c in` on the same inputs:
 
 With FMA and `|x| < 2^1000`, `log1p` runs another program in the caller's mode ([`Mathri/Log1p/F64/AnyMode/`](../Mathri/Log1p/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)), shared by the three functions: the kernel that [`log_cr`](log.md#directed-rounding-modes) uses there, on `x` itself below 2<sup>-8</sup> and otherwise on `u = 1 + x` rounded, with `(1 + x - u)/u` added to the low part. Below 2<sup>-56</sup> the result comes from `x/ln b` alone. The `pN` return a faithful sum and `cr` the rounded one if its test decides; fewer than 0.2% of the inputs fail, except near exact results. They take the end of `mathri_log1p_in` that the mode selects, in round-to-nearest.
 
+Without FMA, outside round-to-nearest, the three functions run in the caller's mode on every `x` ([`Mathri/Log1p/F64/AnyMode/NoFma/`](../Mathri/Log1p/F64/AnyMode/NoFma/)): the FMA-free kernel of [`log`](log.md#directed-rounding-modes) on the same arguments, `p0`'s polynomial below 2<sup>-8</sup>. The `pN` return a faithful sum, `cr` first tries its rounding test, and `_in` takes its ends from the same `h + l`, with its integer accurate paths where that does not decide.
+
 
 ## Theorems
 

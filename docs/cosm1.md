@@ -46,6 +46,8 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 `2^9` binary64 ulp on every finite input, however large. The product is then within `2^-38` relatively, and the
 one rounding to binary32 gives one of the two neighbours (`Mathri.F64.rnd_p0`), subnormal results included.
 
+Outside round-to-nearest, `mathri_cosm1f_p0` runs `mathri_cosm1f_p0_any`: `-2 sin²(x/2)` in binary64 in the caller's mode (`-x²/2` for tiny `x`), rounded to nearest on its words, within an ulp in every mode with no axiom ([`Mathri/Special/Cosm1/F32/P0/Any.lean`](../Mathri/Special/Cosm1/F32/P0/Any.lean)).
+
 ## The binary64 program
 
 `mathri_cosm1_p0` (`Mathri/Special/Cosm1/F64/Fn.lean`) is within an ulp on every finite input, with no axiom and no FMA

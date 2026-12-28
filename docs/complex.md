@@ -11,10 +11,10 @@ The least `N` each has (every larger one exists as well), with its timing as in 
 | `cacosh` | 112ᵃ / 36.4ᵃ | `_pe0`: 162 / 78.3 | 203ᵃ / 144ˢ | `_pe4`: 157 / 75.2 |
 | `cacospi` | — | `_pe0`: 168 / 80.2 | — | `_pe4`: 161 / 76.0 |
 | `casin` | 123ᵃ / 56.7ᵃ | `_pe0`: 170 / 82.6 | 177ˢ / 117ˢ | `_pe4`: 161 / 76.3 |
-| `casinh` | 120ᵃ / 58.5ᵃ | `_pe0`: 170 / 82.1 | 200ˢ / 138ˢ | `_pe4`: 160 / 76.5 |
+| `casinh` | 120ᵃ / 58.5ᵃ | `_pe0`: 170 / 82.1 | 200ˢ / 138ˢ | `_pe4`: 160 / 76.9 |
 | `casinpi` | — | `_pe0`: 174 / 82.4 | — | `_pe4`: 165 / 76.6 |
 | `catan` | 105ᵃ / 52.8ᵃ | `_pe0`: 89.0 / 38.5 | 137ᵐ / 79.8ᵐ | `_pe4`: 96.4 / 53.2 |
-| `catanh` | 99.1ᵃ / 45.3ᵃ | `_pe0`: 91.0 / 38.6 | 136ᵐ / 78.1ᵐ | `_pe4`: 86.7 / 41.7 |
+| `catanh` | 99.1ᵃ / 45.3ᵃ | `_pe0`: 91.0 / 38.6 | 136ᵐ / 78.1ᵐ | `_pe4`: 86.6 / 42.0 |
 | `catanpi` | — | `_pe0`: 92.1 / 38.3 | — | `_pe4`: 101 / 53.8 |
 | `ccompoundn` | — | `_pn0k`: 151 / 93.8 | — | `_pn5k`: 147 / 92.7 |
 | `ccos` | 116ᵃ / 43.3ᵃ | `_pe0`: 68.8 / 44.2 | 89.4ˢ / 44.4ᵃ | `_pe3`: 61.0 / 43.5 |
@@ -39,7 +39,7 @@ The least `N` each has (every larger one exists as well), with its timing as in 
 | `crootn` | — | `_pe0`: 110 / 55.4 | — | `_pe4`: 152 / 113 |
 | `crsqrt` | — | `_pe0`: 105 / 19.8 | — | `_pe3`: 119 / 35.5 |
 | `csin` | 119ᵃ / 42.6ᵃ | `_pe0`: 69.8 / 44.1 | 88.6ˢ / 43.8ᵃ | `_pe3`: 61.2 / 43.3 |
-| `csinh` | 114ᵃ / 42.7ᵃ | `_pe0`: 70.0 / 44.1 | 87.6ˢ / 43.5ᵃ | `_pe3`: 61.2 / 43.2 |
+| `csinh` | 114ᵃ / 42.7ᵃ | `_pe0`: 70.0 / 44.1 | 87.6ˢ / 43.5ᵃ | `_pe3`: 61.2 / 43.4 |
 | `csinpi` | — | `_pe0`: 87.3 / 59.3 | — | `_pe4`: 89.4 / 62.0 |
 | `csqrt` | 48.1ᵃ / 8.2ᵃ | `_pe0`: 86.9 / 15.1 | 56.1ᵃ / 7.3ᵃ | `_pe2`: 64.1 / 8.6 |
 | `ctan` | 124ᵃ / 37.7ᵃ | `_pe0`: 80.4 / 46.6 | 123ᵃ / 39.6ᵃ | `_pe4`: 71.0 / 37.1 |
@@ -60,7 +60,7 @@ The suffix of a name says how its error is measured, and is never the `_pN` of t
 
 Where a value that near would be beyond the largest finite one, the part may be an infinity.
 
-MPC rounds the two parts in two modes. Here there is one, the current rounding mode, for both. The bounds hold in every mode; the programs compute in round-to-nearest and restore the mode.
+MPC rounds the two parts in two modes. Here there is one, the current rounding mode, for both. The bounds hold in every mode. Outside round-to-nearest `csqrt`, `cexp`, `csin`, `ccos`, `csinh` and `ccosh` in both formats, and the binary64 `ctan`, `ctanh`, `casin`, `cacos`, `casinh`, `cacosh`, `catan` and `catanh`, compute in the caller's mode (`alts` in [`Mathri/Complex/Registry.lean`](../Mathri/Complex/Registry.lean)), with FMA or without; the other functions compute in round-to-nearest and restore the mode. Some arguments of the former do so too: in binary64, those of `cexp`, `csin`, `ccos`, `csinh` and `ccosh` for which the argument `t` of the exponential has `709 < |t| ≤ 1500`, those of `ctan` and `ctanh` with `|t| ≥ 2^1022`, and those the programs of the six inverse functions leave undecided.
 
 There is no `_cr`. Its proof would need the inputs whose real or imaginary part lies nearest to a rounding boundary, over pairs of arguments: 2<sup>64</sup> of them in binary32, and no published search covers any of these functions.
 

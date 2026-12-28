@@ -27,7 +27,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## The program
 
-One program (`Mathri/Special/Dawson/F64/Fn.lean`), without FMA, serves every target. It is proved in round-to-nearest, which the C sets for the call. It is the kernel of `dawsonf` with the same tables, on `a = |x|`:
+One program (`Mathri/Special/Dawson/F64/Fn.lean`), without FMA, serves every target. It is proved in round-to-nearest; outside it, `_p4` runs the same program in the caller's mode, within 16 ulp with no axiom ([`Mathri/Special/Dawson/F64/AnyMode/NoFma.lean`](../Mathri/Special/Dawson/F64/AnyMode/NoFma.lean)). It is the kernel of `dawsonf` with the same tables, on `a = |x|`:
 
     a < 2^-27:              y = x
     2^-27 ≤ a < 7/16:       y = a·Q(a·a)               13 terms of the series

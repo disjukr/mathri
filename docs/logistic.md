@@ -128,6 +128,8 @@ All of them are compositions of the binary64 `e^x` (`E`), `log(1 + x)` (`L`) and
 
 There is no search of the hardest cases, so no `_cr` and no `_in`. A `_p0` needs the quotients and `1 + e^x` as double-doubles, on the kernels `Mathri.Exp.efnKer64` and `Mathri.Log1p.lnAddD`.
 
+Outside round-to-nearest, the binary64 `logistic` `_p2` and `logit` `_p2` run programs of the caller's mode, within 4 ulp with no axiom ([`Mathri/Special/Logistic/F64/AnyMode/`](../Mathri/Special/Logistic/F64/AnyMode/)): `logistic` from the FMA-free kernel of `exp`, and `logit` as `log` of the quotient `x/(1 - x)` corrected for its rounding, with its series next to 1/2.
+
 ## Tests
 
 `tests/ext_logistic.c` (`tools/check_ext.py`): the public names against MPFR in the four modes, scalar and SPMD, with and without FMA: 11781060 results in each build for the binary32 functions, 18936736 with the binary64 ones.

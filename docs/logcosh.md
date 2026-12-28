@@ -37,6 +37,8 @@ Every finite input has a finite result. `±0` gives `+0`, `±∞` gives `+∞`, 
 
 `log(cosh a)` itself would cancel near `0`, where the result is about `a²/2`. Here every step is relatively accurate, down to `a = 2^-149`: the kernel is within `2^-25` relatively (`Mathri.Special.Gd.lcK_spec`).
 
+Outside round-to-nearest, `mathri_logcoshf_p0` runs `mathri_logcoshf_p0_any`: the kernel in binary64 in the caller's mode, within 2<sup>-25</sup> relatively, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Mathri/Special/Logcosh/F32/P0/Any.lean`](../Mathri/Special/Logcosh/F32/P0/Any.lean)).
+
 ## Tests
 
 `tests/ext_logcosh.c` compares the function with MPFR (`tools/check_ext.py`).

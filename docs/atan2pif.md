@@ -115,7 +115,7 @@ The `_x4` programs and `_in` have not changed there.
 
 The products of the test lie below and above `v` (`ziv_pass'`), and the gate is `atan2f_in`'s (`gate_enclX`; `Mathri/Atanpi/F32/Atan2Fast.lean`). `_p0` is faithful with no axiom: `RN32` of a binary64 within `2^-25` (relative) of `v` (`Mathri.F32.NearLast.faithful`, `Mathri/Atanpi/F32/P0/Atan2Gen.lean`).
 
-`_p0`, `_cr` and `_in` here have no FMA: they are the SPMD programs of the build without it, and its `_in`. With FMA `_p0` and `_in` run on the [rows](#rows), and the scalar `_p0` and `_cr` do in both builds. Outside round-to-nearest `_p0` runs itself in round-to-nearest (the rounding-mode guard, `MATHRI_RM_RETRY2`), so it is faithful in every mode, and `_cr` takes the end of `_in` that the mode selects (`atan2pif` in `Mathri.Registry.dirs32Of2`).
+`_p0`, `_cr` and `_in` here have no FMA: they are the SPMD programs of the build without it, and its `_in`. With FMA `_p0` and `_in` run on the [rows](#rows), and the scalar `_p0` and `_cr` do in both builds. Outside round-to-nearest `_p0` runs the program of [Directed rounding modes](#directed-rounding-modes), and `_cr`, where that does not decide, takes the end of `_in` that the mode selects (`atan2pif` in `Mathri.Registry.dirs32Of2`).
 
 ## The `_pN` programs
 
@@ -135,8 +135,8 @@ The names below are those of the SPMD versions, with FMA and without. They are t
 | `mathri_atan2pif_p2` | the FMA-free `mathri_atan2f_p0` (`N = 0`) | 2 | no |
 
 (`Mathri/Atanpi/F32/P6/Atan2Gen.lean`, `P3/Atan2Gen.lean`, `P13/Atan2NoFma.lean`,
-`P2/Atan2NoFma.lean`.) They use no axiom and run themselves in round-to-nearest in the other modes
-(the rounding-mode guard), as `_p0`.
+`P2/Atan2NoFma.lean`.) They use no axiom and run the programs of
+[Directed rounding modes](#directed-rounding-modes) in the other modes, as `_p0`.
 
 ## The fallback
 
@@ -167,7 +167,9 @@ The axiom `Mathri.TMD.atan2pif_tmd` (`Mathri/Atanpi/F32/CR/Atan2TMD.lean`) says 
 
 ## Directed rounding modes
 
-Outside round-to-nearest, `atan2pif` first runs another program in the caller's mode ([`Mathri/Atanpi/F32/AnyMode/`](../Mathri/Atanpi/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the angle in binary64 within 2<sup>-48</sup> of it, relatively, plus 2<sup>-47</sup> (`Mathri.Atan2.Any.tM_spec`), times `1/π`. The `pN` round it, with FMA or without. `cr`, with FMA, returns it if both ends of the error round to one value; otherwise, and for zeros, infinities and results below 2<sup>-125</sup>, it takes the end of the interval version that the mode selects.
+Outside round-to-nearest, `atan2pif` first runs another program in the caller's mode ([`Mathri/Atanpi/F32/AnyMode/`](../Mathri/Atanpi/F32/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the angle in binary64 within 2<sup>-48</sup> of it, relatively, plus 2<sup>-47</sup> (`Mathri.Atan2.Any.tM_spec`), times `1/π`. The `pN` round it, with FMA or without. `cr` returns it if both ends of the error round to one value; otherwise, and for zeros, infinities and results below 2<sup>-125</sup>, it takes the end of the interval version that the mode selects.
+
+Without FMA, `_in` first takes the binary32 cell of that angle and its error bound, in the caller's mode.
 
 
 ## The interval version with FMA

@@ -67,3 +67,5 @@ The binary64 bound is far from what the program does. The proof charges a relati
 `2.6·δ` in its defect (`defR_perturb`), at the weight `2^j` of the pair: about `2060·2^-53` for the sum, and up to 26
 times that after the factor `K` (`eV_rel`). In truth the effect of `δ` is proportional to `aⱼ - bⱼ`, which vanishes
 quadratically: over two million arguments the largest error seen was about 12 ulp, near `±1`, where `1 - W` cancels.
+
+Outside round-to-nearest, `_p16` runs its own program in the caller's mode, within `2^16` ulp with no axiom ([`AnyMode/NoFma.lean`](../Mathri/Special/CompEllint2/F64/AnyMode/NoFma.lean)).

@@ -166,6 +166,8 @@ Against CORE-MATH's `cr_exp2m1`, MPFR deciding any disagreement (none): the 4816
 
 With FMA and `|x| < 1021`, `exp2m1` first runs the program of [`expm1`](expm1.md#directed-rounding-modes) in the caller's mode, on `x·ln 2` as a double-double and with the kernel of `exp2_cr` ([`Mathri/Exp2m1/F64/AnyMode/`](../Mathri/Exp2m1/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)); `cr` from 2<sup>-56</sup> on.
 
+Without FMA, outside round-to-nearest, the `pN` run that program on every finite `x` with `exp2`'s FMA-free kernel of the mode, faithful with no axiom; `cr` first tries its rounding test on it from 2<sup>-1021</sup> on, and `_in` a two-ended test, going behind the mode switch where it does not decide ([`Mathri/Exp2m1/F64/AnyMode/NoFma/`](../Mathri/Exp2m1/F64/AnyMode/NoFma/)).
+
 
 ### `_in`: directed rounding modes
 
