@@ -1,0 +1,73 @@
+# `mathri_i0_*`, `mathri_i1_*`, `mathri_i2_*`, `mathri_i0e_*`, `mathri_i1e_*`: the modified Bessel functions `I₀`, `I₁`, `I₂`
+
+`I_n(x) = Σ_k (x/2)^(2k+n)/(k!·(k+n)!)`; `i0e` and `i1e` are `e^(-|x|)·I₀(x)` and `e^(-|x|)·I₁(x)`, Cephes' and SciPy's names
+of the scaled functions, which neither overflow nor lose accuracy for large `x`. In binary32 this page is about
+`mathri_i0ef_*`, `mathri_i1ef_*` and `mathri_i2f_*`; `mathri_i0f` and `mathri_i1f` have a page of their own
+([besseli.md](besseli.md)).
+
+## Timings
+
+Not measured yet.
+
+## What they promise
+
+Each `_p0` is within an ulp at every finite `x`, subnormal results included, with FMA and without, and with no axiom but
+Lean's three (`Mathri/Special/BesselIn/F32/P0/Inst.lean`, `Mathri/Special/BesselIn/F64/P0/Inst.lean`).
+
+| | `i0` | `i1` | `i2`, `i2f` | `i0e`, `i0ef` | `i1e`, `i1ef` |
+|---|---|---|---|---|---|
+| `±0` | 1 | `±0` | `+0` | 1 | `±0` |
+| `±∞` | `+∞` | `±∞` | `+∞` | `+0` | `±0` |
+| NaN | NaN | NaN | NaN | NaN | NaN |
+
+`i0`, `i1`, `i2` and `i2f` give an infinity at a finite `x` only where the value, or an ulp more, is beyond the largest finite
+one. `i1`, `i1e` and `i1ef` are odd, the others are even.
+There is no `_cr` or `_in` version: the hard cases have not been searched.
+
+## The programs
+
+### binary32
+
+`Mathri/Special/BesselIn/F32/Fn.lean`, in binary64, with `a = |x|`:
+
+    a < 31     f_n(a) = e^(-a)·I_n(a)/a^n by a polynomial of degree 6 about the center of a's row
+    a ≥ 31     √a·e^(-a)·I_n(a) by a polynomial of degree 5 in 1/a
+
+The rows divide `[1, 32)` in eighths of each binade of `1 + a`, so that the top bits of `1 + a` give the row and one table
+serves the small arguments as well. `f_n` decreases slowly and has no zero, so that nothing cancels: `i0ef` is `f₀(a)`, `i1ef`
+is `x·f₁(a)` and `i2f` is `a²·f₂(a)·e^a`. In particular `I₂ = I₀ - (2/x)·I₁`, which cancels for small `x`, is not used. The
+scaled functions call no exponential. One rounding to binary32 ends each program.
+
+### binary64
+
+`Mathri/Special/BesselIn/F64/Fn.lean`, on pairs of binary64, with the same two forms:
+
+    a < 31     f_n(a) = e^(-a)·I_n(a)/a^n from the row of 3 + a, times a^n
+    a ≥ 31     √a·e^(-a)·I_n(a) from the row of 1/a, over √a
+
+A row is a polynomial of degree 9 about its center, whose value and slope are pairs; 32 rows divide each binade of `3 + a`, and
+three more hold the large arguments. All 118 are in one table of 16 KB for each `n`.
+
+`i0e` and `i1e` add up the pair; `i0`, `i1` and `i2` multiply it by `e^a` from the exponential's kernel, in two steps at the
+end of the range, where the scale alone would overflow. The rounding of that last sum is the only one that counts: the error
+before it is a few hundredths of an ulp.
+
+## The proof
+
+* The Taylor coefficients of `f_n` about a center are moments of `e^(-x(1 - cos t))` (`Mathri/Special/BesselI/Order.lean`),
+  enclosed by a recurrence in integers. Each row is a theorem: the generator
+  ([`tools/gen_bessel.py`](../tools/gen_bessel.py)) writes the coefficients and Lean's kernel checks them.
+* For `a ≥ 31` the asymptotic series comes with a bound of its rest (`Mathri/Special/BesselI/Asy.lean`).
+* The value before the last rounding is within `2^-26` relatively (`Mathri/Special/BesselIn/F32/Ker.lean`), and so its
+  rounding is one of the two neighbours of the exact value.
+* In binary64 a row's certificate (`Mathri/Special/BesselIn/F64/Cert`, written by
+  [`tools/gen_bessel64.py`](../tools/gen_bessel64.py)) bounds both the polynomial's distance to `f_n` and the rounding errors
+  of its evaluation. `Mathri/Special/BesselIn/F64/{Main,Scaled}.lean` carry the pair through `a^n`, `√a` and `e^a`,
+  `Range.lean` covers the overflow of `i0`, `i1`, `i2` and the subnormal results of `i1`, `i1e` and `i2`.
+
+## Tests
+
+`tests/ext_besselin.c` compares with MPFR in the four rounding modes, scalar and SPMD (`tools/check_ext.py`). The reference is
+the power series for `|x| ≤ 60` and the asymptotic series above (`tests/ext_bessel.h`); where both hold, they are compared with
+each other. Apart from the whole range and `[-40, 40]`, the inputs crowd at the borders of the programs, at the overflow (713
+to 717) and at the subnormal results.

@@ -1,0 +1,78 @@
+# `mathri_k0_*`, `mathri_k1_*`, `mathri_k2_*`, `mathri_k0e_*`, `mathri_k1e_*` and their binary32 forms: the modified Bessel functions `K₀`, `K₁`, `K₂`
+
+`K_n(x) = ∫₀^∞ e^(-x·cosh t)·cosh(n·t) dt`, the modified Bessel functions of the second kind, for `x > 0`; `k0e` and `k1e`
+are `e^x·K₀(x)` and `e^x·K₁(x)`, which do not underflow for large `x`. `k0`, `k1`, `k0e` and `k1e` are the names of Cephes and
+SciPy; `k2` is SciPy's `kn(2, x)`. Each has a binary64 and a binary32 version (`k0f`, …, `k1ef`).
+
+## Timings
+
+Not measured yet.
+
+## What they promise
+
+Each `_p0` is within an ulp at every finite `x > 0`, subnormal results included, with FMA and without, and with no axiom but
+Lean's three (`Mathri/Special/BesselK/F32/P0/Inst.lean`, `Mathri/Special/BesselK/F64/P0/Inst.lean`). `K₁`, `K₂` and `e^x·K₁` leave the finite range near `0`; `+∞` is
+given only where the value, or an ulp more, is beyond the largest finite one.
+
+`±0` give `+∞`, `+∞` gives `+0`, NaN gives NaN. `x < 0` gives NaN: `K_n` has a branch cut there and is not real. There is no
+`_cr` or `_in` version: the hard cases have not been searched.
+
+## The programs
+
+### binary32
+
+`Mathri/Special/BesselK/F32/Fn.lean`, in binary64:
+
+    x < 1/2          K_n from log x and two polynomials in x²
+    1/2 ≤ x < 32     e^x·K_n(x) by a polynomial of degree 6 about the center of x's row, eight rows to a binade
+    x ≥ 32           √x·e^x·K_n(x) by a polynomial of degree 5 in 1/x
+
+Below `1/2`, with `Λ = log(2/x) - γ`, no sum cancels:
+
+    K₀ = Λ·I₀(x) + x²·(…)      K₁ = 1/x - x·(Λ·(…) - …)      K₂ = 2/x² + (…)
+
+The scaled functions multiply the first by `e^x`, the plain ones the other two by `e^(-x)`. From `128` on the plain functions are
+below `2^-152` and give `+0` at once. `K₂` has rows of its own; `K₂ = K₀ + (2/x)·K₁` would be as accurate but takes two rows. One
+rounding to binary32 ends each program.
+
+### binary64
+
+`Mathri/Special/BesselK/F64/Fn.lean`, on pairs of binary64, with the same three forms:
+
+    x < 1/4 (K₂: 1)    K_n from log x, 1/x or 2/x², and two polynomials in x²
+    x < 32             8·e^x·K_n(x) from the row of x
+    x ≥ 32             8·√x·e^x·K_n(x) from the row of 1/x, over √x
+
+Near 0 the logarithm is the pair of the elementary functions' kernel, and `K₀ = -m + x²·(B - m·A)` with `-m = log 2 - γ - log x`
+adds up terms that do not cancel. For `K₁` and `K₂` the leading `1/x` and `2/x²` are pairs from a division and its
+remainder, and the logarithm is needed in one binary64 only.
+
+A row is a polynomial of degree 9 about its center, whose value and slope are pairs; 16 rows divide each binade, and those of
+`1/x` follow them in one table of 16 KB for each `n`. `K₂` has rows of its own here too. The scaled functions add up the
+pair; `k0`, `k1` and `k2` multiply it by `e^(-x)` from the exponential's kernel, in two steps, as `e^(-x)` is subnormal before
+`K_n(x)` is.
+
+Where the result is subnormal it is rounded twice: the pair's product to 53 bits, and then the scaling by a power of two to the
+subnormal grid. The first adds at most a small part of the subnormal ulp, and the bound of one ulp counts both.
+
+Out of line are the subnormal `x`, `x < 2^-449` for `K₂` (`+∞` below `2^-512`), `x ≥ 745`, where `K_n(x) < 2^-1074` and the
+result is `+0`, and the inputs that give `+∞` or NaN.
+
+## The proof
+
+* The rows are as for [`i0ef`](besselin.md), with the moments of `e^(-x(cosh t - 1))` (`Mathri/Special/BesselK/Int.lean`).
+* The series with the logarithm is proved from the integral (`Mathri/Special/BesselK/Ser.lean`) up to its constant
+  `log 2 - γ`, which the value at a large `x` encloses (`Mathri/Special/BesselK/Const.lean`). The asymptotic series has a bound of its rest (`Mathri/Special/BesselI/Asy.lean`).
+* The value before the last rounding is within `2^-26` relatively (`Mathri/Special/BesselK/F32/Ker.lean`), and so its rounding
+  is one of the two neighbours of the exact value.
+* In binary64 the certificates of the rows (`Mathri/Special/BesselK/F64/Cert`, written by
+  [`tools/gen_bessel64.py`](../tools/gen_bessel64.py)) bound both the polynomials' distance to `e^x·K_n(x)` and the rounding
+  errors of their evaluation. `NearSpec.lean` and `Near2Spec.lean` bound the pairs near 0, `Main.lean` and `NearMain.lean` the
+  results on the main paths, `Low.lean` those out of line; `Range.lean` puts them together.
+
+## Tests
+
+`tests/ext_besselk.c` compares with MPFR in the four rounding modes, scalar and SPMD (`tools/check_ext.py`). The reference is
+the series with the logarithm for `x ≤ 50` and the asymptotic series above (`tests/ext_bessel.h`); where both hold, they are
+compared with each other. Apart from the whole range and `[0.001, 40]`, the inputs crowd at the borders of the programs, at
+subnormal `x`, at the overflow of `K₂` and at the subnormal results (700 to 746).
