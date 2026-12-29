@@ -1,0 +1,39 @@
+# `mathri_hypot3f_*` and `mathri_hypot3_*`: `hypot3(x, y, z) = √(x² + y² + z²)`
+
+The Euclidean norm of three numbers, without spurious overflow or underflow (C++17's three-argument `std::hypot`). As in
+C's `hypot`, an infinite argument gives `+∞` even with a NaN; otherwise a NaN gives NaN. Three zeros give `+0`. A result
+past the largest finite value is `+∞`.
+
+## Timings
+
+Not measured yet.
+
+## The programs
+
+Neither has an axiom (`Mathri/Special/Hypot3`).
+
+* **binary32** (`_cr`) takes the magnitudes to binary64, where the three squares are exact; their sum takes two rounded
+  additions and the square root a third rounding. The result is within about `2·2⁻⁵³` of the true root, which decides
+  the rounding to binary32 unless its low bits are those of a midpoint `m` between two binary32 values. Then, in a cold
+  path, with the squares in order `big ≥ mid ≥ sm`, `m² - big` is exact and the sign of `((m² - big) - mid) - sm` is
+  that of `m² - x² - y² - z²`. One program, without FMA, serves every target.
+* **binary32, interval** (`Mathri/Special/Hypot3/F32/IN`): from the `_cr` result `c`, the float nearest the root, the
+  side of the root is found as for a midpoint, with `c` in place of `m`; the ends are `c` and its neighbour on that side,
+  and `[max, +∞]` above the largest float.
+* **binary64** (`_p0`, within one ulp): `a` is the largest magnitude, chosen by selects, and `b`, `c` the others. The
+  squares and their errors (FMA, or Dekker's split without it), and the exact errors of the two additions, give the
+  radicand to within `2⁻¹⁰¹`, relatively, before its square root. One test sends `a` outside `[2⁻³⁰⁰, 2³⁰⁰)` and every
+  special input to a cold path, which scales by `2^±700`.
+
+No correctly rounded binary64 program has been written. Since the function is algebraic, one would need no search of hard
+cases.
+
+## Proofs
+
+`Mathri.Special.Hypot3.F32.hypF_spec`, `Mathri.Special.Hypot3.F32.inF_spec` (the strict enclosure) and `Mathri.Special.Hypot3.F64.hypF_spec`, on every input.
+
+## Tests
+
+`tests/ext_hypot3.c` compares with MPFR (the three squares summed with one rounding) on random inputs of every magnitude,
+on arguments of about the same size, at the edges of the ranges and, for binary32, on quadruples with an integer norm
+(`tools/check_ext.py`).
