@@ -1,0 +1,33 @@
+/-
+The registration of `jincpif` and `jincpi` (docs/jincpi.md).
+-/
+module
+
+public import Mathri.Registry.Base
+public import Mathri.Special.Jincpi.Promise
+public import Mathri.Special.Jincpi.F32.P0.Gen
+public import Mathri.Special.Jincpi.F64.Promise
+public import Mathri.Special.Jincpi.F64.P0.Gen
+
+@[expose] public section
+
+namespace Mathri.Registry
+
+open Mathri.Special
+
+/-- `mathri_jincpif_*`. -/
+def jincpif : Fam where
+  F := Jincpi.jincpif
+  ladder := [prog Jincpi.ofJincpif Jincpi.F32.P0.Gen.jincpif_p0]
+  ladderNoFma := [prog Jincpi.ofJincpif Jincpi.F32.P0.Gen.jincpif_p0NoFma]
+
+/-- `mathri_jincpi_*`. -/
+def jincpi : Fam where
+  F := Jincpi.F64.jincpi
+  ladder := [prog Jincpi.F64.ofJincpi Jincpi.F64.P0.Gen.jincpi_p0]
+  ladderNoFma := [prog Jincpi.F64.ofJincpi Jincpi.F64.P0.Gen.jincpi_p0NoFma]
+
+def jincpiEntries : Entries where
+  fams := [jincpif, jincpi]
+
+end Mathri.Registry
