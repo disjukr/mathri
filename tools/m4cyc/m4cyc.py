@@ -214,7 +214,9 @@ class Emulator:
         if m in COMPARE: reads, writes = named + ['nzcv'] * ('cc' in m), ['nzcv']
         elif m == 'fmov' and '#' in ops: reads, writes = [], named[:1]
         elif m in ('cbz', 'cbnz', 'tbz', 'tbnz'): reads, writes = named, []
-        elif m in DST_SRC: reads, writes = named[1:], named[:1]
+        elif m in ('bic', 'orr') and len(named) == 1: reads, writes = named, named      # v0.2s, #imm
+        elif m in DST_SRC or m == 'tbl': reads, writes = named[1:], named[:1]
+        elif m.endswith('n2'): reads, writes = named, named[:1]      # xtn2, fcvtn2, ...: the lower half is kept
         if m in ('nop', 'movi', 'bti') or m == 'mov' and re.fullmatch(r'[xw]\d+, [xw]\d+', ops): kind, latency = None, 0
         zero = ('xzr', 'wzr')
         return Insn(addr, m, ops, tuple(r for r in reads if r not in zero), tuple(r for r in writes if r not in zero),

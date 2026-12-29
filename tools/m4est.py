@@ -16,6 +16,10 @@ An estimate, to compare designs: against the docs, the mean error of the scalar 
 up to 40%, some throughputs by a factor of 2. Compare a new program with the estimate of the old one, not with
 its measured cell, and take differences under 10% for none. Never put an estimate in a table of the docs.
 
+The latency chains the result into the first argument, times 2^-200 (binary32: 2^-100). A result of about 1/that or more, or an
+infinity, would change the argument: for such a scalar function --finite clears the top exponent bit of the result first, which
+adds about 2 cycles to the latency.
+
 Setup: python3 -m venv .venv; .venv/bin/pip install -r tools/m4cyc/requirements.txt ziglang (or zig in PATH).
 Objects are kept in build/m4/. Options go before the names. --range LO:HI (one per argument) replaces the inputs.
 """
@@ -104,7 +108,7 @@ def draw(rng, r, f32):
 
 
 def estimate(job):
-    spec, objs, prefix, ranges, c_dir = job
+    spec, objs, prefix, ranges, c_dir, finite = job
     if c_dir: tree(c_dir)  # in a worker process
     name, _, L = spec.partition(':'); L = int(L or 1); fam, kind = name.rsplit('_', 1)
     f32 = fam.endswith('f') and fam not in ('erf', 'rerf'); w = 32 if f32 else 64; x = f'x{L}' if L > 1 else ''
@@ -113,9 +117,14 @@ def estimate(job):
     if kind == 'in': R, lo = f'mathri_f{w}{x}_in', '.lo'
     y = f'y{lo}'
     if fam.startswith('sincos'): R, y = f'mathri_f{w}{x}_sincos', '(y.sin+y.cos)'
+    if finite:
+        if x or kind == 'in' or fam.startswith('sincos'): return spec, '--finite is for a scalar function with one result'
+        t, m = ('u32', '0xbfffffffu') if f32 else ('u64', '0xbfffffffffffffffull')
+        y = f'vget_lane_f{w}(vreinterpret_f{w}_{t}(vand_{t}(vreinterpret_{t}_f{w}(vset_lane_f{w}(y,vdup_n_f{w}(0),0)),vdup_n_{t}({m}))),0)'
     fn = prefix + name + ('_' + x if x else ''); k = len(ranges); n = 320; m = n // L
     params = ','.join(f'const {V}*a{i}' for i in range(k)); rest = ''.join(f',a{i}[i]' for i in range(1, k))
-    src = f'''#include "{inc}"
+    src = f'''#include <arm_neon.h>
+#include "{inc}"
 {R} {fn}({','.join([V] * k)});
 __attribute__((noinline)) void T_({params},{R}*o,long n){{for(long i=0;i<n;i++)o[i]={fn}(a0[i]{rest});}}
 __attribute__((noinline)) void L_({params},{R}*o,long n){{{R} y={{0}};
@@ -153,6 +162,7 @@ def main():
     p.add_argument('--c', metavar='DIR', help='the library to take the programs from (default c/)')
     p.add_argument('--prefix', help='of the function names (default mathri_impl_, with --new mathri_new_)')
     p.add_argument('--range', action='append', metavar='LO:HI', help='of one argument, uniform; or log, every binade alike')
+    p.add_argument('--finite', action='store_true', help='keep large and infinite results out of the latency chain')
     p.add_argument('names', nargs='+')
     a = p.parse_args()
     if a.c: tree(a.c)
@@ -163,7 +173,7 @@ def main():
         objs.insert(0, str(o))
     prefix = a.prefix or ('mathri_new_' if a.new else 'mathri_impl_')
     given = [r if r == 'log' else tuple(map(float, r.split(':'))) for r in a.range or []]
-    jobs = [(n, objs, prefix, given or inputs(n.partition(':')[0].rsplit('_', 1)[0]), a.c) for n in a.names]
+    jobs = [(n, objs, prefix, given or inputs(n.partition(':')[0].rsplit('_', 1)[0]), a.c, a.finite) for n in a.names]
     cells = measured(); bad = 0
     print(f'{"":24s}{"lat":>7s}{"thr":>7s}{"instr":>7s}{"miss":>6s}   docs, M4 measured')
     with Pool() as pool:

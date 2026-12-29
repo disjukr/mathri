@@ -8,6 +8,25 @@ from m4cyc import Core, Insn, classify, estimate, simulate
 HERE = Path(__file__).parent
 POLY = HERE / 'examples' / 'poly.c'
 
+# instructions that read their destination, and some that do not
+MODIFY = '''
+    bic v0.2s, #0x40, lsl #24 | orr v0.2s, #0x40, lsl #24 | bic v0.4h, #1 | orr v0.4s, #1 |
+    bsl v0.16b, v1.16b, v2.16b | bit v0.16b, v1.16b, v2.16b | bif v0.16b, v1.16b, v2.16b | mov v0.d[1], v1.d[0] |
+    mov v0.s[0], v1.s[2] | mov v0.d[1], x1 | mov v0.s[1], w1 | movk x0, #5, lsl #16 | movk w0, #5 |
+    fmla v0.2d, v1.2d, v2.2d | fmls v0.2d, v1.2d, v2.2d | fmla v0.2d, v1.2d, v2.d[0] | fmls v0.4s, v1.4s, v2.s[1] |
+    fmla d0, d1, v2.d[1] | mla v0.4s, v1.4s, v2.4s | mls v0.4s, v1.4s, v2.4s | tbx v0.16b, {v1.16b}, v2.16b |
+    sri v0.2d, v1.2d, #3 | sli v0.2d, v1.2d, #3 | sri d0, d1, #3 | sli d0, d1, #3 | xtn2 v0.4s, v1.2d |
+    fcvtn2 v0.4s, v1.2d | sqxtn2 v0.4s, v1.2d | shrn2 v0.4s, v1.2d, #3 | fcvtxn2 v0.4s, v1.2d | bfi x0, x1, #3, #4 |
+    bfxil x0, x1, #3, #4 | bfi w0, w1, #3, #4 | umlal v0.2d, v1.2s, v2.2s | umlal2 v0.2d, v1.4s, v2.4s |
+    smlsl v0.2d, v1.2s, v2.2s | usra v0.2d, v1.2d, #3 | ssra v0.2d, v1.2d, #3 | usra d0, d1, #3 |
+    ld1 {v0.d}[1], [x1] | uadalp v0.2d, v1.4s | suqadd v0.2d, v1.2d | ins v3.d[0], v1.d[0]'''
+OVERWRITE = '''
+    bic v0.16b, v1.16b, v2.16b | orr v0.16b, v1.16b, v2.16b | bic x0, x1, x2 | movz x0, #5 | movi v0.2d, #0 |
+    fmadd d0, d1, d2, d3 | fmul v0.2d, v1.2d, v2.d[0] | mov v0.16b, v1.16b | dup v0.2d, v1.d[0] | mov d0, v1.d[1] |
+    xtn v0.2s, v1.2d | tbl v0.16b, {v1.16b}, v2.16b | shrn v0.2s, v1.2d, #3 | fcvtn v0.2s, v1.2d |
+    ushr v0.2d, v1.2d, #3 | mvn w0, w1 | fneg d0, d1 | ubfx x0, x1, #3, #4 | csel x0, x1, x2, eq |
+    fcsel d0, d1, d2, eq | ldr d0, [x1] | umull v0.2d, v1.2s, v2.2s | fmov v0.2d, #1.0 | fmov d0, x1'''
+
 
 def chain(m, n, dependent=True):
     kind, lat = classify(m, 'd0, d0, d1')
@@ -71,6 +90,19 @@ class Build(unittest.TestCase):
             r = estimate([src], 'double g(int, double)', ['3', '1:2'], n=10, chain=1)
             self.assertEqual(r.outputs, [8 * x for x in r.inputs[1]])
             self.assertIsNotNone(r.latency)
+
+    def test_which_instructions_read_their_destination(self):
+        table = [(i.strip(), rmw) for t, rmw in ((MODIFY, True), (OVERWRITE, False)) for i in t.split('|')]
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / 'table.c'
+            src.write_text('double f(double x) { return x; }\n__attribute__((naked, used)) void table(void) { __asm__('
+                           + ''.join(f'"{i}\\n"' for i, _ in table) + '"ret"); }\n')
+            emu = m4cyc.Emulator(m4cyc.build([src], m4cyc.Signature.parse('double f(double)'), d))
+            for k, (text, rmw) in enumerate(table):
+                with self.subTest(text):
+                    i = emu.decode(emu.symbols['table'] + 4 * k)
+                    self.assertEqual(len(i.writes), 1)
+                    self.assertEqual(i.writes[0] in i.reads, rmw)
 
     def test_warnings(self):
         self.assertTrue(estimate([POLY], 'double branchy(double, double)', ['-2:-1', '0:1']).warnings)
