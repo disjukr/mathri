@@ -28,8 +28,7 @@ Each Lake first checks the traces of everything below its modules, several secon
 little there is to build, so modules are started in batches, `lake build M1 M2 …`: the scheduler waits
 until --batch N of them (else BUILDPAR_BATCH, else 4) fit at once, or every module that is ready does, or
 as many as are still running, or one of those that fit takes 20 s or more. A batch holds nothing back: a module counts as built, and those above it as ready, once its own trace is
-written, while the rest of its batch still runs. On Windows, where the command line that tells which
-`lean` builds which module is not read, a batch is one module.
+written, while the rest of its batch still runs. Which `lean` builds which module is read from its command line.
 
 The budget is --budget GB, else BUILDPAR_BUDGET (GB), else the larger of 80% of the memory available
 at the start and 8 GB.
@@ -71,7 +70,7 @@ GB = 1 << 30
 # An unmeasured module: heavy, so it does not overcommit. Its imports' .olean pages are its own on
 # Windows, shared elsewhere (see `shared` in `schedule`).
 WIN = sys.platform == 'win32'
-DEFAULT = {'mem': 8.0 if WIN else 2.0, 'time': 10.0}
+DEFAULT = {'mem': 4.0 if WIN else 2.0, 'time': 10.0}
 MARGIN = 0.5  # GB kept free below the budget
 SHARED = 0.0 if WIN else 3.6  # GB: the .olean pages, counted once, at least (a new `lean` has yet to read its own)
 LONG = 20.0  # s: a module that does not wait for a batch
@@ -255,8 +254,20 @@ def built(m, deps):
     return (OLEAN / (m.replace('.', '/') + '.olean.hash')).exists() and up_to_date(m, deps)
 
 
+def _path(s):
+    """Text to look for paths in: Windows writes one path in several ways."""
+    return s.replace('\\', '/').lower() if WIN else s
+
+
 def commands(pids):
     """{pid: command line}."""
+    if WIN:  # quotes dropped, so that ` PATH ` matches as below
+        q = ' or '.join(f'ProcessId={p}' for p in pids)
+        out = subprocess.run(['powershell', '-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8;'
+                              f'Get-CimInstance Win32_Process -Filter "{q}" | % {{ "$($_.ProcessId) $($_.CommandLine)" }}'],
+                             capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
+        return {int(f[0]): f[1].replace('"', '') for line in out.splitlines()
+                if len(f := line.split(None, 1)) == 2 and f[0].isdigit()}
     out = subprocess.run(['ps', '-ww', '-o', 'pid=,command=', '-p', ','.join(map(str, pids))],
                          capture_output=True, text=True).stdout
     return {int(f[0]): f[1] for line in out.splitlines() if len(f := line.split(None, 1)) == 2}
@@ -285,7 +296,8 @@ class Job:
             self.lean.update(dict.fromkeys(new, next(iter(self.peak))))
         elif new:
             for p, c in commands(new).items():
-                m = next((m for m in self.peak if f' {src(m)} ' in c), None)
+                c = _path(c)
+                m = next((m for m in self.peak if _path(f' {src(m)} ') in c), None)
                 if m:  # else not `lean` itself yet: look again in a second
                     self.lean[p] = m
         us = {p: u for p in pids if (u := memtree.usage(p)) is not None}
@@ -489,7 +501,7 @@ def main():
         reconfigure()
     try:
         rc = schedule(deps, order, todo, costs, args.budget - MARGIN, args.jobs,
-                      1 if WIN else max(args.batch, 1), args.dry_run)
+                      max(args.batch, 1), args.dry_run)
         if rc == 0 and not args.dry_run:
             target = [] if args.root == ['Mathri'] else args.root
             rc = subprocess.run(['lake', 'build', *target], cwd=ROOT).returncode
