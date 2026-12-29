@@ -228,7 +228,7 @@ def pair(v):
 
 
 def split_row(line):
-    return line.strip().split('|')[1:-1]
+    return re.split(r'(?<!\\)\|', line.strip())[1:-1]
 
 
 def join_row(cells):
@@ -360,7 +360,9 @@ def function_table(lines, d, path, log):
                     continue
                 k, acc, tag = head.index(h), m[1], ''
                 if acc == 'pN':
-                    acc = min((a for g, a, n in d.runs if g == f and n == 1 and re.fullmatch(r'p\d+', a)), key=natural)
+                    acc = min((a for g, a, n in d.runs if g == f and n == 1 and re.fullmatch(r'p\d+', a)), key=natural, default=None)
+                    if acc is None:  # not timed yet
+                        continue
                     tag = f'`_{acc}`: '
                 v = d.public(f, acc)
                 if v is not None:
