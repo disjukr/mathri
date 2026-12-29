@@ -112,21 +112,21 @@ extern "C" {
   MATHRI_DECL32_3_x8(f, a) \
   MATHRI_DECL32_3_x16(f, a)
 #ifdef MATHRI_VEC128
-#define MATHRI_DECL32_nl_x4(f, a) mathri_f32x4 mathri_##f##_##a##_x4(mathri_i64x4 n, mathri_f32x4 x);
+#define MATHRI_DECL32_nl_x4(f, a) mathri_f32x4 mathri_##f##_##a##_x4(mathri_i32x4 n, mathri_f32x4 x);
 #else
 #define MATHRI_DECL32_nl_x4(f, a)
 #endif
 #ifdef MATHRI_VEC256
-#define MATHRI_DECL32_nl_x8(f, a) mathri_f32x8 mathri_##f##_##a##_x8(mathri_i64x8 n, mathri_f32x8 x);
+#define MATHRI_DECL32_nl_x8(f, a) mathri_f32x8 mathri_##f##_##a##_x8(mathri_i32x8 n, mathri_f32x8 x);
 #else
 #define MATHRI_DECL32_nl_x8(f, a)
 #endif
 #ifdef MATHRI_VEC512
-#define MATHRI_DECL32_nl_x16(f, a) mathri_f32x16 mathri_##f##_##a##_x16(mathri_i64x16 n, mathri_f32x16 x);
+#define MATHRI_DECL32_nl_x16(f, a) mathri_f32x16 mathri_##f##_##a##_x16(mathri_i32x16 n, mathri_f32x16 x);
 #else
 #define MATHRI_DECL32_nl_x16(f, a)
 #endif
-#define MATHRI_DECL32_nl(f, a) float mathri_##f##_##a(int64_t n, float x); \
+#define MATHRI_DECL32_nl(f, a) float mathri_##f##_##a(int32_t n, float x); \
   MATHRI_DECL32_nl_x4(f, a) \
   MATHRI_DECL32_nl_x8(f, a) \
   MATHRI_DECL32_nl_x16(f, a)
@@ -219,21 +219,21 @@ extern "C" {
   MATHRI_DECL64_3_x4(f, a) \
   MATHRI_DECL64_3_x8(f, a)
 #ifdef MATHRI_VEC128
-#define MATHRI_DECL64_nl_x2(f, a) mathri_f64x2 mathri_##f##_##a##_x2(mathri_i64x2 n, mathri_f64x2 x);
+#define MATHRI_DECL64_nl_x2(f, a) mathri_f64x2 mathri_##f##_##a##_x2(mathri_i32x2 n, mathri_f64x2 x);
 #else
 #define MATHRI_DECL64_nl_x2(f, a)
 #endif
 #ifdef MATHRI_VEC256
-#define MATHRI_DECL64_nl_x4(f, a) mathri_f64x4 mathri_##f##_##a##_x4(mathri_i64x4 n, mathri_f64x4 x);
+#define MATHRI_DECL64_nl_x4(f, a) mathri_f64x4 mathri_##f##_##a##_x4(mathri_i32x4 n, mathri_f64x4 x);
 #else
 #define MATHRI_DECL64_nl_x4(f, a)
 #endif
 #ifdef MATHRI_VEC512
-#define MATHRI_DECL64_nl_x8(f, a) mathri_f64x8 mathri_##f##_##a##_x8(mathri_i64x8 n, mathri_f64x8 x);
+#define MATHRI_DECL64_nl_x8(f, a) mathri_f64x8 mathri_##f##_##a##_x8(mathri_i32x8 n, mathri_f64x8 x);
 #else
 #define MATHRI_DECL64_nl_x8(f, a)
 #endif
-#define MATHRI_DECL64_nl(f, a) double mathri_##f##_##a(int64_t n, double x); \
+#define MATHRI_DECL64_nl(f, a) double mathri_##f##_##a(int32_t n, double x); \
   MATHRI_DECL64_nl_x2(f, a) \
   MATHRI_DECL64_nl_x4(f, a) \
   MATHRI_DECL64_nl_x8(f, a)
@@ -682,6 +682,70 @@ MATHRI_GRID64P(MATHRI_DECL64, k0e)
    No mathri_k1e_cr: no search of the hard cases of k1e was made
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64, k1e)
+
+/* jnf: for every int n and every finite binary32 x != 0, mathri_jnf_pNk(n, x) is within 2^N (1 + K) ulp of Jn(x), the
+   Bessel function of the first kind of the order n, with K = |x Jn'(x) / Jn(x)| the condition number in x;
+   J(-n)(x) = (-1)^n Jn(x). +-0 give 1 for n = 0; +-0 for n != 0, and +-inf, give a zero, -0 for an odd n where
+   just one of n and x has a minus sign; NaN gives NaN.
+   mathri_jnf_p0k..p22k run mathri_jnf_p0k (Lean: Mathri.Special.BesselN.F32.P0K.Inst.jnf_p0k).
+   Without hardware FMA: mathri_jnf_p0k..p22k run mathri_jnf_p0k (Lean: Mathri.Special.BesselN.F32.P0K.Inst.jnf_p0kNoFma).
+   No mathri_jnf_cr: no bound is known of how near the arguments come to the zeros of every order
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_DECL32_nl(jnf, p0k)
+MATHRI_DECL32_nl(jnf, p1k)
+MATHRI_DECL32_nl(jnf, p2k)
+MATHRI_DECL32_nl(jnf, p3k)
+MATHRI_DECL32_nl(jnf, p4k)
+MATHRI_DECL32_nl(jnf, p5k)
+MATHRI_DECL32_nl(jnf, p6k)
+MATHRI_DECL32_nl(jnf, p7k)
+MATHRI_DECL32_nl(jnf, p8k)
+MATHRI_DECL32_nl(jnf, p9k)
+MATHRI_DECL32_nl(jnf, p10k)
+MATHRI_DECL32_nl(jnf, p11k)
+MATHRI_DECL32_nl(jnf, p12k)
+MATHRI_DECL32_nl(jnf, p13k)
+MATHRI_DECL32_nl(jnf, p14k)
+MATHRI_DECL32_nl(jnf, p15k)
+MATHRI_DECL32_nl(jnf, p16k)
+MATHRI_DECL32_nl(jnf, p17k)
+MATHRI_DECL32_nl(jnf, p18k)
+MATHRI_DECL32_nl(jnf, p19k)
+MATHRI_DECL32_nl(jnf, p20k)
+MATHRI_DECL32_nl(jnf, p21k)
+MATHRI_DECL32_nl(jnf, p22k)
+
+/* ynf: for every int n and every finite binary32 x > 0, mathri_ynf_pNk(n, x) is within 2^N (1 + K) ulp of Yn(x), the
+   Bessel function of the second kind of the order n, with K = |x Yn'(x) / Yn(x)| the condition number in x, or
+   an infinity only where that reaches beyond the largest finite value; Y(-n)(x) = (-1)^n Yn(x).
+   +-0 give -inf, or +inf for a negative odd n; +inf gives +0; x < 0 (where Yn is not real) and NaN give NaN.
+   mathri_ynf_p0k..p22k run mathri_ynf_p0k (Lean: Mathri.Special.BesselN.F32.P0K.Inst.ynf_p0k).
+   Without hardware FMA: mathri_ynf_p0k..p22k run mathri_ynf_p0k (Lean: Mathri.Special.BesselN.F32.P0K.Inst.ynf_p0kNoFma).
+   No mathri_ynf_cr: no bound is known of how near the arguments come to the zeros of every order
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_DECL32_nl(ynf, p0k)
+MATHRI_DECL32_nl(ynf, p1k)
+MATHRI_DECL32_nl(ynf, p2k)
+MATHRI_DECL32_nl(ynf, p3k)
+MATHRI_DECL32_nl(ynf, p4k)
+MATHRI_DECL32_nl(ynf, p5k)
+MATHRI_DECL32_nl(ynf, p6k)
+MATHRI_DECL32_nl(ynf, p7k)
+MATHRI_DECL32_nl(ynf, p8k)
+MATHRI_DECL32_nl(ynf, p9k)
+MATHRI_DECL32_nl(ynf, p10k)
+MATHRI_DECL32_nl(ynf, p11k)
+MATHRI_DECL32_nl(ynf, p12k)
+MATHRI_DECL32_nl(ynf, p13k)
+MATHRI_DECL32_nl(ynf, p14k)
+MATHRI_DECL32_nl(ynf, p15k)
+MATHRI_DECL32_nl(ynf, p16k)
+MATHRI_DECL32_nl(ynf, p17k)
+MATHRI_DECL32_nl(ynf, p18k)
+MATHRI_DECL32_nl(ynf, p19k)
+MATHRI_DECL32_nl(ynf, p20k)
+MATHRI_DECL32_nl(ynf, p21k)
+MATHRI_DECL32_nl(ynf, p22k)
 
 /* betaf: for finite positive binary32 a and b, mathri_betaf_pN(a, b) is within 2^N ulp of B(a, b) =
    Gamma(a) Gamma(b)/Gamma(a + b), or +inf where a value within 2^N ulp of it is beyond the largest finite
@@ -6194,6 +6258,26 @@ mathri_f64x4 mathri_impl_k1e_p0_x4(mathri_f64x4 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_k1e_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_jnf_p0k(float x, int64_t n);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_jnf_p0k_x4(mathri_f32x4 x, mathri_i64x4 n);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_jnf_p0k_x8(mathri_f32x8 x, mathri_i64x8 n);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_jnf_p0k_x16(mathri_f32x16 x, mathri_i64x16 n);
+#endif
+float mathri_impl_ynf_p0k(float x, int64_t n);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_ynf_p0k_x4(mathri_f32x4 x, mathri_i64x4 n);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_ynf_p0k_x8(mathri_f32x8 x, mathri_i64x8 n);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_ynf_p0k_x16(mathri_f32x16 x, mathri_i64x16 n);
 #endif
 float mathri_impl_betaf_p0(float x, float y);
 #ifdef MATHRI_VEC128
