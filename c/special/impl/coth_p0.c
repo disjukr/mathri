@@ -4,14 +4,14 @@
 #include "../../inline/two_prod_err_x4.h"
 #include "../../inline/two_prod_err_x8.h"
 #include "../../inline/two_prod_err_x2.h"
-#include "../../inline/exp2_tab4096_nofma.h"
-#include "../../inline/exp2_tab4096_nofma_x4.h"
-#include "../../inline/exp2_tab4096_nofma_x8.h"
-#include "../../inline/exp2_tab4096_nofma_x2.h"
 #include "../../inline/exp2_tab4096.h"
-#include "../../inline/exp2_tab4096_x4.h"
-#include "../../inline/exp2_tab4096_x8.h"
+#include "../../inline/exp2_tab4096_nofma.h"
 #include "../../inline/exp2_tab4096_x2.h"
+#include "../../inline/exp2_tab4096_nofma_x2.h"
+#include "../../inline/exp2_tab4096_x4.h"
+#include "../../inline/exp2_tab4096_nofma_x4.h"
+#include "../../inline/exp2_tab4096_x8.h"
+#include "../../inline/exp2_tab4096_nofma_x8.h"
 
 /* mathri_impl_coth_p0: mathri_coth_p0, within 2^0 ulp.
    Lean: Mathri.Special.Sech.F64.P0.Inst.coth_p0

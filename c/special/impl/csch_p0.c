@@ -4,14 +4,14 @@
 #include "../../inline/two_prod_err_x4.h"
 #include "../../inline/two_prod_err_x8.h"
 #include "../../inline/two_prod_err_x2.h"
-#include "../../inline/exp2_tab4096_nofma.h"
-#include "../../inline/exp2_tab4096_nofma_x4.h"
-#include "../../inline/exp2_tab4096_nofma_x8.h"
-#include "../../inline/exp2_tab4096_nofma_x2.h"
 #include "../../inline/exp2_tab4096.h"
-#include "../../inline/exp2_tab4096_x4.h"
-#include "../../inline/exp2_tab4096_x8.h"
+#include "../../inline/exp2_tab4096_nofma.h"
 #include "../../inline/exp2_tab4096_x2.h"
+#include "../../inline/exp2_tab4096_nofma_x2.h"
+#include "../../inline/exp2_tab4096_x4.h"
+#include "../../inline/exp2_tab4096_nofma_x4.h"
+#include "../../inline/exp2_tab4096_x8.h"
+#include "../../inline/exp2_tab4096_nofma_x8.h"
 
 #if MATHRI_FMA
 static MATHRI_UNUSED double mathri_csch_big(double p0, uint64_t p1, uint64_t p2, double p3) {

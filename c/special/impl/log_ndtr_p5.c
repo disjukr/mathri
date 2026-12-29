@@ -5,9 +5,9 @@
 #include "../../inline/log2_dd_nofma_x8.h"
 #include "../../inline/log2_dd_nofma_x2.h"
 #include "../../inline/exp2_tab4096_nofma.h"
+#include "../../inline/exp2_tab4096_nofma_x2.h"
 #include "../../inline/exp2_tab4096_nofma_x4.h"
 #include "../../inline/exp2_tab4096_nofma_x8.h"
-#include "../../inline/exp2_tab4096_nofma_x2.h"
 
 static MATHRI_UNUSED double mathri_log_ndtr_exp(double x) {
   MATHRI_FP_EXCEPT

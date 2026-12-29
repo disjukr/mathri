@@ -6,6 +6,22 @@
 
 #include "mathri.h"
 
+#ifndef MATHRI_SINCOS_TYPES
+#define MATHRI_SINCOS_TYPES 1
+/* The functions that return a sine and a cosine at once; the SPMD versions _xL return a vector of
+   the sines and one of the cosines. */
+typedef struct mathri_f32_sincos { float sin, cos; } mathri_f32_sincos;
+typedef struct mathri_f64_sincos { double sin, cos; } mathri_f64_sincos;
+#ifdef MATHRI_VEC128
+typedef struct mathri_f32x4_sincos { mathri_f32x4 sin, cos; } mathri_f32x4_sincos;
+typedef struct mathri_f32x8_sincos { mathri_f32x8 sin, cos; } mathri_f32x8_sincos;
+typedef struct mathri_f32x16_sincos { mathri_f32x16 sin, cos; } mathri_f32x16_sincos;
+typedef struct mathri_f64x2_sincos { mathri_f64x2 sin, cos; } mathri_f64x2_sincos;
+typedef struct mathri_f64x4_sincos { mathri_f64x4 sin, cos; } mathri_f64x4_sincos;
+typedef struct mathri_f64x8_sincos { mathri_f64x8 sin, cos; } mathri_f64x8_sincos;
+#endif
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -76,6 +92,44 @@ extern "C" {
   MATHRI_DECL32_n_x4(f, a) \
   MATHRI_DECL32_n_x8(f, a) \
   MATHRI_DECL32_n_x16(f, a)
+#ifdef MATHRI_VEC128
+#define MATHRI_DECL32_3_x4(f, a) mathri_f32x4 mathri_##f##_##a##_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#else
+#define MATHRI_DECL32_3_x4(f, a)
+#endif
+#ifdef MATHRI_VEC256
+#define MATHRI_DECL32_3_x8(f, a) mathri_f32x8 mathri_##f##_##a##_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#else
+#define MATHRI_DECL32_3_x8(f, a)
+#endif
+#ifdef MATHRI_VEC512
+#define MATHRI_DECL32_3_x16(f, a) mathri_f32x16 mathri_##f##_##a##_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#else
+#define MATHRI_DECL32_3_x16(f, a)
+#endif
+#define MATHRI_DECL32_3(f, a) float mathri_##f##_##a(float x, float y, float z); \
+  MATHRI_DECL32_3_x4(f, a) \
+  MATHRI_DECL32_3_x8(f, a) \
+  MATHRI_DECL32_3_x16(f, a)
+#ifdef MATHRI_VEC128
+#define MATHRI_DECL32_nl_x4(f, a) mathri_f32x4 mathri_##f##_##a##_x4(mathri_i64x4 n, mathri_f32x4 x);
+#else
+#define MATHRI_DECL32_nl_x4(f, a)
+#endif
+#ifdef MATHRI_VEC256
+#define MATHRI_DECL32_nl_x8(f, a) mathri_f32x8 mathri_##f##_##a##_x8(mathri_i64x8 n, mathri_f32x8 x);
+#else
+#define MATHRI_DECL32_nl_x8(f, a)
+#endif
+#ifdef MATHRI_VEC512
+#define MATHRI_DECL32_nl_x16(f, a) mathri_f32x16 mathri_##f##_##a##_x16(mathri_i64x16 n, mathri_f32x16 x);
+#else
+#define MATHRI_DECL32_nl_x16(f, a)
+#endif
+#define MATHRI_DECL32_nl(f, a) float mathri_##f##_##a(int64_t n, float x); \
+  MATHRI_DECL32_nl_x4(f, a) \
+  MATHRI_DECL32_nl_x8(f, a) \
+  MATHRI_DECL32_nl_x16(f, a)
 #define MATHRI_GRID64(D, f) \
   D(f, cr) D(f, p0) D(f, p1) D(f, p2) D(f, p3) D(f, p4) D(f, p5) D(f, p6) D(f, p7) D(f, p8) D(f, p9) D(f, p10) \
   D(f, p11) D(f, p12) D(f, p13) D(f, p14) D(f, p15) D(f, p16) D(f, p17) D(f, p18) D(f, p19) D(f, p20) D(f, p21) D(f, p22) \
@@ -145,6 +199,44 @@ extern "C" {
   MATHRI_DECL64_n_x2(f, a) \
   MATHRI_DECL64_n_x4(f, a) \
   MATHRI_DECL64_n_x8(f, a)
+#ifdef MATHRI_VEC128
+#define MATHRI_DECL64_3_x2(f, a) mathri_f64x2 mathri_##f##_##a##_x2(mathri_f64x2 x, mathri_f64x2 y, mathri_f64x2 z);
+#else
+#define MATHRI_DECL64_3_x2(f, a)
+#endif
+#ifdef MATHRI_VEC256
+#define MATHRI_DECL64_3_x4(f, a) mathri_f64x4 mathri_##f##_##a##_x4(mathri_f64x4 x, mathri_f64x4 y, mathri_f64x4 z);
+#else
+#define MATHRI_DECL64_3_x4(f, a)
+#endif
+#ifdef MATHRI_VEC512
+#define MATHRI_DECL64_3_x8(f, a) mathri_f64x8 mathri_##f##_##a##_x8(mathri_f64x8 x, mathri_f64x8 y, mathri_f64x8 z);
+#else
+#define MATHRI_DECL64_3_x8(f, a)
+#endif
+#define MATHRI_DECL64_3(f, a) double mathri_##f##_##a(double x, double y, double z); \
+  MATHRI_DECL64_3_x2(f, a) \
+  MATHRI_DECL64_3_x4(f, a) \
+  MATHRI_DECL64_3_x8(f, a)
+#ifdef MATHRI_VEC128
+#define MATHRI_DECL64_nl_x2(f, a) mathri_f64x2 mathri_##f##_##a##_x2(mathri_i64x2 n, mathri_f64x2 x);
+#else
+#define MATHRI_DECL64_nl_x2(f, a)
+#endif
+#ifdef MATHRI_VEC256
+#define MATHRI_DECL64_nl_x4(f, a) mathri_f64x4 mathri_##f##_##a##_x4(mathri_i64x4 n, mathri_f64x4 x);
+#else
+#define MATHRI_DECL64_nl_x4(f, a)
+#endif
+#ifdef MATHRI_VEC512
+#define MATHRI_DECL64_nl_x8(f, a) mathri_f64x8 mathri_##f##_##a##_x8(mathri_i64x8 n, mathri_f64x8 x);
+#else
+#define MATHRI_DECL64_nl_x8(f, a)
+#endif
+#define MATHRI_DECL64_nl(f, a) double mathri_##f##_##a(int64_t n, double x); \
+  MATHRI_DECL64_nl_x2(f, a) \
+  MATHRI_DECL64_nl_x4(f, a) \
+  MATHRI_DECL64_nl_x8(f, a)
 
 /* acotf: for every finite binary32 x != 0, mathri_acotf_pN(x) is finite and within 2^N ulp of
    acot(x) = atan(1/x), in [-pi/2, pi/2], and mathri_acotf_cr(x) is acot(x) correctly rounded to
@@ -287,6 +379,30 @@ MATHRI_GRID32P(MATHRI_DECL32, acosdf)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, atandf)
 
+/* asind: for every binary64 x in [-1, 1], mathri_asind_pN(x) is finite and within 2^N ulp of
+   asin(x) in degrees, asin(x) 180 / pi; asind(+-0) = +-0, and an x outside [-1, 1] gives NaN; NaN gives NaN.
+   mathri_asind_p0..p51 run mathri_asind_p0 (Lean: Mathri.Special.ArcDeg.F64.P0.Inst.asind_p0).
+   Without hardware FMA: mathri_asind_p0..p51 run mathri_asind_p0 (Lean: Mathri.Special.ArcDeg.F64.P0.Inst.asind_p0NoFma).
+   No mathri_asind_cr: no search of the hardest cases has been made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, asind)
+
+/* acosd: for every binary64 x in [-1, 1], mathri_acosd_pN(x) is finite and within 2^N ulp of
+   acos(x) in degrees, acos(x) 180 / pi; an x outside [-1, 1] gives NaN; NaN gives NaN.
+   mathri_acosd_p0..p51 run mathri_acosd_p0 (Lean: Mathri.Special.ArcDeg.F64.P0.Inst.acosd_p0).
+   Without hardware FMA: mathri_acosd_p0..p51 run mathri_acosd_p0 (Lean: Mathri.Special.ArcDeg.F64.P0.Inst.acosd_p0NoFma).
+   No mathri_acosd_cr: no search of the hardest cases has been made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, acosd)
+
+/* atand: for every finite binary64 x, mathri_atand_pN(x) is finite and within 2^N ulp of
+   atan(x) in degrees, atan(x) 180 / pi; atand(+-0) = +-0 and atand(+-inf) = +-90; NaN gives NaN.
+   mathri_atand_p0..p51 run mathri_atand_p0 (Lean: Mathri.Special.ArcDeg.F64.P0.Inst.atand_p0).
+   Without hardware FMA: mathri_atand_p0..p51 run mathri_atand_p0 (Lean: Mathri.Special.ArcDeg.F64.P0.Inst.atand_p0NoFma).
+   No mathri_atand_cr: no search of the hardest cases has been made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, atand)
+
 /* asecf: for every finite binary32 x with |x| >= 1, mathri_asecf_pN(x) is finite and within 2^N ulp
    of asec(x) = acos(1/x), in [0, pi], and mathri_asecf_cr(x) is asec(x) correctly rounded to
    nearest-even; 1 gives +0, +-inf give RN(pi/2), |x| < 1 gives NaN, NaN
@@ -340,6 +456,233 @@ MATHRI_GRID32(MATHRI_DECL32, i0f)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32(MATHRI_DECL32, i1f)
 
+/* i0ef: for every finite binary32 x, mathri_i0ef_pN(x) is within 2^N ulp of e^-|x| I0(x), with I0 the modified
+   Bessel function of the first kind; +-inf give +0, NaN gives NaN.
+   mathri_i0ef_p0..p22 run mathri_i0ef_p0 (Lean: Mathri.Special.BesselIn.F32.P0.Inst.i0ef_p0).
+   Without hardware FMA: mathri_i0ef_p0..p22 run mathri_i0ef_p0 (Lean: Mathri.Special.BesselIn.F32.P0.Inst.i0ef_p0NoFma).
+   No mathri_i0ef_cr: no search of the hard cases of i0ef was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, i0ef)
+
+/* i1ef: for every finite binary32 x, mathri_i1ef_pN(x) is within 2^N ulp of e^-|x| I1(x), with I1 the modified
+   Bessel function of the first kind; +-0 give +-0, +-inf give +-0, NaN gives NaN.
+   mathri_i1ef_p0..p22 run mathri_i1ef_p0 (Lean: Mathri.Special.BesselIn.F32.P0.Inst.i1ef_p0).
+   Without hardware FMA: mathri_i1ef_p0..p22 run mathri_i1ef_p0 (Lean: Mathri.Special.BesselIn.F32.P0.Inst.i1ef_p0NoFma).
+   No mathri_i1ef_cr: no search of the hard cases of i1ef was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, i1ef)
+
+/* i2f: for every finite binary32 x, mathri_i2f_pN(x) is within 2^N ulp of I2(x), the modified Bessel function of
+   the first kind, +inf only where that reaches beyond the largest finite value; +-inf give +inf, NaN gives NaN.
+   mathri_i2f_p0..p22 run mathri_i2f_p0 (Lean: Mathri.Special.BesselIn.F32.P0.Inst.i2f_p0).
+   Without hardware FMA: mathri_i2f_p0..p22 run mathri_i2f_p0 (Lean: Mathri.Special.BesselIn.F32.P0.Inst.i2f_p0NoFma).
+   No mathri_i2f_cr: no search of the hard cases of i2f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, i2f)
+
+/* i0: for every finite binary64 x, mathri_i0_pN(x) is within 2^N ulp of I0(x), the modified Bessel function of
+   the first kind, +inf only where that reaches beyond the largest finite value (|x| > 713.98...); +-inf give +inf,
+   NaN gives NaN.
+   mathri_i0_p0..p51 run mathri_i0_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i0_p0).
+   Without hardware FMA: mathri_i0_p0..p51 run mathri_i0_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i0_p0NoFma).
+   No mathri_i0_cr: no search of the hard cases of i0 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, i0)
+
+/* i1: for every finite binary64 x, mathri_i1_pN(x) is within 2^N ulp of I1(x), the modified Bessel function of
+   the first kind, +-inf only where that reaches beyond the largest finite value (|x| > 713.98...); +-0 give
+   +-0, +-inf give +-inf, NaN gives NaN.
+   mathri_i1_p0..p51 run mathri_i1_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i1_p0).
+   Without hardware FMA: mathri_i1_p0..p51 run mathri_i1_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i1_p0NoFma).
+   No mathri_i1_cr: no search of the hard cases of i1 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, i1)
+
+/* i2: for every finite binary64 x, mathri_i2_pN(x) is within 2^N ulp of I2(x), the modified Bessel function of
+   the first kind, +inf only where that reaches beyond the largest finite value (|x| > 713.98...); +-inf give +inf,
+   NaN gives NaN.
+   mathri_i2_p0..p51 run mathri_i2_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i2_p0).
+   Without hardware FMA: mathri_i2_p0..p51 run mathri_i2_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i2_p0NoFma).
+   No mathri_i2_cr: no search of the hard cases of i2 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, i2)
+
+/* i0e: for every finite binary64 x, mathri_i0e_pN(x) is within 2^N ulp of e^-|x| I0(x), with I0 the modified
+   Bessel function of the first kind; +-inf give +0, NaN gives NaN.
+   mathri_i0e_p0..p51 run mathri_i0e_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i0e_p0).
+   Without hardware FMA: mathri_i0e_p0..p51 run mathri_i0e_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i0e_p0NoFma).
+   No mathri_i0e_cr: no search of the hard cases of i0e was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, i0e)
+
+/* i1e: for every finite binary64 x, mathri_i1e_pN(x) is within 2^N ulp of e^-|x| I1(x), with I1 the modified
+   Bessel function of the first kind; +-0 give +-0, +-inf give +-0, NaN gives NaN.
+   mathri_i1e_p0..p51 run mathri_i1e_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i1e_p0).
+   Without hardware FMA: mathri_i1e_p0..p51 run mathri_i1e_p0 (Lean: Mathri.Special.BesselIn.F64.P0.Inst.i1e_p0NoFma).
+   No mathri_i1e_cr: no search of the hard cases of i1e was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, i1e)
+
+/* j0f: for every finite binary32 x, mathri_j0f_pN(x) is within 2^N ulp of J0(x), the Bessel function of the
+   first kind; +-0 give 1 and +-inf give +0, NaN gives NaN.
+   mathri_j0f_p0..p22 run mathri_j0f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.j0f_p0).
+   Without hardware FMA: mathri_j0f_p0..p22 run mathri_j0f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.j0f_p0NoFma).
+   No mathri_j0f_cr: no search of the hard cases of j0f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, j0f)
+
+/* j1f: for every finite binary32 x, mathri_j1f_pN(x) is within 2^N ulp of J1(x), the Bessel function of the
+   first kind; +-0 and +-inf give the zero of the same sign, NaN gives NaN.
+   mathri_j1f_p0..p22 run mathri_j1f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.j1f_p0).
+   Without hardware FMA: mathri_j1f_p0..p22 run mathri_j1f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.j1f_p0NoFma).
+   No mathri_j1f_cr: no search of the hard cases of j1f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, j1f)
+
+/* y0f: for every finite binary32 x > 0, mathri_y0f_pN(x) is within 2^N ulp of Y0(x), the Bessel function of
+   the second kind; +-0 give -inf, +inf gives +0,
+   x < 0 (where Y0 is not real) and NaN give NaN.
+   mathri_y0f_p0..p22 run mathri_y0f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.y0f_p0).
+   Without hardware FMA: mathri_y0f_p0..p22 run mathri_y0f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.y0f_p0NoFma).
+   No mathri_y0f_cr: no search of the hard cases of y0f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, y0f)
+
+/* y1f: for every finite binary32 x > 0, mathri_y1f_pN(x) is within 2^N ulp of Y1(x), the Bessel function of
+   the second kind, -inf only where that reaches beyond the largest finite value; +-0 give -inf, +inf gives +0,
+   x < 0 (where Y1 is not real) and NaN give NaN.
+   mathri_y1f_p0..p22 run mathri_y1f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.y1f_p0).
+   Without hardware FMA: mathri_y1f_p0..p22 run mathri_y1f_p0 (Lean: Mathri.Special.BesselJ.F32.P0.Inst.y1f_p0NoFma).
+   No mathri_y1f_cr: no search of the hard cases of y1f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, y1f)
+
+/* j0: for every finite binary64 x, mathri_j0_pN(x) is within 2^N ulp of J0(x), the Bessel function of the
+   first kind; +-0 give 1 and +-inf give +0, NaN gives NaN.
+   mathri_j0_p0..p51 run mathri_j0_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.j0_p0).
+   Without hardware FMA: mathri_j0_p0..p51 run mathri_j0_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.j0_p0NoFma).
+   No mathri_j0_cr: no search of the hard cases of j0 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, j0)
+
+/* j1: for every finite binary64 x, mathri_j1_pN(x) is within 2^N ulp of J1(x), the Bessel function of the
+   first kind; +-0 and +-inf give the zero of the same sign, NaN gives NaN.
+   mathri_j1_p0..p51 run mathri_j1_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.j1_p0).
+   Without hardware FMA: mathri_j1_p0..p51 run mathri_j1_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.j1_p0NoFma).
+   No mathri_j1_cr: no search of the hard cases of j1 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, j1)
+
+/* y0: for every finite binary64 x > 0, mathri_y0_pN(x) is within 2^N ulp of Y0(x), the Bessel function of
+   the second kind; +-0 give -inf, +inf gives +0,
+   x < 0 (where Y0 is not real) and NaN give NaN.
+   mathri_y0_p0..p51 run mathri_y0_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.y0_p0).
+   Without hardware FMA: mathri_y0_p0..p51 run mathri_y0_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.y0_p0NoFma).
+   No mathri_y0_cr: no search of the hard cases of y0 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, y0)
+
+/* y1: for every finite binary64 x > 0, mathri_y1_pN(x) is within 2^N ulp of Y1(x), the Bessel function of
+   the second kind, -inf only where that reaches beyond the largest finite value; +-0 give -inf, +inf gives +0,
+   x < 0 (where Y1 is not real) and NaN give NaN.
+   mathri_y1_p0..p51 run mathri_y1_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.y1_p0).
+   Without hardware FMA: mathri_y1_p0..p51 run mathri_y1_p0 (Lean: Mathri.Special.BesselJ.F64.P0.Inst.y1_p0NoFma).
+   No mathri_y1_cr: no search of the hard cases of y1 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, y1)
+
+/* k0f: for every finite binary32 x > 0, mathri_k0f_pN(x) is within 2^N ulp of K0(x), the modified Bessel
+   function of the second kind; +-0 give +inf, +inf gives +0, x < 0 (where K0 is not real)
+   and NaN give NaN.
+   mathri_k0f_p0..p22 run mathri_k0f_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k0f_p0).
+   Without hardware FMA: mathri_k0f_p0..p22 run mathri_k0f_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k0f_p0NoFma).
+   No mathri_k0f_cr: no search of the hard cases of k0f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, k0f)
+
+/* k1f: for every finite binary32 x > 0, mathri_k1f_pN(x) is within 2^N ulp of K1(x), the modified Bessel
+   function of the second kind, +inf only where that reaches beyond the largest finite value;
+   +-0 give +inf, +inf gives +0, x < 0 (where K1 is not real) and NaN give NaN.
+   mathri_k1f_p0..p22 run mathri_k1f_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k1f_p0).
+   Without hardware FMA: mathri_k1f_p0..p22 run mathri_k1f_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k1f_p0NoFma).
+   No mathri_k1f_cr: no search of the hard cases of k1f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, k1f)
+
+/* k2f: for every finite binary32 x > 0, mathri_k2f_pN(x) is within 2^N ulp of K2(x), the modified Bessel
+   function of the second kind, +inf only where that reaches beyond the largest finite value;
+   +-0 give +inf, +inf gives +0, x < 0 (where K2 is not real) and NaN give NaN.
+   mathri_k2f_p0..p22 run mathri_k2f_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k2f_p0).
+   Without hardware FMA: mathri_k2f_p0..p22 run mathri_k2f_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k2f_p0NoFma).
+   No mathri_k2f_cr: no search of the hard cases of k2f was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, k2f)
+
+/* k0ef: for every finite binary32 x > 0, mathri_k0ef_pN(x) is within 2^N ulp of e^x K0(x), with K0 the
+   modified Bessel function of the second kind; +-0 give +inf, +inf gives +0, x < 0 (where K0 is not real)
+   and NaN give NaN.
+   mathri_k0ef_p0..p22 run mathri_k0ef_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k0ef_p0).
+   Without hardware FMA: mathri_k0ef_p0..p22 run mathri_k0ef_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k0ef_p0NoFma).
+   No mathri_k0ef_cr: no search of the hard cases of k0ef was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, k0ef)
+
+/* k1ef: for every finite binary32 x > 0, mathri_k1ef_pN(x) is within 2^N ulp of e^x K1(x), with K1 the
+   modified Bessel function of the second kind, +inf only where that reaches beyond the largest finite
+   value; +-0 give +inf, +inf gives +0, x < 0 (where K1 is not real)
+   and NaN give NaN.
+   mathri_k1ef_p0..p22 run mathri_k1ef_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k1ef_p0).
+   Without hardware FMA: mathri_k1ef_p0..p22 run mathri_k1ef_p0 (Lean: Mathri.Special.BesselK.F32.P0.Inst.k1ef_p0NoFma).
+   No mathri_k1ef_cr: no search of the hard cases of k1ef was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, k1ef)
+
+/* k0: for every finite binary64 x > 0, mathri_k0_pN(x) is within 2^N ulp of K0(x), the modified Bessel
+   function of the second kind; +-0 give +inf, +inf gives +0, x < 0 (where K0 is not real)
+   and NaN give NaN.
+   mathri_k0_p0..p51 run mathri_k0_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k0_p0).
+   Without hardware FMA: mathri_k0_p0..p51 run mathri_k0_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k0_p0NoFma).
+   No mathri_k0_cr: no search of the hard cases of k0 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, k0)
+
+/* k1: for every finite binary64 x > 0, mathri_k1_pN(x) is within 2^N ulp of K1(x), the modified Bessel
+   function of the second kind, +inf only where that reaches beyond the largest finite value;
+   +-0 give +inf, +inf gives +0, x < 0 (where K1 is not real) and NaN give NaN.
+   mathri_k1_p0..p51 run mathri_k1_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k1_p0).
+   Without hardware FMA: mathri_k1_p0..p51 run mathri_k1_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k1_p0NoFma).
+   No mathri_k1_cr: no search of the hard cases of k1 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, k1)
+
+/* k2: for every finite binary64 x > 0, mathri_k2_pN(x) is within 2^N ulp of K2(x), the modified Bessel
+   function of the second kind, +inf only where that reaches beyond the largest finite value;
+   +-0 give +inf, +inf gives +0, x < 0 (where K2 is not real) and NaN give NaN.
+   mathri_k2_p0..p51 run mathri_k2_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k2_p0).
+   Without hardware FMA: mathri_k2_p0..p51 run mathri_k2_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k2_p0NoFma).
+   No mathri_k2_cr: no search of the hard cases of k2 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, k2)
+
+/* k0e: for every finite binary64 x > 0, mathri_k0e_pN(x) is within 2^N ulp of e^x K0(x), with K0 the
+   modified Bessel function of the second kind; +-0 give +inf, +inf gives +0, x < 0 (where K0 is not real)
+   and NaN give NaN.
+   mathri_k0e_p0..p51 run mathri_k0e_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k0e_p0).
+   Without hardware FMA: mathri_k0e_p0..p51 run mathri_k0e_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k0e_p0NoFma).
+   No mathri_k0e_cr: no search of the hard cases of k0e was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, k0e)
+
+/* k1e: for every finite binary64 x > 0, mathri_k1e_pN(x) is within 2^N ulp of e^x K1(x), with K1 the
+   modified Bessel function of the second kind, +inf only where that reaches beyond the largest finite
+   value; +-0 give +inf, +inf gives +0, x < 0 (where K1 is not real)
+   and NaN give NaN.
+   mathri_k1e_p0..p51 run mathri_k1e_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k1e_p0).
+   Without hardware FMA: mathri_k1e_p0..p51 run mathri_k1e_p0 (Lean: Mathri.Special.BesselK.F64.P0.Inst.k1e_p0NoFma).
+   No mathri_k1e_cr: no search of the hard cases of k1e was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, k1e)
+
 /* betaf: for finite positive binary32 a and b, mathri_betaf_pN(a, b) is within 2^N ulp of B(a, b) =
    Gamma(a) Gamma(b)/Gamma(a + b), or +inf where a value within 2^N ulp of it is beyond the largest finite
    binary32; a zero gives +inf with a zero or a finite positive argument, +inf gives +0 with +inf or a finite
@@ -348,6 +691,80 @@ MATHRI_GRID32(MATHRI_DECL32, i1f)
    No mathri_betaf_cr: no search of its hardest cases exists
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32_2, betaf)
+
+/* beta: for finite positive binary64 a and b, mathri_beta_pN(a, b) is within 2^N ulp of B(a, b) =
+   Gamma(a) Gamma(b)/Gamma(a + b), or +inf where a value within 2^N ulp of it is beyond the largest finite
+   binary64; a zero gives +inf with a zero or a finite positive argument, +inf gives +0 with +inf or a finite
+   positive argument, a zero with +inf, a negative argument and NaN give NaN.
+   mathri_beta_p0..p51 run mathri_beta_p0 (Lean: Mathri.Special.Beta.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_beta_p0..p51 run mathri_beta_p0 (Lean: Mathri.Special.Beta.F64.P0.Gen.p0NoFma).
+   No mathri_beta_cr: no search of its hardest cases exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, beta)
+
+/* betainc_regf: for finite positive binary32 a and b and 0 < x < 1, mathri_betainc_regf_pN(a, b, x) is within 2^N ulp of the
+   regularized incomplete beta function I_x(a, b) = (integral of t^(a-1) (1-t)^(b-1) from 0 to x)/B(a, b). It is +0 for
+   x = 0 and 1 for x = 1; for 0 < x < 1 it is 1 where a = 0 or b = +inf and +0 where b = 0 or a = +inf; a and b both
+   zero or both +inf, a negative argument, x > 1 and NaN give NaN.
+   mathri_betainc_regf_p0..p22 run mathri_betainc_regf_p0 (Lean: Mathri.Special.BetaincReg.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_betainc_regf_p0..p22 run mathri_betainc_regf_p0 (Lean: Mathri.Special.BetaincReg.F32.P0.Gen.p0NoFma).
+   No mathri_betainc_regf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_3, betainc_regf)
+
+/* cathetusf: for finite binary32 x, y with |y| <= |x|, mathri_cathetusf_pN(x, y) is within 2^N ulp of
+   sqrt(x^2 - y^2), and mathri_cathetusf_cr(x, y) is it correctly rounded to nearest-even; |x| = |y| gives +0;
+   |y| > |x|, a NaN or an infinite y gives NaN; x = +-inf with a finite y gives +inf.
+   mathri_cathetusf_cr..p22 run mathri_cathetusf_cr (Lean: Mathri.Special.Cathetus.F32.CR.Gen.cr).
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32(MATHRI_DECL32_2, cathetusf)
+
+/* cathetus: for finite binary64 x, y with |y| <= |x|, mathri_cathetus_pN(x, y) is within 2^N ulp of
+   sqrt(x^2 - y^2); |x| = |y| gives +0; |y| > |x|, a NaN or an infinite y gives NaN; x = +-inf with a
+   finite y gives +inf.
+   mathri_cathetus_p0..p51 run mathri_cathetus_p0 (Lean: Mathri.Special.Cathetus.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_cathetus_p0..p51 run mathri_cathetus_p0 (Lean: Mathri.Special.Cathetus.F64.P0.Gen.p0NoFma).
+   No mathri_cathetus_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, cathetus)
+
+/* chif: for every finite binary32 x > 0, mathri_chif_pN(x) is within 2^N ulp of chi(x) = Chi(x) = gamma + log(x) +
+   integral of (cosh(t) - 1)/t from 0 to x, +inf only where that reaches beyond the largest finite value
+   (x > 93.94...); +-0 give -inf, +inf gives +inf, x < 0 (where Chi is not real) and NaN give NaN.
+   mathri_chif_p0..p22 run mathri_chif_p0 (Lean: Mathri.Special.Chi.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_chif_p0..p22 run mathri_chif_p0 (Lean: Mathri.Special.Chi.F32.P0.Gen.p0NoFma).
+   No mathri_chif_cr: no search of the hard cases of chif was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, chif)
+
+/* chi: for every finite binary64 x > 0, mathri_chi_pN(x) is within 2^N ulp of chi(x) = Chi(x) = gamma + log(x) +
+   integral of (cosh(t) - 1)/t from 0 to x, +inf only where that reaches beyond the largest finite value
+   (x > 717.04...); +-0 give -inf, +inf gives +inf, x < 0 (where Chi is not real) and NaN give NaN.
+   mathri_chi_p0..p51 run mathri_chi_p0 (Lean: Mathri.Special.Chi.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_chi_p0..p51 run mathri_chi_p0 (Lean: Mathri.Special.Chi.F64.P0.Gen.p0NoFma).
+   No mathri_chi_cr: no search of the hard cases of chi was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, chi)
+
+/* cif: for every finite binary32 x > 0, mathri_cif_pN(x) is within 2^N ulp of ci(x) = Ci(x) = gamma + log(x) +
+   integral of (cos(t) - 1)/t from 0 to x; for 8 <= x < 2^120, within 2^N times the larger of an ulp of Ci(x) and
+   2^-52/x, which counts only close to the zeros of Ci; +-0 give -inf, +inf gives +0, x < 0 (where Ci is not real)
+   and NaN give NaN.
+   mathri_cif_p0..p22 run mathri_cif_p0 (Lean: Mathri.Special.Ci.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_cif_p0..p22 run mathri_cif_p0 (Lean: Mathri.Special.Ci.F32.P0.Gen.p0NoFma).
+   No mathri_cif_cr: no search of the hard cases of cif was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, cif)
+
+/* ci: for every finite binary64 x > 0, mathri_ci_pN(x) is within 2^N ulp of ci(x) = Ci(x) = gamma + log(x) +
+   integral of (cos(t) - 1)/t from 0 to x; for 8 <= x < 2^120, within 2^N times the larger of an ulp of Ci(x) and
+   2^-55/x, which counts only close to the zeros of Ci; +-0 give -inf, +inf gives +0, x < 0 (where Ci is not real)
+   and NaN give NaN.
+   mathri_ci_p0..p51 run mathri_ci_p0 (Lean: Mathri.Special.Ci.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_ci_p0..p51 run mathri_ci_p0 (Lean: Mathri.Special.Ci.F64.P0.Gen.p0NoFma).
+   No mathri_ci_cr: no search of the hard cases of ci was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, ci)
 
 /* comp_ellint_1f: for every binary32 k with |k| < 1, mathri_comp_ellint_1f_pN(k) is finite and within 2^N ulp
    of K(k), the complete elliptic integral of the first kind of the modulus k; +-1 give +inf,
@@ -464,6 +881,25 @@ MATHRI_DECL64(comp_ellint_2, p49)
 MATHRI_DECL64(comp_ellint_2, p50)
 MATHRI_DECL64(comp_ellint_2, p51)
 
+/* comp_ellint_3f: for binary32 k with |k| < 1 and finite binary32 n other than 1, mathri_comp_ellint_3f_pN(k, n) is within 2^N ulp of
+   the integral of 1/((1 - n sin(t)^2) sqrt(1 - k^2 sin(t)^2)) from 0 to pi/2, for n > 1 its principal value;
+   n = 1 gives +inf, |k| = 1 gives +inf for n < 1 and -inf for n > 1, n = -inf gives +0 and n = +inf gives -0
+   for |k| < 1 and NaN for |k| = 1, |k| > 1 and NaN give NaN.
+   mathri_comp_ellint_3f_p0..p22 run mathri_comp_ellint_3f_p0 (Lean: Mathri.Special.CompEllint3.F32.P0.Gen.p0).
+   No mathri_comp_ellint_3f_cr: no correctly rounded program has been written
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, comp_ellint_3f)
+
+/* comp_ellint_3: for binary64 k with |k| < 1 and finite binary64 n other than 1, mathri_comp_ellint_3_pN(k, n) is within 2^N ulp of
+   the integral of 1/((1 - n sin(t)^2) sqrt(1 - k^2 sin(t)^2)) from 0 to pi/2, for n > 1 its principal value;
+   n = 1 gives +inf, |k| = 1 gives +inf for n < 1 and -inf for n > 1, n = -inf gives +0 and n = +inf gives -0
+   for |k| < 1 and NaN for |k| = 1, |k| > 1 and NaN give NaN.
+   mathri_comp_ellint_3_p0..p51 run mathri_comp_ellint_3_p0 (Lean: Mathri.Special.CompEllint3.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_comp_ellint_3_p0..p51 run mathri_comp_ellint_3_p0 (Lean: Mathri.Special.CompEllint3.F64.P0.Gen.p0NoFma).
+   No mathri_comp_ellint_3_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, comp_ellint_3)
+
 /* cosm1f: for every finite binary32 x, mathri_cosm1f_pN(x) is finite and within 2^N ulp of cos(x) - 1;
    +-0 give +0, +-inf and NaN give NaN.
    mathri_cosm1f_p0..p22 run mathri_cosm1f_p0 (Lean: Mathri.Special.Cosm1.F32.P0.Gen.certified).
@@ -494,6 +930,26 @@ MATHRI_GRID32(MATHRI_DECL32, cotf)
    No mathri_cot_cr: the hardest cases of binary64 cot are not known
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64, cot)
+
+/* cotpif: for every finite binary32 x with 2x not an integer, mathri_cotpif_pN(x) is within 2^N ulp of
+   cot(pi*x), or the infinity of its sign where a value that close is beyond the largest finite one.
+   The signs elsewhere are those of 1/tanpi(x): +inf at even and -inf at odd integers x >= +0, the
+   opposite at -x (so +-0 give +-inf); +0 at n + 1/2 for even and -0 for odd n; +-inf and NaN give NaN.
+   mathri_cotpif_p0..p22 run mathri_cotpif_p0 (Lean: Mathri.Special.Cotpi.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_cotpif_p0..p22 run mathri_cotpif_p0 (Lean: Mathri.Special.Cotpi.F32.P0.Gen.p0NoFma).
+   No mathri_cotpif_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, cotpif)
+
+/* cotpi: for every finite binary64 x with 2x not an integer, mathri_cotpi_pN(x) is within 2^N ulp of
+   cot(pi*x), or the infinity of its sign where a value that close is beyond the largest finite one.
+   The signs elsewhere are those of 1/tanpi(x): +inf at even and -inf at odd integers x >= +0, the
+   opposite at -x (so +-0 give +-inf); +0 at n + 1/2 for even and -0 for odd n; +-inf and NaN give NaN.
+   mathri_cotpi_p0..p51 run mathri_cotpi_p0 (Lean: Mathri.Special.Cotpi.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_cotpi_p0..p51 run mathri_cotpi_p0 (Lean: Mathri.Special.Cotpi.F64.P0.Gen.p0NoFma).
+   No mathri_cotpi_cr: no search of its hardest cases exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, cotpi)
 
 /* cscf: for every finite binary32 x != 0, mathri_cscf_pN(x) is within 2^N ulp of csc(x) =
    1/sin(x) up to the largest finite binary32 and +-inf or +-that value past it
@@ -626,6 +1082,26 @@ MATHRI_GRID64P(MATHRI_DECL64, cosd)
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64, tand)
 
+/* digammaf: for every finite binary32 x but 0 and the negative integers, mathri_digammaf_pN(x) is within 2^N ulp of
+   digamma(x) = Gamma'(x)/Gamma(x), +-inf only where that reaches beyond the largest finite value; +-0 give
+   -+inf, +inf gives +inf, the negative integers, -inf and NaN give NaN.
+   mathri_digammaf_p0..p22 run mathri_digammaf_p0 (Lean: Mathri.Special.Digamma.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_digammaf_p0..p22 run mathri_digammaf_p0 (Lean: Mathri.Special.Digamma.F32.P0.Gen.p0NoFma).
+   No mathri_digammaf_cr: no correctly rounded program has been written
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, digammaf)
+
+/* digamma: for every finite binary64 x > 0, mathri_digamma_pN(x) is within 2^N ulp of digamma(x) = Gamma'(x)/Gamma(x);
+   for every other finite x but 0 and the negative integers, within 2^N ulp or within 2^(N-53), whichever is
+   larger (next to the zeros between the poles an ulp is smaller than 2^-53); +-inf only where digamma(x)
+   reaches beyond the largest finite value; +-0 give -+inf, +inf gives +inf, the negative integers, -inf and
+   NaN give NaN.
+   mathri_digamma_p0..p51 run mathri_digamma_p0 (Lean: Mathri.Special.Digamma.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_digamma_p0..p51 run mathri_digamma_p0 (Lean: Mathri.Special.Digamma.F64.P0.Gen.p0NoFma).
+   No mathri_digamma_cr: digamma has infinitely many zeros, and no relative bound is proved next to those at negative x
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, digamma)
+
 /* dilogf: for every finite binary32 x, mathri_dilogf_pN(x) is finite and within 2^N ulp of
    Re Li2(x), minus the integral of log|1 - t| / t from 0 to x (the sum of x^k / k^2 for
    |x| <= 1); dilog(+-0) = +-0, dilog(+-inf) = -inf, and NaN gives NaN.
@@ -633,6 +1109,150 @@ MATHRI_GRID64P(MATHRI_DECL64, tand)
    No mathri_dilogf_cr: no search of the hardest cases has been made
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, dilogf)
+
+/* dilog: for every finite binary64 x, mathri_dilog_pN(x) is finite and within 2^N ulp of
+   Re Li2(x), minus the integral of log|1 - t| / t from 0 to x (the sum of x^k / k^2 for
+   |x| <= 1); dilog(+-0) = +-0, dilog(+-inf) = -inf, and NaN gives NaN.
+   mathri_dilog_p0..p51 run mathri_dilog_p0 (Lean: Mathri.Special.Dilog.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_dilog_p0..p51 run mathri_dilog_p0 (Lean: Mathri.Special.Dilog.F64.P0.Gen.p0NoFma).
+   No mathri_dilog_cr: no search of the hardest cases has been made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, dilog)
+
+/* ellint_1f: for binary32 k with |k| <= 1 and finite binary32 phi, mathri_ellint_1f_pN(k, phi) is within 2^N ulp of
+   the integral of 1/sqrt(1 - k^2 sin(t)^2) from 0 to phi, or +-inf where it is that near to the overflow
+   threshold; |k| = 1 with |phi| > pi/2 gives +-inf with the sign of phi, phi = +-0 and +-inf give phi,
+   |k| > 1 and NaN give NaN.
+   mathri_ellint_1f_p0..p22 run mathri_ellint_1f_p0 (Lean: Mathri.Special.Ellint1.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_ellint_1f_p0..p22 run mathri_ellint_1f_p0 (Lean: Mathri.Special.Ellint1.F32.P0.Gen.p0NoFma).
+   No mathri_ellint_1f_cr: no correctly rounded program has been written
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, ellint_1f)
+
+/* ellint_2f: for binary32 k with |k| <= 1 and finite binary32 phi, mathri_ellint_2f_pN(k, phi) is within 2^N ulp of
+   the integral of sqrt(1 - k^2 sin(t)^2) from 0 to phi, or +-inf where it is that near to the overflow
+   threshold; phi = +-0 and +-inf give phi, |k| > 1 and NaN give NaN.
+   mathri_ellint_2f_p0..p22 run mathri_ellint_2f_p0 (Lean: Mathri.Special.Ellint2.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_ellint_2f_p0..p22 run mathri_ellint_2f_p0 (Lean: Mathri.Special.Ellint2.F32.P0.Gen.p0NoFma).
+   No mathri_ellint_2f_cr: no correctly rounded program has been written
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, ellint_2f)
+
+/* ellint_3f: for binary32 k with |k| <= 1 and finite binary32 nu and phi, mathri_ellint_3f_pNk(k, nu, phi) is within 2^N (1 + K) ulp of
+   the integral of 1/((1 - nu sin(t)^2) sqrt(1 - k^2 sin(t)^2)) from 0 to phi, a principal value past the poles
+   nu sin(t)^2 = 1, with K the condition number |k dP/dk| + |nu dP/dnu| + |phi dP/dphi| over |P|, P the integral;
+   where it diverges (|k| = 1 or nu = 1 with |phi| >= pi/2, or phi infinite) the result is infinite, with the
+   sign of phi for nu <= 1 and the other for nu > 1 (NaN for phi infinite, nu > 1, k = 0); phi = +-0 gives phi, nu
+   infinite a zero, or NaN where the integral diverges for every nu; |k| > 1 and NaN give NaN.
+   mathri_ellint_3f_p0k..p22k run mathri_ellint_3f_p0k (Lean: Mathri.Special.Ellint3.F32.P0K.Gen.p0).
+   Without hardware FMA: mathri_ellint_3f_p0k..p22k run mathri_ellint_3f_p0k (Lean: Mathri.Special.Ellint3.F32.P0K.Gen.p0NoFma).
+   No mathri_ellint_3f_cr: no bound is known of how near the arguments come to a zero or to a pole
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_DECL32_3(ellint_3f, p0k)
+MATHRI_DECL32_3(ellint_3f, p1k)
+MATHRI_DECL32_3(ellint_3f, p2k)
+MATHRI_DECL32_3(ellint_3f, p3k)
+MATHRI_DECL32_3(ellint_3f, p4k)
+MATHRI_DECL32_3(ellint_3f, p5k)
+MATHRI_DECL32_3(ellint_3f, p6k)
+MATHRI_DECL32_3(ellint_3f, p7k)
+MATHRI_DECL32_3(ellint_3f, p8k)
+MATHRI_DECL32_3(ellint_3f, p9k)
+MATHRI_DECL32_3(ellint_3f, p10k)
+MATHRI_DECL32_3(ellint_3f, p11k)
+MATHRI_DECL32_3(ellint_3f, p12k)
+MATHRI_DECL32_3(ellint_3f, p13k)
+MATHRI_DECL32_3(ellint_3f, p14k)
+MATHRI_DECL32_3(ellint_3f, p15k)
+MATHRI_DECL32_3(ellint_3f, p16k)
+MATHRI_DECL32_3(ellint_3f, p17k)
+MATHRI_DECL32_3(ellint_3f, p18k)
+MATHRI_DECL32_3(ellint_3f, p19k)
+MATHRI_DECL32_3(ellint_3f, p20k)
+MATHRI_DECL32_3(ellint_3f, p21k)
+MATHRI_DECL32_3(ellint_3f, p22k)
+
+/* ellint_3: for binary64 k with |k| <= 1 and finite binary64 nu and phi, mathri_ellint_3_pNk(k, nu, phi) is within 2^N (1 + K) ulp of
+   the integral of 1/((1 - nu sin(t)^2) sqrt(1 - k^2 sin(t)^2)) from 0 to phi, a principal value past the poles
+   nu sin(t)^2 = 1, with K the condition number |k dP/dk| + |nu dP/dnu| + |phi dP/dphi| over |P|, P the integral;
+   where it diverges (|k| = 1 or nu = 1 with |phi| >= pi/2, or phi infinite) the result is infinite, with the
+   sign of phi for nu <= 1 and the other for nu > 1 (NaN for phi infinite, nu > 1, k = 0); phi = +-0 gives phi, nu
+   infinite a zero, or NaN where the integral diverges for every nu; |k| > 1 and NaN give NaN.
+   mathri_ellint_3_p0k..p51k run mathri_ellint_3_p0k (Lean: Mathri.Special.Ellint3.F64.P0K.Gen.p0).
+   Without hardware FMA: mathri_ellint_3_p0k..p51k run mathri_ellint_3_p0k (Lean: Mathri.Special.Ellint3.F64.P0K.Gen.p0NoFma).
+   No mathri_ellint_3_cr: no bound is known of how near the arguments come to a zero or to a pole
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_DECL64_3(ellint_3, p0k)
+MATHRI_DECL64_3(ellint_3, p1k)
+MATHRI_DECL64_3(ellint_3, p2k)
+MATHRI_DECL64_3(ellint_3, p3k)
+MATHRI_DECL64_3(ellint_3, p4k)
+MATHRI_DECL64_3(ellint_3, p5k)
+MATHRI_DECL64_3(ellint_3, p6k)
+MATHRI_DECL64_3(ellint_3, p7k)
+MATHRI_DECL64_3(ellint_3, p8k)
+MATHRI_DECL64_3(ellint_3, p9k)
+MATHRI_DECL64_3(ellint_3, p10k)
+MATHRI_DECL64_3(ellint_3, p11k)
+MATHRI_DECL64_3(ellint_3, p12k)
+MATHRI_DECL64_3(ellint_3, p13k)
+MATHRI_DECL64_3(ellint_3, p14k)
+MATHRI_DECL64_3(ellint_3, p15k)
+MATHRI_DECL64_3(ellint_3, p16k)
+MATHRI_DECL64_3(ellint_3, p17k)
+MATHRI_DECL64_3(ellint_3, p18k)
+MATHRI_DECL64_3(ellint_3, p19k)
+MATHRI_DECL64_3(ellint_3, p20k)
+MATHRI_DECL64_3(ellint_3, p21k)
+MATHRI_DECL64_3(ellint_3, p22k)
+MATHRI_DECL64_3(ellint_3, p23k)
+MATHRI_DECL64_3(ellint_3, p24k)
+MATHRI_DECL64_3(ellint_3, p25k)
+MATHRI_DECL64_3(ellint_3, p26k)
+MATHRI_DECL64_3(ellint_3, p27k)
+MATHRI_DECL64_3(ellint_3, p28k)
+MATHRI_DECL64_3(ellint_3, p29k)
+MATHRI_DECL64_3(ellint_3, p30k)
+MATHRI_DECL64_3(ellint_3, p31k)
+MATHRI_DECL64_3(ellint_3, p32k)
+MATHRI_DECL64_3(ellint_3, p33k)
+MATHRI_DECL64_3(ellint_3, p34k)
+MATHRI_DECL64_3(ellint_3, p35k)
+MATHRI_DECL64_3(ellint_3, p36k)
+MATHRI_DECL64_3(ellint_3, p37k)
+MATHRI_DECL64_3(ellint_3, p38k)
+MATHRI_DECL64_3(ellint_3, p39k)
+MATHRI_DECL64_3(ellint_3, p40k)
+MATHRI_DECL64_3(ellint_3, p41k)
+MATHRI_DECL64_3(ellint_3, p42k)
+MATHRI_DECL64_3(ellint_3, p43k)
+MATHRI_DECL64_3(ellint_3, p44k)
+MATHRI_DECL64_3(ellint_3, p45k)
+MATHRI_DECL64_3(ellint_3, p46k)
+MATHRI_DECL64_3(ellint_3, p47k)
+MATHRI_DECL64_3(ellint_3, p48k)
+MATHRI_DECL64_3(ellint_3, p49k)
+MATHRI_DECL64_3(ellint_3, p50k)
+MATHRI_DECL64_3(ellint_3, p51k)
+
+/* ellint_1: for binary64 k with |k| <= 1 and finite binary64 phi, mathri_ellint_1_pN(k, phi) is within 2^N ulp of
+   the integral of 1/sqrt(1 - k^2 sin(t)^2) from 0 to phi, or +-inf where it is that near to the overflow
+   threshold; |k| = 1 with |phi| > pi/2 gives +-inf with the sign of phi, phi = +-0 and +-inf give phi,
+   |k| > 1 and NaN give NaN.
+   mathri_ellint_1_p0..p51 run mathri_ellint_1_p0 (Lean: Mathri.Special.Ellint1.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_ellint_1_p0..p51 run mathri_ellint_1_p0 (Lean: Mathri.Special.Ellint1.F64.P0.Gen.p0NoFma).
+   No mathri_ellint_1_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, ellint_1)
+
+/* ellint_2: for binary64 k with |k| <= 1 and finite binary64 phi, mathri_ellint_2_pN(k, phi) is within 2^N ulp of
+   the integral of sqrt(1 - k^2 sin(t)^2) from 0 to phi, or +-inf where it is that near to the overflow
+   threshold; phi = +-0 and +-inf give phi, |k| > 1 and NaN give NaN.
+   mathri_ellint_2_p0..p51 run mathri_ellint_2_p0 (Lean: Mathri.Special.Ellint2.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_ellint_2_p0..p51 run mathri_ellint_2_p0 (Lean: Mathri.Special.Ellint2.F64.P0.Gen.p0NoFma).
+   No mathri_ellint_2_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, ellint_2)
 
 /* entrf: for every finite binary32 x > 0, mathri_entrf_pN(x) is within 2^N ulp of -x log(x), or -inf
    where that is within 2^N ulp of leaving the finite range; +-0 gives +0; x < 0, -inf and +inf give
@@ -919,6 +1539,15 @@ MATHRI_DECL64(erfinv, p51)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, expintf)
 
+/* expint: for every finite binary64 x != 0, mathri_expint_pN(x) is within 2^N ulp of expint(x) = Ei(x) = principal
+   value of the integral of exp(t)/t from -inf to x, +inf only where that reaches beyond the largest finite
+   value (x > 716.35...); +-0 give -inf, -inf gives -0, +inf gives +inf, NaN gives NaN.
+   mathri_expint_p0..p51 run mathri_expint_p0 (Lean: Mathri.Special.Expint.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_expint_p0..p51 run mathri_expint_p0 (Lean: Mathri.Special.Expint.F64.P0.Gen.p0NoFma).
+   No mathri_expint_cr: no search of the hard cases of expint was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, expint)
+
 /* expint_e1f: expint_e1(x) = E1(x) = integral of exp(-t)/t from x to inf. For every finite binary32
    x > 0, mathri_expint_e1f_pN(x) is within 2^N ulp of expint_e1(x); +-0 give +inf, +inf gives +0,
    x < 0 and NaN give NaN.
@@ -926,6 +1555,14 @@ MATHRI_GRID32P(MATHRI_DECL32, expintf)
    No mathri_expint_e1f_cr: no search of the hard cases of expint_e1f was made
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, expint_e1f)
+
+/* expint_e1: for every finite binary64 x > 0, mathri_expint_e1_pN(x) is within 2^N ulp of expint_e1(x) = E1(x) =
+   integral of exp(-t)/t from x to inf; +-0 give +inf, +inf gives +0, x < 0 and NaN give NaN.
+   mathri_expint_e1_p0..p51 run mathri_expint_e1_p0 (Lean: Mathri.Special.ExpintE1.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_expint_e1_p0..p51 run mathri_expint_e1_p0 (Lean: Mathri.Special.ExpintE1.F64.P0.Gen.p0NoFma).
+   No mathri_expint_e1_cr: no search of the hard cases of expint_e1 was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, expint_e1)
 
 /* expmx2f: for every finite binary32 x, mathri_expmx2f_pN(x) is within 2^N ulp of e^(-x^2), and
    mathri_expmx2f_cr(x) is that value correctly rounded to nearest-even; +-inf gives +0, NaN
@@ -1170,12 +1807,172 @@ MATHRI_GRID32P(MATHRI_DECL32, fresnel_sf)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, fresnel_cf)
 
+/* fresnel_s: S(x) = integral of sin(pi*t^2/2) from 0 to x, a Fresnel integral: for every finite binary64 x,
+   mathri_fresnel_s_pN(x) is within 2^N ulp of S(x); +-0 give +-0, +-inf give +-1/2, NaN gives NaN.
+   mathri_fresnel_s_p0..p51 run mathri_fresnel_s_p0 (Lean: Mathri.Special.Fresnel.F64.P0.Gen.s).
+   Without hardware FMA: mathri_fresnel_s_p0..p51 run mathri_fresnel_s_p0 (Lean: Mathri.Special.Fresnel.F64.P0.Gen.sNoFma).
+   No mathri_fresnel_s_cr: no search of the hardest cases of the Fresnel integrals to round exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, fresnel_s)
+
+/* fresnel_c: C(x) = integral of cos(pi*t^2/2) from 0 to x, a Fresnel integral: for every finite binary64 x,
+   mathri_fresnel_c_pN(x) is within 2^N ulp of C(x); +-0 give +-0, +-inf give +-1/2, NaN gives NaN.
+   mathri_fresnel_c_p0..p51 run mathri_fresnel_c_p0 (Lean: Mathri.Special.Fresnel.F64.P0.Gen.c).
+   Without hardware FMA: mathri_fresnel_c_p0..p51 run mathri_fresnel_c_p0 (Lean: Mathri.Special.Fresnel.F64.P0.Gen.cNoFma).
+   No mathri_fresnel_c_cr: no search of the hardest cases of the Fresnel integrals to round exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, fresnel_c)
+
+/* gamma_pf: for finite positive binary32 a and x, mathri_gamma_pf_pN(a, x) is within 2^N ulp of the regularized lower
+   incomplete gamma function P(a, x) = (integral of t^(a-1) e^-t from 0 to x)/Gamma(a). It is +0 for x = 0 with a
+   positive a and for a = +inf with a finite x, 1 for x = +inf with a finite a and for a = 0 with a positive x; both
+   arguments zero, both +inf, a negative argument and NaN give NaN.
+   mathri_gamma_pf_p0..p22 run mathri_gamma_pf_p0 (Lean: Mathri.Special.GammaInc.F32.P0.Gen.p).
+   No mathri_gamma_pf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, gamma_pf)
+
+/* gamma_qf: for finite positive binary32 a and x, mathri_gamma_qf_pN(a, x) is within 2^N ulp of the regularized upper
+   incomplete gamma function Q(a, x) = 1 - P(a, x) = (integral of t^(a-1) e^-t from x to infinity)/Gamma(a). It is 1
+   for x = 0 with a positive a and for a = +inf with a finite x, +0 for x = +inf with a finite a and for a = 0 with a
+   positive x; both arguments zero, both +inf, a negative argument and NaN give NaN.
+   mathri_gamma_qf_p0..p22 run mathri_gamma_qf_p0 (Lean: Mathri.Special.GammaInc.F32.P0.Gen.q).
+   No mathri_gamma_qf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, gamma_qf)
+
+/* gamma_p: for finite positive binary64 a and x, mathri_gamma_p_pN(a, x) is within 2^N ulp of the regularized lower
+   incomplete gamma function P(a, x) = (integral of t^(a-1) e^-t from 0 to x)/Gamma(a). It is +0 for x = 0 with a
+   positive a and for a = +inf with a finite x, 1 for x = +inf with a finite a and for a = 0 with a positive x; both
+   arguments zero, both +inf, a negative argument and NaN give NaN.
+   mathri_gamma_p_p3..p51 run mathri_gamma_p_p3 (Lean: Mathri.Special.GammaInc.F64.P3.Gen.p).
+   Without hardware FMA: mathri_gamma_p_p3..p51 run mathri_gamma_p_p3 (Lean: Mathri.Special.GammaInc.F64.P3.Gen.pNoFma).
+   No mathri_gamma_p_cr: no search of its hardest cases exists
+   The names start at mathri_gamma_p_p3: no program is proved more accurate.
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_DECL64_2(gamma_p, p3)
+MATHRI_DECL64_2(gamma_p, p4)
+MATHRI_DECL64_2(gamma_p, p5)
+MATHRI_DECL64_2(gamma_p, p6)
+MATHRI_DECL64_2(gamma_p, p7)
+MATHRI_DECL64_2(gamma_p, p8)
+MATHRI_DECL64_2(gamma_p, p9)
+MATHRI_DECL64_2(gamma_p, p10)
+MATHRI_DECL64_2(gamma_p, p11)
+MATHRI_DECL64_2(gamma_p, p12)
+MATHRI_DECL64_2(gamma_p, p13)
+MATHRI_DECL64_2(gamma_p, p14)
+MATHRI_DECL64_2(gamma_p, p15)
+MATHRI_DECL64_2(gamma_p, p16)
+MATHRI_DECL64_2(gamma_p, p17)
+MATHRI_DECL64_2(gamma_p, p18)
+MATHRI_DECL64_2(gamma_p, p19)
+MATHRI_DECL64_2(gamma_p, p20)
+MATHRI_DECL64_2(gamma_p, p21)
+MATHRI_DECL64_2(gamma_p, p22)
+MATHRI_DECL64_2(gamma_p, p23)
+MATHRI_DECL64_2(gamma_p, p24)
+MATHRI_DECL64_2(gamma_p, p25)
+MATHRI_DECL64_2(gamma_p, p26)
+MATHRI_DECL64_2(gamma_p, p27)
+MATHRI_DECL64_2(gamma_p, p28)
+MATHRI_DECL64_2(gamma_p, p29)
+MATHRI_DECL64_2(gamma_p, p30)
+MATHRI_DECL64_2(gamma_p, p31)
+MATHRI_DECL64_2(gamma_p, p32)
+MATHRI_DECL64_2(gamma_p, p33)
+MATHRI_DECL64_2(gamma_p, p34)
+MATHRI_DECL64_2(gamma_p, p35)
+MATHRI_DECL64_2(gamma_p, p36)
+MATHRI_DECL64_2(gamma_p, p37)
+MATHRI_DECL64_2(gamma_p, p38)
+MATHRI_DECL64_2(gamma_p, p39)
+MATHRI_DECL64_2(gamma_p, p40)
+MATHRI_DECL64_2(gamma_p, p41)
+MATHRI_DECL64_2(gamma_p, p42)
+MATHRI_DECL64_2(gamma_p, p43)
+MATHRI_DECL64_2(gamma_p, p44)
+MATHRI_DECL64_2(gamma_p, p45)
+MATHRI_DECL64_2(gamma_p, p46)
+MATHRI_DECL64_2(gamma_p, p47)
+MATHRI_DECL64_2(gamma_p, p48)
+MATHRI_DECL64_2(gamma_p, p49)
+MATHRI_DECL64_2(gamma_p, p50)
+MATHRI_DECL64_2(gamma_p, p51)
+
+/* gamma_q: for finite positive binary64 a and x, mathri_gamma_q_pN(a, x) is within 2^N ulp of the regularized upper
+   incomplete gamma function Q(a, x) = 1 - P(a, x) = (integral of t^(a-1) e^-t from x to infinity)/Gamma(a). It is 1
+   for x = 0 with a positive a and for a = +inf with a finite x, +0 for x = +inf with a finite a and for a = 0 with a
+   positive x; both arguments zero, both +inf, a negative argument and NaN give NaN.
+   mathri_gamma_q_p3..p51 run mathri_gamma_q_p3 (Lean: Mathri.Special.GammaInc.F64.P3.Gen.q).
+   Without hardware FMA: mathri_gamma_q_p3..p51 run mathri_gamma_q_p3 (Lean: Mathri.Special.GammaInc.F64.P3.Gen.qNoFma).
+   No mathri_gamma_q_cr: no search of its hardest cases exists
+   The names start at mathri_gamma_q_p3: no program is proved more accurate.
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_DECL64_2(gamma_q, p3)
+MATHRI_DECL64_2(gamma_q, p4)
+MATHRI_DECL64_2(gamma_q, p5)
+MATHRI_DECL64_2(gamma_q, p6)
+MATHRI_DECL64_2(gamma_q, p7)
+MATHRI_DECL64_2(gamma_q, p8)
+MATHRI_DECL64_2(gamma_q, p9)
+MATHRI_DECL64_2(gamma_q, p10)
+MATHRI_DECL64_2(gamma_q, p11)
+MATHRI_DECL64_2(gamma_q, p12)
+MATHRI_DECL64_2(gamma_q, p13)
+MATHRI_DECL64_2(gamma_q, p14)
+MATHRI_DECL64_2(gamma_q, p15)
+MATHRI_DECL64_2(gamma_q, p16)
+MATHRI_DECL64_2(gamma_q, p17)
+MATHRI_DECL64_2(gamma_q, p18)
+MATHRI_DECL64_2(gamma_q, p19)
+MATHRI_DECL64_2(gamma_q, p20)
+MATHRI_DECL64_2(gamma_q, p21)
+MATHRI_DECL64_2(gamma_q, p22)
+MATHRI_DECL64_2(gamma_q, p23)
+MATHRI_DECL64_2(gamma_q, p24)
+MATHRI_DECL64_2(gamma_q, p25)
+MATHRI_DECL64_2(gamma_q, p26)
+MATHRI_DECL64_2(gamma_q, p27)
+MATHRI_DECL64_2(gamma_q, p28)
+MATHRI_DECL64_2(gamma_q, p29)
+MATHRI_DECL64_2(gamma_q, p30)
+MATHRI_DECL64_2(gamma_q, p31)
+MATHRI_DECL64_2(gamma_q, p32)
+MATHRI_DECL64_2(gamma_q, p33)
+MATHRI_DECL64_2(gamma_q, p34)
+MATHRI_DECL64_2(gamma_q, p35)
+MATHRI_DECL64_2(gamma_q, p36)
+MATHRI_DECL64_2(gamma_q, p37)
+MATHRI_DECL64_2(gamma_q, p38)
+MATHRI_DECL64_2(gamma_q, p39)
+MATHRI_DECL64_2(gamma_q, p40)
+MATHRI_DECL64_2(gamma_q, p41)
+MATHRI_DECL64_2(gamma_q, p42)
+MATHRI_DECL64_2(gamma_q, p43)
+MATHRI_DECL64_2(gamma_q, p44)
+MATHRI_DECL64_2(gamma_q, p45)
+MATHRI_DECL64_2(gamma_q, p46)
+MATHRI_DECL64_2(gamma_q, p47)
+MATHRI_DECL64_2(gamma_q, p48)
+MATHRI_DECL64_2(gamma_q, p49)
+MATHRI_DECL64_2(gamma_q, p50)
+MATHRI_DECL64_2(gamma_q, p51)
+
 /* gdf: for every finite binary32 x, mathri_gdf_pN(x) is within 2^N ulp of the Gudermannian function
    gd(x) = atan(sinh x); +-0 give +-0, +-inf give +-pi/2 rounded to nearest, NaN gives NaN.
    mathri_gdf_p0..p22 run mathri_gdf_p0 (Lean: Mathri.Special.Gd.F32.P0.Gen.certified).
    No mathri_gdf_cr: no search of its hardest cases exists
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, gdf)
+
+/* gd: for every finite binary64 x, mathri_gd_pN(x) is finite and within 2^N ulp of the Gudermannian
+   function gd(x) = atan(sinh x); +-0 give +-0, +-inf give +-pi/2 rounded to nearest, NaN gives NaN.
+   mathri_gd_p0..p51 run mathri_gd_p0 (Lean: Mathri.Special.Gd.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_gd_p0..p51 run mathri_gd_p0 (Lean: Mathri.Special.Gd.F64.P0.Gen.p0NoFma).
+   No mathri_gd_cr: no search of its hardest cases exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, gd)
 
 /* geluf: gelu(x) = x*Phi(x) = x*erfc(-x/sqrt(2))/2 (exact GELU, not its tanh approximation): for every
    finite binary32 x, mathri_geluf_pN(x) is within 2^N ulp of gelu(x), and mathri_geluf_cr(x) is gelu(x)
@@ -1240,12 +2037,75 @@ MATHRI_DECL64(gelu, p49)
 MATHRI_DECL64(gelu, p50)
 MATHRI_DECL64(gelu, p51)
 
+/* hypot3f: for finite binary32 x, y, z, mathri_hypot3f_pN(x, y, z) is within 2^N ulp of
+   sqrt(x^2 + y^2 + z^2), and mathri_hypot3f_cr(x, y, z) is it correctly rounded to nearest-even, +inf past
+   the overflow threshold; an infinity gives +inf even with a NaN, otherwise a NaN gives NaN; three zeros
+   give +0.
+   mathri_hypot3f_cr..p22 run mathri_hypot3f_cr (Lean: Mathri.Special.Hypot3.F32.CR.Gen.cr).
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32(MATHRI_DECL32_3, hypot3f)
+
+/* hypot3: for finite binary64 x, y, z, mathri_hypot3_pN(x, y, z) is within 2^N ulp of
+   sqrt(x^2 + y^2 + z^2), or +inf where a value that close is beyond the largest finite one; an infinity
+   gives +inf even with a NaN, otherwise a NaN gives NaN; three zeros give +0.
+   mathri_hypot3_p0..p51 run mathri_hypot3_p0 (Lean: Mathri.Special.Hypot3.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_hypot3_p0..p51 run mathri_hypot3_p0 (Lean: Mathri.Special.Hypot3.F64.P0.Gen.p0NoFma).
+   No mathri_hypot3_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_3, hypot3)
+
 /* invgdf: for every finite binary32 x with |x| < pi/2, mathri_invgdf_pN(x) is within 2^N ulp of the inverse
    Gudermannian function asinh(tan x); +-0 give +-0, every other input gives NaN.
    mathri_invgdf_p0..p22 run mathri_invgdf_p0 (Lean: Mathri.Special.Invgd.F32.P0.Gen.certified).
    No mathri_invgdf_cr: no search of its hardest cases exists
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, invgdf)
+
+/* invgd: for every finite binary64 x with |x| < pi/2, mathri_invgd_pN(x) is within 2^N ulp of the inverse
+   Gudermannian function asinh(tan x); +-0 give +-0, every other input gives NaN.
+   mathri_invgd_p0..p51 run mathri_invgd_p0 (Lean: Mathri.Special.Invgd.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_invgd_p0..p51 run mathri_invgd_p0 (Lean: Mathri.Special.Invgd.F64.P0.Gen.p0NoFma).
+   No mathri_invgd_cr: no search of its hardest cases exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, invgd)
+
+/* jincpif: for every finite binary32 x, mathri_jincpif_pN(x) is within 2^N ulp of 2 J1(pi x)/(pi x), J1 the Bessel
+   function of the first kind; +-0 give 1 and +-inf give +0, NaN gives NaN.
+   mathri_jincpif_p0..p22 run mathri_jincpif_p0 (Lean: Mathri.Special.Jincpi.F32.P0.Gen.jincpif_p0).
+   Without hardware FMA: mathri_jincpif_p0..p22 run mathri_jincpif_p0 (Lean: Mathri.Special.Jincpi.F32.P0.Gen.jincpif_p0NoFma).
+   No mathri_jincpif_cr: no search of the hard cases of jincpif was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, jincpif)
+
+/* jincpi: for every finite binary64 x, mathri_jincpi_pN(x) is within 2^N ulp of 2 J1(pi x)/(pi x), J1 the Bessel
+   function of the first kind; +-0 give 1 and +-inf give +0, NaN gives NaN.
+   mathri_jincpi_p0..p51 run mathri_jincpi_p0 (Lean: Mathri.Special.Jincpi.F64.P0.Gen.jincpi_p0).
+   Without hardware FMA: mathri_jincpi_p0..p51 run mathri_jincpi_p0 (Lean: Mathri.Special.Jincpi.F64.P0.Gen.jincpi_p0NoFma).
+   No mathri_jincpi_cr: no search of the hard cases of jincpi was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, jincpi)
+
+/* kl_divf: kl_div(x, y) = x log(x/y) - x + y: for finite binary32 x, y > 0, mathri_kl_divf_pN(x, y) is within
+   2^N ulp of it, or +inf where a value within 2^N ulp of it is beyond the largest finite one.
+   x = +-0 with y >= 0 (+inf included) gives |y|; a negative argument, x > 0 with y = +-0, and
+   exactly one of x and y being +inf with the other finite and positive give +inf; a NaN and
+   (+inf, +inf) give NaN.
+   mathri_kl_divf_p0..p22 run mathri_kl_divf_p0 (Lean: Mathri.Special.KlDiv.F32.P0.Gen.certified).
+   Without hardware FMA: mathri_kl_divf_p0..p22 run mathri_kl_divf_p0 (Lean: Mathri.Special.KlDiv.F32.P0.Gen.noFma).
+   No mathri_kl_divf_cr: no search has decided the hard cases of its 2^64 pairs of inputs
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, kl_divf)
+
+/* kl_div: kl_div(x, y) = x log(x/y) - x + y: for finite binary64 x, y > 0, mathri_kl_div_pN(x, y) is within
+   2^N ulp of it, or +inf where a value within 2^N ulp of it is beyond the largest finite one.
+   x = +-0 with y >= 0 (+inf included) gives |y|; a negative argument, x > 0 with y = +-0, and
+   exactly one of x and y being +inf with the other finite and positive give +inf; a NaN and
+   (+inf, +inf) give NaN.
+   mathri_kl_div_p0..p51 run mathri_kl_div_p0 (Lean: Mathri.Special.KlDiv.F64.P0.Gen.certified).
+   Without hardware FMA: mathri_kl_div_p0..p51 run mathri_kl_div_p0 (Lean: Mathri.Special.KlDiv.F64.P0.Gen.noFma).
+   No mathri_kl_div_cr: no search has decided the hard cases of its 2^128 pairs of inputs
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, kl_div)
 
 /* lambertw0f: for every finite binary32 x >= -1/e, mathri_lambertw0f_pN(x) is finite and within 2^N ulp of
    W0(x), the y >= -1 with y e^y = x; +-0 give +-0, +inf gives +inf, x < -1/e, -inf and NaN
@@ -1255,6 +2115,24 @@ MATHRI_GRID32P(MATHRI_DECL32, invgdf)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, lambertw0f)
 
+/* lambertw0: for every finite binary64 x >= -1/e, mathri_lambertw0_pN(x) is finite and within 2^N ulp of
+   W0(x), the y >= -1 with y e^y = x; +-0 give +-0, +inf gives +inf, x < -1/e, -inf and NaN
+   give NaN.
+   mathri_lambertw0_p0..p51 run mathri_lambertw0_p0 (Lean: Mathri.Special.Lambertw0.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_lambertw0_p0..p51 run mathri_lambertw0_p0 (Lean: Mathri.Special.Lambertw0.F64.P0.Gen.p0NoFma).
+   No mathri_lambertw0_cr: no search of the hardest cases of lambertw0 has been run
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, lambertw0)
+
+/* lambertwm1: for every binary64 -1/e <= x < 0, subnormal ones included, mathri_lambertwm1_pN(x) is finite and
+   within 2^N ulp of W-1(x), the y <= -1 with y e^y = x; -0 gives -inf; +0, x < -1/e, x > 0,
+   +-inf and NaN give NaN.
+   mathri_lambertwm1_p0..p51 run mathri_lambertwm1_p0 (Lean: Mathri.Special.Lambertwm1.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_lambertwm1_p0..p51 run mathri_lambertwm1_p0 (Lean: Mathri.Special.Lambertwm1.F64.P0.Gen.p0NoFma).
+   No mathri_lambertwm1_cr: no search of the hardest cases of lambertwm1 has been run
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, lambertwm1)
+
 /* lambertwm1f: for every binary32 x with -1/e <= x < 0, mathri_lambertwm1f_pN(x) is finite and within 2^N
    ulp of W-1(x), the y <= -1 with y e^y = x; -0 gives -inf, +0, x < -1/e, x > 0, +-inf and NaN
    give NaN.
@@ -1262,6 +2140,36 @@ MATHRI_GRID32P(MATHRI_DECL32, lambertw0f)
    No mathri_lambertwm1f_cr: no search has decided the hard cases
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, lambertwm1f)
+
+/* lbetaf: for finite positive binary32 a and b, mathri_lbetaf_pN(a, b) is within 2^N ulp of log B(a, b),
+   B(a, b) = Gamma(a) Gamma(b)/Gamma(a + b), or within 2^(N-51), whichever is larger (an ulp is, from |log B| =
+   2^-28 up), or -inf where a value within 2^N ulp of it is beyond the largest finite binary32; a zero gives
+   +inf with a zero or a finite positive argument, +inf gives -inf with +inf or a finite positive argument, a
+   zero with +inf, a negative argument and NaN give NaN.
+   mathri_lbetaf_p0..p22 run mathri_lbetaf_p0 (Lean: Mathri.Special.Lbeta.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_lbetaf_p0..p22 run mathri_lbetaf_p0 (Lean: Mathri.Special.Lbeta.F32.P0.Gen.p0NoFma).
+   No mathri_lbetaf_cr: log B is 0 on a curve, and no lower bound of it at the binary32 pairs next to that is known
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, lbetaf)
+
+/* lbeta: for finite positive binary64 a and b, mathri_lbeta_pN(a, b) is within 2^N ulp of log B(a, b),
+   B(a, b) = Gamma(a) Gamma(b)/Gamma(a + b), or within 2^(N-53), whichever is larger (an ulp is, from |log B| =
+   1/2 up), or -inf where a value within 2^N ulp of it is beyond the largest finite binary64; a zero gives
+   +inf with a zero or a finite positive argument, +inf gives -inf with +inf or a finite positive argument, a
+   zero with +inf, a negative argument and NaN give NaN.
+   mathri_lbeta_p0..p51 run mathri_lbeta_p0 (Lean: Mathri.Special.Lbeta.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_lbeta_p0..p51 run mathri_lbeta_p0 (Lean: Mathri.Special.Lbeta.F64.P0.Gen.p0NoFma).
+   No mathri_lbeta_cr: log B is 0 on a curve, and no lower bound of it at the binary64 pairs next to that is known
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, lbeta)
+
+/* log1pmx: for every finite binary64 x > -1, mathri_log1pmx_pN(x) is finite and within 2^N ulp of log(1 + x) - x;
+   +-0 give +0, -1 and +inf give -inf, x < -1, -inf and NaN give NaN.
+   mathri_log1pmx_p0..p51 run mathri_log1pmx_p0 (Lean: Mathri.Special.Log1pmx.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_log1pmx_p0..p51 run mathri_log1pmx_p0 (Lean: Mathri.Special.Log1pmx.F64.P0.Gen.p0NoFma).
+   No mathri_log1pmx_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, log1pmx)
 
 /* log_ndtrf: log_ndtr(x) = log(Phi(x)), Phi(x) = 1/sqrt(2*pi) * (integral of exp(-t^2/2) from -inf to x).
    For every finite binary32 x with log_ndtr(x) > -2^128 (x > -2^64.5), mathri_log_ndtrf_pN(x) is
@@ -1337,12 +2245,30 @@ MATHRI_DECL64(log_ndtr, p51)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32_2, logaddexpf)
 
+/* logaddexp: for every pair of finite binary64 x, y, mathri_logaddexp_pN(x, y) is finite and within
+   2^N ulp + 2^-183 |max(x, y)| of log(e^x + e^y). The second term matters only where the result
+   cancels to below 2^-130 |max(x, y)|; whether any pair does is not known. A NaN gives NaN; otherwise an input
+   +inf gives +inf, and an input -inf gives the other input.
+   mathri_logaddexp_p0..p51 run mathri_logaddexp_p0 (Lean: Mathri.Special.Logaddexp.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_logaddexp_p0..p51 run mathri_logaddexp_p0 (Lean: Mathri.Special.Logaddexp.F64.P0.Gen.p0NoFma).
+   No mathri_logaddexp_cr: no search has decided the hard cases of its 2^128 pairs of inputs
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, logaddexp)
+
 /* logcoshf: for every finite binary32 x, mathri_logcoshf_pN(x) is finite and within 2^N ulp of log(cosh x);
    +-0 give +0, +-inf give +inf, NaN gives NaN.
    mathri_logcoshf_p0..p22 run mathri_logcoshf_p0 (Lean: Mathri.Special.Logcosh.F32.P0.Gen.certified).
    No mathri_logcoshf_cr: no search of its hardest cases exists
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, logcoshf)
+
+/* logcosh: for every finite binary64 x, mathri_logcosh_pN(x) is finite and within 2^N ulp of log(cosh x);
+   +-0 give +0, +-inf give +inf, NaN gives NaN.
+   mathri_logcosh_p0..p51 run mathri_logcosh_p0 (Lean: Mathri.Special.Logcosh.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_logcosh_p0..p51 run mathri_logcosh_p0 (Lean: Mathri.Special.Logcosh.F64.P0.Gen.p0NoFma).
+   No mathri_logcosh_cr: no search of its hardest cases exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, logcosh)
 
 /* logisticf: for every finite binary32 x, mathri_logisticf_pN(x) is within 2^N ulp of
    1/(1 + exp(-x)), and mathri_logisticf_cr(x) is 1/(1 + exp(-x)) correctly rounded to
@@ -1676,6 +2602,81 @@ MATHRI_GRID32(MATHRI_DECL32, npdff)
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64, npdf)
 
+/* powm1f: for finite binary32 y and finite x > 0, or finite x < 0 with y an integer,
+   mathri_powm1f_pN(x, y) is within 2^N ulp of x^y - 1, or an infinity of its sign where a value
+   within 2^N ulp of it exceeds the largest finite one. Any other input gives C's pow(x, y) - 1.
+   mathri_powm1f_p0..p22 run mathri_powm1f_p0 (Lean: Mathri.Special.Powm1.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_powm1f_p0..p22 run mathri_powm1f_p0 (Lean: Mathri.Special.Powm1.F32.P0.Gen.p0NoFma).
+   No mathri_powm1f_cr: no search has decided the hard cases of its 2^64 pairs of inputs
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, powm1f)
+
+/* powm1: for finite binary64 y and finite x > 0, or finite x < 0 with y an integer,
+   mathri_powm1_pN(x, y) is within 2^N ulp of x^y - 1, or an infinity of its sign where a value
+   within 2^N ulp of it exceeds the largest finite one. Any other input gives C's pow(x, y) - 1.
+   mathri_powm1_p0..p51 run mathri_powm1_p0 (Lean: Mathri.Special.Powm1.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_powm1_p0..p51 run mathri_powm1_p0 (Lean: Mathri.Special.Powm1.F64.P0.Gen.p0NoFma).
+   No mathri_powm1_cr: no search has decided the hard cases of its 2^128 pairs of inputs
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, powm1)
+
+/* rcbrtf: for every finite nonzero binary32 x, mathri_rcbrtf_pN(x) is finite and within 2^N ulp of 1/cbrt(x);
+   +-0 give +-inf, +-inf give +-0, NaN gives NaN.
+   mathri_rcbrtf_p0..p22 run mathri_rcbrtf_p0 (Lean: Mathri.Special.Rcbrt.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_rcbrtf_p0..p22 run mathri_rcbrtf_p0 (Lean: Mathri.Special.Rcbrt.F32.P0.Gen.p0NoFma).
+   No mathri_rcbrtf_cr: no correctly rounded program has been written
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, rcbrtf)
+
+/* rcbrt: for every finite nonzero binary64 x, mathri_rcbrt_pN(x) is finite and within 2^N ulp of 1/cbrt(x);
+   +-0 give +-inf, +-inf give +-0, NaN gives NaN.
+   mathri_rcbrt_p0..p51 run mathri_rcbrt_p0 (Lean: Mathri.Special.Rcbrt.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_rcbrt_p0..p51 run mathri_rcbrt_p0 (Lean: Mathri.Special.Rcbrt.F64.P0.Gen.p0NoFma).
+   No mathri_rcbrt_cr: no correctly rounded program has been written
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, rcbrt)
+
+/* rel_entrf: rel_entr(x, y) = x log(x/y): for finite binary32 x, y > 0, mathri_rel_entrf_pN(x, y) is within 2^N ulp
+   of it, or an infinity where a value within 2^N ulp of it is beyond the largest finite one.
+   x = +-0 with y >= 0 (+inf included) gives +0; a negative argument, and x > 0 with y = +-0, give
+   +inf; x = +inf gives +inf for finite y > 0, y = +inf gives -inf for finite x > 0; a NaN and
+   (+inf, +inf) give NaN.
+   mathri_rel_entrf_p0..p22 run mathri_rel_entrf_p0 (Lean: Mathri.Special.RelEntr.F32.P0.Gen.certified).
+   Without hardware FMA: mathri_rel_entrf_p0..p22 run mathri_rel_entrf_p0 (Lean: Mathri.Special.RelEntr.F32.P0.Gen.noFma).
+   No mathri_rel_entrf_cr: no search has decided the hard cases of its 2^64 pairs of inputs
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, rel_entrf)
+
+/* rel_entr: rel_entr(x, y) = x log(x/y): for finite binary64 x, y > 0, mathri_rel_entr_pN(x, y) is within 2^N ulp
+   of it, or an infinity where a value within 2^N ulp of it is beyond the largest finite one.
+   x = +-0 with y >= 0 (+inf included) gives +0; a negative argument, and x > 0 with y = +-0, give
+   +inf; x = +inf gives +inf for finite y > 0, y = +inf gives -inf for finite x > 0; a NaN and
+   (+inf, +inf) give NaN.
+   mathri_rel_entr_p0..p51 run mathri_rel_entr_p0 (Lean: Mathri.Special.RelEntr.F64.P0.Gen.certified).
+   Without hardware FMA: mathri_rel_entr_p0..p51 run mathri_rel_entr_p0 (Lean: Mathri.Special.RelEntr.F64.P0.Gen.noFma).
+   No mathri_rel_entr_cr: no search has decided the hard cases of its 2^128 pairs of inputs
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, rel_entr)
+
+/* rerff: rerf(x) = 1/erf(x), the reciprocal of the error function: for every finite binary32 x != 0,
+   mathri_rerff_pN(x) is within 2^N ulp of 1/erf(x), or +-inf or +-FLT_MAX of its sign where
+   |1/erf(x)| > FLT_MAX (|x| <= 1858552*2^-149, subnormal), and mathri_rerff_cr(x) is 1/erf(x)
+   correctly rounded to nearest-even; +-0 give +-inf, +-inf give +-1, NaN gives NaN.
+   mathri_rerff_cr..p22 run mathri_rerff_cr (Lean: Mathri.Special.Rerf.F32.CR.Gen.certified (axiom: Mathri.TMD.rerff_cell)).
+   Without hardware FMA: mathri_rerff_cr..p22 run mathri_rerff_cr (Lean: Mathri.Special.Rerf.F32.CR.Gen.noFma (axiom: Mathri.TMD.rerff_cell)).
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32(MATHRI_DECL32, rerff)
+
+/* rerf: rerf(x) = 1/erf(x), the reciprocal of the error function: for every finite binary64 x != 0,
+   mathri_rerf_pN(x) is within 2^N ulp of 1/erf(x), or +-inf of its sign where a value within 2^N ulp
+   of 1/erf(x) lies beyond the largest finite one (|x| below about 0.886*2^-1024, subnormal); +-0 give
+   +-inf, +-inf give +-1, NaN gives NaN.
+   mathri_rerf_p0..p51 run mathri_rerf_p0 (Lean: Mathri.Special.Rerf.F64.P0.Gen.certified).
+   Without hardware FMA: mathri_rerf_p0..p51 run mathri_rerf_p0 (Lean: Mathri.Special.Rerf.F64.P0.Gen.noFma).
+   No mathri_rerf_cr: no search of the hardest cases of 1/erf to round exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, rerf)
+
 /* rgammaf: for every finite binary32 x, mathri_rgammaf_pN(x) is within 2^N ulp of 1/Gamma(x) (0 at 0 and
    the negative integers), or +-inf of its sign where a value within 2^N ulp of it is beyond the largest
    finite binary32; +-0 give +-0, the negative integers and +inf give +0, -inf and NaN give NaN.
@@ -1741,6 +2742,26 @@ MATHRI_DECL64(rgamma, p48)
 MATHRI_DECL64(rgamma, p49)
 MATHRI_DECL64(rgamma, p50)
 MATHRI_DECL64(rgamma, p51)
+
+/* riemann_zetaf: for every finite binary32 s other than 1, mathri_riemann_zetaf_pN(s) is within 2^N ulp of the
+   Riemann zeta function zeta(s), or an infinity of its sign where a value within 2^N ulp of it exceeds
+   the largest finite one. The negative even integers give a zero, of either sign; 1, the pole,
+   gives +inf and +inf gives 1; -inf and NaN give NaN.
+   mathri_riemann_zetaf_p0..p22 run mathri_riemann_zetaf_p0 (Lean: Mathri.Special.RiemannZeta.F32.P0.Gen.certified).
+   Without hardware FMA: mathri_riemann_zetaf_p0..p22 run mathri_riemann_zetaf_p0_nofma (Lean: Mathri.Special.RiemannZeta.F32.P0.NoFma.Gen.certified).
+   No mathri_riemann_zetaf_cr: no search of its hard cases has been run
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, riemann_zetaf)
+
+/* riemann_zeta: for every finite binary64 s other than 1, mathri_riemann_zeta_pN(s) is within 2^N ulp of the
+   Riemann zeta function zeta(s), or an infinity of its sign where a value within 2^N ulp of it exceeds
+   the largest finite one. The negative even integers give a zero, of either sign; 1, the pole,
+   gives +inf and +inf gives 1; -inf and NaN give NaN.
+   mathri_riemann_zeta_p0..p51 run mathri_riemann_zeta_p0 (Lean: Mathri.Special.RiemannZeta.F64.P0.Gen.certified).
+   Without hardware FMA: mathri_riemann_zeta_p0..p51 run mathri_riemann_zeta_p0 (Lean: Mathri.Special.RiemannZeta.F64.P0.NoFma.Gen.certified).
+   No mathri_riemann_zeta_cr: its hardest cases are unknown
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, riemann_zeta)
 
 /* secf: for every finite binary32 x, mathri_secf_pN(x) is finite and within 2^N ulp of sec(x) =
    1/cos(x), and mathri_secf_cr(x) is sec(x) correctly rounded to nearest-even; +-0 give 1, +-inf and
@@ -1816,6 +2837,31 @@ MATHRI_GRID64P(MATHRI_DECL64, coth)
    No mathri_shif_cr: no search of the hard cases of shif was made
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, shif)
+
+/* shi: for every finite binary64 x, mathri_shi_pN(x) is within 2^N ulp of shi(x) = Shi(x) = integral of sinh(t)/t
+   from 0 to x, +-inf only where that reaches beyond the largest finite value (|x| > 717.04...); +-0 give +-0,
+   +-inf give +-inf, NaN gives NaN.
+   mathri_shi_p0..p51 run mathri_shi_p0 (Lean: Mathri.Special.Shi.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_shi_p0..p51 run mathri_shi_p0 (Lean: Mathri.Special.Shi.F64.P0.Gen.p0NoFma).
+   No mathri_shi_cr: no search of the hard cases of shi was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, shi)
+
+/* sif: for every finite binary32 x, mathri_sif_pN(x) is within 2^N ulp of si(x) = Si(x) = integral of sin(t)/t
+   from 0 to x; +-0 give +-0, +-inf give +-pi/2 rounded to nearest, NaN gives NaN.
+   mathri_sif_p0..p22 run mathri_sif_p0 (Lean: Mathri.Special.Si.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_sif_p0..p22 run mathri_sif_p0 (Lean: Mathri.Special.Si.F32.P0.Gen.p0NoFma).
+   No mathri_sif_cr: no search of the hard cases of sif was made
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, sif)
+
+/* si: for every finite binary64 x, mathri_si_pN(x) is within 2^N ulp of si(x) = Si(x) = integral of sin(t)/t
+   from 0 to x; +-0 give +-0, +-inf give +-pi/2 rounded to nearest, NaN gives NaN.
+   mathri_si_p0..p51 run mathri_si_p0 (Lean: Mathri.Special.Si.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_si_p0..p51 run mathri_si_p0 (Lean: Mathri.Special.Si.F64.P0.Gen.p0NoFma).
+   No mathri_si_cr: no search of the hard cases of si was made
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, si)
 
 /* siluf: silu(x) = x/(1 + e^-x) (also called swish): for every finite binary32 x, mathri_siluf_pN(x)
    is within 2^N ulp of silu(x), and mathri_siluf_cr(x) is silu(x) correctly rounded to
@@ -1928,6 +2974,22 @@ MATHRI_GRID32(MATHRI_DECL32, sinhcf)
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64, sinhc)
 
+/* sinmxf: for every finite binary32 x, mathri_sinmxf_pN(x) is finite and within 2^N ulp of sin(x) - x;
+   +-0 give -+0, +-inf give -+inf, NaN gives NaN.
+   mathri_sinmxf_p0..p22 run mathri_sinmxf_p0 (Lean: Mathri.Special.Sinmx.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_sinmxf_p0..p22 run mathri_sinmxf_p0 (Lean: Mathri.Special.Sinmx.F32.P0.Gen.p0NoFma).
+   No mathri_sinmxf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32, sinmxf)
+
+/* sinmx: for every finite binary64 x, mathri_sinmx_pN(x) is finite and within 2^N ulp of sin(x) - x;
+   +-0 give -+0, +-inf give -+inf, NaN gives NaN.
+   mathri_sinmx_p0..p51 run mathri_sinmx_p0 (Lean: Mathri.Special.Sinmx.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_sinmx_p0..p51 run mathri_sinmx_p0 (Lean: Mathri.Special.Sinmx.F64.P0.Gen.p0NoFma).
+   No mathri_sinmx_cr: no search of its hardest cases exists
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, sinmx)
+
 /* softmax2f: for every pair of finite binary32 x, y, mathri_softmax2f_pN(x, y) is finite and within
    2^N ulp of e^x/(e^x + e^y); a NaN gives NaN; two equal infinities give NaN; otherwise x = +inf or
    y = -inf gives 1, and x = -inf or y = +inf gives +0.
@@ -1953,6 +3015,16 @@ MATHRI_GRID64P(MATHRI_DECL64_2, softmax2)
    No mathri_trigammaf_cr: no search of the hardest cases of trigamma has been run
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, trigammaf)
+
+/* trigamma: for every finite binary64 x > 0, mathri_trigamma_pN(x) is within 2^N ulp of trigamma(x),
+   the sum of 1/(x + n)^2 over n >= 0, up to the largest finite binary64 and +inf or that value past
+   it (x <= 2^-512); +-0 give +inf, +inf gives +0. Negative x are not supported: x < 0, -inf and NaN
+   give NaN.
+   mathri_trigamma_p0..p51 run mathri_trigamma_p0 (Lean: Mathri.Special.Trigamma.F64.P0.Gen.p0).
+   Without hardware FMA: mathri_trigamma_p0..p51 run mathri_trigamma_p0 (Lean: Mathri.Special.Trigamma.F64.P0.Gen.p0NoFma).
+   No mathri_trigamma_cr: no search of the hardest cases of trigamma has been run
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64, trigamma)
 
 /* xlog1pyf: for every finite binary32 x and finite y > -1, mathri_xlog1pyf_pN(x, y) is within 2^N ulp of
    x log(1 + y), or an infinity where that is within 2^N ulp of leaving the finite range; x = +-0
@@ -1997,6 +3069,30 @@ MATHRI_GRID32P(MATHRI_DECL32_2, xlogyf)
    No mathri_xlogy_cr: no search has decided the hard cases of its 2^128 pairs of inputs
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64_2, xlogy)
+
+/* zetaf: for every pair of finite binary32 s > 1, q > 0, mathri_zetaf_pN(s, q) is within 2^N ulp of the
+   Hurwitz zeta function zeta(s, q), the sum of (n + q)^-s over n >= 0, or +inf where a value within
+   2^N ulp of it exceeds the largest finite one. s = 1, the pole, gives +inf and s < 1 gives NaN. For
+   s > 1, q = 0 and the negative integers q give +inf; any other negative q is outside the domain and
+   gives NaN, also at the integers s, where the sum exists. +inf in either argument gives the limit,
+   and a NaN gives NaN.
+   mathri_zetaf_p0..p22 run mathri_zetaf_p0 (Lean: Mathri.Special.Zeta.F32.P0.Gen.certified).
+   Without hardware FMA: mathri_zetaf_p0..p22 run mathri_zetaf_p0_nofma (Lean: Mathri.Special.Zeta.F32.P0.NoFma.Gen.certified).
+   No mathri_zetaf_cr: a function of two arguments has no searched hardest cases to round
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, zetaf)
+
+/* zeta: for every pair of finite binary64 s > 1, q > 0, mathri_zeta_pN(s, q) is within 2^N ulp of the
+   Hurwitz zeta function zeta(s, q), the sum of (n + q)^-s over n >= 0, or +inf where a value within
+   2^N ulp of it exceeds the largest finite one. s = 1, the pole, gives +inf and s < 1 gives NaN. For
+   s > 1, q = 0 and the negative integers q give +inf; any other negative q is outside the domain and
+   gives NaN, also at the integers s, where the sum exists. +inf in either argument gives the limit,
+   and a NaN gives NaN.
+   mathri_zeta_p0..p51 run mathri_zeta_p0 (Lean: Mathri.Special.Zeta.F64.P0.Gen.certified).
+   Without hardware FMA: mathri_zeta_p0..p51 run mathri_zeta_p0_nofma (Lean: Mathri.Special.Zeta.F64.P0.NoFma.Gen.certified).
+   No mathri_zeta_cr: a function of two arguments has no searched hardest cases to round
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_GRID64P(MATHRI_DECL64_2, zeta)
 
 /* acotf_in: for every finite binary32 x != 0, mathri_acotf_in(x) is [lo, hi] with lo < acot(x) < hi and
    no finite binary32 between them (acot(x) = atan(1/x) is never a binary32 there); +-0 give the
@@ -2060,6 +3156,23 @@ mathri_f32x8_in mathri_i1f_in_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16_in mathri_i1f_in_x16(mathri_f32x16 x);
+#endif
+
+/* cathetusf_in: for finite binary32 x, y with |y| <= |x|, mathri_cathetusf_in(x, y) is [lo, hi] with
+   lo <= sqrt(x^2 - y^2) <= hi and no finite binary32 strictly between lo and hi (lo == hi exactly
+   when sqrt(x^2 - y^2) is a binary32); |x| = |y| gives [+0, +0]; |y| > |x|, a NaN or an infinite y
+   gives [NaN, NaN]; x = +-inf with a finite y gives [+inf, +inf].
+   mathri_cathetusf_in runs mathri_cathetusf_in (Lean: Mathri.Special.Cathetus.F32.inF_spec).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_in mathri_cathetusf_in(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4_in mathri_cathetusf_in_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_in mathri_cathetusf_in_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_in mathri_cathetusf_in_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
 
 /* cotf_in: for every finite binary32 x != 0, mathri_cotf_in(x) is [lo, hi] with lo <= cot(x) <= hi
@@ -2301,6 +3414,24 @@ mathri_f32x8_in mathri_geluf_in_x8(mathri_f32x8 x);
 mathri_f32x16_in mathri_geluf_in_x16(mathri_f32x16 x);
 #endif
 
+/* hypot3f_in: for finite binary32 x, y, z, mathri_hypot3f_in(x, y, z) is [lo, hi] with
+   lo <= sqrt(x^2 + y^2 + z^2) <= hi and no finite binary32 strictly between lo and hi (lo == hi exactly
+   when the root is a binary32); past the largest finite value lo is that value and hi = +inf; an
+   infinity gives [+inf, +inf] even with a NaN, otherwise a NaN gives [NaN, NaN]; three zeros give
+   [+0, +0].
+   mathri_hypot3f_in runs mathri_hypot3f_in (Lean: Mathri.Special.Hypot3.F32.inF_spec).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_in mathri_hypot3f_in(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4_in mathri_hypot3f_in_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_in mathri_hypot3f_in_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_in mathri_hypot3f_in_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
+
 /* logisticf_in: for every finite binary32 x, mathri_logisticf_in(x) is [lo, hi] with
    lo <= 1/(1 + exp(-x)) <= hi and no finite binary32 strictly between lo and hi (lo == hi only at
    x = ±0, which gives [0.5, 0.5]; [+0, 2^-149] where the value is below 2^-149); +inf gives [1, 1],
@@ -2402,6 +3533,23 @@ mathri_f32x8_in mathri_npdff_in_x8(mathri_f32x8 x);
 mathri_f32x16_in mathri_npdff_in_x16(mathri_f32x16 x);
 #endif
 
+/* rerff_in: for every finite binary32 x != 0, mathri_rerff_in(x) is [lo, hi] with lo <= 1/erf(x) <= hi and no
+   finite binary32 strictly between lo and hi; where |1/erf(x)| > FLT_MAX (|x| <= 1858552*2^-149) it is
+   [FLT_MAX, +inf] or [-inf, -FLT_MAX]; +-0 give [+-inf, +-inf], +-inf give [+-1, +-1], NaN gives
+   [NaN, NaN].
+   mathri_rerff_in runs mathri_rerff_in (Lean: Mathri.Special.Rerf.F32.IN.Gen.certified (axiom: Mathri.TMD.rerff_cell)).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_in mathri_rerff_in(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_in mathri_rerff_in_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_in mathri_rerff_in_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_in mathri_rerff_in_x16(mathri_f32x16 x);
+#endif
+
 /* secf_in: for every finite binary32 x, mathri_secf_in(x) is [lo, hi] with lo <= sec(x) <= hi and no
    finite binary32 strictly between lo and hi (lo == hi only at x = +-0, which gives [1, 1]); +-inf
    and NaN give [NaN, NaN].
@@ -2483,6 +3631,1964 @@ mathri_f32x8_in mathri_siluf_in_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16_in mathri_siluf_in_x16(mathri_f32x16 x);
+#endif
+
+/* sincosf_p0: for every finite binary32 x, .sin is within 1 ulp of sin(x) and .cos of cos(x), both finite;
+   NaN and infinities give NaN in both; +-0 gives +-0 and 1.
+   mathri_sincosf_p0 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p0_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p1: as sincosf_p0.
+   mathri_sincosf_p1 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p1(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p1_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p1_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p1_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p2: as sincosf_p0.
+   mathri_sincosf_p2 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p2(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p2_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p2_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p2_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p3: as sincosf_p0.
+   mathri_sincosf_p3 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p3(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p3_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p3_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p3_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p4: as sincosf_p0.
+   mathri_sincosf_p4 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p4(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p4_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p4_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p4_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p5: as sincosf_p0.
+   mathri_sincosf_p5 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p5(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p5_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p5_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p5_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p6: as sincosf_p0.
+   mathri_sincosf_p6 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p6(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p6_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p6_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p6_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p7: as sincosf_p0.
+   mathri_sincosf_p7 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p7(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p7_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p7_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p7_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p8: as sincosf_p0.
+   mathri_sincosf_p8 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p8(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p8_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p8_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p8_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p9: as sincosf_p0.
+   mathri_sincosf_p9 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p9(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p9_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p9_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p9_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p10: as sincosf_p0.
+   mathri_sincosf_p10 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p10(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p10_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p10_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p10_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p11: as sincosf_p0.
+   mathri_sincosf_p11 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p11(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p11_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p11_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p11_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p12: as sincosf_p0.
+   mathri_sincosf_p12 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p12(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p12_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p12_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p12_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p13: as sincosf_p0.
+   mathri_sincosf_p13 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p13(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p13_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p13_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p13_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p14: as sincosf_p0.
+   mathri_sincosf_p14 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p14(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p14_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p14_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p14_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p15: as sincosf_p0.
+   mathri_sincosf_p15 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p15(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p15_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p15_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p15_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p16: as sincosf_p0.
+   mathri_sincosf_p16 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p16(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p16_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p16_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p16_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p17: as sincosf_p0.
+   mathri_sincosf_p17 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p17(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p17_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p17_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p17_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p18: as sincosf_p0.
+   mathri_sincosf_p18 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p18(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p18_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p18_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p18_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p19: as sincosf_p0.
+   mathri_sincosf_p19 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p19(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p19_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p19_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p19_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p20: as sincosf_p0.
+   mathri_sincosf_p20 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p20(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p20_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p20_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p20_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p21: as sincosf_p0.
+   mathri_sincosf_p21 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p21(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p21_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p21_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p21_x16(mathri_f32x16 x);
+#endif
+/* sincosf_p22: as sincosf_p0.
+   mathri_sincosf_p22 runs mathri_sincosf_p0 (Lean: Mathri.Special.Sincos.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincosf_p22(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincosf_p22_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincosf_p22_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincosf_p22_x16(mathri_f32x16 x);
+#endif
+
+/* sincos_p0: for every finite binary64 x, .sin is within 1 ulp of sin(x) and .cos of cos(x), both finite;
+   NaN and infinities give NaN in both; +-0 gives +-0 and 1.
+   mathri_sincos_p0 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p0_x8(mathri_f64x8 x);
+#endif
+/* sincos_p1: as sincos_p0.
+   mathri_sincos_p1 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p1(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p1_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p1_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p1_x8(mathri_f64x8 x);
+#endif
+/* sincos_p2: as sincos_p0.
+   mathri_sincos_p2 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p2(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p2_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p2_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p2_x8(mathri_f64x8 x);
+#endif
+/* sincos_p3: as sincos_p0.
+   mathri_sincos_p3 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p3(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p3_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p3_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p3_x8(mathri_f64x8 x);
+#endif
+/* sincos_p4: as sincos_p0.
+   mathri_sincos_p4 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p4(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p4_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p4_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p4_x8(mathri_f64x8 x);
+#endif
+/* sincos_p5: as sincos_p0.
+   mathri_sincos_p5 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p5(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p5_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p5_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p5_x8(mathri_f64x8 x);
+#endif
+/* sincos_p6: as sincos_p0.
+   mathri_sincos_p6 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p6(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p6_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p6_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p6_x8(mathri_f64x8 x);
+#endif
+/* sincos_p7: as sincos_p0.
+   mathri_sincos_p7 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p7(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p7_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p7_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p7_x8(mathri_f64x8 x);
+#endif
+/* sincos_p8: as sincos_p0.
+   mathri_sincos_p8 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p8(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p8_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p8_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p8_x8(mathri_f64x8 x);
+#endif
+/* sincos_p9: as sincos_p0.
+   mathri_sincos_p9 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p9(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p9_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p9_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p9_x8(mathri_f64x8 x);
+#endif
+/* sincos_p10: as sincos_p0.
+   mathri_sincos_p10 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p10(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p10_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p10_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p10_x8(mathri_f64x8 x);
+#endif
+/* sincos_p11: as sincos_p0.
+   mathri_sincos_p11 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p11(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p11_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p11_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p11_x8(mathri_f64x8 x);
+#endif
+/* sincos_p12: as sincos_p0.
+   mathri_sincos_p12 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p12(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p12_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p12_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p12_x8(mathri_f64x8 x);
+#endif
+/* sincos_p13: as sincos_p0.
+   mathri_sincos_p13 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p13(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p13_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p13_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p13_x8(mathri_f64x8 x);
+#endif
+/* sincos_p14: as sincos_p0.
+   mathri_sincos_p14 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p14(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p14_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p14_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p14_x8(mathri_f64x8 x);
+#endif
+/* sincos_p15: as sincos_p0.
+   mathri_sincos_p15 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p15(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p15_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p15_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p15_x8(mathri_f64x8 x);
+#endif
+/* sincos_p16: as sincos_p0.
+   mathri_sincos_p16 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p16(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p16_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p16_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p16_x8(mathri_f64x8 x);
+#endif
+/* sincos_p17: as sincos_p0.
+   mathri_sincos_p17 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p17(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p17_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p17_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p17_x8(mathri_f64x8 x);
+#endif
+/* sincos_p18: as sincos_p0.
+   mathri_sincos_p18 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p18(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p18_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p18_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p18_x8(mathri_f64x8 x);
+#endif
+/* sincos_p19: as sincos_p0.
+   mathri_sincos_p19 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p19(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p19_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p19_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p19_x8(mathri_f64x8 x);
+#endif
+/* sincos_p20: as sincos_p0.
+   mathri_sincos_p20 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p20(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p20_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p20_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p20_x8(mathri_f64x8 x);
+#endif
+/* sincos_p21: as sincos_p0.
+   mathri_sincos_p21 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p21(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p21_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p21_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p21_x8(mathri_f64x8 x);
+#endif
+/* sincos_p22: as sincos_p0.
+   mathri_sincos_p22 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p22(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p22_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p22_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p22_x8(mathri_f64x8 x);
+#endif
+/* sincos_p23: as sincos_p0.
+   mathri_sincos_p23 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p23(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p23_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p23_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p23_x8(mathri_f64x8 x);
+#endif
+/* sincos_p24: as sincos_p0.
+   mathri_sincos_p24 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p24(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p24_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p24_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p24_x8(mathri_f64x8 x);
+#endif
+/* sincos_p25: as sincos_p0.
+   mathri_sincos_p25 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p25(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p25_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p25_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p25_x8(mathri_f64x8 x);
+#endif
+/* sincos_p26: as sincos_p0.
+   mathri_sincos_p26 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p26(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p26_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p26_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p26_x8(mathri_f64x8 x);
+#endif
+/* sincos_p27: as sincos_p0.
+   mathri_sincos_p27 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p27(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p27_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p27_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p27_x8(mathri_f64x8 x);
+#endif
+/* sincos_p28: as sincos_p0.
+   mathri_sincos_p28 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p28(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p28_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p28_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p28_x8(mathri_f64x8 x);
+#endif
+/* sincos_p29: as sincos_p0.
+   mathri_sincos_p29 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p29(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p29_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p29_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p29_x8(mathri_f64x8 x);
+#endif
+/* sincos_p30: as sincos_p0.
+   mathri_sincos_p30 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p30(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p30_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p30_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p30_x8(mathri_f64x8 x);
+#endif
+/* sincos_p31: as sincos_p0.
+   mathri_sincos_p31 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p31(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p31_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p31_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p31_x8(mathri_f64x8 x);
+#endif
+/* sincos_p32: as sincos_p0.
+   mathri_sincos_p32 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p32(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p32_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p32_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p32_x8(mathri_f64x8 x);
+#endif
+/* sincos_p33: as sincos_p0.
+   mathri_sincos_p33 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p33(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p33_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p33_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p33_x8(mathri_f64x8 x);
+#endif
+/* sincos_p34: as sincos_p0.
+   mathri_sincos_p34 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p34(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p34_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p34_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p34_x8(mathri_f64x8 x);
+#endif
+/* sincos_p35: as sincos_p0.
+   mathri_sincos_p35 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p35(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p35_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p35_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p35_x8(mathri_f64x8 x);
+#endif
+/* sincos_p36: as sincos_p0.
+   mathri_sincos_p36 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p36(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p36_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p36_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p36_x8(mathri_f64x8 x);
+#endif
+/* sincos_p37: as sincos_p0.
+   mathri_sincos_p37 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p37(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p37_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p37_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p37_x8(mathri_f64x8 x);
+#endif
+/* sincos_p38: as sincos_p0.
+   mathri_sincos_p38 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p38(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p38_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p38_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p38_x8(mathri_f64x8 x);
+#endif
+/* sincos_p39: as sincos_p0.
+   mathri_sincos_p39 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p39(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p39_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p39_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p39_x8(mathri_f64x8 x);
+#endif
+/* sincos_p40: as sincos_p0.
+   mathri_sincos_p40 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p40(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p40_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p40_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p40_x8(mathri_f64x8 x);
+#endif
+/* sincos_p41: as sincos_p0.
+   mathri_sincos_p41 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p41(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p41_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p41_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p41_x8(mathri_f64x8 x);
+#endif
+/* sincos_p42: as sincos_p0.
+   mathri_sincos_p42 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p42(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p42_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p42_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p42_x8(mathri_f64x8 x);
+#endif
+/* sincos_p43: as sincos_p0.
+   mathri_sincos_p43 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p43(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p43_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p43_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p43_x8(mathri_f64x8 x);
+#endif
+/* sincos_p44: as sincos_p0.
+   mathri_sincos_p44 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p44(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p44_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p44_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p44_x8(mathri_f64x8 x);
+#endif
+/* sincos_p45: as sincos_p0.
+   mathri_sincos_p45 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p45(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p45_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p45_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p45_x8(mathri_f64x8 x);
+#endif
+/* sincos_p46: as sincos_p0.
+   mathri_sincos_p46 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p46(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p46_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p46_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p46_x8(mathri_f64x8 x);
+#endif
+/* sincos_p47: as sincos_p0.
+   mathri_sincos_p47 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p47(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p47_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p47_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p47_x8(mathri_f64x8 x);
+#endif
+/* sincos_p48: as sincos_p0.
+   mathri_sincos_p48 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p48(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p48_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p48_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p48_x8(mathri_f64x8 x);
+#endif
+/* sincos_p49: as sincos_p0.
+   mathri_sincos_p49 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p49(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p49_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p49_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p49_x8(mathri_f64x8 x);
+#endif
+/* sincos_p50: as sincos_p0.
+   mathri_sincos_p50 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p50(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p50_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p50_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p50_x8(mathri_f64x8 x);
+#endif
+/* sincos_p51: as sincos_p0.
+   mathri_sincos_p51 runs mathri_sincos_p0 (Lean: Mathri.Special.Sincos.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincos_p51(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincos_p51_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincos_p51_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincos_p51_x8(mathri_f64x8 x);
+#endif
+
+/* sincospif_p0: for every finite binary32 x, .sin is within 1 ulp of sin(pi x) and .cos of cos(pi x); sin(pi x)
+   is a zero with the sign of x at an integer, cos(pi x) is +0 at n + 1/2; NaN and infinities give NaN in both.
+   mathri_sincospif_p0 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p0_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p1: as sincospif_p0.
+   mathri_sincospif_p1 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p1(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p1_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p1_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p1_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p2: as sincospif_p0.
+   mathri_sincospif_p2 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p2(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p2_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p2_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p2_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p3: as sincospif_p0.
+   mathri_sincospif_p3 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p3(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p3_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p3_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p3_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p4: as sincospif_p0.
+   mathri_sincospif_p4 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p4(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p4_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p4_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p4_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p5: as sincospif_p0.
+   mathri_sincospif_p5 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p5(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p5_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p5_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p5_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p6: as sincospif_p0.
+   mathri_sincospif_p6 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p6(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p6_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p6_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p6_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p7: as sincospif_p0.
+   mathri_sincospif_p7 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p7(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p7_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p7_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p7_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p8: as sincospif_p0.
+   mathri_sincospif_p8 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p8(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p8_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p8_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p8_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p9: as sincospif_p0.
+   mathri_sincospif_p9 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p9(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p9_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p9_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p9_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p10: as sincospif_p0.
+   mathri_sincospif_p10 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p10(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p10_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p10_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p10_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p11: as sincospif_p0.
+   mathri_sincospif_p11 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p11(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p11_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p11_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p11_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p12: as sincospif_p0.
+   mathri_sincospif_p12 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p12(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p12_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p12_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p12_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p13: as sincospif_p0.
+   mathri_sincospif_p13 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p13(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p13_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p13_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p13_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p14: as sincospif_p0.
+   mathri_sincospif_p14 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p14(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p14_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p14_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p14_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p15: as sincospif_p0.
+   mathri_sincospif_p15 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p15(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p15_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p15_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p15_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p16: as sincospif_p0.
+   mathri_sincospif_p16 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p16(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p16_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p16_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p16_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p17: as sincospif_p0.
+   mathri_sincospif_p17 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p17(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p17_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p17_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p17_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p18: as sincospif_p0.
+   mathri_sincospif_p18 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p18(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p18_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p18_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p18_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p19: as sincospif_p0.
+   mathri_sincospif_p19 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p19(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p19_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p19_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p19_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p20: as sincospif_p0.
+   mathri_sincospif_p20 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p20(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p20_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p20_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p20_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p21: as sincospif_p0.
+   mathri_sincospif_p21 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p21(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p21_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p21_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p21_x16(mathri_f32x16 x);
+#endif
+/* sincospif_p22: as sincospif_p0.
+   mathri_sincospif_p22 runs mathri_sincospif_p0 (Lean: Mathri.Special.Sincospi.F32.P0.Gen.p0).
+   The versions _x4/_x8/_x16 run the same program lane by lane. */
+mathri_f32_sincos mathri_sincospif_p22(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_sincospif_p22_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_sincospif_p22_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_sincospif_p22_x16(mathri_f32x16 x);
+#endif
+
+/* sincospi_p0: for every finite binary64 x, .sin is within 1 ulp of sin(pi x) and .cos of cos(pi x); sin(pi x)
+   is a zero with the sign of x at an integer, cos(pi x) is +0 at n + 1/2; NaN and infinities give NaN in both.
+   mathri_sincospi_p0 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p0_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p1: as sincospi_p0.
+   mathri_sincospi_p1 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p1(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p1_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p1_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p1_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p2: as sincospi_p0.
+   mathri_sincospi_p2 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p2(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p2_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p2_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p2_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p3: as sincospi_p0.
+   mathri_sincospi_p3 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p3(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p3_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p3_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p3_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p4: as sincospi_p0.
+   mathri_sincospi_p4 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p4(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p4_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p4_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p4_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p5: as sincospi_p0.
+   mathri_sincospi_p5 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p5(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p5_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p5_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p5_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p6: as sincospi_p0.
+   mathri_sincospi_p6 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p6(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p6_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p6_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p6_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p7: as sincospi_p0.
+   mathri_sincospi_p7 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p7(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p7_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p7_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p7_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p8: as sincospi_p0.
+   mathri_sincospi_p8 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p8(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p8_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p8_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p8_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p9: as sincospi_p0.
+   mathri_sincospi_p9 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p9(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p9_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p9_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p9_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p10: as sincospi_p0.
+   mathri_sincospi_p10 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p10(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p10_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p10_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p10_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p11: as sincospi_p0.
+   mathri_sincospi_p11 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p11(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p11_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p11_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p11_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p12: as sincospi_p0.
+   mathri_sincospi_p12 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p12(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p12_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p12_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p12_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p13: as sincospi_p0.
+   mathri_sincospi_p13 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p13(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p13_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p13_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p13_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p14: as sincospi_p0.
+   mathri_sincospi_p14 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p14(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p14_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p14_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p14_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p15: as sincospi_p0.
+   mathri_sincospi_p15 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p15(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p15_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p15_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p15_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p16: as sincospi_p0.
+   mathri_sincospi_p16 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p16(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p16_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p16_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p16_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p17: as sincospi_p0.
+   mathri_sincospi_p17 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p17(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p17_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p17_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p17_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p18: as sincospi_p0.
+   mathri_sincospi_p18 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p18(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p18_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p18_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p18_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p19: as sincospi_p0.
+   mathri_sincospi_p19 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p19(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p19_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p19_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p19_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p20: as sincospi_p0.
+   mathri_sincospi_p20 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p20(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p20_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p20_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p20_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p21: as sincospi_p0.
+   mathri_sincospi_p21 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p21(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p21_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p21_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p21_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p22: as sincospi_p0.
+   mathri_sincospi_p22 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p22(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p22_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p22_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p22_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p23: as sincospi_p0.
+   mathri_sincospi_p23 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p23(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p23_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p23_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p23_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p24: as sincospi_p0.
+   mathri_sincospi_p24 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p24(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p24_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p24_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p24_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p25: as sincospi_p0.
+   mathri_sincospi_p25 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p25(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p25_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p25_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p25_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p26: as sincospi_p0.
+   mathri_sincospi_p26 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p26(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p26_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p26_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p26_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p27: as sincospi_p0.
+   mathri_sincospi_p27 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p27(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p27_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p27_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p27_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p28: as sincospi_p0.
+   mathri_sincospi_p28 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p28(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p28_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p28_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p28_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p29: as sincospi_p0.
+   mathri_sincospi_p29 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p29(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p29_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p29_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p29_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p30: as sincospi_p0.
+   mathri_sincospi_p30 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p30(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p30_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p30_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p30_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p31: as sincospi_p0.
+   mathri_sincospi_p31 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p31(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p31_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p31_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p31_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p32: as sincospi_p0.
+   mathri_sincospi_p32 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p32(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p32_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p32_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p32_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p33: as sincospi_p0.
+   mathri_sincospi_p33 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p33(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p33_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p33_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p33_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p34: as sincospi_p0.
+   mathri_sincospi_p34 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p34(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p34_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p34_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p34_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p35: as sincospi_p0.
+   mathri_sincospi_p35 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p35(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p35_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p35_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p35_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p36: as sincospi_p0.
+   mathri_sincospi_p36 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p36(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p36_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p36_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p36_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p37: as sincospi_p0.
+   mathri_sincospi_p37 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p37(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p37_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p37_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p37_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p38: as sincospi_p0.
+   mathri_sincospi_p38 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p38(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p38_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p38_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p38_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p39: as sincospi_p0.
+   mathri_sincospi_p39 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p39(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p39_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p39_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p39_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p40: as sincospi_p0.
+   mathri_sincospi_p40 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p40(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p40_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p40_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p40_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p41: as sincospi_p0.
+   mathri_sincospi_p41 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p41(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p41_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p41_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p41_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p42: as sincospi_p0.
+   mathri_sincospi_p42 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p42(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p42_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p42_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p42_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p43: as sincospi_p0.
+   mathri_sincospi_p43 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p43(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p43_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p43_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p43_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p44: as sincospi_p0.
+   mathri_sincospi_p44 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p44(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p44_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p44_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p44_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p45: as sincospi_p0.
+   mathri_sincospi_p45 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p45(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p45_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p45_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p45_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p46: as sincospi_p0.
+   mathri_sincospi_p46 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p46(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p46_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p46_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p46_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p47: as sincospi_p0.
+   mathri_sincospi_p47 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p47(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p47_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p47_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p47_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p48: as sincospi_p0.
+   mathri_sincospi_p48 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p48(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p48_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p48_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p48_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p49: as sincospi_p0.
+   mathri_sincospi_p49 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p49(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p49_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p49_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p49_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p50: as sincospi_p0.
+   mathri_sincospi_p50 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p50(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p50_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p50_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p50_x8(mathri_f64x8 x);
+#endif
+/* sincospi_p51: as sincospi_p0.
+   mathri_sincospi_p51 runs mathri_sincospi_p0 (Lean: Mathri.Special.Sincospi.F64.P0.Gen.p0).
+   The versions _x2/_x4/_x8 run the same program lane by lane. */
+mathri_f64_sincos mathri_sincospi_p51(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_sincospi_p51_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_sincospi_p51_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_sincospi_p51_x8(mathri_f64x8 x);
 #endif
 
 /* sincpif_in: for every finite binary32 x, mathri_sincpif_in(x) is [lo, hi] with lo <= sin(pi x)/(pi x) <= hi and
@@ -2679,6 +5785,36 @@ mathri_f32x8 mathri_impl_atandf_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_atandf_p0_x16(mathri_f32x16 x);
 #endif
+double mathri_impl_asind_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_asind_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_asind_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_asind_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_acosd_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_acosd_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_acosd_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_acosd_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_atand_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_atand_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_atand_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_atand_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_asecf_cr(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_asecf_cr_x4(mathri_f32x4 x);
@@ -2799,6 +5935,266 @@ mathri_f32x8 mathri_impl_i1f_p0_any_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_i1f_p0_any_x16(mathri_f32x16 x);
 #endif
+float mathri_impl_i0ef_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_i0ef_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_i0ef_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_i0ef_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_i1ef_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_i1ef_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_i1ef_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_i1ef_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_i2f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_i2f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_i2f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_i2f_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_i0_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_i0_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_i0_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_i0_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_i1_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_i1_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_i1_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_i1_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_i2_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_i2_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_i2_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_i2_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_i0e_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_i0e_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_i0e_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_i0e_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_i1e_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_i1e_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_i1e_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_i1e_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_j0f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_j0f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_j0f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_j0f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_j1f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_j1f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_j1f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_j1f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_y0f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_y0f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_y0f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_y0f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_y1f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_y1f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_y1f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_y1f_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_j0_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_j0_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_j0_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_j0_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_j1_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_j1_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_j1_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_j1_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_y0_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_y0_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_y0_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_y0_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_y1_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_y1_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_y1_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_y1_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_k0f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_k0f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_k0f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_k0f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_k1f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_k1f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_k1f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_k1f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_k2f_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_k2f_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_k2f_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_k2f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_k0ef_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_k0ef_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_k0ef_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_k0ef_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_k1ef_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_k1ef_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_k1ef_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_k1ef_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_k0_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_k0_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_k0_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_k0_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_k1_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_k1_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_k1_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_k1_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_k2_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_k2_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_k2_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_k2_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_k0e_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_k0e_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_k0e_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_k0e_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_k1e_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_k1e_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_k1e_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_k1e_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_betaf_p0(float x, float y);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_betaf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
@@ -2808,6 +6204,86 @@ mathri_f32x8 mathri_impl_betaf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_betaf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_beta_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_beta_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_beta_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_beta_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+float mathri_impl_betainc_regf_p0(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_betainc_regf_p0_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_betainc_regf_p0_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_betainc_regf_p0_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
+float mathri_impl_cathetusf_cr(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_cathetusf_cr_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_cathetusf_cr_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_cathetusf_cr_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_cathetus_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_cathetus_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_cathetus_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_cathetus_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+float mathri_impl_chif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_chif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_chif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_chif_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_chi_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_chi_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_chi_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_chi_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_cif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_cif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_cif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_cif_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_ci_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_ci_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_ci_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_ci_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_comp_ellint_1f_p0(float x);
 #ifdef MATHRI_VEC128
@@ -2848,6 +6324,26 @@ mathri_f64x4 mathri_impl_comp_ellint_2_p16_x4(mathri_f64x4 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_comp_ellint_2_p16_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_comp_ellint_3f_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_comp_ellint_3f_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_comp_ellint_3f_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_comp_ellint_3f_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_comp_ellint_3_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_comp_ellint_3_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_comp_ellint_3_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_comp_ellint_3_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
 #endif
 float mathri_impl_cosm1f_p0(float x);
 #ifdef MATHRI_VEC128
@@ -2898,6 +6394,26 @@ mathri_f64x4 mathri_impl_cot_p0_x4(mathri_f64x4 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_cot_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_cotpif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_cotpif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_cotpif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_cotpif_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_cotpi_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_cotpi_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_cotpi_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_cotpi_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_cscf_cr(float x);
 #ifdef MATHRI_VEC128
@@ -3039,6 +6555,26 @@ mathri_f64x4 mathri_impl_tand_p0_x4(mathri_f64x4 x);
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_tand_p0_x8(mathri_f64x8 x);
 #endif
+float mathri_impl_digammaf_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_digammaf_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_digammaf_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_digammaf_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_digamma_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_digamma_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_digamma_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_digamma_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_dilogf_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_dilogf_p0_x4(mathri_f32x4 x);
@@ -3048,6 +6584,76 @@ mathri_f32x8 mathri_impl_dilogf_p0_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_dilogf_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_dilog_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_dilog_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_dilog_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_dilog_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_ellint_1f_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_ellint_1f_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_ellint_1f_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_ellint_1f_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+float mathri_impl_ellint_2f_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_ellint_2f_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_ellint_2f_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_ellint_2f_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+float mathri_impl_ellint_3f_p0k(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_ellint_3f_p0k_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_ellint_3f_p0k_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_ellint_3f_p0k_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
+double mathri_impl_ellint_3_p0k(double x, double y, double z);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_ellint_3_p0k_x2(mathri_f64x2 x, mathri_f64x2 y, mathri_f64x2 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_ellint_3_p0k_x4(mathri_f64x4 x, mathri_f64x4 y, mathri_f64x4 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_ellint_3_p0k_x8(mathri_f64x8 x, mathri_f64x8 y, mathri_f64x8 z);
+#endif
+double mathri_impl_ellint_1_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_ellint_1_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_ellint_1_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_ellint_1_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+double mathri_impl_ellint_2_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_ellint_2_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_ellint_2_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_ellint_2_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
 #endif
 float mathri_impl_entrf_p0(float x);
 #ifdef MATHRI_VEC128
@@ -3199,6 +6805,16 @@ mathri_f32x8 mathri_impl_expintf_p0_any_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_expintf_p0_any_x16(mathri_f32x16 x);
 #endif
+double mathri_impl_expint_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_expint_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_expint_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_expint_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_expint_e1f_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_expint_e1f_p0_x4(mathri_f32x4 x);
@@ -3218,6 +6834,16 @@ mathri_f32x8 mathri_impl_expint_e1f_p0_any_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_expint_e1f_p0_any_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_expint_e1_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_expint_e1_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_expint_e1_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_expint_e1_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_expmx2f_cr(float x);
 #ifdef MATHRI_VEC128
@@ -3389,6 +7015,66 @@ mathri_f32x8 mathri_impl_fresnel_cf_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_fresnel_cf_p0_x16(mathri_f32x16 x);
 #endif
+double mathri_impl_fresnel_s_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_fresnel_s_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_fresnel_s_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_fresnel_s_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_fresnel_c_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_fresnel_c_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_fresnel_c_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_fresnel_c_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_gamma_pf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_gamma_pf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_gamma_pf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_gamma_pf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+float mathri_impl_gamma_qf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_gamma_qf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_gamma_qf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_gamma_qf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_gamma_p_p3(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_gamma_p_p3_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_gamma_p_p3_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_gamma_p_p3_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+double mathri_impl_gamma_q_p3(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_gamma_q_p3_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_gamma_q_p3_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_gamma_q_p3_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
 float mathri_impl_gdf_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_gdf_p0_x4(mathri_f32x4 x);
@@ -3398,6 +7084,16 @@ mathri_f32x8 mathri_impl_gdf_p0_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_gdf_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_gd_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_gd_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_gd_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_gd_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_geluf_cr(float x);
 #ifdef MATHRI_VEC128
@@ -3419,6 +7115,26 @@ mathri_f64x4 mathri_impl_gelu_p5_x4(mathri_f64x4 x);
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_gelu_p5_x8(mathri_f64x8 x);
 #endif
+float mathri_impl_hypot3f_cr(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_hypot3f_cr_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_hypot3f_cr_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_hypot3f_cr_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
+double mathri_impl_hypot3_p0(double x, double y, double z);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_hypot3_p0_x2(mathri_f64x2 x, mathri_f64x2 y, mathri_f64x2 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_hypot3_p0_x4(mathri_f64x4 x, mathri_f64x4 y, mathri_f64x4 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_hypot3_p0_x8(mathri_f64x8 x, mathri_f64x8 y, mathri_f64x8 z);
+#endif
 float mathri_impl_invgdf_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_invgdf_p0_x4(mathri_f32x4 x);
@@ -3428,6 +7144,56 @@ mathri_f32x8 mathri_impl_invgdf_p0_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_invgdf_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_invgd_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_invgd_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_invgd_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_invgd_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_jincpif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_jincpif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_jincpif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_jincpif_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_jincpi_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_jincpi_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_jincpi_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_jincpi_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_kl_divf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_kl_divf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_kl_divf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_kl_divf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_kl_div_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_kl_div_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_kl_div_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_kl_div_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
 #endif
 float mathri_impl_lambertw0f_p0(float x);
 #ifdef MATHRI_VEC128
@@ -3439,6 +7205,26 @@ mathri_f32x8 mathri_impl_lambertw0f_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_lambertw0f_p0_x16(mathri_f32x16 x);
 #endif
+double mathri_impl_lambertw0_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_lambertw0_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_lambertw0_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_lambertw0_p0_x8(mathri_f64x8 x);
+#endif
+double mathri_impl_lambertwm1_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_lambertwm1_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_lambertwm1_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_lambertwm1_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_lambertwm1f_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_lambertwm1f_p0_x4(mathri_f32x4 x);
@@ -3448,6 +7234,36 @@ mathri_f32x8 mathri_impl_lambertwm1f_p0_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_lambertwm1f_p0_x16(mathri_f32x16 x);
+#endif
+float mathri_impl_lbetaf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_lbetaf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_lbetaf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_lbetaf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_lbeta_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_lbeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_lbeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_lbeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+double mathri_impl_log1pmx_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_log1pmx_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_log1pmx_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_log1pmx_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_log_ndtrf_p0(float x);
 #ifdef MATHRI_VEC128
@@ -3479,6 +7295,16 @@ mathri_f32x8 mathri_impl_logaddexpf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_logaddexpf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
+double mathri_impl_logaddexp_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_logaddexp_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_logaddexp_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_logaddexp_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
 float mathri_impl_logcoshf_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_logcoshf_p0_x4(mathri_f32x4 x);
@@ -3498,6 +7324,16 @@ mathri_f32x8 mathri_impl_logcoshf_p0_any_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_logcoshf_p0_any_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_logcosh_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_logcosh_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_logcosh_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_logcosh_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_logisticf_cr(float x);
 #ifdef MATHRI_VEC128
@@ -3629,6 +7465,86 @@ mathri_f64x4 mathri_impl_npdf_p0_x4(mathri_f64x4 x);
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_npdf_p0_x8(mathri_f64x8 x);
 #endif
+float mathri_impl_powm1f_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_powm1f_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_powm1f_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_powm1f_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_powm1_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_powm1_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_powm1_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_powm1_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+float mathri_impl_rcbrtf_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_rcbrtf_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_rcbrtf_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_rcbrtf_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_rcbrt_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_rcbrt_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_rcbrt_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_rcbrt_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_rel_entrf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_rel_entrf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_rel_entrf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_rel_entrf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+double mathri_impl_rel_entr_p0(double x, double y);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_rel_entr_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_rel_entr_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_rel_entr_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+float mathri_impl_rerff_cr(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_rerff_cr_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_rerff_cr_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_rerff_cr_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_rerf_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_rerf_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_rerf_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_rerf_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_rgammaf_p0(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_rgammaf_p0_x4(mathri_f32x4 x);
@@ -3658,6 +7574,52 @@ mathri_f64x4 mathri_impl_rgamma_p2_x4(mathri_f64x4 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_rgamma_p2_x8(mathri_f64x8 x);
+#endif
+#if MATHRI_FMA
+float mathri_impl_riemann_zetaf_p0(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if MATHRI_FMA
+mathri_f32x4 mathri_impl_riemann_zetaf_p0_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if MATHRI_FMA
+mathri_f32x8 mathri_impl_riemann_zetaf_p0_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if MATHRI_FMA
+mathri_f32x16 mathri_impl_riemann_zetaf_p0_x16(mathri_f32x16 x);
+#endif
+#endif
+#if !MATHRI_FMA
+float mathri_impl_riemann_zetaf_p0_nofma(float x);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_riemann_zetaf_p0_nofma_x4(mathri_f32x4 x);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_riemann_zetaf_p0_nofma_x8(mathri_f32x8 x);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_riemann_zetaf_p0_nofma_x16(mathri_f32x16 x);
+#endif
+#endif
+double mathri_impl_riemann_zeta_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_riemann_zeta_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_secf_cr(float x);
 #ifdef MATHRI_VEC128
@@ -3748,6 +7710,36 @@ mathri_f32x8 mathri_impl_shif_p0_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_shif_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_shi_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_shi_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_shi_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_shi_p0_x8(mathri_f64x8 x);
+#endif
+float mathri_impl_sif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_sif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_sif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_sif_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_si_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_si_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_si_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_si_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_siluf_cr(float x);
 #ifdef MATHRI_VEC128
@@ -3869,6 +7861,26 @@ mathri_f64x4 mathri_impl_sinhc_p0_x4(mathri_f64x4 x);
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_sinhc_p0_x8(mathri_f64x8 x);
 #endif
+float mathri_impl_sinmxf_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_sinmxf_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_sinmxf_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_sinmxf_p0_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_sinmx_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_sinmx_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_sinmx_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_sinmx_p0_x8(mathri_f64x8 x);
+#endif
 float mathri_impl_softmax2f_p0(float x, float y);
 #ifdef MATHRI_VEC128
 mathri_f32x4 mathri_impl_softmax2f_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
@@ -3908,6 +7920,16 @@ mathri_f32x8 mathri_impl_trigammaf_p0_any_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_trigammaf_p0_any_x16(mathri_f32x16 x);
+#endif
+double mathri_impl_trigamma_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_trigamma_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_trigamma_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_trigamma_p0_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_xlog1pyf_p0(float x, float y);
 #ifdef MATHRI_VEC128
@@ -3969,6 +7991,78 @@ mathri_f64x4 mathri_impl_xlogy_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_xlogy_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
 #endif
+#if MATHRI_FMA
+float mathri_impl_zetaf_p0(float x, float y);
+#endif
+#ifdef MATHRI_VEC128
+#if MATHRI_FMA
+mathri_f32x4 mathri_impl_zetaf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if MATHRI_FMA
+mathri_f32x8 mathri_impl_zetaf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if MATHRI_FMA
+mathri_f32x16 mathri_impl_zetaf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+#endif
+#if !MATHRI_FMA
+float mathri_impl_zetaf_p0_nofma(float x, float y);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f32x4 mathri_impl_zetaf_p0_nofma_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f32x8 mathri_impl_zetaf_p0_nofma_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f32x16 mathri_impl_zetaf_p0_nofma_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+#endif
+#if MATHRI_FMA
+double mathri_impl_zeta_p0(double x, double y);
+#endif
+#ifdef MATHRI_VEC128
+#if MATHRI_FMA
+mathri_f64x2 mathri_impl_zeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if MATHRI_FMA
+mathri_f64x4 mathri_impl_zeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if MATHRI_FMA
+mathri_f64x8 mathri_impl_zeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+#endif
+#if !MATHRI_FMA
+double mathri_impl_zeta_p0_nofma(double x, double y);
+#endif
+#ifdef MATHRI_VEC128
+#if !MATHRI_FMA
+mathri_f64x2 mathri_impl_zeta_p0_nofma_x2(mathri_f64x2 x, mathri_f64x2 y);
+#endif
+#endif
+#ifdef MATHRI_VEC256
+#if !MATHRI_FMA
+mathri_f64x4 mathri_impl_zeta_p0_nofma_x4(mathri_f64x4 x, mathri_f64x4 y);
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if !MATHRI_FMA
+mathri_f64x8 mathri_impl_zeta_p0_nofma_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+#endif
 mathri_f32_in mathri_impl_acotf_in(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4_in mathri_impl_acotf_in_x4(mathri_f32x4 x);
@@ -4008,6 +8102,16 @@ mathri_f32x8_in mathri_impl_i1f_in_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16_in mathri_impl_i1f_in_x16(mathri_f32x16 x);
+#endif
+mathri_f32_in mathri_impl_cathetusf_in(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4_in mathri_impl_cathetusf_in_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_in mathri_impl_cathetusf_in_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_in mathri_impl_cathetusf_in_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
 mathri_f32_in mathri_impl_cotf_in(float x);
 #ifdef MATHRI_VEC128
@@ -4149,6 +8253,16 @@ mathri_f32x8_in mathri_impl_geluf_in_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16_in mathri_impl_geluf_in_x16(mathri_f32x16 x);
 #endif
+mathri_f32_in mathri_impl_hypot3f_in(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4_in mathri_impl_hypot3f_in_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_in mathri_impl_hypot3f_in_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_in mathri_impl_hypot3f_in_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
 mathri_f32_in mathri_impl_logisticf_in(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4_in mathri_impl_logisticf_in_x4(mathri_f32x4 x);
@@ -4209,6 +8323,16 @@ mathri_f32x8_in mathri_impl_npdff_in_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16_in mathri_impl_npdff_in_x16(mathri_f32x16 x);
 #endif
+mathri_f32_in mathri_impl_rerff_in(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_in mathri_impl_rerff_in_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_in mathri_impl_rerff_in_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_in mathri_impl_rerff_in_x16(mathri_f32x16 x);
+#endif
 mathri_f32_in mathri_impl_secf_in(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4_in mathri_impl_secf_in_x4(mathri_f32x4 x);
@@ -4259,6 +8383,46 @@ mathri_f32x8_in mathri_impl_siluf_in_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16_in mathri_impl_siluf_in_x16(mathri_f32x16 x);
 #endif
+mathri_f32_sincos mathri_impl_sincosf_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_impl_sincosf_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_impl_sincosf_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_impl_sincosf_p0_x16(mathri_f32x16 x);
+#endif
+mathri_f64_sincos mathri_impl_sincos_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_impl_sincos_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_impl_sincos_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_impl_sincos_p0_x8(mathri_f64x8 x);
+#endif
+mathri_f32_sincos mathri_impl_sincospif_p0(float x);
+#ifdef MATHRI_VEC128
+mathri_f32x4_sincos mathri_impl_sincospif_p0_x4(mathri_f32x4 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8_sincos mathri_impl_sincospif_p0_x8(mathri_f32x8 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16_sincos mathri_impl_sincospif_p0_x16(mathri_f32x16 x);
+#endif
+mathri_f64_sincos mathri_impl_sincospi_p0(double x);
+#ifdef MATHRI_VEC128
+mathri_f64x2_sincos mathri_impl_sincospi_p0_x2(mathri_f64x2 x);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4_sincos mathri_impl_sincospi_p0_x4(mathri_f64x4 x);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8_sincos mathri_impl_sincospi_p0_x8(mathri_f64x8 x);
+#endif
 mathri_f32_in mathri_impl_sincpif_in(float x);
 #ifdef MATHRI_VEC128
 mathri_f32x4_in mathri_impl_sincpif_in_x4(mathri_f32x4 x);
@@ -4300,6 +8464,14 @@ extern const unsigned mathri_special_nexports;
 #undef MATHRI_DECL32_n_x8
 #undef MATHRI_DECL32_n_x16
 #undef MATHRI_DECL32_n
+#undef MATHRI_DECL32_3_x4
+#undef MATHRI_DECL32_3_x8
+#undef MATHRI_DECL32_3_x16
+#undef MATHRI_DECL32_3
+#undef MATHRI_DECL32_nl_x4
+#undef MATHRI_DECL32_nl_x8
+#undef MATHRI_DECL32_nl_x16
+#undef MATHRI_DECL32_nl
 #undef MATHRI_GRID64
 #undef MATHRI_GRID64P
 #undef MATHRI_DECL64_x2
@@ -4314,6 +8486,14 @@ extern const unsigned mathri_special_nexports;
 #undef MATHRI_DECL64_n_x4
 #undef MATHRI_DECL64_n_x8
 #undef MATHRI_DECL64_n
+#undef MATHRI_DECL64_3_x2
+#undef MATHRI_DECL64_3_x4
+#undef MATHRI_DECL64_3_x8
+#undef MATHRI_DECL64_3
+#undef MATHRI_DECL64_nl_x2
+#undef MATHRI_DECL64_nl_x4
+#undef MATHRI_DECL64_nl_x8
+#undef MATHRI_DECL64_nl
 
 #ifdef __cplusplus
 }
