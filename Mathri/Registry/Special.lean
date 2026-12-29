@@ -18,6 +18,7 @@ public import Mathri.Registry.Special.BesselI
 public import Mathri.Registry.Special.BesselIn
 public import Mathri.Registry.Special.BesselJ
 public import Mathri.Registry.Special.BesselK
+public import Mathri.Registry.Special.BesselN
 public import Mathri.Registry.Special.Beta
 public import Mathri.Registry.Special.Beta64
 public import Mathri.Registry.Special.BetaincReg
@@ -111,22 +112,22 @@ namespace Mathri.Registry
 /-- The registrations of the modules `Mathri.Registry.Special.<Func>`, which `MathriEmitSpecial.lean`
 prints. -/
 def special : Entries := .join
-  [acotEntries, acothEntries, acscEntries, acschEntries, agmEntries, arcDegEntries,
-   arcDeg64Entries, asecEntries, asechEntries, besselIEntries, besselInEntries, besselJEntries,
-   besselKEntries, betaEntries, beta64Entries, betaincRegEntries, cathetusEntries, chiEntries,
+  [acotEntries, acothEntries, acscEntries, acschEntries, agmEntries, arcDegEntries, arcDeg64Entries,
+   asecEntries, asechEntries, besselIEntries, besselInEntries, besselJEntries, besselKEntries,
+   besselNEntries, betaEntries, beta64Entries, betaincRegEntries, cathetusEntries, chiEntries,
    ciEntries, compEllint1Entries, compEllint2Entries, compEllint3Entries, compEllint364Entries,
    cosm1Entries, cotEntries, cotpiEntries, cscEntries, dawsonEntries, degEntries, deg64Entries,
    digammaEntries, dilogEntries, dilog64Entries, ellintEntries, ellint3Entries, ellint364Entries,
    ellint64Entries, entrEntries, erfcinvEntries, erfcxEntries, erfiEntries, erfinvEntries,
-   expintEntries, expint64Entries, expintE1Entries, expintE164Entries, expmx2Entries,
-   exprelEntries, expx2Entries, fresnelEntries, fresnel64Entries, gammaIncEntries, gdEntries,
-   gd64Entries, geluEntries, hypot3Entries, invgdEntries, invgd64Entries, jincpiEntries,
-   klDivEntries, lambertw0Entries, lambertw64Entries, lambertwm1Entries, lbetaEntries,
-   log1pmxEntries, logNdtrEntries, logaddexpEntries, logaddexp64Entries, logcoshEntries,
-   logcosh64Entries, logisticEntries, ndtrEntries, ndtriEntries, npdfEntries, powm1Entries,
-   rcbrtEntries, relEntrEntries, rerfEntries, rgammaEntries, riemannZetaEntries, secEntries,
-   sechEntries, shiEntries, shi64Entries, siEntries, siluEntries, sincEntries, sincosEntries,
-   sincospiEntries, sincpiEntries, sinhcEntries, sinmxEntries, softmax2Entries, trigammaEntries,
-   trigamma64Entries, xlog1pyEntries, xlogyEntries, zetaEntries]
+   expintEntries, expint64Entries, expintE1Entries, expintE164Entries, expmx2Entries, exprelEntries,
+   expx2Entries, fresnelEntries, fresnel64Entries, gammaIncEntries, gdEntries, gd64Entries,
+   geluEntries, hypot3Entries, invgdEntries, invgd64Entries, jincpiEntries, klDivEntries,
+   lambertw0Entries, lambertw64Entries, lambertwm1Entries, lbetaEntries, log1pmxEntries,
+   logNdtrEntries, logaddexpEntries, logaddexp64Entries, logcoshEntries, logcosh64Entries,
+   logisticEntries, ndtrEntries, ndtriEntries, npdfEntries, powm1Entries, rcbrtEntries,
+   relEntrEntries, rerfEntries, rgammaEntries, riemannZetaEntries, secEntries, sechEntries,
+   shiEntries, shi64Entries, siEntries, siluEntries, sincEntries, sincosEntries, sincospiEntries,
+   sincpiEntries, sinhcEntries, sinmxEntries, softmax2Entries, trigammaEntries, trigamma64Entries,
+   xlog1pyEntries, xlogyEntries, zetaEntries]
 
 end Mathri.Registry
