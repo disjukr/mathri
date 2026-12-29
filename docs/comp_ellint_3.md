@@ -10,7 +10,20 @@ One program without FMA serves both ladders. There is no `_cr` and no `_in`, as 
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_ellint_Pcomp` | (-1, 1)² | 586 / 479 | 591 / 474 | 592 / 473 | 591 / 474 |
+| | All (log-uniform) | 1214 / 1102 | 1218 / 1102 | 1217 / 1101 | 1218 / 1102 |
+| `mathri_comp_ellint_3f_p0` | (-1, 1)² | 161 / 54.3<br>(161 / 54.8) | 248 / 250<br>(248 / 250) | 248 / 249<br>(248 / 250) | 248 / 250<br>(247 / 250) |
+| | All (log-uniform) | 161 / 54.2<br>(161 / 54.3) | 248 / 249<br>(247 / 250) | 248 / 250<br>(248 / 250) | 248 / 249<br>(248 / 250) |
+| `mathri_comp_ellint_3f_p0_x4` | (-1, 1)² | 169 / 21.9<br>(170 / 22.0) | 256 / 65.4<br>(256 / 66.1) | 256 / 66.4<br>(255 / 66.9) | 254 / 66.7<br>(254 / 66.7) |
+| | All (log-uniform) | 168 / 21.8<br>(169 / 21.9) | 256 / 66.6<br>(254 / 66.0) | 257 / 67.0<br>(255 / 66.5) | 256 / 66.4<br>(255 / 66.4) |
+| `mathri_comp_ellint_3f_p0_x8` | (-1, 1)² | 248 / 22.9<br>(248 / 22.9) | 343 / 41.7<br>(342 / 41.5) | 342 / 41.4<br>(339 / 41.5) | 343 / 41.6<br>(341 / 41.2) |
+| | All (log-uniform) | 248 / 22.9<br>(248 / 22.9) | 342 / 41.6<br>(339 / 41.3) | 343 / 41.6<br>(340 / 40.8) | 342 / 41.6<br>(341 / 41.4) |
+| `mathri_comp_ellint_3f_p0_x16` | (-1, 1)² | 396 / 24.4<br>(396 / 24.2) | 559 / 34.7<br>(557 / 34.4) | 559 / 34.7<br>(559 / 34.2) | 557 / 34.5<br>(560 / 34.4) |
+| | All (log-uniform) | 396 / 24.4<br>(394 / 24.2) | 560 / 34.7<br>(557 / 34.5) | 560 / 34.7<br>(558 / 34.5) | 556 / 34.6<br>(561 / 34.3) |
 
 ## Special values
 

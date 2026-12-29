@@ -16,7 +16,23 @@ for `b → 0` or `a → ∞`. The ends are these limits, as in SciPy:
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_beta_inc` | (0, π/2]² × (0, 1) | 2372 / 2258 | 2493 / 2380 | 4110 / 3998 | 2369 / 2257 |
+| | All (log-uniform) | 2670 / 2607 | 152683 / 152627 | 390947 / 390916 | 130657 / 130591 |
+| Cephes `incbetf` | (0, π/2]² × (0, 1) | 756 / 592 | 758 / 598 | 758 / 598 | 758 / 599 |
+| pxfm `f_betainc_regf` | (0, π/2]² × (0, 1) | 333 / 313 | 330 / 312 | 330 / 313 | 331 / 313 |
+| | All (log-uniform) | 216 / 146 | 215 / 145 | 214 / 146 | 214 / 146 |
+| `mathri_betainc_regf_p0` | (0, π/2]² × (0, 1) | 295 / 205<br>(302 / 213) | 387 / 391<br>(394 / 400) | 388 / 391<br>(394 / 399) | 387 / 391<br>(394 / 399) |
+| | All (log-uniform) | 186 / 161<br>(190 / 167) | 308 / 314<br>(314 / 318) | 310 / 314<br>(313 / 318) | 309 / 314<br>(313 / 318) |
+| `mathri_betainc_regf_p0_x4` | (0, π/2]² × (0, 1) | 866 / 203<br>(863 / 203) | 951 / 241<br>(959 / 241) | 956 / 241<br>(954 / 241) | 952 / 241<br>(954 / 241) |
+| | All (log-uniform) | 521 / 123<br>(523 / 122) | 610 / 155<br>(613 / 155) | 614 / 155<br>(609 / 155) | 610 / 155<br>(609 / 155) |
+| `mathri_betainc_regf_p0_x8` | (0, π/2]² × (0, 1) | 1586 / 195<br>(1597 / 196) | 1703 / 212<br>(1705 / 213) | 1702 / 212<br>(1704 / 212) | 1703 / 212<br>(1705 / 212) |
+| | All (log-uniform) | 1105 / 135<br>(1108 / 135) | 1218 / 151<br>(1219 / 152) | 1218 / 152<br>(1218 / 152) | 1217 / 151<br>(1217 / 152) |
+| `mathri_betainc_regf_p0_x16` | (0, π/2]² × (0, 1) | 3475 / 218<br>(3542 / 221) | 3664 / 229<br>(3725 / 233) | 3663 / 229<br>(3724 / 233) | 3664 / 229<br>(3726 / 233) |
+| | All (log-uniform) | 2373 / 148<br>(2451 / 153) | 2557 / 160<br>(2635 / 164) | 2561 / 160<br>(2633 / 164) | 2557 / 160<br>(2633 / 164) |
 
 ## The binary32 program
 

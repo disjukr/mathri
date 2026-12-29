@@ -4,7 +4,24 @@
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_beta` | (0, π/2]² | 327 / 194 | 322 / 192 | 329 / 196 | 322 / 194 |
+| | All (log-uniform) | 228 / 134 | 203 / 118 | 238 / 162 | 228 / 133 |
+| Cephes `beta` | (0, π/2]² | 147 / 135 | 145 / 131 | 145 / 131 | 145 / 131 |
+| | All (log-uniform) | 220 / 162 | 218 / 161 | 193 / 163 | 177 / 148 |
+| pxfm `f_beta` | (0, π/2]² | 236 / 120 | 236 / 120 | 236 / 120 | 236 / 120 |
+| | All (log-uniform) | 302 / 171 | 302 / 172 | 302 / 171 | 302 / 171 |
+| `mathri_beta_p0` | (0, π/2]² | 146 / 71.7<br>(207 / 114) | 241 / 245<br>(308 / 311) | 243 / 246<br>(307 / 310) | 242 / 245<br>(307 / 309) |
+| | All (log-uniform) | 55.1 / 22.1<br>(70.2 / 28.6) | 135 / 137<br>(156 / 157) | 137 / 138<br>(154 / 156) | 135 / 137<br>(154 / 156) |
+| `mathri_beta_p0_x2` | (0, π/2]² | 241 / 80.1<br>(292 / 101) | 332 / 167<br>(386 / 193) | 335 / 168<br>(383 / 193) | 332 / 167<br>(384 / 193) |
+| | All (log-uniform) | 93.0 / 26.4<br>(113 / 32.9) | 176 / 88.6<br>(204 / 101) | 179 / 89.4<br>(203 / 102) | 176 / 88.5<br>(201 / 100) |
+| `mathri_beta_p0_x4` | (0, π/2]² | 346 / 68.0<br>(438 / 92.0) | 443 / 108<br>(534 / 133) | 444 / 109<br>(534 / 132) | 443 / 108<br>(534 / 132) |
+| | All (log-uniform) | 171 / 35.1<br>(203 / 40.9) | 276 / 65.9<br>(310 / 76.0) | 276 / 66.7<br>(310 / 75.2) | 280 / 67.0<br>(310 / 75.4) |
+| `mathri_beta_p0_x8` | (0, π/2]² | 577 / 66.8<br>(783 / 93.0) | 692 / 86.0<br>(908 / 113) | 692 / 86.4<br>(906 / 112) | 696 / 86.5<br>(906 / 112) |
+| | All (log-uniform) | 372 / 44.3<br>(428 / 50.9) | 494 / 61.4<br>(563 / 69.9) | 494 / 61.6<br>(563 / 69.6) | 493 / 61.4<br>(562 / 69.4) |
 
 ## The program
 

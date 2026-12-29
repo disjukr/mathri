@@ -4,7 +4,20 @@
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_dilog` | [-π/2, π/2] | 341 / 271 | 340 / 267 | 341 / 269 | 341 / 267 |
+| | All (log-uniform) | 173 / 116 | 127 / 63.4 | 1019 / 955 | 127 / 64.0 |
+| `mathri_dilog_p0` | [-π/2, π/2] | 54.0 / 12.9<br>(68.8 / 17.9) | 135 / 136<br>(151 / 152) | 135 / 136<br>(151 / 152) | 135 / 135<br>(151 / 152) |
+| | All (log-uniform) | 68.4 / 23.7<br>(83.7 / 32.5) | 151 / 151<br>(169 / 167) | 151 / 151<br>(168 / 167) | 151 / 151<br>(168 / 167) |
+| `mathri_dilog_p0_x2` | [-π/2, π/2] | 85.9 / 19.6<br>(97.3 / 23.8) | 172 / 87.8<br>(179 / 91.3) | 173 / 87.7<br>(179 / 91.1) | 173 / 87.6<br>(179 / 91.4) |
+| | All (log-uniform) | 91.3 / 21.8<br>(106 / 30.2) | 177 / 89.3<br>(192 / 96.8) | 177 / 89.2<br>(191 / 96.8) | 177 / 89.3<br>(192 / 96.8) |
+| `mathri_dilog_p0_x4` | [-π/2, π/2] | 144 / 22.0<br>(160 / 27.2) | 234 / 55.8<br>(250 / 60.3) | 234 / 55.9<br>(250 / 60.4) | 234 / 55.8<br>(250 / 60.4) |
+| | All (log-uniform) | 135 / 21.2<br>(160 / 29.3) | 232 / 55.7<br>(255 / 61.8) | 232 / 55.6<br>(255 / 61.9) | 231 / 55.6<br>(255 / 62.0) |
+| `mathri_dilog_p0_x8` | [-π/2, π/2] | 223 / 24.0<br>(276 / 30.4) | 324 / 39.5<br>(376 / 46.0) | 325 / 39.5<br>(375 / 45.9) | 324 / 39.5<br>(376 / 46.0) |
+| | All (log-uniform) | 185 / 19.3<br>(261 / 28.4) | 293 / 35.6<br>(370 / 45.2) | 293 / 35.5<br>(369 / 45.3) | 293 / 35.6<br>(370 / 45.3) |
 
 ## What is promised
 

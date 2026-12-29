@@ -1111,6 +1111,30 @@ apple-m4	pxfm	atanpif	f_atanpif	log-uniform	RN	-	262144	0.500	0	0	0x1.cdf7880000
 apple-m4	pxfm	atanpif	f_atanpif	log-uniform	RD	-	262144	1.000	52258	0	0x1.7ec4240000000p+12
 apple-m4	pxfm	atanpif	f_atanpif	log-uniform	RU	-	262144	1.000	52503	0	-0x1.bc5ce60000000p+10
 apple-m4	pxfm	atanpif	f_atanpif	log-uniform	RZ	-	262144	1.000	104761	0	0x1.7ec4240000000p+12
+apple-m4	cephes	beta	beta	typical	RN	-	262144	8.785	197813	0	0x1.cb66cf06a055ap-2 0x1.ee0997271a263p-2
+apple-m4	cephes	beta	beta	typical	RD	-	262144	13.870	251407	0	0x1.7820cdedee219p-1 0x1.28f14acac20c7p-2
+apple-m4	cephes	beta	beta	typical	RU	-	262144	14.424	252380	0	0x1.9fddf53d130a2p-1 0x1.1b3b176b79872p-2
+apple-m4	cephes	beta	beta	typical	RZ	-	262144	15.013	250917	0	0x1.2a5a16fdea8cfp-1 0x1.aed3e5b03e456p-1
+apple-m4	cephes	beta	beta	log-uniform	RN	-	262144	inf	192926	2488	0x1.3a2eefb325560p+907 0x1.18690ee42c90cp+797
+apple-m4	cephes	beta	beta	log-uniform	RD	-	262144	inf	196051	2538	0x1.3a2eefb325560p+907 0x1.18690ee42c90cp+797
+apple-m4	cephes	beta	beta	log-uniform	RU	-	262144	inf	243699	2488	0x1.3a2eefb325560p+907 0x1.18690ee42c90cp+797
+apple-m4	cephes	beta	beta	log-uniform	RZ	-	262144	inf	196105	2515	0x1.3a2eefb325560p+907 0x1.18690ee42c90cp+797
+apple-m4	gsl	beta	gsl_sf_beta	typical	RN	-	262144	3.516	110420	0	0x1.86f7d1d737ed7p+0 0x1.3abc713bddcf5p+0
+apple-m4	gsl	beta	gsl_sf_beta	typical	RD	-	262144	8.764	246121	0	0x1.61f84ef122ba1p+0 0x1.5f66c005f9560p+0
+apple-m4	gsl	beta	gsl_sf_beta	typical	RU	-	262144	8.607	246469	0	0x1.61fe0d9dd8e87p+0 0x1.5d7dcf8242366p+0
+apple-m4	gsl	beta	gsl_sf_beta	typical	RZ	-	262144	8.021	214774	0	0x1.686cc8ed5552fp+0 0x1.55fa183d1c108p+0
+apple-m4	gsl	beta	gsl_sf_beta	log-uniform	RN	-	262144	4.33e+14	3045	0	0x1.cf87500c6e1b9p+563 0x1.d17ee085eec8fp+0
+apple-m4	gsl	beta	gsl_sf_beta	log-uniform	RD	-	262144	4.33e+14	194360	106	0x1.cf87500c6e1b9p+563 0x1.d17ee085eec8fp+0
+apple-m4	gsl	beta	gsl_sf_beta	log-uniform	RU	-	262144	4.33e+14	261369	0	0x1.cf87500c6e1b9p+563 0x1.d17ee085eec8fp+0
+apple-m4	gsl	beta	gsl_sf_beta	log-uniform	RZ	-	262144	4.33e+14	131419	54	0x1.cf87500c6e1b9p+563 0x1.d17ee085eec8fp+0
+apple-m4	pxfm	beta	f_beta	typical	RN	-	262144	7.754	102825	0	0x1.0f6f43a2a367dp-13 0x1.75696241bcfd3p+0
+apple-m4	pxfm	beta	f_beta	typical	RD	-	262144	16.071	144975	0	0x1.0b519334f3f8cp-12 0x1.cdffcc3cb9f1cp-2
+apple-m4	pxfm	beta	f_beta	typical	RU	-	262144	16.512	145087	0	0x1.9d68c68426467p-2 0x1.0114e312a6126p-14
+apple-m4	pxfm	beta	f_beta	typical	RZ	-	262144	16.071	150928	0	0x1.0b519334f3f8cp-12 0x1.cdffcc3cb9f1cp-2
+apple-m4	pxfm	beta	f_beta	log-uniform	RN	-	262144	5.78e+06	99772	0	0x1.64d4c58008e6dp+19 0x1.e370e1c93a662p-8
+apple-m4	pxfm	beta	f_beta	log-uniform	RD	-	262144	1.1e+07	131793	0	0x1.adaed99ed2533p+19 0x1.0d6f38690c6e4p-19
+apple-m4	pxfm	beta	f_beta	log-uniform	RU	-	262144	1.41e+07	197711	0	0x1.06870db9424f7p-285 0x1.e86fcc421c847p+19
+apple-m4	pxfm	beta	f_beta	log-uniform	RZ	-	262144	1.1e+07	131840	0	0x1.adaed99ed2533p+19 0x1.0d6f38690c6e4p-19
 apple-m4	cephes	betaf	betaf	typical	RN	-	262144	7.665	191220	0	0x1.968fb00000000p-3 0x1.3478ba0000000p-2
 apple-m4	cephes	betaf	betaf	typical	RD	-	262144	11.752	235307	0	0x1.0a23940000000p-3 0x1.c619ae0000000p-1
 apple-m4	cephes	betaf	betaf	typical	RU	-	262144	11.142	243080	0	0x1.4f7c9e0000000p+0 0x1.80eb620000000p+0
@@ -1135,6 +1159,26 @@ apple-m4	pxfm	betaf	f_betaf	log-uniform	RN	-	262144	1.48e+04	8910	0	0x1.4652b000
 apple-m4	pxfm	betaf	f_betaf	log-uniform	RD	-	262144	3.35e+04	13854	0	0x1.cb20d40000000p+11 0x1.ffede80000000p-12
 apple-m4	pxfm	betaf	f_betaf	log-uniform	RU	-	262144	3.35e+04	122532	0	0x1.fe3cc00000000p+11 0x1.039dc00000000p-81
 apple-m4	pxfm	betaf	f_betaf	log-uniform	RZ	-	262144	3.35e+04	13854	0	0x1.cb20d40000000p+11 0x1.ffede80000000p-12
+apple-m4	cephes	betainc_regf	incbetf	typical	RN	-	262144	213.549	177872	0	0x1.5783720000000p+0 0x1.48197e0000000p-8 0x1.fe35260000000p-1
+apple-m4	cephes	betainc_regf	incbetf	typical	RD	-	262144	456.845	242181	0	0x1.5262ac0000000p+0 0x1.3ea0a00000000p-7 0x1.fee7b80000000p-1
+apple-m4	cephes	betainc_regf	incbetf	typical	RU	-	262144	778.451	242219	0	0x1.5783720000000p+0 0x1.48197e0000000p-8 0x1.fe35260000000p-1
+apple-m4	cephes	betainc_regf	incbetf	typical	RZ	-	262144	746.451	212700	0	0x1.5783720000000p+0 0x1.48197e0000000p-8 0x1.fe35260000000p-1
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	typical	RN	-	262144	0.500	0	0	0x1.d714280000000p-1 0x1.6766180000000p-1 0x1.814c5a0000000p-8
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	typical	RD	-	262144	3.79e+08	180	0	0x1.85e8120000000p+0 0x1.3c34860000000p-12 0x1.e8e6100000000p-1
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	typical	RU	-	262144	1.000	0	0	0x1.6282680000000p+0 0x1.4cb7ec0000000p-2 0x1.5451d00000000p-1
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	typical	RZ	-	262144	1.000	0	0	0x1.39be960000000p-1 0x1.bdd6460000000p-2 0x1.77a9ca0000000p-1
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	log-uniform	RN	-	262107	3.46e+27	2	0	0x1.8258ea0000000p+22 0x1.ade0fc0000000p+107 0x1.ca95e40000000p-86
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	log-uniform	RD	-	262107	9.23e+29	41433	0	0x1.f7ce400000000p-33 0x1.d15fe00000000p-125 0x1.eab2720000000p-1
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	log-uniform	RU	-	262107	3.46e+27	116929	0	0x1.8258ea0000000p+22 0x1.ade0fc0000000p+107 0x1.ca95e40000000p-86
+apple-m4	gsl	betainc_regf	gsl_sf_beta_inc	log-uniform	RZ	-	262107	3.46e+27	41388	0	0x1.8258ea0000000p+22 0x1.ade0fc0000000p+107 0x1.ca95e40000000p-86
+apple-m4	pxfm	betainc_regf	f_betainc_regf	typical	RN	-	262144	2.67e+04	42112	0	0x1.5a583e0000000p-1 0x1.5288f40000000p-19 0x1.f369480000000p-1
+apple-m4	pxfm	betainc_regf	f_betainc_regf	typical	RD	-	262144	2.67e+04	52745	0	0x1.5a583e0000000p-1 0x1.5288f40000000p-19 0x1.f369480000000p-1
+apple-m4	pxfm	betainc_regf	f_betainc_regf	typical	RU	-	262144	5.77e+04	53542	0	0x1.5a583e0000000p-1 0x1.5288f40000000p-19 0x1.f369480000000p-1
+apple-m4	pxfm	betainc_regf	f_betainc_regf	typical	RZ	-	262144	2.67e+04	52745	0	0x1.5a583e0000000p-1 0x1.5288f40000000p-19 0x1.f369480000000p-1
+apple-m4	pxfm	betainc_regf	f_betainc_regf	log-uniform	RN	-	262107	7.14e+44	8824	0	0x1.af421e0000000p+127 0x1.0538b20000000p+127 0x1.14e82c0000000p-85
+apple-m4	pxfm	betainc_regf	f_betainc_regf	log-uniform	RD	-	262107	5.89e+32	60714	0	0x1.5441b40000000p+0 0x1.c8ef7a0000000p-122 0x1.f1f16c0000000p-1
+apple-m4	pxfm	betainc_regf	f_betainc_regf	log-uniform	RU	-	262107	7.14e+44	185894	0	0x1.af421e0000000p+127 0x1.0538b20000000p+127 0x1.14e82c0000000p-85
+apple-m4	pxfm	betainc_regf	f_betainc_regf	log-uniform	RZ	-	262107	5.9e+32	92244	0	0x1.5441b40000000p+0 0x1.c8ef7a0000000p-122 0x1.f1f16c0000000p-1
 apple-m4	apple	cacos	cacos	typical	RN	re	262144	2.353	98739	0	-0x1.ffb71751b47a0p-5 -0x1.aa4dc0b320774p-1
 apple-m4	apple	cacos	cacos	typical	RN	im	262144	3.198	103960	0	0x1.9d03b58c6e446p-1 0x1.7011b491e0394p-2
 apple-m4	apple	cacos	cacos	typical	RD	re	262144	2.666	79101	0	0x1.f826b8a33ab2cp-1 -0x1.1150092c40c70p-1
@@ -1967,6 +2011,22 @@ apple-m4	musl	catanhf	catanhf	log-uniform	RU	re	262144	8.51e+37	254987	114827	0x
 apple-m4	musl	catanhf	catanhf	log-uniform	RU	im	262144	3.29e+06	175658	0	0x1.3c4cf00000000p+35 -0x1.8bb57a0000000p+127
 apple-m4	musl	catanhf	catanhf	log-uniform	RZ	re	262144	2.13e+37	205078	0	-0x1.21024e0000000p-126 -0x1.bb23580000000p-59
 apple-m4	musl	catanhf	catanhf	log-uniform	RZ	im	262144	3.29e+06	66039	0	0x1.3c4cf00000000p+35 -0x1.8bb57a0000000p+127
+apple-m4	pxfm	cathetus	f_cathetus	typical	RN	-	262144	0.500	0	0	0x1.0e4f9f25e098ap-1 0x1.b511865be1670p-3
+apple-m4	pxfm	cathetus	f_cathetus	typical	RD	-	262144	1.000	0	0	0x1.87627f2552302p-1 0x1.8f3c9d92546dcp-2
+apple-m4	pxfm	cathetus	f_cathetus	typical	RU	-	262144	1.000	0	0	-0x1.9ac0ee05622c4p-2 0x1.8a1b5fd92b038p-2
+apple-m4	pxfm	cathetus	f_cathetus	typical	RZ	-	262144	1.000	0	0	0x1.87627f2552302p-1 0x1.8f3c9d92546dcp-2
+apple-m4	pxfm	cathetus	f_cathetus	log-uniform	RN	-	262144	0.500	0	0	-0x1.738b31c0f7d60p+389 0x1.48d763756c734p+370
+apple-m4	pxfm	cathetus	f_cathetus	log-uniform	RD	-	262144	1.000	226209	0	0x1.29c451ea46138p-550 0x1.90eb9ebcdde43p-601
+apple-m4	pxfm	cathetus	f_cathetus	log-uniform	RU	-	262144	1.000	0	0	-0x1.47cd7c6533ffap+943 0x1.43e04ab22941fp+920
+apple-m4	pxfm	cathetus	f_cathetus	log-uniform	RZ	-	262144	1.000	226209	0	0x1.29c451ea46138p-550 0x1.90eb9ebcdde43p-601
+apple-m4	pxfm	cathetusf	f_cathetusf	typical	RN	-	262144	0.500	0	0	0x1.e484980000000p-1 0x1.8b05080000000p-3
+apple-m4	pxfm	cathetusf	f_cathetusf	typical	RD	-	262144	1.000	0	0	0x1.3575920000000p-2 0x1.784bdc0000000p-3
+apple-m4	pxfm	cathetusf	f_cathetusf	typical	RU	-	262144	1.000	0	0	0x1.9e465c0000000p-2 0x1.9092e60000000p-2
+apple-m4	pxfm	cathetusf	f_cathetusf	typical	RZ	-	262144	1.000	0	0	0x1.3575920000000p-2 0x1.784bdc0000000p-3
+apple-m4	pxfm	cathetusf	f_cathetusf	log-uniform	RN	-	262144	0.500	0	0	0x1.62120e0000000p-2 -0x1.a9c0000000000p-14
+apple-m4	pxfm	cathetusf	f_cathetusf	log-uniform	RD	-	262144	1.000	0	0	-0x1.8bb57a0000000p+127 0x1.3c4cf00000000p+35
+apple-m4	pxfm	cathetusf	f_cathetusf	log-uniform	RU	-	262144	1.000	0	0	0x1.2ff85e0000000p+44 0x1.90f6100000000p+39
+apple-m4	pxfm	cathetusf	f_cathetusf	log-uniform	RZ	-	262144	1.000	0	0	-0x1.8bb57a0000000p+127 0x1.3c4cf00000000p+35
 apple-m4	apple	cbrt	cbrt	typical	RN	-	262144	0.724	20208	0	0x1.fec6e1720a85cp-1
 apple-m4	apple	cbrt	cbrt	typical	RD	-	262144	1.024	130857	0	-0x1.a5c58a17fe6a0p-1
 apple-m4	apple	cbrt	cbrt	typical	RU	-	262144	1.224	140571	0	-0x1.f6d23aa33a8cbp-1
@@ -2527,6 +2587,70 @@ apple-m4	musl	cexpf	cexpf	log-uniform	RU	re	262144	3.999	93670	0	-0x1.f766c00000
 apple-m4	musl	cexpf	cexpf	log-uniform	RU	im	262144	3.874	112908	0	0x1.2b92220000000p+5 -0x1.8dc4100000000p+113
 apple-m4	musl	cexpf	cexpf	log-uniform	RZ	re	262144	3.808	83119	33897	0x1.1ff5940000000p-14 0x1.9fde160000000p+56
 apple-m4	musl	cexpf	cexpf	log-uniform	RZ	im	262144	3.890	117716	61787	0x1.e7af680000000p-13 -0x1.95eff60000000p+45
+apple-m4	cephes	chi	shichi	typical	RN	-	262144	4.73e+04	117612	0	0x1.0c32d10da9c89p-1
+apple-m4	cephes	chi	shichi	typical	RD	-	262144	2e+05	246462	0	0x1.0c32226f23581p-1
+apple-m4	cephes	chi	shichi	typical	RU	-	262144	9.65e+04	254410	0	0x1.0c32d10da9c89p-1
+apple-m4	cephes	chi	shichi	typical	RZ	-	262144	6.86e+04	234207	0	0x1.0c32226f23581p-1
+apple-m4	cephes	chi	shichi	log-uniform	RN	-	262144	6.09e+287	159654	0	0x1.62b4a9251ae8cp+6
+apple-m4	cephes	chi	shichi	log-uniform	RD	-	262144	6.09e+287	34392	0	0x1.62b4a9251ae8cp+6
+apple-m4	cephes	chi	shichi	log-uniform	RU	-	262144	6.09e+287	261885	0	0x1.62b4a9251ae8cp+6
+apple-m4	cephes	chi	shichi	log-uniform	RZ	-	262144	6.09e+287	111337	0	0x1.62b4a9251ae8cp+6
+apple-m4	gsl	chi	gsl_sf_Chi	typical	RN	-	262144	3.58e+04	176998	0	0x1.0c32226f23581p-1
+apple-m4	gsl	chi	gsl_sf_Chi	typical	RD	-	262144	1.13e+05	218513	0	0x1.0c32cf3d67f17p-1
+apple-m4	gsl	chi	gsl_sf_Chi	typical	RU	-	262144	3.58e+04	203962	0	0x1.0c32226f23581p-1
+apple-m4	gsl	chi	gsl_sf_Chi	typical	RZ	-	262144	3.09e+04	246601	0	0x1.0c32d10da9c89p-1
+apple-m4	gsl	chi	gsl_sf_Chi	log-uniform	RN	-	262144	26.843	29067	5	0x1.0fa9d7c954177p-1
+apple-m4	gsl	chi	gsl_sf_Chi	log-uniform	RD	-	262144	37.157	230152	5	0x1.0fa9d7c954177p-1
+apple-m4	gsl	chi	gsl_sf_Chi	log-uniform	RU	-	262144	74.435	33162	5	0x1.0d3c157af7abbp-1
+apple-m4	gsl	chi	gsl_sf_Chi	log-uniform	RZ	-	262144	138.435	262003	5	0x1.0d3c157af7abbp-1
+apple-m4	cephes	chif	shichif	typical	RN	-	262144	6.19e+04	96310	0	0x1.0c32d00000000p-1
+apple-m4	cephes	chif	shichif	typical	RD	-	262144	1.21e+05	217058	0	0x1.0c32ce0000000p-1
+apple-m4	cephes	chif	shichif	typical	RU	-	262144	1.05e+05	226990	0	0x1.0c32220000000p-1
+apple-m4	cephes	chif	shichif	typical	RZ	-	262144	3.96e+04	193725	0	0x1.0c32220000000p-1
+apple-m4	cephes	chif	shichif	log-uniform	RN	-	262144	4.28e+09	169737	0	0x1.60d3120000000p+6
+apple-m4	cephes	chif	shichif	log-uniform	RD	-	262144	4.28e+09	83852	0	0x1.60d3120000000p+6
+apple-m4	cephes	chif	shichif	log-uniform	RU	-	262144	4.28e+09	188928	0	0x1.60d3120000000p+6
+apple-m4	cephes	chif	shichif	log-uniform	RZ	-	262144	4.28e+09	62955	0	0x1.60d3120000000p+6
+apple-m4	gsl	chif	gsl_sf_Chi	typical	RN	-	262144	0.500	0	0	0x1.7da02a0000000p-1
+apple-m4	gsl	chif	gsl_sf_Chi	typical	RD	-	262144	1.000	0	0	0x1.18c6360000000p+0
+apple-m4	gsl	chif	gsl_sf_Chi	typical	RU	-	262144	1.000	0	0	0x1.ab89720000000p-6
+apple-m4	gsl	chif	gsl_sf_Chi	typical	RZ	-	262144	1.000	0	0	0x1.18c6360000000p+0
+apple-m4	gsl	chif	gsl_sf_Chi	log-uniform	RN	-	262144	0.500	0	0	0x1.5d91220000000p-71
+apple-m4	gsl	chif	gsl_sf_Chi	log-uniform	RD	-	262144	1.000	121934	0	0x1.e940560000000p-22
+apple-m4	gsl	chif	gsl_sf_Chi	log-uniform	RU	-	262144	1.000	0	0	0x1.41d5080000000p-28
+apple-m4	gsl	chif	gsl_sf_Chi	log-uniform	RZ	-	262144	1.000	121934	0	0x1.41d5080000000p-28
+apple-m4	cephes	ci	sici	typical	RN	-	262144	1.17e+05	160526	0	0x1.3ba676ead7a28p-1
+apple-m4	cephes	ci	sici	typical	RD	-	262144	2.1e+05	235559	0	0x1.3ba676ead7a28p-1
+apple-m4	cephes	ci	sici	typical	RU	-	262144	1.83e+05	246230	0	0x1.3ba676ead7a28p-1
+apple-m4	cephes	ci	sici	typical	RZ	-	262144	1.83e+05	211267	0	0x1.3ba676ead7a28p-1
+apple-m4	cephes	ci	sici	log-uniform	RN	-	262144	9.01e+15	158265	0	0x1.80e094ad53e32p+881
+apple-m4	cephes	ci	sici	log-uniform	RD	-	262144	9.01e+15	218247	0	0x1.80e094ad53e32p+881
+apple-m4	cephes	ci	sici	log-uniform	RU	-	262144	9.01e+15	230222	0	0x1.80e094ad53e32p+881
+apple-m4	cephes	ci	sici	log-uniform	RZ	-	262144	9.01e+15	230189	0	0x1.80e094ad53e32p+881
+apple-m4	gsl	ci	gsl_sf_Ci	typical	RN	-	262144	4.45e+05	217446	0	0x1.3ba676ead7a28p-1
+apple-m4	gsl	ci	gsl_sf_Ci	typical	RD	-	262144	9.69e+05	220720	0	0x1.3ba676ead7a28p-1
+apple-m4	gsl	ci	gsl_sf_Ci	typical	RU	-	262144	9.69e+05	207710	0	0x1.3ba676ead7a28p-1
+apple-m4	gsl	ci	gsl_sf_Ci	typical	RZ	-	262144	7.76e+05	253445	0	0x1.3ba660e0ef0a4p-1
+apple-m4	gsl	ci	gsl_sf_Ci	log-uniform	RN	-	262144	4.37e+15	74148	0	0x1.07628a5bdbdb3p+1022
+apple-m4	gsl	ci	gsl_sf_Ci	log-uniform	RD	-	262144	4.37e+15	136360	0	0x1.07628a5bdbdb3p+1022
+apple-m4	gsl	ci	gsl_sf_Ci	log-uniform	RU	-	262144	4.37e+15	203759	0	0x1.07628a5bdbdb3p+1022
+apple-m4	gsl	ci	gsl_sf_Ci	log-uniform	RZ	-	262144	4.37e+15	195707	0	0x1.07628a5bdbdb3p+1022
+apple-m4	cephes	cif	sicif	typical	RN	-	262144	8.29e+04	142728	0	0x1.3ba6600000000p-1
+apple-m4	cephes	cif	sicif	typical	RD	-	262144	1.92e+05	230121	0	0x1.3ba6760000000p-1
+apple-m4	cephes	cif	sicif	typical	RU	-	262144	2.67e+05	231333	0	0x1.3ba6760000000p-1
+apple-m4	cephes	cif	sicif	typical	RZ	-	262144	8.29e+04	202812	0	0x1.3ba6600000000p-1
+apple-m4	cephes	cif	sicif	log-uniform	RN	-	262144	3.98e+09	167124	0	0x1.ba7f5a0000000p+22
+apple-m4	cephes	cif	sicif	log-uniform	RD	-	262144	3.98e+09	206367	0	0x1.ba7f5a0000000p+22
+apple-m4	cephes	cif	sicif	log-uniform	RU	-	262144	3.98e+09	183631	0	0x1.ba7f5a0000000p+22
+apple-m4	cephes	cif	sicif	log-uniform	RZ	-	262144	3.98e+09	182894	0	0x1.ba7f5a0000000p+22
+apple-m4	gsl	cif	gsl_sf_Ci	typical	RN	-	262144	0.500	0	0	0x1.7a6f220000000p+0
+apple-m4	gsl	cif	gsl_sf_Ci	typical	RD	-	262144	1.000	0	0	0x1.ddc3860000000p-2
+apple-m4	gsl	cif	gsl_sf_Ci	typical	RU	-	262144	1.000	0	0	0x1.5d07b00000000p-1
+apple-m4	gsl	cif	gsl_sf_Ci	typical	RZ	-	262144	1.000	0	0	0x1.478ea60000000p-2
+apple-m4	gsl	cif	gsl_sf_Ci	log-uniform	RN	-	262144	0.500	0	0	0x1.3e62ac0000000p-14
+apple-m4	gsl	cif	gsl_sf_Ci	log-uniform	RD	-	262144	1.000	0	0	0x1.e940560000000p-22
+apple-m4	gsl	cif	gsl_sf_Ci	log-uniform	RU	-	262144	1.000	0	0	0x1.41d5080000000p-28
+apple-m4	gsl	cif	gsl_sf_Ci	log-uniform	RZ	-	262144	1.000	0	0	0x1.41d5080000000p-28
 apple-m4	apple	clog	clog	typical	RN	re	262144	2.86e+06	94704	0	0x1.add81b82c5ef0p-1 -0x1.162b3c56c5688p-1
 apple-m4	apple	clog	clog	typical	RN	im	262144	0.736	2824	0	0x1.d84374317fcfcp-1 0x1.7e44a9750ea58p-2
 apple-m4	apple	clog	clog	typical	RD	re	262144	2.86e+06	193504	0	0x1.add81b82c5ef0p-1 -0x1.162b3c56c5688p-1
@@ -2783,6 +2907,22 @@ apple-m4	gsl	comp_ellint_2f	ellint_E	log-uniform	RN	-	262144	0.500	0	0	0x1.59655
 apple-m4	gsl	comp_ellint_2f	ellint_E	log-uniform	RD	-	262144	1.000	0	0	0x1.9e7ec60000000p-6
 apple-m4	gsl	comp_ellint_2f	ellint_E	log-uniform	RU	-	262144	1.000	0	0	0x1.a860e40000000p-10
 apple-m4	gsl	comp_ellint_2f	ellint_E	log-uniform	RZ	-	262144	1.000	0	0	0x1.9e7ec60000000p-6
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	typical	RN	-	262144	6.474	161858	0	0x1.eaa663c5afc68p-1 -0x1.6685ad16378e0p-1
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	typical	RD	-	262144	14.828	257581	0	0x1.eefb22e549180p-1 -0x1.81e5fec88b79ep-1
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	typical	RU	-	262144	13.625	257610	0	-0x1.ee8d074b71f0ap-1 -0x1.5cc1d28b2b6c0p-1
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	typical	RZ	-	262144	14.828	257600	0	0x1.eefb22e549180p-1 -0x1.81e5fec88b79ep-1
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	log-uniform	RN	-	262144	3.96e+51	135115	110061	-0x1.62039d3c412bdp-12 -0x1.8baaa3657bd00p+337
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	log-uniform	RD	-	262144	1.46e+53	262129	110061	-0x1.62039d3c412bdp-12 -0x1.8baaa3657bd00p+337
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	log-uniform	RU	-	262144	3.15e+53	262121	110061	0x1.53937f52c00c3p-239 -0x1.0203c712bd84bp+338
+apple-m4	gsl	comp_ellint_3	gsl_sf_ellint_Pcomp	log-uniform	RZ	-	262144	1.45e+53	262131	110061	-0x1.62039d3c412bdp-12 -0x1.8baaa3657bd00p+337
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	typical	RN	-	262144	0.500	0	0	-0x1.6c290e0000000p-2 -0x1.c6bada0000000p-1
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	typical	RD	-	262144	1.000	0	0	-0x1.e14d840000000p-1 -0x1.06f7fc0000000p-2
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	typical	RU	-	262144	1.000	0	0	0x1.cb5d0c0000000p-1 0x1.91a7ec0000000p-1
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	typical	RZ	-	262144	1.000	0	0	-0x1.e14d840000000p-1 -0x1.06f7fc0000000p-2
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	log-uniform	RN	-	262144	1.7e+11	103233	65822	0x1.dbaa020000000p-25 -0x1.8cecee0000000p+127
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	log-uniform	RD	-	262144	4.22e+12	108080	65822	-0x1.e9828e0000000p-1 -0x1.bca8d20000000p+127
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	log-uniform	RU	-	262144	6.06e+12	108211	65822	-0x1.e9828e0000000p-1 -0x1.bca8d20000000p+127
+apple-m4	gsl	comp_ellint_3f	gsl_sf_ellint_Pcomp	log-uniform	RZ	-	262144	4.22e+12	108041	65822	-0x1.e9828e0000000p-1 -0x1.bca8d20000000p+127
 apple-m4	apple	cos	cos	typical	RN	-	262144	0.866	10787	0	-0x1.90bd686a52288p-1
 apple-m4	apple	cos	cos	typical	RD	-	262144	1.256	129338	0	-0x1.909f750a7859fp-1
 apple-m4	apple	cos	cos	typical	RU	-	262144	1.281	126442	0	-0x1.8f1a08cd69882p-1
@@ -3191,6 +3331,22 @@ apple-m4	pxfm	cotf	f_cotf	log-uniform	RN	-	262144	0.500	0	0	-0x1.5b99b00000000p+
 apple-m4	pxfm	cotf	f_cotf	log-uniform	RD	-	262144	5.280	1678	0	-0x1.01d89e0000000p-26
 apple-m4	pxfm	cotf	f_cotf	log-uniform	RU	-	262144	5.352	1698	0	0x1.031df60000000p-26
 apple-m4	pxfm	cotf	f_cotf	log-uniform	RZ	-	262144	6.280	1678	0	-0x1.01d89e0000000p-26
+apple-m4	pxfm	cotpi	f_cotpi	typical	RN	-	262144	0.500	0	0	-0x1.0258dde8b019ap-1
+apple-m4	pxfm	cotpi	f_cotpi	typical	RD	-	262144	2.51e+03	1361	0	-0x1.0000217327d88p+0
+apple-m4	pxfm	cotpi	f_cotpi	typical	RU	-	262144	1.64e+03	1420	0	-0x1.ffff36ebf9b40p-2
+apple-m4	pxfm	cotpi	f_cotpi	typical	RZ	-	262144	890.220	1208	0	0x1.ffff34cb23cf0p-1
+apple-m4	pxfm	cotpi	f_cotpi	log-uniform	RN	-	137058	0.500	0	0	0x1.1d3c6afc62cc0p-750
+apple-m4	pxfm	cotpi	f_cotpi	log-uniform	RD	-	137058	3.77e+13	2889	0	-0x1.645f4d1f17fcbp-52
+apple-m4	pxfm	cotpi	f_cotpi	log-uniform	RU	-	137058	3.99e+13	2889	0	0x1.4b276c24aaf01p-52
+apple-m4	pxfm	cotpi	f_cotpi	log-uniform	RZ	-	137058	29.994	33	0	-0x1.ffff40ba90ad8p+4
+apple-m4	pxfm	cotpif	f_cotpif	typical	RN	-	262144	0.500	0	0	0x1.74e10c0000000p-5
+apple-m4	pxfm	cotpif	f_cotpif	typical	RD	-	262144	1.000	0	0	0x1.68445e0000000p+0
+apple-m4	pxfm	cotpif	f_cotpif	typical	RU	-	262144	1.000	0	0	-0x1.1b96300000000p+0
+apple-m4	pxfm	cotpif	f_cotpif	typical	RZ	-	262144	1.000	0	0	-0x1.1b96300000000p+0
+apple-m4	pxfm	cotpif	f_cotpif	log-uniform	RN	-	153226	0.500	0	0	-0x1.f7a56a0000000p+4
+apple-m4	pxfm	cotpif	f_cotpif	log-uniform	RD	-	153226	1.284	847	0	-0x1.481fca0000000p-26
+apple-m4	pxfm	cotpif	f_cotpif	log-uniform	RU	-	153226	1.258	866	0	0x1.4ddd160000000p-26
+apple-m4	pxfm	cotpif	f_cotpif	log-uniform	RZ	-	153226	2.284	847	0	-0x1.481fca0000000p-26
 apple-m4	apple	cpow	cpow	typical	RN	re	262144	3.51e+05	211951	0	0x1.4df978b73978cp-1 0x1.5d1dbc5533742p+0 -0x1.8941379c095cap+1 -0x1.85639ab173af6p+1
 apple-m4	apple	cpow	cpow	typical	RN	im	262144	9.88e+04	210989	0	-0x1.c48c761b626c8p-2 -0x1.1290fd668822ep-1 0x1.d8f953f5fd0fep+1 0x1.7991adf4ec204p+1
 apple-m4	apple	cpow	cpow	typical	RD	re	262144	2.12e+05	238409	0	0x1.4df978b73978cp-1 0x1.5d1dbc5533742p+0 -0x1.8941379c095cap+1 -0x1.85639ab173af6p+1
@@ -4135,6 +4291,62 @@ apple-m4	gsl	dawsonf	gsl_sf_dawson	log-uniform	RN	-	262144	0.500	0	0	-0x1.3bacbc
 apple-m4	gsl	dawsonf	gsl_sf_dawson	log-uniform	RD	-	262144	1.000	52323	0	0x1.39a4580000000p-26
 apple-m4	gsl	dawsonf	gsl_sf_dawson	log-uniform	RU	-	262144	1.000	51798	0	-0x1.39df2a0000000p-26
 apple-m4	gsl	dawsonf	gsl_sf_dawson	log-uniform	RZ	-	262144	1.000	104121	0	0x1.39a4580000000p-26
+apple-m4	cephes	digamma	psi	typical	RN	-	262144	2.78e+05	198748	0	0x1.762cb2d1dde3cp+0
+apple-m4	cephes	digamma	psi	typical	RD	-	262144	9.47e+05	231598	0	0x1.762dccc36bbe8p+0
+apple-m4	cephes	digamma	psi	typical	RU	-	262144	6.26e+05	229945	0	0x1.762dccc36bbe8p+0
+apple-m4	cephes	digamma	psi	typical	RZ	-	262144	9.47e+05	234739	0	0x1.762dccc36bbe8p+0
+apple-m4	cephes	digamma	psi	log-uniform	RN	-	199900	303.917	21208	0	-0x1.d74a1fdec636ep+3
+apple-m4	cephes	digamma	psi	log-uniform	RD	-	199900	1.23e+03	165923	0	-0x1.d74a1fdec636ep+3
+apple-m4	cephes	digamma	psi	log-uniform	RU	-	199900	822.320	104155	0	-0x1.af90f5d904e90p+17
+apple-m4	cephes	digamma	psi	log-uniform	RZ	-	199900	720.083	168109	36	-0x1.d74a1fdec636ep+3
+apple-m4	gsl	digamma	gsl_sf_psi	typical	RN	-	262144	4.643	108841	0	-0x1.617c0c141c635p-1
+apple-m4	gsl	digamma	gsl_sf_psi	typical	RD	-	262144	6.682	154071	0	-0x1.9d24c8a290000p-3
+apple-m4	gsl	digamma	gsl_sf_psi	typical	RU	-	262144	7.044	161885	0	-0x1.604575969dfaep-1
+apple-m4	gsl	digamma	gsl_sf_psi	typical	RZ	-	262144	8.241	157001	0	-0x1.1b0d0172d9964p-1
+apple-m4	gsl	digamma	gsl_sf_psi	log-uniform	RN	-	199900	3.165	19633	15	-0x1.e9b525a258a34p+1
+apple-m4	gsl	digamma	gsl_sf_psi	log-uniform	RD	-	199900	5.295	116251	0	-0x1.11ecb5e5c127dp+3
+apple-m4	gsl	digamma	gsl_sf_psi	log-uniform	RU	-	199900	5.301	101585	15	-0x1.ae97b107cc6afp-3
+apple-m4	gsl	digamma	gsl_sf_psi	log-uniform	RZ	-	199900	6.488	101292	21	-0x1.cb8eb03286b33p-2
+apple-m4	pxfm	digamma	f_digamma	typical	RN	-	262144	0.500	0	0	-0x1.083f2d355d888p-1
+apple-m4	pxfm	digamma	f_digamma	typical	RD	-	262144	1.000	32	0	-0x1.f397c6c49ac25p-1
+apple-m4	pxfm	digamma	f_digamma	typical	RU	-	262144	1.000	32	0	0x1.1ffa00220ddd0p-3
+apple-m4	pxfm	digamma	f_digamma	typical	RZ	-	262144	1.000	35	0	0x1.743cae0f6af90p-1
+apple-m4	pxfm	digamma	f_digamma	log-uniform	RN	-	199900	0.500	0	0	0x1.ba09219ae358ap+976
+apple-m4	pxfm	digamma	f_digamma	log-uniform	RD	-	199900	1.000	0	0	0x1.2097614b90e3dp+582
+apple-m4	pxfm	digamma	f_digamma	log-uniform	RU	-	199900	1.000	15	0	0x1.cd3356be1d094p+26
+apple-m4	pxfm	digamma	f_digamma	log-uniform	RZ	-	199900	1.000	0	0	0x1.2097614b90e3dp+582
+apple-m4	cephes	digammaf	psif	typical	RN	-	262144	9.04e+05	196093	0	0x1.762e060000000p+0
+apple-m4	cephes	digammaf	psif	typical	RD	-	262144	1.72e+06	233150	0	0x1.762e060000000p+0
+apple-m4	cephes	digammaf	psif	typical	RU	-	262144	8.94e+05	234246	0	0x1.762e060000000p+0
+apple-m4	cephes	digammaf	psif	typical	RZ	-	262144	1.72e+06	236468	0	0x1.762e060000000p+0
+apple-m4	cephes	digammaf	psif	log-uniform	RN	-	207509	2.77e+03	35154	0	-0x1.0224100000000p-1
+apple-m4	cephes	digammaf	psif	log-uniform	RD	-	207509	9.39e+03	166868	0	-0x1.0224100000000p-1
+apple-m4	cephes	digammaf	psif	log-uniform	RU	-	207509	3.85e+03	113208	0	0x1.76b5a00000000p+0
+apple-m4	cephes	digammaf	psif	log-uniform	RZ	-	207509	9.51e+03	167913	253	-0x1.0224100000000p-1
+apple-m4	gsl	digammaf	gsl_sf_psi	typical	RN	-	262144	0.500	0	0	-0x1.601eac0000000p-1
+apple-m4	gsl	digammaf	gsl_sf_psi	typical	RD	-	262144	1.000	0	0	-0x1.5e1ca60000000p+0
+apple-m4	gsl	digammaf	gsl_sf_psi	typical	RU	-	262144	1.000	0	0	-0x1.6b81060000000p-1
+apple-m4	gsl	digammaf	gsl_sf_psi	typical	RZ	-	262144	1.000	0	0	-0x1.6b81060000000p-1
+apple-m4	gsl	digammaf	gsl_sf_psi	log-uniform	RN	-	207509	0.500	0	0	0x1.e463740000000p-12
+apple-m4	gsl	digammaf	gsl_sf_psi	log-uniform	RD	-	207509	1.000	0	0	-0x1.0329b60000000p+16
+apple-m4	gsl	digammaf	gsl_sf_psi	log-uniform	RU	-	207509	1.000	0	0	0x1.b21aa40000000p+80
+apple-m4	gsl	digammaf	gsl_sf_psi	log-uniform	RZ	-	207509	1.000	0	0	-0x1.0329b60000000p+16
+apple-m4	pxfm	digammaf	f_digammaf	typical	RN	-	262144	0.500	0	0	-0x1.601eac0000000p-1
+apple-m4	pxfm	digammaf	f_digammaf	typical	RD	-	262144	1.000	0	0	-0x1.5e1ca60000000p+0
+apple-m4	pxfm	digammaf	f_digammaf	typical	RU	-	262144	1.000	0	0	-0x1.6b81060000000p-1
+apple-m4	pxfm	digammaf	f_digammaf	typical	RZ	-	262144	1.000	0	0	-0x1.6b81060000000p-1
+apple-m4	pxfm	digammaf	f_digammaf	log-uniform	RN	-	207509	0.500	0	0	0x1.e463740000000p-12
+apple-m4	pxfm	digammaf	f_digammaf	log-uniform	RD	-	207509	1.000	0	0	-0x1.0329b60000000p+16
+apple-m4	pxfm	digammaf	f_digammaf	log-uniform	RU	-	207509	1.000	0	0	0x1.b21aa40000000p+80
+apple-m4	pxfm	digammaf	f_digammaf	log-uniform	RZ	-	207509	1.000	0	0	-0x1.0329b60000000p+16
+apple-m4	gsl	dilog	gsl_sf_dilog	typical	RN	-	262144	10.530	153201	0	-0x1.0372e8474fb34p-1
+apple-m4	gsl	dilog	gsl_sf_dilog	typical	RD	-	262144	32.958	236863	0	-0x1.025ecf44e2204p-1
+apple-m4	gsl	dilog	gsl_sf_dilog	typical	RU	-	262144	34.299	235527	0	-0x1.03af5d7bc0090p-1
+apple-m4	gsl	dilog	gsl_sf_dilog	typical	RZ	-	262144	29.682	216611	0	-0x1.efe6d7c227d18p-3
+apple-m4	gsl	dilog	gsl_sf_dilog	log-uniform	RN	-	262144	89.046	87608	32795	0x1.9c746824f831cp+3
+apple-m4	gsl	dilog	gsl_sf_dilog	log-uniform	RD	-	262144	1.3e+16	131011	0	-0x1.fff708060d116p+1023
+apple-m4	gsl	dilog	gsl_sf_dilog	log-uniform	RU	-	262144	998.000	180742	32795	0x0.d06d28b4e46b6p-1022
+apple-m4	gsl	dilog	gsl_sf_dilog	log-uniform	RZ	-	262144	1.3e+16	161811	0	-0x1.fff708060d116p+1023
 apple-m4	gsl	dilogf	gsl_sf_dilog	typical	RN	-	262144	0.500	0	0	-0x1.a471ee0000000p-1
 apple-m4	gsl	dilogf	gsl_sf_dilog	typical	RD	-	262144	1.000	0	0	-0x1.14dd3a0000000p+0
 apple-m4	gsl	dilogf	gsl_sf_dilog	typical	RU	-	262144	1.000	0	0	-0x1.3231860000000p-1
@@ -4143,6 +4355,86 @@ apple-m4	gsl	dilogf	gsl_sf_dilog	log-uniform	RN	-	262144	0.500	0	0	-0x1.55560400
 apple-m4	gsl	dilogf	gsl_sf_dilog	log-uniform	RD	-	262144	1.000	0	0	0x1.a533c60000000p+1
 apple-m4	gsl	dilogf	gsl_sf_dilog	log-uniform	RU	-	262144	1.000	38712	0	0x1.6348f60000000p-99
 apple-m4	gsl	dilogf	gsl_sf_dilog	log-uniform	RZ	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	cephes	ellint_1	ellik	typical	RN	-	262144	11.558	139614	0	0x1.ff66e830c367cp-1 0x1.920a85e942e8cp+0
+apple-m4	cephes	ellint_1	ellik	typical	RD	-	262144	37.007	192619	0	0x1.ffd85b1609cc8p-1 -0x1.8d1f25e14e74fp+0
+apple-m4	cephes	ellint_1	ellik	typical	RU	-	262144	61.517	183324	0	-0x1.fffcd12fed192p-1 0x1.8c9fcd71d6c00p+0
+apple-m4	cephes	ellint_1	ellik	typical	RZ	-	262144	37.007	204747	0	0x1.ffd85b1609cc8p-1 -0x1.8d1f25e14e74fp+0
+apple-m4	cephes	ellint_1	ellik	log-uniform	RN	-	262144	1.61e+16	68009	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	cephes	ellint_1	ellik	log-uniform	RD	-	262144	1.61e+16	173667	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	cephes	ellint_1	ellik	log-uniform	RU	-	262144	1.61e+16	183796	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	cephes	ellint_1	ellik	log-uniform	RZ	-	262144	1.61e+16	108322	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	typical	RN	-	262144	2.46e+04	169442	0	-0x1.f1c6087d40766p-1 0x1.921e6c08c4fecp+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	typical	RD	-	262144	6.56e+04	225232	0	0x1.08d24fa1ad914p-1 0x1.921f2e13fe252p+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	typical	RU	-	262144	5.18e+04	225004	0	-0x1.f1c6087d40766p-1 0x1.921e6c08c4fecp+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	typical	RZ	-	262144	6.56e+04	221486	0	0x1.08d24fa1ad914p-1 0x1.921f2e13fe252p+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	log-uniform	RN	-	262144	38.000	23061	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	log-uniform	RD	-	262144	83.000	186337	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	log-uniform	RU	-	262144	67.000	219055	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	gsl	ellint_1	gsl_sf_ellint_F	log-uniform	RZ	-	262144	83.000	133490	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	cephes	ellint_1f	ellikf	typical	RN	-	262144	7.17e+06	136973	0	-0x1.fb78f20000000p-1 -0x1.42a12a0000000p-2
+apple-m4	cephes	ellint_1f	ellikf	typical	RD	-	262144	22.439	187937	0	0x1.ff66e80000000p-1 0x1.920a840000000p+0
+apple-m4	cephes	ellint_1f	ellikf	typical	RU	-	262144	62.986	212411	0	-0x1.fffcd20000000p-1 0x1.8c9fcc0000000p+0
+apple-m4	cephes	ellint_1f	ellikf	typical	RZ	-	262144	22.439	200188	0	0x1.ff66e80000000p-1 0x1.920a840000000p+0
+apple-m4	cephes	ellint_1f	ellikf	log-uniform	RN	-	262144	1.68e+07	71193	5	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	cephes	ellint_1f	ellikf	log-uniform	RD	-	262144	1.68e+07	192846	5	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	cephes	ellint_1f	ellikf	log-uniform	RU	-	262144	1.68e+07	192721	5	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	cephes	ellint_1f	ellikf	log-uniform	RZ	-	262144	1.68e+07	124447	5	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	typical	RN	-	262144	0.500	0	0	-0x1.04640a0000000p-2 0x1.a6e0960000000p-1
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	typical	RD	-	262144	1.000	0	0	0x1.46431a0000000p-6 -0x1.7ca0760000000p-16
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	typical	RU	-	262144	1.000	0	0	0x1.239b1e0000000p-14 0x1.1cdbf60000000p-8
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	typical	RZ	-	262144	1.000	0	0	-0x1.dd37e80000000p-2 -0x1.486c380000000p+0
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	log-uniform	RN	-	262144	0.500	0	0	0x1.bd25660000000p-9 0x1.e18a880000000p+107
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	log-uniform	RD	-	262144	1.000	8686	0	-0x1.1f61d60000000p-19 0x1.8a4a840000000p-6
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	log-uniform	RU	-	262144	1.000	212494	0	-0x1.f826fe0000000p-25 -0x1.e261e20000000p+68
+apple-m4	gsl	ellint_1f	gsl_sf_ellint_F	log-uniform	RZ	-	262144	1.000	11852	0	-0x1.1f61d60000000p-19 0x1.8a4a840000000p-6
+apple-m4	cephes	ellint_2	ellie	typical	RN	-	262144	29.207	166108	0	-0x1.cd7fb75b8f59ep-1 0x1.b5c62eb8aa700p-8
+apple-m4	cephes	ellint_2	ellie	typical	RD	-	262144	33.459	240144	0	-0x1.c064b56393cc4p-1 0x1.fec52f0011d00p-7
+apple-m4	cephes	ellint_2	ellie	typical	RU	-	262144	26.148	233526	0	0x1.d3f06811cf482p-1 -0x1.ad484eb713c80p-7
+apple-m4	cephes	ellint_2	ellie	typical	RZ	-	262144	34.459	206609	0	-0x1.c064b56393cc4p-1 0x1.fec52f0011d00p-7
+apple-m4	cephes	ellint_2	ellie	log-uniform	RN	-	262144	1.61e+16	69754	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	cephes	ellint_2	ellie	log-uniform	RD	-	262144	1.61e+16	155270	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	cephes	ellint_2	ellie	log-uniform	RU	-	262144	1.61e+16	188496	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	cephes	ellint_2	ellie	log-uniform	RZ	-	262144	1.61e+16	203407	0	-0x1.4c0ed130f54f6p-449 0x1.feeabe63fbd27p+31
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	typical	RN	-	262144	8.67e+03	169957	0	-0x1.fdcf09d398e00p-4 0x1.921edf5918820p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	typical	RD	-	262144	4.8e+04	231243	0	0x1.08d24fa1ad914p-1 0x1.921f2e13fe252p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	typical	RU	-	262144	4.97e+04	231133	0	-0x1.fdcf09d398e00p-4 0x1.921edf5918820p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	typical	RZ	-	262144	4.8e+04	227772	0	0x1.08d24fa1ad914p-1 0x1.921f2e13fe252p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	log-uniform	RN	-	262144	38.000	23186	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	log-uniform	RD	-	262144	83.000	218887	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	log-uniform	RU	-	262144	67.000	139287	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	gsl	ellint_2	gsl_sf_ellint_E	log-uniform	RZ	-	262144	83.000	237999	0	0x1.d8a53d0884df2p-811 0x1.90e9bc6def3e3p+0
+apple-m4	cephes	ellint_2f	ellief	typical	RN	-	262144	2.15e+06	164138	0	-0x1.fb78f20000000p-1 -0x1.42a12a0000000p-2
+apple-m4	cephes	ellint_2f	ellief	typical	RD	-	262144	15.654	238157	0	0x1.bf2d300000000p-1 0x1.cc01040000000p-7
+apple-m4	cephes	ellint_2f	ellief	typical	RU	-	262144	9.964	248183	0	-0x1.d72f840000000p-1 -0x1.d4ea1e0000000p-8
+apple-m4	cephes	ellint_2f	ellief	typical	RZ	-	262144	16.654	195294	0	0x1.bf2d300000000p-1 0x1.cc01040000000p-7
+apple-m4	cephes	ellint_2f	ellief	log-uniform	RN	-	262144	1.68e+07	147240	0	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	cephes	ellint_2f	ellief	log-uniform	RD	-	262144	1.68e+07	205792	0	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	cephes	ellint_2f	ellief	log-uniform	RU	-	262144	1.68e+07	208145	0	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	cephes	ellint_2f	ellief	log-uniform	RZ	-	262144	1.68e+07	258582	0	-0x1.6a66c00000000p-28 -0x1.fffffc0000000p+80
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	typical	RN	-	262144	0.500	0	0	-0x1.eed1bc0000000p-2 0x1.2da68a0000000p-3
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	typical	RD	-	262144	1.000	0	0	0x1.239b1e0000000p-14 0x1.1cdbf60000000p-8
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	typical	RU	-	262144	1.000	0	0	0x1.46431a0000000p-6 -0x1.7ca0760000000p-16
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	typical	RZ	-	262144	1.000	0	0	0x1.239b1e0000000p-14 0x1.1cdbf60000000p-8
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	log-uniform	RN	-	262144	0.500	0	0	-0x1.a939ac0000000p-5 -0x1.b8146e0000000p+49
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	log-uniform	RD	-	262144	1.000	225607	0	-0x1.ec7d1c0000000p-25 -0x1.d908660000000p+0
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	log-uniform	RU	-	262144	1.000	21789	0	-0x1.0974ae0000000p-7 0x1.dff4fe0000000p-18
+apple-m4	gsl	ellint_2f	gsl_sf_ellint_E	log-uniform	RZ	-	262144	1.000	222045	0	-0x1.8d9db40000000p-121 0x1.3ecd0c0000000p-6
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	typical	RN	-	262144	1.78e+04	172157	0	0x1.7a68cacf550f4p-2 0x1.a35ebe2dac664p-2 -0x1.921eff4a5a4a4p+0
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	typical	RD	-	262144	7.28e+04	222422	0	-0x1.0ef41f372298ap-1 0x1.d3d5661ae7f90p-2 -0x1.921f38631fb4fp+0
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	typical	RU	-	262144	4.71e+04	222368	0	0x1.c32ec1f543538p-1 -0x1.fdcf09d398e00p-4 0x1.921edf5918820p+0
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	typical	RZ	-	262144	7.28e+04	217692	0	-0x1.0ef41f372298ap-1 0x1.d3d5661ae7f90p-2 -0x1.921f38631fb4fp+0
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	log-uniform	RN	-	262144	2.13e+61	94649	66997	-0x1.d97d9eb45b223p-676 -0x1.44993def2a05fp+1023 -0x1.a8ddfb945d873p-361
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	log-uniform	RD	-	262144	5.32e+161	215348	66997	-0x1.834e58ec1398ep-943 -0x1.c5e5e48e8d59ap+1023 -0x1.03c207a4f2987p-537
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	log-uniform	RU	-	262144	1.23e+307	204580	66997	-0x1.e65db4eb45c21p-851 0x1.a48072a335e42p+1021 0x0.0b7aec0840698p-1022
+apple-m4	gsl	ellint_3	gsl_sf_ellint_P	log-uniform	RZ	-	262144	2.13e+61	195563	66997	-0x1.d97d9eb45b223p-676 -0x1.44993def2a05fp+1023 -0x1.a8ddfb945d873p-361
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	typical	RN	-	262144	0.500	0	0	-0x1.f6b5b00000000p-2 0x1.070d6e0000000p-2 -0x1.3b962c0000000p+0
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	typical	RD	-	262144	1.000	0	0	-0x1.5c06220000000p-1 -0x1.926ba40000000p-2 -0x1.6affda0000000p+0
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	typical	RU	-	262144	1.000	0	0	-0x1.e6dbb60000000p-1 0x1.2c184c0000000p-1 0x1.28971c0000000p-2
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	typical	RZ	-	262144	1.000	0	0	-0x1.34f7e40000000p-1 0x1.f5f2340000000p-5 -0x1.3ecdb00000000p-2
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	log-uniform	RN	-	262144	1.77e+11	63063	41640	-0x1.0bd82c0000000p-5 -0x1.4e5fb80000000p+127 0x1.4eb0580000000p+112
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	log-uniform	RD	-	262144	4.59e+12	120856	41640	-0x1.e8a4500000000p-1 -0x1.c188f00000000p+127 -0x1.c031320000000p+78
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	log-uniform	RU	-	262144	6.68e+12	115514	41640	0x1.130fc60000000p-59 -0x1.4fb1900000000p+127 -0x1.3a61720000000p+1
+apple-m4	gsl	ellint_3f	gsl_sf_ellint_P	log-uniform	RZ	-	262144	4.59e+12	120875	41640	-0x1.e8a4500000000p-1 -0x1.c188f00000000p+127 -0x1.c031320000000p+78
 apple-m4	apple	erf	erf	typical	RN	-	262144	4.183	99317	0	-0x1.e66ab41c5ec2cp-2
 apple-m4	apple	erf	erf	typical	RD	-	262144	7.078	176915	0	-0x1.e1fb4c20ba2e4p-2
 apple-m4	apple	erf	erf	typical	RU	-	262144	5.245	141666	0	-0x1.e338a961f9dd4p-2
@@ -4967,6 +5259,30 @@ apple-m4	pxfm	expf	f_expf	log-uniform	RN	-	262144	0.500	0	0	0x1.09ffbe0000000p-1
 apple-m4	pxfm	expf	f_expf	log-uniform	RD	-	262144	1.000	62338	0	-0x1.b3c0c40000000p-99
 apple-m4	pxfm	expf	f_expf	log-uniform	RU	-	262144	1.000	62545	0	0x1.6348f60000000p-99
 apple-m4	pxfm	expf	f_expf	log-uniform	RZ	-	262144	1.000	62338	0	-0x1.b3c0c40000000p-99
+apple-m4	gsl	expint	gsl_sf_expint_Ei	typical	RN	-	262144	1.66e+04	137551	0	0x1.7d7369a82bab0p-2
+apple-m4	gsl	expint	gsl_sf_expint_Ei	typical	RD	-	262144	1.66e+04	210322	0	0x1.7d7369a82bab0p-2
+apple-m4	gsl	expint	gsl_sf_expint_Ei	typical	RU	-	262144	4.89e+04	202713	0	0x1.7d7369a82bab0p-2
+apple-m4	gsl	expint	gsl_sf_expint_Ei	typical	RZ	-	262144	5.71e+04	207346	0	0x1.7d7369a82bab0p-2
+apple-m4	gsl	expint	gsl_sf_expint_Ei	log-uniform	RN	-	262144	2.66e+15	94815	65535	-0x1.5f2f11d4d8e6ep+9
+apple-m4	gsl	expint	gsl_sf_expint_Ei	log-uniform	RD	-	262144	2.66e+15	246393	65535	-0x1.5f2f11d4d8e6ep+9
+apple-m4	gsl	expint	gsl_sf_expint_Ei	log-uniform	RU	-	262144	2.66e+15	148199	65535	-0x1.5f2f11d4d8e6ep+9
+apple-m4	gsl	expint	gsl_sf_expint_Ei	log-uniform	RZ	-	262144	2.66e+15	182004	65535	-0x1.5f2f11d4d8e6ep+9
+apple-m4	cephes	expint_e1	expn	typical	RN	-	262144	24.430	191532	0	0x1.5e1cd5a5841a7p+0
+apple-m4	cephes	expint_e1	expn	typical	RD	-	262144	52.012	236950	0	0x1.f957087d6a2a2p-1
+apple-m4	cephes	expint_e1	expn	typical	RU	-	262144	52.071	239231	0	0x1.f3836cf13f550p-1
+apple-m4	cephes	expint_e1	expn	typical	RZ	-	262144	49.947	251684	0	0x1.efbb5d028a678p-1
+apple-m4	cephes	expint_e1	expn	log-uniform	RN	-	262144	1.32e+12	29712	0	0x1.62fb401a46f81p+9
+apple-m4	cephes	expint_e1	expn	log-uniform	RD	-	262144	1.32e+12	31436	0	0x1.62fb401a46f81p+9
+apple-m4	cephes	expint_e1	expn	log-uniform	RU	-	262144	1.32e+12	161594	0	0x1.62fb401a46f81p+9
+apple-m4	cephes	expint_e1	expn	log-uniform	RZ	-	262144	1.32e+12	102452	0	0x1.62fb401a46f81p+9
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	typical	RN	-	262144	5.271	124237	0	0x1.f2d0cb00af0edp-1
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	typical	RD	-	262144	6.688	181318	0	0x1.5f22ee46f039cp+0
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	typical	RU	-	262144	7.320	186736	0	0x1.ff0a13d8a5662p-1
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	typical	RZ	-	262144	8.049	213213	0	0x1.f55bdf2b321e1p-1
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	log-uniform	RN	-	262144	3.76e+13	29126	0	0x1.614f3eff9dd94p+9
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	log-uniform	RD	-	262144	3.76e+13	31527	0	0x1.614f3eff9dd94p+9
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	log-uniform	RU	-	262144	3.76e+13	161759	0	0x1.614f3eff9dd94p+9
+apple-m4	gsl	expint_e1	gsl_sf_expint_E1	log-uniform	RZ	-	262144	3.76e+13	102568	0	0x1.614f3eff9dd94p+9
 apple-m4	cephes	expint_e1f	expnf	typical	RN	-	262144	14.071	171775	0	0x1.fc8cc00000000p-1
 apple-m4	cephes	expint_e1f	expnf	typical	RD	-	262144	31.654	233804	0	0x1.feb9260000000p-1
 apple-m4	cephes	expint_e1f	expnf	typical	RU	-	262144	29.541	218854	0	0x1.dc5c6c0000000p-1
@@ -5159,6 +5475,14 @@ apple-m4	cephes	expx2f	expx2f	log-uniform	RN	-	262144	1.827	131142	5165	0x1.8772
 apple-m4	cephes	expx2f	expx2f	log-uniform	RD	-	262144	3.682	6929	0	-0x1.bda0e40000000p+2
 apple-m4	cephes	expx2f	expx2f	log-uniform	RU	-	262144	3.765	136565	5165	0x1.14d5140000000p+3
 apple-m4	cephes	expx2f	expx2f	log-uniform	RZ	-	262144	3.682	6550	0	-0x1.bda0e40000000p+2
+apple-m4	cephes	fresnel_c	fresnl	typical	RN	-	262144	5.619	126483	0	0x1.78a99e44c1450p+0
+apple-m4	cephes	fresnel_c	fresnl	typical	RD	-	262144	6.584	168740	0	-0x1.7a25b2063d9e5p+0
+apple-m4	cephes	fresnel_c	fresnl	typical	RU	-	262144	6.269	171991	0	0x1.761fc562b41f6p+0
+apple-m4	cephes	fresnel_c	fresnl	typical	RZ	-	262144	7.991	144885	0	-0x1.71bfa5cefb556p+0
+apple-m4	cephes	fresnel_c	fresnl	log-uniform	RN	-	262144	2.08e+11	6981	0	-0x1.a6e3ad1b23e20p+14
+apple-m4	cephes	fresnel_c	fresnl	log-uniform	RD	-	262144	2.08e+11	111131	0	-0x1.a6e3ad1b23e20p+14
+apple-m4	cephes	fresnel_c	fresnl	log-uniform	RU	-	262144	2.08e+11	149029	0	-0x1.a6e3ad1b23e20p+14
+apple-m4	cephes	fresnel_c	fresnl	log-uniform	RZ	-	262144	2.08e+11	180914	0	-0x1.a6e3ad1b23e20p+14
 apple-m4	cephes	fresnel_cf	fresnlf	typical	RN	-	262144	8.164	111156	0	-0x1.8bee720000000p+0
 apple-m4	cephes	fresnel_cf	fresnlf	typical	RD	-	262144	8.173	158546	0	0x1.8e6ca80000000p+0
 apple-m4	cephes	fresnel_cf	fresnlf	typical	RU	-	262144	11.719	209599	0	-0x1.8e1b080000000p+0
@@ -5167,6 +5491,14 @@ apple-m4	cephes	fresnel_cf	fresnlf	log-uniform	RN	-	262144	3.67e+03	22696	0	-0x1
 apple-m4	cephes	fresnel_cf	fresnlf	log-uniform	RD	-	262144	6.76e+03	142064	0	0x1.21697e0000000p+11
 apple-m4	cephes	fresnel_cf	fresnlf	log-uniform	RU	-	262144	5.84e+03	142849	0	0x1.979b8e0000000p+11
 apple-m4	cephes	fresnel_cf	fresnlf	log-uniform	RZ	-	262144	6.76e+03	223546	0	0x1.21697e0000000p+11
+apple-m4	cephes	fresnel_s	fresnl	typical	RN	-	262144	4.044	140035	0	-0x1.86adb1169e5f8p-3
+apple-m4	cephes	fresnel_s	fresnl	typical	RD	-	262144	6.170	229180	0	0x1.96cb85a1e749cp-1
+apple-m4	cephes	fresnel_s	fresnl	typical	RU	-	262144	7.039	240949	0	-0x1.98b0298afc44dp-1
+apple-m4	cephes	fresnel_s	fresnl	typical	RZ	-	262144	6.170	186271	0	0x1.96cb85a1e749cp-1
+apple-m4	cephes	fresnel_s	fresnl	log-uniform	RN	-	262144	2.11e+11	27160	0	-0x1.a7f470721ffd2p+14
+apple-m4	cephes	fresnel_s	fresnl	log-uniform	RD	-	262144	2.11e+11	155808	0	-0x1.a7f470721ffd2p+14
+apple-m4	cephes	fresnel_s	fresnl	log-uniform	RU	-	262144	2.11e+11	145651	0	-0x1.a7f470721ffd2p+14
+apple-m4	cephes	fresnel_s	fresnl	log-uniform	RZ	-	262144	2.11e+11	174080	0	-0x1.a7f470721ffd2p+14
 apple-m4	cephes	fresnel_sf	fresnlf	typical	RN	-	262144	3.880	141133	0	-0x1.79f1f00000000p+0
 apple-m4	cephes	fresnel_sf	fresnlf	typical	RD	-	262144	4.685	227334	0	0x1.84f4c00000000p-3
 apple-m4	cephes	fresnel_sf	fresnlf	typical	RU	-	262144	5.630	260398	0	-0x1.8372c40000000p-3
@@ -5175,6 +5507,102 @@ apple-m4	cephes	fresnel_sf	fresnlf	log-uniform	RN	-	262144	4.14e+03	42519	0	0x1.
 apple-m4	cephes	fresnel_sf	fresnlf	log-uniform	RD	-	262144	6.66e+03	162437	0	-0x1.6c93880000000p+11
 apple-m4	cephes	fresnel_sf	fresnlf	log-uniform	RU	-	262144	6.37e+03	163745	0	0x1.29478a0000000p+11
 apple-m4	cephes	fresnel_sf	fresnlf	log-uniform	RZ	-	262144	6.66e+03	172654	0	-0x1.6c93880000000p+11
+apple-m4	cephes	gamma_p	igam	typical	RN	-	262144	29.799	196377	0	0x1.12a32e8738e95p+0 0x1.28da9b322a17fp+0
+apple-m4	cephes	gamma_p	igam	typical	RD	-	262144	44.746	242807	0	0x1.72acd585f9c4ep+0 0x1.cef8d989e7231p-9
+apple-m4	cephes	gamma_p	igam	typical	RU	-	262144	45.637	243131	0	0x1.8f6987fd73267p+0 0x1.f5ec3aad76fc9p-13
+apple-m4	cephes	gamma_p	igam	typical	RZ	-	262144	38.966	240086	0	0x1.184e709d3c21dp+0 0x1.1ab3cd6b60244p+0
+apple-m4	cephes	gamma_p	igam	log-uniform	RN	-	262143	9.01e+15	65801	525	0x0.3d9aecb873ff4p-1022 0x1.c68a7c5e78dd1p-144
+apple-m4	cephes	gamma_p	igam	log-uniform	RD	-	262143	9.01e+15	163246	0	0x0.3d9aecb873ff4p-1022 0x1.c68a7c5e78dd1p-144
+apple-m4	cephes	gamma_p	igam	log-uniform	RU	-	262143	9.01e+15	163837	525	0x0.3d9aecb873ff4p-1022 0x1.c68a7c5e78dd1p-144
+apple-m4	cephes	gamma_p	igam	log-uniform	RZ	-	262143	1.64e+19	163351	0	0x0.0008f7f9f2eebp-1022 0x1.754cbb6e8e948p-693
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	typical	RN	-	262144	3.979	114729	0	0x1.5d4901f5ca4c7p+0 0x1.0595a09ba8dc5p+0
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	typical	RD	-	262144	8.82e+15	193878	0	0x1.0e6fd81aff916p-3 0x1.600694a60def8p+0
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	typical	RU	-	262144	3.83e+15	193730	0	0x1.0b59dca5431fap+0 0x1.16a40e0c0ac82p+0
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	typical	RZ	-	262144	8.723	197680	0	0x1.0680deb0d6b8ep+0 0x1.5b15db69437c5p-1
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	log-uniform	RN	-	262143	9.01e+15	78641	76887	0x1.4d6d21d693507p-566 0x1.c6e066feea2eep+1023
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	log-uniform	RD	-	262143	9.01e+15	130552	30027	0x1.aed42b158f146p-791 0x1.aaf46f92de1d3p+1022
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	log-uniform	RU	-	262143	4.08e+127	101523	0	0x1.981508d46cd6fp+969 0x1.7bff0679da83cp+969
+apple-m4	gsl	gamma_p	gsl_sf_gamma_inc_P	log-uniform	RZ	-	262143	9.01e+15	129983	29484	0x1.aed42b158f146p-791 0x1.aaf46f92de1d3p+1022
+apple-m4	pxfm	gamma_p	f_gamma_p	typical	RN	-	262144	48.481	141890	0	0x1.96dd6e6827702p-1 0x1.08c6be541f337p+0
+apple-m4	pxfm	gamma_p	f_gamma_p	typical	RD	-	262144	42.452	185251	0	0x1.139f60aed843ep+0 0x1.1a81ae3a16dacp+0
+apple-m4	pxfm	gamma_p	f_gamma_p	typical	RU	-	262144	45.008	181502	0	0x1.113d915db04b0p+0 0x1.38f7dfe11cc77p+0
+apple-m4	pxfm	gamma_p	f_gamma_p	typical	RZ	-	262144	42.452	181462	0	0x1.139f60aed843ep+0 0x1.1a81ae3a16dacp+0
+apple-m4	pxfm	gamma_p	f_gamma_p	log-uniform	RN	-	262143	9.01e+15	66416	1283	0x0.d06d28b4e46b7p-1022 0x1.9f6c5848dffabp-434
+apple-m4	pxfm	gamma_p	f_gamma_p	log-uniform	RD	-	262143	9.01e+15	164336	1283	0x0.d06d28b4e46b7p-1022 0x1.9f6c5848dffabp-434
+apple-m4	pxfm	gamma_p	f_gamma_p	log-uniform	RU	-	262143	9.01e+15	163851	1245	0x0.d06d28b4e46b7p-1022 0x1.9f6c5848dffabp-434
+apple-m4	pxfm	gamma_p	f_gamma_p	log-uniform	RZ	-	262143	9.01e+15	164494	1245	0x0.d06d28b4e46b7p-1022 0x1.9f6c5848dffabp-434
+apple-m4	cephes	gamma_pf	igamf	typical	RN	-	262144	18.541	166482	0	0x1.f97ce60000000p-14 0x1.9edc520000000p-1
+apple-m4	cephes	gamma_pf	igamf	typical	RD	-	262144	37.264	227150	0	0x1.7ab0aa0000000p+0 0x1.b32e9a0000000p-10
+apple-m4	cephes	gamma_pf	igamf	typical	RU	-	262144	39.050	229634	0	0x1.8f69860000000p+0 0x1.f5ec3a0000000p-13
+apple-m4	cephes	gamma_pf	igamf	typical	RZ	-	262144	33.050	215520	0	0x1.8f69860000000p+0 0x1.f5ec3a0000000p-13
+apple-m4	cephes	gamma_pf	igamf	log-uniform	RN	-	262122	4.67e+46	66336	713	0x1.f472920000000p+121 0x1.9c8d5a0000000p+95
+apple-m4	cephes	gamma_pf	igamf	log-uniform	RD	-	262122	1.59e+32	164054	0	0x1.89dce20000000p+53 0x1.89bc2e0000000p+53
+apple-m4	cephes	gamma_pf	igamf	log-uniform	RU	-	262122	1.12e+32	162469	2673	0x1.89dce20000000p+53 0x1.89bc2e0000000p+53
+apple-m4	cephes	gamma_pf	igamf	log-uniform	RZ	-	262122	1.59e+32	164076	0	0x1.89dce20000000p+53 0x1.89bc2e0000000p+53
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	typical	RN	-	262144	0.500	0	0	0x1.9aea6e0000000p-1 0x1.3810ae0000000p+0
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	typical	RD	-	262144	1.65e+07	214	0	0x1.1505620000000p-4 0x1.2399540000000p+0
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	typical	RU	-	262144	7.87e+06	19	0	0x1.134b4e0000000p+0 0x1.344d840000000p+0
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	typical	RZ	-	262144	1.000	0	0	0x1.3bf2f60000000p-1 0x1.c19d460000000p-1
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	log-uniform	RN	-	262122	0.500	34447	34447	0x1.a5ed7a0000000p-18 0x1.d9ea0c0000000p-40
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	log-uniform	RD	-	262122	1.000	93558	0	0x1.996b420000000p-97 0x1.547b480000000p-66
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	log-uniform	RU	-	262122	2.000	8263	0	0x1.2a649c0000000p+16 0x1.351ca00000000p+16
+apple-m4	gsl	gamma_pf	gsl_sf_gamma_inc_P	log-uniform	RZ	-	262122	1.000	93557	0	0x1.996b420000000p-97 0x1.547b480000000p-66
+apple-m4	pxfm	gamma_pf	f_gamma_pf	typical	RN	-	262144	0.510	295	0	0x1.d8f1560000000p-1 0x1.05c9dc0000000p+0
+apple-m4	pxfm	gamma_pf	f_gamma_pf	typical	RD	-	262144	1.007	328	0	0x1.8f589a0000000p-1 0x1.0eeb100000000p+0
+apple-m4	pxfm	gamma_pf	f_gamma_pf	typical	RU	-	262144	1.009	328	0	0x1.04c4960000000p+0 0x1.0bf2de0000000p+0
+apple-m4	pxfm	gamma_pf	f_gamma_pf	typical	RZ	-	262144	1.007	328	0	0x1.8f589a0000000p-1 0x1.0eeb100000000p+0
+apple-m4	pxfm	gamma_pf	f_gamma_pf	log-uniform	RN	-	262122	1.89e+05	3	0	0x1.d495b60000000p+12 0x1.d35b9c0000000p+12
+apple-m4	pxfm	gamma_pf	f_gamma_pf	log-uniform	RD	-	262122	1.89e+05	95545	0	0x1.d495b60000000p+12 0x1.d35b9c0000000p+12
+apple-m4	pxfm	gamma_pf	f_gamma_pf	log-uniform	RU	-	262122	1.89e+05	132709	0	0x1.d495b60000000p+12 0x1.d35b9c0000000p+12
+apple-m4	pxfm	gamma_pf	f_gamma_pf	log-uniform	RZ	-	262122	1.89e+05	131359	0	0x1.d495b60000000p+12 0x1.d35b9c0000000p+12
+apple-m4	cephes	gamma_q	igamc	typical	RN	-	262144	4.38e+06	199580	0	0x1.8dd1149e95b58p-17 0x1.efa807a8814eep-1
+apple-m4	cephes	gamma_q	igamc	typical	RD	-	262144	2.28e+06	254382	0	0x1.a7e5e8f85b63cp-17 0x1.9664041c1e1b4p-1
+apple-m4	cephes	gamma_q	igamc	typical	RU	-	262144	4e+06	254993	0	0x1.8dd1149e95b58p-17 0x1.efa807a8814eep-1
+apple-m4	cephes	gamma_q	igamc	typical	RZ	-	262144	4.79e+06	245471	0	0x1.8dd1149e95b58p-17 0x1.efa807a8814eep-1
+apple-m4	cephes	gamma_q	igamc	log-uniform	RN	-	262144	inf	66128	525	0x1.fa6267a6cdba8p-1021 0x1.c9bf693043e1ap-5
+apple-m4	cephes	gamma_q	igamc	log-uniform	RD	-	262144	inf	163896	0	0x1.fa6267a6cdba8p-1021 0x1.c9bf693043e1ap-5
+apple-m4	cephes	gamma_q	igamc	log-uniform	RU	-	262144	inf	163803	525	0x1.fa6267a6cdba8p-1021 0x1.c9bf693043e1ap-5
+apple-m4	cephes	gamma_q	igamc	log-uniform	RZ	-	262144	inf	163962	0	0x1.fa6267a6cdba8p-1021 0x1.c9bf693043e1ap-5
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	typical	RN	-	262144	6.441	146007	0	0x1.6bebd7c0e027fp-1 0x1.02f088d8258c5p+0
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	typical	RD	-	262144	7.02e+20	202802	0	0x1.a7e5e8f85b63cp-17 0x1.9664041c1e1b4p-1
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	typical	RU	-	262144	9.82e+15	201162	0	0x1.1fa3e0dc9d622p+0 0x1.ebd32964c6c59p-1
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	typical	RZ	-	262144	10.601	219052	0	0x1.215964f627e56p-2 0x1.885702f3bb44ap-1
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	log-uniform	RN	-	262144	inf	100682	76887	0x1.4d6d21d693507p-566 0x1.c6e066feea2eep+1023
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	log-uniform	RD	-	262144	inf	164258	30030	0x1.aed42b158f146p-791 0x1.aaf46f92de1d3p+1022
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	log-uniform	RU	-	262144	inf	153518	0	0x1.85d96b6e1fc87p-823 0x1.bc2f608b044edp+1023
+apple-m4	gsl	gamma_q	gsl_sf_gamma_inc_Q	log-uniform	RZ	-	262144	inf	153906	29484	0x1.aed42b158f146p-791 0x1.aaf46f92de1d3p+1022
+apple-m4	pxfm	gamma_q	f_gamma_q	typical	RN	-	262144	3.83e+05	154718	0	0x1.cd9304aa20f25p-16 0x1.9c50276b9cf3ap-1
+apple-m4	pxfm	gamma_q	f_gamma_q	typical	RD	-	262144	5.16e+05	181911	0	0x1.3fba859932254p-14 0x1.c84ae17c796edp-1
+apple-m4	pxfm	gamma_q	f_gamma_q	typical	RU	-	262144	4.06e+06	177924	0	0x1.8dd1149e95b58p-17 0x1.efa807a8814eep-1
+apple-m4	pxfm	gamma_q	f_gamma_q	typical	RZ	-	262144	4.06e+06	177952	0	0x1.8dd1149e95b58p-17 0x1.efa807a8814eep-1
+apple-m4	pxfm	gamma_q	f_gamma_q	log-uniform	RN	-	262144	inf	261545	1283	0x1.718de357e3da9p+146 0x1.35c8e74616798p+182
+apple-m4	pxfm	gamma_q	f_gamma_q	log-uniform	RD	-	262144	inf	261579	1283	0x1.718de357e3da9p+146 0x1.35c8e74616798p+182
+apple-m4	pxfm	gamma_q	f_gamma_q	log-uniform	RU	-	262144	inf	261786	1245	0x1.718de357e3da9p+146 0x1.35c8e74616798p+182
+apple-m4	pxfm	gamma_q	f_gamma_q	log-uniform	RZ	-	262144	inf	261587	1245	0x1.718de357e3da9p+146 0x1.35c8e74616798p+182
+apple-m4	cephes	gamma_qf	igamcf	typical	RN	-	262144	7.1e+05	186072	0	0x1.a7e5e80000000p-17 0x1.9664020000000p-1
+apple-m4	cephes	gamma_qf	igamcf	typical	RD	-	262144	6.54e+06	248132	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	cephes	gamma_qf	igamcf	typical	RU	-	262144	3.16e+06	249398	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	cephes	gamma_qf	igamcf	typical	RZ	-	262144	1.85e+06	233840	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	cephes	gamma_qf	igamcf	log-uniform	RN	-	262144	7.14e+44	68065	713	0x1.9bd6200000000p-130 0x1.959eda0000000p-4
+apple-m4	cephes	gamma_qf	igamcf	log-uniform	RD	-	262144	7.14e+44	161476	0	0x1.9bd6200000000p-130 0x1.959eda0000000p-4
+apple-m4	cephes	gamma_qf	igamcf	log-uniform	RU	-	262144	7.14e+44	164288	2673	0x1.9bd6200000000p-130 0x1.959eda0000000p-4
+apple-m4	cephes	gamma_qf	igamcf	log-uniform	RZ	-	262144	7.14e+44	161220	0	0x1.9bd6200000000p-130 0x1.959eda0000000p-4
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	typical	RN	-	262144	0.500	0	0	0x1.6a52300000000p+0 0x1.5d88080000000p+0
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	typical	RD	-	262144	2.24e+11	8280	0	0x1.c445ca0000000p-14 0x1.40de5c0000000p-1
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	typical	RU	-	262144	2e+07	1840	0	0x1.020c8a0000000p+0 0x1.0115800000000p+0
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	typical	RZ	-	262144	1.000	0	0	0x1.47dca60000000p-1 0x1.1e3e720000000p+0
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	log-uniform	RN	-	262144	0.500	34447	34447	0x1.9503920000000p-81 0x1.4c12e40000000p-48
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	log-uniform	RD	-	262144	7.14e+44	97216	0	0x1.9404600000000p-126 0x1.0979e80000000p-1
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	log-uniform	RU	-	262144	1.000	84962	0	0x1.1784780000000p+67 0x1.ab05a40000000p+104
+apple-m4	gsl	gamma_qf	gsl_sf_gamma_inc_Q	log-uniform	RZ	-	262144	1.000	96395	0	0x1.2ce1360000000p+2 0x1.430b840000000p-45
+apple-m4	pxfm	gamma_qf	f_gamma_qf	typical	RN	-	262144	188.661	1723	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	typical	RD	-	262144	188.661	1643	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	typical	RU	-	262144	189.661	1643	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	typical	RZ	-	262144	188.661	1643	0	0x1.8dd1140000000p-17 0x1.efa8060000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	log-uniform	RN	-	262144	4.09e+34	50083	0	0x1.20d2a00000000p-126 0x1.9313700000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	log-uniform	RD	-	262144	4.09e+34	148891	0	0x1.20d2a00000000p-126 0x1.9313700000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	log-uniform	RU	-	262144	4.09e+34	146057	0	0x1.20d2a00000000p-126 0x1.9313700000000p-1
+apple-m4	pxfm	gamma_qf	f_gamma_qf	log-uniform	RZ	-	262144	4.09e+34	148972	0	0x1.20d2a00000000p-126 0x1.9313700000000p-1
 apple-m4	apple	hypot	hypot	typical	RN	-	262144	1.147	41340	0	-0x1.6d88036c155fep-1 -0x1.f796c3730b9e0p-5
 apple-m4	apple	hypot	hypot	typical	RD	-	262144	2.275	119276	0	-0x1.aa9e5d5a28200p-6 -0x1.6cd3e8f09ce18p-2
 apple-m4	apple	hypot	hypot	typical	RU	-	262144	2.324	119581	0	-0x1.6e09a4db925a8p-2 -0x1.c220383a13040p-5
@@ -5247,6 +5675,30 @@ apple-m4	pxfm	hypot	f_hypot	log-uniform	RN	-	262144	0.500	0	0	-0x1.738b31c0f7d60
 apple-m4	pxfm	hypot	f_hypot	log-uniform	RD	-	262144	1.000	0	0	-0x1.6ea13bbb07742p-163 0x1.3ee818ebd58adp-173
 apple-m4	pxfm	hypot	f_hypot	log-uniform	RU	-	262144	1.000	0	0	0x1.a2dec89025cc2p-750 0x1.b8da1658eec68p-16
 apple-m4	pxfm	hypot	f_hypot	log-uniform	RZ	-	262144	1.000	0	0	-0x1.6ea13bbb07742p-163 0x1.3ee818ebd58adp-173
+apple-m4	gsl	hypot3	gsl_hypot3	typical	RN	-	262144	2.137	83843	0	0x1.dc78acfe42d24p-1 -0x1.0cc6b1bbc9ec0p-2 -0x1.6f5abecf2bc20p-4
+apple-m4	gsl	hypot3	gsl_hypot3	typical	RD	-	262144	4.409	230904	0	0x1.0b7adcc9c9610p-3 -0x1.e911043553a86p-1 -0x1.21db7cd302010p-4
+apple-m4	gsl	hypot3	gsl_hypot3	typical	RU	-	262144	4.461	230829	0	0x1.ddf0ea71f11b8p-1 0x1.8cfc3a8e54400p-8 0x1.53587792caf50p-2
+apple-m4	gsl	hypot3	gsl_hypot3	typical	RZ	-	262144	4.409	230904	0	0x1.0b7adcc9c9610p-3 -0x1.e911043553a86p-1 -0x1.21db7cd302010p-4
+apple-m4	gsl	hypot3	gsl_hypot3	log-uniform	RN	-	262144	1.886	4252	0	0x1.cd652729a88ffp+442 -0x1.390efa58b3934p+647 -0x1.f4c470911fae9p+661
+apple-m4	gsl	hypot3	gsl_hypot3	log-uniform	RD	-	262144	4.203	8753	0	0x1.fa0f815265818p-567 -0x1.3e87976b5142cp-584 -0x1.6395e14ba7cacp-585
+apple-m4	gsl	hypot3	gsl_hypot3	log-uniform	RU	-	262144	4.667	261159	0	0x1.f9821fd069499p+561 -0x1.fa8931d14ba2bp+555 -0x1.b8672efc0dfebp-129
+apple-m4	gsl	hypot3	gsl_hypot3	log-uniform	RZ	-	262144	4.203	8753	0	0x1.fa0f815265818p-567 -0x1.3e87976b5142cp-584 -0x1.6395e14ba7cacp-585
+apple-m4	gsl	hypot3f	gsl_hypot3	typical	RN	-	262144	0.500	0	0	0x1.716eee0000000p-6 0x1.07e59e0000000p-1 -0x1.0f82ba0000000p-2
+apple-m4	gsl	hypot3f	gsl_hypot3	typical	RD	-	262144	1.000	0	0	0x1.3ee79a0000000p-2 0x1.887ec00000000p-1 -0x1.a842ac0000000p-1
+apple-m4	gsl	hypot3f	gsl_hypot3	typical	RU	-	262144	1.000	0	0	0x1.3f0cfa0000000p-2 0x1.633f720000000p-2 -0x1.4da9680000000p-2
+apple-m4	gsl	hypot3f	gsl_hypot3	typical	RZ	-	262144	1.000	0	0	0x1.3ee79a0000000p-2 0x1.887ec00000000p-1 -0x1.a842ac0000000p-1
+apple-m4	gsl	hypot3f	gsl_hypot3	log-uniform	RN	-	262144	0.500	0	0	0x1.1c57e40000000p+14 -0x1.6ee11c0000000p+11 0x1.5fe67c0000000p-108
+apple-m4	gsl	hypot3f	gsl_hypot3	log-uniform	RD	-	262144	1.000	0	0	-0x1.7b1df20000000p+88 -0x1.19030a0000000p+68 -0x1.abc4020000000p+96
+apple-m4	gsl	hypot3f	gsl_hypot3	log-uniform	RU	-	262144	1.000	0	0	0x1.3c4cf00000000p+35 -0x1.8bb57a0000000p+127 -0x1.80f5020000000p+86
+apple-m4	gsl	hypot3f	gsl_hypot3	log-uniform	RZ	-	262144	1.000	0	0	-0x1.7b1df20000000p+88 -0x1.19030a0000000p+68 -0x1.abc4020000000p+96
+apple-m4	pxfm	hypot3f	f_hypot3f	typical	RN	-	262144	0.500	0	0	0x1.716eee0000000p-6 0x1.07e59e0000000p-1 -0x1.0f82ba0000000p-2
+apple-m4	pxfm	hypot3f	f_hypot3f	typical	RD	-	262144	1.000	0	0	0x1.3ee79a0000000p-2 0x1.887ec00000000p-1 -0x1.a842ac0000000p-1
+apple-m4	pxfm	hypot3f	f_hypot3f	typical	RU	-	262144	1.000	0	0	0x1.3f0cfa0000000p-2 0x1.633f720000000p-2 -0x1.4da9680000000p-2
+apple-m4	pxfm	hypot3f	f_hypot3f	typical	RZ	-	262144	1.000	0	0	0x1.3ee79a0000000p-2 0x1.887ec00000000p-1 -0x1.a842ac0000000p-1
+apple-m4	pxfm	hypot3f	f_hypot3f	log-uniform	RN	-	262144	6.94e+06	61512	0	-0x1.62ec180000000p+36 0x1.7033b80000000p+36 -0x1.fa91640000000p-7
+apple-m4	pxfm	hypot3f	f_hypot3f	log-uniform	RD	-	262144	6.94e+06	59001	0	-0x1.62ec180000000p+36 0x1.7033b80000000p+36 -0x1.fa91640000000p-7
+apple-m4	pxfm	hypot3f	f_hypot3f	log-uniform	RU	-	262144	6.94e+06	189612	0	-0x1.62ec180000000p+36 0x1.7033b80000000p+36 -0x1.fa91640000000p-7
+apple-m4	pxfm	hypot3f	f_hypot3f	log-uniform	RZ	-	262144	6.94e+06	59001	0	-0x1.62ec180000000p+36 0x1.7033b80000000p+36 -0x1.fa91640000000p-7
 apple-m4	apple	hypotf	hypotf	typical	RN	-	262144	0.500	0	0	-0x1.c7d5420000000p-1 0x1.b6cf2a0000000p-1
 apple-m4	apple	hypotf	hypotf	typical	RD	-	262144	1.000	0	0	-0x1.e77b6c0000000p-2 -0x1.4120c20000000p-1
 apple-m4	apple	hypotf	hypotf	typical	RU	-	262144	1.000	0	0	-0x1.8a13ae0000000p-1 -0x1.a4f6420000000p-1
@@ -5311,6 +5763,78 @@ apple-m4	pxfm	hypotf	f_hypotf	log-uniform	RN	-	262144	0.500	0	0	0x1.fcbb5e000000
 apple-m4	pxfm	hypotf	f_hypotf	log-uniform	RD	-	262144	1.000	0	0	-0x1.7a87140000000p+96 -0x1.9cd6380000000p+91
 apple-m4	pxfm	hypotf	f_hypotf	log-uniform	RU	-	262144	1.000	0	0	0x1.3c4cf00000000p+35 -0x1.8bb57a0000000p+127
 apple-m4	pxfm	hypotf	f_hypotf	log-uniform	RZ	-	262144	1.000	0	0	-0x1.7a87140000000p+96 -0x1.9cd6380000000p+91
+apple-m4	cephes	i0	i0	typical	RN	-	262144	4.100	155008	0	-0x1.85b69c0de414bp+0
+apple-m4	cephes	i0	i0	typical	RD	-	262144	5.312	182778	0	0x1.8a05411eecdccp+0
+apple-m4	cephes	i0	i0	typical	RU	-	262144	5.113	173166	0	-0x1.8ba50866b0d98p+0
+apple-m4	cephes	i0	i0	typical	RZ	-	262144	6.844	255962	0	-0x1.6fc5888370675p+0
+apple-m4	cephes	i0	i0	log-uniform	RN	-	262144	3.245	5064	1	0x1.d4c0e7923112fp-8
+apple-m4	cephes	i0	i0	log-uniform	RD	-	262144	6.504	259231	1	-0x1.4df35e0e74f3fp+6
+apple-m4	cephes	i0	i0	log-uniform	RU	-	262144	4.893	128871	1	0x1.ff63c3ef1aae2p+5
+apple-m4	cephes	i0	i0	log-uniform	RZ	-	262144	6.921	262045	1	0x1.e1bfe965e2fe2p-16
+apple-m4	gsl	i0	gsl_sf_bessel_I0	typical	RN	-	262144	1.728	100043	0	-0x1.258f36af4d860p-4
+apple-m4	gsl	i0	gsl_sf_bessel_I0	typical	RD	-	262144	2.919	169321	0	0x1.7835c1ae093d4p+0
+apple-m4	gsl	i0	gsl_sf_bessel_I0	typical	RU	-	262144	2.535	99128	0	-0x1.8bdc66e920051p+0
+apple-m4	gsl	i0	gsl_sf_bessel_I0	typical	RZ	-	262144	2.567	257480	0	-0x1.62198b8857b40p-4
+apple-m4	gsl	i0	gsl_sf_bessel_I0	log-uniform	RN	-	262144	4.421	1920	2	-0x1.2bed8e15d1024p+4
+apple-m4	gsl	i0	gsl_sf_bessel_I0	log-uniform	RD	-	262144	6.568	132839	2	0x1.219cd2a8ac654p+4
+apple-m4	gsl	i0	gsl_sf_bessel_I0	log-uniform	RU	-	262144	3.897	129286	2	-0x1.7cd4ed77490d8p+4
+apple-m4	gsl	i0	gsl_sf_bessel_I0	log-uniform	RZ	-	262144	6.568	134436	2	0x1.219cd2a8ac654p+4
+apple-m4	pxfm	i0	f_i0	typical	RN	-	262144	0.500	0	0	-0x1.099297fc9b5e4p-1
+apple-m4	pxfm	i0	f_i0	typical	RD	-	262144	1.000	0	0	-0x1.509bbab8cf823p-1
+apple-m4	pxfm	i0	f_i0	typical	RU	-	262144	1.000	0	0	0x1.bb7447abc3ce8p-2
+apple-m4	pxfm	i0	f_i0	typical	RZ	-	262144	1.000	0	0	-0x1.509bbab8cf823p-1
+apple-m4	pxfm	i0	f_i0	log-uniform	RN	-	262144	0.500	0	0	-0x1.1ac8515576610p+7
+apple-m4	pxfm	i0	f_i0	log-uniform	RD	-	262144	1.005	130331	0	-0x1.cb6eaec0c5373p+2
+apple-m4	pxfm	i0	f_i0	log-uniform	RU	-	262144	1.000	120416	0	0x1.3014050141d02p-55
+apple-m4	pxfm	i0	f_i0	log-uniform	RZ	-	262144	1.005	130331	0	-0x1.cb6eaec0c5373p+2
+apple-m4	cephes	i0e	i0e	typical	RN	-	262144	6.276	162219	0	0x1.37e373ad0b380p-7
+apple-m4	cephes	i0e	i0e	typical	RD	-	262144	5.250	157642	0	-0x1.6f69e6b1eaec0p-6
+apple-m4	cephes	i0e	i0e	typical	RU	-	262144	4.689	165624	0	-0x1.4c511c4b81d40p-6
+apple-m4	cephes	i0e	i0e	typical	RZ	-	262144	9.276	236912	0	0x1.37e373ad0b380p-7
+apple-m4	cephes	i0e	i0e	log-uniform	RN	-	262144	6.008	61565	0	-0x1.c4ee9e96225a8p-21
+apple-m4	cephes	i0e	i0e	log-uniform	RD	-	262144	6.355	233098	0	-0x1.dc138174916dap-7
+apple-m4	cephes	i0e	i0e	log-uniform	RU	-	262144	5.539	165488	0	0x1.6b6712bbf21c4p-5
+apple-m4	cephes	i0e	i0e	log-uniform	RZ	-	262144	10.979	233747	0	0x1.1a02bd7584fe0p-44
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	typical	RN	-	262144	3.942	142903	0	-0x1.461b39829d680p-5
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	typical	RD	-	262144	5.950	257438	0	0x1.8c38ad6bca3c0p-6
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	typical	RU	-	262144	5.364	242083	0	-0x1.a5d71a36f2380p-7
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	typical	RZ	-	262144	4.723	178684	0	0x1.78ae95dd92400p-8
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	log-uniform	RN	-	262144	6.349	67978	0	-0x1.fb470df14cf95p-26
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	log-uniform	RD	-	262144	6.817	39284	0	-0x1.ff3d4be54c706p-26
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	log-uniform	RU	-	262144	5.817	39936	0	-0x1.ff3d4be54c706p-26
+apple-m4	gsl	i0e	gsl_sf_bessel_I0_scaled	log-uniform	RZ	-	262144	6.817	39005	0	-0x1.ff3d4be54c706p-26
+apple-m4	pxfm	i0e	f_i0e	typical	RN	-	262144	0.500	0	0	-0x1.04f5a86b5c0eap-1
+apple-m4	pxfm	i0e	f_i0e	typical	RD	-	262144	1.000	0	0	0x1.1f9ef2b7e08bap+0
+apple-m4	pxfm	i0e	f_i0e	typical	RU	-	262144	1.000	0	0	-0x1.31519ac2e9f81p-1
+apple-m4	pxfm	i0e	f_i0e	typical	RZ	-	262144	1.000	0	0	0x1.1f9ef2b7e08bap+0
+apple-m4	pxfm	i0e	f_i0e	log-uniform	RN	-	262144	0.500	0	0	-0x1.fffea35af293bp-55
+apple-m4	pxfm	i0e	f_i0e	log-uniform	RD	-	262144	1.000	120419	0	0x1.57d88a4849e4cp-79
+apple-m4	pxfm	i0e	f_i0e	log-uniform	RU	-	262144	1.000	0	0	0x1.b407ff6eac4fcp+424
+apple-m4	pxfm	i0e	f_i0e	log-uniform	RZ	-	262144	1.000	120419	0	0x1.57d88a4849e4cp-79
+apple-m4	cephes	i0ef	i0ef	typical	RN	-	262144	5.721	171981	0	0x1.a9329a0000000p-7
+apple-m4	cephes	i0ef	i0ef	typical	RD	-	262144	6.551	184010	0	-0x1.1832fc0000000p-5
+apple-m4	cephes	i0ef	i0ef	typical	RU	-	262144	5.544	157234	0	0x1.0791860000000p-5
+apple-m4	cephes	i0ef	i0ef	typical	RZ	-	262144	10.738	222637	0	0x1.3690160000000p-8
+apple-m4	cephes	i0ef	i0ef	log-uniform	RN	-	262144	5.650	196107	0	0x1.e51cb80000000p-9
+apple-m4	cephes	i0ef	i0ef	log-uniform	RD	-	262144	6.623	65832	0	-0x1.fb21e00000000p-7
+apple-m4	cephes	i0ef	i0ef	log-uniform	RU	-	262144	5.498	210444	0	-0x1.47dc1a0000000p-7
+apple-m4	cephes	i0ef	i0ef	log-uniform	RZ	-	262144	10.956	173870	0	0x1.205a580000000p-19
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	typical	RN	-	262144	0.500	0	0	-0x1.85bb640000000p-1
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	typical	RD	-	262144	1.000	0	0	0x1.18c3a00000000p+0
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	typical	RU	-	262144	1.000	0	0	-0x1.0359aa0000000p-3
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	typical	RZ	-	262144	1.000	0	0	0x1.18c3a00000000p+0
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	log-uniform	RN	-	262144	0.500	0	0	0x1.ffffce0000000p-26
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	log-uniform	RD	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	log-uniform	RU	-	262144	1.000	0	0	-0x1.840ca00000000p+81
+apple-m4	gsl	i0ef	gsl_sf_bessel_I0_scaled	log-uniform	RZ	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	pxfm	i0ef	f_i0ef	typical	RN	-	262144	0.500	0	0	-0x1.85bb640000000p-1
+apple-m4	pxfm	i0ef	f_i0ef	typical	RD	-	262144	1.000	0	0	0x1.18c3a00000000p+0
+apple-m4	pxfm	i0ef	f_i0ef	typical	RU	-	262144	1.000	0	0	-0x1.0359aa0000000p-3
+apple-m4	pxfm	i0ef	f_i0ef	typical	RZ	-	262144	1.000	0	0	0x1.18c3a00000000p+0
+apple-m4	pxfm	i0ef	f_i0ef	log-uniform	RN	-	262144	0.500	0	0	0x1.ffffce0000000p-26
+apple-m4	pxfm	i0ef	f_i0ef	log-uniform	RD	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	pxfm	i0ef	f_i0ef	log-uniform	RU	-	262144	2.000	76015	0	-0x1.fff88e0000000p-54
+apple-m4	pxfm	i0ef	f_i0ef	log-uniform	RZ	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
 apple-m4	cephes	i0f	i0f	typical	RN	-	262144	5.314	161108	0	0x1.8707c20000000p+0
 apple-m4	cephes	i0f	i0f	typical	RD	-	262144	4.747	149343	0	-0x1.86791c0000000p+0
 apple-m4	cephes	i0f	i0f	typical	RU	-	262144	5.669	191069	0	-0x1.8a3ab00000000p+0
@@ -5335,6 +5859,78 @@ apple-m4	pxfm	i0f	f_i0f	log-uniform	RN	-	262144	0.500	0	0	-0x1.c88d060000000p-3
 apple-m4	pxfm	i0f	f_i0f	log-uniform	RD	-	262144	1.000	124958	0	0x1.e2c75e0000000p-6
 apple-m4	pxfm	i0f	f_i0f	log-uniform	RU	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
 apple-m4	pxfm	i0f	f_i0f	log-uniform	RZ	-	262144	1.000	124958	0	0x1.e2c75e0000000p-6
+apple-m4	cephes	i1	i1	typical	RN	-	262144	6.949	178007	0	0x1.f53bade3b8ba0p-5
+apple-m4	cephes	i1	i1	typical	RD	-	262144	6.623	228644	0	0x1.e8e031d56f5c0p-3
+apple-m4	cephes	i1	i1	typical	RU	-	262144	6.670	238694	0	-0x1.ce069c16bde54p-1
+apple-m4	cephes	i1	i1	typical	RZ	-	262144	12.082	257690	0	-0x1.f8722df226180p-7
+apple-m4	cephes	i1	i1	log-uniform	RN	-	262144	7.806	129251	1	-0x1.d3d23705f3c63p+2
+apple-m4	cephes	i1	i1	log-uniform	RD	-	262144	15.544	133788	1	-0x1.fe27a15f4be7ep+2
+apple-m4	cephes	i1	i1	log-uniform	RU	-	262144	7.667	132903	1	0x1.dd45549e20ce9p+2
+apple-m4	cephes	i1	i1	log-uniform	RZ	-	262144	13.109	261986	1	-0x1.fe2944ca647eep-19
+apple-m4	gsl	i1	gsl_sf_bessel_I1	typical	RN	-	262144	3.114	130780	0	-0x1.e22f1f6240e68p-3
+apple-m4	gsl	i1	gsl_sf_bessel_I1	typical	RD	-	262144	3.814	217350	0	0x1.ef413eaeac788p-2
+apple-m4	gsl	i1	gsl_sf_bessel_I1	typical	RU	-	262144	3.653	189669	0	0x1.fe344aff3bb50p-4
+apple-m4	gsl	i1	gsl_sf_bessel_I1	typical	RZ	-	262144	2.842	132322	0	-0x1.818a6f97b170ep+0
+apple-m4	gsl	i1	gsl_sf_bessel_I1	log-uniform	RN	-	262144	4.49e+15	67503	64798	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	i1	gsl_sf_bessel_I1	log-uniform	RD	-	262144	4.49e+15	197624	64798	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	i1	gsl_sf_bessel_I1	log-uniform	RU	-	262144	4.49e+15	131956	64798	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	i1	gsl_sf_bessel_I1	log-uniform	RZ	-	262144	4.49e+15	133277	64798	0x1.fe265f9d159a3p-1022
+apple-m4	pxfm	i1	f_i1	typical	RN	-	262144	0.500	0	0	-0x1.cee8ac3554eecp-2
+apple-m4	pxfm	i1	f_i1	typical	RD	-	262144	1.000	130576	0	0x1.16e5bc3f3f444p+0
+apple-m4	pxfm	i1	f_i1	typical	RU	-	262144	1.000	130576	0	-0x1.264947d850102p+0
+apple-m4	pxfm	i1	f_i1	typical	RZ	-	262144	1.000	0	0	0x1.16e5bc3f3f444p+0
+apple-m4	pxfm	i1	f_i1	log-uniform	RN	-	262144	0.500	0	0	-0x1.550b906d21e2dp-1022
+apple-m4	pxfm	i1	f_i1	log-uniform	RD	-	262144	1.000	131392	0	-0x1.9f92637946000p-10
+apple-m4	pxfm	i1	f_i1	log-uniform	RU	-	262144	2.000	132499	0	0x1.3014050141d02p-55
+apple-m4	pxfm	i1	f_i1	log-uniform	RZ	-	262144	1.000	130455	0	-0x1.9f92637946000p-10
+apple-m4	cephes	i1e	i1e	typical	RN	-	262144	6.307	177492	0	0x1.60d00603bbc44p-2
+apple-m4	cephes	i1e	i1e	typical	RD	-	262144	4.622	173463	0	0x1.53d47a824add8p-2
+apple-m4	cephes	i1e	i1e	typical	RU	-	262144	4.812	185293	0	-0x1.5a3c7027aa036p+0
+apple-m4	cephes	i1e	i1e	typical	RZ	-	262144	10.501	246397	0	-0x1.06fd30b0b6610p-4
+apple-m4	cephes	i1e	i1e	log-uniform	RN	-	262144	6.261	184580	0	0x1.edc77667196e8p-23
+apple-m4	cephes	i1e	i1e	log-uniform	RD	-	262144	10.267	183557	0	-0x1.fe27a15f4be7ep+2
+apple-m4	cephes	i1e	i1e	log-uniform	RU	-	262144	5.593	179628	0	0x1.f08bf8b3b4697p+2
+apple-m4	cephes	i1e	i1e	log-uniform	RZ	-	262144	10.999	232991	0	0x1.fb190ac2072fdp-19
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	typical	RN	-	262144	3.731	151752	0	-0x1.583207fd005d8p-2
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	typical	RD	-	262144	5.676	235017	0	0x1.5f622e944ac52p+0
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	typical	RU	-	262144	5.554	223009	0	0x1.59fb800b525e8p+0
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	typical	RZ	-	262144	4.710	171096	0	0x1.856acea858f54p+0
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	log-uniform	RN	-	262144	4.49e+15	129454	0	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	log-uniform	RD	-	262144	4.49e+15	141630	0	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	log-uniform	RU	-	262144	4.49e+15	181643	0	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	i1e	gsl_sf_bessel_I1_scaled	log-uniform	RZ	-	262144	4.49e+15	234824	0	0x1.fe265f9d159a3p-1022
+apple-m4	pxfm	i1e	f_i1e	typical	RN	-	262144	0.500	0	0	0x1.0086ec97f4728p-2
+apple-m4	pxfm	i1e	f_i1e	typical	RD	-	262144	1.000	130576	0	-0x1.130deb1f4961ep+0
+apple-m4	pxfm	i1e	f_i1e	typical	RU	-	262144	1.000	130576	0	-0x1.60c97f853c162p+0
+apple-m4	pxfm	i1e	f_i1e	typical	RZ	-	262144	1.000	0	0	-0x1.130deb1f4961ep+0
+apple-m4	pxfm	i1e	f_i1e	log-uniform	RN	-	262144	0.500	0	0	0x1.391d21f153d07p-1022
+apple-m4	pxfm	i1e	f_i1e	log-uniform	RD	-	262144	1.000	129058	0	0x1.57d88a4849e4cp-79
+apple-m4	pxfm	i1e	f_i1e	log-uniform	RU	-	262144	1.000	128918	0	-0x1.59ff83013015cp-79
+apple-m4	pxfm	i1e	f_i1e	log-uniform	RZ	-	262144	1.000	120294	0	0x1.57d88a4849e4cp-79
+apple-m4	cephes	i1ef	i1ef	typical	RN	-	262144	6.212	185007	0	-0x1.5530580000000p-2
+apple-m4	cephes	i1ef	i1ef	typical	RD	-	262144	5.043	181176	0	-0x1.5f87ae0000000p-2
+apple-m4	cephes	i1ef	i1ef	typical	RU	-	262144	5.133	186149	0	0x1.24cb620000000p-3
+apple-m4	cephes	i1ef	i1ef	typical	RZ	-	262144	10.052	250544	0	-0x1.478cd20000000p-2
+apple-m4	cephes	i1ef	i1ef	log-uniform	RN	-	262144	9.034	69251	0	-0x1.f0152c0000000p+2
+apple-m4	cephes	i1ef	i1ef	log-uniform	RD	-	262144	6.161	147412	0	0x1.fca3840000000p+2
+apple-m4	cephes	i1ef	i1ef	log-uniform	RU	-	262144	14.051	181655	0	0x1.f9c5d40000000p+2
+apple-m4	cephes	i1ef	i1ef	log-uniform	RZ	-	262144	10.797	169453	0	-0x1.e7861c0000000p-13
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	typical	RN	-	262144	0.500	0	0	0x1.bee9360000000p-2
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	typical	RD	-	262144	1.000	0	0	-0x1.ac98860000000p-2
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	typical	RU	-	262144	1.000	0	0	-0x1.7c89ac0000000p-2
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	typical	RZ	-	262144	1.000	0	0	-0x1.7c89ac0000000p-2
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	log-uniform	RN	-	262144	0.500	517	0	-0x1.21024e0000000p-126
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	log-uniform	RD	-	262144	1.000	52393	0	-0x1.840ca00000000p+81
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	log-uniform	RU	-	262144	1.000	51884	0	-0x1.25f0bc0000000p+25
+apple-m4	gsl	i1ef	gsl_sf_bessel_I1_scaled	log-uniform	RZ	-	262144	1.000	104277	0	-0x1.25f0bc0000000p+25
+apple-m4	pxfm	i1ef	f_i1ef	typical	RN	-	262144	0.500	0	0	0x1.bee9360000000p-2
+apple-m4	pxfm	i1ef	f_i1ef	typical	RD	-	262144	1.000	0	0	-0x1.ac98860000000p-2
+apple-m4	pxfm	i1ef	f_i1ef	typical	RU	-	262144	1.000	0	0	-0x1.7c89ac0000000p-2
+apple-m4	pxfm	i1ef	f_i1ef	typical	RZ	-	262144	1.000	0	0	-0x1.7c89ac0000000p-2
+apple-m4	pxfm	i1ef	f_i1ef	log-uniform	RN	-	262144	0.500	0	0	0x1.cb198a0000000p-126
+apple-m4	pxfm	i1ef	f_i1ef	log-uniform	RD	-	262144	1.000	0	0	0x1.6348f60000000p-99
+apple-m4	pxfm	i1ef	f_i1ef	log-uniform	RU	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	pxfm	i1ef	f_i1ef	log-uniform	RZ	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
 apple-m4	cephes	i1f	i1f	typical	RN	-	262144	6.388	183250	0	-0x1.8120820000000p+0
 apple-m4	cephes	i1f	i1f	typical	RD	-	262144	5.878	201043	0	-0x1.d315040000000p-3
 apple-m4	cephes	i1f	i1f	typical	RU	-	262144	6.512	223234	0	-0x1.8439e00000000p+0
@@ -5359,6 +5955,486 @@ apple-m4	pxfm	i1f	f_i1f	log-uniform	RN	-	262144	0.500	0	0	-0x1.21024e0000000p-12
 apple-m4	pxfm	i1f	f_i1f	log-uniform	RD	-	262144	1.000	62311	0	-0x1.b3c0c40000000p-99
 apple-m4	pxfm	i1f	f_i1f	log-uniform	RU	-	262144	1.000	62646	0	0x1.ed06ae0000000p-40
 apple-m4	pxfm	i1f	f_i1f	log-uniform	RZ	-	262144	1.000	124957	0	-0x1.58ae7c0000000p-2
+apple-m4	cephes	i2	iv	typical	RN	-	262144	24.223	207897	0	0x1.e50ea0aeb5000p-12
+apple-m4	cephes	i2	iv	typical	RD	-	262144	57.652	262144	0	0x1.5823a051c4000p-14
+apple-m4	cephes	i2	iv	typical	RU	-	262144	52.481	262144	0	0x1.5ee318d02e000p-11
+apple-m4	cephes	i2	iv	typical	RZ	-	262144	45.664	256602	0	-0x1.4ea79bff22000p-13
+apple-m4	cephes	i2	iv	log-uniform	RN	-	262144	6.46e+193	170564	103642	-0x1.1f1c1b274ef27p+8
+apple-m4	cephes	i2	iv	log-uniform	RD	-	262144	3.74e+196	198751	103616	-0x1.2939e59b2eb9bp+8
+apple-m4	cephes	i2	iv	log-uniform	RU	-	262144	6.46e+193	234040	103642	-0x1.1f1c1b274ef27p+8
+apple-m4	cephes	i2	iv	log-uniform	RZ	-	262144	3.74e+196	198493	103616	-0x1.2939e59b2eb9bp+8
+apple-m4	gsl	i2	gsl_sf_bessel_In	typical	RN	-	262144	7.203	179075	0	0x1.42bcc076bd19cp+0
+apple-m4	gsl	i2	gsl_sf_bessel_In	typical	RD	-	262144	17.291	262144	0	-0x1.4f4c8da19cbd6p+0
+apple-m4	gsl	i2	gsl_sf_bessel_In	typical	RU	-	262144	17.941	262144	0	0x1.4f7992149bf46p+0
+apple-m4	gsl	i2	gsl_sf_bessel_In	typical	RZ	-	262144	17.291	262144	0	-0x1.4f4c8da19cbd6p+0
+apple-m4	gsl	i2	gsl_sf_bessel_In	log-uniform	RN	-	262144	13.853	4333	2	0x1.5770cf7ef844cp+9
+apple-m4	gsl	i2	gsl_sf_bessel_In	log-uniform	RD	-	262144	27.553	199919	2	0x1.5cea4d2c650c9p+9
+apple-m4	gsl	i2	gsl_sf_bessel_In	log-uniform	RU	-	262144	23.506	131583	2	0x1.58da557bb58b4p+9
+apple-m4	gsl	i2	gsl_sf_bessel_In	log-uniform	RZ	-	262144	27.506	199956	2	0x1.58da557bb58b4p+9
+apple-m4	pxfm	i2	f_i2	typical	RN	-	262144	0.500	0	0	0x1.0c29fbce7a808p-1
+apple-m4	pxfm	i2	f_i2	typical	RD	-	262144	1.000	0	0	-0x1.50262bbb94968p-3
+apple-m4	pxfm	i2	f_i2	typical	RU	-	262144	1.000	0	0	0x1.5f35c4e43ac2cp-1
+apple-m4	pxfm	i2	f_i2	typical	RZ	-	262144	1.000	0	0	-0x1.50262bbb94968p-3
+apple-m4	pxfm	i2	f_i2	log-uniform	RN	-	262144	0.500	0	0	-0x1.592a01924dbe3p-202
+apple-m4	pxfm	i2	f_i2	log-uniform	RD	-	262144	1.000	161451	0	0x1.4f42908a39ad4p-1
+apple-m4	pxfm	i2	f_i2	log-uniform	RU	-	262144	1.000	92739	0	-0x1.98d899f3ef082p-29
+apple-m4	pxfm	i2	f_i2	log-uniform	RZ	-	262144	1.000	161451	0	0x1.4f42908a39ad4p-1
+apple-m4	cephes	i2f	ivf	typical	RN	-	262144	28.724	201686	0	0x1.f93c880000000p-15
+apple-m4	cephes	i2f	ivf	typical	RD	-	262144	46.925	262144	0	-0x1.56a62e0000000p-11
+apple-m4	cephes	i2f	ivf	typical	RU	-	262144	54.934	262144	0	-0x1.f86ba40000000p-12
+apple-m4	cephes	i2f	ivf	typical	RZ	-	262144	49.934	251105	0	-0x1.f86ba40000000p-12
+apple-m4	cephes	i2f	ivf	log-uniform	RN	-	262144	1.67e+07	196646	124957	0x1.c84b5e0000000p+5
+apple-m4	cephes	i2f	ivf	log-uniform	RD	-	262144	1.67e+07	202798	124957	0x1.c84b5e0000000p+5
+apple-m4	cephes	i2f	ivf	log-uniform	RU	-	262144	1.67e+07	256833	123826	0x1.c84b5e0000000p+5
+apple-m4	cephes	i2f	ivf	log-uniform	RZ	-	262144	1.67e+07	200996	124957	0x1.c84b5e0000000p+5
+apple-m4	gsl	i2f	gsl_sf_bessel_In	typical	RN	-	262144	0.500	0	0	-0x1.501b600000000p+0
+apple-m4	gsl	i2f	gsl_sf_bessel_In	typical	RD	-	262144	1.000	0	0	-0x1.01baf20000000p+0
+apple-m4	gsl	i2f	gsl_sf_bessel_In	typical	RU	-	262144	1.000	0	0	-0x1.6fdd940000000p-5
+apple-m4	gsl	i2f	gsl_sf_bessel_In	typical	RZ	-	262144	1.000	0	0	-0x1.01baf20000000p+0
+apple-m4	gsl	i2f	gsl_sf_bessel_In	log-uniform	RN	-	262144	0.500	1	0	0x1.4990000000000p-43
+apple-m4	gsl	i2f	gsl_sf_bessel_In	log-uniform	RD	-	262144	1.000	121927	0	0x1.61a0000000000p-26
+apple-m4	gsl	i2f	gsl_sf_bessel_In	log-uniform	RU	-	262144	1.000	0	0	0x1.af19180000000p-115
+apple-m4	gsl	i2f	gsl_sf_bessel_In	log-uniform	RZ	-	262144	1.000	121927	0	0x1.61a0000000000p-26
+apple-m4	pxfm	i2f	f_i2f	typical	RN	-	262144	0.500	0	0	-0x1.501b600000000p+0
+apple-m4	pxfm	i2f	f_i2f	typical	RD	-	262144	1.000	0	0	-0x1.01baf20000000p+0
+apple-m4	pxfm	i2f	f_i2f	typical	RU	-	262144	1.000	0	0	-0x1.6fdd940000000p-5
+apple-m4	pxfm	i2f	f_i2f	typical	RZ	-	262144	1.000	0	0	-0x1.01baf20000000p+0
+apple-m4	pxfm	i2f	f_i2f	log-uniform	RN	-	262144	0.500	0	0	0x1.4990000000000p-43
+apple-m4	pxfm	i2f	f_i2f	log-uniform	RD	-	262144	1.000	124957	0	-0x1.7735da0000000p-24
+apple-m4	pxfm	i2f	f_i2f	log-uniform	RU	-	262144	1.000	0	0	0x1.af19180000000p-115
+apple-m4	pxfm	i2f	f_i2f	log-uniform	RZ	-	262144	1.000	124957	0	-0x1.7735da0000000p-24
+apple-m4	apple	j0	j0	typical	RN	-	262144	1.562	16512	0	-0x1.87c2f30109a57p+0
+apple-m4	apple	j0	j0	typical	RD	-	262144	2.515	26569	0	-0x1.9041e52bcc123p+0
+apple-m4	apple	j0	j0	typical	RU	-	262144	2.666	30802	0	-0x1.8c726a2c3a77bp+0
+apple-m4	apple	j0	j0	typical	RZ	-	262144	2.515	36227	0	-0x1.9041e52bcc123p+0
+apple-m4	apple	j0	j0	log-uniform	RN	-	262144	61.178	64288	0	0x1.abbc0e9ccef65p+1023
+apple-m4	apple	j0	j0	log-uniform	RD	-	262144	97.822	226813	0	0x1.abbc0e9ccef65p+1023
+apple-m4	apple	j0	j0	log-uniform	RU	-	262144	94.822	99308	0	0x1.abbc0e9ccef65p+1023
+apple-m4	apple	j0	j0	log-uniform	RZ	-	262144	63.178	212704	0	0x1.abbc0e9ccef65p+1023
+apple-m4	cephes	j0	j0	typical	RN	-	262144	4.587	168835	0	-0x1.43cc7f7654154p-2
+apple-m4	cephes	j0	j0	typical	RD	-	262144	5.458	190113	0	-0x1.b4789b88b8c60p-5
+apple-m4	cephes	j0	j0	typical	RU	-	262144	4.206	160154	0	-0x1.39ae6291ab559p-1
+apple-m4	cephes	j0	j0	typical	RZ	-	262144	7.815	257556	0	-0x1.83588b2127940p-6
+apple-m4	cephes	j0	j0	log-uniform	RN	-	262144	9.01e+15	132809	0	0x1.a3bd3e4a8ba36p+237
+apple-m4	cephes	j0	j0	log-uniform	RD	-	262144	9.01e+15	194854	0	0x1.a3bd3e4a8ba36p+237
+apple-m4	cephes	j0	j0	log-uniform	RU	-	262144	9.01e+15	132770	0	0x1.a3bd3e4a8ba36p+237
+apple-m4	cephes	j0	j0	log-uniform	RZ	-	262144	9.01e+15	195519	0	0x1.a3bd3e4a8ba36p+237
+apple-m4	glibc	j0	j0	typical	RN	-	262144	1.893	17258	0	-0x1.91c75bf083bdbp+0
+apple-m4	glibc	j0	j0	typical	RD	-	262144	2.438	20643	0	-0x1.86801cc8148d5p+0
+apple-m4	glibc	j0	j0	typical	RU	-	262144	2.556	23659	0	-0x1.8d6a0aed611edp+0
+apple-m4	glibc	j0	j0	typical	RZ	-	262144	2.438	30956	0	-0x1.86801cc8148d5p+0
+apple-m4	glibc	j0	j0	log-uniform	RN	-	262144	61.178	64227	0	0x1.abbc0e9ccef65p+1023
+apple-m4	glibc	j0	j0	log-uniform	RD	-	262144	61.178	226235	0	0x1.abbc0e9ccef65p+1023
+apple-m4	glibc	j0	j0	log-uniform	RU	-	262144	64.178	98302	0	0x1.abbc0e9ccef65p+1023
+apple-m4	glibc	j0	j0	log-uniform	RZ	-	262144	63.178	201886	0	0x1.abbc0e9ccef65p+1023
+apple-m4	gsl	j0	gsl_sf_bessel_J0	typical	RN	-	262144	3.759	158965	0	-0x1.8b852769fa6abp+0
+apple-m4	gsl	j0	gsl_sf_bessel_J0	typical	RD	-	262144	5.281	195776	0	0x1.8bc651efec410p+0
+apple-m4	gsl	j0	gsl_sf_bessel_J0	typical	RU	-	262144	4.839	225768	0	0x1.8e7e869ee1b6ap+0
+apple-m4	gsl	j0	gsl_sf_bessel_J0	typical	RZ	-	262144	6.758	261284	0	0x1.8d6d18800b0e6p+0
+apple-m4	gsl	j0	gsl_sf_bessel_J0	log-uniform	RN	-	262144	2.41e+04	126753	0	-0x1.dec17e101dfecp+139
+apple-m4	gsl	j0	gsl_sf_bessel_J0	log-uniform	RD	-	262144	1.11e+04	248417	0	-0x1.d9ce071732c43p+882
+apple-m4	gsl	j0	gsl_sf_bessel_J0	log-uniform	RU	-	262144	1.24e+04	110596	0	0x1.d877d471b260bp+341
+apple-m4	gsl	j0	gsl_sf_bessel_J0	log-uniform	RZ	-	262144	6.87e+03	261267	0	0x1.d877d471b260bp+341
+apple-m4	musl	j0	j0	typical	RN	-	262144	1.976	96667	0	0x1.e56d53995e780p-7
+apple-m4	musl	j0	j0	typical	RD	-	262144	3.655	174690	0	-0x1.24b4030a7a493p-1
+apple-m4	musl	j0	j0	typical	RU	-	262144	3.655	179050	0	-0x1.557c46479a371p-1
+apple-m4	musl	j0	j0	typical	RZ	-	262144	3.655	174431	0	-0x1.24b4030a7a493p-1
+apple-m4	musl	j0	j0	log-uniform	RN	-	262144	61.178	65227	0	0x1.abbc0e9ccef65p+1023
+apple-m4	musl	j0	j0	log-uniform	RD	-	262144	97.822	104369	0	0x1.abbc0e9ccef65p+1023
+apple-m4	musl	j0	j0	log-uniform	RU	-	262144	94.822	104152	0	0x1.abbc0e9ccef65p+1023
+apple-m4	musl	j0	j0	log-uniform	RZ	-	262144	95.822	89229	0	0x1.abbc0e9ccef65p+1023
+apple-m4	pxfm	j0	f_j0	typical	RN	-	262144	0.500	0	0	0x1.e8a03aea25c68p-1
+apple-m4	pxfm	j0	f_j0	typical	RD	-	262144	1.000	0	0	0x1.1ba875da53578p-1
+apple-m4	pxfm	j0	f_j0	typical	RU	-	262144	1.000	0	0	0x1.4081cf0d5f948p+0
+apple-m4	pxfm	j0	f_j0	typical	RZ	-	262144	1.000	0	0	0x1.1ba875da53578p-1
+apple-m4	pxfm	j0	f_j0	log-uniform	RN	-	262144	0.500	0	0	0x1.4e79b1c967c47p-4
+apple-m4	pxfm	j0	f_j0	log-uniform	RD	-	262144	1.000	122401	0	0x1.3014050141d02p-55
+apple-m4	pxfm	j0	f_j0	log-uniform	RU	-	262144	1.000	33	0	0x1.d7170a51af46ep-14
+apple-m4	pxfm	j0	f_j0	log-uniform	RZ	-	262144	1.000	122405	0	0x1.3014050141d02p-55
+apple-m4	cephes	j0f	j0f	typical	RN	-	262144	2.471	120388	0	0x1.89e1840000000p+0
+apple-m4	cephes	j0f	j0f	typical	RD	-	262144	3.596	250999	0	-0x1.89bbca0000000p+0
+apple-m4	cephes	j0f	j0f	typical	RU	-	262144	2.889	212778	0	-0x1.8645700000000p+0
+apple-m4	cephes	j0f	j0f	typical	RZ	-	262144	3.562	174005	0	-0x1.630a760000000p-3
+apple-m4	cephes	j0f	j0f	log-uniform	RN	-	262144	1.71e+10	135064	0	-0x1.c7c2b20000000p+23
+apple-m4	cephes	j0f	j0f	log-uniform	RD	-	262144	1.71e+10	195074	0	-0x1.c7c2b20000000p+23
+apple-m4	cephes	j0f	j0f	log-uniform	RU	-	262144	1.05e+10	139888	0	-0x1.c7c2b20000000p+23
+apple-m4	cephes	j0f	j0f	log-uniform	RZ	-	262144	1.71e+10	193212	0	-0x1.c7c2b20000000p+23
+apple-m4	glibc	j0f	j0f	typical	RN	-	262144	1.498	26029	0	-0x1.8f07560000000p+0
+apple-m4	glibc	j0f	j0f	typical	RD	-	262144	2.594	39684	0	-0x1.91c75a0000000p+0
+apple-m4	glibc	j0f	j0f	typical	RU	-	262144	2.727	39511	0	0x1.8f99aa0000000p+0
+apple-m4	glibc	j0f	j0f	typical	RZ	-	262144	2.594	48804	0	-0x1.91c75a0000000p+0
+apple-m4	glibc	j0f	j0f	log-uniform	RN	-	262144	7.820	80935	0	-0x1.35906a0000000p+1
+apple-m4	glibc	j0f	j0f	log-uniform	RD	-	262144	7.820	188756	0	-0x1.35906a0000000p+1
+apple-m4	glibc	j0f	j0f	log-uniform	RU	-	262144	7.820	85994	0	-0x1.35906a0000000p+1
+apple-m4	glibc	j0f	j0f	log-uniform	RZ	-	262144	7.820	209763	0	-0x1.35906a0000000p+1
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	typical	RN	-	262144	0.500	0	0	-0x1.897e8c0000000p-2
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	typical	RD	-	262144	1.000	0	0	0x1.41b13a0000000p+0
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	typical	RU	-	262144	1.000	0	0	-0x1.d85d4e0000000p-1
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	typical	RZ	-	262144	1.000	0	0	0x1.41b13a0000000p+0
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	log-uniform	RN	-	262144	0.500	0	0	0x1.98e46e0000000p+6
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	log-uniform	RD	-	262144	1.000	104858	0	0x1.0046540000000p-25
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	log-uniform	RU	-	262144	1.000	0	0	-0x1.5bf0c80000000p+24
+apple-m4	gsl	j0f	gsl_sf_bessel_J0	log-uniform	RZ	-	262144	1.000	104858	0	0x1.0046540000000p-25
+apple-m4	musl	j0f	j0f	typical	RN	-	262144	1.977	106223	0	-0x1.35306e0000000p-4
+apple-m4	musl	j0f	j0f	typical	RD	-	262144	3.947	219402	0	0x1.7ec8e60000000p-4
+apple-m4	musl	j0f	j0f	typical	RU	-	262144	5.929	218925	0	-0x1.638ef00000000p-11
+apple-m4	musl	j0f	j0f	typical	RZ	-	262144	3.947	219184	0	0x1.7ec8e60000000p-4
+apple-m4	musl	j0f	j0f	log-uniform	RN	-	262144	8.55e+04	87279	0	0x1.33d1460000000p+1
+apple-m4	musl	j0f	j0f	log-uniform	RD	-	262144	3.78e+04	120360	0	0x1.33d1460000000p+1
+apple-m4	musl	j0f	j0f	log-uniform	RU	-	262144	1.05e+05	119114	0	0x1.33d1460000000p+1
+apple-m4	musl	j0f	j0f	log-uniform	RZ	-	262144	3.78e+04	96485	0	0x1.33d1460000000p+1
+apple-m4	pxfm	j0f	f_j0f	typical	RN	-	262144	0.500	0	0	-0x1.897e8c0000000p-2
+apple-m4	pxfm	j0f	f_j0f	typical	RD	-	262144	1.000	0	0	0x1.41b13a0000000p+0
+apple-m4	pxfm	j0f	f_j0f	typical	RU	-	262144	1.000	0	0	-0x1.d85d4e0000000p-1
+apple-m4	pxfm	j0f	f_j0f	typical	RZ	-	262144	1.000	0	0	0x1.41b13a0000000p+0
+apple-m4	pxfm	j0f	f_j0f	log-uniform	RN	-	262144	0.500	0	0	0x1.98e46e0000000p+6
+apple-m4	pxfm	j0f	f_j0f	log-uniform	RD	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	pxfm	j0f	f_j0f	log-uniform	RU	-	262144	1.000	0	0	-0x1.5bf0c80000000p+24
+apple-m4	pxfm	j0f	f_j0f	log-uniform	RZ	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	apple	j1	j1	typical	RN	-	262144	1.197	20161	0	0x1.7f9ceceb84814p+0
+apple-m4	apple	j1	j1	typical	RD	-	262144	1.963	34655	0	0x1.8faeff420fe52p+0
+apple-m4	apple	j1	j1	typical	RU	-	262144	1.935	34783	0	0x1.8fc12c46d3876p+0
+apple-m4	apple	j1	j1	typical	RZ	-	262144	1.154	63760	0	-0x1.8cf832f759f9bp+0
+apple-m4	apple	j1	j1	log-uniform	RN	-	262144	526.702	64587	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	apple	j1	j1	log-uniform	RD	-	262144	142.298	176829	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	apple	j1	j1	log-uniform	RU	-	262144	140.298	175096	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	apple	j1	j1	log-uniform	RZ	-	262144	142.169	211113	0	-0x1.c26513478c00dp+1023
+apple-m4	cephes	j1	j1	typical	RN	-	262144	4.390	142632	0	0x1.332b53aee865ap+0
+apple-m4	cephes	j1	j1	typical	RD	-	262144	5.644	176610	0	-0x1.338d44eb50576p+0
+apple-m4	cephes	j1	j1	typical	RU	-	262144	4.718	150920	0	-0x1.1a919a8ce6c2ap+0
+apple-m4	cephes	j1	j1	typical	RZ	-	262144	7.326	246774	0	0x1.06d38ec14a8f0p-1
+apple-m4	cephes	j1	j1	log-uniform	RN	-	262144	9.01e+15	216357	65249	0x1.7e0dd0f6b7483p+511
+apple-m4	cephes	j1	j1	log-uniform	RD	-	262144	9.01e+15	204743	65249	0x1.7e0dd0f6b7483p+511
+apple-m4	cephes	j1	j1	log-uniform	RU	-	262144	9.01e+15	259273	65249	0x1.7e0dd0f6b7483p+511
+apple-m4	cephes	j1	j1	log-uniform	RZ	-	262144	9.01e+15	246386	65249	0x1.7e0dd0f6b7483p+511
+apple-m4	glibc	j1	j1	typical	RN	-	262144	1.369	24640	0	-0x1.848ab77bb445bp+0
+apple-m4	glibc	j1	j1	typical	RD	-	262144	2.696	75698	0	0x1.8d3d3d6778d8ap+0
+apple-m4	glibc	j1	j1	typical	RU	-	262144	2.660	76410	0	0x1.8a9b04020222cp+0
+apple-m4	glibc	j1	j1	typical	RZ	-	262144	1.495	32178	0	0x1.2e590ba5fab7ap+0
+apple-m4	glibc	j1	j1	log-uniform	RN	-	262144	526.702	64467	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	glibc	j1	j1	log-uniform	RD	-	262144	525.702	176166	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	glibc	j1	j1	log-uniform	RU	-	262144	527.702	174597	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	glibc	j1	j1	log-uniform	RZ	-	262144	526.702	202252	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	gsl	j1	gsl_sf_bessel_J1	typical	RN	-	262144	2.455	88657	0	0x1.29943997029b6p+0
+apple-m4	gsl	j1	gsl_sf_bessel_J1	typical	RD	-	262144	2.598	87229	0	-0x1.082d492c8dde6p-1
+apple-m4	gsl	j1	gsl_sf_bessel_J1	typical	RU	-	262144	2.715	94946	0	0x1.ed20b29632784p-1
+apple-m4	gsl	j1	gsl_sf_bessel_J1	typical	RZ	-	262144	4.165	243369	0	0x1.344f73183b3f4p+0
+apple-m4	gsl	j1	gsl_sf_bessel_J1	log-uniform	RN	-	262144	4.49e+15	97069	0	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	j1	gsl_sf_bessel_J1	log-uniform	RD	-	262144	4.49e+15	170407	0	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	j1	gsl_sf_bessel_J1	log-uniform	RU	-	262144	4.49e+15	170522	0	0x1.fe265f9d159a3p-1022
+apple-m4	gsl	j1	gsl_sf_bessel_J1	log-uniform	RZ	-	262144	4.49e+15	233860	0	0x1.fe265f9d159a3p-1022
+apple-m4	musl	j1	j1	typical	RN	-	262144	1.586	56226	0	-0x1.2a01afe0a40b9p+0
+apple-m4	musl	j1	j1	typical	RD	-	262144	2.770	132102	0	0x1.3309dd984c7a0p+0
+apple-m4	musl	j1	j1	typical	RU	-	262144	2.752	133089	0	0x1.34c9f06869150p+0
+apple-m4	musl	j1	j1	typical	RZ	-	262144	1.996	77649	0	-0x1.2f46538d1b3eap+0
+apple-m4	musl	j1	j1	log-uniform	RN	-	262144	142.298	65243	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	musl	j1	j1	log-uniform	RD	-	262144	165.831	147508	0	-0x1.c26513478c00dp+1023
+apple-m4	musl	j1	j1	log-uniform	RU	-	262144	143.169	213643	0	-0x1.c26513478c00dp+1023
+apple-m4	musl	j1	j1	log-uniform	RZ	-	262144	526.702	143785	0	-0x1.7e3f1b3dea2aap+1023
+apple-m4	pxfm	j1	f_j1	typical	RN	-	262144	0.500	0	0	0x1.7193f31b4bee8p+0
+apple-m4	pxfm	j1	f_j1	typical	RD	-	262144	1.101	67459	0	0x1.cc58209d21c54p-1
+apple-m4	pxfm	j1	f_j1	typical	RU	-	262144	1.104	67767	0	0x1.cc7e79b4403c4p-1
+apple-m4	pxfm	j1	f_j1	typical	RZ	-	262144	1.000	223	0	0x1.0a47dd705d250p+0
+apple-m4	pxfm	j1	f_j1	log-uniform	RN	-	262144	0.500	65	0	-0x1.fbf75689c286fp-1022
+apple-m4	pxfm	j1	f_j1	log-uniform	RD	-	262144	1.003	126163	0	0x1.ce79d8f0754edp-1
+apple-m4	pxfm	j1	f_j1	log-uniform	RU	-	262144	1.000	129733	0	-0x1.52f8b77832589p+3
+apple-m4	pxfm	j1	f_j1	log-uniform	RZ	-	262144	1.000	179904	0	0x1.3014050141d02p-55
+apple-m4	cephes	j1f	j1f	typical	RN	-	262144	3.36e+07	189451	0	-0x1.08bfda0000000p-1
+apple-m4	cephes	j1f	j1f	typical	RD	-	262144	3.36e+07	259811	0	-0x1.08bfda0000000p-1
+apple-m4	cephes	j1f	j1f	typical	RU	-	262144	3.36e+07	249093	0	-0x1.08bfda0000000p-1
+apple-m4	cephes	j1f	j1f	typical	RZ	-	262144	3.36e+07	241413	0	-0x1.08bfda0000000p-1
+apple-m4	cephes	j1f	j1f	log-uniform	RN	-	262144	1.13e+09	210993	0	-0x1.dbe5660000000p+23
+apple-m4	cephes	j1f	j1f	log-uniform	RD	-	262144	1.25e+10	261445	0	-0x1.dbe5660000000p+23
+apple-m4	cephes	j1f	j1f	log-uniform	RU	-	262144	1.13e+09	260988	0	-0x1.dbe5660000000p+23
+apple-m4	cephes	j1f	j1f	log-uniform	RZ	-	262144	1.25e+10	239526	0	-0x1.dbe5660000000p+23
+apple-m4	glibc	j1f	j1f	typical	RN	-	262144	1.158	20256	0	0x1.8d1ca20000000p+0
+apple-m4	glibc	j1f	j1f	typical	RD	-	262144	2.067	34221	0	0x1.78517a0000000p+0
+apple-m4	glibc	j1f	j1f	typical	RU	-	262144	2.019	35240	0	0x1.9216520000000p+0
+apple-m4	glibc	j1f	j1f	typical	RZ	-	262144	1.169	63887	0	0x1.7ae63a0000000p+0
+apple-m4	glibc	j1f	j1f	log-uniform	RN	-	262144	5.793	81261	0	0x1.dc1aec0000000p+1
+apple-m4	glibc	j1f	j1f	log-uniform	RD	-	262144	5.793	137091	0	0x1.dc1aec0000000p+1
+apple-m4	glibc	j1f	j1f	log-uniform	RU	-	262144	5.793	136535	0	0x1.dc1aec0000000p+1
+apple-m4	glibc	j1f	j1f	log-uniform	RZ	-	262144	5.793	208079	0	0x1.dc1aec0000000p+1
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	typical	RN	-	262144	0.500	0	0	0x1.cbddc40000000p-3
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	typical	RD	-	262144	1.000	0	0	0x1.97e5340000000p-2
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	typical	RU	-	262144	1.000	0	0	-0x1.a6c5da0000000p-6
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	typical	RZ	-	262144	1.000	0	0	0x1.97e5340000000p-2
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	log-uniform	RN	-	262144	0.500	517	0	-0x1.21024e0000000p-126
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	log-uniform	RD	-	262144	1.000	52393	0	0x1.6c441e0000000p-25
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	log-uniform	RU	-	262144	1.000	51884	0	-0x1.6a2a740000000p-25
+apple-m4	gsl	j1f	gsl_sf_bessel_J1	log-uniform	RZ	-	262144	1.000	104277	0	-0x1.6a2a740000000p-25
+apple-m4	musl	j1f	j1f	typical	RN	-	262144	1.657	56392	0	-0x1.2fb3200000000p+0
+apple-m4	musl	j1f	j1f	typical	RD	-	262144	2.721	132683	0	0x1.2e0ca20000000p+0
+apple-m4	musl	j1f	j1f	typical	RU	-	262144	2.696	133241	0	0x1.2857ec0000000p+0
+apple-m4	musl	j1f	j1f	typical	RZ	-	262144	2.039	78335	0	0x1.2dd56e0000000p+0
+apple-m4	musl	j1f	j1f	log-uniform	RN	-	262144	423.596	80937	0	-0x1.aa5af40000000p+3
+apple-m4	musl	j1f	j1f	log-uniform	RD	-	262144	1.27e+03	162999	0	0x1.da2d520000000p+127
+apple-m4	musl	j1f	j1f	log-uniform	RU	-	262144	1.13e+03	147778	0	0x1.da2d520000000p+127
+apple-m4	musl	j1f	j1f	log-uniform	RZ	-	262144	308.404	214695	0	-0x1.aa5af40000000p+3
+apple-m4	pxfm	j1f	f_j1f	typical	RN	-	262144	0.500	0	0	0x1.cbddc40000000p-3
+apple-m4	pxfm	j1f	f_j1f	typical	RD	-	262144	1.000	0	0	0x1.97e5340000000p-2
+apple-m4	pxfm	j1f	f_j1f	typical	RU	-	262144	1.000	0	0	-0x1.a6c5da0000000p-6
+apple-m4	pxfm	j1f	f_j1f	typical	RZ	-	262144	1.000	0	0	0x1.97e5340000000p-2
+apple-m4	pxfm	j1f	f_j1f	log-uniform	RN	-	262144	0.500	517	0	-0x1.21024e0000000p-126
+apple-m4	pxfm	j1f	f_j1f	log-uniform	RD	-	262144	1.000	53220	0	0x1.0017b60000000p-23
+apple-m4	pxfm	j1f	f_j1f	log-uniform	RU	-	262144	1.000	52711	0	-0x1.001fce0000000p-23
+apple-m4	pxfm	j1f	f_j1f	log-uniform	RZ	-	262144	1.000	105931	0	0x1.0017b60000000p-23
+apple-m4	pxfm	jincpi	f_jincpi	typical	RN	-	262144	0.500	0	0	0x1.56eddf9ba80f4p-1
+apple-m4	pxfm	jincpi	f_jincpi	typical	RD	-	262144	1.000	0	0	0x1.85da4d7e2b10ap+0
+apple-m4	pxfm	jincpi	f_jincpi	typical	RU	-	262144	1.000	0	0	0x1.8a3d941538d18p-3
+apple-m4	pxfm	jincpi	f_jincpi	typical	RZ	-	262144	1.000	0	0	0x1.19080dbdbb9eep+0
+apple-m4	pxfm	jincpi	f_jincpi	log-uniform	RN	-	262144	0.500	0	0	-0x1.afbcb7a795c00p+325
+apple-m4	pxfm	jincpi	f_jincpi	log-uniform	RD	-	262144	21.919	253050	0	0x1.e7b10ff2b180cp+18
+apple-m4	pxfm	jincpi	f_jincpi	log-uniform	RU	-	262144	30.153	86377	0	-0x1.956ed2018437dp+21
+apple-m4	pxfm	jincpi	f_jincpi	log-uniform	RZ	-	262144	46.913	128079	0	0x1.982d2c2770ff1p+38
+apple-m4	pxfm	jincpif	f_jincpif	typical	RN	-	262144	0.500	0	0	-0x1.0bbab80000000p+0
+apple-m4	pxfm	jincpif	f_jincpif	typical	RD	-	262144	1.000	0	0	-0x1.bdc9360000000p-4
+apple-m4	pxfm	jincpif	f_jincpif	typical	RU	-	262144	1.000	0	0	-0x1.faf4c40000000p-1
+apple-m4	pxfm	jincpif	f_jincpif	typical	RZ	-	262144	1.000	0	0	0x1.89a0300000000p+0
+apple-m4	pxfm	jincpif	f_jincpif	log-uniform	RN	-	262144	0.500	0	0	-0x1.0a74bc0000000p+85
+apple-m4	pxfm	jincpif	f_jincpif	log-uniform	RD	-	262144	1.000	212239	0	0x1.0046540000000p-25
+apple-m4	pxfm	jincpif	f_jincpif	log-uniform	RU	-	262144	1.000	76911	0	-0x1.abf8160000000p+96
+apple-m4	pxfm	jincpif	f_jincpif	log-uniform	RZ	-	262144	1.000	104858	0	0x1.0046540000000p-25
+apple-m4	cephes	k0	k0	typical	RN	-	262144	11.900	213056	0	0x1.75b324d41bbefp+0
+apple-m4	cephes	k0	k0	typical	RD	-	262144	16.537	228227	0	0x1.6a59fc7c192cap+0
+apple-m4	cephes	k0	k0	typical	RU	-	262144	14.892	222934	0	0x1.6916e9be41d06p+0
+apple-m4	cephes	k0	k0	typical	RZ	-	262144	19.612	260261	0	0x1.6bb9643dde8b5p+0
+apple-m4	cephes	k0	k0	log-uniform	RN	-	262144	14.928	31828	0	0x0.0008f7f9f2eebp-1022
+apple-m4	cephes	k0	k0	log-uniform	RD	-	262144	15.072	129929	0	0x0.0008f7f9f2eebp-1022
+apple-m4	cephes	k0	k0	log-uniform	RU	-	262144	14.928	254629	0	0x0.0008f7f9f2eebp-1022
+apple-m4	cephes	k0	k0	log-uniform	RZ	-	262144	16.989	131774	0	0x1.e5d9cf3150701p-1
+apple-m4	gsl	k0	gsl_sf_bessel_K0	typical	RN	-	262144	2.905	105674	0	0x1.000775956e673p+0
+apple-m4	gsl	k0	gsl_sf_bessel_K0	typical	RD	-	262144	4.701	172779	0	0x1.12c085417da51p+0
+apple-m4	gsl	k0	gsl_sf_bessel_K0	typical	RU	-	262144	5.222	162550	0	0x1.627ded0244f34p+0
+apple-m4	gsl	k0	gsl_sf_bessel_K0	typical	RZ	-	262144	5.265	235730	0	0x1.62ea95e6dafb3p+0
+apple-m4	gsl	k0	gsl_sf_bessel_K0	log-uniform	RN	-	262144	1.26e+15	17665	0	0x1.614f3eff9dd94p+9
+apple-m4	gsl	k0	gsl_sf_bessel_K0	log-uniform	RD	-	262144	1.26e+15	20112	0	0x1.614f3eff9dd94p+9
+apple-m4	gsl	k0	gsl_sf_bessel_K0	log-uniform	RU	-	262144	1.26e+15	245399	0	0x1.614f3eff9dd94p+9
+apple-m4	gsl	k0	gsl_sf_bessel_K0	log-uniform	RZ	-	262144	1.26e+15	113705	0	0x1.614f3eff9dd94p+9
+apple-m4	pxfm	k0	f_k0	typical	RN	-	262144	0.500	0	0	0x1.3102ba074c58bp-3
+apple-m4	pxfm	k0	f_k0	typical	RD	-	262144	1.000	133	0	0x1.850cdda6cb4dep-8
+apple-m4	pxfm	k0	f_k0	typical	RU	-	262144	1.000	133	0	0x1.87a86d940110dp-1
+apple-m4	pxfm	k0	f_k0	typical	RZ	-	262144	1.000	129	0	0x1.850cdda6cb4dep-8
+apple-m4	pxfm	k0	f_k0	log-uniform	RN	-	262144	0.500	0	0	0x1.d1cb8f0544372p-1022
+apple-m4	pxfm	k0	f_k0	log-uniform	RD	-	262144	1.000	3	0	0x1.e876d7a6c0086p-589
+apple-m4	pxfm	k0	f_k0	log-uniform	RU	-	262144	1.000	130251	0	0x1.69524f079278cp-347
+apple-m4	pxfm	k0	f_k0	log-uniform	RZ	-	262144	1.000	2	0	0x1.e876d7a6c0086p-589
+apple-m4	cephes	k0e	k0e	typical	RN	-	262144	13.893	214533	0	0x1.75b324d41bbefp+0
+apple-m4	cephes	k0e	k0e	typical	RD	-	262144	19.841	241121	0	0x1.6a59fc7c192cap+0
+apple-m4	cephes	k0e	k0e	typical	RU	-	262144	18.095	236522	0	0x1.6d25fb1346f72p+0
+apple-m4	cephes	k0e	k0e	typical	RZ	-	262144	22.118	260800	0	0x1.6bb9643dde8b5p+0
+apple-m4	cephes	k0e	k0e	log-uniform	RN	-	262144	14.928	94026	0	0x0.0008f7f9f2eebp-1022
+apple-m4	cephes	k0e	k0e	log-uniform	RD	-	262144	15.448	170206	0	0x1.77abc9999d65ap+0
+apple-m4	cephes	k0e	k0e	log-uniform	RU	-	262144	12.928	214156	0	0x0.0008f7f9f2eebp-1022
+apple-m4	cephes	k0e	k0e	log-uniform	RZ	-	262144	18.004	171957	0	0x1.3d1f3a1257239p-2
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	typical	RN	-	262144	3.037	113058	0	0x1.4f43645e3c6b5p-2
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	typical	RD	-	262144	5.286	191602	0	0x1.13e7f2e320ecfp-2
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	typical	RU	-	262144	5.183	190160	0	0x1.9e2097e38880bp-6
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	typical	RZ	-	262144	6.566	203978	0	0x1.0b01d28f08c4fp-2
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	log-uniform	RN	-	262144	2.569	80181	0	0x1.35100686b0e64p-2
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	log-uniform	RD	-	262144	4.682	61355	0	0x1.4e809491eed82p-10
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	log-uniform	RU	-	262144	5.076	165434	0	0x1.e6a9526d61416p-12
+apple-m4	gsl	k0e	gsl_sf_bessel_K0_scaled	log-uniform	RZ	-	262144	5.904	154311	0	0x1.2e5d3384c04bep-2
+apple-m4	pxfm	k0e	f_k0e	typical	RN	-	262144	0.500	0	0	0x1.63a50b6a6bfc0p-1
+apple-m4	pxfm	k0e	f_k0e	typical	RD	-	262144	1.000	141	0	0x1.fd8bafe6d8069p-1
+apple-m4	pxfm	k0e	f_k0e	typical	RU	-	262144	1.000	115	0	0x1.ea3732c869d2ep-1
+apple-m4	pxfm	k0e	f_k0e	typical	RZ	-	262144	1.000	141	0	0x1.fd8bafe6d8069p-1
+apple-m4	pxfm	k0e	f_k0e	log-uniform	RN	-	262144	0.500	0	0	0x1.0f20d66b5dd4ap+703
+apple-m4	pxfm	k0e	f_k0e	log-uniform	RD	-	262144	1.000	195	0	0x1.e876d7a6c0086p-589
+apple-m4	pxfm	k0e	f_k0e	log-uniform	RU	-	262144	1.000	192	0	0x1.69524f079278cp-347
+apple-m4	pxfm	k0e	f_k0e	log-uniform	RZ	-	262144	1.000	195	0	0x1.e876d7a6c0086p-589
+apple-m4	cephes	k0ef	k0ef	typical	RN	-	262144	16.545	216176	0	0x1.636e1a0000000p+0
+apple-m4	cephes	k0ef	k0ef	typical	RD	-	262144	16.614	231029	0	0x1.68c2240000000p+0
+apple-m4	cephes	k0ef	k0ef	typical	RU	-	262144	21.924	252538	0	0x1.76f9340000000p+0
+apple-m4	cephes	k0ef	k0ef	typical	RZ	-	262144	20.183	258792	0	0x1.047ef20000000p-2
+apple-m4	cephes	k0ef	k0ef	log-uniform	RN	-	262144	12.566	156288	0	0x1.77f0c20000000p+0
+apple-m4	cephes	k0ef	k0ef	log-uniform	RD	-	262144	13.590	138619	0	0x1.8b77d00000000p+0
+apple-m4	cephes	k0ef	k0ef	log-uniform	RU	-	262144	17.353	160868	0	0x1.6357d40000000p+0
+apple-m4	cephes	k0ef	k0ef	log-uniform	RZ	-	262144	18.973	253173	0	0x1.3f96a20000000p-2
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	typical	RN	-	262144	0.500	0	0	0x1.0623800000000p-7
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	typical	RD	-	262144	1.000	0	0	0x1.0e37e80000000p-1
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	typical	RU	-	262144	1.000	0	0	0x1.98caac0000000p-3
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	typical	RZ	-	262144	1.000	0	0	0x1.0e37e80000000p-1
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	log-uniform	RN	-	262144	0.500	0	0	0x1.e8fa0e0000000p+44
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	log-uniform	RD	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	log-uniform	RU	-	262144	1.000	0	0	0x1.878e060000000p-125
+apple-m4	gsl	k0ef	gsl_sf_bessel_K0_scaled	log-uniform	RZ	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	pxfm	k0ef	f_k0ef	typical	RN	-	262144	0.500	0	0	0x1.0623800000000p-7
+apple-m4	pxfm	k0ef	f_k0ef	typical	RD	-	262144	1.000	0	0	0x1.0e37e80000000p-1
+apple-m4	pxfm	k0ef	f_k0ef	typical	RU	-	262144	1.000	0	0	0x1.98caac0000000p-3
+apple-m4	pxfm	k0ef	f_k0ef	typical	RZ	-	262144	1.000	0	0	0x1.0e37e80000000p-1
+apple-m4	pxfm	k0ef	f_k0ef	log-uniform	RN	-	262144	0.500	0	0	0x1.e8fa0e0000000p+44
+apple-m4	pxfm	k0ef	f_k0ef	log-uniform	RD	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	pxfm	k0ef	f_k0ef	log-uniform	RU	-	262144	1.000	0	0	0x1.878e060000000p-125
+apple-m4	pxfm	k0ef	f_k0ef	log-uniform	RZ	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	cephes	k0f	k0f	typical	RN	-	262144	15.514	215463	0	0x1.636e1a0000000p+0
+apple-m4	cephes	k0f	k0f	typical	RD	-	262144	14.368	216431	0	0x1.6b6edc0000000p+0
+apple-m4	cephes	k0f	k0f	typical	RU	-	262144	18.371	242429	0	0x1.76f9340000000p+0
+apple-m4	cephes	k0f	k0f	typical	RZ	-	262144	17.101	256484	0	0x1.63490e0000000p+0
+apple-m4	cephes	k0f	k0f	log-uniform	RN	-	262144	10.495	121552	0	0x1.77f0c20000000p+0
+apple-m4	cephes	k0f	k0f	log-uniform	RD	-	262144	11.948	59967	0	0x1.f97a2c0000000p+0
+apple-m4	cephes	k0f	k0f	log-uniform	RU	-	262144	14.636	253423	0	0x1.6357d40000000p+0
+apple-m4	cephes	k0f	k0f	log-uniform	RZ	-	262144	15.738	136637	0	0x1.7ad0180000000p-6
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	typical	RN	-	262144	0.500	0	0	0x1.74992c0000000p-4
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	typical	RD	-	262144	1.000	0	0	0x1.80ed6c0000000p-1
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	typical	RU	-	262144	1.000	0	0	0x1.ee06120000000p-1
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	typical	RZ	-	262144	1.000	0	0	0x1.80ed6c0000000p-1
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	log-uniform	RN	-	262144	0.500	0	0	0x1.9219240000000p-58
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	log-uniform	RD	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	log-uniform	RU	-	262144	1.000	121929	0	0x1.d9f6480000000p+7
+apple-m4	gsl	k0f	gsl_sf_bessel_K0	log-uniform	RZ	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	pxfm	k0f	f_k0f	typical	RN	-	262144	0.500	0	0	0x1.74992c0000000p-4
+apple-m4	pxfm	k0f	f_k0f	typical	RD	-	262144	1.000	0	0	0x1.80ed6c0000000p-1
+apple-m4	pxfm	k0f	f_k0f	typical	RU	-	262144	1.000	0	0	0x1.ee06120000000p-1
+apple-m4	pxfm	k0f	f_k0f	typical	RZ	-	262144	1.000	0	0	0x1.80ed6c0000000p-1
+apple-m4	pxfm	k0f	f_k0f	log-uniform	RN	-	262144	0.500	0	0	0x1.9219240000000p-58
+apple-m4	pxfm	k0f	f_k0f	log-uniform	RD	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	pxfm	k0f	f_k0f	log-uniform	RU	-	262144	1.000	124905	0	0x1.878e060000000p-125
+apple-m4	pxfm	k0f	f_k0f	log-uniform	RZ	-	262144	1.000	0	0	0x1.9c30760000000p-117
+apple-m4	cephes	k1	k1	typical	RN	-	262144	6.621	159438	0	0x1.2abaf846bdb3dp+0
+apple-m4	cephes	k1	k1	typical	RD	-	262144	7.229	232293	0	0x1.3de974a96f6e3p+0
+apple-m4	cephes	k1	k1	typical	RU	-	262144	7.069	224677	0	0x1.75c01233b6ab9p-1
+apple-m4	cephes	k1	k1	typical	RZ	-	262144	5.704	190161	0	0x1.226e1969f9483p+0
+apple-m4	cephes	k1	k1	log-uniform	RN	-	262144	5.031	2218	0	0x1.ae8fcdb35c91cp+0
+apple-m4	cephes	k1	k1	log-uniform	RD	-	262144	6.276	131660	52	0x1.b946a0255d654p+0
+apple-m4	cephes	k1	k1	log-uniform	RU	-	262144	5.536	134645	0	0x1.936230333a414p+0
+apple-m4	cephes	k1	k1	log-uniform	RZ	-	262144	4.852	131416	52	0x1.2d29a1ab221dep+9
+apple-m4	gsl	k1	gsl_sf_bessel_K1	typical	RN	-	262144	3.099	89013	0	0x1.275abb686005bp+0
+apple-m4	gsl	k1	gsl_sf_bessel_K1	typical	RD	-	262144	4.963	146821	0	0x1.22351a74de58dp+0
+apple-m4	gsl	k1	gsl_sf_bessel_K1	typical	RU	-	262144	4.969	159913	0	0x1.261e1b446a8c6p+0
+apple-m4	gsl	k1	gsl_sf_bessel_K1	typical	RZ	-	262144	4.963	154839	0	0x1.22351a74de58dp+0
+apple-m4	gsl	k1	gsl_sf_bessel_K1	log-uniform	RN	-	262144	4.5e+15	1559	264	0x0.7fc3948813b09p-1022
+apple-m4	gsl	k1	gsl_sf_bessel_K1	log-uniform	RD	-	262144	4.5e+15	90448	264	0x0.7fc3948813b09p-1022
+apple-m4	gsl	k1	gsl_sf_bessel_K1	log-uniform	RU	-	262144	4.5e+15	132934	264	0x0.7fc3948813b09p-1022
+apple-m4	gsl	k1	gsl_sf_bessel_K1	log-uniform	RZ	-	262144	4.5e+15	48054	264	0x0.7fc3948813b09p-1022
+apple-m4	pxfm	k1	f_k1	typical	RN	-	262144	0.500	0	0	0x1.0a33b130441dbp+0
+apple-m4	pxfm	k1	f_k1	typical	RD	-	262144	1.000	143	0	0x1.f37876313412bp-5
+apple-m4	pxfm	k1	f_k1	typical	RU	-	262144	1.000	132	0	0x1.241ed8f5eb8c3p-3
+apple-m4	pxfm	k1	f_k1	typical	RZ	-	262144	1.000	136	0	0x1.f37876313412bp-5
+apple-m4	pxfm	k1	f_k1	log-uniform	RN	-	262144	0.500	0	0	0x1.90ab69d908a90p-519
+apple-m4	pxfm	k1	f_k1	log-uniform	RD	-	262144	1.000	4	0	0x1.55bba19874070p-111
+apple-m4	pxfm	k1	f_k1	log-uniform	RU	-	262144	1.000	130252	0	0x1.1ce56158182ebp-246
+apple-m4	pxfm	k1	f_k1	log-uniform	RZ	-	262144	1.000	4	0	0x1.55bba19874070p-111
+apple-m4	cephes	k1e	k1e	typical	RN	-	262144	6.316	168479	0	0x1.d2e09452db2b6p-1
+apple-m4	cephes	k1e	k1e	typical	RD	-	262144	9.253	257070	0	0x1.c2ddbdf58785fp-1
+apple-m4	cephes	k1e	k1e	typical	RU	-	262144	9.342	254441	0	0x1.a4be4dfdce211p-1
+apple-m4	cephes	k1e	k1e	typical	RZ	-	262144	7.126	217204	0	0x1.89b919ba8002cp-1
+apple-m4	cephes	k1e	k1e	log-uniform	RN	-	262144	3.291	86328	0	0x1.ae8fcdb35c91cp+0
+apple-m4	cephes	k1e	k1e	log-uniform	RD	-	262144	7.901	172194	52	0x1.b51cabf464702p-1
+apple-m4	cephes	k1e	k1e	log-uniform	RU	-	262144	7.692	247211	0	0x1.1001b9892ea4bp+0
+apple-m4	cephes	k1e	k1e	log-uniform	RZ	-	262144	6.326	171797	52	0x1.1436949a025d6p-4
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	typical	RN	-	262144	3.032	109234	0	0x1.8461729c1fac6p-1
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	typical	RD	-	262144	5.500	192384	0	0x1.145f67853181dp-4
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	typical	RU	-	262144	5.820	194573	0	0x1.86eab438325cep-1
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	typical	RZ	-	262144	5.305	150860	0	0x1.0daaeff4ef879p-12
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	log-uniform	RN	-	262144	4.5e+15	65332	264	0x0.7fc3948813b09p-1022
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	log-uniform	RD	-	262144	4.5e+15	132633	264	0x0.7fc3948813b09p-1022
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	log-uniform	RU	-	262144	4.5e+15	164461	264	0x0.7fc3948813b09p-1022
+apple-m4	gsl	k1e	gsl_sf_bessel_K1_scaled	log-uniform	RZ	-	262144	4.5e+15	90108	264	0x0.7fc3948813b09p-1022
+apple-m4	pxfm	k1e	f_k1e	typical	RN	-	262144	0.500	0	0	0x1.5ff1f485d9583p+0
+apple-m4	pxfm	k1e	f_k1e	typical	RD	-	262144	1.000	120	0	0x1.afe200145c37bp-2
+apple-m4	pxfm	k1e	f_k1e	typical	RU	-	262144	1.000	123	0	0x1.741d574fd3108p-3
+apple-m4	pxfm	k1e	f_k1e	typical	RZ	-	262144	1.000	120	0	0x1.afe200145c37bp-2
+apple-m4	pxfm	k1e	f_k1e	log-uniform	RN	-	262144	0.500	0	0	0x1.90ab69d908a90p-519
+apple-m4	pxfm	k1e	f_k1e	log-uniform	RD	-	262144	1.000	199	0	0x1.55bba19874070p-111
+apple-m4	pxfm	k1e	f_k1e	log-uniform	RU	-	262144	1.000	188	0	0x1.1ce56158182ebp-246
+apple-m4	pxfm	k1e	f_k1e	log-uniform	RZ	-	262144	1.000	199	0	0x1.55bba19874070p-111
+apple-m4	cephes	k1ef	k1ef	typical	RN	-	262144	5.903	171550	0	0x1.8e27b60000000p+0
+apple-m4	cephes	k1ef	k1ef	typical	RD	-	262144	8.951	251387	0	0x1.d99ddc0000000p-1
+apple-m4	cephes	k1ef	k1ef	typical	RU	-	262144	9.683	257753	0	0x1.bd73fc0000000p-1
+apple-m4	cephes	k1ef	k1ef	typical	RZ	-	262144	6.882	206230	0	0x1.d693180000000p-1
+apple-m4	cephes	k1ef	k1ef	log-uniform	RN	-	262144	4.682	123098	0	0x1.8c4cd00000000p+0
+apple-m4	cephes	k1ef	k1ef	log-uniform	RD	-	262144	8.206	216101	243	0x1.c75b160000000p-1
+apple-m4	cephes	k1ef	k1ef	log-uniform	RU	-	262144	8.783	209855	0	0x1.c3e5540000000p-1
+apple-m4	cephes	k1ef	k1ef	log-uniform	RZ	-	262144	5.784	213887	243	0x1.0c6ef00000000p-6
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	typical	RN	-	262144	0.500	0	0	0x1.597a8a0000000p-5
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	typical	RD	-	262144	1.000	0	0	0x1.74a08c0000000p+0
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	typical	RU	-	262144	1.000	0	0	0x1.64a4ae0000000p-4
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	typical	RZ	-	262144	1.000	0	0	0x1.74a08c0000000p+0
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	log-uniform	RN	-	262144	0.500	0	0	0x1.e8fa0e0000000p+44
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	log-uniform	RD	-	262144	1.000	0	0	0x1.5d00ac0000000p+91
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	log-uniform	RU	-	262144	1.000	0	0	0x1.d0d83c0000000p+111
+apple-m4	gsl	k1ef	gsl_sf_bessel_K1_scaled	log-uniform	RZ	-	262144	1.000	0	0	0x1.5d00ac0000000p+91
+apple-m4	pxfm	k1ef	f_k1ef	typical	RN	-	262144	0.500	0	0	0x1.597a8a0000000p-5
+apple-m4	pxfm	k1ef	f_k1ef	typical	RD	-	262144	1.000	0	0	0x1.74a08c0000000p+0
+apple-m4	pxfm	k1ef	f_k1ef	typical	RU	-	262144	1.000	0	0	0x1.64a4ae0000000p-4
+apple-m4	pxfm	k1ef	f_k1ef	typical	RZ	-	262144	1.000	0	0	0x1.74a08c0000000p+0
+apple-m4	pxfm	k1ef	f_k1ef	log-uniform	RN	-	262144	0.500	0	0	0x1.e8fa0e0000000p+44
+apple-m4	pxfm	k1ef	f_k1ef	log-uniform	RD	-	262144	1.000	0	0	0x1.5d00ac0000000p+91
+apple-m4	pxfm	k1ef	f_k1ef	log-uniform	RU	-	262144	1.000	0	0	0x1.d0d83c0000000p+111
+apple-m4	pxfm	k1ef	f_k1ef	log-uniform	RZ	-	262144	1.000	0	0	0x1.5d00ac0000000p+91
+apple-m4	cephes	k1f	k1f	typical	RN	-	262144	6.302	164686	0	0x1.3f7cd60000000p+0
+apple-m4	cephes	k1f	k1f	typical	RD	-	262144	7.104	215486	0	0x1.2a98220000000p+0
+apple-m4	cephes	k1f	k1f	typical	RU	-	262144	7.560	239309	0	0x1.3d7a0e0000000p+0
+apple-m4	cephes	k1f	k1f	typical	RZ	-	262144	6.355	179548	0	0x1.1ecb520000000p+0
+apple-m4	cephes	k1f	k1f	log-uniform	RN	-	262144	1.7e+07	11237	0	0x1.03c38c0000000p-127
+apple-m4	cephes	k1f	k1f	log-uniform	RD	-	262144	1.7e+07	134655	0	0x1.03c38c0000000p-127
+apple-m4	cephes	k1f	k1f	log-uniform	RU	-	262144	1.7e+07	260895	0	0x1.03c38c0000000p-127
+apple-m4	cephes	k1f	k1f	log-uniform	RZ	-	262144	1.7e+07	131949	0	0x1.03c38c0000000p-127
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	typical	RN	-	262144	0.500	0	0	0x1.b26fa20000000p-1
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	typical	RD	-	262144	1.000	0	0	0x1.6fa9800000000p+0
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	typical	RU	-	262144	1.000	0	0	0x1.4a51960000000p-1
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	typical	RZ	-	262144	1.000	0	0	0x1.6fa9800000000p+0
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	log-uniform	RN	-	262144	0.500	0	0	0x1.5a387c0000000p-83
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	log-uniform	RD	-	262144	1.000	0	0	0x1.e66e0a0000000p-40
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	log-uniform	RU	-	262144	1.000	121929	0	0x1.d9f6480000000p+7
+apple-m4	gsl	k1f	gsl_sf_bessel_K1	log-uniform	RZ	-	262144	1.000	0	0	0x1.e66e0a0000000p-40
+apple-m4	pxfm	k1f	f_k1f	typical	RN	-	262144	0.500	0	0	0x1.b26fa20000000p-1
+apple-m4	pxfm	k1f	f_k1f	typical	RD	-	262144	1.000	0	0	0x1.6fa9800000000p+0
+apple-m4	pxfm	k1f	f_k1f	typical	RU	-	262144	1.000	0	0	0x1.4a51960000000p-1
+apple-m4	pxfm	k1f	f_k1f	typical	RZ	-	262144	1.000	0	0	0x1.6fa9800000000p+0
+apple-m4	pxfm	k1f	f_k1f	log-uniform	RN	-	262144	0.500	0	0	0x1.5a387c0000000p-83
+apple-m4	pxfm	k1f	f_k1f	log-uniform	RD	-	262144	1.000	0	0	0x1.e66e0a0000000p-40
+apple-m4	pxfm	k1f	f_k1f	log-uniform	RU	-	262144	1.000	124905	0	0x1.0551400000000p-29
+apple-m4	pxfm	k1f	f_k1f	log-uniform	RZ	-	262144	1.000	0	0	0x1.e66e0a0000000p-40
+apple-m4	cephes	k2	kn	typical	RN	-	262144	3.475	132848	0	0x1.fc6e5fe1e8c57p-3
+apple-m4	cephes	k2	kn	typical	RD	-	262144	7.486	259502	0	0x1.f371f15b47db8p-2
+apple-m4	cephes	k2	kn	typical	RU	-	262144	7.773	259868	0	0x1.f59aa3f6fdb74p-2
+apple-m4	cephes	k2	kn	typical	RZ	-	262144	7.486	260076	0	0x1.f371f15b47db8p-2
+apple-m4	cephes	k2	kn	log-uniform	RN	-	262144	4.48e+15	99648	0	0x1.feee5c1d0c844p-512
+apple-m4	cephes	k2	kn	log-uniform	RD	-	262144	4.48e+15	66459	0	0x1.feee5c1d0c844p-512
+apple-m4	cephes	k2	kn	log-uniform	RU	-	262144	4.48e+15	262139	0	0x1.feee5c1d0c844p-512
+apple-m4	cephes	k2	kn	log-uniform	RZ	-	262144	4.48e+15	66460	0	0x1.feee5c1d0c844p-512
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	typical	RN	-	262144	15.802	167244	0	0x1.02cc667cd59fep-12
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	typical	RD	-	262144	35.242	262144	0	0x1.05e87b4414216p-11
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	typical	RU	-	262144	26.242	249973	0	0x1.05e87b4414216p-11
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	typical	RZ	-	262144	35.242	262144	0	0x1.05e87b4414216p-11
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	log-uniform	RN	-	262144	8.99e+15	130859	65420	0x1.6a75fd0c8196ep-511
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	log-uniform	RD	-	262144	8.99e+15	131843	65420	0x1.6a75fd0c8196ep-511
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	log-uniform	RU	-	262144	8.99e+15	131450	65420	0x1.6a75fd0c8196ep-511
+apple-m4	gsl	k2	gsl_sf_bessel_Kn	log-uniform	RZ	-	262144	8.99e+15	131841	65420	0x1.6a75fd0c8196ep-511
+apple-m4	cephes	k2f	knf	typical	RN	-	262144	3.347	132184	0	0x1.e4753e0000000p-1
+apple-m4	cephes	k2f	knf	typical	RD	-	262144	7.831	255500	0	0x1.f572e20000000p-2
+apple-m4	cephes	k2f	knf	typical	RU	-	262144	7.866	256641	0	0x1.fffc1c0000000p-2
+apple-m4	cephes	k2f	knf	typical	RZ	-	262144	7.831	257571	0	0x1.f572e20000000p-2
+apple-m4	cephes	k2f	knf	log-uniform	RN	-	262144	5.06e+07	103768	0	0x1.2f4b6a0000000p+3
+apple-m4	cephes	k2f	knf	log-uniform	RD	-	262144	9.52e+07	72174	0	0x1.3136080000000p+3
+apple-m4	cephes	k2f	knf	log-uniform	RU	-	262144	7.9e+07	262056	0	0x1.314b4e0000000p+3
+apple-m4	cephes	k2f	knf	log-uniform	RZ	-	262144	7.79e+07	72188	0	0x1.3136080000000p+3
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	typical	RN	-	262144	0.500	0	0	0x1.ffa51e0000000p-1
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	typical	RD	-	262144	1.000	0	0	0x1.8f82040000000p+0
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	typical	RU	-	262144	1.000	0	0	0x1.91939a0000000p+0
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	typical	RZ	-	262144	1.000	0	0	0x1.8f82040000000p+0
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	log-uniform	RN	-	262144	0.500	0	0	0x1.c9e2720000000p-13
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	log-uniform	RD	-	262144	1.000	0	0	0x1.9be8f40000000p-45
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	log-uniform	RU	-	262144	1.000	0	0	0x1.73e0600000000p+71
+apple-m4	gsl	k2f	gsl_sf_bessel_Kn	log-uniform	RZ	-	262144	1.000	0	0	0x1.9be8f40000000p-45
+apple-m4	pxfm	k2f	f_k2f	typical	RN	-	262144	0.500	0	0	0x1.ffa51e0000000p-1
+apple-m4	pxfm	k2f	f_k2f	typical	RD	-	262144	1.000	0	0	0x1.8f82040000000p+0
+apple-m4	pxfm	k2f	f_k2f	typical	RU	-	262144	1.000	0	0	0x1.91939a0000000p+0
+apple-m4	pxfm	k2f	f_k2f	typical	RZ	-	262144	1.000	0	0	0x1.8f82040000000p+0
+apple-m4	pxfm	k2f	f_k2f	log-uniform	RN	-	262144	0.500	0	0	0x1.c9e2720000000p-13
+apple-m4	pxfm	k2f	f_k2f	log-uniform	RD	-	262144	1.000	0	0	0x1.9be8f40000000p-45
+apple-m4	pxfm	k2f	f_k2f	log-uniform	RU	-	262144	1.000	124905	0	0x1.f9a94c0000000p-7
+apple-m4	pxfm	k2f	f_k2f	log-uniform	RZ	-	262144	1.000	0	0	0x1.9be8f40000000p-45
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	typical	RN	-	262144	59.487	56344	0	-0x1.78b41dfc327eap-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	typical	RD	-	262144	58.487	106075	0	-0x1.78b41dfc327eap-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	typical	RU	-	262144	59.487	105548	0	-0x1.78b41dfc327eap-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	typical	RZ	-	262144	59.487	106120	0	-0x1.78b41dfc327eap-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	log-uniform	RN	-	262144	3.326	3305	0	-0x1.7616001a93279p-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	log-uniform	RD	-	262144	9.674	130273	0	-0x1.7616001a93279p-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	log-uniform	RU	-	262144	10.326	130066	0	-0x1.7616001a93279p-2
+apple-m4	gsl	lambertw0	gsl_sf_lambert_W0	log-uniform	RZ	-	262144	7.674	5720	0	-0x1.7616001a93279p-2
 apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	typical	RN	-	262144	0.500	0	0	0x1.77e1360000000p-1
 apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	typical	RD	-	262144	1.000	0	0	0x1.39bc9a0000000p+0
 apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	typical	RU	-	262144	1.000	0	0	0x1.81c7da0000000p+0
@@ -5367,6 +6443,14 @@ apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	log-uniform	RN	-	262144	0.500	0	0	0x1.
 apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	log-uniform	RD	-	262144	1.000	51512	0	0x1.5b68ac0000000p-80
 apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	log-uniform	RU	-	262144	1.000	0	0	0x1.dd4b1e0000000p+32
 apple-m4	gsl	lambertw0f	gsl_sf_lambert_W0	log-uniform	RZ	-	262144	1.000	0	0	0x1.5b68ac0000000p-80
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	typical	RN	-	262144	144.331	58166	0	-0x1.75a30b9167f88p-2
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	typical	RD	-	262144	144.331	98666	0	-0x1.75a30b9167f88p-2
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	typical	RU	-	262144	145.223	98355	0	-0x1.75a30bf29363ap-2
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	typical	RZ	-	262144	145.331	99318	0	-0x1.75a30b9167f88p-2
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	log-uniform	RN	-	262144	5.25e+05	152314	0	-0x1.c14c5e0d505d9p-41
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	log-uniform	RD	-	262144	5.25e+05	152714	0	-0x1.c14c5e0d505d9p-41
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	log-uniform	RU	-	262144	5.25e+05	153042	0	-0x1.c14c5e0d505d9p-41
+apple-m4	gsl	lambertwm1	gsl_sf_lambert_Wm1	log-uniform	RZ	-	262144	5.25e+05	152697	0	-0x1.c14c5e0d505d9p-41
 apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	typical	RN	-	262144	0.500	0	0	-0x1.04f5900000000p-4
 apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	typical	RD	-	262144	1.000	0	0	-0x1.27f39a0000000p-3
 apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	typical	RU	-	262144	1.000	0	0	-0x1.519a9e0000000p-5
@@ -5375,6 +6459,46 @@ apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	log-uniform	RN	-	262144	0.501	22	0	-
 apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	log-uniform	RD	-	262144	1.000	22	0	-0x1.695ebe0000000p-41
 apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	log-uniform	RU	-	262144	1.000	22	0	-0x1.a77b0a0000000p-105
 apple-m4	gsl	lambertwm1f	gsl_sf_lambert_Wm1	log-uniform	RZ	-	262144	1.000	22	0	-0x1.a77b0a0000000p-105
+apple-m4	cephes	lbeta	lbeta	typical	RN	-	262144	1.22e+05	198002	0	0x1.36784d0adf6dap+0 0x1.af42b93ff2362p-1
+apple-m4	cephes	lbeta	lbeta	typical	RD	-	262144	2.95e+05	249839	0	0x1.82584734f8391p+0 0x1.71b478c92ff76p-1
+apple-m4	cephes	lbeta	lbeta	typical	RU	-	262144	2.72e+05	250837	0	0x1.36784d0adf6dap+0 0x1.af42b93ff2362p-1
+apple-m4	cephes	lbeta	lbeta	typical	RZ	-	262144	2.95e+05	247662	0	0x1.82584734f8391p+0 0x1.71b478c92ff76p-1
+apple-m4	cephes	lbeta	lbeta	log-uniform	RN	-	262144	6.05e+17	135320	2593	0x1.f859f4cf0f037p-7 0x1.aedc20543c144p+393
+apple-m4	cephes	lbeta	lbeta	log-uniform	RD	-	262144	4.29e+301	135531	2488	0x1.d010bacb34915p+1001 0x1.456bf1c792cc8p+0
+apple-m4	cephes	lbeta	lbeta	log-uniform	RU	-	262144	4.49e+307	196179	2593	0x1.3a981d9804f66p+1014 0x1.98a9c7185df68p-9
+apple-m4	cephes	lbeta	lbeta	log-uniform	RZ	-	262144	4.49e+307	135465	2488	0x1.3a981d9804f66p+1014 0x1.98a9c7185df68p-9
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	typical	RN	-	262144	3.418	79436	0	0x1.44916f7989c2bp-1 0x1.5529ffe7f2091p+0
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	typical	RD	-	262144	4.650	91239	0	0x1.4997896220f9dp-1 0x1.5626298f93bd5p+0
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	typical	RU	-	262144	3.909	89268	0	0x1.4939e161ce99bp-1 0x1.4ed9e5544a420p+0
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	typical	RZ	-	262144	5.750	173025	0	0x1.b762e93c193f1p-1 0x1.86dd30f28de23p+0
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	log-uniform	RN	-	262144	2.564	26421	0	0x1.a6486bdae4f26p-6 0x1.e71b5f9520ab9p+650
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	log-uniform	RD	-	262144	3.384	156773	0	0x1.bac015249f0cap+47 0x1.a43c8f38795f1p+874
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	log-uniform	RU	-	262144	3.566	203360	0	0x1.b4ad60f74cef2p+456 0x1.f010c64ef2d0fp+868
+apple-m4	gsl	lbeta	gsl_sf_lnbeta	log-uniform	RZ	-	262144	5.053	259754	0	0x1.dc7df79c5b3a4p+812 0x1.d728497c2a7e0p-6
+apple-m4	pxfm	lbeta	f_lnbeta	typical	RN	-	262144	3e+04	66455	0	0x1.36784d0adf6dap+0 0x1.af42b93ff2362p-1
+apple-m4	pxfm	lbeta	f_lnbeta	typical	RD	-	262144	3e+04	71835	0	0x1.36784d0adf6dap+0 0x1.af42b93ff2362p-1
+apple-m4	pxfm	lbeta	f_lnbeta	typical	RU	-	262144	3e+04	71805	0	0x1.36784d0adf6dap+0 0x1.af42b93ff2362p-1
+apple-m4	pxfm	lbeta	f_lnbeta	typical	RZ	-	262144	3e+04	71838	0	0x1.36784d0adf6dap+0 0x1.af42b93ff2362p-1
+apple-m4	pxfm	lbeta	f_lnbeta	log-uniform	RN	-	262144	3.06e+07	144	0	0x1.17897cfc87a29p-3 0x1.db5e4c890927dp+19
+apple-m4	pxfm	lbeta	f_lnbeta	log-uniform	RD	-	262144	3.06e+07	165	0	0x1.17897cfc87a29p-3 0x1.db5e4c890927dp+19
+apple-m4	pxfm	lbeta	f_lnbeta	log-uniform	RU	-	262144	2.01e+08	2109	0	0x1.17897cfc87a29p-3 0x1.db5e4c890927dp+19
+apple-m4	pxfm	lbeta	f_lnbeta	log-uniform	RZ	-	262144	3.06e+07	165	0	0x1.17897cfc87a29p-3 0x1.db5e4c890927dp+19
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	typical	RN	-	262144	0.500	0	0	0x1.deb3580000000p-1 0x1.67fc140000000p-2
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	typical	RD	-	262144	1.000	0	0	0x1.9cb0560000000p-2 0x1.79e98c0000000p-3
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	typical	RU	-	262144	1.000	0	0	0x1.8cb9ec0000000p+0 0x1.a5240e0000000p-2
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	typical	RZ	-	262144	1.000	0	0	0x1.9cb0560000000p-2 0x1.79e98c0000000p-3
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	log-uniform	RN	-	262144	0.500	0	0	0x1.aa3fb80000000p-107 0x1.bb867e0000000p+1
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	log-uniform	RD	-	262144	1.000	0	0	0x1.e8b4a20000000p+79 0x1.1f283e0000000p-45
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	log-uniform	RU	-	262144	1.000	0	0	0x1.3b6b220000000p+99 0x1.07c7940000000p+71
+apple-m4	gsl	lbetaf	gsl_sf_lnbeta	log-uniform	RZ	-	262144	1.000	0	0	0x1.3b6b220000000p+99 0x1.07c7940000000p+71
+apple-m4	pxfm	lbetaf	f_lnbetaf	typical	RN	-	262144	3.68e+04	66895	0	0x1.8258460000000p+0 0x1.71b4780000000p-1
+apple-m4	pxfm	lbetaf	f_lnbetaf	typical	RD	-	262144	3.68e+04	72131	0	0x1.8258460000000p+0 0x1.71b4780000000p-1
+apple-m4	pxfm	lbetaf	f_lnbetaf	typical	RU	-	262144	3.68e+04	72175	0	0x1.8258460000000p+0 0x1.71b4780000000p-1
+apple-m4	pxfm	lbetaf	f_lnbetaf	typical	RZ	-	262144	3.68e+04	72131	0	0x1.8258460000000p+0 0x1.71b4780000000p-1
+apple-m4	pxfm	lbetaf	f_lnbetaf	log-uniform	RN	-	262144	4.25e+04	2516	0	0x1.c3d69c0000000p+9 0x1.ab73d00000000p-3
+apple-m4	pxfm	lbetaf	f_lnbetaf	log-uniform	RD	-	262144	9.21e+04	2765	0	0x1.9472320000000p+10 0x1.90b0ac0000000p-3
+apple-m4	pxfm	lbetaf	f_lnbetaf	log-uniform	RU	-	262144	1.13e+05	10835	0	0x1.3d06b20000000p+11 0x1.740efc0000000p-3
+apple-m4	pxfm	lbetaf	f_lnbetaf	log-uniform	RZ	-	262144	9.21e+04	2765	0	0x1.9472320000000p+10 0x1.90b0ac0000000p-3
 apple-m4	apple	lgamma	lgamma	typical	RN	-	262144	902.427	120281	0	-0x1.fffb417852021p-1
 apple-m4	apple	lgamma	lgamma	typical	RD	-	262144	1.68e+03	174475	0	-0x1.fff8def88dc8dp-1
 apple-m4	apple	lgamma	lgamma	typical	RU	-	262144	1.3e+03	166275	0	-0x1.fffb417852021p-1
@@ -5881,6 +7005,22 @@ apple-m4	pxfm	log1pf	f_log1pf	log-uniform	RN	-	262144	0.500	0	0	0x1.a0fe3e000000
 apple-m4	pxfm	log1pf	f_log1pf	log-uniform	RD	-	262144	1.000	52373	0	0x1.d0eeee0000000p-126
 apple-m4	pxfm	log1pf	f_log1pf	log-uniform	RU	-	262144	1.000	52458	0	0x1.ffb7160000000p-52
 apple-m4	pxfm	log1pf	f_log1pf	log-uniform	RZ	-	262144	1.000	0	0	0x1.d0eeee0000000p-126
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	typical	RN	-	262144	1.929	75739	0	0x1.15781820f501ap-1
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	typical	RD	-	262144	2.746	95820	0	-0x1.fa45fd8d188bfp-1
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	typical	RU	-	262144	2.758	92306	0	-0x1.ffd9aff5e06f9p-1
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	typical	RZ	-	262144	3.640	144093	0	-0x1.a46bd704deb2cp-2
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	log-uniform	RN	-	262144	1.359	4221	0	-0x1.bcd29a51631bdp-1
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	log-uniform	RD	-	262144	2.147	129383	0	-0x1.cd1d15b8b90afp-1
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	log-uniform	RU	-	262144	2.064	129530	0	-0x1.f7911ad28f303p-1
+apple-m4	gsl	log1pmx	gsl_sf_log1pmx	log-uniform	RZ	-	262144	3.043	35925	0	-0x1.f1c3187b047f2p-2
+apple-m4	pxfm	log1pmx	f_log1pmx	typical	RN	-	262144	0.500	0	0	-0x1.9f645858562a6p-2
+apple-m4	pxfm	log1pmx	f_log1pmx	typical	RD	-	262144	1.000	0	0	-0x1.e5ededb5ffc42p-2
+apple-m4	pxfm	log1pmx	f_log1pmx	typical	RU	-	262144	1.000	0	0	0x1.4fd4bb8809400p-4
+apple-m4	pxfm	log1pmx	f_log1pmx	typical	RZ	-	262144	1.000	0	0	0x1.4fd4bb8809400p-4
+apple-m4	pxfm	log1pmx	f_log1pmx	log-uniform	RN	-	262144	0.500	0	0	0x1.de931ee0ac27dp-263
+apple-m4	pxfm	log1pmx	f_log1pmx	log-uniform	RD	-	262144	1.000	134811	0	0x1.7cc31e3c3182ep-60
+apple-m4	pxfm	log1pmx	f_log1pmx	log-uniform	RU	-	262144	1.000	41242	0	0x1.a2dec89025cc2p+274
+apple-m4	pxfm	log1pmx	f_log1pmx	log-uniform	RZ	-	262144	1.000	41242	0	0x1.a2dec89025cc2p+274
 apple-m4	gsl	log1pmxf	gsl_sf_log1pmx	typical	RN	-	262144	0.500	0	0	-0x1.56beb60000000p-1
 apple-m4	gsl	log1pmxf	gsl_sf_log1pmx	typical	RD	-	262144	1.000	0	0	-0x1.aa085a0000000p-2
 apple-m4	gsl	log1pmxf	gsl_sf_log1pmx	typical	RU	-	262144	1.000	0	0	0x1.d405340000000p-4
@@ -6073,6 +7213,14 @@ apple-m4	pxfm	log2p1f	f_log2p1f	log-uniform	RN	-	262144	0.500	0	0	-0x1.e34740000
 apple-m4	pxfm	log2p1f	f_log2p1f	log-uniform	RD	-	262144	1.000	0	0	0x1.246a8a0000000p+68
 apple-m4	pxfm	log2p1f	f_log2p1f	log-uniform	RU	-	262144	1.000	0	0	0x1.15956c0000000p-126
 apple-m4	pxfm	log2p1f	f_log2p1f	log-uniform	RZ	-	262144	1.000	0	0	0x1.246a8a0000000p+68
+apple-m4	gsl	logcosh	gsl_sf_lncosh	typical	RN	-	262144	2.963	119955	0	-0x1.02563d92a7226p+0
+apple-m4	gsl	logcosh	gsl_sf_lncosh	typical	RD	-	262144	6.267	233206	0	-0x1.6a5cba7beb49cp-2
+apple-m4	gsl	logcosh	gsl_sf_lncosh	typical	RU	-	262144	6.114	232448	0	0x1.6bea5936571e4p-2
+apple-m4	gsl	logcosh	gsl_sf_lncosh	typical	RZ	-	262144	6.267	208531	0	-0x1.6a5cba7beb49cp-2
+apple-m4	gsl	logcosh	gsl_sf_lncosh	log-uniform	RN	-	262144	2.035	2544	0	-0x1.fded50ea73260p-2
+apple-m4	gsl	logcosh	gsl_sf_lncosh	log-uniform	RD	-	262144	4.934	68753	0	0x1.0197c53aa36bdp+0
+apple-m4	gsl	logcosh	gsl_sf_lncosh	log-uniform	RU	-	262144	5.527	67154	0	-0x1.6d8a39888ebddp-2
+apple-m4	gsl	logcosh	gsl_sf_lncosh	log-uniform	RZ	-	262144	4.570	68680	0	-0x1.ed62c19132f1dp-21
 apple-m4	gsl	logcoshf	gsl_sf_lncosh	typical	RN	-	262144	0.500	0	0	0x1.8b8d5e0000000p-2
 apple-m4	gsl	logcoshf	gsl_sf_lncosh	typical	RD	-	262144	1.000	0	0	-0x1.353cbc0000000p+0
 apple-m4	gsl	logcoshf	gsl_sf_lncosh	typical	RU	-	262144	1.000	0	0	-0x1.edc07e0000000p-1
@@ -6385,6 +7533,16 @@ apple-m4	pxfm	powf	f_powf	log-uniform	RN	-	262144	0.500	0	0	0x1.0517480000000p-5
 apple-m4	pxfm	powf	f_powf	log-uniform	RD	-	262144	1.000	0	0	0x1.d3cdf20000000p+114 -0x1.d9c0420000000p-91
 apple-m4	pxfm	powf	f_powf	log-uniform	RU	-	262144	2.000	10389	0	0x1.8bfc960000000p+29 -0x1.d28a780000000p-108
 apple-m4	pxfm	powf	f_powf	log-uniform	RZ	-	262144	1.000	0	0	0x1.d3cdf20000000p+114 -0x1.d9c0420000000p-91
+apple-m4	pxfm	powm1	f_powm1	typical	RN	-	262144	0.500	0	0	0x1.89dbf92cdbfc7p+0 0x1.c0ce6d21f0e92p+1
+apple-m4	pxfm	powm1	f_powm1	typical	RD	-	262144	1.000	1	0	0x1.57828ab06664ap+0 0x1.4386c99bcdec8p+1
+apple-m4	pxfm	powm1	f_powm1	typical	RU	-	262144	1.000	2	0	0x1.64321fecb7b02p-1 -0x1.976eecf2813f2p+1
+apple-m4	pxfm	powm1	f_powm1	typical	RZ	-	262144	1.000	3	0	0x1.57828ab06664ap+0 0x1.4386c99bcdec8p+1
+apple-m4	pxfm	powm1	f_powm1	log-uniform	RN	-	262144	0.500	0	0	0x1.ab8602c027c96p-92 -0x1.b1be061f4409fp-232
+apple-m4	pxfm	powm1	f_powm1	log-uniform	RD	-	262144	1.000	68631	0	0x1.982cd0a0024e3p-289 0x1.e617108d59c95p-963
+apple-m4	pxfm	powm1	f_powm1	log-uniform	RU	-	262144	1.000	68511	0	0x1.263857f7f742cp+320 -0x1.b0bc4d2f06c50p-860
+apple-m4	pxfm	powm1	f_powm1	log-uniform	RZ	-	262144	1.000	131430	0	0x1.263857f7f742cp+320 -0x1.b0bc4d2f06c50p-860
+apple-m4	pxfm	powm1f	f_powm1f	typical	RN	-	262144	0.500	0	0	0x1.7f7d600000000p+0 -0x1.3d7c000000000p+1
+apple-m4	pxfm	powm1f	f_powm1f	log-uniform	RN	-	262144	0.500	0	0	0x1.4ed5640000000p-53 0x1.2a96ce0000000p-24
 apple-m4	cephes	pown	powi	typical	RN	-	262144	3.072	55774	0	0x1.6cd216eea38bbp-1 -4
 apple-m4	cephes	pown	powi	typical	RD	-	262144	5.521	100803	0	0x1.008390f44366bp+0 -4
 apple-m4	cephes	pown	powi	typical	RU	-	262144	5.421	100546	0	0x1.0011a5e7a8ec2p-1 -4
@@ -6397,6 +7555,38 @@ apple-m4	cephes	pownf	powif	typical	RN	-	262144	3.292	55615	0	0x1.6bd16a0000000p
 apple-m4	cephes	pownf	powif	typical	RD	-	262144	5.267	100698	0	0x1.6ac44a0000000p-1 -4
 apple-m4	cephes	pownf	powif	typical	RU	-	262144	5.561	100653	0	0x1.0027660000000p+0 -4
 apple-m4	cephes	pownf	powif	typical	RZ	-	262144	5.267	100698	0	0x1.6ac44a0000000p-1 -4
+apple-m4	pxfm	rcbrt	f_rcbrt	typical	RN	-	262144	0.500	0	0	-0x1.6726a02b16ce0p+0
+apple-m4	pxfm	rcbrt	f_rcbrt	typical	RD	-	262144	1.000	130576	0	0x1.846c802b10b44p-1
+apple-m4	pxfm	rcbrt	f_rcbrt	typical	RU	-	262144	1.000	130576	0	0x1.9a1e9cc2d47fcp-2
+apple-m4	pxfm	rcbrt	f_rcbrt	typical	RZ	-	262144	1.000	0	0	0x1.846c802b10b44p-1
+apple-m4	pxfm	rcbrt	f_rcbrt	log-uniform	RN	-	262144	0.500	0	0	-0x1.c2cd6fe8b7b62p+722
+apple-m4	pxfm	rcbrt	f_rcbrt	log-uniform	RD	-	262144	1.000	130653	0	-0x1.c646b6c2f406bp+269
+apple-m4	pxfm	rcbrt	f_rcbrt	log-uniform	RU	-	262144	1.000	130653	0	-0x1.17fdfcedc04bcp-858
+apple-m4	pxfm	rcbrt	f_rcbrt	log-uniform	RZ	-	262144	1.000	0	0	-0x1.c646b6c2f406bp+269
+apple-m4	pxfm	rcbrtf	f_rcbrtf	typical	RN	-	262144	0.500	0	0	0x1.c6a74e0000000p-2
+apple-m4	pxfm	rcbrtf	f_rcbrtf	typical	RD	-	262144	1.000	130576	0	0x1.f4673e0000000p-1
+apple-m4	pxfm	rcbrtf	f_rcbrtf	typical	RU	-	262144	1.000	130576	0	-0x1.19979a0000000p+0
+apple-m4	pxfm	rcbrtf	f_rcbrtf	typical	RZ	-	262144	1.000	0	0	0x1.f4673e0000000p-1
+apple-m4	pxfm	rcbrtf	f_rcbrtf	log-uniform	RN	-	262144	0.500	0	0	0x1.8518f20000000p-16
+apple-m4	pxfm	rcbrtf	f_rcbrtf	log-uniform	RD	-	262144	1.000	130974	0	0x1.1948dc0000000p+6
+apple-m4	pxfm	rcbrtf	f_rcbrtf	log-uniform	RU	-	262144	1.000	130974	0	0x1.39c99e0000000p+125
+apple-m4	pxfm	rcbrtf	f_rcbrtf	log-uniform	RZ	-	262144	1.000	0	0	0x1.1948dc0000000p+6
+apple-m4	pxfm	rerf	f_rerf	typical	RN	-	262144	0.500	0	0	-0x1.942b15462bb58p-2
+apple-m4	pxfm	rerf	f_rerf	typical	RD	-	262144	1.000	130576	0	0x1.459b3d6ba8c8ep+0
+apple-m4	pxfm	rerf	f_rerf	typical	RU	-	262144	1.000	130576	0	-0x1.085076a1b571ep+0
+apple-m4	pxfm	rerf	f_rerf	typical	RZ	-	262144	1.000	0	0	0x1.459b3d6ba8c8ep+0
+apple-m4	pxfm	rerf	f_rerf	log-uniform	RN	-	262144	0.500	0	0	-0x1.201c834d40fc6p-183
+apple-m4	pxfm	rerf	f_rerf	log-uniform	RD	-	262144	1.000	130648	0	0x1.1d921e46ac47dp-489
+apple-m4	pxfm	rerf	f_rerf	log-uniform	RU	-	262144	1.000	131365	0	0x1.8cdc17ae424f6p-171
+apple-m4	pxfm	rerf	f_rerf	log-uniform	RZ	-	262144	1.000	33	0	0x1.1d921e46ac47dp-489
+apple-m4	pxfm	rerff	f_rerff	typical	RN	-	262144	0.500	0	0	-0x1.c28c400000000p-3
+apple-m4	pxfm	rerff	f_rerff	typical	RD	-	262144	1.000	0	0	-0x1.4e90ee0000000p-1
+apple-m4	pxfm	rerff	f_rerff	typical	RU	-	262144	1.000	0	0	0x1.93dfaa0000000p-6
+apple-m4	pxfm	rerff	f_rerff	typical	RZ	-	262144	1.000	0	0	0x1.8469240000000p-2
+apple-m4	pxfm	rerff	f_rerff	log-uniform	RN	-	262144	0.500	0	0	0x1.7162d40000000p-1
+apple-m4	pxfm	rerff	f_rerff	log-uniform	RD	-	262144	1.000	129488	0	0x1.cc51be0000000p-59
+apple-m4	pxfm	rerff	f_rerff	log-uniform	RU	-	262144	1.000	129488	0	0x1.95fc200000000p-7
+apple-m4	pxfm	rerff	f_rerff	log-uniform	RZ	-	262144	1.000	129488	0	0x1.cc51be0000000p-59
 apple-m4	cephes	rgamma	rgamma	typical	RN	-	262144	3.116	91726	0	-0x1.85c6cc3bc99a8p+0
 apple-m4	cephes	rgamma	rgamma	typical	RD	-	262144	4.900	218128	0	-0x1.e02db337ed5ffp-1
 apple-m4	cephes	rgamma	rgamma	typical	RU	-	262144	5.089	216446	0	-0x1.df078a8e0231ep-1
@@ -6429,6 +7619,38 @@ apple-m4	gsl	rgammaf	gsl_sf_gammainv	log-uniform	RN	-	262144	0.500	0	0	-0x1.5f8c
 apple-m4	gsl	rgammaf	gsl_sf_gammainv	log-uniform	RD	-	262144	1.000	3741	0	0x1.a9630c0000000p-17
 apple-m4	gsl	rgammaf	gsl_sf_gammainv	log-uniform	RU	-	262144	1.000	103973	0	-0x1.b3c0c40000000p-99
 apple-m4	gsl	rgammaf	gsl_sf_gammainv	log-uniform	RZ	-	262144	1.000	46205	0	-0x1.0011340000000p-51
+apple-m4	cephes	riemann_zeta	zetac	typical	RN	-	262144	37.646	203269	0	-0x1.7db0f542b44ffp+0
+apple-m4	cephes	riemann_zeta	zetac	typical	RD	-	262144	67.738	239635	0	-0x1.83914f4638f70p+0
+apple-m4	cephes	riemann_zeta	zetac	typical	RU	-	262144	64.601	233406	0	-0x1.6fc5b3ed9c676p+0
+apple-m4	cephes	riemann_zeta	zetac	typical	RZ	-	262144	70.398	233547	0	-0x1.70b5d0256b2bdp+0
+apple-m4	cephes	riemann_zeta	zetac	log-uniform	RN	-	262144	inf	133428	2721	-0x1.d31e85a86b5c4p+339
+apple-m4	cephes	riemann_zeta	zetac	log-uniform	RD	-	262144	inf	196070	2721	-0x1.d31e85a86b5c4p+339
+apple-m4	cephes	riemann_zeta	zetac	log-uniform	RU	-	262144	inf	261311	2721	-0x1.d31e85a86b5c4p+339
+apple-m4	cephes	riemann_zeta	zetac	log-uniform	RZ	-	262144	inf	134012	2721	-0x1.d31e85a86b5c4p+339
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	typical	RN	-	262144	24.381	194501	0	-0x1.5bc7a437e2e80p-7
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	typical	RD	-	262144	21.004	222965	0	-0x1.e39482315c180p-6
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	typical	RU	-	262144	32.751	205639	0	0x1.0416c5fe97cb2p+0
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	typical	RZ	-	262144	36.162	233264	0	0x1.4f4736cf07652p+0
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	log-uniform	RN	-	262144	4.76e+03	83671	1402	-0x1.ffff40ba90ad8p+4
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	log-uniform	RD	-	262144	8.8e+15	125681	1381	-0x0.017d5dbdd8f04p-1022
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	log-uniform	RU	-	262144	2.31e+04	134112	1402	-0x1.ffff40ba90ad8p+4
+apple-m4	gsl	riemann_zeta	gsl_sf_zeta	log-uniform	RZ	-	262144	8.8e+15	70168	1381	-0x0.017d5dbdd8f04p-1022
+apple-m4	cephes	riemann_zetaf	zetacf	typical	RN	-	262144	1.28e+05	210651	0	-0x1.fbd8400000000p-18
+apple-m4	cephes	riemann_zetaf	zetacf	typical	RD	-	262144	1.28e+05	237200	0	-0x1.fbd8400000000p-18
+apple-m4	cephes	riemann_zetaf	zetacf	typical	RU	-	262144	1.39e+05	236782	0	-0x1.d80ef20000000p-17
+apple-m4	cephes	riemann_zetaf	zetacf	typical	RZ	-	262144	1.28e+05	218217	0	-0x1.fbd8400000000p-18
+apple-m4	cephes	riemann_zetaf	zetacf	log-uniform	RN	-	262144	7.14e+44	141059	8735	-0x1.8bb57a0000000p+127
+apple-m4	cephes	riemann_zetaf	zetacf	log-uniform	RD	-	262144	7.14e+44	196742	8735	-0x1.8bb57a0000000p+127
+apple-m4	cephes	riemann_zetaf	zetacf	log-uniform	RU	-	262144	7.14e+44	258756	8735	-0x1.8bb57a0000000p+127
+apple-m4	cephes	riemann_zetaf	zetacf	log-uniform	RZ	-	262144	7.14e+44	141025	8735	-0x1.8bb57a0000000p+127
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	typical	RN	-	262144	0.500	0	0	0x1.74aed00000000p+0
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	typical	RD	-	262144	1.000	0	0	0x1.eacac20000000p-3
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	typical	RU	-	262144	1.000	0	0	0x1.0afa8c0000000p-5
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	typical	RZ	-	262144	1.000	0	0	0x1.0afa8c0000000p-5
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	log-uniform	RN	-	262144	0.500	4081	4081	0x1.bfa07e0000000p-13
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	log-uniform	RD	-	262144	2.000	78650	4081	-0x1.553fae0000000p-53
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	log-uniform	RU	-	262144	1.000	105870	4081	0x1.a724100000000p+5
+apple-m4	gsl	riemann_zetaf	gsl_sf_zeta	log-uniform	RZ	-	262144	1.000	47004	4081	-0x1.0011340000000p-51
 apple-m4	core-math	rsqrt	rsqrt	typical	RN	-	262144	0.500	0	0	0x1.b631ac7bd79aep-2
 apple-m4	core-math	rsqrt	rsqrt	typical	RD	-	262144	1.000	0	0	0x1.b68c61eb8657dp-1
 apple-m4	core-math	rsqrt	rsqrt	typical	RU	-	262144	1.000	0	0	0x1.306138156919bp-1
@@ -6501,6 +7723,22 @@ apple-m4	pxfm	secf	f_secf	log-uniform	RN	-	262144	0.500	0	0	0x1.6a09640000000p-1
 apple-m4	pxfm	secf	f_secf	log-uniform	RD	-	262144	1.000	0	0	-0x1.f0e16c0000000p+19
 apple-m4	pxfm	secf	f_secf	log-uniform	RU	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
 apple-m4	pxfm	secf	f_secf	log-uniform	RZ	-	262144	1.000	0	0	0x1.ac43fe0000000p+123
+apple-m4	cephes	shi	shichi	typical	RN	-	262144	5.637	167401	0	0x1.e24af252aef34p-1
+apple-m4	cephes	shi	shichi	typical	RD	-	262144	12.616	261953	0	0x1.d8319b085959cp-1
+apple-m4	cephes	shi	shichi	typical	RU	-	262144	15.740	262144	0	0x1.e482a054e93fcp-1
+apple-m4	cephes	shi	shichi	typical	RZ	-	262144	12.616	261794	0	0x1.d8319b085959cp-1
+apple-m4	cephes	shi	shichi	log-uniform	RN	-	262144	1.22e+288	132720	0	-0x1.6117a546b88fep+6
+apple-m4	cephes	shi	shichi	log-uniform	RD	-	262144	1.22e+288	132452	0	-0x1.6117a546b88fep+6
+apple-m4	cephes	shi	shichi	log-uniform	RU	-	262144	1.22e+288	197287	0	-0x1.6117a546b88fep+6
+apple-m4	cephes	shi	shichi	log-uniform	RZ	-	262144	1.22e+288	3602	0	-0x1.6117a546b88fep+6
+apple-m4	gsl	shi	gsl_sf_Shi	typical	RN	-	262144	5.578	132987	0	0x1.217f7ee841070p+0
+apple-m4	gsl	shi	gsl_sf_Shi	typical	RD	-	262144	8.274	178003	0	-0x1.0f90039445f31p+0
+apple-m4	gsl	shi	gsl_sf_Shi	typical	RU	-	262144	4.858	156138	0	-0x1.103cad48af7e6p+0
+apple-m4	gsl	shi	gsl_sf_Shi	typical	RZ	-	262144	5.249	187738	0	0x1.160b81059d140p+0
+apple-m4	gsl	shi	gsl_sf_Shi	log-uniform	RN	-	262144	4.810	132202	130333	0x1.208ea3e9ed1d3p+0
+apple-m4	gsl	shi	gsl_sf_Shi	log-uniform	RD	-	262144	6.473	196804	130333	-0x1.458aa103aef84p+0
+apple-m4	gsl	shi	gsl_sf_Shi	log-uniform	RU	-	262144	3.418	196888	130333	-0x1.589a8dc8cadb3p+0
+apple-m4	gsl	shi	gsl_sf_Shi	log-uniform	RZ	-	262144	6.310	133371	130333	0x1.b01425f4d52a4p+3
 apple-m4	cephes	shif	shichif	typical	RN	-	262144	3.800	139827	0	-0x1.de852e0000000p-1
 apple-m4	cephes	shif	shichif	typical	RD	-	262144	7.937	258169	0	0x1.8fce680000000p+0
 apple-m4	cephes	shif	shichif	typical	RU	-	262144	9.356	262144	0	0x1.d27bfe0000000p-1
@@ -6517,6 +7755,38 @@ apple-m4	gsl	shif	gsl_sf_Shi	log-uniform	RN	-	262144	0.500	121937	121937	0x1.be5
 apple-m4	gsl	shif	gsl_sf_Shi	log-uniform	RD	-	262144	1.000	174650	121937	-0x1.0f45ca0000000p-24
 apple-m4	gsl	shif	gsl_sf_Shi	log-uniform	RU	-	262144	1.000	174140	121937	0x1.0098080000000p-26
 apple-m4	gsl	shif	gsl_sf_Shi	log-uniform	RZ	-	262144	1.000	121937	121937	0x1.ff8fee0000000p+2
+apple-m4	cephes	si	sici	typical	RN	-	262144	2.600	113012	0	-0x1.0f8c52c41b40ap+0
+apple-m4	cephes	si	sici	typical	RD	-	262144	3.733	174037	0	-0x1.0f8ae5045a658p+0
+apple-m4	cephes	si	sici	typical	RU	-	262144	3.619	167446	0	0x1.0eddd68b3f660p+0
+apple-m4	cephes	si	sici	typical	RZ	-	262144	3.647	118199	0	0x1.0fd12ca229216p+0
+apple-m4	cephes	si	sici	log-uniform	RN	-	262144	1.41e+16	67633	0	-0x1.fa2b501c2f788p+29
+apple-m4	cephes	si	sici	log-uniform	RD	-	262144	1.41e+16	133497	0	-0x1.fa2b501c2f788p+29
+apple-m4	cephes	si	sici	log-uniform	RU	-	262144	1.41e+16	194714	0	-0x1.fa2b501c2f788p+29
+apple-m4	cephes	si	sici	log-uniform	RZ	-	262144	1.41e+16	130901	0	-0x1.fa2b501c2f788p+29
+apple-m4	gsl	si	gsl_sf_Si	typical	RN	-	262144	1.788	67593	0	0x1.0ca52045cf144p+0
+apple-m4	gsl	si	gsl_sf_Si	typical	RD	-	262144	1.859	55004	0	0x1.0672ab42d1822p+0
+apple-m4	gsl	si	gsl_sf_Si	typical	RU	-	262144	2.006	63126	0	0x1.01abf3927636ap+0
+apple-m4	gsl	si	gsl_sf_Si	typical	RZ	-	262144	2.644	154978	0	0x1.0aca90a8736f2p+0
+apple-m4	gsl	si	gsl_sf_Si	log-uniform	RN	-	262144	1.738	2959	0	0x1.f14c3841e6c63p+1
+apple-m4	gsl	si	gsl_sf_Si	log-uniform	RD	-	262144	2.276	170812	0	0x1.0d1019fc66082p+489
+apple-m4	gsl	si	gsl_sf_Si	log-uniform	RU	-	262144	2.294	138178	0	0x1.c59c3356995e4p+1
+apple-m4	gsl	si	gsl_sf_Si	log-uniform	RZ	-	262144	2.658	210971	0	0x1.fb7ce34338554p-3
+apple-m4	cephes	sif	sicif	typical	RN	-	262144	2.589	112289	0	0x1.103d580000000p+0
+apple-m4	cephes	sif	sicif	typical	RD	-	262144	3.495	169674	0	-0x1.0d30180000000p+0
+apple-m4	cephes	sif	sicif	typical	RU	-	262144	3.797	171534	0	-0x1.0e892a0000000p+0
+apple-m4	cephes	sif	sicif	typical	RZ	-	262144	3.462	115756	0	-0x1.035d8a0000000p-1
+apple-m4	cephes	sif	sicif	log-uniform	RN	-	262144	2.64e+07	65180	0	-0x1.de81700000000p+29
+apple-m4	cephes	sif	sicif	log-uniform	RD	-	262144	2.64e+07	182341	0	-0x1.de81700000000p+29
+apple-m4	cephes	sif	sicif	log-uniform	RU	-	262144	2.64e+07	137847	0	-0x1.de81700000000p+29
+apple-m4	cephes	sif	sicif	log-uniform	RZ	-	262144	2.64e+07	176953	0	-0x1.de81700000000p+29
+apple-m4	gsl	sif	gsl_sf_Si	typical	RN	-	262144	0.500	0	0	-0x1.d5efb60000000p-1
+apple-m4	gsl	sif	gsl_sf_Si	typical	RD	-	262144	1.000	0	0	-0x1.1585f40000000p+0
+apple-m4	gsl	sif	gsl_sf_Si	typical	RU	-	262144	1.000	0	0	-0x1.d199340000000p-3
+apple-m4	gsl	sif	gsl_sf_Si	typical	RZ	-	262144	1.000	0	0	-0x1.d199340000000p-3
+apple-m4	gsl	sif	gsl_sf_Si	log-uniform	RN	-	262144	0.500	0	0	0x1.e87e9c0000000p+24
+apple-m4	gsl	sif	gsl_sf_Si	log-uniform	RD	-	262144	1.000	52710	0	0x1.0046540000000p-25
+apple-m4	gsl	sif	gsl_sf_Si	log-uniform	RU	-	262144	1.000	52148	0	-0x1.009d5a0000000p-25
+apple-m4	gsl	sif	gsl_sf_Si	log-uniform	RZ	-	262144	1.000	103878	0	0x1.0098080000000p-26
 apple-m4	apple	sin	sin	typical	RN	-	262144	0.838	8911	0	-0x1.b0ba9cf98b099p-1
 apple-m4	apple	sin	sin	typical	RD	-	262144	1.262	69029	0	0x1.a950c89945cb4p-1
 apple-m4	apple	sin	sin	typical	RU	-	262144	1.303	71340	0	-0x1.997b618c72cbcp-1
@@ -6605,6 +7875,262 @@ apple-m4	pxfm	sincf	f_sincf	log-uniform	RN	-	262144	0.500	0	0	-0x1.df21080000000
 apple-m4	pxfm	sincf	f_sincf	log-uniform	RD	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
 apple-m4	pxfm	sincf	f_sincf	log-uniform	RU	-	262144	1.000	0	0	0x1.8aceb20000000p+111
 apple-m4	pxfm	sincf	f_sincf	log-uniform	RZ	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	apple	sincos	__sincos_stret	typical	RN	sin	262144	0.838	9437	0	-0x1.b0ba9cf98b099p-1
+apple-m4	apple	sincos	__sincos_stret	typical	RN	cos	262144	0.866	10787	0	-0x1.90bd686a52288p-1
+apple-m4	apple	sincos	__sincos_stret	typical	RD	sin	262144	1.262	69029	0	0x1.a950c89945cb4p-1
+apple-m4	apple	sincos	__sincos_stret	typical	RD	cos	262144	1.256	71412	0	-0x1.909f750a7859fp-1
+apple-m4	apple	sincos	__sincos_stret	typical	RU	sin	262144	1.303	71340	0	-0x1.997b618c72cbcp-1
+apple-m4	apple	sincos	__sincos_stret	typical	RU	cos	262144	1.281	68708	0	-0x1.8f1a08cd69882p-1
+apple-m4	apple	sincos	__sincos_stret	typical	RZ	sin	262144	1.000	30214	0	-0x1.6d0f2d9c1f880p-7
+apple-m4	apple	sincos	__sincos_stret	typical	RZ	cos	262144	1.000	36122	0	-0x1.fd655615d0500p-8
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RN	sin	262144	0.845	5329	0	-0x1.e2534b12b26b4p+695
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RN	cos	262144	0.871	5361	0	0x1.06e1c006c1d4bp+791
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RD	sin	262144	1.206	97142	0	0x1.26d9ab4cf1d89p+54
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RD	cos	262144	1.239	128272	0	-0x1.00c10cb7ff146p+663
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RU	sin	262144	1.239	97487	0	-0x1.bce85bb7dc7e5p+47
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RU	cos	262144	1.262	66512	0	0x1.f27ea929068a7p+212
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RZ	sin	262144	1.000	103244	0	-0x1.8e721ca81c257p-146
+apple-m4	apple	sincos	__sincos_stret	log-uniform	RZ	cos	262144	1.000	80121	0	0x1.d969c599e6684p+311
+apple-m4	core-math	sincos	sincos	typical	RN	sin	262144	0.500	0	0	0x1.1b09166599976p+0
+apple-m4	core-math	sincos	sincos	typical	RN	cos	262144	0.500	0	0	-0x1.6e27c9d61f0c8p+0
+apple-m4	core-math	sincos	sincos	typical	RD	sin	262144	1.000	0	0	-0x1.4ac693724ac8dp-1
+apple-m4	core-math	sincos	sincos	typical	RD	cos	262144	1.000	0	0	-0x1.89bd65eb7711cp-1
+apple-m4	core-math	sincos	sincos	typical	RU	sin	262144	1.000	0	0	-0x1.52f1ede5e7042p+0
+apple-m4	core-math	sincos	sincos	typical	RU	cos	262144	1.000	0	0	0x1.06fba6a3ef8ccp+0
+apple-m4	core-math	sincos	sincos	typical	RZ	sin	262144	1.000	0	0	-0x1.52f1ede5e7042p+0
+apple-m4	core-math	sincos	sincos	typical	RZ	cos	262144	1.000	0	0	-0x1.89bd65eb7711cp-1
+apple-m4	core-math	sincos	sincos	log-uniform	RN	sin	262144	0.500	0	0	0x1.45786c9465404p+118
+apple-m4	core-math	sincos	sincos	log-uniform	RN	cos	262144	0.500	0	0	0x1.a70aee65612dep+335
+apple-m4	core-math	sincos	sincos	log-uniform	RD	sin	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	core-math	sincos	sincos	log-uniform	RD	cos	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	core-math	sincos	sincos	log-uniform	RU	sin	262144	1.000	0	0	-0x1.e796f11bd36f4p-797
+apple-m4	core-math	sincos	sincos	log-uniform	RU	cos	262144	1.000	0	0	-0x1.ea34d24d236f1p+559
+apple-m4	core-math	sincos	sincos	log-uniform	RZ	sin	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	core-math	sincos	sincos	log-uniform	RZ	cos	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	glibc	sincos	sincos	typical	RN	sin	262144	0.515	368	0	0x1.e8974b547be98p-3
+apple-m4	glibc	sincos	sincos	typical	RN	cos	262144	0.514	344	0	-0x1.6d3d2b90906c4p+0
+apple-m4	glibc	sincos	sincos	typical	RD	sin	262144	0.515	131224	0	0x1.e8974b547be98p-3
+apple-m4	glibc	sincos	sincos	typical	RD	cos	262144	0.514	131084	0	-0x1.6d3d2b90906c4p+0
+apple-m4	glibc	sincos	sincos	typical	RU	sin	262144	0.515	130920	0	0x1.e8974b547be98p-3
+apple-m4	glibc	sincos	sincos	typical	RU	cos	262144	0.514	131060	0	-0x1.6d3d2b90906c4p+0
+apple-m4	glibc	sincos	sincos	typical	RZ	sin	262144	0.515	131120	0	0x1.e8974b547be98p-3
+apple-m4	glibc	sincos	sincos	typical	RZ	cos	262144	0.514	131084	0	-0x1.6d3d2b90906c4p+0
+apple-m4	glibc	sincos	sincos	log-uniform	RN	sin	262144	0.514	167	0	0x1.20c9b3cfa9cb5p+171
+apple-m4	glibc	sincos	sincos	log-uniform	RN	cos	262144	0.514	189	0	0x1.5bf1cf775ceddp+98
+apple-m4	glibc	sincos	sincos	log-uniform	RD	sin	262144	0.514	131073	0	0x1.20c9b3cfa9cb5p+171
+apple-m4	glibc	sincos	sincos	log-uniform	RD	cos	262144	0.514	194893	0	0x1.5bf1cf775ceddp+98
+apple-m4	glibc	sincos	sincos	log-uniform	RU	sin	262144	0.514	131071	0	0x1.20c9b3cfa9cb5p+171
+apple-m4	glibc	sincos	sincos	log-uniform	RU	cos	262144	0.514	67251	0	0x1.5bf1cf775ceddp+98
+apple-m4	glibc	sincos	sincos	log-uniform	RZ	sin	262144	0.514	194549	0	0x1.20c9b3cfa9cb5p+171
+apple-m4	glibc	sincos	sincos	log-uniform	RZ	cos	262144	0.514	194503	0	0x1.5bf1cf775ceddp+98
+apple-m4	llvm-libc	sincos	sincos	typical	RN	sin	262144	0.500	0	0	0x1.1b09166599976p+0
+apple-m4	llvm-libc	sincos	sincos	typical	RN	cos	262144	0.500	0	0	-0x1.6e27c9d61f0c8p+0
+apple-m4	llvm-libc	sincos	sincos	typical	RD	sin	262144	1.000	0	0	-0x1.4ac693724ac8dp-1
+apple-m4	llvm-libc	sincos	sincos	typical	RD	cos	262144	1.000	0	0	-0x1.89bd65eb7711cp-1
+apple-m4	llvm-libc	sincos	sincos	typical	RU	sin	262144	1.000	0	0	-0x1.52f1ede5e7042p+0
+apple-m4	llvm-libc	sincos	sincos	typical	RU	cos	262144	1.000	0	0	0x1.06fba6a3ef8ccp+0
+apple-m4	llvm-libc	sincos	sincos	typical	RZ	sin	262144	1.000	0	0	-0x1.52f1ede5e7042p+0
+apple-m4	llvm-libc	sincos	sincos	typical	RZ	cos	262144	1.000	0	0	-0x1.89bd65eb7711cp-1
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RN	sin	262144	0.500	0	0	0x1.45786c9465404p+118
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RN	cos	262144	0.500	0	0	0x1.a70aee65612dep+335
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RD	sin	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RD	cos	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RU	sin	262144	1.000	0	0	-0x1.e796f11bd36f4p-797
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RU	cos	262144	1.000	0	0	-0x1.ea34d24d236f1p+559
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RZ	sin	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	llvm-libc	sincos	sincos	log-uniform	RZ	cos	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	musl	sincos	sincos	typical	RN	sin	262144	0.766	8260	0	-0x1.9d764abb054f0p-1
+apple-m4	musl	sincos	sincos	typical	RN	cos	262144	0.743	8261	0	-0x1.8b6b3842ce745p-1
+apple-m4	musl	sincos	sincos	typical	RD	sin	262144	1.112	69916	0	0x1.8738c4b162e28p-1
+apple-m4	musl	sincos	sincos	typical	RD	cos	262144	1.102	77127	0	0x1.b0b18f7bfe428p-1
+apple-m4	musl	sincos	sincos	typical	RU	sin	262144	1.084	69942	0	-0x1.8814d69ce91bep-1
+apple-m4	musl	sincos	sincos	typical	RU	cos	262144	1.096	76286	0	0x1.a52c4111d3150p-1
+apple-m4	musl	sincos	sincos	typical	RZ	sin	262144	1.072	19363	0	0x1.a68d245df9c6cp-1
+apple-m4	musl	sincos	sincos	typical	RZ	cos	262144	1.023	20368	0	0x1.8b1bbb10f9164p-1
+apple-m4	musl	sincos	sincos	log-uniform	RN	sin	262144	0.776	4085	0	-0x1.1948012ea66fep+804
+apple-m4	musl	sincos	sincos	log-uniform	RN	cos	262144	0.792	4155	0	0x1.c7850f081fb63p+862
+apple-m4	musl	sincos	sincos	log-uniform	RD	sin	262144	1.080	129489	0	-0x1.3f0065622c305p+867
+apple-m4	musl	sincos	sincos	log-uniform	RD	cos	262144	1.128	193262	0	-0x1.15d43f178351ap+850
+apple-m4	musl	sincos	sincos	log-uniform	RU	sin	262144	1.115	129355	0	0x1.6f80553ec3fdbp+206
+apple-m4	musl	sincos	sincos	log-uniform	RU	cos	262144	1.091	65975	0	0x1.2547768b7e431p+445
+apple-m4	musl	sincos	sincos	log-uniform	RZ	sin	262144	1.080	136775	0	-0x1.3f0065622c305p+867
+apple-m4	musl	sincos	sincos	log-uniform	RZ	cos	262144	1.081	136747	0	0x1.2c37a9f0779e5p+394
+apple-m4	pxfm	sincos	f_sincos	typical	RN	sin	262144	0.500	0	0	0x1.1b09166599976p+0
+apple-m4	pxfm	sincos	f_sincos	typical	RN	cos	262144	0.500	0	0	-0x1.6e27c9d61f0c8p+0
+apple-m4	pxfm	sincos	f_sincos	typical	RD	sin	262144	1.000	0	0	-0x1.4ac693724ac8dp-1
+apple-m4	pxfm	sincos	f_sincos	typical	RD	cos	262144	1.000	0	0	-0x1.89bd65eb7711cp-1
+apple-m4	pxfm	sincos	f_sincos	typical	RU	sin	262144	1.000	0	0	-0x1.52f1ede5e7042p+0
+apple-m4	pxfm	sincos	f_sincos	typical	RU	cos	262144	1.000	0	0	0x1.06fba6a3ef8ccp+0
+apple-m4	pxfm	sincos	f_sincos	typical	RZ	sin	262144	1.000	0	0	-0x1.52f1ede5e7042p+0
+apple-m4	pxfm	sincos	f_sincos	typical	RZ	cos	262144	1.000	0	0	-0x1.89bd65eb7711cp-1
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RN	sin	262144	0.500	0	0	0x1.45786c9465404p+118
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RN	cos	262144	0.500	0	0	0x1.a70aee65612dep+335
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RD	sin	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RD	cos	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RU	sin	262144	1.000	0	0	-0x1.e796f11bd36f4p-797
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RU	cos	262144	1.000	0	0	-0x1.ea34d24d236f1p+559
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RZ	sin	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	pxfm	sincos	f_sincos	log-uniform	RZ	cos	262144	1.000	0	0	0x1.a2dec89025cc2p-750
+apple-m4	apple	sincosf	__sincosf_stret	typical	RN	sin	262144	0.501	71	0	0x1.ab7e4c0000000p-1
+apple-m4	apple	sincosf	__sincosf_stret	typical	RN	cos	262144	0.501	80	0	-0x1.dcd8b80000000p-3
+apple-m4	apple	sincosf	__sincosf_stret	typical	RD	sin	262144	1.113	65317	0	-0x1.c23d360000000p-13
+apple-m4	apple	sincosf	__sincosf_stret	typical	RD	cos	262144	1.001	66185	0	-0x1.bae58a0000000p-2
+apple-m4	apple	sincosf	__sincosf_stret	typical	RU	sin	262144	1.148	65316	0	0x1.ec76280000000p-13
+apple-m4	apple	sincosf	__sincosf_stret	typical	RU	cos	262144	1.001	66185	0	-0x1.e7f87e0000000p-3
+apple-m4	apple	sincosf	__sincosf_stret	typical	RZ	sin	262144	1.001	110	0	-0x1.8c72680000000p+0
+apple-m4	apple	sincosf	__sincosf_stret	typical	RZ	cos	262144	1.001	73	0	-0x1.bae58a0000000p-2
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RN	sin	262144	0.501	40	0	0x1.aa5ec00000000p+80
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RN	cos	262144	0.533	56	0	-0x1.ec50c40000000p+80
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RD	sin	262144	1.167	184564	0	-0x1.ffedee0000000p-13
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RD	cos	262144	1.001	66126	0	-0x1.5a7a1e0000000p+124
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RU	sin	262144	1.166	184564	0	0x1.ff5aa40000000p-13
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RU	cos	262144	1.001	66121	0	-0x1.6823ac0000000p+125
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RZ	sin	262144	1.001	118201	0	0x1.2063900000000p+41
+apple-m4	apple	sincosf	__sincosf_stret	log-uniform	RZ	cos	262144	1.001	38	0	-0x1.5a7a1e0000000p+124
+apple-m4	core-math	sincosf	sincosf	typical	RN	sin	262144	0.500	0	0	-0x1.57cf2a0000000p-1
+apple-m4	core-math	sincosf	sincosf	typical	RN	cos	262144	0.500	0	0	0x1.9493ba0000000p-1
+apple-m4	core-math	sincosf	sincosf	typical	RD	sin	262144	1.000	0	0	-0x1.3eedc80000000p+0
+apple-m4	core-math	sincosf	sincosf	typical	RD	cos	262144	1.000	0	0	0x1.1aa5220000000p+0
+apple-m4	core-math	sincosf	sincosf	typical	RU	sin	262144	1.000	0	0	0x1.e83ad80000000p-2
+apple-m4	core-math	sincosf	sincosf	typical	RU	cos	262144	1.000	0	0	0x1.11bc960000000p+0
+apple-m4	core-math	sincosf	sincosf	typical	RZ	sin	262144	1.000	0	0	-0x1.0d75c00000000p-1
+apple-m4	core-math	sincosf	sincosf	typical	RZ	cos	262144	1.000	0	0	0x1.1aa5220000000p+0
+apple-m4	core-math	sincosf	sincosf	log-uniform	RN	sin	262144	0.500	0	0	-0x1.5d564c0000000p+117
+apple-m4	core-math	sincosf	sincosf	log-uniform	RN	cos	262144	0.500	0	0	0x1.50538c0000000p+53
+apple-m4	core-math	sincosf	sincosf	log-uniform	RD	sin	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	core-math	sincosf	sincosf	log-uniform	RD	cos	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	core-math	sincosf	sincosf	log-uniform	RU	sin	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	core-math	sincosf	sincosf	log-uniform	RU	cos	262144	1.000	0	0	0x1.6a09640000000p-12
+apple-m4	core-math	sincosf	sincosf	log-uniform	RZ	sin	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	core-math	sincosf	sincosf	log-uniform	RZ	cos	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	glibc	sincosf	sincosf	typical	RN	sin	262144	0.558	3346	0	-0x1.0965d40000000p-1
+apple-m4	glibc	sincosf	sincosf	typical	RN	cos	262144	0.560	3408	0	0x1.0c8a620000000p+0
+apple-m4	glibc	sincosf	sincosf	typical	RD	sin	262144	1.059	3388	0	-0x1.fb7e6a0000000p-3
+apple-m4	glibc	sincosf	sincosf	typical	RD	cos	262144	1.058	3509	0	-0x1.0cc0920000000p+0
+apple-m4	glibc	sincosf	sincosf	typical	RU	sin	262144	1.059	3384	0	-0x1.0bd3de0000000p-1
+apple-m4	glibc	sincosf	sincosf	typical	RU	cos	262144	1.058	3467	0	0x1.533c9a0000000p+0
+apple-m4	glibc	sincosf	sincosf	typical	RZ	sin	262144	1.059	3407	0	-0x1.0bd3de0000000p-1
+apple-m4	glibc	sincosf	sincosf	typical	RZ	cos	262144	1.058	3509	0	-0x1.0cc0920000000p+0
+apple-m4	glibc	sincosf	sincosf	log-uniform	RN	sin	262144	0.560	1801	0	0x1.07c6dc0000000p+38
+apple-m4	glibc	sincosf	sincosf	log-uniform	RN	cos	262144	0.560	1727	0	0x1.b3a5ba0000000p+3
+apple-m4	glibc	sincosf	sincosf	log-uniform	RD	sin	262144	1.058	61064	0	-0x1.8c929c0000000p+25
+apple-m4	glibc	sincosf	sincosf	log-uniform	RD	cos	262144	1.059	119851	0	-0x1.ea05660000000p+38
+apple-m4	glibc	sincosf	sincosf	log-uniform	RU	sin	262144	1.059	60617	0	0x1.417b520000000p+7
+apple-m4	glibc	sincosf	sincosf	log-uniform	RU	cos	262144	1.058	1682	0	-0x1.9cebaa0000000p+82
+apple-m4	glibc	sincosf	sincosf	log-uniform	RZ	sin	262144	1.059	119925	0	0x1.417b520000000p+7
+apple-m4	glibc	sincosf	sincosf	log-uniform	RZ	cos	262144	1.059	119851	0	-0x1.ea05660000000p+38
+apple-m4	llvm-libc	sincosf	sincosf	typical	RN	sin	262144	0.500	0	0	-0x1.57cf2a0000000p-1
+apple-m4	llvm-libc	sincosf	sincosf	typical	RN	cos	262144	0.500	0	0	0x1.9493ba0000000p-1
+apple-m4	llvm-libc	sincosf	sincosf	typical	RD	sin	262144	1.000	0	0	-0x1.3eedc80000000p+0
+apple-m4	llvm-libc	sincosf	sincosf	typical	RD	cos	262144	1.000	0	0	0x1.1aa5220000000p+0
+apple-m4	llvm-libc	sincosf	sincosf	typical	RU	sin	262144	1.000	0	0	0x1.e83ad80000000p-2
+apple-m4	llvm-libc	sincosf	sincosf	typical	RU	cos	262144	1.000	0	0	0x1.11bc960000000p+0
+apple-m4	llvm-libc	sincosf	sincosf	typical	RZ	sin	262144	1.000	0	0	-0x1.0d75c00000000p-1
+apple-m4	llvm-libc	sincosf	sincosf	typical	RZ	cos	262144	1.000	0	0	0x1.1aa5220000000p+0
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RN	sin	262144	0.500	0	0	-0x1.5d564c0000000p+117
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RN	cos	262144	0.500	0	0	0x1.50538c0000000p+53
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RD	sin	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RD	cos	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RU	sin	262144	1.000	0	0	-0x1.b3c0c40000000p-99
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RU	cos	262144	1.000	0	0	0x1.6a09640000000p-12
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RZ	sin	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	llvm-libc	sincosf	sincosf	log-uniform	RZ	cos	262144	1.000	0	0	0x1.ed06ae0000000p-40
+apple-m4	musl	sincosf	sincosf	typical	RN	sin	262144	0.501	72	0	0x1.5997080000000p+0
+apple-m4	musl	sincosf	sincosf	typical	RN	cos	262144	0.501	92	0	0x1.ab960e0000000p-3
+apple-m4	musl	sincosf	sincosf	typical	RD	sin	262144	1.001	65307	0	-0x1.1bc37c0000000p+0
+apple-m4	musl	sincosf	sincosf	typical	RD	cos	262144	1.001	116	0	0x1.daebca0000000p-2
+apple-m4	musl	sincosf	sincosf	typical	RU	sin	262144	1.001	65305	0	0x1.5b62140000000p+0
+apple-m4	musl	sincosf	sincosf	typical	RU	cos	262144	1.001	74	0	-0x1.e7f87e0000000p-3
+apple-m4	musl	sincosf	sincosf	typical	RZ	sin	262144	1.001	122	0	-0x1.1bc37c0000000p+0
+apple-m4	musl	sincosf	sincosf	typical	RZ	cos	262144	1.001	116	0	0x1.daebca0000000p-2
+apple-m4	musl	sincosf	sincosf	log-uniform	RN	sin	262144	0.501	46	0	0x1.eeb9d40000000p+124
+apple-m4	musl	sincosf	sincosf	log-uniform	RN	cos	262144	0.501	40	0	0x1.1d2f7c0000000p+88
+apple-m4	musl	sincosf	sincosf	log-uniform	RD	sin	262144	1.001	125665	0	0x1.2063900000000p+41
+apple-m4	musl	sincosf	sincosf	log-uniform	RD	cos	262144	1.001	183391	0	0x1.7594920000000p+112
+apple-m4	musl	sincosf	sincosf	log-uniform	RU	sin	262144	1.001	125224	0	0x1.5e15c20000000p+74
+apple-m4	musl	sincosf	sincosf	log-uniform	RU	cos	262144	1.001	65221	0	-0x1.9083420000000p+52
+apple-m4	musl	sincosf	sincosf	log-uniform	RZ	sin	262144	1.001	118203	0	0x1.2063900000000p+41
+apple-m4	musl	sincosf	sincosf	log-uniform	RZ	cos	262144	1.001	118203	0	0x1.7594920000000p+112
+apple-m4	pxfm	sincosf	f_sincosf	typical	RN	sin	262144	0.500	0	0	-0x1.57cf2a0000000p-1
+apple-m4	pxfm	sincosf	f_sincosf	typical	RN	cos	262144	0.500	0	0	0x1.9493ba0000000p-1
+apple-m4	pxfm	sincosf	f_sincosf	typical	RD	sin	262144	1.000	23	0	-0x1.3eedc80000000p+0
+apple-m4	pxfm	sincosf	f_sincosf	typical	RD	cos	262144	1.000	42	0	0x1.1aa5220000000p+0
+apple-m4	pxfm	sincosf	f_sincosf	typical	RU	sin	262144	1.000	19	0	0x1.e83ad80000000p-2
+apple-m4	pxfm	sincosf	f_sincosf	typical	RU	cos	262144	1.000	0	0	0x1.11bc960000000p+0
+apple-m4	pxfm	sincosf	f_sincosf	typical	RZ	sin	262144	1.000	42	0	-0x1.0d75c00000000p-1
+apple-m4	pxfm	sincosf	f_sincosf	typical	RZ	cos	262144	1.000	42	0	0x1.1aa5220000000p+0
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RN	sin	262144	0.500	0	0	-0x1.5d564c0000000p+117
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RN	cos	262144	0.500	0	0	0x1.50538c0000000p+53
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RD	sin	262144	1.000	59308	0	-0x1.e1d1820000000p+39
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RD	cos	262144	1.000	118169	0	0x1.7600020000000p+26
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RU	sin	262144	1.000	58861	0	-0x1.ff4e540000000p+48
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RU	cos	262144	1.000	0	0	0x1.6a09640000000p-12
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RZ	sin	262144	1.000	118169	0	-0x1.ff4e540000000p+48
+apple-m4	pxfm	sincosf	f_sincosf	log-uniform	RZ	cos	262144	1.000	118169	0	-0x1.0bb52e0000000p+111
+apple-m4	apple	sincospi	__sincospi_stret	typical	RN	sin	262144	1.450	44708	0	-0x1.146889643c6e1p+0
+apple-m4	apple	sincospi	__sincospi_stret	typical	RN	cos	262144	1.457	47837	0	-0x1.559f1f3f4ab42p+0
+apple-m4	apple	sincospi	__sincospi_stret	typical	RD	sin	262144	2.580	154006	0	0x1.50d7df0a21a40p-3
+apple-m4	apple	sincospi	__sincospi_stret	typical	RD	cos	262144	2.597	178732	0	-0x1.555823f37af76p+0
+apple-m4	apple	sincospi	__sincospi_stret	typical	RU	sin	262144	1.999	157155	0	0x1.5334240f339a8p-3
+apple-m4	apple	sincospi	__sincospi_stret	typical	RU	cos	262144	2.005	167267	0	-0x1.5994f393c9ca0p-2
+apple-m4	apple	sincospi	__sincospi_stret	typical	RZ	sin	262144	2.549	103849	0	-0x1.0a1cbd282c232p+0
+apple-m4	apple	sincospi	__sincospi_stret	typical	RZ	cos	262144	2.567	112050	0	0x1.ae8e51489afe8p-2
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RN	sin	262144	1.336	34106	0	0x1.5784d70a261d5p+10
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RN	cos	262144	1.348	1253	0	-0x1.06a13ce08d46ep+10
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RD	sin	262144	2.610	85148	0	0x1.4379630af89efp-278
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RD	cos	262144	2.446	65653	0	0x1.fbabf039c4931p+40
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RU	sin	262144	1.835	36542	0	0x1.90a77b0b8d51fp+6
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RU	cos	262144	1.775	3733	0	0x1.56cb4f423fbfap+40
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RZ	sin	262144	2.617	83630	0	-0x1.44f697b0a6a82p-181
+apple-m4	apple	sincospi	__sincospi_stret	log-uniform	RZ	cos	262144	2.461	64386	0	-0x1.d9c0d524c5f60p+17
+apple-m4	pxfm	sincospi	f_sincospi	typical	RN	sin	262144	0.500	0	0	0x1.ea970f9ba5560p-4
+apple-m4	pxfm	sincospi	f_sincospi	typical	RN	cos	262144	0.500	0	0	-0x1.90eccd965a348p-3
+apple-m4	pxfm	sincospi	f_sincospi	typical	RD	sin	262144	103.002	48513	0	0x1.ffbe624c9f248p-1
+apple-m4	pxfm	sincospi	f_sincospi	typical	RD	cos	262144	101.418	47844	0	0x1.ff9623f5f4b90p-2
+apple-m4	pxfm	sincospi	f_sincospi	typical	RU	sin	262144	107.086	48190	0	-0x1.ffca3dd896835p-1
+apple-m4	pxfm	sincospi	f_sincospi	typical	RU	cos	262144	93.807	47636	0	-0x1.7fde971e858e8p+0
+apple-m4	pxfm	sincospi	f_sincospi	typical	RZ	sin	262144	107.086	47751	0	-0x1.ffca3dd896835p-1
+apple-m4	pxfm	sincospi	f_sincospi	typical	RZ	cos	262144	107.701	47799	0	-0x1.ff985ca1857d8p-2
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RN	sin	262144	0.500	0	0	-0x1.6f3257f4e6123p-347
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RN	cos	262144	0.500	0	0	0x1.29d5a68391ba8p+28
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RD	sin	262144	104.066	1452	0	-0x1.c89d6c27001e0p+32
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RD	cos	262144	70.518	125042	0	-0x1.3280178af235cp+8
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RU	sin	262144	86.517	1410	0	0x1.72defbf4e5002p+40
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RU	cos	262144	62.480	1413	0	0x1.5e660098fc84cp+14
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RZ	sin	262144	86.517	1489	0	0x1.9f288f3a4fffep+40
+apple-m4	pxfm	sincospi	f_sincospi	log-uniform	RZ	cos	262144	36.770	125067	0	0x1.dddbf967fb607p+28
+apple-m4	apple	sincospif	__sincospif_stret	typical	RN	sin	262144	0.501	87	0	-0x1.2474de0000000p-1
+apple-m4	apple	sincospif	__sincospif_stret	typical	RN	cos	262144	0.501	80	0	0x1.fce6560000000p-1
+apple-m4	apple	sincospif	__sincospif_stret	typical	RD	sin	262144	1.001	152331	0	0x1.592ece0000000p+0
+apple-m4	apple	sincospif	__sincospif_stret	typical	RD	cos	262144	1.001	152047	0	0x1.3975900000000p-3
+apple-m4	apple	sincospif	__sincospif_stret	typical	RU	sin	262144	1.001	152334	0	-0x1.29fbf60000000p-1
+apple-m4	apple	sincospif	__sincospif_stret	typical	RU	cos	262144	1.001	152054	0	0x1.d6ed480000000p-1
+apple-m4	apple	sincospif	__sincospif_stret	typical	RZ	sin	262144	1.001	74	0	0x1.592ece0000000p+0
+apple-m4	apple	sincospif	__sincospif_stret	typical	RZ	cos	262144	1.001	59	0	0x1.3975900000000p-3
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RN	sin	262144	0.500	9	0	-0x1.270e500000000p-1
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RN	cos	262144	0.501	5	0	0x1.63271c0000000p-4
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RD	sin	262144	1.000	12046	0	-0x1.0e7bb80000000p+8
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RD	cos	262144	1.001	12168	0	0x1.45e3ba0000000p-13
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RU	sin	262144	1.000	12047	0	0x1.5b5e880000000p+5
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RU	cos	262144	1.000	12166	0	-0x1.81d28e0000000p+3
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RZ	sin	262144	1.000	9	0	-0x1.0e7bb80000000p+8
+apple-m4	apple	sincospif	__sincospif_stret	log-uniform	RZ	cos	262144	1.001	12	0	0x1.45e3ba0000000p-13
+apple-m4	pxfm	sincospif	f_sincospif	typical	RN	sin	262144	0.500	0	0	-0x1.06eccc0000000p+0
+apple-m4	pxfm	sincospif	f_sincospif	typical	RN	cos	262144	0.500	0	0	-0x1.6d49f80000000p+0
+apple-m4	pxfm	sincospif	f_sincospif	typical	RD	sin	262144	1.000	1	0	0x1.cc979c0000000p-1
+apple-m4	pxfm	sincospif	f_sincospif	typical	RD	cos	262144	1.000	7	0	-0x1.7a4bb20000000p+0
+apple-m4	pxfm	sincospif	f_sincospif	typical	RU	sin	262144	1.000	0	0	0x1.cc979c0000000p-1
+apple-m4	pxfm	sincospif	f_sincospif	typical	RU	cos	262144	2.492	7	0	-0x1.433fd80000000p-14
+apple-m4	pxfm	sincospif	f_sincospif	typical	RZ	sin	262144	1.000	1	0	0x1.cc979c0000000p-1
+apple-m4	pxfm	sincospif	f_sincospif	typical	RZ	cos	262144	1.000	7	0	-0x1.170f580000000p-1
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RN	sin	262144	0.500	0	0	-0x1.696bf20000000p-100
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RN	cos	262144	0.500	0	0	-0x1.b69fd40000000p+0
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RD	sin	262144	1.000	0	0	-0x1.1b76000000000p-80
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RD	cos	262144	1.000	57997	0	0x1.5e702a0000000p-66
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RU	sin	262144	1.000	0	0	0x1.5cee040000000p-11
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RU	cos	262144	2.498	57997	0	-0x1.4562bc0000000p-14
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RZ	sin	262144	1.000	0	0	-0x1.5835e00000000p-91
+apple-m4	pxfm	sincospif	f_sincospif	log-uniform	RZ	cos	262144	1.000	57997	0	0x1.5e702a0000000p-66
 apple-m4	gsl	sincpi	gsl_sf_sinc	typical	RN	-	262144	1.791	57877	0	-0x1.76899aee2805cp+0
 apple-m4	gsl	sincpi	gsl_sf_sinc	typical	RD	-	262144	2.871	175560	0	0x1.082633de338b6p+0
 apple-m4	gsl	sincpi	gsl_sf_sinc	typical	RU	-	262144	2.924	175380	0	-0x1.7edfd4f64ccbdp+0
@@ -6837,6 +8363,22 @@ apple-m4	pxfm	sinhf	f_sinhf	log-uniform	RN	-	262144	0.500	0	0	0x1.7137ea0000000p
 apple-m4	pxfm	sinhf	f_sinhf	log-uniform	RD	-	262144	1.000	0	0	-0x1.b3c0c40000000p-99
 apple-m4	pxfm	sinhf	f_sinhf	log-uniform	RU	-	262144	1.000	0	0	0x1.ed06ae0000000p-40
 apple-m4	pxfm	sinhf	f_sinhf	log-uniform	RZ	-	262144	1.000	0	0	-0x1.5df5c20000000p-7
+apple-m4	pxfm	sinmx	f_sinmx	typical	RN	-	262144	0.500	0	0	-0x1.31678d7e29058p+0
+apple-m4	pxfm	sinmx	f_sinmx	typical	RD	-	262144	1.000	0	0	0x1.d953a555e43a0p-2
+apple-m4	pxfm	sinmx	f_sinmx	typical	RU	-	262144	1.000	0	0	0x1.1b09166599976p+0
+apple-m4	pxfm	sinmx	f_sinmx	typical	RZ	-	262144	1.000	0	0	-0x1.32c6bd2c56328p-3
+apple-m4	pxfm	sinmx	f_sinmx	log-uniform	RN	-	262144	2.375	16867	0	0x1.701e069c5dc47p-293
+apple-m4	pxfm	sinmx	f_sinmx	log-uniform	RD	-	262144	3.333	49102	0	-0x1.7006637facb6cp-79
+apple-m4	pxfm	sinmx	f_sinmx	log-uniform	RU	-	262144	4.448	68295	0	0x1.cf8ec3d482785p-247
+apple-m4	pxfm	sinmx	f_sinmx	log-uniform	RZ	-	262144	6.143	39402	0	0x1.712d2a9847bf6p-148
+apple-m4	pxfm	sinmxf	f_sinmxf	typical	RN	-	262144	0.500	0	0	-0x1.0695580000000p-2
+apple-m4	pxfm	sinmxf	f_sinmxf	typical	RD	-	262144	1.000	0	0	-0x1.3eedc80000000p+0
+apple-m4	pxfm	sinmxf	f_sinmxf	typical	RU	-	262144	1.000	0	0	-0x1.ea80520000000p-3
+apple-m4	pxfm	sinmxf	f_sinmxf	typical	RZ	-	262144	1.000	0	0	-0x1.3eedc80000000p+0
+apple-m4	pxfm	sinmxf	f_sinmxf	log-uniform	RN	-	262144	0.500	0	0	0x1.84c75e0000000p+24
+apple-m4	pxfm	sinmxf	f_sinmxf	log-uniform	RD	-	262144	1.000	0	0	0x1.6348f60000000p-99
+apple-m4	pxfm	sinmxf	f_sinmxf	log-uniform	RU	-	262144	1.000	0	0	-0x1.8bb57a0000000p+127
+apple-m4	pxfm	sinmxf	f_sinmxf	log-uniform	RZ	-	262144	1.000	0	0	-0x1.d3cdf20000000p+114
 apple-m4	apple	sinpi	__sinpi	typical	RN	-	262144	1.450	44708	0	-0x1.146889643c6e1p+0
 apple-m4	apple	sinpi	__sinpi	typical	RD	-	262144	2.580	154006	0	0x1.50d7df0a21a40p-3
 apple-m4	apple	sinpi	__sinpi	typical	RU	-	262144	1.999	157155	0	0x1.5334240f339a8p-3
@@ -7379,6 +8921,30 @@ apple-m4	pxfm	tgammaf	f_tgammaf	log-uniform	RN	-	207509	0.500	0	0	0x1.f991880000
 apple-m4	pxfm	tgammaf	f_tgammaf	log-uniform	RD	-	207509	1.000	67323	0	-0x1.81ec880000000p-27
 apple-m4	pxfm	tgammaf	f_tgammaf	log-uniform	RU	-	207509	1.000	4299	0	-0x1.4e2e000000000p+5
 apple-m4	pxfm	tgammaf	f_tgammaf	log-uniform	RZ	-	207509	1.000	63007	0	0x1.4f42260000000p-24
+apple-m4	cephes	trigamma	zeta	typical	RN	-	262144	5.755	180971	0	0x1.bcbd8e406ba0ep-2
+apple-m4	cephes	trigamma	zeta	typical	RD	-	262144	15.773	262144	0	0x1.536a568a5738ep-2
+apple-m4	cephes	trigamma	zeta	typical	RU	-	262144	14.384	262144	0	0x1.c7d57e52f69b7p-3
+apple-m4	cephes	trigamma	zeta	typical	RZ	-	262144	16.192	262144	0	0x1.66af84b331179p-2
+apple-m4	cephes	trigamma	zeta	log-uniform	RN	-	262144	9.01e+15	107342	0	0x1.00004226e90dep+602
+apple-m4	cephes	trigamma	zeta	log-uniform	RD	-	262144	9.01e+15	203565	0	0x1.00004226e90dep+602
+apple-m4	cephes	trigamma	zeta	log-uniform	RU	-	262144	9.01e+15	182866	0	0x1.00004226e90dep+602
+apple-m4	cephes	trigamma	zeta	log-uniform	RZ	-	262144	9.01e+15	205275	0	0x1.00004226e90dep+602
+apple-m4	gsl	trigamma	gsl_sf_psi_1	typical	RN	-	262144	2.448	88780	0	0x1.75521b78f733fp+0
+apple-m4	gsl	trigamma	gsl_sf_psi_1	typical	RD	-	262144	3.216	89966	0	0x1.6e3a7a8051258p+0
+apple-m4	gsl	trigamma	gsl_sf_psi_1	typical	RU	-	262144	3.199	89641	0	0x1.719d05dd8c630p+0
+apple-m4	gsl	trigamma	gsl_sf_psi_1	typical	RZ	-	262144	3.216	89966	0	0x1.6e3a7a8051258p+0
+apple-m4	gsl	trigamma	gsl_sf_psi_1	log-uniform	RN	-	262144	3.695	19526	0	0x1.09a7fcc6c56abp-512
+apple-m4	gsl	trigamma	gsl_sf_psi_1	log-uniform	RD	-	262144	4.554	97901	0	0x1.300df8c0ddbe0p+2
+apple-m4	gsl	trigamma	gsl_sf_psi_1	log-uniform	RU	-	262144	5.819	164150	0	0x1.05ea37fa4308dp-512
+apple-m4	gsl	trigamma	gsl_sf_psi_1	log-uniform	RZ	-	262144	4.554	97901	0	0x1.300df8c0ddbe0p+2
+apple-m4	pxfm	trigamma	f_trigamma	typical	RN	-	262144	0.500	3	0	0x1.fd126c5fb419dp-1
+apple-m4	pxfm	trigamma	f_trigamma	typical	RD	-	262144	1.000	3	0	0x1.d7288f0f5b20bp-1
+apple-m4	pxfm	trigamma	f_trigamma	typical	RU	-	262144	1.000	3	0	0x1.b7b5bd5d2525cp-2
+apple-m4	pxfm	trigamma	f_trigamma	typical	RZ	-	262144	1.000	3	0	0x1.d7288f0f5b20bp-1
+apple-m4	pxfm	trigamma	f_trigamma	log-uniform	RN	-	262144	3.695	15125	0	0x1.09a7fcc6c56abp-512
+apple-m4	pxfm	trigamma	f_trigamma	log-uniform	RD	-	262144	3.805	90730	0	0x1.02dcdc5282fdbp-512
+apple-m4	pxfm	trigamma	f_trigamma	log-uniform	RU	-	262144	6.819	29279	0	0x1.05ea37fa4308dp-512
+apple-m4	pxfm	trigamma	f_trigamma	log-uniform	RZ	-	262144	3.805	90730	0	0x1.02dcdc5282fdbp-512
 apple-m4	cephes	trigammaf	zetaf	typical	RN	-	262144	6.740	170718	0	0x1.15e7e20000000p-9
 apple-m4	cephes	trigammaf	zetaf	typical	RD	-	262144	13.832	262115	0	0x1.07a8c60000000p-9
 apple-m4	cephes	trigammaf	zetaf	typical	RU	-	262144	11.824	262099	0	0x1.f511be0000000p-2
@@ -7403,3 +8969,211 @@ apple-m4	pxfm	trigammaf	f_trigammaf	log-uniform	RN	-	262144	0.500	0	0	0x1.709526
 apple-m4	pxfm	trigammaf	f_trigammaf	log-uniform	RD	-	262144	1.000	0	0	0x1.9be8f40000000p-45
 apple-m4	pxfm	trigammaf	f_trigammaf	log-uniform	RU	-	262144	1.000	0	0	0x1.c9d37e0000000p+60
 apple-m4	pxfm	trigammaf	f_trigammaf	log-uniform	RZ	-	262144	1.000	0	0	0x1.9be8f40000000p-45
+apple-m4	apple	y0	y0	typical	RN	-	262144	5.9e+04	141971	0	0x1.c9832113829f1p-1
+apple-m4	apple	y0	y0	typical	RD	-	262144	1.66e+05	241245	0	0x1.c9832113829f1p-1
+apple-m4	apple	y0	y0	typical	RU	-	262144	3.81e+04	194172	0	0x1.c983aa87f98bap-1
+apple-m4	apple	y0	y0	typical	RZ	-	262144	1.25e+05	206462	0	0x1.c9832113829f1p-1
+apple-m4	apple	y0	y0	log-uniform	RN	-	262144	51.032	119923	0	0x1.64ac1223aafe8p+1023
+apple-m4	apple	y0	y0	log-uniform	RD	-	262144	36.968	204204	0	0x1.64ac1223aafe8p+1023
+apple-m4	apple	y0	y0	log-uniform	RU	-	262144	32.968	137866	0	0x1.64ac1223aafe8p+1023
+apple-m4	apple	y0	y0	log-uniform	RZ	-	262144	53.032	125398	0	0x1.64ac1223aafe8p+1023
+apple-m4	cephes	y0	y0	typical	RN	-	262144	7.34e+04	174076	0	0x1.c9832113829f1p-1
+apple-m4	cephes	y0	y0	typical	RD	-	262144	1.39e+05	195325	0	0x1.c9832113829f1p-1
+apple-m4	cephes	y0	y0	typical	RU	-	262144	7.94e+04	218008	0	0x1.c9832113829f1p-1
+apple-m4	cephes	y0	y0	typical	RZ	-	262144	3.57e+04	249918	0	0x1.c983800f83771p-1
+apple-m4	cephes	y0	y0	log-uniform	RN	-	262144	9.01e+15	185215	0	0x1.841337893c0f7p+122
+apple-m4	cephes	y0	y0	log-uniform	RD	-	262144	9.01e+15	247089	0	0x1.841337893c0f7p+122
+apple-m4	cephes	y0	y0	log-uniform	RU	-	262144	9.01e+15	171280	0	0x1.841337893c0f7p+122
+apple-m4	cephes	y0	y0	log-uniform	RZ	-	262144	9.01e+15	213252	0	0x1.841337893c0f7p+122
+apple-m4	glibc	y0	y0	typical	RN	-	262144	7.2e+04	147502	0	0x1.c9832113829f1p-1
+apple-m4	glibc	y0	y0	typical	RD	-	262144	1.66e+05	228916	0	0x1.c9832113829f1p-1
+apple-m4	glibc	y0	y0	typical	RU	-	262144	6.8e+04	189083	0	0x1.c9832113829f1p-1
+apple-m4	glibc	y0	y0	typical	RZ	-	262144	1.25e+05	191030	0	0x1.c9832113829f1p-1
+apple-m4	glibc	y0	y0	log-uniform	RN	-	262144	51.032	119804	0	0x1.64ac1223aafe8p+1023
+apple-m4	glibc	y0	y0	log-uniform	RD	-	262144	51.032	203457	0	0x1.64ac1223aafe8p+1023
+apple-m4	glibc	y0	y0	log-uniform	RU	-	262144	54.032	136909	0	0x1.64ac1223aafe8p+1023
+apple-m4	glibc	y0	y0	log-uniform	RZ	-	262144	53.032	114179	0	0x1.64ac1223aafe8p+1023
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	typical	RN	-	262144	2.9e+05	193637	0	0x1.c9832113829f1p-1
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	typical	RD	-	262144	4.97e+05	250346	0	0x1.c9832113829f1p-1
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	typical	RU	-	262144	7.16e+05	255074	0	0x1.c9832113829f1p-1
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	typical	RZ	-	262144	1.04e+06	250679	0	0x1.c9832113829f1p-1
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	log-uniform	RN	-	262144	9.01e+15	197373	0	0x1.841337893c0f7p+122
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	log-uniform	RD	-	262144	9.01e+15	259617	0	0x1.841337893c0f7p+122
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	log-uniform	RU	-	262144	9.01e+15	255301	0	0x1.841337893c0f7p+122
+apple-m4	gsl	y0	gsl_sf_bessel_Y0	log-uniform	RZ	-	262144	9.01e+15	256392	0	0x1.841337893c0f7p+122
+apple-m4	musl	y0	y0	typical	RN	-	262144	3.79e+04	155509	0	0x1.c9832113829f1p-1
+apple-m4	musl	y0	y0	typical	RD	-	262144	1.36e+05	212039	0	0x1.c9832113829f1p-1
+apple-m4	musl	y0	y0	typical	RU	-	262144	4.18e+04	205243	0	0x1.c983aa87f98bap-1
+apple-m4	musl	y0	y0	typical	RZ	-	262144	3.79e+04	253360	0	0x1.c9832113829f1p-1
+apple-m4	musl	y0	y0	log-uniform	RN	-	262144	51.032	118339	0	0x1.64ac1223aafe8p+1023
+apple-m4	musl	y0	y0	log-uniform	RD	-	262144	36.968	228418	0	0x1.64ac1223aafe8p+1023
+apple-m4	musl	y0	y0	log-uniform	RU	-	262144	54.032	138026	0	0x1.64ac1223aafe8p+1023
+apple-m4	musl	y0	y0	log-uniform	RZ	-	262144	33.968	128985	0	0x1.64ac1223aafe8p+1023
+apple-m4	pxfm	y0	f_y0	typical	RN	-	262144	0.500	0	0	0x1.6f8eb029b4d22p-2
+apple-m4	pxfm	y0	f_y0	typical	RD	-	262144	1.014	90	0	0x1.5dae57443fcbdp+0
+apple-m4	pxfm	y0	f_y0	typical	RU	-	262144	1.002	63	0	0x1.59b3566735d95p+0
+apple-m4	pxfm	y0	f_y0	typical	RZ	-	262144	1.004	63	0	0x1.604a9d2349c0ap+0
+apple-m4	pxfm	y0	f_y0	log-uniform	RN	-	262144	0.500	0	0	0x1.ae6bb814605fcp-73
+apple-m4	pxfm	y0	f_y0	log-uniform	RD	-	262144	1.000	37	0	0x1.9eacc708d6a3ap-264
+apple-m4	pxfm	y0	f_y0	log-uniform	RU	-	262144	1.000	25	0	0x1.5778c60c462cbp-622
+apple-m4	pxfm	y0	f_y0	log-uniform	RZ	-	262144	1.000	37	0	0x1.5778c60c462cbp-622
+apple-m4	cephes	y0f	y0f	typical	RN	-	262144	4.74e+04	148114	0	0x1.c983200000000p-1
+apple-m4	cephes	y0f	y0f	typical	RD	-	262144	1.54e+05	236077	0	0x1.c983200000000p-1
+apple-m4	cephes	y0f	y0f	typical	RU	-	262144	1.38e+05	258625	0	0x1.c983200000000p-1
+apple-m4	cephes	y0f	y0f	typical	RZ	-	262144	1.91e+04	252005	0	0x1.c983aa0000000p-1
+apple-m4	cephes	y0f	y0f	log-uniform	RN	-	262144	4.29e+09	208464	0	0x1.ecadf00000000p+21
+apple-m4	cephes	y0f	y0f	log-uniform	RD	-	262144	1.79e+10	207435	0	0x1.ecadf00000000p+21
+apple-m4	cephes	y0f	y0f	log-uniform	RU	-	262144	4.29e+09	259684	0	0x1.ecadf00000000p+21
+apple-m4	cephes	y0f	y0f	log-uniform	RZ	-	262144	1.79e+10	260359	0	0x1.ecadf00000000p+21
+apple-m4	glibc	y0f	y0f	typical	RN	-	262144	3.962	129961	0	0x1.8e74660000000p-1
+apple-m4	glibc	y0f	y0f	typical	RD	-	262144	7.149	188692	0	0x1.0c06a80000000p+0
+apple-m4	glibc	y0f	y0f	typical	RU	-	262144	6.816	227707	0	0x1.86b1120000000p-1
+apple-m4	glibc	y0f	y0f	typical	RZ	-	262144	7.149	241087	0	0x1.0c06a80000000p+0
+apple-m4	glibc	y0f	y0f	log-uniform	RN	-	262144	4.261	144630	0	0x1.6b614c0000000p+25
+apple-m4	glibc	y0f	y0f	log-uniform	RD	-	262144	5.769	125071	0	0x1.bfad1e0000000p+0
+apple-m4	glibc	y0f	y0f	log-uniform	RU	-	262144	5.842	196276	0	0x1.8d922e0000000p-1
+apple-m4	glibc	y0f	y0f	log-uniform	RZ	-	262144	5.769	219011	0	0x1.bfad1e0000000p+0
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	typical	RN	-	262144	0.500	0	0	0x1.8d5bee0000000p+0
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	typical	RD	-	262144	1.000	0	0	0x1.1dfecc0000000p+0
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	typical	RU	-	262144	1.000	0	0	0x1.4670680000000p-2
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	typical	RZ	-	262144	1.000	0	0	0x1.4670680000000p-2
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	log-uniform	RN	-	262144	1.68e+07	78162	0	0x1.4da7920000000p+127
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	log-uniform	RD	-	262144	1.68e+07	78162	0	0x1.4da7920000000p+127
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	log-uniform	RU	-	262144	1.68e+07	78162	0	0x1.4da7920000000p+127
+apple-m4	gsl	y0f	gsl_sf_bessel_Y0	log-uniform	RZ	-	262144	1.68e+07	78162	0	0x1.4da7920000000p+127
+apple-m4	musl	y0f	y0f	typical	RN	-	262144	3.3e+04	155159	0	0x1.c983200000000p-1
+apple-m4	musl	y0f	y0f	typical	RD	-	262144	1.31e+05	205252	0	0x1.c983200000000p-1
+apple-m4	musl	y0f	y0f	typical	RU	-	262144	1.31e+05	211795	0	0x1.c983200000000p-1
+apple-m4	musl	y0f	y0f	typical	RZ	-	262144	1.13e+04	259193	0	0x1.c981d80000000p-1
+apple-m4	musl	y0f	y0f	log-uniform	RN	-	262144	818.664	160971	0	0x1.c582320000000p+2
+apple-m4	musl	y0f	y0f	log-uniform	RD	-	262144	1.79e+03	181410	0	0x1.c582320000000p+2
+apple-m4	musl	y0f	y0f	log-uniform	RU	-	262144	826.750	226859	0	0x1.c995820000000p-1
+apple-m4	musl	y0f	y0f	log-uniform	RZ	-	262144	916.336	214812	0	0x1.c582320000000p+2
+apple-m4	pxfm	y0f	f_y0f	typical	RN	-	262144	0.500	0	0	0x1.8d5bee0000000p+0
+apple-m4	pxfm	y0f	f_y0f	typical	RD	-	262144	1.000	0	0	0x1.1dfecc0000000p+0
+apple-m4	pxfm	y0f	f_y0f	typical	RU	-	262144	1.000	0	0	0x1.4670680000000p-2
+apple-m4	pxfm	y0f	f_y0f	typical	RZ	-	262144	1.000	0	0	0x1.4670680000000p-2
+apple-m4	pxfm	y0f	f_y0f	log-uniform	RN	-	262144	0.500	0	0	0x1.ba7e400000000p+31
+apple-m4	pxfm	y0f	f_y0f	log-uniform	RD	-	262144	1.000	0	0	0x1.8e5fe60000000p+103
+apple-m4	pxfm	y0f	f_y0f	log-uniform	RU	-	262144	1.000	0	0	0x1.dc06d20000000p-15
+apple-m4	pxfm	y0f	f_y0f	log-uniform	RZ	-	262144	1.000	0	0	0x1.8e5fe60000000p+103
+apple-m4	apple	y1	y1	typical	RN	-	262144	2.679	114032	0	0x1.653bf98b4830fp+0
+apple-m4	apple	y1	y1	typical	RD	-	262144	6.337	260561	0	0x1.6b909655ee84cp+0
+apple-m4	apple	y1	y1	typical	RU	-	262144	6.174	239066	0	0x1.6d74e461bccd4p+0
+apple-m4	apple	y1	y1	typical	RZ	-	262144	4.298	211298	0	0x1.620f093e7c4bdp+0
+apple-m4	apple	y1	y1	log-uniform	RN	-	262144	97.206	118003	0	0x1.190f38b476968p+1
+apple-m4	apple	y1	y1	log-uniform	RD	-	262144	691.794	156302	0	0x1.190f38b476968p+1
+apple-m4	apple	y1	y1	log-uniform	RU	-	262144	316.206	152329	0	0x1.190f38b476968p+1
+apple-m4	apple	y1	y1	log-uniform	RZ	-	262144	389.794	138283	0	0x1.190f38b476968p+1
+apple-m4	cephes	y1	y1	typical	RN	-	262144	3.000	124642	0	0x1.6da3fb15540f7p+0
+apple-m4	cephes	y1	y1	typical	RD	-	262144	6.130	256798	0	0x1.8e237b92c6250p+0
+apple-m4	cephes	y1	y1	typical	RU	-	262144	5.151	186462	0	0x1.8b4f5882dcc2cp+0
+apple-m4	cephes	y1	y1	typical	RZ	-	262144	3.473	146019	0	0x1.ddf450eca9a1dp-1
+apple-m4	cephes	y1	y1	log-uniform	RN	-	262144	9.01e+15	187301	0	0x1.5d65143da80e1p+139
+apple-m4	cephes	y1	y1	log-uniform	RD	-	262144	9.01e+15	261828	0	0x1.5d65143da80e1p+139
+apple-m4	cephes	y1	y1	log-uniform	RU	-	262144	9.01e+15	171681	33	0x1.5d65143da80e1p+139
+apple-m4	cephes	y1	y1	log-uniform	RZ	-	262144	9.01e+15	171657	33	0x1.5d65143da80e1p+139
+apple-m4	glibc	y1	y1	typical	RN	-	262144	2.837	116404	0	0x1.85b764ffe8c81p+0
+apple-m4	glibc	y1	y1	typical	RD	-	262144	6.350	235319	0	0x1.6d27a4bc0a115p+0
+apple-m4	glibc	y1	y1	typical	RU	-	262144	5.955	181486	0	0x1.6e895882c8de6p+0
+apple-m4	glibc	y1	y1	typical	RZ	-	262144	4.334	206481	0	0x1.c23159a8a0d35p-1
+apple-m4	glibc	y1	y1	log-uniform	RN	-	262144	97.206	117858	0	0x1.190f38b476968p+1
+apple-m4	glibc	y1	y1	log-uniform	RD	-	262144	197.794	155065	0	0x1.190f38b476968p+1
+apple-m4	glibc	y1	y1	log-uniform	RU	-	262144	316.206	152732	0	0x1.190f38b476968p+1
+apple-m4	glibc	y1	y1	log-uniform	RZ	-	262144	95.794	129370	0	0x1.190f38b476968p+1
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	typical	RN	-	262144	3.793	149760	0	0x1.5ec474f4dac28p+0
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	typical	RD	-	262144	8.688	261325	0	0x1.652563cdd5878p+0
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	typical	RU	-	262144	6.106	224349	0	0x1.638347c62b240p+0
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	typical	RZ	-	262144	9.073	256872	0	0x1.6fe68b2afb26dp+0
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	log-uniform	RN	-	262144	9.01e+15	225731	301	0x1.5d65143da80e1p+139
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	log-uniform	RD	-	262144	9.01e+15	167634	301	0x1.5d65143da80e1p+139
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	log-uniform	RU	-	262144	9.01e+15	228121	301	0x1.5d65143da80e1p+139
+apple-m4	gsl	y1	gsl_sf_bessel_Y1	log-uniform	RZ	-	262144	9.01e+15	228290	301	0x1.5d65143da80e1p+139
+apple-m4	musl	y1	y1	typical	RN	-	262144	3.008	116783	0	0x1.60c4af41fb113p+0
+apple-m4	musl	y1	y1	typical	RD	-	262144	5.130	218318	0	0x1.69d798b9ff11ep+0
+apple-m4	musl	y1	y1	typical	RU	-	262144	4.964	155076	0	0x1.6a1b6141eb93ep+0
+apple-m4	musl	y1	y1	typical	RZ	-	262144	4.101	191456	0	0x1.f874fa6d92f1ap-1
+apple-m4	musl	y1	y1	log-uniform	RN	-	262144	113.206	118012	0	0x1.190f38b476968p+1
+apple-m4	musl	y1	y1	log-uniform	RD	-	262144	667.794	154224	0	0x1.190f38b476968p+1
+apple-m4	musl	y1	y1	log-uniform	RU	-	262144	310.206	152541	0	0x1.190f38b476968p+1
+apple-m4	musl	y1	y1	log-uniform	RZ	-	262144	371.794	139628	0	0x1.190f38b476968p+1
+apple-m4	pxfm	y1	f_y1	typical	RN	-	262144	0.500	0	0	0x1.ff0d5a4fb315bp-3
+apple-m4	pxfm	y1	f_y1	typical	RD	-	262144	1.008	36	0	0x1.78754a2a940b6p+0
+apple-m4	pxfm	y1	f_y1	typical	RU	-	262144	1.009	48	0	0x1.786b25b13a453p+0
+apple-m4	pxfm	y1	f_y1	typical	RZ	-	262144	1.015	52	0	0x1.7b1d18c2407e8p+0
+apple-m4	pxfm	y1	f_y1	log-uniform	RN	-	262144	0.500	0	0	0x1.4a74f6870a8d1p-548
+apple-m4	pxfm	y1	f_y1	log-uniform	RD	-	262144	1.000	27	0	0x1.25dbba11ee5a5p-913
+apple-m4	pxfm	y1	f_y1	log-uniform	RU	-	262144	1.000	26	0	0x1.e0a3ecbaa2b10p-942
+apple-m4	pxfm	y1	f_y1	log-uniform	RZ	-	262144	1.000	28	0	0x1.e0a3ecbaa2b10p-942
+apple-m4	cephes	y1f	y1f	typical	RN	-	262144	2.874	117229	0	0x1.7d88500000000p+0
+apple-m4	cephes	y1f	y1f	typical	RD	-	262144	3.689	158635	0	0x1.644c580000000p+0
+apple-m4	cephes	y1f	y1f	typical	RU	-	262144	4.557	249630	0	0x1.67b91a0000000p+0
+apple-m4	cephes	y1f	y1f	typical	RZ	-	262144	4.586	247990	0	0x1.a2e2740000000p-1
+apple-m4	cephes	y1f	y1f	log-uniform	RN	-	262144	8.82e+08	194754	0	0x1.ac73260000000p+22
+apple-m4	cephes	y1f	y1f	log-uniform	RD	-	262144	6.7e+09	239197	0	0x1.7119100000000p+23
+apple-m4	cephes	y1f	y1f	log-uniform	RU	-	262144	5e+08	244407	162	0x1.116c720000000p+23
+apple-m4	cephes	y1f	y1f	log-uniform	RZ	-	262144	6.7e+09	244259	162	0x1.7119100000000p+23
+apple-m4	glibc	y1f	y1f	typical	RN	-	262144	2.825	123336	0	0x1.66a1ee0000000p+0
+apple-m4	glibc	y1f	y1f	typical	RD	-	262144	4.722	145680	0	0x1.6ccaa00000000p+0
+apple-m4	glibc	y1f	y1f	typical	RU	-	262144	5.408	226978	0	0x1.6741620000000p+0
+apple-m4	glibc	y1f	y1f	typical	RZ	-	262144	5.108	250558	0	0x1.692b540000000p-2
+apple-m4	glibc	y1f	y1f	log-uniform	RN	-	262144	5.043	144276	0	0x1.51af500000000p+2
+apple-m4	glibc	y1f	y1f	log-uniform	RD	-	262144	5.043	153421	0	0x1.51af500000000p+2
+apple-m4	glibc	y1f	y1f	log-uniform	RU	-	262144	5.043	151051	0	0x1.51af500000000p+2
+apple-m4	glibc	y1f	y1f	log-uniform	RZ	-	262144	5.043	181289	0	0x1.51af500000000p+2
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	typical	RN	-	262144	0.500	0	0	0x1.50628c0000000p-4
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	typical	RD	-	262144	1.000	0	0	0x1.6f26ba0000000p-4
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	typical	RU	-	262144	1.000	0	0	0x1.23816a0000000p+0
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	typical	RZ	-	262144	1.000	0	0	0x1.23816a0000000p+0
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	log-uniform	RN	-	262144	1.68e+07	78162	0	0x1.ae34c20000000p+62
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	log-uniform	RD	-	262144	1.68e+07	78162	0	0x1.ae34c20000000p+62
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	log-uniform	RU	-	262144	1.68e+07	78162	0	0x1.ae34c20000000p+62
+apple-m4	gsl	y1f	gsl_sf_bessel_Y1	log-uniform	RZ	-	262144	1.68e+07	78162	0	0x1.ae34c20000000p+62
+apple-m4	musl	y1f	y1f	typical	RN	-	262144	3.045	125655	0	0x1.6a469e0000000p+0
+apple-m4	musl	y1f	y1f	typical	RD	-	262144	4.783	146615	0	0x1.625e980000000p+0
+apple-m4	musl	y1f	y1f	typical	RU	-	262144	5.557	226304	0	0x1.6ee82a0000000p+0
+apple-m4	musl	y1f	y1f	typical	RZ	-	262144	5.149	231556	0	0x1.930c040000000p-1
+apple-m4	musl	y1f	y1f	log-uniform	RN	-	262144	275.460	143546	0	0x1.1928dc0000000p+1
+apple-m4	musl	y1f	y1f	log-uniform	RD	-	262144	242.448	168743	0	0x1.1961ce0000000p+1
+apple-m4	musl	y1f	y1f	log-uniform	RU	-	262144	276.460	150920	0	0x1.1928dc0000000p+1
+apple-m4	musl	y1f	y1f	log-uniform	RZ	-	262144	227.448	170798	0	0x1.1961ce0000000p+1
+apple-m4	pxfm	y1f	f_y1f	typical	RN	-	262144	0.500	0	0	0x1.50628c0000000p-4
+apple-m4	pxfm	y1f	f_y1f	typical	RD	-	262144	1.000	0	0	0x1.6f26ba0000000p-4
+apple-m4	pxfm	y1f	f_y1f	typical	RU	-	262144	1.000	0	0	0x1.23816a0000000p+0
+apple-m4	pxfm	y1f	f_y1f	typical	RZ	-	262144	1.000	0	0	0x1.23816a0000000p+0
+apple-m4	pxfm	y1f	f_y1f	log-uniform	RN	-	262144	0.500	0	0	0x1.c053e20000000p-16
+apple-m4	pxfm	y1f	f_y1f	log-uniform	RD	-	262144	1.000	0	0	0x1.2bd8d40000000p+85
+apple-m4	pxfm	y1f	f_y1f	log-uniform	RU	-	262144	1.000	0	0	0x1.d9a4820000000p-35
+apple-m4	pxfm	y1f	f_y1f	log-uniform	RZ	-	262144	1.000	0	0	0x1.d9a4820000000p-35
+apple-m4	cephes	zeta	zeta	typical	RN	-	262144	6.248	177653	0	0x1.c0905a36c418ep+0 0x1.3535b69249361p+0
+apple-m4	cephes	zeta	zeta	typical	RD	-	262144	15.054	262144	0	0x1.0980a73efab04p+1 0x1.57a80160160dcp-2
+apple-m4	cephes	zeta	zeta	typical	RU	-	262144	15.038	262144	0	0x1.456db17e65418p+1 0x1.44f18112215f6p-1
+apple-m4	cephes	zeta	zeta	typical	RZ	-	262144	15.371	262144	0	0x1.3937d2ec6b848p+1 0x1.3eccd87758f75p+0
+apple-m4	cephes	zeta	zeta	log-uniform	RN	-	262144	8.85e+15	126002	125645	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	cephes	zeta	zeta	log-uniform	RD	-	262144	8.85e+15	132696	1572	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	cephes	zeta	zeta	log-uniform	RU	-	262144	8.85e+15	131453	125643	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	cephes	zeta	zeta	log-uniform	RZ	-	262144	8.85e+15	132695	1570	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	gsl	zeta	gsl_sf_hzeta	typical	RN	-	262144	5.546	178072	0	0x1.1593cc81946d4p+1 0x1.e01ca7bb15796p-1
+apple-m4	gsl	zeta	gsl_sf_hzeta	typical	RD	-	262144	14.745	262144	0	0x1.24204084d6dfap+1 0x1.3acbb151d857ap+0
+apple-m4	gsl	zeta	gsl_sf_hzeta	typical	RU	-	262144	15.587	262144	0	0x1.109b497f4b38ap+0 0x1.5bbd795587964p+0
+apple-m4	gsl	zeta	gsl_sf_hzeta	typical	RZ	-	262144	14.745	262144	0	0x1.24204084d6dfap+1 0x1.3acbb151d857ap+0
+apple-m4	gsl	zeta	gsl_sf_hzeta	log-uniform	RN	-	262144	8.85e+15	173	0	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	gsl	zeta	gsl_sf_hzeta	log-uniform	RD	-	262144	8.85e+15	130954	0	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	gsl	zeta	gsl_sf_hzeta	log-uniform	RU	-	262144	8.85e+15	131447	0	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	gsl	zeta	gsl_sf_hzeta	log-uniform	RZ	-	262144	8.85e+15	130954	0	0x1.c0d2aaa0945b8p+0 0x1.0687ed9fa5526p+671
+apple-m4	cephes	zetaf	zetaf	typical	RN	-	262144	16.007	161260	0	0x1.675a320000000p+0 0x1.0114e20000000p-14
+apple-m4	cephes	zetaf	zetaf	typical	RD	-	262144	21.007	262110	0	0x1.675a320000000p+0 0x1.0114e20000000p-14
+apple-m4	cephes	zetaf	zetaf	typical	RU	-	262144	12.077	261948	0	0x1.6b012a0000000p+0 0x1.8b0d720000000p-3
+apple-m4	cephes	zetaf	zetaf	typical	RZ	-	262144	21.007	262102	0	0x1.675a320000000p+0 0x1.0114e20000000p-14
+apple-m4	cephes	zetaf	zetaf	log-uniform	RN	-	262144	1.67e+07	253458	126384	0x1.0cfc2e0000000p+2 0x1.8cb9b00000000p+36
+apple-m4	cephes	zetaf	zetaf	log-uniform	RD	-	262144	1.42e+83	16877	3975	0x1.cf44da0000000p+127 0x1.e85b860000000p+103
+apple-m4	cephes	zetaf	zetaf	log-uniform	RU	-	262144	6.34e+16	235476	126384	0x1.928a540000000p+4 0x1.871b620000000p+5
+apple-m4	cephes	zetaf	zetaf	log-uniform	RZ	-	262144	1.67e+07	3022	8	0x1.0cfc2e0000000p+2 0x1.8cb9b00000000p+36
+apple-m4	gsl	zetaf	gsl_sf_hzeta	typical	RN	-	262144	0.500	0	0	0x1.2e30480000000p+1 0x1.fadd6a0000000p-3
+apple-m4	gsl	zetaf	gsl_sf_hzeta	typical	RD	-	262144	1.000	0	0	0x1.2ee5b60000000p+1 0x1.038ea80000000p-6
+apple-m4	gsl	zetaf	gsl_sf_hzeta	typical	RU	-	262144	1.000	0	0	0x1.7c108c0000000p+0 0x1.1a4e2e0000000p+0
+apple-m4	gsl	zetaf	gsl_sf_hzeta	typical	RZ	-	262144	1.000	0	0	0x1.2ee5b60000000p+1 0x1.038ea80000000p-6
+apple-m4	gsl	zetaf	gsl_sf_hzeta	log-uniform	RN	-	262144	0.500	0	0	0x1.b303a20000000p+0 0x1.91f3260000000p+81
+apple-m4	gsl	zetaf	gsl_sf_hzeta	log-uniform	RD	-	262144	1.000	125927	0	0x1.e2dc720000000p+2 0x1.b77d3e0000000p-16
+apple-m4	gsl	zetaf	gsl_sf_hzeta	log-uniform	RU	-	262144	1.000	127197	0	0x1.8cb3940000000p+9 0x1.45537c0000000p+0
+apple-m4	gsl	zetaf	gsl_sf_hzeta	log-uniform	RZ	-	262144	1.000	125927	0	0x1.e2dc720000000p+2 0x1.b77d3e0000000p-16

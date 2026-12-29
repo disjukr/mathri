@@ -9,7 +9,18 @@ NumPy, SciPy and Julia's LogExpFunctions have it by the same name. NumPy's and t
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| `mathri_logaddexp_p0` | [-π/2, π/2]² | 141 / 74.6<br>(179 / 99.9) | 229 / 230<br>(267 / 271) | 231 / 234<br>(265 / 268) | 229 / 230<br>(266 / 269) |
+| | All (log-uniform) | 61.7 / 38.7<br>(70.9 / 42.7) | 140 / 140<br>(152 / 152) | 142 / 142<br>(150 / 150) | 140 / 139<br>(151 / 150) |
+| `mathri_logaddexp_p0_x2` | [-π/2, π/2]² | 192 / 54.0<br>(219 / 67.4) | 280 / 140<br>(312 / 155) | 282 / 140<br>(310 / 155) | 280 / 140<br>(310 / 155) |
+| | All (log-uniform) | 111 / 29.9<br>(122 / 34.5) | 190 / 95.3<br>(205 / 102) | 193 / 95.9<br>(203 / 101) | 190 / 95.4<br>(203 / 102) |
+| `mathri_logaddexp_p0_x4` | [-π/2, π/2]² | 274 / 53.4<br>(309 / 62.3) | 370 / 90.7<br>(406 / 99.6) | 371 / 91.3<br>(405 / 99.2) | 371 / 90.7<br>(405 / 99.3) |
+| | All (log-uniform) | 173 / 32.1<br>(201 / 42.4) | 269 / 64.5<br>(296 / 71.9) | 271 / 65.8<br>(295 / 71.5) | 269 / 65.2<br>(295 / 71.9) |
+| `mathri_logaddexp_p0_x8` | [-π/2, π/2]² | 414 / 47.7<br>(470 / 55.1) | 530 / 65.5<br>(589 / 73.0) | 531 / 65.8<br>(588 / 72.6) | 530 / 65.5<br>(588 / 72.6) |
+| | All (log-uniform) | 310 / 37.7<br>(359 / 43.8) | 425 / 52.4<br>(472 / 58.6) | 426 / 52.8<br>(472 / 58.4) | 424 / 52.4<br>(472 / 58.4) |
 
 ## What is promised
 

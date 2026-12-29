@@ -6,7 +6,18 @@ grows to the poles at `±π/2`; no binary64 is `±π/2`, and the largest result 
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| `mathri_invgd_p0` | (-π/2, π/2) | 104 / 33.2<br>(134 / 50.7) | 190 / 194<br>(214 / 215) | 190 / 194<br>(214 / 215) | 190 / 194<br>(214 / 215) |
+| | All (log-uniform) | 104 / 33.7<br>(134 / 50.7) | 192 / 194<br>(214 / 215) | 192 / 194<br>(214 / 215) | 191 / 194<br>(214 / 215) |
+| `mathri_invgd_p0_x2` | (-π/2, π/2) | 115 / 22.0<br>(135 / 33.5) | 200 / 101<br>(221 / 111) | 200 / 101<br>(221 / 111) | 200 / 101<br>(219 / 111) |
+| | All (log-uniform) | 114 / 22.1<br>(135 / 33.7) | 200 / 101<br>(221 / 111) | 201 / 101<br>(221 / 111) | 201 / 101<br>(221 / 111) |
+| `mathri_invgd_p0_x4` | (-π/2, π/2) | 150 / 23.5<br>(184 / 32.1) | 242 / 58.0<br>(275 / 66.2) | 242 / 58.1<br>(273 / 66.2) | 241 / 58.0<br>(275 / 66.3) |
+| | All (log-uniform) | 150 / 23.7<br>(181 / 31.5) | 242 / 58.2<br>(275 / 66.5) | 242 / 58.2<br>(275 / 66.4) | 242 / 58.2<br>(275 / 66.4) |
+| `mathri_invgd_p0_x8` | (-π/2, π/2) | 195 / 20.2<br>(252 / 28.9) | 299 / 36.3<br>(377 / 45.9) | 299 / 36.3<br>(377 / 45.9) | 299 / 36.4<br>(378 / 45.9) |
+| | All (log-uniform) | 197 / 20.3<br>(252 / 29.1) | 301 / 36.5<br>(378 / 45.9) | 300 / 36.5<br>(377 / 45.9) | 300 / 36.4<br>(378 / 45.9) |
 
 ## Accuracy
 

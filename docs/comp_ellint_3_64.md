@@ -10,7 +10,20 @@ There is no `_cr` and no `_in`, as no search has decided the hard cases.
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_ellint_Pcomp` | (-1, 1)² | 586 / 479 | 579 / 473 | 579 / 473 | 579 / 473 |
+| | All (log-uniform) | 1030 / 922 | 1028 / 920 | 1028 / 921 | 1027 / 921 |
+| `mathri_comp_ellint_3_p0` | (-1, 1)² | 297 / 171<br>(439 / 288) | 387 / 391<br>(523 / 526) | 387 / 391<br>(522 / 525) | 387 / 390<br>(522 / 526) |
+| | All (log-uniform) | 239 / 127<br>(345 / 210) | 327 / 331<br>(429 / 431) | 328 / 332<br>(427 / 430) | 327 / 331<br>(427 / 431) |
+| `mathri_comp_ellint_3_p0_x2` | (-1, 1)² | 358 / 124<br>(492 / 197) | 459 / 226<br>(596 / 296) | 460 / 228<br>(594 / 295) | 459 / 226<br>(594 / 296) |
+| | All (log-uniform) | 285 / 87.0<br>(360 / 122) | 385 / 189<br>(459 / 228) | 386 / 190<br>(459 / 227) | 386 / 189<br>(459 / 228) |
+| `mathri_comp_ellint_3_p0_x4` | (-1, 1)² | 500 / 112<br>(767 / 181) | 613 / 151<br>(872 / 217) | 613 / 151<br>(872 / 216) | 613 / 151<br>(871 / 216) |
+| | All (log-uniform) | 333 / 68.8<br>(460 / 103) | 442 / 108<br>(564 / 140) | 442 / 109<br>(563 / 139) | 442 / 108<br>(564 / 139) |
+| `mathri_comp_ellint_3_p0_x8` | (-1, 1)² | 875 / 107<br>(1427 / 176) | 1000 / 124<br>(1546 / 193) | 1002 / 124<br>(1552 / 193) | 1000 / 124<br>(1549 / 193) |
+| | All (log-uniform) | 536 / 64.7<br>(819 / 99.8) | 660 / 81.3<br>(937 / 116) | 660 / 81.7<br>(934 / 116) | 660 / 81.4<br>(936 / 115) |
 
 ## The program
 

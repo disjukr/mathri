@@ -10,7 +10,22 @@ it `logp1mx`. The binary32 `log1pmxf` is described with
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_log1pmx` | (-1, π/2] | 103 / 42.3 | 103 / 42.7 | 103 / 42.8 | 103 / 42.8 |
+| | All (log-uniform) | 84.6 / 21.9 | 84.7 / 21.6 | 84.4 / 21.6 | 84.2 / 22.5 |
+| pxfm `f_log1pmx` | (-1, π/2] | 80.2 / 19.2 | 80.1 / 19.1 | 80.2 / 19.1 | 80.2 / 19.1 |
+| | All (log-uniform) | 60.2 / 37.8 | 59.6 / 37.4 | 59.6 / 37.6 | 59.2 / 37.3 |
+| `mathri_log1pmx_p0` | (-1, π/2] | 68.0 / 18.1<br>(87.8 / 29.2) | 153 / 154<br>(172 / 176) | 153 / 154<br>(173 / 176) | 153 / 154<br>(172 / 176) |
+| | All (log-uniform) | 19.8 / 13.1<br>(20.5 / 13.2) | 102 / 105<br>(103 / 105) | 104 / 105<br>(104 / 105) | 104 / 105<br>(104 / 105) |
+| `mathri_log1pmx_p0_x2` | (-1, π/2] | 82.0 / 15.0<br>(95.6 / 21.5) | 170 / 86.5<br>(180 / 91.7) | 170 / 86.5<br>(180 / 91.5) | 170 / 86.5<br>(180 / 91.4) |
+| | All (log-uniform) | 52.4 / 15.4<br>(53.3 / 16.6) | 139 / 68.6<br>(138 / 68.7) | 139 / 68.6<br>(138 / 68.6) | 139 / 68.7<br>(138 / 68.6) |
+| `mathri_log1pmx_p0_x4` | (-1, π/2] | 116 / 16.1<br>(136 / 21.2) | 207 / 49.7<br>(227 / 54.7) | 207 / 49.9<br>(227 / 54.5) | 207 / 49.7<br>(228 / 54.6) |
+| | All (log-uniform) | 112 / 20.8<br>(113 / 21.4) | 203 / 47.9<br>(205 / 48.3) | 203 / 47.8<br>(206 / 48.3) | 203 / 47.9<br>(205 / 48.1) |
+| `mathri_log1pmx_p0_x8` | (-1, π/2] | 159 / 15.5<br>(207 / 21.4) | 257 / 31.3<br>(321 / 38.7) | 257 / 31.4<br>(320 / 38.6) | 258 / 31.3<br>(319 / 38.6) |
+| | All (log-uniform) | 208 / 23.9<br>(215 / 24.8) | 317 / 38.7<br>(333 / 39.6) | 317 / 38.6<br>(332 / 39.7) | 318 / 38.6<br>(332 / 39.7) |
 
 ## The program
 

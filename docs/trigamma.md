@@ -4,7 +4,24 @@
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_psi_1` | (0, π/2] | 122 / 32.1 | 122 / 31.2 | 122 / 31.2 | 122 / 31.2 |
+| | All (log-uniform) | 112 / 62.8 | 116 / 61.7 | 112 / 62.1 | 116 / 61.8 |
+| Cephes `zeta` | (0, π/2] | 3234 / 3216 | 3296 / 3236 | 3266 / 3215 | 3281 / 3221 |
+| | All (log-uniform) | 802 / 770 | 797 / 762 | 826 / 798 | 815 / 787 |
+| pxfm `f_trigamma` | (0, π/2] | 148 / 78.8 | 148 / 78.7 | 148 / 78.7 | 148 / 78.8 |
+| | All (log-uniform) | 86.1 / 33.7 | 86.2 / 33.5 | 86.1 / 33.6 | 86.2 / 33.6 |
+| `mathri_trigamma_p0` | (0, π/2] | 52.6 / 20.2<br>(66.0 / 25.8) | 136 / 135<br>(152 / 154) | 136 / 135<br>(152 / 154) | 135 / 135<br>(153 / 154) |
+| | All (log-uniform) | 37.5 / 24.6<br>(43.2 / 25.3) | 125 / 126<br>(130 / 132) | 125 / 126<br>(130 / 132) | 123 / 126<br>(130 / 132) |
+| `mathri_trigamma_p0_x2` | (0, π/2] | 91.5 / 26.7<br>(102 / 33.6) | 176 / 89.5<br>(190 / 98.0) | 176 / 89.6<br>(189 / 98.0) | 176 / 89.8<br>(189 / 97.8) |
+| | All (log-uniform) | 77.6 / 28.3<br>(88.7 / 29.4) | 166 / 83.1<br>(178 / 90.0) | 168 / 82.9<br>(179 / 90.1) | 168 / 83.4<br>(178 / 90.0) |
+| `mathri_trigamma_p0_x4` | (0, π/2] | 149 / 25.1<br>(180 / 33.1) | 244 / 58.2<br>(274 / 66.0) | 243 / 58.2<br>(274 / 65.9) | 244 / 58.1<br>(276 / 66.8) |
+| | All (log-uniform) | 149 / 31.4<br>(162 / 32.8) | 248 / 59.2<br>(268 / 63.9) | 248 / 59.1<br>(269 / 64.2) | 249 / 59.2<br>(269 / 64.1) |
+| `mathri_trigamma_p0_x8` | (0, π/2] | 243 / 25.0<br>(292 / 32.2) | 348 / 42.3<br>(396 / 47.9) | 347 / 42.4<br>(394 / 48.0) | 348 / 42.4<br>(395 / 48.0) |
+| | All (log-uniform) | 282 / 33.1<br>(296 / 35.0) | 395 / 48.5<br>(413 / 50.4) | 395 / 48.5<br>(414 / 50.4) | 397 / 48.9<br>(414 / 50.4) |
 
 ## The program
 

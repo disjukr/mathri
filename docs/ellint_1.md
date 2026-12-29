@@ -10,7 +10,22 @@ There is no `_cr` and no `_in`, as no search has decided the hard cases. The bin
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_ellint_F` | (-1, 1) × [-π/2, π/2] | 279 / 222 | 280 / 225 | 280 / 225 | 280 / 226 |
+| | All (log-uniform) | 291 / 218 | 291 / 219 | 291 / 219 | 292 / 219 |
+| Cephes `ellikf` | (-1, 1) × [-π/2, π/2] | 316 / 316 | 321 / 316 | 316 / 312 | 321 / 316 |
+| | All (log-uniform) | 84.2 / 59.3 | 85.0 / 58.4 | 74.8 / 62.4 | 85.1 / 58.5 |
+| `mathri_ellint_1f_p0` | (-1, 1) × [-π/2, π/2] | 115 / 35.5<br>(122 / 50.8) | 222 / 225<br>(239 / 240) | 222 / 224<br>(239 / 240) | 222 / 224<br>(239 / 240) |
+| | All (log-uniform) | 129 / 62.6<br>(130 / 74.7) | 220 / 220<br>(233 / 235) | 220 / 220<br>(233 / 235) | 220 / 220<br>(234 / 234) |
+| `mathri_ellint_1f_p0_x4` | (-1, 1) × [-π/2, π/2] | 138 / 31.5<br>(164 / 37.6) | 290 / 72.1<br>(297 / 73.8) | 290 / 72.0<br>(295 / 74.1) | 290 / 72.0<br>(296 / 73.9) |
+| | All (log-uniform) | 410 / 78.0<br>(458 / 106) | 502 / 125<br>(561 / 141) | 501 / 125<br>(561 / 141) | 501 / 125<br>(562 / 141) |
+| `mathri_ellint_1f_p0_x8` | (-1, 1) × [-π/2, π/2] | 228 / 27.7<br>(278 / 31.5) | 380 / 46.1<br>(383 / 46.2) | 379 / 46.1<br>(385 / 46.4) | 380 / 46.2<br>(384 / 46.4) |
+| | All (log-uniform) | 774 / 89.2<br>(921 / 112) | 908 / 112<br>(1040 / 128) | 908 / 112<br>(1038 / 128) | 910 / 112<br>(1038 / 128) |
+| `mathri_ellint_1f_p0_x16` | (-1, 1) × [-π/2, π/2] | 463 / 28.5<br>(509 / 30.7) | 607 / 37.5<br>(645 / 40.0) | 607 / 37.5<br>(646 / 40.0) | 606 / 37.4<br>(647 / 40.0) |
+| | All (log-uniform) | 1638 / 101<br>(1777 / 109) | 1805 / 113<br>(1897 / 118) | 1803 / 113<br>(1907 / 118) | 1803 / 113<br>(1904 / 119) |
 
 ## The program
 

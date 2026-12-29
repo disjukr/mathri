@@ -19,8 +19,9 @@ faster than a `_pN` program on a target, the public name runs `_cr` there and th
 SPMD versions, or a higher `_pN` ([`names.tsv`](timings/names.tsv) tells which). The cells of the tables of
 functions, in the README, [special.md](special.md) and [complex.md](complex.md), are of the public names.
 
-An interval version (`_in`) stores both ends and is chained through `lo`. A function of two arguments
-is chained through its first argument: `y` of `atan2`, `x` of `hypot` and of the powers. A complex function
+An interval version (`_in`) stores both ends and is chained through `lo`; `sincos` and `sincospi` store both results
+and are chained through the sine. A function of two or three arguments
+is chained through its first argument: `y` of `atan2`, `x` of `hypot` and of the powers, `k` of the elliptic integrals. A complex function
 is chained through both parts, the real one of its (first) argument through the real part of the result.
 
 ## Domains
@@ -41,7 +42,7 @@ every function; `fams` and `cfams` of `tests/bench_table.c` define them. In them
 either sign, and each argument is drawn by itself. Of the integers `n`, the typical ones are uniform, the others
 `±2^e` rounded towards 0, `e` uniform in `[0, 63)`. A function whose domain has isolated holes (the
 poles of `tgamma` at the negative integers) gets them too. Where a pair would be outside the domain, `x < 0`
-with a `y` that is not an integer (`pow`) or an even `n` (`rootn`), `|x|` takes the place of `x`.
+with a `y` that is not an integer (`pow`) or an even `n` (`rootn`), `|x|` takes the place of `x`; for `cathetus`, `x` and `y` are exchanged where `|y| > |x|`.
 
 The README and the tables of functions give the typical domain. The inputs are pseudo-random from a fixed
 seed, the same in every build and for every library.
@@ -76,7 +77,8 @@ Mathri is built from `c/` with `-O3 -DMATHRI_IMPLS=1` (`c/Makefile` adds `-std=c
 macOS 27.0.1, whose default target is `-mcpu=apple-m1`. A Mathri cell of `docs/` gives the program with
 FMA and, in parentheses, its FMA-free variant (— where that build has no such program); the tables of
 functions give the FMA build alone, in round-to-nearest. The timings of Cephes, Metallic and pxfm were taken
-on 2026-12-27, those of Mathri on 2026-12-27 and 2026-12-28 (the programs changed since), those of the other libraries on 2026-12-26.
+on 2026-12-27, those of Mathri on 2026-12-27 and 2026-12-28 (the programs changed since), those of the other libraries on 2026-12-26; those of the 95 special functions
+added later, from `acosd` to `zetaf`, and of the libraries' functions for them, on 2026-12-29.
 
 `tools/bench_table.sh OUTDIR` runs the twelve builds (Mathri with and without FMA and the libraries, in four
 modes), `tools/doc_tables.py --import OUTDIR` puts their timings into the files below, and
@@ -130,8 +132,8 @@ case), `tested` (the largest error the authors recorded in their tests, which is
 `libm-test-ulps`, in whole ulps, where 0 stands for a function without an entry; LLVM-libc's "1 ULP"; and the
 peak relative errors in the comments of Cephes, as the most ulps they can be) or `none`. Apple says nothing, GSL
 only that its elliptic integrals have a relative error of about 2·10<sup>-16</sup>, and musl gives numbers for
-14 functions. Cephes' numbers for the complex functions, relative to the modulus, and for `lgam`, partly
-absolute, are left out. Metallic says that all of its functions are correctly rounded, in round-to-nearest. pxfm says
+14 functions. Cephes' numbers for the complex functions, relative to the modulus, and those that are partly
+absolute (`lgam`, `psi`, the Bessel functions J and Y, `Ci` and `Chi`), are left out. Metallic says that all of its functions are correctly rounded, in round-to-nearest. pxfm says
 so of some; of others its comments give a "Max ULP" (mostly 0.5), which its README calls the measured maximum error
 and which counts as `tested`, and of a few, `pow` among them, nothing. Neither says anything of the other
 modes. CORE-MATH has no rows: all of its functions are correctly rounded. So is Mathri: the
@@ -144,7 +146,8 @@ ulps of the exact value: a correctly rounded result is off by up to 0.5 ulp in r
 up to 1 in the other modes. `max_ulp` is the largest, at the input `at`; `misrounded` counts the results that are
 not the correctly rounded one; `wrong`, those that are a NaN, an infinity or a finite number where the
 exact value calls for another kind, which `max_ulp` leaves out. `part` is `re` or `im` for the parts of a complex
-result. Inputs at a pole are left out of `inputs`. All of this is a lower bound of the largest error, on random
+result, `sin` or `cos` for those of `sincos` and `sincospi`. Inputs at a pole are left out of `inputs`, and so are
+the few whose value Arb does not enclose (of the incomplete gamma and beta functions, for large parameters). All of this is a lower bound of the largest error, on random
 inputs, not on those that are hardest for the function. CORE-MATH is there as a check of the measurement: none
 of its results is misrounded.
 
@@ -173,7 +176,9 @@ differ from Mathri in the source only. It builds Metallic and pxfm, which are wr
 ### Apple
 
 The system libm of macOS 27.0.1 (`libsystem_m`), on the machine below. It has `sinpi`, `cospi`, `tanpi` and
-`exp10` (and their binary32 versions) only as `__sinpi`, …, `__exp10f`, and no `exp2m1`, `exp10m1`, `log2p1`,
+`exp10` (and their binary32 versions) only as `__sinpi`, …, `__exp10f`, `sincos` and `sincospi` as the functions behind
+`__sincos` and `__sincospi` of its `<math.h>`, `__sincos_stret`, …, which return a struct, `j0`, `j1`, `y0` and `y1` in
+binary64 only, and no `exp2m1`, `exp10m1`, `log2p1`,
 `log10p1`, `asinpi`, `acospi`, `atanpi`, `atan2pi` or `rsqrt`; of the complex functions it has those of C99.
 
 ### glibc
@@ -184,7 +189,11 @@ Apple's Virtualization.framework (`vmType: vz`, 8 virtual CPUs, 8 GB), kernel 6.
 `tests/bench_table.c` was compiled there with Ubuntu's clang 20.1.2 and the same flags, and
 calls glibc's shared `libm.so.6`. glibc 2.39 has no `sinpi`,
 `cospi`, `tanpi`, `asinpi`, `acospi`, `atanpi`, `atan2pi` or `rsqrt`, and gets `exp2m1`, `exp10m1`,
-`log2p1` and `log10p1` only from 2.40. Of the complex functions it has those of C99 and `clog10`.
+`log2p1` and `log10p1` only from 2.40. Of the complex functions it has those of C99 and `clog10`. It has
+`sincos`, and `j0`, `j1`, `y0` and `y1` in both formats.
+
+`sincos` of glibc, musl and CORE-MATH writes its results through two pointers; the bench calls it through a function that
+returns both, whose call, stores and loads count. LLVM-libc's is compiled into such a function.
 
 A guest of Virtualization.framework has no PMU: `perf_event_open` fails, and no cycle counter can be
 read. `tests/bench_table.c` then counts the cycles as the time integrated over the core's clock, which
@@ -223,8 +232,8 @@ The correctly rounded functions of [CORE-MATH](https://core-math.gitlabpages.inr
 [`4499578`](https://gitlab.inria.fr/core-math/core-math/-/commit/4499578fd912c00ea5ccaeca6b793e2c5ee41bc5)
 (2026-12-20). Each binary32 and binary64 function of its `src/` (`cr_<f>` in `src/binary32/<f>/<f>f.c` or
 `src/binary64/<f>/<f>.c`) is compiled as CORE-MATH's own `perf.sh` does, with `-O3 -frounding-math` (but not its
-`-march=native`, which Mathri's builds do not have either). `sincosf`, `sincos` and `compoundf` (CORE-MATH's
-`(1 + x)^y`, not `compoundn`) are left out. CORE-MATH's functions are correctly rounded in every rounding mode,
+`-march=native`, which Mathri's builds do not have either). `compoundf` (CORE-MATH's
+`(1 + x)^y`, not `compoundn`) is left out. CORE-MATH's functions are correctly rounded in every rounding mode,
 as Mathri's `_cr`. These timings come from `tests/bench_table.c`, not from CORE-MATH's `perf.sh` (which repeats
 the same inputs and counts differently), so they need not match CORE-MATH's published figures.
 
@@ -237,22 +246,30 @@ binary32 special function is compared with the binary64 one, its result
 rounded to binary32. `pown` is compared with `gsl_pow_int`, whose `n` is an `int`, on the typical domain
 only. GSL calls the system's libm (Apple's) for the elementary functions.
 
+`i2` and `k2` are `gsl_sf_bessel_In` and `gsl_sf_bessel_Kn` with `n = 2`. The elliptic integrals get their arguments in
+GSL's order, those of the third kind with `n = -ν`, and all with `GSL_PREC_DOUBLE`. GSL has no principal value for `ν > 1`:
+`comp_ellint_3` is a NaN there, and `ellint_3` beyond the pole; both are too for `ν` below about `-10^102`. Outside
+round-to-nearest `gsl_sf_beta_inc` often misses the end of its iteration, and takes 130,000 to 390,000 cycles on the
+log-uniform domain.
+
 ### Cephes
 
 The [Cephes](https://www.netlib.org/cephes/) library of Stephen L. Moshier, from the archives `cmath`, `single`, `cprob`,
-`ellf`, `misc` and `c9x-complex` of netlib (which carry no version; `tools/bench_libs.sh` has their checksums).
+`ellf`, `bessel`, `misc` and `c9x-complex` of netlib (which carry no version; `tools/bench_libs.sh` has their checksums).
 Every external name gets the prefix `cephes_`, so that its functions call each other and not the system's. `sqrt`
 is the instruction, as its makefile takes assembly for it; `floor`, `frexp` and `ldexp` are Cephes' own, in C.
 Its `mtherr`, which prints a line for every error, is replaced by one that prints nothing. `ANSIC` is defined for
 every file: `chbevlf.c` lacks it, and `i0f`, `i1f` and `rgammaf` are wrong without it.
 
 A row gives Cephes' name. Some functions are called through a wrapper: `comp_ellint_1` and `comp_ellint_2` are `ellpk`
-and `ellpe` of `1 - k²`, `trigammaf` is `zetaf(2, x)`, `expint_e1f` is `expnf(1, x)`, `hypotf` is `cabsf`, and `shif`,
-`fresnel_sf` and `fresnel_cf` are one of the two results of `shichif` and `fresnlf`. Left out are:
+and `ellpe` of `1 - k²`, `ellint_1` and `ellint_2` are `ellik` and `ellie` of `φ` and `k²`, `trigamma` is `zeta(2, x)`, `expint_e1` is `expn(1, x)`,
+`i2` is `iv(2, x)`, `k2` is `kn(2, x)`, `riemann_zeta` is `1 + zetac(x)`, `hypotf` is `cabsf`, and `shi`, `chi`, `si`, `ci`,
+`fresnel_s` and `fresnel_c` are each one of the two results of `shichi`, `sici` and `fresnl`, and so in binary32. Left out are:
 
-- on the log-uniform domain, `pown` (`powi`, whose `n` is an `int`) and `tgammaf`: `gammaf` never returns for
-  `x ≥ 2^24`, which it reduces by subtracting 1;
-- `spence` and `ei`, which are not defined on the whole domain of `dilogf` and `expintf`;
+- on the log-uniform domain, `pown` (`powi`, whose `n` is an `int`), `tgammaf` and `betainc_regf`: `gammaf` never returns for
+  `x ≥ 2^24`, which it reduces by subtracting 1, nor does `incbetf` for some `b` of that size;
+- `spence` and `ei`, which are not defined on the whole domain of `dilog` and `expint`;
+- its `sincos`, whose argument is in degrees;
 - `cacosh`, which is `i·acos(z)`, on half of the plane another branch than C's.
 
 The timings on the log-uniform domain flatter Cephes where it gives up on large arguments: `sin`, `cos` and `tan`
@@ -274,9 +291,10 @@ round-to-nearest only.
 ### pxfm
 
 [pxfm](https://github.com/awxkee/pxfm) 0.2.4 (commit `12b3f63d`), a Rust crate, with its features `gamma`, `bessel` and
-`erf`, compiled as Metallic is. A row gives its name, `f_<f>`. Its functions that Mathri does not have
-(`compound`, `digamma`, the other Bessel functions, …) are left out, and so are the binary64 ones that Mathri has in
-binary32 only (`beta`, `i0`, `i1`, `log1pmx`, `trigamma`).
+`erf`, compiled as Metallic is. A row gives its name, `f_<f>`. `lbeta` is its `f_lnbeta`; `sincos` and `sincospi`, which give a pair, are
+returned as a C struct. Its functions that Mathri does not have (`compound`, …) are left out, and so is the binary64
+`betainc_reg`, which Mathri has in binary32 only. `f_powm1f` panics outside round-to-nearest, as Metallic's `tgamma`
+does, and has a row in round-to-nearest only.
 
 ## The machine
 

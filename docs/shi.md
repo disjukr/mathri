@@ -5,7 +5,22 @@ large `x`. The binary32 functions are in [shif.md](shif.md).
 
 ## Timings
 
-Not measured yet.
+On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+
+| Function | Domain | RN | RD | RU | RZ |
+|---|---|---|---|---|---|
+| GSL `gsl_sf_Shi` | [-π/2, π/2] | 277 / 149 | 277 / 149 | 277 / 149 | 277 / 149 |
+| | All (log-uniform) | 53.7 / 42.3 | 54.0 / 42.4 | 53.9 / 42.4 | 54.0 / 42.2 |
+| Cephes `shichi` | [-π/2, π/2] | 224 / 194 | 226 / 194 | 226 / 196 | 227 / 196 |
+| | All (log-uniform) | 53.9 / 42.4 | 53.8 / 41.6 | 54.0 / 41.5 | 53.8 / 41.6 |
+| `mathri_shi_p0` | [-π/2, π/2] | 57.8 / 13.6<br>(70.1 / 16.6) | 135 / 135<br>(147 / 147) | 135 / 135<br>(147 / 147) | 135 / 135<br>(147 / 147) |
+| | All (log-uniform) | 30.6 / 19.7<br>(33.4 / 20.0) | 115 / 117<br>(120 / 120) | 115 / 117<br>(119 / 120) | 115 / 117<br>(120 / 120) |
+| `mathri_shi_p0_x2` | [-π/2, π/2] | 70.7 / 16.8<br>(78.5 / 19.8) | 154 / 79.0<br>(160 / 81.7) | 154 / 78.9<br>(159 / 81.6) | 154 / 78.8<br>(160 / 81.6) |
+| | All (log-uniform) | 60.8 / 20.9<br>(63.1 / 21.3) | 142 / 71.8<br>(143 / 72.7) | 142 / 71.9<br>(143 / 72.8) | 141 / 71.7<br>(143 / 72.6) |
+| `mathri_shi_p0_x4` | [-π/2, π/2] | 113 / 18.1<br>(124 / 21.2) | 204 / 48.0<br>(222 / 52.1) | 204 / 48.1<br>(217 / 51.8) | 204 / 48.0<br>(217 / 51.8) |
+| | All (log-uniform) | 122 / 23.5<br>(123 / 25.1) | 209 / 48.9<br>(214 / 50.9) | 209 / 48.9<br>(214 / 51.0) | 209 / 48.9<br>(215 / 51.1) |
+| `mathri_shi_p0_x8` | [-π/2, π/2] | 164 / 17.2<br>(178 / 19.0) | 269 / 32.4<br>(283 / 34.3) | 269 / 32.2<br>(285 / 34.3) | 268 / 32.3<br>(284 / 34.3) |
+| | All (log-uniform) | 210 / 25.1<br>(215 / 25.6) | 321 / 39.2<br>(321 / 39.2) | 321 / 39.2<br>(326 / 39.7) | 321 / 39.2<br>(322 / 39.2) |
 
 ## What it promises
 
