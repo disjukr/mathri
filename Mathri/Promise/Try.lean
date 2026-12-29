@@ -60,11 +60,13 @@ def Dom : {Fn : Type} → Kind Fn → Type
   | _, .f64x2 => Binary64 × Binary64
   | _, .f32n => Binary32 × BitVec 64
   | _, .f64n => Binary64 × BitVec 64
+  | _, .f32x3 => Binary32 × Binary32 × Binary32
+  | _, .f64x3 => Binary64 × Binary64 × Binary64
 
 /-- Its result. -/
 def Out : {Fn : Type} → Kind Fn → Type
-  | _, .f32 | _, .f32x2 | _, .f32n => Binary32
-  | _, .f64 | _, .f64x2 | _, .f64n => Binary64
+  | _, .f32 | _, .f32x2 | _, .f32n | _, .f32x3 => Binary32
+  | _, .f64 | _, .f64x2 | _, .f64n | _, .f64x3 => Binary64
 
 /-- The program in round-to-nearest. -/
 def runD : {Fn : Type} → (k : Kind Fn) → Fn → k.Dom → k.Out
@@ -74,6 +76,8 @@ def runD : {Fn : Type} → (k : Kind Fn) → Fn → k.Dom → k.Out
   | _, .f64x2, f, d => f.run d.1 d.2
   | _, .f32n, f, d => f.run d.1 d.2
   | _, .f64n, f, d => f.run d.1 d.2
+  | _, .f32x3, f, d => f.run d.1 d.2.1 d.2.2
+  | _, .f64x3, f, d => f.run d.1 d.2.1 d.2.2
 
 /-- The program in the mode `m`. -/
 def runMD : {Fn : Type} → (k : Kind Fn) → Fn → IR.Mode → k.Dom → k.Out
@@ -83,6 +87,8 @@ def runMD : {Fn : Type} → (k : Kind Fn) → Fn → IR.Mode → k.Dom → k.Out
   | _, .f64x2, f, m, d => f.runM m d.1 d.2
   | _, .f32n, f, m, d => f.runM m d.1 d.2
   | _, .f64n, f, m, d => f.runM m d.1 d.2
+  | _, .f32x3, f, m, d => f.runM m d.1 d.2.1 d.2.2
+  | _, .f64x3, f, m, d => f.runM m d.1 d.2.1 d.2.2
 
 /-- Whether the program's run fails (`IR.Exp.failsP`). -/
 def failsD : {Fn : Type} → (k : Kind Fn) → Fn → k.Dom → Bool
@@ -92,17 +98,20 @@ def failsD : {Fn : Type} → (k : Kind Fn) → Fn → k.Dom → Bool
   | _, .f64x2, f, d => f.fails d.1 d.2
   | _, .f32n, f, d => f.fails d.1 d.2
   | _, .f64n, f, d => f.fails d.1 d.2
+  | _, .f32x3, f, d => f.fails d.1 d.2.1 d.2.2
+  | _, .f64x3, f, d => f.fails d.1 d.2.1 d.2.2
 
 /-- Whether a result is NaN: the C's `y != y`. -/
 def isNaN : {Fn : Type} → (k : Kind Fn) → k.Out → Bool
-  | _, .f32, y | _, .f32x2, y | _, .f32n, y => ExecFloat.Binary.isNaN (show Binary32 from y)
-  | _, .f64, y | _, .f64x2, y | _, .f64n, y => ExecFloat.Binary.isNaN (show Binary64 from y)
+  | _, .f32, y | _, .f32x2, y | _, .f32n, y | _, .f32x3, y => ExecFloat.Binary.isNaN (show Binary32 from y)
+  | _, .f64, y | _, .f64x2, y | _, .f64n, y | _, .f64x3, y => ExecFloat.Binary.isNaN (show Binary64 from y)
 
-/-- The real arguments of a function: `ℝ`, `ℝ × ℝ` or `ℝ × ℤ`. -/
+/-- The real arguments of a function: `ℝ`, `ℝ × ℝ`, `ℝ × ℤ` or `ℝ × ℝ × ℝ`. -/
 def Arg : {Fn : Type} → Kind Fn → Type
   | _, .f32 | _, .f64 => ℝ
   | _, .f32x2 | _, .f64x2 => ℝ × ℝ
   | _, .f32n | _, .f64n => ℝ × ℤ
+  | _, .f32x3 | _, .f64x3 => ℝ × ℝ × ℝ
 
 /-- The exact values of the arguments. -/
 noncomputable def arg : {Fn : Type} → (k : Kind Fn) → k.Dom → k.Arg
@@ -112,6 +121,8 @@ noncomputable def arg : {Fn : Type} → (k : Kind Fn) → k.Dom → k.Arg
   | _, .f64x2, d => (F64.val d.1, F64.val d.2)
   | _, .f32n, d => (F32.val d.1, d.2.toInt)
   | _, .f64n, d => (F64.val d.1, d.2.toInt)
+  | _, .f32x3, d => (F32.val d.1, F32.val d.2.1, F32.val d.2.2)
+  | _, .f64x3, d => (F64.val d.1, F64.val d.2.1, F64.val d.2.2)
 
 /-- Whether the arguments are finite. -/
 def FinD : {Fn : Type} → (k : Kind Fn) → k.Dom → Prop
@@ -121,11 +132,13 @@ def FinD : {Fn : Type} → (k : Kind Fn) → k.Dom → Prop
   | _, .f64x2, d => F64.Fin64 d.1 ∧ F64.Fin64 d.2
   | _, .f32n, d => F32.Fin32 d.1
   | _, .f64n, d => F64.Fin64 d.1
+  | _, .f32x3, d => F32.Fin32 d.1 ∧ F32.Fin32 d.2.1 ∧ F32.Fin32 d.2.2
+  | _, .f64x3, d => F64.Fin64 d.1 ∧ F64.Fin64 d.2.1 ∧ F64.Fin64 d.2.2
 
 /-- The result `y` is `v` rounded in the mode `m`. -/
 def IsRoundD : {Fn : Type} → (k : Kind Fn) → IR.Mode → ℝ → k.Out → Prop
-  | _, .f32, m, v, y | _, .f32x2, m, v, y | _, .f32n, m, v, y => F32.IsRound m v y
-  | _, .f64, m, v, y | _, .f64x2, m, v, y | _, .f64n, m, v, y => F64.IsRound m v y
+  | _, .f32, m, v, y | _, .f32x2, m, v, y | _, .f32n, m, v, y | _, .f32x3, m, v, y => F32.IsRound m v y
+  | _, .f64, m, v, y | _, .f64x2, m, v, y | _, .f64n, m, v, y | _, .f64x3, m, v, y => F64.IsRound m v y
 
 /-- What `f` does behind `MATHRI_RM_TRY(T, f, args, g, args)` in the mode `m`. -/
 def runTry {Fn : Type} (k : Kind Fn) (f g : Fn) (m : IR.Mode) (d : k.Dom) : k.Out :=

@@ -30,6 +30,7 @@ def RunTy : {Fn : Type} → InKind Fn → Type
   | _, .f64 => Binary64 → Binary64 × Binary64
   | _, .f32n => Binary32 → BitVec 64 → Binary32 × Binary32
   | _, .f64n => Binary64 → BitVec 64 → Binary64 × Binary64
+  | _, .f32x3 => Binary32 → Binary32 → Binary32 → Binary32 × Binary32
 
 /-- The function an interval program computes when every operation rounds in `m`. -/
 def runM : {Fn : Type} → (k : InKind Fn) → IR.Mode → Fn → k.RunTy
@@ -39,6 +40,7 @@ def runM : {Fn : Type} → (k : InKind Fn) → IR.Mode → Fn → k.RunTy
   | _, .f64, m, f => f.runM m
   | _, .f32n, m, f => f.runM m
   | _, .f64n, m, f => f.runM m
+  | _, .f32x3, m, f => f.runM m
 
 end InKind
 

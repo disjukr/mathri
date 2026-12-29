@@ -24,6 +24,7 @@ def FailTy : {Fn : Type} → InKind Fn → Type
   | _, .f64 => Binary64 → Bool
   | _, .f32n => Binary32 → BitVec 64 → Bool
   | _, .f64n => Binary64 → BitVec 64 → Bool
+  | _, .f32x3 => Binary32 → Binary32 → Binary32 → Bool
 
 /-- Whether a run of a program fails. -/
 def failsOf : {Fn : Type} → (k : InKind Fn) → Fn → k.FailTy
@@ -33,6 +34,7 @@ def failsOf : {Fn : Type} → (k : InKind Fn) → Fn → k.FailTy
   | _, .f64, f => f.fails
   | _, .f32n, f => fun x n => f.body.failsP (fun w => ExecFloat.Binary.ofNatBits w) (.cons n (.cons x .nil))
   | _, .f64n, f => f.fails
+  | _, .f32x3, f => f.fails
 
 /-- Where a run of `InKind.orElse g f` fails: where `g` is undecided and `f` fails. -/
 def failElse : {Fn : Type} → (k : InKind Fn) → k.RunTy → k.FailTy → k.FailTy
@@ -42,6 +44,7 @@ def failElse : {Fn : Type} → (k : InKind Fn) → k.RunTy → k.FailTy → k.Fa
   | _, .f64x2, g, f => fun x y => if ExecFloat.Binary.isNaN (g x y).1 then f x y else false
   | _, .f32n, g, f => fun x n => if ExecFloat.Binary.isNaN (g x n).1 then f x n else false
   | _, .f64n, g, f => fun x n => if ExecFloat.Binary.isNaN (g x n).1 then f x n else false
+  | _, .f32x3, g, f => fun x y z => if ExecFloat.Binary.isNaN (g x y z).1 then f x y z else false
 
 end InKind
 

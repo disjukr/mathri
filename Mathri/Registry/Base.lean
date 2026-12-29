@@ -91,6 +91,9 @@ structure Fam where
   /-- The least `N` of the public names `mathri_<func>_pN`, for a family without `cr` whose most
   accurate program is only proved within `2^minP` ulp; 0 for every other. -/
   minP : ℕ := 0
+  /-- Its accuracies grow with the condition number of the function (`F32.CondClose`, `F64.CondClose`): the public
+  names are `mathri_<func>_pNk`. For a family without `cr` (`Family.noCR`). -/
+  condK : Bool := false
 
 /-- The programs of the rungs `l` (`Rung.progs`), each once, by name, in order. -/
 def Fam.progsOf (φ : Fam) (l : List (Rung φ.F)) : List (Rung φ.F) :=
@@ -130,6 +133,8 @@ structure Entries where
   inFams : List InFam := []
   dirs32 : List Dir32 := []
   dirs32Of2 : List Dir32Of2 := []
+  /-- As `dirs32Of2`, of three arguments. -/
+  dirs32Of3 : List Dir32Of3 := []
   dirs32N : List Dir32N := []
   dirs64 : List Dir64 := []
   altDirs64 : List AltDir64 := []
@@ -172,6 +177,7 @@ def Entries.join (l : List Entries) : Entries where
   inFams := l.flatMap (·.inFams)
   dirs32 := l.flatMap (·.dirs32)
   dirs32Of2 := l.flatMap (·.dirs32Of2)
+  dirs32Of3 := l.flatMap (·.dirs32Of3)
   dirs32N := l.flatMap (·.dirs32N)
   dirs64 := l.flatMap (·.dirs64)
   altDirs64 := l.flatMap (·.altDirs64)

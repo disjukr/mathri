@@ -17,6 +17,8 @@ public import Mathri.F64.Directed
 public import Mathri.IR
 public import Mathri.IR.IntervalN
 public import Mathri.IR.Mode
+public import Mathri.IR.Three
+public import Mathri.IR.ThreeIn
 
 @[expose] public section
 
@@ -127,6 +129,8 @@ inductive Kind : Type → Type where
   | f64x2 : Kind IR.Fn2D
   | f32n : Kind IR.Fn2N
   | f64n : Kind IR.Fn2ND
+  | f32x3 : Kind IR.Fn3
+  | f64x3 : Kind IR.Fn3D
 
 namespace Kind
 
@@ -137,6 +141,8 @@ def name : {Fn : Type} → Kind Fn → Fn → String
   | _, .f64x2, f => f.name
   | _, .f32n, f => f.name
   | _, .f64n, f => f.name
+  | _, .f32x3, f => f.name
+  | _, .f64x3, f => f.name
 
 def hasFma : {Fn : Type} → Kind Fn → Fn → Bool
   | _, .f32, f => f.body.hasFma
@@ -145,6 +151,8 @@ def hasFma : {Fn : Type} → Kind Fn → Fn → Bool
   | _, .f64x2, f => f.body.hasFma
   | _, .f32n, f => f.body.hasFma
   | _, .f64n, f => f.body.hasFma
+  | _, .f32x3, f => f.body.hasFma
+  | _, .f64x3, f => f.body.hasFma
 
 def hasFail : {Fn : Type} → Kind Fn → Fn → Bool
   | _, .f32, f => f.body.hasFail
@@ -153,6 +161,8 @@ def hasFail : {Fn : Type} → Kind Fn → Fn → Bool
   | _, .f64x2, f => f.body.hasFail
   | _, .f32n, f => f.body.hasFail
   | _, .f64n, f => f.body.hasFail
+  | _, .f32x3, f => f.body.hasFail
+  | _, .f64x3, f => f.body.hasFail
 
 /-- No run of the program fails (`IR.Exp.failsP`). -/
 def NoFail : {Fn : Type} → Kind Fn → Fn → Prop
@@ -162,15 +172,18 @@ def NoFail : {Fn : Type} → Kind Fn → Fn → Prop
   | _, .f64x2, f => ∀ x y, f.fails x y = false
   | _, .f32n, f => ∀ x n, f.fails x n = false
   | _, .f64n, f => ∀ x n, f.fails x n = false
+  | _, .f32x3, f => ∀ x y z, f.fails x y z = false
+  | _, .f64x3, f => ∀ x y z, f.fails x y z = false
 
 def is64 : {Fn : Type} → Kind Fn → Bool
-  | _, .f32 | _, .f32x2 | _, .f32n => false
-  | _, .f64 | _, .f64x2 | _, .f64n => true
+  | _, .f32 | _, .f32x2 | _, .f32n | _, .f32x3 => false
+  | _, .f64 | _, .f64x2 | _, .f64n | _, .f64x3 => true
 
 /-- The number of arguments. -/
 def arity : {Fn : Type} → Kind Fn → Nat
   | _, .f32 | _, .f64 => 1
   | _, .f32x2 | _, .f64x2 | _, .f32n | _, .f64n => 2
+  | _, .f32x3 | _, .f64x3 => 3
 
 /-- Whether the second argument is an integer (`int64_t`). -/
 def intArg : {Fn : Type} → Kind Fn → Bool
@@ -217,6 +230,9 @@ structure Family (Fn : Type) where
   those inputs, in words. The printer then accepts a program with a `fail` node without
   `Impl.noFail`. -/
   mayFail : Option String := none
+  /-- For a function of an integer: C takes the integer first (`jn(n, x)`, as POSIX has it), though the
+  program has it last. -/
+  intFirst : Bool := false
   /-- For a family with no correctly rounded program (binary64 `rootn`, where no search of the
   hardest cases exists): why, in words. It then exports no `mathri_<name>_cr` (`Family.accs`). -/
   noCR : Option String := none
@@ -275,6 +291,7 @@ inductive InKind : Type → Type where
   | f64 : InKind IR.Fn1DI
   | f32n : InKind IR.Fn2NI
   | f64n : InKind IR.Fn2NDI
+  | f32x3 : InKind IR.Fn3I
 
 namespace InKind
 
@@ -285,6 +302,7 @@ def name : {Fn : Type} → InKind Fn → Fn → String
   | _, .f64, f => f.name
   | _, .f32n, f => f.name
   | _, .f64n, f => f.name
+  | _, .f32x3, f => f.name
 
 def hasFma : {Fn : Type} → InKind Fn → Fn → Bool
   | _, .f32, f => f.body.hasFma
@@ -293,6 +311,7 @@ def hasFma : {Fn : Type} → InKind Fn → Fn → Bool
   | _, .f64, f => f.body.hasFma
   | _, .f32n, f => f.body.hasFma
   | _, .f64n, f => f.body.hasFma
+  | _, .f32x3, f => f.body.hasFma
 
 def hasFail : {Fn : Type} → InKind Fn → Fn → Bool
   | _, .f32, f => f.body.hasFail
@@ -301,9 +320,10 @@ def hasFail : {Fn : Type} → InKind Fn → Fn → Bool
   | _, .f64, f => f.body.hasFail
   | _, .f32n, f => f.body.hasFail
   | _, .f64n, f => f.body.hasFail
+  | _, .f32x3, f => f.body.hasFail
 
 def is64 : {Fn : Type} → InKind Fn → Bool
-  | _, .f32 | _, .f32x2 | _, .f32n => false
+  | _, .f32 | _, .f32x2 | _, .f32n | _, .f32x3 => false
   | _, .f64x2 => true
   | _, .f64 | _, .f64n => true
 
@@ -311,6 +331,7 @@ def arity : {Fn : Type} → InKind Fn → Nat
   | _, .f32 => 1
   | _, .f32x2 | _, .f64x2 | _, .f32n | _, .f64n => 2
   | _, .f64 => 1
+  | _, .f32x3 => 3
 
 /-- Whether the second argument is an integer (`int64_t`). -/
 def intArg : {Fn : Type} → InKind Fn → Bool
@@ -329,6 +350,10 @@ structure InFamily (Fn : Type) where
   /-- For an interval version whose promise says where a run may fail (binary64 `pown_in` for
   `|n| > 2^53`): those inputs, in words. The printer then accepts a program with a `fail` node. -/
   mayFail : Option String := none
+  /-- Not an interval version, but one that returns `sin` and `cos` of one argument at once
+  (`sincos`), each with this accuracy: the program is then `mathri_<name>_<acc>`, its C result
+  `mathri_f32_sincos` (`mathri_f64_sincos`), and `promise` says what the two are. -/
+  sincos : Option Acc := none
 
 /-- An FMA-free program of an interval version, with its promise. -/
 structure InNf {Fn : Type} (F : InFamily Fn) where
@@ -443,6 +468,49 @@ theorem exact_iff (d : Dir32Of2) {f : IR.Fn2I} (hf : d.inF.promise f) {x y : Bin
   F32.enclX_eq_iff (d.strict f hf x y hx hy hd)
 
 end Dir32Of2
+
+/-- The directed roundings of a binary32 family of three arguments, as `Dir32` for one: an interval
+family whose promise implies a strict enclosure of `F` on the triples of finite inputs of `dom`. -/
+structure Dir32Of3 where
+  func : String
+  F : Erased (ℝ → ℝ → ℝ → ℝ)
+  dom : ℝ → ℝ → ℝ → Prop
+  inF : InFamily IR.Fn3I
+  impl : InImpl inF
+  strict : ∀ f, inF.promise f → ∀ x y z : Binary32, F32.Fin32 x → F32.Fin32 y → F32.Fin32 z →
+    dom (F32.val x) (F32.val y) (F32.val z) →
+      F32.EnclX (f.run x y z).1 (f.run x y z).2 (F.out (F32.val x) (F32.val y) (F32.val z))
+
+namespace Dir32Of3
+
+/-- **The directed roundings** of a function of three arguments (`Dir32.isRound`). -/
+theorem isRound (d : Dir32Of3) {m : F32.Mode} (hm : m = .down ∨ m = .up ∨ m = .towardZero)
+    {x y z : Binary32} (hx : F32.Fin32 x) (hy : F32.Fin32 y) (hz : F32.Fin32 z)
+    (hd : d.dom (F32.val x) (F32.val y) (F32.val z))
+    (h0 : d.F.out (F32.val x) (F32.val y) (F32.val z) ≠ 0) :
+    F32.IsRound m (d.F.out (F32.val x) (F32.val y) (F32.val z))
+      (F32.sel m (d.impl.fn.run x y z).1 (d.impl.fn.run x y z).2) :=
+  F32.sel_spec hm (d.strict _ d.impl.sound x y z hx hy hz hd) h0
+
+/-- The same for the FMA-free variant of the interval version. -/
+private theorem isRound_nf (d : Dir32Of3) {v : InNf d.inF} (_ : d.impl.nf = some v) {m : F32.Mode}
+    (hm : m = .down ∨ m = .up ∨ m = .towardZero) {x y z : Binary32} (hx : F32.Fin32 x)
+    (hy : F32.Fin32 y) (hz : F32.Fin32 z)
+    (hd : d.dom (F32.val x) (F32.val y) (F32.val z)) (h0 : d.F.out (F32.val x) (F32.val y) (F32.val z) ≠ 0) :
+    F32.IsRound m (d.F.out (F32.val x) (F32.val y) (F32.val z)) (F32.sel m (v.fn.run x y z).1 (v.fn.run x y z).2) :=
+  F32.sel_spec hm (d.strict _ v.sound x y z hx hy hz hd) h0
+
+/-- **The inexact flag**: on a finite input of the domain, the ends of a program that keeps the
+interval promise (the interval version or its FMA-free variant) are equal exactly when the result is
+a binary32 value (`Mathri.F32.enclX_eq_iff`). -/
+theorem exact_iff (d : Dir32Of3) {f : IR.Fn3I} (hf : d.inF.promise f) {x y z : Binary32}
+    (hx : F32.Fin32 x) (hy : F32.Fin32 y) (hz : F32.Fin32 z)
+    (hd : d.dom (F32.val x) (F32.val y) (F32.val z)) :
+    (f.run x y z).1 = (f.run x y z).2 ↔
+      ∃ w : Binary32, F32.Fin32 w ∧ F32.val w = d.F.out (F32.val x) (F32.val y) (F32.val z) :=
+  F32.enclX_eq_iff (d.strict f hf x y z hx hy hz hd)
+
+end Dir32Of3
 
 /-- The directed roundings of a binary32 family of a float and an integer (`pownf`), as
 `Dir32Of2`: an interval family whose promise implies a strict enclosure of `F x n` on the finite

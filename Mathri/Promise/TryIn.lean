@@ -23,6 +23,7 @@ def InKind.orElse : {Fn : Type} → (k : InKind Fn) → k.RunTy → k.RunTy → 
   | _, .f64x2, g, f => fun x y => if ExecFloat.Binary.isNaN (g x y).1 then f x y else g x y
   | _, .f32n, g, f => fun x n => if ExecFloat.Binary.isNaN (g x n).1 then f x n else g x n
   | _, .f64n, g, f => fun x n => if ExecFloat.Binary.isNaN (g x n).1 then f x n else g x n
+  | _, .f32x3, g, f => fun x y z => if ExecFloat.Binary.isNaN (g x y z).1 then f x y z else g x y z
 
 /-- A program `fn` of the caller's mode for an interval version of the family `F`: in every mode its ends are
 right, or the lower one is NaN. Where it is, `fn` must raise no flag but inexact. -/
