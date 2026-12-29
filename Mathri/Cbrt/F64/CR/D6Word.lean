@@ -17,7 +17,7 @@ namespace Mathri.Cbrt.F64
 
 open Mathri.Cbrt Mathri.F64 FloatLib.Floats
 
-private theorem and_mask63 {w : ℕ} (hw : w < 2 ^ 64) :
+theorem and_mask63 {w : ℕ} (hw : w < 2 ^ 64) :
     (BitVec.ofNat 64 w &&& 0x7fffffffffffffff#64).toNat = w % 2 ^ 63 := by
   rw [BitVec.toNat_and, show (0x7fffffffffffffff#64).toNat = 2 ^ 63 - 1 from rfl,
     Nat.and_two_pow_sub_one_eq_mod, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hw]
@@ -30,7 +30,7 @@ theorem dNormal_iff {w : ℕ} (hw : w < 2 ^ 64) :
     show (0x7fe0000000000000#64).toNat = 2046 * 2 ^ 52 from rfl]
   omega
 
-private theorem dK_toNat {w : ℕ} (hw : w < 2 ^ 64) :
+theorem dK_toNat {w : ℕ} (hw : w < 2 ^ 64) :
     (dK (BitVec.ofNat 64 w)).toNat = w % 2 ^ 63 / 2 ^ 52 / 3 := by
   rw [dK, BitVec.toNat_ushiftRight, BitVec.toNat_mul, BitVec.toNat_ushiftRight, and_mask63 hw,
     show (0x5556#64).toNat = 21846 from rfl, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
@@ -39,7 +39,7 @@ private theorem dK_toNat {w : ℕ} (hw : w < 2 ^ 64) :
   rw [Nat.mod_eq_of_lt (by omega)]
   omega
 
-private theorem dN_toNat {w : ℕ} (hw : w < 2 ^ 64) :
+theorem dN_toNat {w : ℕ} (hw : w < 2 ^ 64) :
     (dN (BitVec.ofNat 64 w)).toNat =
       2 * (128 * (w % 2 ^ 63 / 2 ^ 52 % 3) + w % 2 ^ 52 / 2 ^ 45) := by
   rw [dN, BitVec.toNat_shiftLeft, BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_sub,

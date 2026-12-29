@@ -113,7 +113,7 @@ private theorem coef {w : ℕ} {q : ℚ} (h : cbQ w = some q) (B : ℚ) (hB : |q
 private theorem self (a : ℝ) : |a - a| ≤ 0 := by rw [sub_self, abs_zero]
 
 /-- `t`, by one FMA or by a product and a sum. -/
-private theorem t_err (b : Bool) {sg r : Binary64} (fs : Fin64 sg) (fr : Fin64 r)
+theorem t_err (b : Bool) {sg r : Binary64} (fs : Fin64 sg) (fr : Fin64 r)
     (h : |val sg * val r - 1| ≤ 299 / 65536) :
     Fin64 (ma b sg r (d64 wNeg1)) ∧ |val (ma b sg r (d64 wNeg1)) - (val sg * val r - 1)| ≤
       101 / 100 / 2 ^ 53 := by
@@ -164,7 +164,7 @@ private theorem near {p t X Y e e' : ℝ} (hY : |Y| ≤ 16 / 10000) (hc : |(1 + 
   rwa [show 1 + p - (1 + Y) = p - Y by ring] at this
 
 /-- **The last operation**: `a·c + g` near `g·(1 + W)`, but for the rounding of the sum. -/
-private theorem out_err (b : Bool) {a c g : Binary64} {W E : ℝ} (fa : Fin64 a) (fc : Fin64 c)
+theorem out_err (b : Bool) {a c g : Binary64} {W E : ℝ} (fa : Fin64 a) (fc : Fin64 c)
     (fg : Fin64 g) (g1 : (2 : ℝ) ^ (-900 : ℤ) ≤ |val g|) (g2 : |val g| ≤ 2 ^ (400 : ℤ))
     (h : |val a * val c - val g * W| ≤ |val g| * E) (hE : E ≤ 1 / 1000) (hW : |W| ≤ 16 / 10000) :
     ∃ z, Fin64 (ma b a c g) ∧ val (ma b a c g) = Model.roundAt fmt z ∧
@@ -210,7 +210,7 @@ private theorem out_err (b : Bool) {a c g : Binary64} {W E : ℝ} (fa : Fin64 a)
     linarith only [e1, h, hp, hgW, hgE, hη, hg0]
 
 /-- `t²`. -/
-private theorem sq_err {t : Binary64} (ft : Fin64 t) (ht : |val t| ≤ 1 / 200) :
+theorem sq_err {t : Binary64} (ft : Fin64 t) (ht : |val t| ≤ 1 / 200) :
     Fin64 (t * t) ∧ |val (t * t) - val t * val t| ≤ 1 / 2 ^ 68 ∧ |val t * val t| ≤ 1 / 40000 := by
   have k2 : |val t * val t| ≤ 1 / 200 * (1 / 200) := pm ht ht
   have g2 : Fin64 (t * t) := mul_fin ft ft (k2.trans (by norm_num))
