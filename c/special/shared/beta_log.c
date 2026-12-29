@@ -25,8 +25,8 @@ MATHRI_HIDDEN struct mathri_beta_log_r mathri_beta_log(double X) {
   const uint64_t u = ix + UINT64_C(0x19955555555555);
   const uint64_t i = ((u >> 44) & 0xff) << 2;
   const double r = mathri_fma(mathri_double(ix - ((u >> 52) << 52) + UINT64_C(0x4000000000000000)), mathri_double(mathri_tab_pow_log_tab[(uint32_t)i]), -0x1p0);
-  const double s0 = mathri_double(UINT64_C(0x4338000000000000) + (u >> 52)) - kd10 + mathri_double(mathri_tab_pow_log_tab[(uint32_t)(i + 1)]);
-  const double ll = mathri_double(mathri_tab_pow_log_tab[(uint32_t)(i + 2)]);
+  const double s0 = mathri_double(UINT64_C(0x4338000000000000) + (u >> 52)) - kd10 + mathri_double((mathri_tab_pow_log_tab + (uint32_t)i)[1]);
+  const double ll = mathri_double((mathri_tab_pow_log_tab + (uint32_t)i)[2]);
   const double ph = r * kd8;
   const double sh = s0 + ph;
   const double r2 = r * r;

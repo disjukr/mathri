@@ -70,7 +70,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x4 mathri_sinpi_nf_frame_x4(mv_f64x4 
   static const mv_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1.921fb54442d18p1), MV_K_f64x4(0x1.921fb54442d18p-6), MV_K_f64x4(0x1.1a62633145c07p-60), MV_K_f64x4(0x1.8p52), MV_K_f64x4(0x1p7), MV_K_f64x4(0x1p-1)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  static const mv_u32x4 mv_u32x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u32x4)) = {MV_K_u32x4(63), MV_K_u32x4(3)};
+  static const mv_u32x4 mv_u32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x4)) = {MV_K_u32x4(63)};
   const mv_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   (void)act;
@@ -108,7 +108,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x4 mathri_sinpi_nf_frame_x4(mv_f64x4 
         const mv_mdx4 v9 = mv_ult_u64x4(mv_or_u64x4(mv_and_u64x4(mv_bits_f64x4(t), k_u64x4[3]), mv_zext_u32x4(mv_and_u32x4(i, k_u32x4[0]))), k_u64x4[4]);
         const mv_mdx4 v11 = mv_andn_mdx4(v8, v9);
         mv_f64x4 v13 = mv_zero_f64x4();
-        v13 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sinpi_exact, mv_and_u32x4(mv_shr_u32x4(i, 6), k_u32x4[1]), 3u), mv_and_u64x4(ux, k_u64x4[5])));
+        v13 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sinpi_exact, mv_shr_u32x4(i, 6), 3u), mv_and_u64x4(ux, k_u64x4[5])));
         if (mv_any_mdx4(v11)) {
           // t*pi/128 as a double-double rh + rl without FMA: split both factors into high and low
           // parts, so that the product of the high parts is exact. Then the kernel, signed.
@@ -138,7 +138,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x8 mathri_sinpi_nf_frame_x8(mv_f64x8 
   static const mv_f64x8 mv_f64x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.921fb54442d18p1), MV_K_f64x8(0x1.921fb54442d18p-6), MV_K_f64x8(0x1.1a62633145c07p-60), MV_K_f64x8(0x1.8p52), MV_K_f64x8(0x1p7), MV_K_f64x8(0x1p-1)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u32x8 mv_u32x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u32x8)) = {MV_K_u32x8(63), MV_K_u32x8(3)};
+  static const mv_u32x8 mv_u32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x8)) = {MV_K_u32x8(63)};
   const mv_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
   (void)act;
@@ -176,7 +176,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x8 mathri_sinpi_nf_frame_x8(mv_f64x8 
         const mv_mdx8 v9 = mv_ult_u64x8(mv_or_u64x8(mv_and_u64x8(mv_bits_f64x8(t), k_u64x8[3]), mv_zext_u32x8(mv_and_u32x8(i, k_u32x8[0]))), k_u64x8[4]);
         const mv_mdx8 v11 = mv_andn_mdx8(v8, v9);
         mv_f64x8 v13 = mv_zero_f64x8();
-        v13 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sinpi_exact, mv_and_u32x8(mv_shr_u32x8(i, 6), k_u32x8[1]), 3u), mv_and_u64x8(ux, k_u64x8[5])));
+        v13 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sinpi_exact, mv_shr_u32x8(i, 6), 3u), mv_and_u64x8(ux, k_u64x8[5])));
         if (mv_any_mdx8(v11)) {
           // t*pi/128 as a double-double rh + rl without FMA: split both factors into high and low
           // parts, so that the product of the high parts is exact. Then the kernel, signed.
@@ -206,7 +206,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x16 mathri_sinpi_nf_frame_x16(mv_f64x
   static const mv_f64x16 mv_f64x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.921fb54442d18p1), MV_K_f64x16(0x1.921fb54442d18p-6), MV_K_f64x16(0x1.1a62633145c07p-60), MV_K_f64x16(0x1.8p52), MV_K_f64x16(0x1p7), MV_K_f64x16(0x1p-1)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u32x16)) = {MV_K_u32x16(63), MV_K_u32x16(3)};
+  static const mv_u32x16 mv_u32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x16)) = {MV_K_u32x16(63)};
   const mv_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
   (void)act;
@@ -244,7 +244,7 @@ static MATHRI_NOINLINE MATHRI_UNUSED mv_f64x16 mathri_sinpi_nf_frame_x16(mv_f64x
         const mv_mdx16 v9 = mv_ult_u64x16(mv_or_u64x16(mv_and_u64x16(mv_bits_f64x16(t), k_u64x16[3]), mv_zext_u32x16(mv_and_u32x16(i, k_u32x16[0]))), k_u64x16[4]);
         const mv_mdx16 v11 = mv_andn_mdx16(v8, v9);
         mv_f64x16 v13 = mv_zero_f64x16();
-        v13 = mv_ofbits_u64x16(mv_xor_u64x16(mv_gather_u64x16(mathri_tab_sinpi_exact, mv_and_u32x16(mv_shr_u32x16(i, 6), k_u32x16[1]), 3u), mv_and_u64x16(ux, k_u64x16[5])));
+        v13 = mv_ofbits_u64x16(mv_xor_u64x16(mv_gather_u64x16(mathri_tab_sinpi_exact, mv_shr_u32x16(i, 6), 3u), mv_and_u64x16(ux, k_u64x16[5])));
         if (mv_any_mdx16(v11)) {
           // t*pi/128 as a double-double rh + rl without FMA: split both factors into high and low
           // parts, so that the product of the high parts is exact. Then the kernel, signed.

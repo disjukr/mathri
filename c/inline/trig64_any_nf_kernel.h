@@ -19,10 +19,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_ker
 
   // The table row i mod 256 holds sin and cos of i*pi/128 as sh + sl and ch + cl.
   const uint32_t j = i << 2;
-  const double sh = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(j + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(j + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
 
   // Polynomials: v ~ sin r - r + rl and c ~ cos r - 1.
   const double z = r * r;

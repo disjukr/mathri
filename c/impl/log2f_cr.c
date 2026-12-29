@@ -277,7 +277,7 @@ MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_log2f_cr_x4(mathri_f32x4 x) {
     const mv_u64x4 iv = mv_bits_f64x4(mv_ext_f32x4(xv));
     const mv_u32x4 ix = mv_and_u32x4(mv_trunc_u64x4(mv_shr_u64x4(iv, 43)), k_u32x4[2]);
     // w = z * P[j] - lambda, a small argument near 0; no FMA, so two roundings
-    const mv_f64x4 w = mv_add_f64x4(mv_mul_f64x4(mv_ofbits_u64x4(mv_or_u64x4(mv_and_u64x4(iv, k_u64x4[0]), k_u64x4[1])), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_log2f_pl, ix, 511u))), k_f64x4[4]);
+    const mv_f64x4 w = mv_add_f64x4(mv_mul_f64x4(mv_ofbits_u64x4(mv_or_u64x4(mv_and_u64x4(iv, k_u64x4[0]), k_u64x4[1])), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_log2f_pl, ix, 510u))), k_f64x4[4]);
     // result = (e*k + L[j]) + (w + w^2*(q0 + w*q1)); e is the biased exponent of v
     const mv_f64x4 r = mv_add_f64x4(mv_add_f64x4(mv_mul_f64x4(mv_cvtd_u64x4(mv_shr_u64x4(iv, 52)), k_f64x4[1]), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_log2f_pl, mv_or_u32x4(ix, k_u32x4[0]), 511u))), mv_add_f64x4(mv_mul_f64x4(mv_mul_f64x4(w, w), mv_add_f64x4(mv_mul_f64x4(w, k_f64x4[2]), k_f64x4[3])), w));
     const mv_f32x4 y = mv_rnd_f64x4(r);
@@ -405,7 +405,7 @@ MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_log2f_cr_x8(mathri_f32x8 x) {
     const mv_u64x8 iv = mv_bits_f64x8(mv_ext_f32x8(xv));
     const mv_u32x8 ix = mv_and_u32x8(mv_trunc_u64x8(mv_shr_u64x8(iv, 43)), k_u32x8[2]);
     // w = z * P[j] - lambda, a small argument near 0; no FMA, so two roundings
-    const mv_f64x8 w = mv_add_f64x8(mv_mul_f64x8(mv_ofbits_u64x8(mv_or_u64x8(mv_and_u64x8(iv, k_u64x8[0]), k_u64x8[1])), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_log2f_pl, ix, 511u))), k_f64x8[4]);
+    const mv_f64x8 w = mv_add_f64x8(mv_mul_f64x8(mv_ofbits_u64x8(mv_or_u64x8(mv_and_u64x8(iv, k_u64x8[0]), k_u64x8[1])), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_log2f_pl, ix, 510u))), k_f64x8[4]);
     // result = (e*k + L[j]) + (w + w^2*(q0 + w*q1)); e is the biased exponent of v
     const mv_f64x8 r = mv_add_f64x8(mv_add_f64x8(mv_mul_f64x8(mv_cvtd_u64x8(mv_shr_u64x8(iv, 52)), k_f64x8[1]), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_log2f_pl, mv_or_u32x8(ix, k_u32x8[0]), 511u))), mv_add_f64x8(mv_mul_f64x8(mv_mul_f64x8(w, w), mv_add_f64x8(mv_mul_f64x8(w, k_f64x8[2]), k_f64x8[3])), w));
     const mv_f32x8 y = mv_rnd_f64x8(r);
@@ -534,7 +534,7 @@ MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_log2f_cr_x16(mathri_f32x16 x) {
     const mv_u64x16 iv = mv_bits_f64x16(mv_ext_f32x16(xv));
     const mv_u32x16 ix = mv_and_u32x16(mv_trunc_u64x16(mv_shr_u64x16(iv, 43)), k_u32x16[2]);
     // w = z * P[j] - lambda, a small argument near 0; no FMA, so two roundings
-    const mv_f64x16 w = mv_add_f64x16(mv_mul_f64x16(mv_ofbits_u64x16(mv_or_u64x16(mv_and_u64x16(iv, k_u64x16[0]), k_u64x16[1])), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_log2f_pl, ix, 511u))), k_f64x16[4]);
+    const mv_f64x16 w = mv_add_f64x16(mv_mul_f64x16(mv_ofbits_u64x16(mv_or_u64x16(mv_and_u64x16(iv, k_u64x16[0]), k_u64x16[1])), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_log2f_pl, ix, 510u))), k_f64x16[4]);
     // result = (e*k + L[j]) + (w + w^2*(q0 + w*q1)); e is the biased exponent of v
     const mv_f64x16 r = mv_add_f64x16(mv_add_f64x16(mv_mul_f64x16(mv_cvtd_u64x16(mv_shr_u64x16(iv, 52)), k_f64x16[1]), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_log2f_pl, mv_or_u32x16(ix, k_u32x16[0]), 511u))), mv_add_f64x16(mv_mul_f64x16(mv_mul_f64x16(w, w), mv_add_f64x16(mv_mul_f64x16(w, k_f64x16[2]), k_f64x16[3])), w));
     const mv_f32x16 y = mv_rnd_f64x16(r);

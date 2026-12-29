@@ -20,8 +20,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_p29_f32_kerne
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
   // 256 of four words.
   const uint32_t idx = i << 2;
-  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 1020]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
 
   // The small corrections c = sh*(cos(rh) - 1) + ch*(sin(rh) - rh) in binary32, with one
   // term of each polynomial.
@@ -40,15 +40,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p29_f32_ker
   static const mv_f32x2 mv_f32x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f32x2)) = {MV_K_f32x2(-0x1p-1f), MV_K_f32x2(-0x1.555556p-3f)};
   const mv_f32x2 *k_f32x2 = mv_f32x2_k;
   MATHRI_OPAQUE(k_f32x2);
-  static const mv_u32x2 mv_u32x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x2)) = {MV_K_u32x2(2)};
-  const mv_u32x2 *k_u32x2 = mv_u32x2_k;
-  MATHRI_OPAQUE(k_u32x2);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
   // 256 of four words.
   const mv_u32x2 idx = mv_shl_u32x2(i, 2);
-  const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[0]), 1023u));
+  const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, idx, 1020u));
 
   // The small corrections c = sh*(cos(rh) - 1) + ch*(sin(rh) - rh) in binary32, with one
   // term of each polynomial.
@@ -67,15 +64,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_sin_p29_f32_ker
   static const mv_f32x4 mv_f32x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f32x4)) = {MV_K_f32x4(-0x1p-1f), MV_K_f32x4(-0x1.555556p-3f)};
   const mv_f32x4 *k_f32x4 = mv_f32x4_k;
   MATHRI_OPAQUE(k_f32x4);
-  static const mv_u32x4 mv_u32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x4)) = {MV_K_u32x4(2)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
-  MATHRI_OPAQUE(k_u32x4);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
   // 256 of four words.
   const mv_u32x4 idx = mv_shl_u32x4(i, 2);
-  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[0]), 1023u));
+  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
 
   // The small corrections c = sh*(cos(rh) - 1) + ch*(sin(rh) - rh) in binary32, with one
   // term of each polynomial.
@@ -94,15 +88,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p29_f32_ker
   static const mv_f32x8 mv_f32x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f32x8)) = {MV_K_f32x8(-0x1p-1f), MV_K_f32x8(-0x1.555556p-3f)};
   const mv_f32x8 *k_f32x8 = mv_f32x8_k;
   MATHRI_OPAQUE(k_f32x8);
-  static const mv_u32x8 mv_u32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x8)) = {MV_K_u32x8(2)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
-  MATHRI_OPAQUE(k_u32x8);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
   // 256 of four words.
   const mv_u32x8 idx = mv_shl_u32x8(i, 2);
-  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[0]), 1023u));
+  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, idx, 1020u));
 
   // The small corrections c = sh*(cos(rh) - 1) + ch*(sin(rh) - rh) in binary32, with one
   // term of each polynomial.

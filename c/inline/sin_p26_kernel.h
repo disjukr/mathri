@@ -13,8 +13,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_p26_kernel(ui
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
   // 256 of four words.
   const uint32_t idx = i << 2;
-  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 1020]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
 
   // The reduced argument in one word.
   const double q = rh + rl;

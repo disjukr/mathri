@@ -21,10 +21,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_cr_kernel(uin
   // S = sin(i*pi/128) and C = cos(i*pi/128), each as two words (sh + sl, ch + cl), from the
   // table entry i mod 256 of four words.
   const uint32_t idx = i << 2;
-  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
 
   // rh^2 = z + ze, exactly.
   const double z = rh * rh;

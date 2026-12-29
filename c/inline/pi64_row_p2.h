@@ -17,14 +17,14 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_pi64_row_p2(uint3
   const double kd5 = k_f64[5];
   // The row of i, high parts: sh = sin(i*pi/128) and ph = pi*cos(i*pi/128).
   const uint32_t j = i << 2;
-  const double sh = mathri_double(mathri_tab_sinpi_rows[j & 0x3ff]);
-  const double ph = mathri_double(mathri_tab_sinpi_rows[(j + 2) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sinpi_rows[j & 1020]);
+  const double ph = mathri_double((mathri_tab_sinpi_rows + (j & 1020))[2]);
 
   // sh + ph*t + s*(sh*c + u*d), with u = ph*t, s = t^2 and
   // cos(pi*t) = 1 + s*c, sin(pi*t) = pi*t*(1 + s*d).
   const double s = t * t;
   const double u = ph * t;
-  return sh + mathri_fma(s, mathri_fma(u, mathri_fma(s, mathri_fma(s, kd0, kd1), kd2), sh * mathri_fma(s, mathri_fma(s, kd3, kd4), kd5)), mathri_fma(ph, t, mathri_double(mathri_tab_sinpi_rows[(j + 1) & 0x3ff])));
+  return sh + mathri_fma(s, mathri_fma(u, mathri_fma(s, mathri_fma(s, kd0, kd1), kd2), sh * mathri_fma(s, mathri_fma(s, kd3, kd4), kd5)), mathri_fma(ph, t, mathri_double((mathri_tab_sinpi_rows + (j & 1020))[1])));
 }
 #endif
 

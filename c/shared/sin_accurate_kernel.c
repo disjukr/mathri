@@ -79,14 +79,14 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD struct mathri_sin_accurate_kernel_r ma
   const uint64_t bS = mathri_sel64_lt64(0, gt, 128 - jj, jj) << 3;
   const uint64_t bC = mathri_sel64_lt64(0, gt, jj - 64, 64 - jj) << 3;
   // Each entry has 8 limbs.
-  const uint64_t S0 = mathri_tab_sin_acc_quarter[bS & 0x3ff];
-  const uint64_t S1 = mathri_tab_sin_acc_quarter[(bS + 1) & 0x3ff];
-  const uint64_t S2 = mathri_tab_sin_acc_quarter[(bS + 2) & 0x3ff];
-  const uint64_t S3 = mathri_tab_sin_acc_quarter[(bS + 3) & 0x3ff];
-  const uint64_t S4 = mathri_tab_sin_acc_quarter[(bS + 4) & 0x3ff];
-  const uint64_t S5 = mathri_tab_sin_acc_quarter[(bS + 5) & 0x3ff];
-  const uint64_t S6 = mathri_tab_sin_acc_quarter[(bS + 6) & 0x3ff];
-  const uint64_t S7 = mathri_tab_sin_acc_quarter[(bS + 7) & 0x3ff];
+  const uint64_t S0 = mathri_tab_sin_acc_quarter[(uint32_t)bS & 1016];
+  const uint64_t S1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[1];
+  const uint64_t S2 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[2];
+  const uint64_t S3 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[3];
+  const uint64_t S4 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[4];
+  const uint64_t S5 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[5];
+  const uint64_t S6 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[6];
+  const uint64_t S7 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[7];
 
   // Addition formula: a = S - S*u = S*cos r and b = C*sin r.
   const struct mathri_c64_mul_r res_17 = mathri_c64_mul(S0, S1, S2, S3, S4, S5, S6, S7, u0, u1, u2, u3, u4, u5, u6, u7);
@@ -107,7 +107,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD struct mathri_sin_accurate_kernel_r ma
   const uint64_t a5 = res_18.r2 >> 32;
   const uint64_t a6 = res_18.r3 & 0xffffffff;
   const uint64_t a7 = res_18.r3 >> 32;
-  const struct mathri_c64_mul_r res_19 = mathri_c64_mul(mathri_tab_sin_acc_quarter[bC & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 1) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 2) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 3) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 4) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 5) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 6) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 7) & 0x3ff], res_16.r0 & 0xffffffff, res_16.r0 >> 32, res_16.r1 & 0xffffffff, res_16.r1 >> 32, res_16.r2 & 0xffffffff, res_16.r2 >> 32, res_16.r3 & 0xffffffff, res_16.r3 >> 32);
+  const struct mathri_c64_mul_r res_19 = mathri_c64_mul(mathri_tab_sin_acc_quarter[(uint32_t)bC & 1016], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[1], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[2], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[3], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[4], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[5], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[6], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[7], res_16.r0 & 0xffffffff, res_16.r0 >> 32, res_16.r1 & 0xffffffff, res_16.r1 >> 32, res_16.r2 & 0xffffffff, res_16.r2 >> 32, res_16.r3 & 0xffffffff, res_16.r3 >> 32);
   const uint64_t b0 = res_19.r0;
   const uint64_t b1 = res_19.r1;
   const uint64_t b2 = res_19.r2;

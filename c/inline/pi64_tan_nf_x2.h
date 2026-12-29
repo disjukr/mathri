@@ -39,7 +39,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_quot_nf_x2_r
 
 struct mathri_pi64_tan_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_nf_x2_r mathri_pi64_tan_nf_x2(mv_u32x2 i, mv_f64x2 t, mv_mx2 act) {
-  static const mv_u32x2 mv_u32x2_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x2)) = {MV_K_u32x2(1), MV_K_u32x2(2), MV_K_u32x2(3), MV_K_u32x2(64)};
+  static const mv_u32x2 mv_u32x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x2)) = {MV_K_u32x2(64)};
   const mv_u32x2 *k_u32x2 = mv_u32x2_k;
   MATHRI_OPAQUE(k_u32x2);
   static const mv_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1.86a8e4720db67p-3), MV_K_f64x2(0x1.9f9cb402bc46cp-1), MV_K_f64x2(-0x1.a51a6625307d3p0), MV_K_f64x2(-0x1.55d3694e4546ap0), MV_K_f64x2(0x1.03c1f081accd4p2), MV_K_f64x2(-0x1.3bd3cc9be45dep2)};
@@ -54,11 +54,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_nf_x2_r 
 
   // The rows of i (sine) and i + 64 (cosine), and the quotient of the two sums.
   const mv_u32x2 j = mv_shl_u32x2(i, 2);
-  const mv_u32x2 jp = mv_shl_u32x2(mv_add_u32x2(i, k_u32x2[3]), 2);
-  const struct mathri_pi64_side_nf_x2_r res = mathri_pi64_side_nf_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, j, 1023u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, mv_add_u32x2(j, k_u32x2[0]), 1023u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, mv_add_u32x2(j, k_u32x2[1]), 1023u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, mv_add_u32x2(j, k_u32x2[2]), 1023u)), t, b, s, c, d, act);
+  const mv_u32x2 jp = mv_shl_u32x2(mv_add_u32x2(i, k_u32x2[0]), 2);
+  const struct mathri_pi64_side_nf_x2_r res = mathri_pi64_side_nf_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, j, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 1, j, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 2, j, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 3, j, 1020u)), t, b, s, c, d, act);
   const mv_f64x2 sh = res.r0;
   const mv_f64x2 sl = res.r1;
-  const struct mathri_pi64_side_nf_x2_r res_1 = mathri_pi64_side_nf_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, jp, 1023u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, mv_add_u32x2(jp, k_u32x2[0]), 1023u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, mv_add_u32x2(jp, k_u32x2[1]), 1023u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, mv_add_u32x2(jp, k_u32x2[2]), 1023u)), t, b, s, c, d, act);
+  const struct mathri_pi64_side_nf_x2_r res_1 = mathri_pi64_side_nf_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, jp, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 1, jp, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 2, jp, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 3, jp, 1020u)), t, b, s, c, d, act);
   const mv_f64x2 ch = res_1.r0;
   const mv_f64x2 cl = res_1.r1;
   const struct mathri_pi64_quot_nf_x2_r res_2 = mathri_pi64_quot_nf_x2(sh, sl, ch, cl, act);

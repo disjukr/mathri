@@ -145,10 +145,10 @@ MATHRI_IMPL float mathri_impl_tanpif_cr(float x) {
         // tan(pi*(j/128 + r)) = num/den: the sine of rows j and j + 64 (the cosine) as cubics c0
         // + c1*r + c2*r^2 + c3*r^3. One division, no octant or sign handling.
         const double r2 = rd * rd;
-        const double n01 = mathri_fma(mathri_double(mathri_tab_tan_rows[i + 1]), rd, mathri_double(mathri_tab_tan_rows[i + 0]));
-        const double n23 = mathri_fma(mathri_double(mathri_tab_tan_rows[i + 3]), rd, mathri_double(mathri_tab_tan_rows[i + 2]));
-        const double d01 = mathri_fma(mathri_double(mathri_tab_tan_rows[i + 257]), rd, mathri_double(mathri_tab_tan_rows[i + 256]));
-        const double d23 = mathri_fma(mathri_double(mathri_tab_tan_rows[i + 259]), rd, mathri_double(mathri_tab_tan_rows[i + 258]));
+        const double n01 = mathri_fma(mathri_double((mathri_tab_tan_rows + i)[1]), rd, mathri_double(mathri_tab_tan_rows[i]));
+        const double n23 = mathri_fma(mathri_double((mathri_tab_tan_rows + i)[3]), rd, mathri_double((mathri_tab_tan_rows + i)[2]));
+        const double d01 = mathri_fma(mathri_double((mathri_tab_tan_rows + i)[257]), rd, mathri_double((mathri_tab_tan_rows + i)[256]));
+        const double d23 = mathri_fma(mathri_double((mathri_tab_tan_rows + i)[259]), rd, mathri_double((mathri_tab_tan_rows + i)[258]));
         const double num = mathri_fma(n23, r2, n01);
         const double den = mathri_fma(d23, r2, d01);
         return mathri_d2f(num / den);

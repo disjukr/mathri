@@ -18,10 +18,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_r mathri
   const double kd5 = k_f64[5];
   // The rows of i: s0 + s1 = sin(i*pi/128) and c0 + c1 = cos(i*pi/128).
   const uint32_t j = i << 2;
-  const double s0 = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double s1 = mathri_double(mathri_tab_sin_sincos[(j + 1) & 0x3ff]);
-  const double c0 = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
-  const double c1 = mathri_double(mathri_tab_sin_sincos[(j + 3) & 0x3ff]);
+  const double s0 = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double s1 = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+  const double c0 = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+  const double c1 = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
 
   // r = t*pi as rh + rl, and ra near tan(r).
   const double rh = t * kd5;

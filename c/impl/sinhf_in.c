@@ -842,8 +842,8 @@ MATHRI_IMPL mathri_f32_in mathri_impl_sinhf_in(float x) {
       const double r = mathri_f2d(xs - (s - kf0));
       // A and B are sinh and cosh of k/128 from the table (exchanged for cosh), indexed by the
       // bits of s.
-      const double A = mathri_double(mathri_tab_sinh_sinhcosh[((mathri_bits(s) << 1) + 0) & 0x3ff]);
-      const double B = mathri_double(mathri_tab_sinh_sinhcosh[((mathri_bits(s) << 1) + 1) & 0x3ff]);
+      const double A = mathri_double(mathri_tab_sinh_sinhcosh[(mathri_bits(s) << 1) & 1022]);
+      const double B = mathri_double((mathri_tab_sinh_sinhcosh + ((mathri_bits(s) << 1) & 1022))[1]);
 
       // Addition theorem: A*cosh r + B*sinh r, with sinh r ~ r + r^3*(G0 + G1*r^2) and cosh r -
       // 1 ~ r^2*(H0 + H1*r^2).
@@ -1209,8 +1209,8 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_sinhf_in_x4(mathri_f32x4 x) {
       const mv_f64x4 r = mv_ext_f32x4(mv_sub_f32x4(xs, mv_sub_f32x4(s, k_f32x4[0])));
       // A and B are sinh and cosh of k/128 from the table (exchanged for cosh), indexed by the
       // bits of s.
-      const mv_f64x4 A = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinh_sinhcosh, mv_add_u32x4(mv_shl_u32x4(mv_bits_f32x4(s), 1), k_u32x4[5]), 1023u));
-      const mv_f64x4 B = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinh_sinhcosh, mv_add_u32x4(mv_shl_u32x4(mv_bits_f32x4(s), 1), k_u32x4[3]), 1023u));
+      const mv_f64x4 A = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinh_sinhcosh, mv_shl_u32x4(mv_bits_f32x4(s), 1), 1022u));
+      const mv_f64x4 B = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinh_sinhcosh + 1, mv_shl_u32x4(mv_bits_f32x4(s), 1), 1022u));
 
       // Addition theorem: A*cosh r + B*sinh r, with sinh r ~ r + r^3*(G0 + G1*r^2) and cosh r -
       // 1 ~ r^2*(H0 + H1*r^2).
@@ -1800,8 +1800,8 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_sinhf_in_x8(mathri_f32x8 x) {
       const mv_f64x8 r = mv_ext_f32x8(mv_sub_f32x8(xs, mv_sub_f32x8(s, k_f32x8[0])));
       // A and B are sinh and cosh of k/128 from the table (exchanged for cosh), indexed by the
       // bits of s.
-      const mv_f64x8 A = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sinh_sinhcosh, mv_add_u32x8(mv_shl_u32x8(mv_bits_f32x8(s), 1), k_u32x8[5]), 1023u));
-      const mv_f64x8 B = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sinh_sinhcosh, mv_add_u32x8(mv_shl_u32x8(mv_bits_f32x8(s), 1), k_u32x8[3]), 1023u));
+      const mv_f64x8 A = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sinh_sinhcosh, mv_shl_u32x8(mv_bits_f32x8(s), 1), 1022u));
+      const mv_f64x8 B = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sinh_sinhcosh + 1, mv_shl_u32x8(mv_bits_f32x8(s), 1), 1022u));
 
       // Addition theorem: A*cosh r + B*sinh r, with sinh r ~ r + r^3*(G0 + G1*r^2) and cosh r -
       // 1 ~ r^2*(H0 + H1*r^2).
@@ -2392,8 +2392,8 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_sinhf_in_x16(mathri_f32x16 x) {
       const mv_f64x16 r = mv_ext_f32x16(mv_sub_f32x16(xs, mv_sub_f32x16(s, k_f32x16[0])));
       // A and B are sinh and cosh of k/128 from the table (exchanged for cosh), indexed by the
       // bits of s.
-      const mv_f64x16 A = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sinh_sinhcosh, mv_add_u32x16(mv_shl_u32x16(mv_bits_f32x16(s), 1), k_u32x16[5]), 1023u));
-      const mv_f64x16 B = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sinh_sinhcosh, mv_add_u32x16(mv_shl_u32x16(mv_bits_f32x16(s), 1), k_u32x16[3]), 1023u));
+      const mv_f64x16 A = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sinh_sinhcosh, mv_shl_u32x16(mv_bits_f32x16(s), 1), 1022u));
+      const mv_f64x16 B = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sinh_sinhcosh + 1, mv_shl_u32x16(mv_bits_f32x16(s), 1), 1022u));
 
       // Addition theorem: A*cosh r + B*sinh r, with sinh r ~ r + r^3*(G0 + G1*r^2) and cosh r -
       // 1 ~ r^2*(H0 + H1*r^2).

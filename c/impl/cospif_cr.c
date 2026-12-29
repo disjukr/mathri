@@ -138,10 +138,10 @@ MATHRI_IMPL float mathri_impl_cospif_cr(float x) {
       // scheme on pairs.
       const double r2 = rd * rd;
       const double r4 = r2 * r2;
-      const double p01 = mathri_fma(mathri_double(mathri_tab_sin_row_coef[i + 1]), rd, mathri_double(mathri_tab_sin_row_coef[i + 0]));
-      const double p23 = mathri_fma(mathri_double(mathri_tab_sin_row_coef[i + 3]), rd, mathri_double(mathri_tab_sin_row_coef[i + 2]));
-      const double p45 = mathri_fma(mathri_double(mathri_tab_sin_row_coef[i + 5]), rd, mathri_double(mathri_tab_sin_row_coef[i + 4]));
-      const double p67 = mathri_fma(mathri_double(mathri_tab_sin_row_coef[i + 7]), rd, mathri_double(mathri_tab_sin_row_coef[i + 6]));
+      const double p01 = mathri_fma(mathri_double((mathri_tab_sin_row_coef + i)[1]), rd, mathri_double(mathri_tab_sin_row_coef[i]));
+      const double p23 = mathri_fma(mathri_double((mathri_tab_sin_row_coef + i)[3]), rd, mathri_double((mathri_tab_sin_row_coef + i)[2]));
+      const double p45 = mathri_fma(mathri_double((mathri_tab_sin_row_coef + i)[5]), rd, mathri_double((mathri_tab_sin_row_coef + i)[4]));
+      const double p67 = mathri_fma(mathri_double((mathri_tab_sin_row_coef + i)[7]), rd, mathri_double((mathri_tab_sin_row_coef + i)[6]));
       const double lo = mathri_fma(p23, r2, p01);
       const double hi = mathri_fma(p67, r2, p45);
       return mathri_d2f(mathri_fma(hi, r4, lo));

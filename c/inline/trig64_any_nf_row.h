@@ -11,10 +11,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_row
   // sin(i*pi/128 + r), v ~ sin r - r + rl and c ~ cos r - 1.
   // h = sh + ch*rh, he its rounding error (rounded once more), pe that of ch*rh (exact).
   const uint32_t j = i << 2;
-  const double sh = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(j + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(j + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
   const double p = ch * rh;
   const double pe = mathri_two_prod_err(ch, rh, p);
   const double h = sh + p;

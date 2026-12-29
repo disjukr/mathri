@@ -248,10 +248,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_tan_in_tight_kern
   const double pcs_1 = pcs;
   const double st_1 = st;
   const double rr_1 = rr;
-  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const double p = ch * rh_1;
@@ -283,10 +283,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_tan_in_tight_kern
   const double pcs_2 = pcs;
   const double st_2 = st;
   const double rr_2 = rr;
-  const double sh_1 = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double sl_2 = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
-  const double ch_1 = mathri_ndouble(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double cl_1 = mathri_ndouble(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
+  const double sh_1 = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double sl_2 = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
+  const double ch_1 = mathri_ndouble(mathri_tab_sin_sincos[idx & 1020]);
+  const double cl_1 = mathri_ndouble((mathri_tab_sin_sincos + (idx & 1020))[1]);
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const double p_1 = ch_1 * rh_2;
@@ -438,10 +438,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_r ma
   const double pcs_1 = pcs;
   const double st_1 = st;
   const double rr_1 = rr;
-  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const double p = ch * rh_1;
@@ -473,10 +473,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_r ma
   const double pcs_2 = pcs;
   const double st_2 = st;
   const double rr_2 = rr;
-  const double sh_1 = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double sl_2 = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
-  const double ch_1 = mathri_ndouble(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double cl_1 = mathri_ndouble(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
+  const double sh_1 = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double sl_2 = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
+  const double ch_1 = mathri_ndouble(mathri_tab_sin_sincos[idx & 1020]);
+  const double cl_1 = mathri_ndouble((mathri_tab_sin_sincos + (idx & 1020))[1]);
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const double p_1 = ch_1 * rh_2;
@@ -724,14 +724,14 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_c64_tan_any_accur
       const uint64_t bS = mathri_sel64_lt64(0, gt, 128 - jj, jj) << 3;
       const uint64_t bC = mathri_sel64_lt64(0, gt, jj - 64, 64 - jj) << 3;
       // Each entry has 8 limbs.
-      const uint64_t S0 = mathri_tab_sin_acc_quarter[bS & 0x3ff];
-      const uint64_t S1 = mathri_tab_sin_acc_quarter[(bS + 1) & 0x3ff];
-      const uint64_t S2 = mathri_tab_sin_acc_quarter[(bS + 2) & 0x3ff];
-      const uint64_t S3 = mathri_tab_sin_acc_quarter[(bS + 3) & 0x3ff];
-      const uint64_t S4 = mathri_tab_sin_acc_quarter[(bS + 4) & 0x3ff];
-      const uint64_t S5 = mathri_tab_sin_acc_quarter[(bS + 5) & 0x3ff];
-      const uint64_t S6 = mathri_tab_sin_acc_quarter[(bS + 6) & 0x3ff];
-      const uint64_t S7 = mathri_tab_sin_acc_quarter[(bS + 7) & 0x3ff];
+      const uint64_t S0 = mathri_tab_sin_acc_quarter[(uint32_t)bS & 1016];
+      const uint64_t S1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[1];
+      const uint64_t S2 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[2];
+      const uint64_t S3 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[3];
+      const uint64_t S4 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[4];
+      const uint64_t S5 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[5];
+      const uint64_t S6 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[6];
+      const uint64_t S7 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS & 1016))[7];
 
       // Addition formula: a = S - S*u = S*cos r and b = C*sin r.
       const struct mathri_c64_mul_r res_19 = mathri_c64_mul(S0, S1, S2, S3, S4, S5, S6, S7, u0, u1, u2, u3, u4, u5, u6, u7);
@@ -752,7 +752,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_c64_tan_any_accur
       const uint64_t a5 = res_20.r2 >> 32;
       const uint64_t a6 = res_20.r3 & 0xffffffff;
       const uint64_t a7 = res_20.r3 >> 32;
-      const struct mathri_c64_mul_r res_21 = mathri_c64_mul(mathri_tab_sin_acc_quarter[bC & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 1) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 2) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 3) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 4) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 5) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 6) & 0x3ff], mathri_tab_sin_acc_quarter[(bC + 7) & 0x3ff], sr0, sr1, sr2, sr3, sr4, sr5, sr6, sr7);
+      const struct mathri_c64_mul_r res_21 = mathri_c64_mul(mathri_tab_sin_acc_quarter[(uint32_t)bC & 1016], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[1], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[2], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[3], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[4], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[5], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[6], (mathri_tab_sin_acc_quarter + ((uint32_t)bC & 1016))[7], sr0, sr1, sr2, sr3, sr4, sr5, sr6, sr7);
       const uint64_t b0 = res_21.r0;
       const uint64_t b1 = res_21.r1;
       const uint64_t b2 = res_21.r2;
@@ -790,14 +790,14 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_c64_tan_any_accur
       const uint64_t bS_1 = mathri_sel64_lt64(0, gt_1, 128 - jj_1, jj_1) << 3;
       const uint64_t bC_1 = mathri_sel64_lt64(0, gt_1, jj_1 - 64, 64 - jj_1) << 3;
       // Each entry has 8 limbs.
-      const uint64_t S0_1 = mathri_tab_sin_acc_quarter[bS_1 & 0x3ff];
-      const uint64_t S1_1 = mathri_tab_sin_acc_quarter[(bS_1 + 1) & 0x3ff];
-      const uint64_t S2_1 = mathri_tab_sin_acc_quarter[(bS_1 + 2) & 0x3ff];
-      const uint64_t S3_1 = mathri_tab_sin_acc_quarter[(bS_1 + 3) & 0x3ff];
-      const uint64_t S4_1 = mathri_tab_sin_acc_quarter[(bS_1 + 4) & 0x3ff];
-      const uint64_t S5_1 = mathri_tab_sin_acc_quarter[(bS_1 + 5) & 0x3ff];
-      const uint64_t S6_1 = mathri_tab_sin_acc_quarter[(bS_1 + 6) & 0x3ff];
-      const uint64_t S7_1 = mathri_tab_sin_acc_quarter[(bS_1 + 7) & 0x3ff];
+      const uint64_t S0_1 = mathri_tab_sin_acc_quarter[(uint32_t)bS_1 & 1016];
+      const uint64_t S1_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[1];
+      const uint64_t S2_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[2];
+      const uint64_t S3_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[3];
+      const uint64_t S4_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[4];
+      const uint64_t S5_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[5];
+      const uint64_t S6_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[6];
+      const uint64_t S7_1 = (mathri_tab_sin_acc_quarter + ((uint32_t)bS_1 & 1016))[7];
 
       // Addition formula: a = S - S*u = S*cos r and b = C*sin r.
       const struct mathri_c64_mul_r res_25 = mathri_c64_mul(S0_1, S1_1, S2_1, S3_1, S4_1, S5_1, S6_1, S7_1, u0, u1, u2, u3, u4, u5, u6, u7);
@@ -818,7 +818,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_c64_tan_any_accur
       const uint64_t a5_1 = res_26.r2 >> 32;
       const uint64_t a6_1 = res_26.r3 & 0xffffffff;
       const uint64_t a7_1 = res_26.r3 >> 32;
-      const struct mathri_c64_mul_r res_27 = mathri_c64_mul(mathri_tab_sin_acc_quarter[bC_1 & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 1) & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 2) & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 3) & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 4) & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 5) & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 6) & 0x3ff], mathri_tab_sin_acc_quarter[(bC_1 + 7) & 0x3ff], sr0, sr1, sr2, sr3, sr4, sr5, sr6, sr7);
+      const struct mathri_c64_mul_r res_27 = mathri_c64_mul(mathri_tab_sin_acc_quarter[(uint32_t)bC_1 & 1016], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[1], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[2], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[3], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[4], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[5], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[6], (mathri_tab_sin_acc_quarter + ((uint32_t)bC_1 & 1016))[7], sr0, sr1, sr2, sr3, sr4, sr5, sr6, sr7);
       const uint64_t b0_1 = res_27.r0;
       const uint64_t b1_1 = res_27.r1;
       const uint64_t b2_1 = res_27.r2;
@@ -1042,9 +1042,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_in_tight_ke
   static const mv_f64x2 mv_f64x2_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1p-1), MV_K_f64x2(0x1p0), MV_K_f64x2(0x1.71de3a556c734p-19), MV_K_f64x2(-0x1.a01a01a01a01ap-13), MV_K_f64x2(0x1.1111111111111p-7), MV_K_f64x2(-0x1.5555555555555p-3), MV_K_f64x2(-0x1.5555555555555p-57), MV_K_f64x2(0x1.a01a01a01a01ap-16), MV_K_f64x2(-0x1.6c16c16c16c17p-10), MV_K_f64x2(0x1.5555555555555p-5)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
-  static const mv_u32x2 mv_u32x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x2)) = {MV_K_u32x2(3), MV_K_u32x2(2), MV_K_u32x2(1)};
-  const mv_u32x2 *k_u32x2 = mv_u32x2_k;
-  MATHRI_OPAQUE(k_u32x2);
   static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x8000000000000000))};
   const mv_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
@@ -1071,10 +1068,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_in_tight_ke
   const mv_f64x2 pcs_1 = pcs;
   const mv_f64x2 st_1 = st;
   const mv_f64x2 rr_1 = rr;
-  const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[2]), 1023u));
-  const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[1]), 1023u));
-  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[0]), 1023u));
+  const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x2 p = mv_mul_f64x2(ch, rh_1);
@@ -1106,10 +1103,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_in_tight_ke
   const mv_f64x2 pcs_2 = pcs;
   const mv_f64x2 st_2 = st;
   const mv_f64x2 rr_2 = rr;
-  const mv_f64x2 sh_1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[1]), 1023u));
-  const mv_f64x2 sl_2 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[0]), 1023u));
-  const mv_f64x2 ch_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1023u), k_u64x2[0]));
-  const mv_f64x2 cl_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[2]), 1023u), k_u64x2[0]));
+  const mv_f64x2 sh_1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x2 sl_2 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x2 ch_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1020u), k_u64x2[0]));
+  const mv_f64x2 cl_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, idx, 1020u), k_u64x2[0]));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x2 p_1 = mv_mul_f64x2(ch_1, rh_2);
@@ -1244,9 +1241,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x2_r
   static const mv_f64x2 mv_f64x2_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1p-1), MV_K_f64x2(0x1p0), MV_K_f64x2(0x1.71de3a556c734p-19), MV_K_f64x2(-0x1.a01a01a01a01ap-13), MV_K_f64x2(0x1.1111111111111p-7), MV_K_f64x2(-0x1.5555555555555p-3), MV_K_f64x2(-0x1.5555555555555p-57), MV_K_f64x2(0x1.a01a01a01a01ap-16), MV_K_f64x2(-0x1.6c16c16c16c17p-10), MV_K_f64x2(0x1.5555555555555p-5)};
   const mv_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
-  static const mv_u32x2 mv_u32x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x2)) = {MV_K_u32x2(3), MV_K_u32x2(2), MV_K_u32x2(1)};
-  const mv_u32x2 *k_u32x2 = mv_u32x2_k;
-  MATHRI_OPAQUE(k_u32x2);
   static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x8000000000000000))};
   const mv_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
@@ -1272,10 +1266,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x2_r
   const mv_f64x2 pcs_1 = pcs;
   const mv_f64x2 st_1 = st;
   const mv_f64x2 rr_1 = rr;
-  const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[2]), 1023u));
-  const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[1]), 1023u));
-  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[0]), 1023u));
+  const mv_f64x2 sh = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x2 ch = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x2 p = mv_mul_f64x2(ch, rh_1);
@@ -1307,10 +1301,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x2_r
   const mv_f64x2 pcs_2 = pcs;
   const mv_f64x2 st_2 = st;
   const mv_f64x2 rr_2 = rr;
-  const mv_f64x2 sh_1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[1]), 1023u));
-  const mv_f64x2 sl_2 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[0]), 1023u));
-  const mv_f64x2 ch_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1023u), k_u64x2[0]));
-  const mv_f64x2 cl_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_add_u32x2(idx, k_u32x2[2]), 1023u), k_u64x2[0]));
+  const mv_f64x2 sh_1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x2 sl_2 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x2 ch_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, idx, 1020u), k_u64x2[0]));
+  const mv_f64x2 cl_1 = mv_ofbits_u64x2(mv_xor_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, idx, 1020u), k_u64x2[0]));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x2 p_1 = mv_mul_f64x2(ch_1, rh_2);
@@ -1395,9 +1389,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_in_tight_ke
   static const mv_f64x4 mv_f64x4_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1p-1), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1.71de3a556c734p-19), MV_K_f64x4(-0x1.a01a01a01a01ap-13), MV_K_f64x4(0x1.1111111111111p-7), MV_K_f64x4(-0x1.5555555555555p-3), MV_K_f64x4(-0x1.5555555555555p-57), MV_K_f64x4(0x1.a01a01a01a01ap-16), MV_K_f64x4(-0x1.6c16c16c16c17p-10), MV_K_f64x4(0x1.5555555555555p-5)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  static const mv_u32x4 mv_u32x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x4)) = {MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
-  MATHRI_OPAQUE(k_u32x4);
   static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x8000000000000000))};
   const mv_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
@@ -1424,10 +1415,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_in_tight_ke
   const mv_f64x4 pcs_1 = pcs;
   const mv_f64x4 st_1 = st;
   const mv_f64x4 rr_1 = rr;
-  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[2]), 1023u));
-  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[1]), 1023u));
-  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[0]), 1023u));
+  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x4 p = mv_mul_f64x4(ch, rh_1);
@@ -1459,10 +1450,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_in_tight_ke
   const mv_f64x4 pcs_2 = pcs;
   const mv_f64x4 st_2 = st;
   const mv_f64x4 rr_2 = rr;
-  const mv_f64x4 sh_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[1]), 1023u));
-  const mv_f64x4 sl_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[0]), 1023u));
-  const mv_f64x4 ch_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1023u), k_u64x4[0]));
-  const mv_f64x4 cl_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[2]), 1023u), k_u64x4[0]));
+  const mv_f64x4 sh_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x4 sl_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x4 ch_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u), k_u64x4[0]));
+  const mv_f64x4 cl_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, idx, 1020u), k_u64x4[0]));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x4 p_1 = mv_mul_f64x4(ch_1, rh_2);
@@ -1597,9 +1588,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x4_r
   static const mv_f64x4 mv_f64x4_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1p-1), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1.71de3a556c734p-19), MV_K_f64x4(-0x1.a01a01a01a01ap-13), MV_K_f64x4(0x1.1111111111111p-7), MV_K_f64x4(-0x1.5555555555555p-3), MV_K_f64x4(-0x1.5555555555555p-57), MV_K_f64x4(0x1.a01a01a01a01ap-16), MV_K_f64x4(-0x1.6c16c16c16c17p-10), MV_K_f64x4(0x1.5555555555555p-5)};
   const mv_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  static const mv_u32x4 mv_u32x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x4)) = {MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
-  MATHRI_OPAQUE(k_u32x4);
   static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x8000000000000000))};
   const mv_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
@@ -1625,10 +1613,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x4_r
   const mv_f64x4 pcs_1 = pcs;
   const mv_f64x4 st_1 = st;
   const mv_f64x4 rr_1 = rr;
-  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[2]), 1023u));
-  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[1]), 1023u));
-  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[0]), 1023u));
+  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x4 p = mv_mul_f64x4(ch, rh_1);
@@ -1660,10 +1648,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x4_r
   const mv_f64x4 pcs_2 = pcs;
   const mv_f64x4 st_2 = st;
   const mv_f64x4 rr_2 = rr;
-  const mv_f64x4 sh_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[1]), 1023u));
-  const mv_f64x4 sl_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[0]), 1023u));
-  const mv_f64x4 ch_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1023u), k_u64x4[0]));
-  const mv_f64x4 cl_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, mv_add_u32x4(idx, k_u32x4[2]), 1023u), k_u64x4[0]));
+  const mv_f64x4 sh_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x4 sl_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x4 ch_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u), k_u64x4[0]));
+  const mv_f64x4 cl_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, idx, 1020u), k_u64x4[0]));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x4 p_1 = mv_mul_f64x4(ch_1, rh_2);
@@ -1748,9 +1736,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_tan_in_tight_ke
   static const mv_f64x8 mv_f64x8_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1p-1), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1.71de3a556c734p-19), MV_K_f64x8(-0x1.a01a01a01a01ap-13), MV_K_f64x8(0x1.1111111111111p-7), MV_K_f64x8(-0x1.5555555555555p-3), MV_K_f64x8(-0x1.5555555555555p-57), MV_K_f64x8(0x1.a01a01a01a01ap-16), MV_K_f64x8(-0x1.6c16c16c16c17p-10), MV_K_f64x8(0x1.5555555555555p-5)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u32x8 mv_u32x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x8)) = {MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
-  MATHRI_OPAQUE(k_u32x8);
   static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x8000000000000000))};
   const mv_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
@@ -1777,10 +1762,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_tan_in_tight_ke
   const mv_f64x8 pcs_1 = pcs;
   const mv_f64x8 st_1 = st;
   const mv_f64x8 rr_1 = rr;
-  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[2]), 1023u));
-  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[1]), 1023u));
-  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[0]), 1023u));
+  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x8 p = mv_mul_f64x8(ch, rh_1);
@@ -1812,10 +1797,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_tan_in_tight_ke
   const mv_f64x8 pcs_2 = pcs;
   const mv_f64x8 st_2 = st;
   const mv_f64x8 rr_2 = rr;
-  const mv_f64x8 sh_1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[1]), 1023u));
-  const mv_f64x8 sl_2 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[0]), 1023u));
-  const mv_f64x8 ch_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1023u), k_u64x8[0]));
-  const mv_f64x8 cl_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[2]), 1023u), k_u64x8[0]));
+  const mv_f64x8 sh_1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x8 sl_2 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x8 ch_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1020u), k_u64x8[0]));
+  const mv_f64x8 cl_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, idx, 1020u), k_u64x8[0]));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x8 p_1 = mv_mul_f64x8(ch_1, rh_2);
@@ -1950,9 +1935,6 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x8_r
   static const mv_f64x8 mv_f64x8_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1p-1), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1.71de3a556c734p-19), MV_K_f64x8(-0x1.a01a01a01a01ap-13), MV_K_f64x8(0x1.1111111111111p-7), MV_K_f64x8(-0x1.5555555555555p-3), MV_K_f64x8(-0x1.5555555555555p-57), MV_K_f64x8(0x1.a01a01a01a01ap-16), MV_K_f64x8(-0x1.6c16c16c16c17p-10), MV_K_f64x8(0x1.5555555555555p-5)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u32x8 mv_u32x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x8)) = {MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
-  MATHRI_OPAQUE(k_u32x8);
   static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x8000000000000000))};
   const mv_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
@@ -1978,10 +1960,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x8_r
   const mv_f64x8 pcs_1 = pcs;
   const mv_f64x8 st_1 = st;
   const mv_f64x8 rr_1 = rr;
-  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[2]), 1023u));
-  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[1]), 1023u));
-  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[0]), 1023u));
+  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x8 p = mv_mul_f64x8(ch, rh_1);
@@ -2013,10 +1995,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_tan_in_nf_hl_x8_r
   const mv_f64x8 pcs_2 = pcs;
   const mv_f64x8 st_2 = st;
   const mv_f64x8 rr_2 = rr;
-  const mv_f64x8 sh_1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[1]), 1023u));
-  const mv_f64x8 sl_2 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[0]), 1023u));
-  const mv_f64x8 ch_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1023u), k_u64x8[0]));
-  const mv_f64x8 cl_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(idx, k_u32x8[2]), 1023u), k_u64x8[0]));
+  const mv_f64x8 sh_1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x8 sl_2 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x8 ch_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, idx, 1020u), k_u64x8[0]));
+  const mv_f64x8 cl_1 = mv_ofbits_u64x8(mv_xor_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, idx, 1020u), k_u64x8[0]));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x8 p_1 = mv_mul_f64x8(ch_1, rh_2);

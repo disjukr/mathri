@@ -17,10 +17,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_p0_nfs_kernel
   const double kd6 = k_f64[6];
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const uint32_t j = i << 2;
-  const double s = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(j + 1) & 0x3ff]);
-  const double c = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(j + 3) & 0x3ff]);
+  const double s = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+  const double c = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
   // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
   const double w = kf_ * kd6;
   const double r = rh - w;

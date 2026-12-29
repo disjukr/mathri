@@ -181,16 +181,16 @@ MATHRI_IMPL mathri_f32_in mathri_impl_lgammaf_in(float x) {
         const uint32_t row = i_1 << 4;
         const double h2 = h * h;
         const double h4 = h2 * h2;
-        const double L = mathri_fma(h4, mathri_fma(h4, mathri_fma(h2, mathri_fma(h, mathri_double(mathri_tab_lgammaf_cell_coef[(row + 11) & 0x3ff]), mathri_double(mathri_tab_lgammaf_cell_coef[(row + 10) & 0x3ff])), mathri_fma(h, mathri_double(mathri_tab_lgammaf_cell_coef[(row + 9) & 0x3ff]), mathri_double(mathri_tab_lgammaf_cell_coef[(row + 8) & 0x3ff]))), mathri_fma(h2, mathri_fma(h, mathri_double(mathri_tab_lgammaf_cell_coef[(row + 7) & 0x3ff]), mathri_double(mathri_tab_lgammaf_cell_coef[(row + 6) & 0x3ff])), mathri_fma(h, mathri_double(mathri_tab_lgammaf_cell_coef[(row + 5) & 0x3ff]), mathri_double(mathri_tab_lgammaf_cell_coef[(row + 4) & 0x3ff])))), mathri_fma(h2, mathri_fma(h, mathri_double(mathri_tab_lgammaf_cell_coef[(row + 3) & 0x3ff]), mathri_double(mathri_tab_lgammaf_cell_coef[(row + 2) & 0x3ff])), mathri_fma(h, mathri_double(mathri_tab_lgammaf_cell_coef[(row + 1) & 0x3ff]), mathri_double(mathri_tab_lgammaf_cell_coef[(row + 0) & 0x3ff]))));
+        const double L = mathri_fma(h4, mathri_fma(h4, mathri_fma(h2, mathri_fma(h, mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[11]), mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[10])), mathri_fma(h, mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[9]), mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[8]))), mathri_fma(h2, mathri_fma(h, mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[7]), mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[6])), mathri_fma(h, mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[5]), mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[4])))), mathri_fma(h2, mathri_fma(h, mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[3]), mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[2])), mathri_fma(h, mathri_double((mathri_tab_lgammaf_cell_coef + (row & 1008))[1]), mathri_double(mathri_tab_lgammaf_cell_coef[row & 1008]))));
 
         // L - log v: write v = 2^k * z and take ic ~ 1/z from a table, r = z * ic - 1. Then log v
         // = k * log 2 - log ic + log1p(r).
         const uint32_t e = w_1 + 0x40ce0000;
         const uint32_t m = (e >> 17) & 62;
-        const double r = mathri_fma(mathri_f2d(mathri_float((e & 0x7fffff) + 0x3f320000)), mathri_double(mathri_tab_lgammaf_log_inv[m + 0]), -0x1p0);
+        const double r = mathri_fma(mathri_f2d(mathri_float((e & 0x7fffff) + 0x3f320000)), mathri_double(mathri_tab_lgammaf_log_inv[m]), -0x1p0);
         const double r2 = r * r;
         // Subtract log1p(r) = r - r^2 * q(r), q of degree 5.
-        const double y = mathri_fma(-r2, mathri_fma(r2, mathri_fma(r2, mathri_fma(r, kd1, kd2), mathri_fma(r, kd3, kd4)), mathri_fma(r, kd5, kd6)), L - (mathri_fma(mathri_double((e >> 23) + UINT64_C(0x4330000000000000)) - kd7, kd8, mathri_double(mathri_tab_lgammaf_log_inv[m + 1])) + r));
+        const double y = mathri_fma(-r2, mathri_fma(r2, mathri_fma(r2, mathri_fma(r, kd1, kd2), mathri_fma(r, kd3, kd4)), mathri_fma(r, kd5, kd6)), L - (mathri_fma(mathri_double((e >> 23) + UINT64_C(0x4330000000000000)) - kd7, kd8, mathri_double((mathri_tab_lgammaf_log_inv + m)[1])) + r));
         if (mathri_expect(kd0 < mathri_fabs(y), 1)) {
           const double w = mathri_double((mathri_bits64(y) & UINT64_C(0x7ff0000000000000)) - UINT64_C(0x180100000000000));
           const float lo = mathri_d2f(y - w);
@@ -355,7 +355,7 @@ MATHRI_IMPL mathri_f32_in mathri_impl_lgammaf_in(float x) {
 MATHRI_IMPL mathri_f32x4_in mathri_impl_lgammaf_in_x4(mathri_f32x4 x) {
   const mv_f32x4 xv = mv_in_f32x4(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x4 mv_u32x4_k[20] MATHRI_POOL_ALIGN(20 * sizeof(mv_u32x4)) = {MV_K_u32x4(44), MV_K_u32x4(1), MV_K_u32x4(0xfffffffd), MV_K_u32x4(0), MV_K_u32x4(0x7fffff), MV_K_u32x4(0x3f320000), MV_K_u32x4(62), MV_K_u32x4(0x40ce0000), MV_K_u32x4(11), MV_K_u32x4(10), MV_K_u32x4(9), MV_K_u32x4(8), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(0x3f800000), MV_K_u32x4(0x49bfffed)};
+    static const mv_u32x4 mv_u32x4_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_u32x4)) = {MV_K_u32x4(44), MV_K_u32x4(1), MV_K_u32x4(0xfffffffd), MV_K_u32x4(0), MV_K_u32x4(0x7fffff), MV_K_u32x4(0x3f320000), MV_K_u32x4(62), MV_K_u32x4(0x40ce0000), MV_K_u32x4(0x3f800000), MV_K_u32x4(0x49bfffed)};
     const mv_u32x4 *k_u32x4 = mv_u32x4_k;
     MATHRI_OPAQUE(k_u32x4);
     static const mv_f32x4 mv_f32x4_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_f32x4)) = {MV_K_f32x4(0x1p-18f), MV_K_f32x4(0x1.8p20f), MV_K_f32x4(0x1.80000ap20f), MV_K_f32x4(0x1.8p23f), MV_K_f32x4(0x1.bp23f)};
@@ -369,7 +369,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_lgammaf_in_x4(mathri_f32x4 x) {
     MATHRI_OPAQUE(k_u64x4);
     // s holds x rounded to 1/8, i is the cell (of 44).
     const mv_f32x4 s = mv_add_f32x4(xv, k_f32x4[1]);
-    const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[19]);
+    const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[9]);
     const mv_mx4 v0 = mv_ult_u32x4(i, k_u32x4[0]);
     const mv_mx4 v1 = v0;
     const mv_mx4 v2 = mv_not_mx4(v0);
@@ -386,7 +386,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_lgammaf_in_x4(mathri_f32x4 x) {
       if (mv_any_mx4(v4)) {
         // v = |t| next to a pole (t = x - n), else 1: its log is subtracted below.
         const mv_mx4 v33 = mv_lt_f32x4(s, k_f32x4[2]);
-        const mv_u32x4 w_1 = mv_bits_f32x4(mv_sel_f32x4(v33, mv_abs_f32x4(t), mv_ofbits_u32x4(k_u32x4[18])));
+        const mv_u32x4 w_1 = mv_bits_f32x4(mv_sel_f32x4(v33, mv_abs_f32x4(t), mv_ofbits_u32x4(k_u32x4[8])));
         // h = x - (s - M) is the offset in the cell.
         const mv_u32x4 i_1 = i;
         const mv_f64x4 h = mv_ext_f32x4(mv_sub_f32x4(xv, mv_sub_f32x4(s, k_f32x4[1])));
@@ -394,16 +394,16 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_lgammaf_in_x4(mathri_f32x4 x) {
         const mv_u32x4 row = mv_shl_u32x4(i_1, 4);
         const mv_f64x4 h2 = mv_mul_f64x4(h, h);
         const mv_f64x4 h4 = mv_mul_f64x4(h2, h2);
-        const mv_f64x4 L = mv_fma_f64x4(h4, mv_fma_f64x4(h4, mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[8]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[9]), 1023u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[10]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[11]), 1023u)))), mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[12]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[13]), 1023u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[14]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[15]), 1023u))))), mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[16]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[17]), 1023u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[1]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, mv_add_u32x4(row, k_u32x4[3]), 1023u)))));
+        const mv_f64x4 L = mv_fma_f64x4(h4, mv_fma_f64x4(h4, mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 11, row, 1008u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 10, row, 1008u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 9, row, 1008u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 8, row, 1008u)))), mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 7, row, 1008u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 6, row, 1008u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 5, row, 1008u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 4, row, 1008u))))), mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 3, row, 1008u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 2, row, 1008u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef + 1, row, 1008u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_cell_coef, row, 1008u)))));
 
         // L - log v: write v = 2^k * z and take ic ~ 1/z from a table, r = z * ic - 1. Then log v
         // = k * log 2 - log ic + log1p(r).
         const mv_u32x4 e = mv_add_u32x4(w_1, k_u32x4[7]);
         const mv_u32x4 m = mv_and_u32x4(mv_shr_u32x4(e, 17), k_u32x4[6]);
-        const mv_f64x4 r = mv_fma_f64x4(mv_ext_f32x4(mv_ofbits_u32x4(mv_add_u32x4(mv_and_u32x4(e, k_u32x4[4]), k_u32x4[5]))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_log_inv, mv_add_u32x4(m, k_u32x4[3]), 63u)), k_f64x4[9]);
+        const mv_f64x4 r = mv_fma_f64x4(mv_ext_f32x4(mv_ofbits_u32x4(mv_add_u32x4(mv_and_u32x4(e, k_u32x4[4]), k_u32x4[5]))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_log_inv, m, 62u)), k_f64x4[9]);
         const mv_f64x4 r2 = mv_mul_f64x4(r, r);
         // Subtract log1p(r) = r - r^2 * q(r), q of degree 5.
-        const mv_f64x4 y = mv_fma_f64x4(mv_neg_f64x4(r2), mv_fma_f64x4(r2, mv_fma_f64x4(r2, mv_fma_f64x4(r, k_f64x4[1], k_f64x4[2]), mv_fma_f64x4(r, k_f64x4[3], k_f64x4[4])), mv_fma_f64x4(r, k_f64x4[5], k_f64x4[6])), mv_sub_f64x4(L, mv_add_f64x4(mv_fma_f64x4(mv_sub_f64x4(mv_ofbits_u64x4(mv_add_u64x4(mv_zext_u32x4(mv_shr_u32x4(e, 23)), k_u64x4[3])), k_f64x4[7]), k_f64x4[8], mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_log_inv, mv_add_u32x4(m, k_u32x4[1]), 63u))), r)));
+        const mv_f64x4 y = mv_fma_f64x4(mv_neg_f64x4(r2), mv_fma_f64x4(r2, mv_fma_f64x4(r2, mv_fma_f64x4(r, k_f64x4[1], k_f64x4[2]), mv_fma_f64x4(r, k_f64x4[3], k_f64x4[4])), mv_fma_f64x4(r, k_f64x4[5], k_f64x4[6])), mv_sub_f64x4(L, mv_add_f64x4(mv_fma_f64x4(mv_sub_f64x4(mv_ofbits_u64x4(mv_add_u64x4(mv_zext_u32x4(mv_shr_u32x4(e, 23)), k_u64x4[3])), k_f64x4[7]), k_f64x4[8], mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_lgammaf_log_inv + 1, m, 62u))), r)));
         const mv_mdx4 v6 = mv_lt_f64x4(k_f64x4[0], mv_ofbits_u64x4(mv_and_u64x4(mv_bits_f64x4(y), k_u64x4[0])));
         const mv_mx4 v30 = mv_narrow_mdx4(v6);
         const mv_mdx4 v7 = mv_and_mdx4(mv_widen_mx4(v4), v6);
@@ -709,7 +709,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_lgammaf_in_x4(mathri_f32x4 x) {
 MATHRI_IMPL mathri_f32x8_in mathri_impl_lgammaf_in_x8(mathri_f32x8 x) {
   const mv_f32x8 xv = mv_in_f32x8(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x8 mv_u32x8_k[20] MATHRI_POOL_ALIGN(20 * sizeof(mv_u32x8)) = {MV_K_u32x8(44), MV_K_u32x8(1), MV_K_u32x8(0xfffffffd), MV_K_u32x8(0), MV_K_u32x8(0x7fffff), MV_K_u32x8(0x3f320000), MV_K_u32x8(62), MV_K_u32x8(0x40ce0000), MV_K_u32x8(11), MV_K_u32x8(10), MV_K_u32x8(9), MV_K_u32x8(8), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(0x3f800000), MV_K_u32x8(0x49bfffed)};
+    static const mv_u32x8 mv_u32x8_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_u32x8)) = {MV_K_u32x8(44), MV_K_u32x8(1), MV_K_u32x8(0xfffffffd), MV_K_u32x8(0), MV_K_u32x8(0x7fffff), MV_K_u32x8(0x3f320000), MV_K_u32x8(62), MV_K_u32x8(0x40ce0000), MV_K_u32x8(0x3f800000), MV_K_u32x8(0x49bfffed)};
     const mv_u32x8 *k_u32x8 = mv_u32x8_k;
     MATHRI_OPAQUE(k_u32x8);
     static const mv_f32x8 mv_f32x8_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_f32x8)) = {MV_K_f32x8(0x1p-18f), MV_K_f32x8(0x1.8p20f), MV_K_f32x8(0x1.80000ap20f), MV_K_f32x8(0x1.8p23f), MV_K_f32x8(0x1.bp23f)};
@@ -723,7 +723,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_lgammaf_in_x8(mathri_f32x8 x) {
     MATHRI_OPAQUE(k_u64x8);
     // s holds x rounded to 1/8, i is the cell (of 44).
     const mv_f32x8 s = mv_add_f32x8(xv, k_f32x8[1]);
-    const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[19]);
+    const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[9]);
     const mv_mx8 v0 = mv_ult_u32x8(i, k_u32x8[0]);
     const mv_mx8 v1 = v0;
     const mv_mx8 v2 = mv_not_mx8(v0);
@@ -740,7 +740,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_lgammaf_in_x8(mathri_f32x8 x) {
       if (mv_any_mx8(v4)) {
         // v = |t| next to a pole (t = x - n), else 1: its log is subtracted below.
         const mv_mx8 v33 = mv_lt_f32x8(s, k_f32x8[2]);
-        const mv_u32x8 w_1 = mv_bits_f32x8(mv_sel_f32x8(v33, mv_abs_f32x8(t), mv_ofbits_u32x8(k_u32x8[18])));
+        const mv_u32x8 w_1 = mv_bits_f32x8(mv_sel_f32x8(v33, mv_abs_f32x8(t), mv_ofbits_u32x8(k_u32x8[8])));
         // h = x - (s - M) is the offset in the cell.
         const mv_u32x8 i_1 = i;
         const mv_f64x8 h = mv_ext_f32x8(mv_sub_f32x8(xv, mv_sub_f32x8(s, k_f32x8[1])));
@@ -748,16 +748,16 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_lgammaf_in_x8(mathri_f32x8 x) {
         const mv_u32x8 row = mv_shl_u32x8(i_1, 4);
         const mv_f64x8 h2 = mv_mul_f64x8(h, h);
         const mv_f64x8 h4 = mv_mul_f64x8(h2, h2);
-        const mv_f64x8 L = mv_fma_f64x8(h4, mv_fma_f64x8(h4, mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[8]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[9]), 1023u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[10]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[11]), 1023u)))), mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[12]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[13]), 1023u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[14]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[15]), 1023u))))), mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[16]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[17]), 1023u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[1]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, mv_add_u32x8(row, k_u32x8[3]), 1023u)))));
+        const mv_f64x8 L = mv_fma_f64x8(h4, mv_fma_f64x8(h4, mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 11, row, 1008u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 10, row, 1008u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 9, row, 1008u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 8, row, 1008u)))), mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 7, row, 1008u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 6, row, 1008u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 5, row, 1008u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 4, row, 1008u))))), mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 3, row, 1008u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 2, row, 1008u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef + 1, row, 1008u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_cell_coef, row, 1008u)))));
 
         // L - log v: write v = 2^k * z and take ic ~ 1/z from a table, r = z * ic - 1. Then log v
         // = k * log 2 - log ic + log1p(r).
         const mv_u32x8 e = mv_add_u32x8(w_1, k_u32x8[7]);
         const mv_u32x8 m = mv_and_u32x8(mv_shr_u32x8(e, 17), k_u32x8[6]);
-        const mv_f64x8 r = mv_fma_f64x8(mv_ext_f32x8(mv_ofbits_u32x8(mv_add_u32x8(mv_and_u32x8(e, k_u32x8[4]), k_u32x8[5]))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_log_inv, mv_add_u32x8(m, k_u32x8[3]), 63u)), k_f64x8[9]);
+        const mv_f64x8 r = mv_fma_f64x8(mv_ext_f32x8(mv_ofbits_u32x8(mv_add_u32x8(mv_and_u32x8(e, k_u32x8[4]), k_u32x8[5]))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_log_inv, m, 62u)), k_f64x8[9]);
         const mv_f64x8 r2 = mv_mul_f64x8(r, r);
         // Subtract log1p(r) = r - r^2 * q(r), q of degree 5.
-        const mv_f64x8 y = mv_fma_f64x8(mv_neg_f64x8(r2), mv_fma_f64x8(r2, mv_fma_f64x8(r2, mv_fma_f64x8(r, k_f64x8[1], k_f64x8[2]), mv_fma_f64x8(r, k_f64x8[3], k_f64x8[4])), mv_fma_f64x8(r, k_f64x8[5], k_f64x8[6])), mv_sub_f64x8(L, mv_add_f64x8(mv_fma_f64x8(mv_sub_f64x8(mv_ofbits_u64x8(mv_add_u64x8(mv_zext_u32x8(mv_shr_u32x8(e, 23)), k_u64x8[3])), k_f64x8[7]), k_f64x8[8], mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_log_inv, mv_add_u32x8(m, k_u32x8[1]), 63u))), r)));
+        const mv_f64x8 y = mv_fma_f64x8(mv_neg_f64x8(r2), mv_fma_f64x8(r2, mv_fma_f64x8(r2, mv_fma_f64x8(r, k_f64x8[1], k_f64x8[2]), mv_fma_f64x8(r, k_f64x8[3], k_f64x8[4])), mv_fma_f64x8(r, k_f64x8[5], k_f64x8[6])), mv_sub_f64x8(L, mv_add_f64x8(mv_fma_f64x8(mv_sub_f64x8(mv_ofbits_u64x8(mv_add_u64x8(mv_zext_u32x8(mv_shr_u32x8(e, 23)), k_u64x8[3])), k_f64x8[7]), k_f64x8[8], mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_lgammaf_log_inv + 1, m, 62u))), r)));
         const mv_mdx8 v6 = mv_lt_f64x8(k_f64x8[0], mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(y), k_u64x8[0])));
         const mv_mx8 v30 = mv_narrow_mdx8(v6);
         const mv_mdx8 v7 = mv_and_mdx8(mv_widen_mx8(v4), v6);
@@ -1064,7 +1064,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_lgammaf_in_x8(mathri_f32x8 x) {
 MATHRI_IMPL mathri_f32x16_in mathri_impl_lgammaf_in_x16(mathri_f32x16 x) {
   const mv_f32x16 xv = mv_in_f32x16(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x16 mv_u32x16_k[20] MATHRI_POOL_ALIGN(20 * sizeof(mv_u32x16)) = {MV_K_u32x16(44), MV_K_u32x16(1), MV_K_u32x16(0xfffffffd), MV_K_u32x16(0), MV_K_u32x16(0x7fffff), MV_K_u32x16(0x3f320000), MV_K_u32x16(62), MV_K_u32x16(0x40ce0000), MV_K_u32x16(11), MV_K_u32x16(10), MV_K_u32x16(9), MV_K_u32x16(8), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(0x3f800000), MV_K_u32x16(0x49bfffed)};
+    static const mv_u32x16 mv_u32x16_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_u32x16)) = {MV_K_u32x16(44), MV_K_u32x16(1), MV_K_u32x16(0xfffffffd), MV_K_u32x16(0), MV_K_u32x16(0x7fffff), MV_K_u32x16(0x3f320000), MV_K_u32x16(62), MV_K_u32x16(0x40ce0000), MV_K_u32x16(0x3f800000), MV_K_u32x16(0x49bfffed)};
     const mv_u32x16 *k_u32x16 = mv_u32x16_k;
     MATHRI_OPAQUE(k_u32x16);
     static const mv_f32x16 mv_f32x16_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_f32x16)) = {MV_K_f32x16(0x1p-18f), MV_K_f32x16(0x1.8p20f), MV_K_f32x16(0x1.80000ap20f), MV_K_f32x16(0x1.8p23f), MV_K_f32x16(0x1.bp23f)};
@@ -1078,7 +1078,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_lgammaf_in_x16(mathri_f32x16 x) {
     MATHRI_OPAQUE(k_u64x16);
     // s holds x rounded to 1/8, i is the cell (of 44).
     const mv_f32x16 s = mv_add_f32x16(xv, k_f32x16[1]);
-    const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[19]);
+    const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[9]);
     const mv_mx16 v0 = mv_ult_u32x16(i, k_u32x16[0]);
     const mv_mx16 v1 = v0;
     const mv_mx16 v2 = mv_not_mx16(v0);
@@ -1095,7 +1095,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_lgammaf_in_x16(mathri_f32x16 x) {
       if (mv_any_mx16(v4)) {
         // v = |t| next to a pole (t = x - n), else 1: its log is subtracted below.
         const mv_mx16 v33 = mv_lt_f32x16(s, k_f32x16[2]);
-        const mv_u32x16 w_1 = mv_bits_f32x16(mv_sel_f32x16(v33, mv_abs_f32x16(t), mv_ofbits_u32x16(k_u32x16[18])));
+        const mv_u32x16 w_1 = mv_bits_f32x16(mv_sel_f32x16(v33, mv_abs_f32x16(t), mv_ofbits_u32x16(k_u32x16[8])));
         // h = x - (s - M) is the offset in the cell.
         const mv_u32x16 i_1 = i;
         const mv_f64x16 h = mv_ext_f32x16(mv_sub_f32x16(xv, mv_sub_f32x16(s, k_f32x16[1])));
@@ -1103,16 +1103,16 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_lgammaf_in_x16(mathri_f32x16 x) {
         const mv_u32x16 row = mv_shl_u32x16(i_1, 4);
         const mv_f64x16 h2 = mv_mul_f64x16(h, h);
         const mv_f64x16 h4 = mv_mul_f64x16(h2, h2);
-        const mv_f64x16 L = mv_fma_f64x16(h4, mv_fma_f64x16(h4, mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[8]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[9]), 1023u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[10]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[11]), 1023u)))), mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[12]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[13]), 1023u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[14]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[15]), 1023u))))), mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[16]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[17]), 1023u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[1]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, mv_add_u32x16(row, k_u32x16[3]), 1023u)))));
+        const mv_f64x16 L = mv_fma_f64x16(h4, mv_fma_f64x16(h4, mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 11, row, 1008u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 10, row, 1008u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 9, row, 1008u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 8, row, 1008u)))), mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 7, row, 1008u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 6, row, 1008u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 5, row, 1008u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 4, row, 1008u))))), mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 3, row, 1008u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 2, row, 1008u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef + 1, row, 1008u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_cell_coef, row, 1008u)))));
 
         // L - log v: write v = 2^k * z and take ic ~ 1/z from a table, r = z * ic - 1. Then log v
         // = k * log 2 - log ic + log1p(r).
         const mv_u32x16 e = mv_add_u32x16(w_1, k_u32x16[7]);
         const mv_u32x16 m = mv_and_u32x16(mv_shr_u32x16(e, 17), k_u32x16[6]);
-        const mv_f64x16 r = mv_fma_f64x16(mv_ext_f32x16(mv_ofbits_u32x16(mv_add_u32x16(mv_and_u32x16(e, k_u32x16[4]), k_u32x16[5]))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_log_inv, mv_add_u32x16(m, k_u32x16[3]), 63u)), k_f64x16[9]);
+        const mv_f64x16 r = mv_fma_f64x16(mv_ext_f32x16(mv_ofbits_u32x16(mv_add_u32x16(mv_and_u32x16(e, k_u32x16[4]), k_u32x16[5]))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_log_inv, m, 62u)), k_f64x16[9]);
         const mv_f64x16 r2 = mv_mul_f64x16(r, r);
         // Subtract log1p(r) = r - r^2 * q(r), q of degree 5.
-        const mv_f64x16 y = mv_fma_f64x16(mv_neg_f64x16(r2), mv_fma_f64x16(r2, mv_fma_f64x16(r2, mv_fma_f64x16(r, k_f64x16[1], k_f64x16[2]), mv_fma_f64x16(r, k_f64x16[3], k_f64x16[4])), mv_fma_f64x16(r, k_f64x16[5], k_f64x16[6])), mv_sub_f64x16(L, mv_add_f64x16(mv_fma_f64x16(mv_sub_f64x16(mv_ofbits_u64x16(mv_add_u64x16(mv_zext_u32x16(mv_shr_u32x16(e, 23)), k_u64x16[3])), k_f64x16[7]), k_f64x16[8], mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_log_inv, mv_add_u32x16(m, k_u32x16[1]), 63u))), r)));
+        const mv_f64x16 y = mv_fma_f64x16(mv_neg_f64x16(r2), mv_fma_f64x16(r2, mv_fma_f64x16(r2, mv_fma_f64x16(r, k_f64x16[1], k_f64x16[2]), mv_fma_f64x16(r, k_f64x16[3], k_f64x16[4])), mv_fma_f64x16(r, k_f64x16[5], k_f64x16[6])), mv_sub_f64x16(L, mv_add_f64x16(mv_fma_f64x16(mv_sub_f64x16(mv_ofbits_u64x16(mv_add_u64x16(mv_zext_u32x16(mv_shr_u32x16(e, 23)), k_u64x16[3])), k_f64x16[7]), k_f64x16[8], mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_lgammaf_log_inv + 1, m, 62u))), r)));
         const mv_mdx16 v6 = mv_lt_f64x16(k_f64x16[0], mv_ofbits_u64x16(mv_and_u64x16(mv_bits_f64x16(y), k_u64x16[0])));
         const mv_mx16 v30 = mv_narrow_mdx16(v6);
         const mv_mdx16 v7 = mv_and_mdx16(mv_widen_mx16(v4), v6);

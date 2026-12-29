@@ -54,7 +54,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log1p_accurate(uint64_t 
   }
   const struct mathri_mul_64x384_r res_3 = mathri_mul_64x384(v4, res_1.r0, res_1.r1, res_1.r2, res_1.r3, res_1.r4, (V11 << 32) | V10);
   const uint64_t b = j * 2;
-  const struct mathri_mul_64x448_r res_4 = mathri_mul_64x448(((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_3.r0, res_3.r1, res_3.r2, res_3.r3, res_3.r4, res_3.r5, res_3.r6 & 0xffffffff);
+  const struct mathri_mul_64x448_r res_4 = mathri_mul_64x448(((uint64_t)(mathri_tab_log2_acc_inv + (uint32_t)b)[1] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_3.r0, res_3.r1, res_3.r2, res_3.r3, res_3.r4, res_3.r5, res_3.r6 & 0xffffffff);
 
   // Kernel: two 9-limb numbers whose difference is log2(1 + x) * 2^256.
   const struct mathri_log1p_accurate_kernel_r res_5 = mathri_log1p_accurate_kernel(res_4.r0 & 0xffffffff, res_4.r0 >> 32, res_4.r1 & 0xffffffff, res_4.r1 >> 32, res_4.r2 & 0xffffffff, res_4.r2 >> 32, res_4.r3 & 0xffffffff, res_4.r3 >> 32, res_4.r4 & 0xffffffff, res_4.r4 >> 32, res_4.r5 & 0xffffffff, res_4.r5 >> 32, res_4.r6 & 0xffffffff, res_4.r6 >> 32, res_4.r7 & 0xffffffff, K, q, j);

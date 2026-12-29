@@ -28,10 +28,10 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD struct mathri_exp2_accurate_kernel_r m
   // p = U*H = 2^u - 1; combine with the table
   // entry t = 2^(j/64) - 1 as R = t + p + t*p.
   const uint64_t b = j << 2;
-  const uint64_t t0 = mathri_tab_exp2_acc_pow64[b & 0xff];
-  const uint64_t t1 = mathri_tab_exp2_acc_pow64[(b + 1) & 0xff];
-  const uint64_t t2 = mathri_tab_exp2_acc_pow64[(b + 2) & 0xff];
-  const uint64_t t3 = mathri_tab_exp2_acc_pow64[(b + 3) & 0xff];
+  const uint64_t t0 = mathri_tab_exp2_acc_pow64[(uint32_t)b & 252];
+  const uint64_t t1 = (mathri_tab_exp2_acc_pow64 + ((uint32_t)b & 252))[1];
+  const uint64_t t2 = (mathri_tab_exp2_acc_pow64 + ((uint32_t)b & 252))[2];
+  const uint64_t t3 = (mathri_tab_exp2_acc_pow64 + ((uint32_t)b & 252))[3];
   const struct mathri_mul_128x128_r res_13 = mathri_mul_128x128((t1 << 32) | t0, (t3 << 32) | t2, (p1 << 32) | p0, (p3 << 32) | p2);
   const struct mathri_add_128_r res_14 = mathri_add_128((t1 << 32) | t0, (t3 << 32) | t2, (p1 << 32) | p0, (p3 << 32) | p2);
   const struct mathri_add_160_r res_15 = mathri_add_160(res_14.r0, res_14.r1, res_14.r2 & 0xffffffff, res_13.r2, res_13.r3, 0);

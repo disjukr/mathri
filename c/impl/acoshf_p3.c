@@ -32,7 +32,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_acoshf_p0_full(flo
     // mv = m: the mantissa of v with the exponent of 1
     const double mv = mathri_double(mathri_low64(vb, 52) + UINT64_C(0x3ff0000000000000));
     const double inv = mathri_double(mathri_tab_asinhf_log_inv_hi[(uint32_t)j2]);
-    const double lh = mathri_double(mathri_tab_asinhf_log_inv_hi[(uint32_t)(j2 + 1)]);
+    const double lh = mathri_double((mathri_tab_asinhf_log_inv_hi + (uint32_t)j2)[1]);
     const double kd_ = mathri_i2d(k);
     // log(1 + r) ~ r*P(r), P = 1 - r/2 + r^2/3 - r^3/4 (Estrin with FMA)
     const double r = mathri_fma(mv, inv, -0x1p0);

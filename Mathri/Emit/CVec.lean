@@ -26,7 +26,7 @@ Every value of type `t` becomes a vector of the layer, `mv_f32xL`, `mv_f64xL`, `
 | `shlv`, `shrv`    | `shlv`, `shrv` by the lanes of the amount, masked unless below the width |
 | `ult`, `eq`, `lt`, `lt64` | `ult`, `eq`, `lt`: a mask (of 64-bit lanes for 64-bit operands) |
 | `zext`, `trunc`, `ext`, `rnd`, `cvt`, `cvt64` | `zext`, `trunc`, `ext`, `rnd`, `cvtf`, `cvtd` |
-| `table`           | `gather`: lane `k` reads entry `i[k] & (len - 1)` of the `static const` array (a 64-bit table whose entries fit in 32 bits is stored as 32-bit words and zero-extended) |
+| `table`           | `gather`: lane `j` reads entry `i[j] & (len - 1)` of the `static const` array, or entry `(r[j] & m) + k` where that is the index and in the table (`Lower.rows`) (a 64-bit table whose entries fit in 32 bits is stored as 32-bit words and zero-extended) |
 | `ite`             | both arms where needed, blended by the mask (`sel`)                    |
 | `call`            | a vector function `mathri_NAME_xL`; a `cold` one runs the scalar function per lane, through arrays of lanes (`store`, `load`) |
 | `fail`            | only inside a `cold` function, whose scalar code runs on the lanes that take it alone |
@@ -337,10 +337,16 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
     let vs := ws.map (·.toNat)
     let w := tabWidth n vs false
     let narrow32 := w < n
+    -- lane j of `mv_gather_uWxL(t, i, m)` is `t[i[j] & m]`. An index `(r & m) + k` with `m + k` in the
+    -- table is `r` in the table from `k` on (`Lower.rows`), whatever `r` is: no lane, one that is not
+    -- in use included, reads past the end
+    let (i, m, k) := match Lower.startOf i with
+      | some (r, m, k) => if m + k < len then (r, m, k) else (i, len - 1, 0)
+      | none => (i, len - 1, 0)
     let (s1, i) ← one' i ns
     let v ← table nm w len vs
-    -- lane k of `mv_gather_uWxL(t, i, m)` is `t[i[k] & m]`
-    let g := s!"{← op "gather" L (.bv w)}({v}, {i}, {len - 1}u)"
+    let v := if k = 0 then v else s!"{v} + {natLit k}"
+    let g := s!"{← op "gather" L (.bv w)}({v}, {i}, {m}u)"
     if narrow32 then return (s1, [s!"{← op "zext" L (.bv 32)}({g})"])
     return (s1, [g])
   | .ite (.bconst k) a b, ns => expr L act (if k then a else b) ns
@@ -573,7 +579,7 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
       let st ← get
       set ({ funs := st.funs, tabs := st.tabs, taken := Std.HashSet.ofList ["act"] } : St)
       let pnames ← paramNames name params pts.length
-      let (lines, r) ← expr L (some "act") body (split ps pnames).reverse
+      let (lines, r) ← expr L (some "act") (Lower.rows true body) (split ps pnames).reverse
       let st' ← get
       set { st with funs := st'.funs, tabs := st'.tabs }
       let lines := tidy lines
@@ -1100,9 +1106,10 @@ def defn {Γ : List Ty} {t : Ty} (L : Nat) (rty name : String) (ps : List String
   -- A choice at the top on a condition that reads no variable (the test of round-to-nearest-even
   -- of `Mathri.F32.Dual`): the same on every lane, so one scalar test chooses which whole program
   -- runs, each arm with its own pools (as `Mathri.Emit.bodyLines`), with no mask.
-  let prog : M (Array String) := match dropFlags body with
+  let body := Lower.rows true (dropFlags body)
+  let prog : M (Array String) := match body with
     | .ite c a b => do
-      if !closedIn c Γ.length then return ← whole (dropFlags body)
+      if !closedIn c Γ.length then return ← whole body
       let ((s1, cs), sk, dk) ← ownPools (Mathri.Emit.exprE none c (ns.map (·.map ({ s := · }))))
       let c ← one cs
       let ta ← whole a

@@ -45,7 +45,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_bessel_wave_r mat
   const double s = h + f;
   const double v = s - h;
   const double w = h - (s - v) + (f - v) + (l + g);
-  const struct mathri_bessel_sin_r res = mathri_bessel_sin(mathri_double(mathri_tab_sin_sincos[((i << 2) + 0) & 0x3ff]), mathri_double(mathri_tab_sin_sincos[((i << 2) + 1) & 0x3ff]), mathri_double(mathri_tab_sin_sincos[((i << 2) + 2) & 0x3ff]), mathri_double(mathri_tab_sin_sincos[((i << 2) + 3) & 0x3ff]), w, s);
+  const struct mathri_bessel_sin_r res = mathri_bessel_sin(mathri_double(mathri_tab_sin_sincos[(i << 2) & 1020]), mathri_double((mathri_tab_sin_sincos + ((i << 2) & 1020))[1]), mathri_double((mathri_tab_sin_sincos + ((i << 2) & 1020))[2]), mathri_double((mathri_tab_sin_sincos + ((i << 2) & 1020))[3]), w, s);
   return (struct mathri_bessel_wave_r){ res.r0, res.r1 };
 }
 #endif

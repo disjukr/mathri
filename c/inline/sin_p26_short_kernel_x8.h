@@ -8,14 +8,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p26_short_k
   static const mv_f64x8 mv_f64x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1p-1), MV_K_f64x8(0x1p0), MV_K_f64x8(-0x1.5555555555555p-3), MV_K_f64x8(-0x1.1a62633145c07p-60)};
   const mv_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u32x8 mv_u32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x8)) = {MV_K_u32x8(2)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
-  MATHRI_OPAQUE(k_u32x8);
   (void)act;
   // Row i mod 256: s ~ sin a and c ~ cos a, a = i*pi/128. The higher terms are on rh.
   const mv_u32x8 j = mv_shl_u32x8(i, 2);
-  const mv_f64x8 s = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1023u));
-  const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, mv_add_u32x8(j, k_u32x8[0]), 1023u));
+  const mv_f64x8 s = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1020u));
+  const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
   const mv_f64x8 z = mv_mul_f64x8(rh, rh);
   // sn ~ sin r and cs ~ cos r; the result is from s*cs + c*sn.
   const mv_f64x8 sn = mv_fma_f64x8(mv_mul_f64x8(rh, z), k_f64x8[2], mv_fma_f64x8(kf_, k_f64x8[3], rh));

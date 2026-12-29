@@ -15,8 +15,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_p9_nfs_kernel
   const double kd4 = k_f64[4];
   // Row i mod 256: s ~ sin a and c ~ cos a, a = i*pi/128.
   const uint32_t j = i << 2;
-  const double s = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double c = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
+  const double s = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double c = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
   // r = rh - kf*M2, one step before the last of the reduction, for the higher terms.
   const double r = rh - kf_ * kd4;
   const double z = r * r;

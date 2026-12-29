@@ -16,7 +16,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_expm1_accurate(uint64_t 
   // s = exponent field - 967.
   const uint64_t b = (((x >> 52) & 0x7ff) - 967) << 2;
   // A = m * 2^s, with 2^s read from a table of powers of two.
-  const struct mathri_mul_64x128_r res = mathri_mul_64x128(((((x >> 32) & 0xfffff) + 0x100000) << 32) | (x & 0xffffffff), ((uint64_t)mathri_tab_exp2_two_pow[(b + 1) & 0x1ff] << 32) | mathri_tab_exp2_two_pow[b & 0x1ff], mathri_tab_exp2_two_pow[(b + 2) & 0x1ff]);
+  const struct mathri_mul_64x128_r res = mathri_mul_64x128(((((x >> 32) & 0xfffff) + 0x100000) << 32) | (x & 0xffffffff), ((uint64_t)(mathri_tab_exp2_two_pow + ((uint32_t)b & 508))[1] << 32) | mathri_tab_exp2_two_pow[(uint32_t)b & 508], (mathri_tab_exp2_two_pow + ((uint32_t)b & 508))[2]);
   // Q = A * I, where I is about 2^148/log 2.
   const struct mathri_mul_192x192_r res_1 = mathri_mul_192x192(res.r0, res.r1, res.r2 & 0xffffffff, UINT64_C(0xda0d23a7d11d6aef), UINT64_C(0x652b82fe1777d0ff), 0x171547);
   const uint64_t Q4 = res_1.r2 & 0xffffffff;

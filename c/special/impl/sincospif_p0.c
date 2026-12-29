@@ -437,11 +437,11 @@ MATHRI_IMPL mathri_f32_sincos mathri_impl_sincospif_p0(float x) {
       // Eight words to a row: K mod 128 for sin, and for cos a quarter turn on.
       const uint32_t i = (mathri_bits(kf_) & 127) << 3;
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const float sinx = mathri_d2f(mathri_fma(mathri_fma(mathri_double(mathri_tab_sin_row_coef[i + 3]), r, mathri_double(mathri_tab_sin_row_coef[i + 2])), r * r, mathri_fma(mathri_double(mathri_tab_sin_row_coef[i + 1]), r, mathri_double(mathri_tab_sin_row_coef[i + 0]))));
+      const float sinx = mathri_d2f(mathri_fma(mathri_fma(mathri_double((mathri_tab_sin_row_coef + i)[3]), r, mathri_double((mathri_tab_sin_row_coef + i)[2])), r * r, mathri_fma(mathri_double((mathri_tab_sin_row_coef + i)[1]), r, mathri_double(mathri_tab_sin_row_coef[i]))));
       const double rc = r;
       const uint32_t j = (i + 256) & 0x3ff;
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const float cosx = mathri_d2f(mathri_fma(mathri_fma(mathri_double(mathri_tab_sin_row_coef[(j + 3) & 0x3ff]), rc, mathri_double(mathri_tab_sin_row_coef[(j + 2) & 0x3ff])), rc * rc, mathri_fma(mathri_double(mathri_tab_sin_row_coef[(j + 1) & 0x3ff]), rc, mathri_double(mathri_tab_sin_row_coef[j + 0]))));
+      const float cosx = mathri_d2f(mathri_fma(mathri_fma(mathri_double((mathri_tab_sin_row_coef + (j & 1016))[3]), rc, mathri_double((mathri_tab_sin_row_coef + (j & 1016))[2])), rc * rc, mathri_fma(mathri_double((mathri_tab_sin_row_coef + (j & 1016))[1]), rc, mathri_double(mathri_tab_sin_row_coef[j]))));
       return (struct mathri_f32_sincos){ sinx, cosx };
     } else {
       const float v0 = mathri_sinpif_p0_slow(x);
@@ -471,7 +471,7 @@ MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f32x4_sincos, mathri_f32x4, mathri_impl_sin
 MATHRI_IMPL mathri_f32x4_sincos mathri_impl_sincospif_p0_x4(mathri_f32x4 x) {
   MATHRI_RM_ENTRY(mathri_impl_sincospif_p0_x4, x);
   const mv_f32x4 xv = mv_in_f32x4(x);
-  static const mv_u32x4 mv_u32x4_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x47800000), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1), MV_K_u32x4(0), MV_K_u32x4(256), MV_K_u32x4(0x3ff), MV_K_u32x4(127)};
+  static const mv_u32x4 mv_u32x4_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x47800000), MV_K_u32x4(256), MV_K_u32x4(0x3ff), MV_K_u32x4(127)};
   const mv_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   static const mv_f32x4 mv_f32x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f32x4)) = {MV_K_f32x4(0.0f), MV_K_f32x4(0x1.8p17f)};
@@ -494,13 +494,13 @@ MATHRI_IMPL mathri_f32x4_sincos mathri_impl_sincospif_p0_x4(mathri_f32x4 x) {
     if (mv_any_mx4(v4)) {
       const mv_f64x4 r = mv_ext_f32x4(rf);
       // Eight words to a row: K mod 128 for sin, and for cos a quarter turn on.
-      const mv_u32x4 i = mv_shl_u32x4(mv_and_u32x4(mv_bits_f32x4(kf_), k_u32x4[8]), 3);
+      const mv_u32x4 i = mv_shl_u32x4(mv_and_u32x4(mv_bits_f32x4(kf_), k_u32x4[4]), 3);
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const mv_f32x4 sinx = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(i, k_u32x4[2]), 1023u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(i, k_u32x4[3]), 1023u))), mv_mul_f64x4(r, r), mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(i, k_u32x4[4]), 1023u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(i, k_u32x4[5]), 1023u)))));
+      const mv_f32x4 sinx = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 3, i, 1016u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 2, i, 1016u))), mv_mul_f64x4(r, r), mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 1, i, 1016u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, i, 1016u)))));
       const mv_f64x4 rc = r;
-      const mv_u32x4 j = mv_and_u32x4(mv_add_u32x4(i, k_u32x4[6]), k_u32x4[7]);
+      const mv_u32x4 j = mv_and_u32x4(mv_add_u32x4(i, k_u32x4[2]), k_u32x4[3]);
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const mv_f32x4 cosx = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(j, k_u32x4[2]), 1023u)), rc, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(j, k_u32x4[3]), 1023u))), mv_mul_f64x4(rc, rc), mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(j, k_u32x4[4]), 1023u)), rc, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, mv_add_u32x4(j, k_u32x4[5]), 1023u)))));
+      const mv_f32x4 cosx = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 3, j, 1016u)), rc, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 2, j, 1016u))), mv_mul_f64x4(rc, rc), mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 1, j, 1016u)), rc, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, j, 1016u)))));
       v18 = sinx;
       v19 = cosx;
     }
@@ -587,7 +587,7 @@ MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f32x8_sincos, mathri_f32x8, mathri_impl_sin
 MATHRI_IMPL mathri_f32x8_sincos mathri_impl_sincospif_p0_x8(mathri_f32x8 x) {
   MATHRI_RM_ENTRY(mathri_impl_sincospif_p0_x8, x);
   const mv_f32x8 xv = mv_in_f32x8(x);
-  static const mv_u32x8 mv_u32x8_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x47800000), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1), MV_K_u32x8(0), MV_K_u32x8(256), MV_K_u32x8(0x3ff), MV_K_u32x8(127)};
+  static const mv_u32x8 mv_u32x8_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x47800000), MV_K_u32x8(256), MV_K_u32x8(0x3ff), MV_K_u32x8(127)};
   const mv_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
   static const mv_f32x8 mv_f32x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f32x8)) = {MV_K_f32x8(0.0f), MV_K_f32x8(0x1.8p17f)};
@@ -610,13 +610,13 @@ MATHRI_IMPL mathri_f32x8_sincos mathri_impl_sincospif_p0_x8(mathri_f32x8 x) {
     if (mv_any_mx8(v4)) {
       const mv_f64x8 r = mv_ext_f32x8(rf);
       // Eight words to a row: K mod 128 for sin, and for cos a quarter turn on.
-      const mv_u32x8 i = mv_shl_u32x8(mv_and_u32x8(mv_bits_f32x8(kf_), k_u32x8[8]), 3);
+      const mv_u32x8 i = mv_shl_u32x8(mv_and_u32x8(mv_bits_f32x8(kf_), k_u32x8[4]), 3);
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const mv_f32x8 sinx = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(i, k_u32x8[2]), 1023u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(i, k_u32x8[3]), 1023u))), mv_mul_f64x8(r, r), mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(i, k_u32x8[4]), 1023u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(i, k_u32x8[5]), 1023u)))));
+      const mv_f32x8 sinx = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 3, i, 1016u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 2, i, 1016u))), mv_mul_f64x8(r, r), mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 1, i, 1016u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, i, 1016u)))));
       const mv_f64x8 rc = r;
-      const mv_u32x8 j = mv_and_u32x8(mv_add_u32x8(i, k_u32x8[6]), k_u32x8[7]);
+      const mv_u32x8 j = mv_and_u32x8(mv_add_u32x8(i, k_u32x8[2]), k_u32x8[3]);
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const mv_f32x8 cosx = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(j, k_u32x8[2]), 1023u)), rc, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(j, k_u32x8[3]), 1023u))), mv_mul_f64x8(rc, rc), mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(j, k_u32x8[4]), 1023u)), rc, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, mv_add_u32x8(j, k_u32x8[5]), 1023u)))));
+      const mv_f32x8 cosx = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 3, j, 1016u)), rc, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 2, j, 1016u))), mv_mul_f64x8(rc, rc), mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 1, j, 1016u)), rc, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, j, 1016u)))));
       v18 = sinx;
       v19 = cosx;
     }
@@ -704,7 +704,7 @@ MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f32x16_sincos, mathri_f32x16, mathri_impl_s
 MATHRI_IMPL mathri_f32x16_sincos mathri_impl_sincospif_p0_x16(mathri_f32x16 x) {
   MATHRI_RM_ENTRY(mathri_impl_sincospif_p0_x16, x);
   const mv_f32x16 xv = mv_in_f32x16(x);
-  static const mv_u32x16 mv_u32x16_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x47800000), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1), MV_K_u32x16(0), MV_K_u32x16(256), MV_K_u32x16(0x3ff), MV_K_u32x16(127)};
+  static const mv_u32x16 mv_u32x16_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x47800000), MV_K_u32x16(256), MV_K_u32x16(0x3ff), MV_K_u32x16(127)};
   const mv_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
   static const mv_f32x16 mv_f32x16_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f32x16)) = {MV_K_f32x16(0.0f), MV_K_f32x16(0x1.8p17f)};
@@ -727,13 +727,13 @@ MATHRI_IMPL mathri_f32x16_sincos mathri_impl_sincospif_p0_x16(mathri_f32x16 x) {
     if (mv_any_mx16(v4)) {
       const mv_f64x16 r = mv_ext_f32x16(rf);
       // Eight words to a row: K mod 128 for sin, and for cos a quarter turn on.
-      const mv_u32x16 i = mv_shl_u32x16(mv_and_u32x16(mv_bits_f32x16(kf_), k_u32x16[8]), 3);
+      const mv_u32x16 i = mv_shl_u32x16(mv_and_u32x16(mv_bits_f32x16(kf_), k_u32x16[4]), 3);
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const mv_f32x16 sinx = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(i, k_u32x16[2]), 1023u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(i, k_u32x16[3]), 1023u))), mv_mul_f64x16(r, r), mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(i, k_u32x16[4]), 1023u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(i, k_u32x16[5]), 1023u)))));
+      const mv_f32x16 sinx = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 3, i, 1016u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 2, i, 1016u))), mv_mul_f64x16(r, r), mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 1, i, 1016u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, i, 1016u)))));
       const mv_f64x16 rc = r;
-      const mv_u32x16 j = mv_and_u32x16(mv_add_u32x16(i, k_u32x16[6]), k_u32x16[7]);
+      const mv_u32x16 j = mv_and_u32x16(mv_add_u32x16(i, k_u32x16[2]), k_u32x16[3]);
       // A cubic in r from the row: (c3*r + c2)*r^2 + (c1*r + c0).
-      const mv_f32x16 cosx = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(j, k_u32x16[2]), 1023u)), rc, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(j, k_u32x16[3]), 1023u))), mv_mul_f64x16(rc, rc), mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(j, k_u32x16[4]), 1023u)), rc, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, mv_add_u32x16(j, k_u32x16[5]), 1023u)))));
+      const mv_f32x16 cosx = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 3, j, 1016u)), rc, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 2, j, 1016u))), mv_mul_f64x16(rc, rc), mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 1, j, 1016u)), rc, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, j, 1016u)))));
       v18 = sinx;
       v19 = cosx;
     }

@@ -59,10 +59,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_tan_in_nf_kernel(
   const double pcs_1 = pcs;
   const double st_1 = st;
   const double rr_1 = rr;
-  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[idx & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const double p = ch * rh_1;
@@ -94,10 +94,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_tan_in_nf_kernel(
   const double pcs_2 = pcs;
   const double st_2 = st;
   const double rr_2 = rr;
-  const double sh_1 = mathri_double(mathri_tab_sin_sincos[(idx + 2) & 0x3ff]);
-  const double sl_2 = mathri_double(mathri_tab_sin_sincos[(idx + 3) & 0x3ff]);
-  const double ch_1 = mathri_ndouble(mathri_tab_sin_sincos[idx & 0x3ff]);
-  const double cl_1 = mathri_ndouble(mathri_tab_sin_sincos[(idx + 1) & 0x3ff]);
+  const double sh_1 = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[2]);
+  const double sl_2 = mathri_double((mathri_tab_sin_sincos + (idx & 1020))[3]);
+  const double ch_1 = mathri_ndouble(mathri_tab_sin_sincos[idx & 1020]);
+  const double cl_1 = mathri_ndouble((mathri_tab_sin_sincos + (idx & 1020))[1]);
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const double p_1 = ch_1 * rh_2;

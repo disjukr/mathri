@@ -55,10 +55,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_nf_r mat
   // The rows of i (sine) and i + 64 (cosine), and the quotient of the two sums.
   const uint32_t j = i << 2;
   const uint32_t jp = (i + 64) << 2;
-  const struct mathri_pi64_side_nf_r res = mathri_pi64_side_nf(mathri_double(mathri_tab_sinpi_rows[j & 0x3ff]), mathri_double(mathri_tab_sinpi_rows[(j + 1) & 0x3ff]), mathri_double(mathri_tab_sinpi_rows[(j + 2) & 0x3ff]), mathri_double(mathri_tab_sinpi_rows[(j + 3) & 0x3ff]), t, b, s, c, d);
+  const struct mathri_pi64_side_nf_r res = mathri_pi64_side_nf(mathri_double(mathri_tab_sinpi_rows[j & 1020]), mathri_double((mathri_tab_sinpi_rows + (j & 1020))[1]), mathri_double((mathri_tab_sinpi_rows + (j & 1020))[2]), mathri_double((mathri_tab_sinpi_rows + (j & 1020))[3]), t, b, s, c, d);
   const double sh = res.r0;
   const double sl = res.r1;
-  const struct mathri_pi64_side_nf_r res_1 = mathri_pi64_side_nf(mathri_double(mathri_tab_sinpi_rows[jp & 0x3ff]), mathri_double(mathri_tab_sinpi_rows[(jp + 1) & 0x3ff]), mathri_double(mathri_tab_sinpi_rows[(jp + 2) & 0x3ff]), mathri_double(mathri_tab_sinpi_rows[(jp + 3) & 0x3ff]), t, b, s, c, d);
+  const struct mathri_pi64_side_nf_r res_1 = mathri_pi64_side_nf(mathri_double(mathri_tab_sinpi_rows[jp & 1020]), mathri_double((mathri_tab_sinpi_rows + (jp & 1020))[1]), mathri_double((mathri_tab_sinpi_rows + (jp & 1020))[2]), mathri_double((mathri_tab_sinpi_rows + (jp & 1020))[3]), t, b, s, c, d);
   const double ch = res_1.r0;
   const double cl = res_1.r1;
   const struct mathri_pi64_quot_nf_r res_2 = mathri_pi64_quot_nf(sh, sl, ch, cl);

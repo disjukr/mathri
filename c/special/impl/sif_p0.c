@@ -553,18 +553,18 @@ static MATHRI_UNUSED mv_f64x8 mathri_si_f64_nf_x8(mv_f64x8 x, mv_mx8 act) {
 #if MATHRI_FMA
 struct mathri_si_row_x16_r { mv_f64x16 r0; mv_f64x16 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_si_row_x16_r mathri_si_row_x16(mv_f64x16 a, mv_u32x16 r, mv_mx16 act) {
-  static const mv_u32x16 mv_u32x16_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x16)) = {MV_K_u32x16(11), MV_K_u32x16(10), MV_K_u32x16(9), MV_K_u32x16(8), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1), MV_K_u32x16(0), MV_K_u32x16(12)};
+  static const mv_u32x16 mv_u32x16_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x16)) = {MV_K_u32x16(11), MV_K_u32x16(10), MV_K_u32x16(9), MV_K_u32x16(8), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1), MV_K_u32x16(12)};
   const mv_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x16 rp = r;
-  const mv_f64x16 z1 = mv_sub_f64x16(a, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[12]), 2047u)));
+  const mv_f64x16 z1 = mv_sub_f64x16(a, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[11]), 2047u)));
   const mv_f64x16 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x16 c1h = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[11]), 2047u));
+  const mv_f64x16 c1h = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, r, 2047u));
   const mv_f64x16 c1l = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[10]), 2047u));
   const mv_f64x16 k0 = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[9]), 2047u));
   const mv_f64x16 k1 = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[8]), 2047u));
@@ -605,17 +605,14 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_sin_p0_kernel_
   static const mv_f64x16 mv_f64x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x16)) = {MV_K_f64x16(-0x1.6c16c16c16c17p-10), MV_K_f64x16(0x1.5555555555555p-5), MV_K_f64x16(-0x1p-1), MV_K_f64x16(-0x1.a01a01a01a01ap-13), MV_K_f64x16(0x1.1111111111111p-7), MV_K_f64x16(-0x1.5555555555555p-3)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x16)) = {MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
-  MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), each as two words (sh + sl, ch + cl), from the
   // table entry i mod 256 of four words.
   const mv_u32x16 idx = mv_shl_u32x16(i, 2);
-  const mv_f64x16 sh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x16 sl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(idx, k_u32x16[2]), 1023u));
-  const mv_f64x16 ch = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(idx, k_u32x16[1]), 1023u));
-  const mv_f64x16 cl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(idx, k_u32x16[0]), 1023u));
+  const mv_f64x16 sh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x16 sl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 1, idx, 1020u));
+  const mv_f64x16 ch = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 2, idx, 1020u));
+  const mv_f64x16 cl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 3, idx, 1020u));
 
   // Polynomials: ps = sin(rh) - rh and pc = cos(rh) - 1.
   const mv_f64x16 z = mv_mul_f64x16(rh, rh);
@@ -766,9 +763,6 @@ static MATHRI_UNUSED struct mathri_si_sincos_x16_r mathri_si_sincos_x16(mv_f64x1
   static const mv_f64x16 mv_f64x16_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x16)) = {MV_K_f64x16(-0x1.6c165cada5f64p-10), MV_K_f64x16(0x1.5555555549ad3p-5), MV_K_f64x16(-0x1p-1), MV_K_f64x16(0x1.1110b78cfdf2p-7), MV_K_f64x16(-0x1.5555555544373p-3), MV_K_f64x16(0x1.d747f23e32ed7p-89), MV_K_f64x16(0x1.1a62634p-60), MV_K_f64x16(-0x1.921fb54442d18p-6), MV_K_f64x16(0x1.8p52), MV_K_f64x16(0x1.45f306dc9c883p5)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x16)) = {MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
-  MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // One short path for 2^-26 <= |x| < 2^20, a whole sin and cos for any other x.
   const mv_u64x16 ax = mv_and_u64x16(mv_bits_f64x16(x), k_u64x16[2]);
@@ -786,10 +780,10 @@ static MATHRI_UNUSED struct mathri_si_sincos_x16_r mathri_si_sincos_x16(mv_f64x1
     const mv_f64x16 rh = mv_fma_f64x16(kf_, k_f64x16[7], x);
     // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
     const mv_u32x16 j = mv_shl_u32x16(i, 2);
-    const mv_f64x16 s = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1023u));
-    const mv_f64x16 sl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[2]), 1023u));
-    const mv_f64x16 c = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[1]), 1023u));
-    const mv_f64x16 cl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[0]), 1023u));
+    const mv_f64x16 s = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1020u));
+    const mv_f64x16 sl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 1, j, 1020u));
+    const mv_f64x16 c = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 2, j, 1020u));
+    const mv_f64x16 cl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 3, j, 1020u));
     // r = RN(rh - kf*P2), kf*P2 exact; sn holds its rounding error, kf*P3 and sin r - r.
     const mv_f64x16 p2 = mv_mul_f64x16(kf_, k_f64x16[6]);
     const mv_f64x16 r = mv_sub_f64x16(rh, p2);
@@ -908,18 +902,18 @@ static MATHRI_UNUSED mv_f64x16 mathri_si_f64_x16(mv_f64x16 x, mv_mx16 act) {
 
 struct mathri_si_row_nf_x16_r { mv_f64x16 r0; mv_f64x16 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_si_row_nf_x16_r mathri_si_row_nf_x16(mv_f64x16 a, mv_u32x16 r, mv_mx16 act) {
-  static const mv_u32x16 mv_u32x16_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x16)) = {MV_K_u32x16(11), MV_K_u32x16(10), MV_K_u32x16(9), MV_K_u32x16(8), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1), MV_K_u32x16(0), MV_K_u32x16(12)};
+  static const mv_u32x16 mv_u32x16_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x16)) = {MV_K_u32x16(11), MV_K_u32x16(10), MV_K_u32x16(9), MV_K_u32x16(8), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1), MV_K_u32x16(12)};
   const mv_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x16 rp = r;
-  const mv_f64x16 z1 = mv_sub_f64x16(a, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[12]), 2047u)));
+  const mv_f64x16 z1 = mv_sub_f64x16(a, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[11]), 2047u)));
   const mv_f64x16 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x16 c1h = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[11]), 2047u));
+  const mv_f64x16 c1h = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, r, 2047u));
   const mv_f64x16 c1l = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[10]), 2047u));
   const mv_f64x16 k0 = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[9]), 2047u));
   const mv_f64x16 k1 = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_si_rows, mv_add_u32x16(r, k_u32x16[8]), 2047u));
@@ -1103,9 +1097,6 @@ static MATHRI_UNUSED struct mathri_si_sincos_nf_x16_r mathri_si_sincos_nf_x16(mv
   static const mv_f64x16 mv_f64x16_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x16)) = {MV_K_f64x16(-0x1.6c165cada5f64p-10), MV_K_f64x16(0x1.5555555549ad3p-5), MV_K_f64x16(-0x1p-1), MV_K_f64x16(0x1.1110b78cfdf2p-7), MV_K_f64x16(-0x1.5555555544373p-3), MV_K_f64x16(0x1.98a2e03707345p-83), MV_K_f64x16(0x1.68c234c4cp-45), MV_K_f64x16(0x1.921fb5444p-6), MV_K_f64x16(0x1.8p52), MV_K_f64x16(0x1.45f306dc9c883p5)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u32x16)) = {MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(1)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
-  MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // Without FMA: a short path for 2^-26 <= |x| < 2^11, a whole sin and cos for any other x.
   const mv_u64x16 ax = mv_and_u64x16(mv_bits_f64x16(x), k_u64x16[2]);
@@ -1123,10 +1114,10 @@ static MATHRI_UNUSED struct mathri_si_sincos_nf_x16_r mathri_si_sincos_nf_x16(mv
     const mv_f64x16 rh = mv_sub_f64x16(x, mv_mul_f64x16(kf_, k_f64x16[7]));
     // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
     const mv_u32x16 j = mv_shl_u32x16(i, 2);
-    const mv_f64x16 s = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1023u));
-    const mv_f64x16 sl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[2]), 1023u));
-    const mv_f64x16 c = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[1]), 1023u));
-    const mv_f64x16 cl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[0]), 1023u));
+    const mv_f64x16 s = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1020u));
+    const mv_f64x16 sl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 1, j, 1020u));
+    const mv_f64x16 c = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 2, j, 1020u));
+    const mv_f64x16 cl = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 3, j, 1020u));
     // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
     const mv_f64x16 w = mv_mul_f64x16(kf_, k_f64x16[6]);
     const mv_f64x16 r = mv_sub_f64x16(rh, w);

@@ -8,7 +8,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_tab512_r mat
   MATHRI_FP_EXCEPT
   // 2^(n/512), n in the low bits of sb, is about t*(1 + tr); the table holds pairs.
   const uint64_t idx = (sb & 0x1ff) << 1;
-  return (struct mathri_exp2_tab512_r){ mathri_double(mathri_tab_exp2_pow512_any[(uint32_t)idx] + ((sb >> 9) << 52)), mathri_double(mathri_tab_exp2_pow512_any[(uint32_t)(idx + 1)]) };
+  return (struct mathri_exp2_tab512_r){ mathri_double(mathri_tab_exp2_pow512_any[(uint32_t)idx] + ((sb >> 9) << 52)), mathri_double((mathri_tab_exp2_pow512_any + (uint32_t)idx)[1]) };
 }
 
 #endif

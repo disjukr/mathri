@@ -16,10 +16,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_p2_nf_kernel(
   // Kernel without FMA: sin(i*pi/128 + rh + rl) from the table row i mod 256, sin and cos
   // of i*pi/128 as sh + sl and ch + cl.
   const uint32_t j = i << 2;
-  const double sh = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sin_sincos[(j + 1) & 0x3ff]);
-  const double ch = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
-  const double cl = mathri_double(mathri_tab_sin_sincos[(j + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double sl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+  const double ch = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+  const double cl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
 
   // ps ~ sin rh - rh and pc ~ cos rh - 1; the result is sh + ch*rh plus the small terms.
   const double z = rh * rh;

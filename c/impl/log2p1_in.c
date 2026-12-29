@@ -106,7 +106,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log2p1_accurate_i
   // mantissa times the reciprocal, exactly.
   const uint64_t b = j << 1;
   const uint64_t R0 = mathri_tab_log2_acc_inv[(uint32_t)b];
-  const uint64_t R1 = mathri_tab_log2_acc_inv[(uint32_t)(b + 1)];
+  const uint64_t R1 = (mathri_tab_log2_acc_inv + (uint32_t)b)[1];
   const uint64_t v0 = (R1 << 32) | R0;
   const uint64_t lo = Z * v0;
   const uint64_t hi = mathri_umulhi64(Z, v0);
@@ -191,7 +191,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_log2p1_accurate_i
 
   // X = table entry j (9 limbs, log2 of 1/R) + K * 2^256.
   const uint64_t b_1 = j * 9;
-  const struct mathri_add_288_r res_24 = mathri_add_288(((uint64_t)mathri_tab_log2_acc_log[(uint32_t)(b_1 + 1)] << 32) | mathri_tab_log2_acc_log[(uint32_t)b_1], ((uint64_t)mathri_tab_log2_acc_log[(uint32_t)(b_1 + 3)] << 32) | mathri_tab_log2_acc_log[(uint32_t)(b_1 + 2)], ((uint64_t)mathri_tab_log2_acc_log[(uint32_t)(b_1 + 5)] << 32) | mathri_tab_log2_acc_log[(uint32_t)(b_1 + 4)], ((uint64_t)mathri_tab_log2_acc_log[(uint32_t)(b_1 + 7)] << 32) | mathri_tab_log2_acc_log[(uint32_t)(b_1 + 6)], mathri_tab_log2_acc_log[(uint32_t)(b_1 + 8)], 0, 0, 0, 0, K);
+  const struct mathri_add_288_r res_24 = mathri_add_288(((uint64_t)(mathri_tab_log2_acc_log + (uint32_t)b_1)[1] << 32) | mathri_tab_log2_acc_log[(uint32_t)b_1], ((uint64_t)(mathri_tab_log2_acc_log + (uint32_t)b_1)[3] << 32) | (mathri_tab_log2_acc_log + (uint32_t)b_1)[2], ((uint64_t)(mathri_tab_log2_acc_log + (uint32_t)b_1)[5] << 32) | (mathri_tab_log2_acc_log + (uint32_t)b_1)[4], ((uint64_t)(mathri_tab_log2_acc_log + (uint32_t)b_1)[7] << 32) | (mathri_tab_log2_acc_log + (uint32_t)b_1)[6], (mathri_tab_log2_acc_log + (uint32_t)b_1)[8], 0, 0, 0, 0, K);
   // S1 - S2 = log2 * 2^256, M added to the side its sign says.
   const struct mathri_add_288_r res_25 = mathri_add_288(res_24.r0, res_24.r1, res_24.r2, res_24.r3, res_24.r4 & 0xffffffff, (mathri_sel64_lt64(0, neg, 0, M1) << 32) | mathri_sel64_lt64(0, neg, 0, M0), (mathri_sel64_lt64(0, neg, 0, M3) << 32) | mathri_sel64_lt64(0, neg, 0, M2), (mathri_sel64_lt64(0, neg, 0, M5) << 32) | mathri_sel64_lt64(0, neg, 0, M4), (mathri_sel64_lt64(0, neg, 0, M7) << 32) | mathri_sel64_lt64(0, neg, 0, M6), mathri_sel64_lt64(0, neg, 0, M8));
   const uint64_t S10 = res_25.r0 & 0xffffffff;

@@ -18,8 +18,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sin_p9_short_kern
   const double r = mathri_fma(kf_, kd4, rh);
   // Row i mod 256: s ~ sin a and c ~ cos a, a = i*pi/128.
   const uint32_t j = i << 2;
-  const double s = mathri_double(mathri_tab_sin_sincos[j & 0x3ff]);
-  const double c = mathri_double(mathri_tab_sin_sincos[(j + 2) & 0x3ff]);
+  const double s = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+  const double c = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
   const double z = r * r;
   // sn ~ sin r and cs ~ cos r; the result is from s*cs + c*sn.
   const double sn = mathri_fma(r * z, mathri_fma(z, kd1, kd2), mathri_fma(kf_, kd3, r));

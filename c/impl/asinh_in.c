@@ -132,7 +132,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_asinh_in_accurate
         }
         const struct mathri_mul_64x384_r res_9 = mathri_mul_64x384(v4, res_7.r0, res_7.r1, res_7.r2, res_7.r3, res_7.r4, (V11 << 32) | V10);
         const uint64_t b = j * 2;
-        const struct mathri_mul_64x448_r res_10 = mathri_mul_64x448(((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_9.r0, res_9.r1, res_9.r2, res_9.r3, res_9.r4, res_9.r5, res_9.r6 & 0xffffffff);
+        const struct mathri_mul_64x448_r res_10 = mathri_mul_64x448(((uint64_t)(mathri_tab_log2_acc_inv + (uint32_t)b)[1] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_9.r0, res_9.r1, res_9.r2, res_9.r3, res_9.r4, res_9.r5, res_9.r6 & 0xffffffff);
         const struct mathri_log1p_accurate_kernel_r res_11 = mathri_log1p_accurate_kernel(res_10.r0 & 0xffffffff, res_10.r0 >> 32, res_10.r1 & 0xffffffff, res_10.r1 >> 32, res_10.r2 & 0xffffffff, res_10.r2 >> 32, res_10.r3 & 0xffffffff, res_10.r3 >> 32, res_10.r4 & 0xffffffff, res_10.r4 >> 32, res_10.r5 & 0xffffffff, res_10.r5 >> 32, res_10.r6 & 0xffffffff, res_10.r6 >> 32, res_10.r7 & 0xffffffff, ea2, q, j);
         const uint64_t S0_1 = res_11.r0;
         const uint64_t S1_1 = res_11.r1;

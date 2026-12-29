@@ -1209,6 +1209,13 @@ partial def exprE (mode : Mode) {Γ : List Ty} {t : Ty} : Exp Γ t → List (Lis
     let w := tabWidth n vs true
     -- no mask where the index is below the length (`maxBy`)
     if (← maxBy (·.s) i ns) < len then
+      -- `r + k` does not wrap there: entry `k` from `r` on, which is one address for a whole row
+      if let some (r, k) := Lower.sumOf i then
+        if k ≠ 0 then
+          let (s1, r) ← exprE none r ns
+          let r ← one r
+          let v ← table nm w len vs
+          return (s1, [{ s := s!"({(binE "+" { s := v } r).s})[{natLit k.toNat}]", typed := w = n }])
       let (s1, i) ← exprE none i ns
       let i ← one i
       let v ← table nm w len vs

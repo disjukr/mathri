@@ -18,10 +18,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_row_r mathri
   const double kd5 = k_f64[5];
   // The row of i: sh + sl = sin(i*pi/128) and ph + pl = pi*cos(i*pi/128).
   const uint32_t j = i << 2;
-  const double sh = mathri_double(mathri_tab_sinpi_rows[j & 0x3ff]);
-  const double sl = mathri_double(mathri_tab_sinpi_rows[(j + 1) & 0x3ff]);
-  const double ph = mathri_double(mathri_tab_sinpi_rows[(j + 2) & 0x3ff]);
-  const double pl = mathri_double(mathri_tab_sinpi_rows[(j + 3) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sinpi_rows[j & 1020]);
+  const double sl = mathri_double((mathri_tab_sinpi_rows + (j & 1020))[1]);
+  const double ph = mathri_double((mathri_tab_sinpi_rows + (j & 1020))[2]);
+  const double pl = mathri_double((mathri_tab_sinpi_rows + (j & 1020))[3]);
 
   // s = t^2; c and d: cos(pi*t) = 1 + s*c and sin(pi*t) = pi*t*(1 + s*d).
   const double s = t * t;

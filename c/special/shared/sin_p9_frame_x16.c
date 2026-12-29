@@ -7,16 +7,13 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_sin_p9_short_k
   static const mv_f64x16 mv_f64x16_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.5555555555555p-5), MV_K_f64x16(-0x1p-1), MV_K_f64x16(0x1p0), MV_K_f64x16(0x1.1111111111111p-7), MV_K_f64x16(-0x1.5555555555555p-3), MV_K_f64x16(0x1.f1976b7ed8fbcp-116), MV_K_f64x16(-0x1.1a62633145c07p-60)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x16)) = {MV_K_u32x16(2)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
-  MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // r = rh - kf*P2, one step before the last of the reduction, for the higher terms.
   const mv_f64x16 r = mv_fma_f64x16(kf_, k_f64x16[6], rh);
   // Row i mod 256: s ~ sin a and c ~ cos a, a = i*pi/128.
   const mv_u32x16 j = mv_shl_u32x16(i, 2);
-  const mv_f64x16 s = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1023u));
-  const mv_f64x16 c = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[0]), 1023u));
+  const mv_f64x16 s = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1020u));
+  const mv_f64x16 c = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 2, j, 1020u));
   const mv_f64x16 z = mv_mul_f64x16(r, r);
   // sn ~ sin r and cs ~ cos r; the result is from s*cs + c*sn.
   const mv_f64x16 sn = mv_fma_f64x16(mv_mul_f64x16(r, z), mv_fma_f64x16(z, k_f64x16[3], k_f64x16[4]), mv_fma_f64x16(kf_, k_f64x16[5], r));
@@ -30,15 +27,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_sin_p9_kernel_
   static const mv_f64x16 mv_f64x16_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.5555555555555p-5), MV_K_f64x16(-0x1p-1), MV_K_f64x16(0x1.1111111111111p-7), MV_K_f64x16(-0x1.5555555555555p-3)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x16)) = {MV_K_u32x16(2)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
-  MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
   // 256 of four words.
   const mv_u32x16 idx = mv_shl_u32x16(i, 2);
-  const mv_f64x16 sh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, idx, 1023u));
-  const mv_f64x16 ch = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(idx, k_u32x16[0]), 1023u));
+  const mv_f64x16 sh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, idx, 1020u));
+  const mv_f64x16 ch = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 2, idx, 1020u));
 
   // Polynomials: ps = sin(rh) - rh and pc = cos(rh) - 1.
   const mv_f64x16 z = mv_mul_f64x16(rh, rh);

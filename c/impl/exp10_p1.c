@@ -348,7 +348,7 @@ MATHRI_IMPL double mathri_impl_exp10_p1(double x) {
     // t = 2^(k/512) from a table, k into the exponent;
     // q = b^z - 1 by a polynomial with the linear term l.
     const uint64_t i = v << 1;
-    const double t = mathri_double(mathri_tab_exp2_pow512_pairs[i & 0x3ff] + (v << 43));
+    const double t = mathri_double(mathri_tab_exp2_pow512_pairs[(uint32_t)i & 1022] + (v << 43));
     const double l = mathri_fma(z, kd3, -k * kd4);
     const double w = z * z;
     const double p = mathri_fma(z, mathri_fma(z, kd0, kd1), kd2);
@@ -669,7 +669,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_exp10_p1_x2(mathri_f64x2 x) {
     // t = 2^(k/512) from a table, k into the exponent;
     // q = b^z - 1 by a polynomial with the linear term l.
     const mv_u64x2 i = mv_shl_u64x2(v, 1);
-    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x2(i), 1023u), mv_shl_u64x2(v, 43)));
+    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x2(i), 1022u), mv_shl_u64x2(v, 43)));
     const mv_f64x2 l = mv_fma_f64x2(z, k_f64x2[3], mv_mul_f64x2(mv_neg_f64x2(k), k_f64x2[4]));
     const mv_f64x2 w = mv_mul_f64x2(z, z);
     const mv_f64x2 p = mv_fma_f64x2(z, mv_fma_f64x2(z, k_f64x2[0], k_f64x2[1]), k_f64x2[2]);
@@ -1003,7 +1003,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp10_p1_x4(mathri_f64x4 x) {
     // t = 2^(k/512) from a table, k into the exponent;
     // q = b^z - 1 by a polynomial with the linear term l.
     const mv_u64x4 i = mv_shl_u64x4(v, 1);
-    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x4(i), 1023u), mv_shl_u64x4(v, 43)));
+    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x4(i), 1022u), mv_shl_u64x4(v, 43)));
     const mv_f64x4 l = mv_fma_f64x4(z, k_f64x4[3], mv_mul_f64x4(mv_neg_f64x4(k), k_f64x4[4]));
     const mv_f64x4 w = mv_mul_f64x4(z, z);
     const mv_f64x4 p = mv_fma_f64x4(z, mv_fma_f64x4(z, k_f64x4[0], k_f64x4[1]), k_f64x4[2]);
@@ -1338,7 +1338,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp10_p1_x8(mathri_f64x8 x) {
     // t = 2^(k/512) from a table, k into the exponent;
     // q = b^z - 1 by a polynomial with the linear term l.
     const mv_u64x8 i = mv_shl_u64x8(v, 1);
-    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x8(i), 1023u), mv_shl_u64x8(v, 43)));
+    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x8(i), 1022u), mv_shl_u64x8(v, 43)));
     const mv_f64x8 l = mv_fma_f64x8(z, k_f64x8[3], mv_mul_f64x8(mv_neg_f64x8(k), k_f64x8[4]));
     const mv_f64x8 w = mv_mul_f64x8(z, z);
     const mv_f64x8 p = mv_fma_f64x8(z, mv_fma_f64x8(z, k_f64x8[0], k_f64x8[1]), k_f64x8[2]);

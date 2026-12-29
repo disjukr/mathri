@@ -21,23 +21,23 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD struct mathri_pow_accurate_exp_r mathr
   // Table factors, 8 limbs per entry:
   // t0 = (2^(i0/64) - 1) * 2^256, t1 = (2^(i1/4096) - 1) * 2^256
   const uint64_t b0 = (f7 >> 26) * 8;
-  const uint64_t t00 = mathri_tab_pow_exp_hi[b0 & 0x1ff];
-  const uint64_t t01 = mathri_tab_pow_exp_hi[(b0 + 1) & 0x1ff];
-  const uint64_t t02 = mathri_tab_pow_exp_hi[(b0 + 2) & 0x1ff];
-  const uint64_t t03 = mathri_tab_pow_exp_hi[(b0 + 3) & 0x1ff];
-  const uint64_t t04 = mathri_tab_pow_exp_hi[(b0 + 4) & 0x1ff];
-  const uint64_t t05 = mathri_tab_pow_exp_hi[(b0 + 5) & 0x1ff];
-  const uint64_t t06 = mathri_tab_pow_exp_hi[(b0 + 6) & 0x1ff];
-  const uint64_t t07 = mathri_tab_pow_exp_hi[(b0 + 7) & 0x1ff];
+  const uint64_t t00 = mathri_tab_pow_exp_hi[(uint32_t)b0 & 504];
+  const uint64_t t01 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[1];
+  const uint64_t t02 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[2];
+  const uint64_t t03 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[3];
+  const uint64_t t04 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[4];
+  const uint64_t t05 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[5];
+  const uint64_t t06 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[6];
+  const uint64_t t07 = (mathri_tab_pow_exp_hi + ((uint32_t)b0 & 504))[7];
   const uint64_t b1 = ((f7 >> 20) & 63) * 8;
   const uint64_t t10 = mathri_tab_pow_exp_lo[(uint32_t)b1];
-  const uint64_t t11 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 1)];
-  const uint64_t t12 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 2)];
-  const uint64_t t13 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 3)];
-  const uint64_t t14 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 4)];
-  const uint64_t t15 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 5)];
-  const uint64_t t16 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 6)];
-  const uint64_t t17 = mathri_tab_pow_exp_lo[(uint32_t)(b1 + 7)];
+  const uint64_t t11 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[1];
+  const uint64_t t12 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[2];
+  const uint64_t t13 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[3];
+  const uint64_t t14 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[4];
+  const uint64_t t15 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[5];
+  const uint64_t t16 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[6];
+  const uint64_t t17 = (mathri_tab_pow_exp_lo + (uint32_t)b1)[7];
 
   // Polynomial: pm / 2^256 ~ 2^(v / 2^256) - 1,
   // Taylor series by Horner's scheme,

@@ -87,7 +87,7 @@ MATHRI_HIDDEN struct mathri_compoundn_accurate_log_r mathri_compoundn_accurate_l
   // w = z * R[j] - 1 exactly: P = Z * Rn[j]
   // = (1 + w) * 2^96, Rn[j] = R[j] * 2^43.
   const uint64_t b = j << 1;
-  const uint64_t v0 = ((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b];
+  const uint64_t v0 = ((uint64_t)(mathri_tab_log2_acc_inv + (uint32_t)b)[1] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b];
   const uint64_t lo = Z * v0;
   const uint64_t hi = mathri_umulhi64(Z, v0);
   const uint64_t P0 = lo & 0xffffffff;
@@ -382,7 +382,7 @@ MATHRI_HIDDEN struct mathri_compoundn_accurate_log_r mathri_compoundn_accurate_l
   // The bases: for |x| > 2^-8 the table entry of the reduction index j plus K*2^320;
   // otherwise 2049*2^320.
   const uint64_t b_13 = j * 11;
-  const struct mathri_add_352_r res_43 = mathri_add_352(((uint64_t)mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 1)] << 32) | mathri_tab_pow_acc_log2[(uint32_t)b_13], ((uint64_t)mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 3)] << 32) | mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 2)], ((uint64_t)mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 5)] << 32) | mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 4)], ((uint64_t)mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 7)] << 32) | mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 6)], ((uint64_t)mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 9)] << 32) | mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 8)], mathri_tab_pow_acc_log2[(uint32_t)(b_13 + 10)], 0, 0, 0, 0, 0, kk + 1024 - 52 * (wX >> 63));
+  const struct mathri_add_352_r res_43 = mathri_add_352(((uint64_t)(mathri_tab_pow_acc_log2 + (uint32_t)b_13)[1] << 32) | mathri_tab_pow_acc_log2[(uint32_t)b_13], ((uint64_t)(mathri_tab_pow_acc_log2 + (uint32_t)b_13)[3] << 32) | (mathri_tab_pow_acc_log2 + (uint32_t)b_13)[2], ((uint64_t)(mathri_tab_pow_acc_log2 + (uint32_t)b_13)[5] << 32) | (mathri_tab_pow_acc_log2 + (uint32_t)b_13)[4], ((uint64_t)(mathri_tab_pow_acc_log2 + (uint32_t)b_13)[7] << 32) | (mathri_tab_pow_acc_log2 + (uint32_t)b_13)[6], ((uint64_t)(mathri_tab_pow_acc_log2 + (uint32_t)b_13)[9] << 32) | (mathri_tab_pow_acc_log2 + (uint32_t)b_13)[8], (mathri_tab_pow_acc_log2 + (uint32_t)b_13)[10], 0, 0, 0, 0, 0, kk + 1024 - 52 * (wX >> 63));
 
   // S1 = base + positive terms, S2 = 2049*2^320 + negative terms (11 limbs of 32 bits).
   const struct mathri_add_352_r res_44 = mathri_add_352((mathri_sel64_lt64(0, isA, res_43.r0 >> 32, 0) << 32) | mathri_sel64_lt64(0, isA, res_43.r0 & 0xffffffff, 0), (mathri_sel64_lt64(0, isA, res_43.r1 >> 32, 0) << 32) | mathri_sel64_lt64(0, isA, res_43.r1 & 0xffffffff, 0), (mathri_sel64_lt64(0, isA, res_43.r2 >> 32, 0) << 32) | mathri_sel64_lt64(0, isA, res_43.r2 & 0xffffffff, 0), (mathri_sel64_lt64(0, isA, res_43.r3 >> 32, 0) << 32) | mathri_sel64_lt64(0, isA, res_43.r3 & 0xffffffff, 0), (mathri_sel64_lt64(0, isA, res_43.r4 >> 32, 0) << 32) | mathri_sel64_lt64(0, isA, res_43.r4 & 0xffffffff, 0), mathri_sel64_lt64(0, isA, res_43.r5 & 0xffffffff, 2049), (mathri_sel64_lt64(0, hp, aq4, 0) << 32) | mathri_sel64_lt64(0, hp, aq3, 0), (mathri_sel64_lt64(0, hp, aq6, 0) << 32) | mathri_sel64_lt64(0, hp, aq5, 0), (mathri_sel64_lt64(0, hp, aq8, 0) << 32) | mathri_sel64_lt64(0, hp, aq7, 0), (mathri_sel64_lt64(0, hp, aq10, 0) << 32) | mathri_sel64_lt64(0, hp, aq9, 0), (mathri_sel64_lt64(0, hp, aq12, 0) << 32) | mathri_sel64_lt64(0, hp, aq11, 0), mathri_sel64_lt64(0, hp, aq13, 0));

@@ -14,18 +14,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_beta_row_nf_r mat
   const double zs = z;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const double c1h = mathri_double(mathri_tab_beta_rows[(r + 0) & 0x7ff]);
-  const double c1l = mathri_double(mathri_tab_beta_rows[(r + 1) & 0x7ff]);
-  const double k0 = mathri_double(mathri_tab_beta_rows[(r + 2) & 0x7ff]);
-  const double k1 = mathri_double(mathri_tab_beta_rows[(r + 3) & 0x7ff]);
-  const double k2 = mathri_double(mathri_tab_beta_rows[(r + 4) & 0x7ff]);
-  const double k3 = mathri_double(mathri_tab_beta_rows[(r + 5) & 0x7ff]);
-  const double k4 = mathri_double(mathri_tab_beta_rows[(r + 6) & 0x7ff]);
-  const double k5 = mathri_double(mathri_tab_beta_rows[(r + 7) & 0x7ff]);
-  const double k6 = mathri_double(mathri_tab_beta_rows[(r + 8) & 0x7ff]);
-  const double k7 = mathri_double(mathri_tab_beta_rows[(r + 9) & 0x7ff]);
-  const double h0 = mathri_double(mathri_tab_beta_rows[(rp + 10) & 0x7ff]);
-  const double h1 = mathri_double(mathri_tab_beta_rows[(rp + 11) & 0x7ff]);
+  const double c1h = mathri_double(mathri_tab_beta_rows[r & 2032]);
+  const double c1l = mathri_double((mathri_tab_beta_rows + (r & 2032))[1]);
+  const double k0 = mathri_double((mathri_tab_beta_rows + (r & 2032))[2]);
+  const double k1 = mathri_double((mathri_tab_beta_rows + (r & 2032))[3]);
+  const double k2 = mathri_double((mathri_tab_beta_rows + (r & 2032))[4]);
+  const double k3 = mathri_double((mathri_tab_beta_rows + (r & 2032))[5]);
+  const double k4 = mathri_double((mathri_tab_beta_rows + (r & 2032))[6]);
+  const double k5 = mathri_double((mathri_tab_beta_rows + (r & 2032))[7]);
+  const double k6 = mathri_double((mathri_tab_beta_rows + (r & 2032))[8]);
+  const double k7 = mathri_double((mathri_tab_beta_rows + (r & 2032))[9]);
+  const double h0 = mathri_double((mathri_tab_beta_rows + (rp & 2032))[10]);
+  const double h1 = mathri_double((mathri_tab_beta_rows + (rp & 2032))[11]);
   const double z_1 = z;
   const double zs_1 = zs;
   const double p = zs_1 * c1h;
@@ -55,8 +55,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_beta_row_nf_r mat
   const double v22 = p - (s - h0);
   const double v23 = v22 + v19;
   const double t = v20 + v23;
-  const double k0_1 = mathri_double(mathri_tab_beta_rows[(r + 2) & 0x7ff]);
-  const double D = (k0_1 + k0_1) * z + mathri_double(mathri_tab_beta_rows[(r + 0) & 0x7ff]);
+  const double k0_1 = mathri_double((mathri_tab_beta_rows + (r & 2032))[2]);
+  const double D = (k0_1 + k0_1) * z + mathri_double(mathri_tab_beta_rows[r & 2032]);
   const double S = s + t;
   const double B = S - s;
   const double l = s - (S - B) + (t - B);

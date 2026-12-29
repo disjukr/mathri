@@ -439,7 +439,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_expm1f_cr_x4(mathri_f32x4 x) {
 
     // t = 2^(k/512): the high word of the table pair, plus the exponent.
     const mv_u64x4 i = mv_shl_u64x4(mv_and_u64x4(v, k_u64x4[0]), 1);
-    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x4(i), 1023u), mv_shl_u64x4(v, 43)));
+    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x4(i), 1022u), mv_shl_u64x4(v, 43)));
 
     // (t - 1) + t*r*P(r), P(r) = (b^r - 1)/r of degree 2
     const mv_f64x4 y = mv_add_f64x4(mv_sub_f64x4(t, k_f64x4[1]), mv_mul_f64x4(mv_mul_f64x4(t, r), mv_add_f64x4(k_f64x4[1], mv_mul_f64x4(r, mv_add_f64x4(k_f64x4[2], mv_mul_f64x4(r, k_f64x4[3]))))));
@@ -655,7 +655,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_expm1f_cr_x8(mathri_f32x8 x) {
 
     // t = 2^(k/512): the high word of the table pair, plus the exponent.
     const mv_u64x8 i = mv_shl_u64x8(mv_and_u64x8(v, k_u64x8[0]), 1);
-    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x8(i), 1023u), mv_shl_u64x8(v, 43)));
+    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x8(i), 1022u), mv_shl_u64x8(v, 43)));
 
     // (t - 1) + t*r*P(r), P(r) = (b^r - 1)/r of degree 2
     const mv_f64x8 y = mv_add_f64x8(mv_sub_f64x8(t, k_f64x8[1]), mv_mul_f64x8(mv_mul_f64x8(t, r), mv_add_f64x8(k_f64x8[1], mv_mul_f64x8(r, mv_add_f64x8(k_f64x8[2], mv_mul_f64x8(r, k_f64x8[3]))))));
@@ -872,7 +872,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_expm1f_cr_x16(mathri_f32x16 x) {
 
     // t = 2^(k/512): the high word of the table pair, plus the exponent.
     const mv_u64x16 i = mv_shl_u64x16(mv_and_u64x16(v, k_u64x16[0]), 1);
-    const mv_f64x16 t = mv_ofbits_u64x16(mv_add_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x16(i), 1023u), mv_shl_u64x16(v, 43)));
+    const mv_f64x16 t = mv_ofbits_u64x16(mv_add_u64x16(mv_gather_u64x16(mathri_tab_exp2_pow512_pairs, mv_trunc_u64x16(i), 1022u), mv_shl_u64x16(v, 43)));
 
     // (t - 1) + t*r*P(r), P(r) = (b^r - 1)/r of degree 2
     const mv_f64x16 y = mv_add_f64x16(mv_sub_f64x16(t, k_f64x16[1]), mv_mul_f64x16(mv_mul_f64x16(t, r), mv_add_f64x16(k_f64x16[1], mv_mul_f64x16(r, mv_add_f64x16(k_f64x16[2], mv_mul_f64x16(r, k_f64x16[3]))))));

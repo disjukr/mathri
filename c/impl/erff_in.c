@@ -967,7 +967,7 @@ MATHRI_IMPL mathri_f32_in mathri_impl_erff_in(float x) {
       const uint32_t r = i << 3;
       const double h2 = h * h;
       const double h4 = h2 * h2;
-      const double y = mathri_fma(h4, mathri_fma(h2, mathri_fma(h, mathri_double(mathri_tab_erff_estrin_coef[(r + 7) & 0x3ff]), mathri_double(mathri_tab_erff_estrin_coef[(r + 6) & 0x3ff])), mathri_fma(h, mathri_double(mathri_tab_erff_estrin_coef[(r + 5) & 0x3ff]), mathri_double(mathri_tab_erff_estrin_coef[(r + 4) & 0x3ff]))), mathri_fma(h2, mathri_fma(h, mathri_double(mathri_tab_erff_estrin_coef[(r + 3) & 0x3ff]), mathri_double(mathri_tab_erff_estrin_coef[(r + 2) & 0x3ff])), mathri_fma(h, mathri_double(mathri_tab_erff_estrin_coef[(r + 1) & 0x3ff]), mathri_double(mathri_tab_erff_estrin_coef[(r + 0) & 0x3ff]))));
+      const double y = mathri_fma(h4, mathri_fma(h2, mathri_fma(h, mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[7]), mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[6])), mathri_fma(h, mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[5]), mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[4]))), mathri_fma(h2, mathri_fma(h, mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[3]), mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[2])), mathri_fma(h, mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[1]), mathri_double(mathri_tab_erff_estrin_coef[r & 1016]))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const double w = mathri_double((mathri_bits64(y) & UINT64_C(0x7ff0000000000000)) - UINT64_C(0x180000080000000));
@@ -1005,7 +1005,7 @@ MATHRI_IMPL mathri_f32_in mathri_impl_erff_in(float x) {
       const uint32_t r = i << 3;
       const double h2 = h * h;
       const double h4 = h2 * h2;
-      const double y = h4 * (h2 * (h * mathri_double(mathri_tab_erff_estrin_coef[(r + 7) & 0x3ff]) + mathri_double(mathri_tab_erff_estrin_coef[(r + 6) & 0x3ff])) + (h * mathri_double(mathri_tab_erff_estrin_coef[(r + 5) & 0x3ff]) + mathri_double(mathri_tab_erff_estrin_coef[(r + 4) & 0x3ff]))) + (h2 * (h * mathri_double(mathri_tab_erff_estrin_coef[(r + 3) & 0x3ff]) + mathri_double(mathri_tab_erff_estrin_coef[(r + 2) & 0x3ff])) + (h * mathri_double(mathri_tab_erff_estrin_coef[(r + 1) & 0x3ff]) + mathri_double(mathri_tab_erff_estrin_coef[(r + 0) & 0x3ff])));
+      const double y = h4 * (h2 * (h * mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[7]) + mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[6])) + (h * mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[5]) + mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[4]))) + (h2 * (h * mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[3]) + mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[2])) + (h * mathri_double((mathri_tab_erff_estrin_coef + (r & 1016))[1]) + mathri_double(mathri_tab_erff_estrin_coef[r & 1016])));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const double w = mathri_double((mathri_bits64(y) & UINT64_C(0x7ff0000000000000)) - UINT64_C(0x180000080000000));
@@ -1033,7 +1033,7 @@ MATHRI_IMPL mathri_f32_in mathri_impl_erff_in(float x) {
 MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
   const mv_f32x4 xv = mv_in_f32x4(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x4 mv_u32x4_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x1800000), MV_K_u32x4(0x3efa0000), MV_K_u32x4(1), MV_K_u32x4(0xfffffffd), MV_K_u32x4(0), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(0x493fffc2)};
+    static const mv_u32x4 mv_u32x4_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x1800000), MV_K_u32x4(0x3efa0000), MV_K_u32x4(1), MV_K_u32x4(0xfffffffd), MV_K_u32x4(0), MV_K_u32x4(0x493fffc2)};
     const mv_u32x4 *k_u32x4 = mv_u32x4_k;
     MATHRI_OPAQUE(k_u32x4);
     static const mv_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x7ff0000000000000)), MV_K_u64x4(UINT64_C(0x180000080000000))};
@@ -1044,7 +1044,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
     MATHRI_OPAQUE(k_f32x4);
     // Round to nearest only. i = the cell whose center is nearest to x.
     const mv_f32x4 s = mv_add_f32x4(xv, k_f32x4[0]);
-    const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[12]);
+    const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[6]);
     const mv_mx4 v0 = mv_ult_u32x4(mv_sub_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), k_u32x4[0]), k_u32x4[1]), k_u32x4[2]);
     const mv_mx4 v1 = v0;
     const mv_mx4 v2 = mv_not_mx4(v0);
@@ -1056,7 +1056,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
       const mv_u32x4 r = mv_shl_u32x4(i, 3);
       const mv_f64x4 h2 = mv_mul_f64x4(h, h);
       const mv_f64x4 h4 = mv_mul_f64x4(h2, h2);
-      const mv_f64x4 y = mv_fma_f64x4(h4, mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[6]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[7]), 1023u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[8]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[9]), 1023u)))), mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[10]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[11]), 1023u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[3]), 1023u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[5]), 1023u)))));
+      const mv_f64x4 y = mv_fma_f64x4(h4, mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 7, r, 1016u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 6, r, 1016u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 5, r, 1016u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 4, r, 1016u)))), mv_fma_f64x4(h2, mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 3, r, 1016u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 2, r, 1016u))), mv_fma_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 1, r, 1016u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, r, 1016u)))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const mv_f64x4 w = mv_ofbits_u64x4(mv_sub_u64x4(mv_and_u64x4(mv_bits_f64x4(y), k_u64x4[0]), k_u64x4[1]));
@@ -1091,7 +1091,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
 MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
   const mv_f32x4 xv = mv_in_f32x4(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x4 mv_u32x4_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x1800000), MV_K_u32x4(0x3efa0000), MV_K_u32x4(1), MV_K_u32x4(0xfffffffd), MV_K_u32x4(0), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(0x493fffc2)};
+    static const mv_u32x4 mv_u32x4_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x1800000), MV_K_u32x4(0x3efa0000), MV_K_u32x4(1), MV_K_u32x4(0xfffffffd), MV_K_u32x4(0), MV_K_u32x4(0x493fffc2)};
     const mv_u32x4 *k_u32x4 = mv_u32x4_k;
     MATHRI_OPAQUE(k_u32x4);
     static const mv_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x7ff0000000000000)), MV_K_u64x4(UINT64_C(0x180000080000000))};
@@ -1102,7 +1102,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
     MATHRI_OPAQUE(k_f32x4);
     // Round to nearest only. i = the cell whose center is nearest to x.
     const mv_f32x4 s = mv_add_f32x4(xv, k_f32x4[0]);
-    const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[12]);
+    const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[6]);
     const mv_mx4 v0 = mv_ult_u32x4(mv_sub_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), k_u32x4[0]), k_u32x4[1]), k_u32x4[2]);
     const mv_mx4 v1 = v0;
     const mv_mx4 v2 = mv_not_mx4(v0);
@@ -1114,7 +1114,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
       const mv_u32x4 r = mv_shl_u32x4(i, 3);
       const mv_f64x4 h2 = mv_mul_f64x4(h, h);
       const mv_f64x4 h4 = mv_mul_f64x4(h2, h2);
-      const mv_f64x4 y = mv_add_f64x4(mv_mul_f64x4(h4, mv_add_f64x4(mv_mul_f64x4(h2, mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[6]), 1023u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[7]), 1023u)))), mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[8]), 1023u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[9]), 1023u))))), mv_add_f64x4(mv_mul_f64x4(h2, mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[10]), 1023u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[11]), 1023u)))), mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[3]), 1023u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, mv_add_u32x4(r, k_u32x4[5]), 1023u)))));
+      const mv_f64x4 y = mv_add_f64x4(mv_mul_f64x4(h4, mv_add_f64x4(mv_mul_f64x4(h2, mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 7, r, 1016u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 6, r, 1016u)))), mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 5, r, 1016u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 4, r, 1016u))))), mv_add_f64x4(mv_mul_f64x4(h2, mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 3, r, 1016u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 2, r, 1016u)))), mv_add_f64x4(mv_mul_f64x4(h, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef + 1, r, 1016u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_erff_estrin_coef, r, 1016u)))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const mv_f64x4 w = mv_ofbits_u64x4(mv_sub_u64x4(mv_and_u64x4(mv_bits_f64x4(y), k_u64x4[0]), k_u64x4[1]));
@@ -1153,7 +1153,7 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_erff_in_x4(mathri_f32x4 x) {
 MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
   const mv_f32x8 xv = mv_in_f32x8(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x8 mv_u32x8_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x1800000), MV_K_u32x8(0x3efa0000), MV_K_u32x8(1), MV_K_u32x8(0xfffffffd), MV_K_u32x8(0), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(0x493fffc2)};
+    static const mv_u32x8 mv_u32x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x1800000), MV_K_u32x8(0x3efa0000), MV_K_u32x8(1), MV_K_u32x8(0xfffffffd), MV_K_u32x8(0), MV_K_u32x8(0x493fffc2)};
     const mv_u32x8 *k_u32x8 = mv_u32x8_k;
     MATHRI_OPAQUE(k_u32x8);
     static const mv_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x7ff0000000000000)), MV_K_u64x8(UINT64_C(0x180000080000000))};
@@ -1164,7 +1164,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
     MATHRI_OPAQUE(k_f32x8);
     // Round to nearest only. i = the cell whose center is nearest to x.
     const mv_f32x8 s = mv_add_f32x8(xv, k_f32x8[0]);
-    const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[12]);
+    const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[6]);
     const mv_mx8 v0 = mv_ult_u32x8(mv_sub_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), k_u32x8[0]), k_u32x8[1]), k_u32x8[2]);
     const mv_mx8 v1 = v0;
     const mv_mx8 v2 = mv_not_mx8(v0);
@@ -1176,7 +1176,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
       const mv_u32x8 r = mv_shl_u32x8(i, 3);
       const mv_f64x8 h2 = mv_mul_f64x8(h, h);
       const mv_f64x8 h4 = mv_mul_f64x8(h2, h2);
-      const mv_f64x8 y = mv_fma_f64x8(h4, mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[6]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[7]), 1023u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[8]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[9]), 1023u)))), mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[10]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[11]), 1023u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[3]), 1023u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[5]), 1023u)))));
+      const mv_f64x8 y = mv_fma_f64x8(h4, mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 7, r, 1016u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 6, r, 1016u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 5, r, 1016u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 4, r, 1016u)))), mv_fma_f64x8(h2, mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 3, r, 1016u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 2, r, 1016u))), mv_fma_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 1, r, 1016u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, r, 1016u)))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const mv_f64x8 w = mv_ofbits_u64x8(mv_sub_u64x8(mv_and_u64x8(mv_bits_f64x8(y), k_u64x8[0]), k_u64x8[1]));
@@ -1211,7 +1211,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
 MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
   const mv_f32x8 xv = mv_in_f32x8(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x8 mv_u32x8_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x1800000), MV_K_u32x8(0x3efa0000), MV_K_u32x8(1), MV_K_u32x8(0xfffffffd), MV_K_u32x8(0), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(0x493fffc2)};
+    static const mv_u32x8 mv_u32x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x1800000), MV_K_u32x8(0x3efa0000), MV_K_u32x8(1), MV_K_u32x8(0xfffffffd), MV_K_u32x8(0), MV_K_u32x8(0x493fffc2)};
     const mv_u32x8 *k_u32x8 = mv_u32x8_k;
     MATHRI_OPAQUE(k_u32x8);
     static const mv_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x7ff0000000000000)), MV_K_u64x8(UINT64_C(0x180000080000000))};
@@ -1222,7 +1222,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
     MATHRI_OPAQUE(k_f32x8);
     // Round to nearest only. i = the cell whose center is nearest to x.
     const mv_f32x8 s = mv_add_f32x8(xv, k_f32x8[0]);
-    const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[12]);
+    const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[6]);
     const mv_mx8 v0 = mv_ult_u32x8(mv_sub_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), k_u32x8[0]), k_u32x8[1]), k_u32x8[2]);
     const mv_mx8 v1 = v0;
     const mv_mx8 v2 = mv_not_mx8(v0);
@@ -1234,7 +1234,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
       const mv_u32x8 r = mv_shl_u32x8(i, 3);
       const mv_f64x8 h2 = mv_mul_f64x8(h, h);
       const mv_f64x8 h4 = mv_mul_f64x8(h2, h2);
-      const mv_f64x8 y = mv_add_f64x8(mv_mul_f64x8(h4, mv_add_f64x8(mv_mul_f64x8(h2, mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[6]), 1023u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[7]), 1023u)))), mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[8]), 1023u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[9]), 1023u))))), mv_add_f64x8(mv_mul_f64x8(h2, mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[10]), 1023u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[11]), 1023u)))), mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[3]), 1023u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, mv_add_u32x8(r, k_u32x8[5]), 1023u)))));
+      const mv_f64x8 y = mv_add_f64x8(mv_mul_f64x8(h4, mv_add_f64x8(mv_mul_f64x8(h2, mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 7, r, 1016u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 6, r, 1016u)))), mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 5, r, 1016u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 4, r, 1016u))))), mv_add_f64x8(mv_mul_f64x8(h2, mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 3, r, 1016u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 2, r, 1016u)))), mv_add_f64x8(mv_mul_f64x8(h, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef + 1, r, 1016u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_erff_estrin_coef, r, 1016u)))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const mv_f64x8 w = mv_ofbits_u64x8(mv_sub_u64x8(mv_and_u64x8(mv_bits_f64x8(y), k_u64x8[0]), k_u64x8[1]));
@@ -1274,7 +1274,7 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_erff_in_x8(mathri_f32x8 x) {
 MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
   const mv_f32x16 xv = mv_in_f32x16(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x16 mv_u32x16_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x1800000), MV_K_u32x16(0x3efa0000), MV_K_u32x16(1), MV_K_u32x16(0xfffffffd), MV_K_u32x16(0), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(0x493fffc2)};
+    static const mv_u32x16 mv_u32x16_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x1800000), MV_K_u32x16(0x3efa0000), MV_K_u32x16(1), MV_K_u32x16(0xfffffffd), MV_K_u32x16(0), MV_K_u32x16(0x493fffc2)};
     const mv_u32x16 *k_u32x16 = mv_u32x16_k;
     MATHRI_OPAQUE(k_u32x16);
     static const mv_u64x16 mv_u64x16_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x16)) = {MV_K_u64x16(UINT64_C(0x7ff0000000000000)), MV_K_u64x16(UINT64_C(0x180000080000000))};
@@ -1285,7 +1285,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
     MATHRI_OPAQUE(k_f32x16);
     // Round to nearest only. i = the cell whose center is nearest to x.
     const mv_f32x16 s = mv_add_f32x16(xv, k_f32x16[0]);
-    const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[12]);
+    const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[6]);
     const mv_mx16 v0 = mv_ult_u32x16(mv_sub_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), k_u32x16[0]), k_u32x16[1]), k_u32x16[2]);
     const mv_mx16 v1 = v0;
     const mv_mx16 v2 = mv_not_mx16(v0);
@@ -1297,7 +1297,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
       const mv_u32x16 r = mv_shl_u32x16(i, 3);
       const mv_f64x16 h2 = mv_mul_f64x16(h, h);
       const mv_f64x16 h4 = mv_mul_f64x16(h2, h2);
-      const mv_f64x16 y = mv_fma_f64x16(h4, mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[6]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[7]), 1023u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[8]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[9]), 1023u)))), mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[10]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[11]), 1023u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[3]), 1023u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[5]), 1023u)))));
+      const mv_f64x16 y = mv_fma_f64x16(h4, mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 7, r, 1016u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 6, r, 1016u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 5, r, 1016u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 4, r, 1016u)))), mv_fma_f64x16(h2, mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 3, r, 1016u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 2, r, 1016u))), mv_fma_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 1, r, 1016u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, r, 1016u)))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const mv_f64x16 w = mv_ofbits_u64x16(mv_sub_u64x16(mv_and_u64x16(mv_bits_f64x16(y), k_u64x16[0]), k_u64x16[1]));
@@ -1332,7 +1332,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
 MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
   const mv_f32x16 xv = mv_in_f32x16(x);
   if (mathri_expect(mathri_is_rn(), 1)) {
-    static const mv_u32x16 mv_u32x16_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x1800000), MV_K_u32x16(0x3efa0000), MV_K_u32x16(1), MV_K_u32x16(0xfffffffd), MV_K_u32x16(0), MV_K_u32x16(7), MV_K_u32x16(6), MV_K_u32x16(5), MV_K_u32x16(4), MV_K_u32x16(3), MV_K_u32x16(2), MV_K_u32x16(0x493fffc2)};
+    static const mv_u32x16 mv_u32x16_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x1800000), MV_K_u32x16(0x3efa0000), MV_K_u32x16(1), MV_K_u32x16(0xfffffffd), MV_K_u32x16(0), MV_K_u32x16(0x493fffc2)};
     const mv_u32x16 *k_u32x16 = mv_u32x16_k;
     MATHRI_OPAQUE(k_u32x16);
     static const mv_u64x16 mv_u64x16_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x16)) = {MV_K_u64x16(UINT64_C(0x7ff0000000000000)), MV_K_u64x16(UINT64_C(0x180000080000000))};
@@ -1343,7 +1343,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
     MATHRI_OPAQUE(k_f32x16);
     // Round to nearest only. i = the cell whose center is nearest to x.
     const mv_f32x16 s = mv_add_f32x16(xv, k_f32x16[0]);
-    const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[12]);
+    const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[6]);
     const mv_mx16 v0 = mv_ult_u32x16(mv_sub_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), k_u32x16[0]), k_u32x16[1]), k_u32x16[2]);
     const mv_mx16 v1 = v0;
     const mv_mx16 v2 = mv_not_mx16(v0);
@@ -1355,7 +1355,7 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_erff_in_x16(mathri_f32x16 x) {
       const mv_u32x16 r = mv_shl_u32x16(i, 3);
       const mv_f64x16 h2 = mv_mul_f64x16(h, h);
       const mv_f64x16 h4 = mv_mul_f64x16(h2, h2);
-      const mv_f64x16 y = mv_add_f64x16(mv_mul_f64x16(h4, mv_add_f64x16(mv_mul_f64x16(h2, mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[6]), 1023u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[7]), 1023u)))), mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[8]), 1023u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[9]), 1023u))))), mv_add_f64x16(mv_mul_f64x16(h2, mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[10]), 1023u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[11]), 1023u)))), mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[3]), 1023u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, mv_add_u32x16(r, k_u32x16[5]), 1023u)))));
+      const mv_f64x16 y = mv_add_f64x16(mv_mul_f64x16(h4, mv_add_f64x16(mv_mul_f64x16(h2, mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 7, r, 1016u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 6, r, 1016u)))), mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 5, r, 1016u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 4, r, 1016u))))), mv_add_f64x16(mv_mul_f64x16(h2, mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 3, r, 1016u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 2, r, 1016u)))), mv_add_f64x16(mv_mul_f64x16(h, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef + 1, r, 1016u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_erff_estrin_coef, r, 1016u)))));
 
       // [y - w, y + w] rounded: the ends if they are neighbours, else the whole program.
       const mv_f64x16 w = mv_ofbits_u64x16(mv_sub_u64x16(mv_and_u64x16(mv_bits_f64x16(y), k_u64x16[0]), k_u64x16[1]));

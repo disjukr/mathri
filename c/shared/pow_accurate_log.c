@@ -11,7 +11,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD struct mathri_pow_accurate_log_r mathr
   // w = z * R[j] - 1 exactly: P = Z * Rn[j]
   // = (1 + w) * 2^96, Rn[j] = R[j] * 2^43.
   const uint64_t b = j << 1;
-  const uint64_t v0 = ((uint64_t)mathri_tab_log2_acc_inv[(b + 1) & 0xff] << 32) | mathri_tab_log2_acc_inv[b & 0xff];
+  const uint64_t v0 = ((uint64_t)(mathri_tab_log2_acc_inv + ((uint32_t)b & 254))[1] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b & 254];
   const uint64_t lo = Z * v0;
   const uint64_t hi = mathri_umulhi64(Z, v0);
   const uint64_t P0 = lo & 0xffffffff;

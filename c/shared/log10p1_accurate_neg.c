@@ -127,7 +127,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log10p1_accurate_neg(uin
   }
   const struct mathri_mul_64x384_r res_18 = mathri_mul_64x384(v16, res_16.r0, res_16.r1, res_16.r2, res_16.r3, res_16.r4, (V11 << 32) | V10);
   const uint64_t b = j * 2;
-  const struct mathri_mul_64x448_r res_19 = mathri_mul_64x448(((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_18.r0, res_18.r1, res_18.r2, res_18.r3, res_18.r4, res_18.r5, res_18.r6 & 0xffffffff);
+  const struct mathri_mul_64x448_r res_19 = mathri_mul_64x448(((uint64_t)(mathri_tab_log2_acc_inv + (uint32_t)b)[1] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b], res_18.r0, res_18.r1, res_18.r2, res_18.r3, res_18.r4, res_18.r5, res_18.r6 & 0xffffffff);
   const struct mathri_log1p_accurate_kernel_r res_20 = mathri_log1p_accurate_kernel(res_19.r0 & 0xffffffff, res_19.r0 >> 32, res_19.r1 & 0xffffffff, res_19.r1 >> 32, res_19.r2 & 0xffffffff, res_19.r2 >> 32, res_19.r3 & 0xffffffff, res_19.r3 >> 32, res_19.r4 & 0xffffffff, res_19.r4 >> 32, res_19.r5 & 0xffffffff, res_19.r5 >> 32, res_19.r6 & 0xffffffff, res_19.r6 >> 32, res_19.r7 & 0xffffffff, K, q, j);
   const uint64_t S0 = res_20.r0;
   const uint64_t S1 = res_20.r1;
@@ -202,7 +202,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_log10p1_accurate_neg(uin
   }
   const struct mathri_mul_64x384_r res_26 = mathri_mul_64x384(v21, res_24.r0, res_24.r1, res_24.r2, res_24.r3, res_24.r4, (V11_1 << 32) | V10_1);
   const uint64_t b_1 = j_1 * 2;
-  const struct mathri_mul_64x448_r res_27 = mathri_mul_64x448(((uint64_t)mathri_tab_log2_acc_inv[(uint32_t)(b_1 + 1)] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b_1], res_26.r0, res_26.r1, res_26.r2, res_26.r3, res_26.r4, res_26.r5, res_26.r6 & 0xffffffff);
+  const struct mathri_mul_64x448_r res_27 = mathri_mul_64x448(((uint64_t)(mathri_tab_log2_acc_inv + (uint32_t)b_1)[1] << 32) | mathri_tab_log2_acc_inv[(uint32_t)b_1], res_26.r0, res_26.r1, res_26.r2, res_26.r3, res_26.r4, res_26.r5, res_26.r6 & 0xffffffff);
   const struct mathri_log1p_accurate_kernel_r res_28 = mathri_log1p_accurate_kernel(res_27.r0 & 0xffffffff, res_27.r0 >> 32, res_27.r1 & 0xffffffff, res_27.r1 >> 32, res_27.r2 & 0xffffffff, res_27.r2 >> 32, res_27.r3 & 0xffffffff, res_27.r3 >> 32, res_27.r4 & 0xffffffff, res_27.r4 >> 32, res_27.r5 & 0xffffffff, res_27.r5 >> 32, res_27.r6 & 0xffffffff, res_27.r6 >> 32, res_27.r7 & 0xffffffff, K_1, q_1, j_1);
   const uint64_t S0_1 = res_28.r0;
   const uint64_t S1_1 = res_28.r1;

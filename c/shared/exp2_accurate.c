@@ -11,7 +11,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_exp2_accurate(uint64_t u
   // Y = (x + 2048) * 2^128 in 5 limbs of 32 bits, from the word xb of x. Exponent: X = |x|
   // * 2^128 = mantissa * 2^s, s = e - 947, as a product with a power of 2.
   const uint64_t b = (((ux >> 52) & 0x7ff) - 947) << 2;
-  const struct mathri_mul_64x128_r res = mathri_mul_64x128(((((ux >> 32) & 0xfffff) + 0x100000) << 32) | (ux & 0xffffffff), ((uint64_t)mathri_tab_exp2_two_pow[(b + 1) & 0x1ff] << 32) | mathri_tab_exp2_two_pow[b & 0x1ff], mathri_tab_exp2_two_pow[(b + 2) & 0x1ff]);
+  const struct mathri_mul_64x128_r res = mathri_mul_64x128(((((ux >> 32) & 0xfffff) + 0x100000) << 32) | (ux & 0xffffffff), ((uint64_t)(mathri_tab_exp2_two_pow + ((uint32_t)b & 508))[1] << 32) | mathri_tab_exp2_two_pow[(uint32_t)b & 508], (mathri_tab_exp2_two_pow + ((uint32_t)b & 508))[2]);
   const uint64_t X0 = res.r0 & 0xffffffff;
   const uint64_t X1 = res.r0 >> 32;
   const uint64_t X2 = res.r1 & 0xffffffff;

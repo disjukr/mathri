@@ -13,7 +13,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_digamma_row_nf_r 
   const double zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const double c1h = mathri_double(mathri_tab_digamma_rows[(r + 0) & 0x3ff]);
+  const double c1h = mathri_double(mathri_tab_digamma_rows[r & 0x3ff]);
   const double c1l = mathri_double(mathri_tab_digamma_rows[(r + 1) & 0x3ff]);
   const double k0 = mathri_double(mathri_tab_digamma_rows[(r + 2) & 0x3ff]);
   const double k1 = mathri_double(mathri_tab_digamma_rows[(r + 3) & 0x3ff]);

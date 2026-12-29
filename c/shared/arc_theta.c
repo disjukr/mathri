@@ -113,6 +113,6 @@ MATHRI_HIDDEN struct mathri_arc_theta_r mathri_arc_theta(uint64_t x0, uint64_t x
   const struct mathri_horner_subsat_192x192_190_r res_29 = mathri_horner_subsat_192x192_190((u1 << 32) | u0, (u3 << 32) | u2, (u5 << 32) | u4, res_28.r0, res_28.r1, res_28.r2, 0, 0, UINT64_C(0x4000000000000000));
   // theta = T[j] + rr*h/F
   const struct mathri_mulshr_192x192_190_192_r res_30 = mathri_mulshr_192x192_190_192((rr1 << 32) | rr0, (rr3 << 32) | rr2, (rr5 << 32) | rr4, res_29.r0, res_29.r1, res_29.r2);
-  const struct mathri_add_192_r res_31 = mathri_add_192(((uint64_t)mathri_tab_atan_rot_angle[(b + 1) & 0x7ff] << 32) | mathri_tab_atan_rot_angle[b & 0x7ff], ((uint64_t)mathri_tab_atan_rot_angle[(b + 3) & 0x7ff] << 32) | mathri_tab_atan_rot_angle[(b + 2) & 0x7ff], ((uint64_t)mathri_tab_atan_rot_angle[(b + 5) & 0x7ff] << 32) | mathri_tab_atan_rot_angle[(b + 4) & 0x7ff], res_30.r0, res_30.r1, res_30.r2);
+  const struct mathri_add_192_r res_31 = mathri_add_192(((uint64_t)(mathri_tab_atan_rot_angle + ((uint32_t)b & 2046))[1] << 32) | mathri_tab_atan_rot_angle[(uint32_t)b & 2046], ((uint64_t)mathri_tab_atan_rot_angle[(b + 3) & 0x7ff] << 32) | mathri_tab_atan_rot_angle[(b + 2) & 0x7ff], ((uint64_t)mathri_tab_atan_rot_angle[(b + 5) & 0x7ff] << 32) | mathri_tab_atan_rot_angle[(b + 4) & 0x7ff], res_30.r0, res_30.r1, res_30.r2);
   return (struct mathri_arc_theta_r){ res_31.r0 & 0xffffffff, res_31.r0 >> 32, res_31.r1 & 0xffffffff, res_31.r1 >> 32, res_31.r2 & 0xffffffff, res_31.r2 >> 32, res_31.r3 & 0xffffffff };
 }

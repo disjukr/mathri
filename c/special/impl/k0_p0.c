@@ -32,7 +32,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_r mathr
   const double zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const double c1h = mathri_double(mathri_tab_k0_rows[(r + 0) & 0x7ff]);
+  const double c1h = mathri_double(mathri_tab_k0_rows[r & 0x7ff]);
   const double c1l = mathri_double(mathri_tab_k0_rows[(r + 1) & 0x7ff]);
   const double k0 = mathri_double(mathri_tab_k0_rows[(r + 2) & 0x7ff]);
   const double k1 = mathri_double(mathri_tab_k0_rows[(r + 3) & 0x7ff]);
@@ -129,7 +129,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_nf_r ma
   const double zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const double c1h = mathri_double(mathri_tab_k0_rows[(r + 0) & 0x7ff]);
+  const double c1h = mathri_double(mathri_tab_k0_rows[r & 0x7ff]);
   const double c1l = mathri_double(mathri_tab_k0_rows[(r + 1) & 0x7ff]);
   const double k0 = mathri_double(mathri_tab_k0_rows[(r + 2) & 0x7ff]);
   const double k1 = mathri_double(mathri_tab_k0_rows[(r + 3) & 0x7ff]);
@@ -226,18 +226,18 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_k0_p0_cold_nf(dou
 #if MATHRI_FMA
 struct mathri_k0_p0_row_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_x2_r mathri_k0_p0_row_x2(mv_f64x2 a, mv_u32x2 r, mv_mx2 act) {
-  static const mv_u32x2 mv_u32x2_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x2)) = {MV_K_u32x2(11), MV_K_u32x2(10), MV_K_u32x2(9), MV_K_u32x2(8), MV_K_u32x2(7), MV_K_u32x2(6), MV_K_u32x2(5), MV_K_u32x2(4), MV_K_u32x2(3), MV_K_u32x2(2), MV_K_u32x2(1), MV_K_u32x2(0), MV_K_u32x2(12)};
+  static const mv_u32x2 mv_u32x2_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x2)) = {MV_K_u32x2(11), MV_K_u32x2(10), MV_K_u32x2(9), MV_K_u32x2(8), MV_K_u32x2(7), MV_K_u32x2(6), MV_K_u32x2(5), MV_K_u32x2(4), MV_K_u32x2(3), MV_K_u32x2(2), MV_K_u32x2(1), MV_K_u32x2(12)};
   const mv_u32x2 *k_u32x2 = mv_u32x2_k;
   MATHRI_OPAQUE(k_u32x2);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x2 rp = r;
-  const mv_f64x2 z1 = mv_sub_f64x2(a, mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[12]), 2047u)));
+  const mv_f64x2 z1 = mv_sub_f64x2(a, mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[11]), 2047u)));
   const mv_f64x2 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x2 c1h = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[11]), 2047u));
+  const mv_f64x2 c1h = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, r, 2047u));
   const mv_f64x2 c1l = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[10]), 2047u));
   const mv_f64x2 k0 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[9]), 2047u));
   const mv_f64x2 k1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[8]), 2047u));
@@ -275,18 +275,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_x2_r ma
 
 struct mathri_k0_p0_row_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_nf_x2_r mathri_k0_p0_row_nf_x2(mv_f64x2 a, mv_u32x2 r, mv_mx2 act) {
-  static const mv_u32x2 mv_u32x2_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x2)) = {MV_K_u32x2(11), MV_K_u32x2(10), MV_K_u32x2(9), MV_K_u32x2(8), MV_K_u32x2(7), MV_K_u32x2(6), MV_K_u32x2(5), MV_K_u32x2(4), MV_K_u32x2(3), MV_K_u32x2(2), MV_K_u32x2(1), MV_K_u32x2(0), MV_K_u32x2(12)};
+  static const mv_u32x2 mv_u32x2_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x2)) = {MV_K_u32x2(11), MV_K_u32x2(10), MV_K_u32x2(9), MV_K_u32x2(8), MV_K_u32x2(7), MV_K_u32x2(6), MV_K_u32x2(5), MV_K_u32x2(4), MV_K_u32x2(3), MV_K_u32x2(2), MV_K_u32x2(1), MV_K_u32x2(12)};
   const mv_u32x2 *k_u32x2 = mv_u32x2_k;
   MATHRI_OPAQUE(k_u32x2);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x2 rp = r;
-  const mv_f64x2 z1 = mv_sub_f64x2(a, mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[12]), 2047u)));
+  const mv_f64x2 z1 = mv_sub_f64x2(a, mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[11]), 2047u)));
   const mv_f64x2 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x2 c1h = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[11]), 2047u));
+  const mv_f64x2 c1h = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, r, 2047u));
   const mv_f64x2 c1l = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[10]), 2047u));
   const mv_f64x2 k0 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[9]), 2047u));
   const mv_f64x2 k1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_k0_rows, mv_add_u32x2(r, k_u32x2[8]), 2047u));
@@ -333,18 +333,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_nf_x2_r
 #if MATHRI_FMA
 struct mathri_k0_p0_row_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_x4_r mathri_k0_p0_row_x4(mv_f64x4 a, mv_u32x4 r, mv_mx4 act) {
-  static const mv_u32x4 mv_u32x4_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x4)) = {MV_K_u32x4(11), MV_K_u32x4(10), MV_K_u32x4(9), MV_K_u32x4(8), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1), MV_K_u32x4(0), MV_K_u32x4(12)};
+  static const mv_u32x4 mv_u32x4_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x4)) = {MV_K_u32x4(11), MV_K_u32x4(10), MV_K_u32x4(9), MV_K_u32x4(8), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1), MV_K_u32x4(12)};
   const mv_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x4 rp = r;
-  const mv_f64x4 z1 = mv_sub_f64x4(a, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[12]), 2047u)));
+  const mv_f64x4 z1 = mv_sub_f64x4(a, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[11]), 2047u)));
   const mv_f64x4 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x4 c1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[11]), 2047u));
+  const mv_f64x4 c1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, r, 2047u));
   const mv_f64x4 c1l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[10]), 2047u));
   const mv_f64x4 k0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[9]), 2047u));
   const mv_f64x4 k1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[8]), 2047u));
@@ -382,18 +382,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_x4_r ma
 
 struct mathri_k0_p0_row_nf_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_nf_x4_r mathri_k0_p0_row_nf_x4(mv_f64x4 a, mv_u32x4 r, mv_mx4 act) {
-  static const mv_u32x4 mv_u32x4_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x4)) = {MV_K_u32x4(11), MV_K_u32x4(10), MV_K_u32x4(9), MV_K_u32x4(8), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1), MV_K_u32x4(0), MV_K_u32x4(12)};
+  static const mv_u32x4 mv_u32x4_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x4)) = {MV_K_u32x4(11), MV_K_u32x4(10), MV_K_u32x4(9), MV_K_u32x4(8), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1), MV_K_u32x4(12)};
   const mv_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x4 rp = r;
-  const mv_f64x4 z1 = mv_sub_f64x4(a, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[12]), 2047u)));
+  const mv_f64x4 z1 = mv_sub_f64x4(a, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[11]), 2047u)));
   const mv_f64x4 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x4 c1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[11]), 2047u));
+  const mv_f64x4 c1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, r, 2047u));
   const mv_f64x4 c1l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[10]), 2047u));
   const mv_f64x4 k0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[9]), 2047u));
   const mv_f64x4 k1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0_rows, mv_add_u32x4(r, k_u32x4[8]), 2047u));
@@ -440,18 +440,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_nf_x4_r
 #if MATHRI_FMA
 struct mathri_k0_p0_row_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_x8_r mathri_k0_p0_row_x8(mv_f64x8 a, mv_u32x8 r, mv_mx8 act) {
-  static const mv_u32x8 mv_u32x8_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x8)) = {MV_K_u32x8(11), MV_K_u32x8(10), MV_K_u32x8(9), MV_K_u32x8(8), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1), MV_K_u32x8(0), MV_K_u32x8(12)};
+  static const mv_u32x8 mv_u32x8_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x8)) = {MV_K_u32x8(11), MV_K_u32x8(10), MV_K_u32x8(9), MV_K_u32x8(8), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1), MV_K_u32x8(12)};
   const mv_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x8 rp = r;
-  const mv_f64x8 z1 = mv_sub_f64x8(a, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[12]), 2047u)));
+  const mv_f64x8 z1 = mv_sub_f64x8(a, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[11]), 2047u)));
   const mv_f64x8 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x8 c1h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[11]), 2047u));
+  const mv_f64x8 c1h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, r, 2047u));
   const mv_f64x8 c1l = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[10]), 2047u));
   const mv_f64x8 k0 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[9]), 2047u));
   const mv_f64x8 k1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[8]), 2047u));
@@ -489,18 +489,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_x8_r ma
 
 struct mathri_k0_p0_row_nf_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_k0_p0_row_nf_x8_r mathri_k0_p0_row_nf_x8(mv_f64x8 a, mv_u32x8 r, mv_mx8 act) {
-  static const mv_u32x8 mv_u32x8_k[13] MATHRI_POOL_ALIGN(13 * sizeof(mv_u32x8)) = {MV_K_u32x8(11), MV_K_u32x8(10), MV_K_u32x8(9), MV_K_u32x8(8), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1), MV_K_u32x8(0), MV_K_u32x8(12)};
+  static const mv_u32x8 mv_u32x8_k[12] MATHRI_POOL_ALIGN(12 * sizeof(mv_u32x8)) = {MV_K_u32x8(11), MV_K_u32x8(10), MV_K_u32x8(9), MV_K_u32x8(8), MV_K_u32x8(7), MV_K_u32x8(6), MV_K_u32x8(5), MV_K_u32x8(4), MV_K_u32x8(3), MV_K_u32x8(2), MV_K_u32x8(1), MV_K_u32x8(12)};
   const mv_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
   (void)act;
   // The function of a row at a = c + z, r the start of the row and c its center; z is
   // exact.
   const mv_u32x8 rp = r;
-  const mv_f64x8 z1 = mv_sub_f64x8(a, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[12]), 2047u)));
+  const mv_f64x8 z1 = mv_sub_f64x8(a, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[11]), 2047u)));
   const mv_f64x8 zs = z1;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x8 c1h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[11]), 2047u));
+  const mv_f64x8 c1h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, r, 2047u));
   const mv_f64x8 c1l = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[10]), 2047u));
   const mv_f64x8 k0 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[9]), 2047u));
   const mv_f64x8 k1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0_rows, mv_add_u32x8(r, k_u32x8[8]), 2047u));

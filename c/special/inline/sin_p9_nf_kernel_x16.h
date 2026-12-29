@@ -7,15 +7,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_sin_p9_nf_kern
   static const mv_f64x16 mv_f64x16_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.5555555555555p-5), MV_K_f64x16(-0x1p-1), MV_K_f64x16(0x1.1111111111111p-7), MV_K_f64x16(-0x1.5555555555555p-3)};
   const mv_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
-  static const mv_u32x16 mv_u32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x16)) = {MV_K_u32x16(2)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
-  MATHRI_OPAQUE(k_u32x16);
   (void)act;
   // Kernel without FMA, leading table words only: sh, ch are sin and cos of i*pi/128 for
   // the row i mod 256.
   const mv_u32x16 j = mv_shl_u32x16(i, 2);
-  const mv_f64x16 sh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1023u));
-  const mv_f64x16 ch = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, mv_add_u32x16(j, k_u32x16[0]), 1023u));
+  const mv_f64x16 sh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos, j, 1020u));
+  const mv_f64x16 ch = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_sincos + 2, j, 1020u));
 
   // ps ~ sin rh - rh and pc ~ cos rh - 1; the result is sh + ch*rh plus the small terms.
   const mv_f64x16 z = mv_mul_f64x16(rh, rh);

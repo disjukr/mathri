@@ -13,8 +13,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_pi64_row_p25(uint
   const double kd1 = k_f64[1];
   // The row of i, high parts: sh = sin(i*pi/128) and ph = pi*cos(i*pi/128).
   const uint32_t j = i << 2;
-  const double sh = mathri_double(mathri_tab_sinpi_rows[j & 0x3ff]);
-  const double ph = mathri_double(mathri_tab_sinpi_rows[(j + 2) & 0x3ff]);
+  const double sh = mathri_double(mathri_tab_sinpi_rows[j & 1020]);
+  const double ph = mathri_double((mathri_tab_sinpi_rows + (j & 1020))[2]);
 
   // sh + ph*t + s*(sh*c + u*d), with u = ph*t, s = t^2 and
   // cos(pi*t) = 1 + s*c, sin(pi*t) = pi*t*(1 + s*d).

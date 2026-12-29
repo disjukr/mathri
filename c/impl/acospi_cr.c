@@ -254,9 +254,9 @@ MATHRI_IMPL double mathri_impl_acospi_cr(double x) {
     const double t = mathri_fma(u, v, kd0 - s0);
     const double t2 = t * t;
     // S(w) = arcsin(sqrt w)/sqrt w from the row: polynomial in t, degree 7.
-    const double P = mathri_fma(t2, mathri_fma(t2, mathri_fma(t, mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 7)]), mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 6)])), mathri_fma(t, mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 5)]), mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 4)]))), mathri_fma(t, mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 3)]), mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 2)])));
-    const double fl = mathri_fma(t, P, mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 1)]));
-    const double c0 = mathri_double(mathri_tab_atanpi_row[(uint32_t)(j + 0)]);
+    const double P = mathri_fma(t2, mathri_fma(t2, mathri_fma(t, mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[7]), mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[6])), mathri_fma(t, mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[5]), mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[4]))), mathri_fma(t, mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[3]), mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[2])));
+    const double fl = mathri_fma(t, P, mathri_double((mathri_tab_atanpi_row + (uint32_t)j)[1]));
+    const double c0 = mathri_double(mathri_tab_atanpi_row[(uint32_t)j]);
     // s + L = C + Cl + (m + ml)*(c0 + t*P), with s = C + ph and L the rest.
     const double ph = m * c0;
     const double pl = mathri_fma(m, c0, -ph);

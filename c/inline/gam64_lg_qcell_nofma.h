@@ -16,7 +16,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lg_qcell_no
   const double a = z * q + mathri_double(mathri_tab_lgamma_quick_cell[(r + 3) & 0x3ff]);
   const double c1h = mathri_double(mathri_tab_lgamma_quick_cell[(r + 2) & 0x3ff]);
   const double p = z * c1h;
-  const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(mathri_double(mathri_tab_lgamma_quick_cell[(r + 0) & 0x3ff]), p);
+  const struct mathri_gam64_f2s_r res = mathri_gam64_f2s(mathri_double(mathri_tab_lgamma_quick_cell[r & 0x3ff]), p);
   const double h = res.r0;
   const double e = res.r1;
   const double v0 = mathri_two_prod_err(z, c1h, p);

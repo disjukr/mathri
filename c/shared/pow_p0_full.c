@@ -182,7 +182,7 @@ MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD double mathri_pow_p0_full(double x, do
       // tr is the relative correction of t
       const uint64_t idx = (sb & 0xff) << 1;
       const double t = mathri_double(mathri_tab_exp2_pow256_pairs[(uint32_t)idx] + ((sb >> 8) << 52));
-      const double tr = mathri_double(mathri_tab_exp2_pow256_pairs[(uint32_t)(idx + 1)]);
+      const double tr = mathri_double((mathri_tab_exp2_pow256_pairs + (uint32_t)idx)[1]);
       const double r2 = r * r;
       // q ~ 2^(r + tl) (1 + tr) - 1, with tl to first order; then t + t q
       const double q = mathri_fma(r, mathri_fma(r2, mathri_fma(r2, kd3, mathri_fma(r, kd4, kd5)), mathri_fma(r, kd6, kd7)), mathri_fma(tl, mathri_fma(r, kd8, kd7), tr));
