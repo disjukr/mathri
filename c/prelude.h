@@ -339,10 +339,10 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #endif
 /* MATHRI_RM_RETRY(S, T, f) declares the program `S T f(T x)` and defines the cold f__rn, which runs
    it in round-to-nearest and restores the mode; the empty asm statements keep the computation
-   between the two. MATHRI_RM_RETRY2 is for `f(T x, T y)`, MATHRI_RM_RETRYI2(S, T, I, f) for
+   between the two. MATHRI_RM_RETRY2 is for `f(T x, T y)`, MATHRI_RM_RETRY3 for three, MATHRI_RM_RETRYI2(S, T, I, f) for
    `f(T x, I n)` (I an int64_t or a vector of them); MATHRI_RM_RETRYN, MATHRI_RM_RETRYN2 and
    MATHRI_RM_RETRYNI2 for a program that can fail, which takes the public name first;
-   MATHRI_RM_RETRYR and MATHRI_RM_RETRYR2 for a result of another type R (the interval versions),
+   MATHRI_RM_RETRYR, MATHRI_RM_RETRYR2 and MATHRI_RM_RETRYR3 for a result of another type R (the interval versions),
    MATHRI_RM_RETRYRN2 and MATHRI_RM_RETRYRNI2 for one that can fail.
    MATHRI_RM_ENTRY(f, args) begins the program: in any mode but round-to-nearest it returns
    f__rn(args). MATHRI_RM_ALT(g, args) begins the program instead: in any mode but round-to-nearest
@@ -395,7 +395,7 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
    exact result then reaches 2^128 (binary64: 2^1024) in magnitude, where the end of the largest finite
    magnitude overflows too (0 for a function whose result never passes the largest finite value).
    MATHRI_RM_DIRV does the same on vectors, I the signed integer vectors of the lanes' width, with
-   unspecified flags (no O). MATHRI_RM_DIR2 and MATHRI_RM_DIRV2 are for `f(T x, T y)`,
+   unspecified flags (no O). MATHRI_RM_DIR2 and MATHRI_RM_DIRV2 are for `f(T x, T y)`, MATHRI_RM_DIR3 and MATHRI_RM_DIRV3 for three,
    MATHRI_RM_DIRI2 and MATHRI_RM_DIRVI2 for `f(T x, I n)` (M the signed integer vectors of the float
    lanes' width). MATHRI_RM_DIRN2, MATHRI_RM_DIRVN2, MATHRI_RM_DIRNI2 and MATHRI_RM_DIRVNI2 are
    MATHRI_RM_DIR2, MATHRI_RM_DIRV2, MATHRI_RM_DIRI2 and MATHRI_RM_DIRVI2 for a program that can
@@ -423,6 +423,10 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
   static MATHRI_NOINLINE MATHRI_COLD T f##__rn(T x, T y) { \
     MATHRI_RM_RUN(T, f(x, y), MATHRI_SPILL(x); MATHRI_SPILL(y);) \
   }
+#define MATHRI_RM_RETRY3(S, T, f) S T f(T x, T y, T z); \
+  static MATHRI_NOINLINE MATHRI_COLD T f##__rn(T x, T y, T z) { \
+    MATHRI_RM_RUN(T, f(x, y, z), MATHRI_SPILL(x); MATHRI_SPILL(y); MATHRI_SPILL(z);) \
+  }
 #define MATHRI_RM_RETRYN(S, T, f) S T f(const char *mathri_fn, T x); \
   static MATHRI_NOINLINE MATHRI_COLD T f##__rn(const char *mathri_fn, T x) { \
     MATHRI_RM_RUN(T, f(mathri_fn, x), MATHRI_SPILL(x);) \
@@ -446,6 +450,10 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_RETRYR2(S, R, T, f) S R f(T x, T y); \
   static MATHRI_NOINLINE MATHRI_COLD R f##__rn(T x, T y) { \
     MATHRI_RM_RUN(R, f(x, y), MATHRI_SPILL(x); MATHRI_SPILL(y);) \
+  }
+#define MATHRI_RM_RETRYR3(S, R, T, f) S R f(T x, T y, T z); \
+  static MATHRI_NOINLINE MATHRI_COLD R f##__rn(T x, T y, T z) { \
+    MATHRI_RM_RUN(R, f(x, y, z), MATHRI_SPILL(x); MATHRI_SPILL(y); MATHRI_SPILL(z);) \
   }
 #define MATHRI_RM_RETRYRN2(S, R, T, f) S R f(const char *mathri_fn, T x, T y); \
   static MATHRI_NOINLINE MATHRI_COLD R f##__rn(const char *mathri_fn, T x, T y) { \
@@ -537,6 +545,23 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
                        MATHRI_SPILL(x); MATHRI_SPILL(y);) \
     MATHRI_RM_DIR_SELV(T, I) \
   }
+/* The cold path's result has a name of its own (z is an argument). */
+#define MATHRI_RM_DIR3_(RUN, S, T, f, g, R, O) S T f(T x, T y, T z); \
+  static MATHRI_NOINLINE MATHRI_COLD T f##__dir3(int d, int o, R e, int nan, int fin) { \
+    MATHRI_RM_DIR_SEL(T, nan, fin) \
+  } \
+  static MATHRI_NOINLINE MATHRI_COLD T f##__rn(T x, T y, T z) { \
+    RUN(g, R, (x, y, z), O, \
+                      MATHRI_SPILL(x); MATHRI_SPILL(y); MATHRI_SPILL(z);) \
+    return f##__dir3(d, o, e, MATHRI_RM_DIR_NAN(T, x) || MATHRI_RM_DIR_NAN(T, y) || MATHRI_RM_DIR_NAN(T, z), \
+                     MATHRI_RM_DIR_FIN(T, x) && MATHRI_RM_DIR_FIN(T, y) && MATHRI_RM_DIR_FIN(T, z)); \
+  }
+#define MATHRI_RM_DIRV3_(RUN, S, T, I, f, g, R) S T f(T x, T y, T z); \
+  static MATHRI_NOINLINE MATHRI_COLD T f##__rn(T x, T y, T z) { \
+    RUN(g, R, (x, y, z), \
+                       MATHRI_SPILL(x); MATHRI_SPILL(y); MATHRI_SPILL(z);) \
+    MATHRI_RM_DIR_SELV(T, I) \
+  }
 #define MATHRI_RM_DIRN2_(RUN, S, T, f, g, R, O) S T f(const char *mathri_fn, T x, T y); \
   static MATHRI_NOINLINE MATHRI_COLD T f##__rn(const char *mathri_fn, T x, T y) { \
     (void)mathri_fn; \
@@ -586,6 +611,10 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_DIRA2(S, T, f, g, R, O) MATHRI_RM_DIR2_(MATHRI_RM_DIR_RUNA, S, T, f, g, R, O)
 #define MATHRI_RM_DIRV2(S, T, I, f, g, R) MATHRI_RM_DIRV2_(MATHRI_RM_DIR_RUNV, S, T, I, f, g, R)
 #define MATHRI_RM_DIRVA2(S, T, I, f, g, R) MATHRI_RM_DIRV2_(MATHRI_RM_DIR_RUNVA, S, T, I, f, g, R)
+#define MATHRI_RM_DIR3(S, T, f, g, R, O) MATHRI_RM_DIR3_(MATHRI_RM_DIR_RUN, S, T, f, g, R, O)
+#define MATHRI_RM_DIRA3(S, T, f, g, R, O) MATHRI_RM_DIR3_(MATHRI_RM_DIR_RUNA, S, T, f, g, R, O)
+#define MATHRI_RM_DIRV3(S, T, I, f, g, R) MATHRI_RM_DIRV3_(MATHRI_RM_DIR_RUNV, S, T, I, f, g, R)
+#define MATHRI_RM_DIRVA3(S, T, I, f, g, R) MATHRI_RM_DIRV3_(MATHRI_RM_DIR_RUNVA, S, T, I, f, g, R)
 #define MATHRI_RM_DIRN2(S, T, f, g, R, O) MATHRI_RM_DIRN2_(MATHRI_RM_DIR_RUN, S, T, f, g, R, O)
 #define MATHRI_RM_DIRAN2(S, T, f, g, R, O) MATHRI_RM_DIRN2_(MATHRI_RM_DIR_RUNA, S, T, f, g, R, O)
 #define MATHRI_RM_DIRVN2(S, T, I, f, g, R) MATHRI_RM_DIRVN2_(MATHRI_RM_DIR_RUNV, S, T, I, f, g, R)
@@ -730,12 +759,14 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #else
 #define MATHRI_RM_RETRY(S, T, f)
 #define MATHRI_RM_RETRY2(S, T, f)
+#define MATHRI_RM_RETRY3(S, T, f)
 #define MATHRI_RM_RETRYN(S, T, f)
 #define MATHRI_RM_RETRYN2(S, T, f)
 #define MATHRI_RM_RETRYI2(S, T, I, f)
 #define MATHRI_RM_RETRYNI2(S, T, I, f)
 #define MATHRI_RM_RETRYR(S, R, T, f)
 #define MATHRI_RM_RETRYR2(S, R, T, f)
+#define MATHRI_RM_RETRYR3(S, R, T, f)
 #define MATHRI_RM_RETRYRN2(S, R, T, f)
 #define MATHRI_RM_RETRYRI2(S, R, T, I, f)
 #define MATHRI_RM_RETRYRNI2(S, R, T, I, f)
@@ -749,6 +780,10 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_DIRA2(S, T, f, g, R, O)
 #define MATHRI_RM_DIRV2(S, T, I, f, g, R)
 #define MATHRI_RM_DIRVA2(S, T, I, f, g, R)
+#define MATHRI_RM_DIR3(S, T, f, g, R, O)
+#define MATHRI_RM_DIRA3(S, T, f, g, R, O)
+#define MATHRI_RM_DIRV3(S, T, I, f, g, R)
+#define MATHRI_RM_DIRVA3(S, T, I, f, g, R)
 #define MATHRI_RM_DIRN2(S, T, f, g, R, O)
 #define MATHRI_RM_DIRAN2(S, T, f, g, R, O)
 #define MATHRI_RM_DIRVN2(S, T, I, f, g, R)

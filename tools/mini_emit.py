@@ -42,7 +42,8 @@ def main():
         if not q.exists() or q.read_bytes() != p.read_bytes():
             q.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(p, q)
-    f = ROOT / 'build' / 'MiniEmit.lean'
+    # its own for every DIR: several may run at once
+    f = ROOT / 'build' / f'MiniEmit-{out.name}.lean'
     f.parent.mkdir(exist_ok=True)
     f.write_text(s, encoding='utf-8')
     subprocess.run(['lake', 'env', 'lean', '--run', str(f), str(out)], cwd=ROOT, check=True)

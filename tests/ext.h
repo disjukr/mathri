@@ -12,7 +12,10 @@
  *     EXT1(32, mathri_gdf_cr, ref_gd, EXT_CR, lo, hi, n);   the scalar name
  *     EXT1V(32, mathri_gdf_cr, ref_gd, EXT_CR, lo, hi, n);  the same and its SPMD versions
  *     EXT1IN(32, mathri_gdf_in, ref_gd, lo, hi, n);         an interval version
+ *     EXT1SC(32, mathri_sincosf_p0, ref_sin, ref_cos, 0, lo, hi, n);   a sine and a cosine, SPMD too
  *     EXT2(64, mathri_xlogy_p0, ref_xlogy, 0, lo, hi, lo2, hi2, n);
+ *     EXT3V(64, mathri_hypot3_p0, ref_hypot3, 0, lo, hi, lo2, hi2, lo3, hi3, n);   three arguments, SPMD too
+ *     EXTNV(64, mathri_jn_p1, ref_jn, 1, nlo, nhi, lo, hi, n);   ref_jn(y, n, x) of a long n first, SPMD too
  *
  * with the accuracy EXT_CR or the N of _pN: n random inputs of [lo, hi], half uniform and half
  * uniform in the word (every exponent alike), with the ends, in RN, RD, RU and RZ. Correct rounding
@@ -151,6 +154,38 @@ static inline void ext_in(const char *name, int bits, int m, double a, double b,
     } \
     EXT_FREE; \
   } while (0)
+#define EXT1SCL(bits, L, fn, refs, refc, acc, ext_lo, ext_hi, n) do { \
+    EXT_VARS(bits); \
+    for (long ext_i = 0; ext_i < (n); ext_i += L) { \
+      mathri_f##bits##x##L ext_a; \
+      mathri_f##bits##x##L##_sincos ext_y; \
+      mpfr_set_prec(ext_z, 400); \
+      for (int k = 0; k < L; k++) ext_a[k] = (EXT_T##bits)ext_input(bits, ext_i + k, ext_lo, ext_hi); \
+      EXT_MODES(ext_y = fn##_x##L(ext_a); fesetround(FE_TONEAREST); \
+        for (int k = 0; k < L; k++) { \
+          mpfr_set_d(ext_x, ext_a[k], MPFR_RNDN); refs(ext_v, ext_x); refc(ext_z, ext_x); \
+          ext_one(#fn "_x" #L " sin", bits, acc, ext_m, ext_a[k], 0, ext_y.sin[k], ext_v); \
+          ext_one(#fn "_x" #L " cos", bits, acc, ext_m, ext_a[k], 0, ext_y.cos[k], ext_z); }) \
+    } \
+    EXT_FREE; \
+  } while (0)
+#define EXT1SCL32(fn, refs, refc, acc, ext_lo, ext_hi, n) \
+  EXT1SCL(32, 4, fn, refs, refc, acc, ext_lo, ext_hi, n); EXT1SCL(32, 8, fn, refs, refc, acc, ext_lo, ext_hi, n); EXT1SCL(32, 16, fn, refs, refc, acc, ext_lo, ext_hi, n)
+#define EXT1SCL64(fn, refs, refc, acc, ext_lo, ext_hi, n) \
+  EXT1SCL(64, 2, fn, refs, refc, acc, ext_lo, ext_hi, n); EXT1SCL(64, 4, fn, refs, refc, acc, ext_lo, ext_hi, n); EXT1SCL(64, 8, fn, refs, refc, acc, ext_lo, ext_hi, n)
+#define EXT1SC(bits, fn, refs, refc, acc, ext_lo, ext_hi, n) do { \
+    EXT_VARS(bits); \
+    mpfr_set_prec(ext_z, 400); \
+    for (long ext_i = 0; ext_i < (n); ext_i++) { \
+      volatile EXT_T##bits ext_a = (EXT_T##bits)ext_input(bits, ext_i, ext_lo, ext_hi); \
+      mpfr_set_d(ext_x, ext_a, MPFR_RNDN); refs(ext_v, ext_x); refc(ext_z, ext_x); \
+      EXT_MODES(mathri_f##bits##_sincos ext_y = fn(ext_a); fesetround(FE_TONEAREST); \
+                ext_one(#fn " sin", bits, acc, ext_m, ext_a, 0, ext_y.sin, ext_v); \
+                ext_one(#fn " cos", bits, acc, ext_m, ext_a, 0, ext_y.cos, ext_z)) \
+    } \
+    EXT_FREE; \
+    EXT1SCL##bits(fn, refs, refc, acc, ext_lo, ext_hi, (n) / 8); \
+  } while (0)
 #define EXT_LANES32(fn, ref, acc, ext_lo, ext_hi, n) \
   EXT1L(32, 4, fn, ref, acc, ext_lo, ext_hi, n); EXT1L(32, 8, fn, ref, acc, ext_lo, ext_hi, n); EXT1L(32, 16, fn, ref, acc, ext_lo, ext_hi, n)
 #define EXT_LANES64(fn, ref, acc, ext_lo, ext_hi, n) \
@@ -180,6 +215,124 @@ static inline void ext_in(const char *name, int bits, int m, double a, double b,
     } \
     EXT_FREE; \
   } while (0)
+
+/* Three arguments; ref(v, x, z, u). A report names the first two. */
+#define EXT3L(bits, L, fn, ref, acc, ext_lo, ext_hi, ext_lo2, ext_hi2, ext_lo3, ext_hi3, n) do { \
+    EXT_VARS(bits); mpfr_t ext_u; mpfr_init2(ext_u, 64); \
+    for (long ext_i = 0; ext_i < (n); ext_i += L) { \
+      mathri_f##bits##x##L ext_a, ext_b, ext_c, ext_y; \
+      for (int k = 0; k < L; k++) { \
+        ext_a[k] = (EXT_T##bits)ext_input(bits, (long)(ext_next() >> 2), ext_lo, ext_hi); \
+        ext_b[k] = (EXT_T##bits)ext_input(bits, (long)(ext_next() >> 2), ext_lo2, ext_hi2); \
+        ext_c[k] = (EXT_T##bits)ext_input(bits, (long)(ext_next() >> 2), ext_lo3, ext_hi3); } \
+      EXT_MODES(ext_y = fn##_x##L(ext_a, ext_b, ext_c); fesetround(FE_TONEAREST); \
+        for (int k = 0; k < L; k++) { \
+          mpfr_set_d(ext_x, ext_a[k], MPFR_RNDN); mpfr_set_d(ext_z, ext_b[k], MPFR_RNDN); \
+          mpfr_set_d(ext_u, ext_c[k], MPFR_RNDN); ref(ext_v, ext_x, ext_z, ext_u); \
+          ext_one(#fn "_x" #L, bits, acc, ext_m, ext_a[k], ext_b[k], ext_y[k], ext_v); }) \
+    } \
+    mpfr_clear(ext_u); EXT_FREE; \
+  } while (0)
+#define EXT3(bits, fn, ref, acc, ext_lo, ext_hi, ext_lo2, ext_hi2, ext_lo3, ext_hi3, n) do { \
+    EXT_VARS(bits); mpfr_t ext_u; mpfr_init2(ext_u, 64); \
+    for (long ext_i = 0; ext_i < (n); ext_i++) { \
+      long ext_j = ext_i < 8 ? ext_i >> 1 & 1 : (long)(ext_next() >> 2) | 2, ext_k = ext_i < 8 ? ext_i >> 2 : (long)(ext_next() >> 2) | 2; \
+      volatile EXT_T##bits ext_a = (EXT_T##bits)ext_input(bits, ext_i < 8 ? ext_i & 1 : ext_i, ext_lo, ext_hi); \
+      volatile EXT_T##bits ext_b = (EXT_T##bits)ext_input(bits, ext_j, ext_lo2, ext_hi2); \
+      volatile EXT_T##bits ext_c = (EXT_T##bits)ext_input(bits, ext_k, ext_lo3, ext_hi3); \
+      mpfr_set_d(ext_x, ext_a, MPFR_RNDN); mpfr_set_d(ext_z, ext_b, MPFR_RNDN); \
+      mpfr_set_d(ext_u, ext_c, MPFR_RNDN); ref(ext_v, ext_x, ext_z, ext_u); \
+      EXT_MODES(volatile EXT_T##bits ext_y = fn(ext_a, ext_b, ext_c); fesetround(FE_TONEAREST); \
+                ext_one(#fn, bits, acc, ext_m, ext_a, ext_b, ext_y, ext_v)) \
+    } \
+    mpfr_clear(ext_u); EXT_FREE; \
+  } while (0)
+#define EXT3L32(fn, ref, acc, l1, h1, l2, h2, l3, h3, n) \
+  EXT3L(32, 4, fn, ref, acc, l1, h1, l2, h2, l3, h3, n); EXT3L(32, 8, fn, ref, acc, l1, h1, l2, h2, l3, h3, n); EXT3L(32, 16, fn, ref, acc, l1, h1, l2, h2, l3, h3, n)
+#define EXT3L64(fn, ref, acc, l1, h1, l2, h2, l3, h3, n) \
+  EXT3L(64, 2, fn, ref, acc, l1, h1, l2, h2, l3, h3, n); EXT3L(64, 4, fn, ref, acc, l1, h1, l2, h2, l3, h3, n); EXT3L(64, 8, fn, ref, acc, l1, h1, l2, h2, l3, h3, n)
+#define EXT3V(bits, fn, ref, acc, l1, h1, l2, h2, l3, h3, n) do { \
+    EXT3(bits, fn, ref, acc, l1, h1, l2, h2, l3, h3, n); EXT3L##bits(fn, ref, acc, l1, h1, l2, h2, l3, h3, (n) / 8); \
+  } while (0)
+
+/* An interval version of three arguments. */
+#define EXT3IN(bits, fn, ref, ext_lo, ext_hi, ext_lo2, ext_hi2, ext_lo3, ext_hi3, n) do { \
+    EXT_VARS(bits); mpfr_t ext_u; mpfr_init2(ext_u, 64); \
+    for (long ext_i = 0; ext_i < (n); ext_i++) { \
+      volatile EXT_T##bits ext_a = (EXT_T##bits)ext_input(bits, ext_i, ext_lo, ext_hi); \
+      volatile EXT_T##bits ext_b = (EXT_T##bits)ext_input(bits, (long)(ext_next() >> 2) | 2, ext_lo2, ext_hi2); \
+      volatile EXT_T##bits ext_c = (EXT_T##bits)ext_input(bits, (long)(ext_next() >> 2) | 2, ext_lo3, ext_hi3); \
+      mpfr_set_d(ext_x, ext_a, MPFR_RNDN); mpfr_set_d(ext_z, ext_b, MPFR_RNDN); mpfr_set_d(ext_u, ext_c, MPFR_RNDN); \
+      ref(ext_v, ext_x, ext_z, ext_u); \
+      EXT_MODES(mathri_f##bits##_in ext_y = fn(ext_a, ext_b, ext_c); fesetround(FE_TONEAREST); \
+                ext_in(#fn, bits, ext_m, ext_a, ext_b, ext_y.lo, ext_y.hi, ext_v)) \
+    } \
+    mpfr_clear(ext_u); EXT_FREE; \
+  } while (0)
+
+/* An integer of [nlo, nhi], uniform, that the public name takes first; ref(v, n, x). */
+#define EXTNL(bits, L, fn, ref, acc, nlo, nhi, ext_lo, ext_hi, n) do { \
+    EXT_VARS(bits); \
+    for (long ext_i = 0; ext_i < (n); ext_i += L) { \
+      mathri_f##bits##x##L ext_a, ext_y; mathri_i64x##L ext_k; \
+      for (int k = 0; k < L; k++) { \
+        ext_k[k] = (nlo) + (int64_t)(ext_next() % ((uint64_t)(nhi) - (uint64_t)(nlo) + 1)); \
+        ext_a[k] = (EXT_T##bits)ext_input(bits, ext_i + k, ext_lo, ext_hi); } \
+      EXT_MODES(ext_y = fn##_x##L(ext_k, ext_a); fesetround(FE_TONEAREST); \
+        for (int k = 0; k < L; k++) { \
+          mpfr_set_d(ext_x, ext_a[k], MPFR_RNDN); ref(ext_v, (long)ext_k[k], ext_x); \
+          ext_one(#fn "_x" #L, bits, acc, ext_m, (double)ext_k[k], ext_a[k], ext_y[k], ext_v); }) \
+    } \
+    EXT_FREE; \
+  } while (0)
+#define EXTN(bits, fn, ref, acc, nlo, nhi, ext_lo, ext_hi, n) do { \
+    EXT_VARS(bits); \
+    for (long ext_i = 0; ext_i < (n); ext_i++) { \
+      volatile EXT_T##bits ext_a = (EXT_T##bits)ext_input(bits, ext_i, ext_lo, ext_hi); \
+      int64_t ext_k = (nlo) + (int64_t)(ext_next() % ((uint64_t)(nhi) - (uint64_t)(nlo) + 1)); \
+      mpfr_set_d(ext_x, ext_a, MPFR_RNDN); ref(ext_v, (long)ext_k, ext_x); \
+      EXT_MODES(volatile EXT_T##bits ext_y = fn(ext_k, ext_a); fesetround(FE_TONEAREST); \
+                ext_one(#fn, bits, acc, ext_m, (double)ext_k, ext_a, ext_y, ext_v)) \
+    } \
+    EXT_FREE; \
+  } while (0)
+#define EXTNL32(fn, ref, acc, nlo, nhi, l1, h1, n) \
+  EXTNL(32, 4, fn, ref, acc, nlo, nhi, l1, h1, n); EXTNL(32, 8, fn, ref, acc, nlo, nhi, l1, h1, n); EXTNL(32, 16, fn, ref, acc, nlo, nhi, l1, h1, n)
+#define EXTNL64(fn, ref, acc, nlo, nhi, l1, h1, n) \
+  EXTNL(64, 2, fn, ref, acc, nlo, nhi, l1, h1, n); EXTNL(64, 4, fn, ref, acc, nlo, nhi, l1, h1, n); EXTNL(64, 8, fn, ref, acc, nlo, nhi, l1, h1, n)
+#define EXTNV(bits, fn, ref, acc, nlo, nhi, l1, h1, n) do { \
+    EXTN(bits, fn, ref, acc, nlo, nhi, l1, h1, n); EXTNL##bits(fn, ref, acc, nlo, nhi, l1, h1, (n) / 8); \
+  } while (0)
+
+/* The vector forms against the scalar one, in every mode: the same bits in each lane (any NaN for a NaN). For functions
+   whose reference is slow or whose promise is not in ulps: the scalar form is what the reference checks. */
+static inline void ext_same(const char *fn, int L, int m, double a, double b, double y, double w) {
+  ext_n++;
+  if (!(isnan(w) ? isnan(y) : ext_b64(y) == ext_b64(w)) && ext_nbad++ < 40)
+    printf("BAD %s_x%d %s (%a, %a): gives %a, the scalar form %a\n", fn, L, ext_mname[m], a, b, y, w);
+}
+#define EXTSAME1L(bits, L, fn, lo, hi, n) do { \
+    for (long ext_i = 0; ext_i < (n); ext_i += L) { \
+      mathri_f##bits##x##L ext_a, ext_y; volatile EXT_T##bits ext_s[L], ext_w[L]; \
+      for (int k = 0; k < L; k++) ext_a[k] = ext_s[k] = (EXT_T##bits)ext_input(bits, ext_i + k, lo, hi); \
+      EXT_MODES(ext_y = fn##_x##L(ext_a); for (int k = 0; k < L; k++) ext_w[k] = fn(ext_s[k]); fesetround(FE_TONEAREST); \
+        for (int k = 0; k < L; k++) ext_same(#fn, L, ext_m, ext_a[k], 0, ext_y[k], ext_w[k]);) \
+    } \
+  } while (0)
+#define EXTSAME2L(bits, L, fn, lo, hi, lo2, hi2, n) do { \
+    for (long ext_i = 0; ext_i < (n); ext_i += L) { \
+      mathri_f##bits##x##L ext_a, ext_c, ext_y; volatile EXT_T##bits ext_s[L], ext_t[L], ext_w[L]; \
+      for (int k = 0; k < L; k++) { \
+        ext_a[k] = ext_s[k] = (EXT_T##bits)ext_input(bits, ext_i + k, lo, hi); \
+        ext_c[k] = ext_t[k] = (EXT_T##bits)ext_input(bits, (long)(ext_next() >> 2) | 4, lo2, hi2); } \
+      EXT_MODES(ext_y = fn##_x##L(ext_a, ext_c); for (int k = 0; k < L; k++) ext_w[k] = fn(ext_s[k], ext_t[k]); fesetround(FE_TONEAREST); \
+        for (int k = 0; k < L; k++) ext_same(#fn, L, ext_m, ext_a[k], ext_c[k], ext_y[k], ext_w[k]);) \
+    } \
+  } while (0)
+#define EXTSAME1_32(fn, lo, hi, n) EXTSAME1L(32, 4, fn, lo, hi, n); EXTSAME1L(32, 8, fn, lo, hi, n); EXTSAME1L(32, 16, fn, lo, hi, n)
+#define EXTSAME1_64(fn, lo, hi, n) EXTSAME1L(64, 2, fn, lo, hi, n); EXTSAME1L(64, 4, fn, lo, hi, n); EXTSAME1L(64, 8, fn, lo, hi, n)
+#define EXTSAME2_32(fn, l1, h1, l2, h2, n) EXTSAME2L(32, 4, fn, l1, h1, l2, h2, n); EXTSAME2L(32, 8, fn, l1, h1, l2, h2, n); EXTSAME2L(32, 16, fn, l1, h1, l2, h2, n)
+#define EXTSAME2_64(fn, l1, h1, l2, h2, n) EXTSAME2L(64, 2, fn, l1, h1, l2, h2, n); EXTSAME2L(64, 4, fn, l1, h1, l2, h2, n); EXTSAME2L(64, 8, fn, l1, h1, l2, h2, n)
 
 /* A special result: the same bits (any NaN for a NaN), in every mode. */
 #define EXT_BITS(call, want) do { \

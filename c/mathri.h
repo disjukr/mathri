@@ -11275,12 +11275,13 @@ typedef struct {
   const char *name;     /* the program's own name, mathri_impl_<name minus mathri_> in the C */
   const char *func;     /* its family: "sinf", "sin", ... */
   int bits;             /* 32 or 64 */
-  int acc;              /* within 2^acc ulp, -1 for correct rounding, -2 for an enclosure */
+  int acc;              /* within 2^acc ulp, -1 for correct rounding, -2 for an enclosure, -3 for a sine and a cosine */
   double max_abs;       /* the promise holds for |x| <= max_abs, 0 for every input */
   int lanes;            /* 1 for the scalar program, else the SPMD version on that many lanes */
   int args;             /* 1 or 2 arguments (float (*)(float, float), ...), or 3 for a float or double
                            and an int64_t (float (*)(float, int64_t), mathri_f32x4 (*)(mathri_f32x4,
-                           mathri_i64x4), ...) */
+                           mathri_i64x4), ...); 4 for three arguments; 5 as 3, but the public names
+                           take the integer first */
   unsigned flags;       /* MATHRI_IMPL_WORK, MATHRI_IMPL_NOFMA, MATHRI_IMPL_OFF */
   const char *theorem;  /* the Lean theorem */
   const char *axiom;    /* the axiom it rests on, or 0 */

@@ -974,6 +974,23 @@ typedef struct mathri_f64_in { double lo, hi; } mathri_f64_in;
     out := out ++ s!"typedef struct mathri_f64x{L}_in \{ mathri_f64x{L} lo, hi; } mathri_f64x{L}_in;\n"
   return out ++ "#endif\n#endif\n"
 
+/-- The results of `mathri_sincos_<a>` and its like (`Mathri.InFamily.sincos`), printed in the header of
+a library that has one. -/
+def sincosTypes : String := Id.run do
+  let mut out := "#ifndef MATHRI_SINCOS_TYPES
+#define MATHRI_SINCOS_TYPES 1
+/* The functions that return a sine and a cosine at once; the SPMD versions _xL return a vector of
+   the sines and one of the cosines. */
+typedef struct mathri_f32_sincos { float sin, cos; } mathri_f32_sincos;
+typedef struct mathri_f64_sincos { double sin, cos; } mathri_f64_sincos;
+#ifdef MATHRI_VEC128
+"
+  for L in lanes32 do
+    out := out ++ s!"typedef struct mathri_f32x{L}_sincos \{ mathri_f32x{L} sin, cos; } mathri_f32x{L}_sincos;\n"
+  for L in lanes64 do
+    out := out ++ s!"typedef struct mathri_f64x{L}_sincos \{ mathri_f64x{L} sin, cos; } mathri_f64x{L}_sincos;\n"
+  return out ++ "#endif\n#endif\n"
+
 /-- The vector types of the public names, in `mathri.h`, with the guards of their widths: the
 vectors exist only with GNU C vector extensions (`MATHRI_VEC128`), so that another compiler still
 reads the header for the scalar names. -/
@@ -1123,6 +1140,14 @@ def fn2 (L : Nat) (f : Fn2) (funs : Funs := #[]) (tabs : TabNames := {}) : Excep
 def fn2d (L : Nat) (f : Fn2D) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn L s!"mathri_f64x{L}" s!"{f.name}_x{L}" (params 2) f.body funs (tabs := tabs)
 
+/-- `mathri_f32xL NAME_xL(mathri_f32xL x, mathri_f32xL y, mathri_f32xL z)`. -/
+def fn3 (L : Nat) (f : Fn3) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
+  defn L s!"mathri_f32x{L}" s!"{f.name}_x{L}" (params 3) f.body funs (tabs := tabs)
+
+/-- `mathri_f64xL NAME_xL(mathri_f64xL x, mathri_f64xL y, mathri_f64xL z)`. -/
+def fn3d (L : Nat) (f : Fn3D) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
+  defn L s!"mathri_f64x{L}" s!"{f.name}_x{L}" (params 3) f.body funs (tabs := tabs)
+
 /-- `mathri_f32xL NAME_xL(mathri_f32xL x, mathri_i64xL n)`. -/
 def fn2n (L : Nat) (f : Fn2N) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn L s!"mathri_f32x{L}" s!"{f.name}_x{L}" Sig.int.params f.body funs (intArg := true) (tabs := tabs)
@@ -1132,13 +1157,18 @@ def fn2nd (L : Nat) (f : Fn2ND) (funs : Funs := #[]) (tabs : TabNames := {}) : E
   defn L s!"mathri_f64x{L}" s!"{f.name}_x{L}" Sig.int.params f.body funs (intArg := true) (tabs := tabs)
 
 /-- `mathri_f32xL_in NAME_xL(mathri_f32xL x)`: the interval `[lo, hi]` lane by lane. -/
-def fn1i (L : Nat) (f : Fn1I) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
-  defn L s!"mathri_f32x{L}_in" s!"{f.name}_x{L}" (params 1) f.body funs s!"mathri_f32x{L}" (tabs := tabs)
+def fn1i (L : Nat) (f : Fn1I) (funs : Funs := #[]) (tabs : TabNames := {}) (res : String := "in") :
+    Except String (Printed × Funs) :=
+  defn L s!"mathri_f32x{L}_{res}" s!"{f.name}_x{L}" (params 1) f.body funs s!"mathri_f32x{L}" (tabs := tabs)
 
 /-- `mathri_f32xL_in NAME_xL(mathri_f32xL x, mathri_f32xL y)`: the interval `[lo, hi]` lane by
 lane, as a vector of the `lo` and one of the `hi`. -/
 def fn2i (L : Nat) (f : Fn2I) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn L s!"mathri_f32x{L}_in" s!"{f.name}_x{L}" (params 2) f.body funs s!"mathri_f32x{L}" (tabs := tabs)
+
+/-- `mathri_f32xL_in NAME_xL(mathri_f32xL x, mathri_f32xL y, mathri_f32xL z)`: the interval lane by lane. -/
+def fn3i (L : Nat) (f : Fn3I) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
+  defn L s!"mathri_f32x{L}_in" s!"{f.name}_x{L}" (params 3) f.body funs s!"mathri_f32x{L}" (tabs := tabs)
 
 /-- `mathri_f32xL_in NAME_xL(mathri_f32xL x, mathri_i64xL n)`: the interval lane by lane. -/
 def fn2ni (L : Nat) (f : Fn2NI) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
@@ -1155,7 +1185,8 @@ def fn2di (L : Nat) (f : Fn2DI) (funs : Funs := #[]) (tabs : TabNames := {}) : E
   defn L s!"mathri_f64x{L}_in" s!"{f.name}_x{L}" (params 2) f.body funs s!"mathri_f64x{L}" (tabs := tabs)
 
 /-- `mathri_f64xL_in NAME_xL(mathri_f64xL x)`: the binary64 interval. -/
-def fn1di (L : Nat) (f : Fn1DI) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
-  defn L s!"mathri_f64x{L}_in" s!"{f.name}_x{L}" (params 1) f.body funs s!"mathri_f64x{L}" (tabs := tabs)
+def fn1di (L : Nat) (f : Fn1DI) (funs : Funs := #[]) (tabs : TabNames := {}) (res : String := "in") :
+    Except String (Printed × Funs) :=
+  defn L s!"mathri_f64x{L}_{res}" s!"{f.name}_x{L}" (params 1) f.body funs s!"mathri_f64x{L}" (tabs := tabs)
 
 end Mathri.Emit.Vec

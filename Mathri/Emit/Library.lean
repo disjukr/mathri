@@ -75,6 +75,9 @@ structure Prog where
   nf : Option (Code × (Nat → Code) × String)
   /-- An interval version (`mathri_<func>_in`, `Mathri.InFamily`): `acc` is not its promise. -/
   ival : Bool := false
+  /-- With `ival`, no enclosure but a sine and a cosine, each with this accuracy
+  (`Mathri.InFamily.sincos`). -/
+  sincos : Option Acc := none
   /-- The strict interval version whose ends the directed modes return (`Mathri.Dir32`,
   `Mathri.Dir32Of2`, `Mathri.Dir64`, `Mathri.Dir64Of2`): its public name and the theorem. -/
   dir : Option (String × String) := none
@@ -143,9 +146,15 @@ def tabNames : TabNames := match tabNamesE with | .ok T => T | .error _ => {}
 /-- The result type of a program, scalar or on `L` lanes: that of its arguments, or for an interval
 version the pair (`Mathri.Emit.Vec.inTypes`). -/
 def resOf (p : Prog) : Option Nat → String
-  | none => if p.ival then s!"mathri_f{bitsOf' p.is64}_in" else rtyOf p.is64
-  | some L => if p.ival then vtyOf p.is64 L ++ "_in" else vtyOf p.is64 L
-where bitsOf' (is64 : Bool) : Nat := if is64 then 64 else 32
+  | none => if p.ival then s!"mathri_f{bitsOf' p.is64}_{sfx}" else rtyOf p.is64
+  | some L => if p.ival then vtyOf p.is64 L ++ "_" ++ sfx else vtyOf p.is64 L
+where
+  sfx : String := if p.sincos.isSome then "sincos" else "in"
+  bitsOf' (is64 : Bool) : Nat := if is64 then 64 else 32
+
+/-- The signature of a family's public names. -/
+def sigOf {Fn : Type} (F : Family Fn) : Sig :=
+  if F.intFirst && F.progs.intArg then .intl else Sig.of F.progs.arity F.progs.intArg
 
 def printFn : {Fn : Type} → Kind Fn → Fn → Code
   | _, .f32, f => fun fs => fn1 { f with name := implName f.name } fs tabNames
@@ -154,6 +163,8 @@ def printFn : {Fn : Type} → Kind Fn → Fn → Code
   | _, .f64x2, f => fun fs => fn2d { f with name := implName f.name } fs tabNames
   | _, .f32n, f => fun fs => fn2n { f with name := implName f.name } fs tabNames
   | _, .f64n, f => fun fs => fn2nd { f with name := implName f.name } fs tabNames
+  | _, .f32x3, f => fun fs => fn3 { f with name := implName f.name } fs tabNames
+  | _, .f64x3, f => fun fs => fn3d { f with name := implName f.name } fs tabNames
 
 /-- What `printFn` and `printVec` print. -/
 def bodyOf : {Fn : Type} → Kind Fn → Fn → Check.Body
@@ -163,6 +174,8 @@ def bodyOf : {Fn : Type} → Kind Fn → Fn → Check.Body
   | _, .f64x2, f => ⟨f.body⟩
   | _, .f32n, f => ⟨f.body⟩
   | _, .f64n, f => ⟨f.body⟩
+  | _, .f32x3, f => ⟨f.body⟩
+  | _, .f64x3, f => ⟨f.body⟩
 
 def printVec : {Fn : Type} → Kind Fn → Fn → Nat → Code
   | _, .f32, f, L => fun fs => Vec.fn1 L { f with name := implName f.name } fs tabNames
@@ -171,6 +184,8 @@ def printVec : {Fn : Type} → Kind Fn → Fn → Nat → Code
   | _, .f64x2, f, L => fun fs => Vec.fn2d L { f with name := implName f.name } fs tabNames
   | _, .f32n, f, L => fun fs => Vec.fn2n L { f with name := implName f.name } fs tabNames
   | _, .f64n, f, L => fun fs => Vec.fn2nd L { f with name := implName f.name } fs tabNames
+  | _, .f32x3, f, L => fun fs => Vec.fn3 L { f with name := implName f.name } fs tabNames
+  | _, .f64x3, f, L => fun fs => Vec.fn3d L { f with name := implName f.name } fs tabNames
 
 /-- The SPMD versions of a ladder entry named `name`: their code, and their program's theorem and
 axiom when it is not the scalar one, checked to have the name and the promise of the scalar one, and
@@ -225,7 +240,7 @@ def progOf {Fn : Type} (F : Family Fn) (work nwork : Bool) (m? n? : Option (Regi
   let (vcode, vtheorem, vaxiom) ← spmdOf F name e
   let base : Prog :=
     { name, func := F.name, is64 := k.is64, acc := e.impl.acc, work, nwork,
-      sig := Sig.of k.arity k.intArg, theorem_ := e.impl.theorem_, axiom_ := e.impl.axiom_,
+      sig := sigOf F, theorem_ := e.impl.theorem_, axiom_ := e.impl.axiom_,
       fma := k.hasFma e.impl.fn, fails, code := printFn k e.impl.fn, vcode, vtheorem, vaxiom,
       nf := none,
       bodies :=
@@ -249,13 +264,15 @@ def progOf {Fn : Type} (F : Family Fn) (work nwork : Bool) (m? n? : Option (Regi
       nf := some (ncode, nvcode, n.impl.theorem_), nvtheorem := nvtheorem,
       naxiom := n.impl.axiom_, nvaxiom := nvaxiom }
 
-def printInFn : {Fn : Type} → InKind Fn → Fn → Code
-  | _, .f32, f => fun fs => fn1i { f with name := implName f.name } fs tabNames
+/-- An interval program, or the pair `res` for the kinds that have one (`InFamily.sincos`). -/
+def printInFn (res : String := "in") : {Fn : Type} → InKind Fn → Fn → Code
+  | _, .f32, f => fun fs => fn1i { f with name := implName f.name } fs tabNames res
   | _, .f32x2, f => fun fs => fn2i { f with name := implName f.name } fs tabNames
   | _, .f64x2, f => fun fs => fn2di { f with name := implName f.name } fs tabNames
-  | _, .f64, f => fun fs => fn1di { f with name := implName f.name } fs tabNames
+  | _, .f64, f => fun fs => fn1di { f with name := implName f.name } fs tabNames res
   | _, .f32n, f => fun fs => fn2ni { f with name := implName f.name } fs tabNames
   | _, .f64n, f => fun fs => fn2ndi { f with name := implName f.name } fs tabNames
+  | _, .f32x3, f => fun fs => fn3i { f with name := implName f.name } fs tabNames
 
 /-- What `printInFn` and `printInVec` print. -/
 def bodyOfIn : {Fn : Type} → InKind Fn → Fn → Check.Body
@@ -265,17 +282,19 @@ def bodyOfIn : {Fn : Type} → InKind Fn → Fn → Check.Body
   | _, .f64x2, f => ⟨f.body⟩
   | _, .f32n, f => ⟨f.body⟩
   | _, .f64n, f => ⟨f.body⟩
+  | _, .f32x3, f => ⟨f.body⟩
 
-def printInVec : {Fn : Type} → InKind Fn → Fn → Nat → Code
-  | _, .f32, f, L => fun fs => Vec.fn1i L { f with name := implName f.name } fs tabNames
+def printInVec (res : String := "in") : {Fn : Type} → InKind Fn → Fn → Nat → Code
+  | _, .f32, f, L => fun fs => Vec.fn1i L { f with name := implName f.name } fs tabNames res
   | _, .f32x2, f, L => fun fs => Vec.fn2i L { f with name := implName f.name } fs tabNames
   | _, .f64x2, f, L => fun fs => Vec.fn2di L { f with name := implName f.name } fs tabNames
-  | _, .f64, f, L => fun fs => Vec.fn1di L { f with name := implName f.name } fs tabNames
+  | _, .f64, f, L => fun fs => Vec.fn1di L { f with name := implName f.name } fs tabNames res
   | _, .f32n, f, L => fun fs => Vec.fn2ni L { f with name := implName f.name } fs tabNames
   | _, .f64n, f, L => fun fs => Vec.fn2ndi L { f with name := implName f.name } fs tabNames
+  | _, .f32x3, f, L => fun fs => Vec.fn3i L { f with name := implName f.name } fs tabNames
 
 /-- `c` with the cold path of the directed modes (`MATHRI_RM_DIR`, `MATHRI_RM_DIRV` on `L` lanes;
-`MATHRI_RM_DIR2`, `MATHRI_RM_DIRV2` for two arguments) in place of the rounding-mode guard's
+`MATHRI_RM_DIR2`, `MATHRI_RM_DIRV2` for two arguments, `MATHRI_RM_DIR3`, `MATHRI_RM_DIRV3` for three) in place of the rounding-mode guard's
 (`MATHRI_RM_RETRY`, `MATHRI_RM_RETRY2`): it returns the end of `g`, the public name of a strict
 interval version, that the mode selects. A program that can fail (`MATHRI_RM_RETRYN2`) gets
 `MATHRI_RM_DIRN2`, `MATHRI_RM_DIRVN2`, which take its name and ignore it: the directed modes run
@@ -283,9 +302,9 @@ only `g`, never the program. With `any` (`g` proved in every mode and printed wi
 `Mathri.Registry.anyModesIn`) it takes the variants `MATHRI_RM_DIRA…`, `MATHRI_RM_DIRVA…`, which run
 `g` in the caller's mode with no write of the mode. -/
 def dirCode (g o : String) (is64 two : Bool) (L : Option Nat) (c : Code) (int : Bool := false)
-    (any : Bool := false) : Code := fun fs => do
+    (any : Bool := false) (three : Bool := false) : Code := fun fs => do
   let (p, fs') ← c fs
-  let n := if int then "I2" else if two then "2" else ""
+  let n := if int then "I2" else if three then "3" else if two then "2" else ""
   let (first, rest) := match p.defn.splitOn "\n" with
     | f :: r => (f, r)
     | [] => ("", [])
@@ -388,13 +407,15 @@ def dirOverflow : String → Except String String
   | "tanpi" | "log2" | "log" | "atan" | "asin" | "acos" | "atanpi" | "asinpi" | "acospi" | "tanh" | "asinh" | "acosh" | "atanh"
   | "atan2" | "atan2pi" | "logisticf" | "log1pexpf" | "logitf"
   | "sindf" | "cosdf" | "tandf" | "secf" | "sechf" | "erfinvf" | "erfcinvf" | "ndtrif"
-  | "log1mexpf" | "sincpif" | "asecf" =>
+  | "log1mexpf" | "sincpif" | "asecf" | "cathetusf" =>
       pure "0"
   | "sinhcf" => pure "mathri_fabsf(x) >= 0x1.77d5dcp6f"
   | "i0f" => pure "mathri_fabsf(x) >= 0x1.6f9a64p6f"
   | "i1f" => pure "mathri_fabsf(x) >= 0x1.6fa004p6f"
   | "cscf" | "cothf" => pure "mathri_fabsf(x) <= 0x1p-128f"
   | "cotf" | "cschf" => pure "mathri_fabsf(x) < 0x1p-128f"
+  -- past 2^128 up to 1858552*2^-149, below the largest finite value from the next input (`Special.Rerf.rerf_big`)
+  | "rerff" => pure "mathri_fabsf(x) < 0x1.c5bf9p-129f"
   | "exp" => pure "x > 0x1.62e42fefa39efp+9"
   | "exp2" => pure "x >= 0x1p10"
   | "exp10" => pure "x >= 0x1.34413509f79ffp+8"
@@ -410,6 +431,7 @@ def dirOverflow : String → Except String String
   | "sinh" | "cosh" => pure "mathri_fabs(x) > 0x1.633ce8fb9f87dp+9"
   | "hypot" => pure "mathri_hypot_in(x * 0.5, y * 0.5).lo >= 0x1p1023"
   | "hypotf" => pure "mathri_hypotf_in(x * 0.5f, y * 0.5f).lo >= 0x1p127f"
+  | "hypot3f" => pure "mathri_hypot3f_in(x * 0.5f, y * 0.5f, z * 0.5f).lo >= 0x1p127f"
   | "powf" => pure "mathri_powf_in(mathri_fabsf(x), y * 0.5f).lo >= 0x1p64f"
   | "powrf" => pure "mathri_powrf_in(x, y * 0.5f).lo >= 0x1p64f"
   | "pow" => pure "mathri_pow_in(mathri_fabs(x), y * 0.5).lo >= 0x1p512"
@@ -493,39 +515,49 @@ structure DirRef where
   reg : String
   /-- The second argument is an integer (`Mathri.Dir32N`). -/
   int : Bool := false
+  /-- Three arguments (`Mathri.Dir32Of3`). -/
+  three : Bool := false
+
+/-- The arguments of the family. -/
+def DirRef.sig (d : DirRef) : Sig :=
+  if d.int then .int else if d.three then .three else if d.two then .two else .one
 
 def DirRef.of1 (d : Dir32) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, false, false,
-   s!"Mathri.Dir32.isRound ({d.func} in Mathri.Registry.dirs32)", "dirs32", false⟩
+   s!"Mathri.Dir32.isRound ({d.func} in Mathri.Registry.dirs32)", "dirs32", false, false⟩
 
 def DirRef.of2 (d : Dir32Of2) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, true, false,
-   s!"Mathri.Dir32Of2.isRound ({d.func} in Mathri.Registry.dirs32Of2)", "dirs32Of2", false⟩
+   s!"Mathri.Dir32Of2.isRound ({d.func} in Mathri.Registry.dirs32Of2)", "dirs32Of2", false, false⟩
+
+def DirRef.of3 (d : Dir32Of3) : DirRef :=
+  ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, false, false,
+   s!"Mathri.Dir32Of3.isRound ({d.func} in Mathri.Registry.dirs32Of3)", "dirs32Of3", false, true⟩
 
 def DirRef.of64 (d : Dir64) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, false, true,
-   s!"Mathri.Dir64.isRound ({d.func} in Mathri.Registry.dirs64)", "dirs64", false⟩
+   s!"Mathri.Dir64.isRound ({d.func} in Mathri.Registry.dirs64)", "dirs64", false, false⟩
 
 def DirRef.of64Of2 (d : Dir64Of2) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, true, true,
-   s!"Mathri.Dir64Of2.isRound ({d.func} in Mathri.Registry.dirs64Of2)", "dirs64Of2", false⟩
+   s!"Mathri.Dir64Of2.isRound ({d.func} in Mathri.Registry.dirs64Of2)", "dirs64Of2", false, false⟩
 
 def DirRef.of64Of2F (d : Dir64Of2F) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, true, true,
-   s!"Mathri.Dir64Of2F.isRound ({d.func} in Mathri.Registry.dirs64Of2F)", "dirs64Of2F", false⟩
+   s!"Mathri.Dir64Of2F.isRound ({d.func} in Mathri.Registry.dirs64Of2F)", "dirs64Of2F", false, false⟩
 
 def DirRef.ofN (d : Dir32N) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, true, false,
-   s!"Mathri.Dir32N.isRound ({d.func} in Mathri.Registry.dirs32N)", "dirs32N", true⟩
+   s!"Mathri.Dir32N.isRound ({d.func} in Mathri.Registry.dirs32N)", "dirs32N", true, false⟩
 
 def DirRef.ofN64 (d : Dir64N) : DirRef :=
   ⟨d.func, d.inF.name, d.inF.progs.name d.impl.fn, true, true,
-   s!"Mathri.Dir64N.isRound ({d.func} in Mathri.Registry.dirs64N)", "dirs64N", true⟩
+   s!"Mathri.Dir64N.isRound ({d.func} in Mathri.Registry.dirs64N)", "dirs64N", true, false⟩
 
-/-- Every directed-mode entry: binary32 and binary64, of one argument, of two, and of a float and
-an integer. -/
+/-- Every directed-mode entry: binary32 and binary64, of one argument, of two, of three, and of a
+float and an integer. -/
 def dirRefs : List DirRef :=
-  reg.dirs32.map .of1 ++ reg.dirs32Of2.map .of2 ++ reg.dirs64.map .of64 ++
+  reg.dirs32.map .of1 ++ reg.dirs32Of2.map .of2 ++ reg.dirs32Of3.map .of3 ++ reg.dirs64.map .of64 ++
     reg.dirs64Of2.map .of64Of2 ++ reg.dirs64Of2F.map .of64Of2F ++
     reg.dirs32N.map .ofN ++ reg.dirs64N.map .ofN64
 
@@ -553,15 +585,15 @@ one that cannot decide stops in `mathri_fail`, where the round-to-nearest progra
 def withDir (p : Prog) (d : Option DirRef) : Except String Prog := do
   let some d := d | return p
   if p.acc != .cr || p.work || p.ival then return p
-  if p.is64 != d.is64 || p.sig != (if d.int then .int else if d.two then .two else .one) then
-    throw s!"{p.name}: directed modes for a program that is not binary{if d.is64 then 64 else 32} of {if d.two then 2 else 1} argument(s)"
+  if p.is64 != d.is64 || p.sig != d.sig then
+    throw s!"{p.name}: directed modes for a program that is not binary{if d.is64 then 64 else 32} of {if d.three then 3 else if d.two then 2 else 1} argument(s)"
   if p.fails && p.sig != .two && p.sig != .int then
     throw s!"{p.name}: directed modes for a program that can fail, not of two arguments"
   let g := d.g
   if g != s!"mathri_{d.inName}_in" then throw s!"{g}: not the interval version of {d.inName}"
   let o ← dirOverflow d.func
   let (aF, aN) := inAnyDir g
-  let wrap (any : Bool) (c : Code) (L : Option Nat) : Code := dirCode g o d.is64 d.two L c d.int any
+  let wrap (any : Bool) (c : Code) (L : Option Nat) : Code := dirCode g o d.is64 d.two L c d.int any d.three
   -- without an FMA-free variant of `p`, its program runs in both builds: with the FMA-free `g` too
   let aP := aF && (p.nf.isSome || aN)
   -- the overflow test that is a program of its own
@@ -885,6 +917,7 @@ def InKind.rename : {Fn : Type} → InKind Fn → Fn → String → Fn
   | _, .f64x2, f, n => { f with name := n }
   | _, .f32n, f, n => { f with name := n }
   | _, .f64n, f, n => { f with name := n }
+  | _, .f32x3, f, n => { f with name := n }
 
 /-- The program under another name. -/
 def rename : {Fn : Type} → Kind Fn → Fn → String → Fn
@@ -894,6 +927,8 @@ def rename : {Fn : Type} → Kind Fn → Fn → String → Fn
   | _, .f64x2, f, n => { f with name := n }
   | _, .f32n, f, n => { f with name := n }
   | _, .f64n, f, n => { f with name := n }
+  | _, .f32x3, f, n => { f with name := n }
+  | _, .f64x3, f, n => { f with name := n }
 
 /-- The name of the program that `n` runs outside round-to-nearest: one for each `n`, as several run the same
 one, each in its own file. -/
@@ -1171,7 +1206,8 @@ def withAltIn (p : Prog) : Except String Prog := do
     throw s!"{p.name}: in Registry.altInsNoFma or tryInsNoFma, but no interval version"
   let g := InKind.rename k fn (anyName p.name)
   let r : Alt64Ref := { name := p.name, implThm := "", acc := .cr, is64 := k.is64, sig := Sig.of k.arity k.intArg,
-                        altName := anyName p.name, fma := false, code := printInFn k g, vcode := printInVec k g,
+                        altName := anyName p.name, fma := false,
+                        code := printInFn "in" k g, vcode := printInVec "in" k g,
                         dom, theorem_ := thm }
   let alt := some (implName r.altName, thm)
   -- the same program with and without FMA: two, as the one with FMA may have a guard of its own
@@ -1183,7 +1219,10 @@ def withAltIn (p : Prog) : Except String Prog := do
 def progOfIn {Fn : Type} (F : InFamily Fn) (i : InImpl F) : Except String Prog := do
   let k := F.progs
   let name := k.name i.fn
-  if name != s!"mathri_{F.name}_in" then throw s!"{name}: not the interval version of {F.name}"
+  let sfx := match F.sincos with | some a => a.suffix | none => "in"
+  if name != s!"mathri_{F.name}_{sfx}" then throw s!"{name}: not the interval version of {F.name}"
+  if F.sincos.isSome && (k.arity != 1 || k.intArg) then throw s!"{name}: `sincos` with two arguments"
+  let res := if F.sincos.isSome then "sincos" else "in"
   -- only a family whose promise says where a run may fail (`InFamily.mayFail`) can fail
   let fails := k.hasFail i.fn
   if fails && F.mayFail.isNone then throw s!"{name}: an interval version that can fail"
@@ -1197,9 +1236,9 @@ def progOfIn {Fn : Type} (F : InFamily Fn) (i : InImpl F) : Except String Prog :
            sig := Sig.of k.arity k.intArg,
            theorem_ := i.theorem_, axiom_ := i.axiom_, fma := k.hasFma i.fn,
            when := if k.hasFma i.fn && i.nf.isNone then .fma else .any,
-           code := printInFn k i.fn, vcode := printInVec k i.fn,
-           nf := i.nf.map fun v => (printInFn k v.fn, printInVec k v.fn, v.theorem_),
-           naxiom := i.axiom_, ival := true,
+           code := printInFn res k i.fn, vcode := printInVec res k i.fn,
+           nf := i.nf.map fun v => (printInFn res k v.fn, printInVec res k v.fn, v.theorem_),
+           naxiom := i.axiom_, ival := true, sincos := F.sincos,
            fails,
            bodies :=
              let bs := (i.fn :: i.nf.toList.map (·.fn)).map (bodyOfIn k)
@@ -1213,7 +1252,10 @@ def accStr : Acc → String
   | .p n => s!"within 2^{n} ulp"
 
 /-- What a program promises, in words. -/
-def promStr (p : Prog) : String := if p.ival then "an enclosure" else accStr p.acc
+def promStr (p : Prog) : String :=
+  match p.sincos with
+  | some a => s!"sine and cosine, each {accStr a}"
+  | none => if p.ival then "an enclosure" else accStr p.acc
 
 /-- The theorem and its axiom, for the C. -/
 def lean (thm : String) (ax : Option String) : String :=
@@ -1402,6 +1444,8 @@ structure Disp where
   noCR : Option String := none
   /-- The `N` of the first `mathri_<func>_pN` (`Registry.Fam.minP`). -/
   minP : Nat := 0
+  /-- The names are `mathri_<func>_pNk` (`Registry.Fam.condK`). -/
+  condK : Bool := false
 
 /-- The rows of `Disp` for the ladders `lad` (with hardware FMA) and `ladNf` (without) of `F`,
 checked; `tgt` names their processors in the errors. -/
@@ -1435,6 +1479,7 @@ def dispRows {Fn : Type} (F : Family Fn) (minP : Nat) (lad ladNf : List (Registr
 
 def disp (φ : Registry.Fam) : Except String Disp := do
   let F := φ.F
+  if φ.condK && F.noCR.isNone then throw s!"{F.name}: `condK` for a family with `cr`"
   let rows ← dispRows F φ.minP φ.ladder φ.ladderNoFma ""
   let rowsX86 ← dispRows F φ.minP φ.ladderX86 φ.ladderNoFmaX86 " on x86"
   if rows.any (·.2.2.isNone) != rowsX86.any (·.2.2.isNone) then
@@ -1445,8 +1490,8 @@ def disp (φ : Registry.Fam) : Except String Disp := do
       for i in [some q.impl, q.spmd].filterMap id do
         if F.progs.hasFma i.fn then
           throw s!"{F.progs.name i.fn}: in the FMA-free ladder of {F.name}, with an FMA"
-  return { func := F.name, is64 := F.progs.is64, sig := Sig.of F.progs.arity F.progs.intArg,
-           doc := F.doc, noCR := F.noCR, minP := φ.minP,
+  return { func := F.name, is64 := F.progs.is64, sig := sigOf F,
+           doc := F.doc, noCR := F.noCR, minP := φ.minP, condK := φ.condK,
            rows, rowsX86 }
 
 /-- A family's programs by name, in the order of the C: those of its ladder and work versions with
@@ -1486,18 +1531,22 @@ def pairs (φ : Registry.Fam) :
     if (named fl (k.name v.impl.fn)).isNone then out := (w, w, none, some v) :: out
   return out.reverse
 
-def exportName (func : String) (a : Acc) : String := s!"mathri_{func}_{a.suffix}"
+/-- The suffix of a public name: `cr`, `pN`, or `pNk` with `k` (`Registry.Fam.condK`). -/
+def accName (a : Acc) (k : Bool) : String := a.suffix ++ if k then "k" else ""
+
+def exportName (func : String) (a : Acc) (k : Bool := false) : String := s!"mathri_{func}_{accName a k}"
 
 /-- `mathri_f_p0..p2 run mathri_f_p0`, … : the names grouped by the programs they run, in scalar
 code and in their SPMD versions. -/
-def ranges (func : String) (rows : List (Acc × String × String)) (thm : String → String) : String :=
+def ranges (func : String) (rows : List (Acc × String × String)) (thm : String → String) (k : Bool := false) :
+    String :=
   let groups := rows.foldl (fun (acc : List (List Acc × (String × String))) (a, t) =>
     match acc with
     | (accs, t') :: rest => if t == t' then (accs ++ [a], t') :: rest else ([a], t) :: acc
     | [] => [([a], t)]) []
   ",\n   ".intercalate <| groups.reverse.map fun (accs, (s, v)) =>
     let names := match accs.head?, accs.getLast? with
-      | some a, some b => if a == b then exportName func a else s!"{exportName func a}..{b.suffix}"
+      | some a, some b => if a == b then exportName func a k else s!"{exportName func a k}..{accName b k}"
       | _, _ => ""
     let runs := if s == v then s!"{s} ({thm s})"
       else s!"{s} ({thm s}), in the SPMD versions {v} ({thm v})"
@@ -1539,7 +1588,7 @@ def gridMacro (is64 : Bool) (noCR : Bool := false) : String :=
 
 /-- For `mathri.h`: `MATHRI_GRIDb` and `MATHRI_DECLb(f, a)`, the declarations of `mathri_<f>_<a>`
 and its SPMD versions (each width under `hdrGuard`). -/
-def declMacros (noCR : Bool := false) : String := Id.run do
+def declMacros (noCR : Bool := false) (more : List Sig := []) : String := Id.run do
   let mut out := "/* MATHRI_GRID32(D, f) and MATHRI_GRID64(D, f) apply D(f, a) to every accuracy a of the
    public names mathri_<f>_<a>; MATHRI_DECL32 and MATHRI_DECL64 declare one name and its SPMD
    versions. */\n"
@@ -1549,15 +1598,15 @@ def declMacros (noCR : Bool := false) : String := Id.run do
     out := out ++ gridMacro is64
     -- only when a family has no `cr`, so that the header is unchanged otherwise
     if noCR then out := out ++ gridMacro is64 true
-    for n in [Sig.one, .two, .int] do
+    for n in [Sig.one, .two, .int] ++ more do
       out := out ++ laneMacro s!"MATHRI_DECL{b}{n.sfx}" "f, a" is64
         s!"{t} mathri_##f##_##a({declS n t});"
         (fun L => s!"{vtyOf is64 L} mathri_##f##_##a##_x{L}({declV n is64 L});") hdrGuard
   return out
 
 /-- The names of the macros `declMacros` defines. -/
-def declMacroNames (noCR : Bool := false) : List String :=
-  (((declMacros noCR).splitOn "\n").filterMap fun l =>
+def declMacroNames (noCR : Bool := false) (more : List Sig := []) : List String :=
+  (((declMacros noCR more).splitOn "\n").filterMap fun l =>
     if l.startsWith "#define " then
       some ((((l.drop 8).toString.splitOn "(").head!).splitOn " ").head!
     else none).eraseDups
@@ -1566,13 +1615,14 @@ def declMacroNames (noCR : Bool := false) : List String :=
 of the program `mathri_impl_<t>`; `MATHRI_EXPORTb(f, a, t)` their rows of `mathri_exports`. With
 `split` (a rung that runs other programs in its SPMD versions, `Registry.rungAt`), also the scalar
 name alone (`MATHRI_THUNKSb`, `MATHRI_EXPORTSb`) and the SPMD versions alone (`MATHRI_THUNKVb`,
-`MATHRI_EXPORTVb`), each defined in the file of the program it calls. -/
-def thunkMacros (split : Bool) : String := Id.run do
+`MATHRI_EXPORTVb`), each defined in the file of the program it calls. With `own := false`, only the
+macros of the signatures `more`, for a library whose `../internal.h` has the others. -/
+def thunkMacros (split : Bool) (more : List Sig := []) (own : Bool := true) : String := Id.run do
   let mut out := ""
   for is64 in [false, true] do
     let b := bitsOf is64
     let t := rtyOf is64
-    for n in [Sig.one, .two, .int] do
+    for n in (if own then [Sig.one, .two, .int] else []) ++ more do
       let s := s!"{t} mathri_##f##_##a({declS n t}) \{ return mathri_impl_##t({n.args}); }"
       let v := fun L => s!"{vtyOf is64 L} mathri_##f##_##a##_x{L}({declV n is64 L}) \{ return mathri_impl_##t##_x{L}({n.args}); }"
       -- a program that can fail is given the public name, for its report
@@ -1585,6 +1635,7 @@ def thunkMacros (split : Bool) : String := Id.run do
         out := out ++ s!"#define MATHRI_THUNKNS{b}{n.sfx}(f, a, t) {sN}\n"
         out := out ++ laneMacro s!"MATHRI_THUNKV{b}{n.sfx}" "f, a, t" is64 "" v
         out := out ++ laneMacro s!"MATHRI_THUNKNV{b}{n.sfx}" "f, a, t" is64 "" vN
+    unless own do continue
     let s := "{\"mathri_\" #f \"_\" #a, \"mathri_\" #t, 1, (mathri_fnptr)mathri_##f##_##a},"
     let v := fun L => s!"\{\"mathri_\" #f \"_\" #a, \"mathri_\" #t, {L}, (mathri_fnptr)mathri_##f##_##a##_x{L}},"
     out := out ++ laneMacro s!"MATHRI_EXPORT{b}" "f, a, t" is64 s v
@@ -1627,8 +1678,8 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
   let mut lines := ""
   let mut rows := ""
   for ((a, t, u), (_, tx, ux)) in d.rows.zip d.rowsX86 do
-    let call (m t : String) := s!"{m}{b}({d.func}, {a.suffix}, {short t})\n"
-    let call' (m t : String) := s!"{m}({d.func}, {a.suffix}, {short t})\n"
+    let call (m t : String) := s!"{m}{b}({d.func}, {accName a d.condK}, {short t})\n"
+    let call' (m t : String) := s!"{m}({d.func}, {accName a d.condK}, {short t})\n"
     let thunk (t k : String) := s!"MATHRI_THUNK{if fails t then "N" else ""}{k}{b}{d.sig.sfx}"
     -- each name is defined in the file of the program it runs, under the condition it runs it; a
     -- rung that runs another program in its SPMD versions, in the files of both
@@ -1649,7 +1700,7 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
       | none => defs ++ place .fma t tx
     rows := rows ++ perArch (perFma (exportOf tx) (exportOf (ux.getD tx)))
       (perFma (exportOf t) (exportOf (u.getD t)))
-    let n := exportName d.func a
+    let n := exportName d.func a d.condK
     lines := lines ++ s!"{n} {tag}\n"
     for L in lanesOf d.is64 do
       lines := lines ++ s!"{n}_x{L} {tag}\n"
@@ -1658,22 +1709,22 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
   let fmaX86 := d.rowsX86.map fun (a, t, _) => (a, t)
   let nfX86 := d.rowsX86.map fun (a, t, u) => (a, u.getD t)
   let doc := s!"/* {d.func}: {d.doc}
-   {ranges d.func fmaRows (thm true)}." ++
+   {ranges d.func fmaRows (thm true) d.condK}." ++
     (if only then "\n   Only with hardware FMA (MATHRI_FMA)."
      -- the same names, but an FMA-free program under one of them: say so, with its theorem
      else if fmaRows == nfRows &&
          fmaRows.all fun (_, s, v) => thm true s == thm false s && thm true v == thm false v then ""
-     else s!"\n   Without hardware FMA: {ranges d.func nfRows (thm false)}.") ++
-    (if fmaX86 == fmaRows then "" else s!"\n   On x86: {ranges d.func fmaX86 (thm true)}.") ++
+     else s!"\n   Without hardware FMA: {ranges d.func nfRows (thm false) d.condK}.") ++
+    (if fmaX86 == fmaRows then "" else s!"\n   On x86: {ranges d.func fmaX86 (thm true) d.condK}.") ++
     (if only || nfX86 == nfRows then ""
-     else s!"\n   On x86 without hardware FMA: {ranges d.func nfX86 (thm false)}.") ++
+     else s!"\n   On x86 without hardware FMA: {ranges d.func nfX86 (thm false) d.condK}.") ++
     (match d.noCR with | some w => s!"\n   No mathri_{d.func}_cr: {w}" | none => "") ++
-    (if d.minP == 0 then "" else s!"\n   The names start at mathri_{d.func}_p{d.minP}: no program is proved more accurate.") ++
+    (if d.minP == 0 then "" else s!"\n   The names start at mathri_{d.func}_p{d.minP}{if d.condK then "k" else ""}: no program is proved more accurate.") ++
     s!"\n   The versions _x{"/_x".intercalate ((lanesOf d.is64).map toString)} run {if split then "their own programs, where named, else the same programs" else "the same programs"} lane by lane. */\n"
   return (defs,
     doc ++ fmaOnly only
-      (if d.minP != 0 then "\n".intercalate (d.rows.map fun (a, _) =>
-          s!"MATHRI_DECL{b}{d.sig.sfx}({d.func}, {a.suffix})") ++ "\n"
+      (if d.minP != 0 || d.condK then "\n".intercalate (d.rows.map fun (a, _) =>
+          s!"MATHRI_DECL{b}{d.sig.sfx}({d.func}, {accName a d.condK})") ++ "\n"
         else s!"MATHRI_GRID{b}{if d.noCR.isSome then "P" else ""}(MATHRI_DECL{b}{d.sig.sfx}, {d.func})\n"),
     lines, fmaOnly only rows)
 
@@ -1681,8 +1732,8 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
 
 /-- The public names of an interval version: `mathri_<func>_in` and its SPMD versions, each a call
 of the program. Their definitions, declarations, `exports.txt` lines and `mathri_exports` rows. -/
-def emitIn (p : Prog) (doc : String) : Array (String × When × Arch × String) × String × String × String := Id.run do
-  let pub := s!"mathri_{p.func}_in"
+def emitIn1 (p : Prog) (sfx doc : String) : Array (String × When × Arch × String) × String × String × String := Id.run do
+  let pub := s!"mathri_{p.func}_{sfx}"
   let impl := implName p.name
   let aty := rtyOf p.is64
   let only := p.when == .fma
@@ -1698,9 +1749,18 @@ def emitIn (p : Prog) (doc : String) : Array (String × When × Arch × String) 
     decls := decls ++ ho ++ s!"{resOf p (some L)} {pub}_x{L}({declV p.sig p.is64 L});\n" ++ hc
     rows := rows ++ o ++ s!"  \{\"{pub}\", \"{p.name}\", {L}, (mathri_fnptr){pub}_x{L}},\n" ++ c
     lines := lines ++ s!"{pub}_x{L} {tag}\n"
-  let hdoc := s!"/* {p.func}_in: {doc}\n   {pub} runs {p.name} ({lean p.theorem_ p.axiom_}).\n   The versions _x{"/_x".intercalate ((lanesOf p.is64).map toString)} run the same program lane by lane. */\n"
+  let hdoc := s!"/* {p.func}_{sfx}: {doc}\n   {pub} runs {p.name} ({lean p.theorem_ p.axiom_}).\n   The versions _x{"/_x".intercalate ((lanesOf p.is64).map toString)} run the same program lane by lane. */\n"
   return (#[(p.name, if only then .fma else .any, .any, defs)], hdoc ++ fmaOnly only decls, lines,
     fmaOnly only rows)
+
+/-- The same; for a program that returns a sine and a cosine, under its accuracy and every weaker one. -/
+def emitIn (p : Prog) (doc : String) : Array (String × When × Arch × String) × String × String × String :=
+  match p.sincos with
+  | none => emitIn1 p "in" doc
+  | some a =>
+    ((grid p.is64).filter fun b => decide (a.le b)).foldl (fun (d, h, l, r) b =>
+      let (d', h', l', r') := emitIn1 p b.suffix (if b == a then doc else s!"as {p.func}_{a.suffix}.")
+      (d ++ d', h ++ h', l ++ l', r ++ r')) (#[], "", "", "")
 
 /-! ## The enumeration -/
 
@@ -1712,12 +1772,13 @@ typedef struct {
   const char *name;     /* the program's own name, mathri_impl_<name minus mathri_> in the C */
   const char *func;     /* its family: \"sinf\", \"sin\", ... */
   int bits;             /* 32 or 64 */
-  int acc;              /* within 2^acc ulp, -1 for correct rounding, -2 for an enclosure */
+  int acc;              /* within 2^acc ulp, -1 for correct rounding, -2 for an enclosure, -3 for a sine and a cosine */
   double max_abs;       /* the promise holds for |x| <= max_abs, 0 for every input */
   int lanes;            /* 1 for the scalar program, else the SPMD version on that many lanes */
   int args;             /* 1 or 2 arguments (float (*)(float, float), ...), or 3 for a float or double
                            and an int64_t (float (*)(float, int64_t), mathri_f32x4 (*)(mathri_f32x4,
-                           mathri_i64x4), ...) */
+                           mathri_i64x4), ...); 4 for three arguments; 5 as 3, but the public names
+                           take the integer first */
   unsigned flags;       /* MATHRI_IMPL_WORK, MATHRI_IMPL_NOFMA, MATHRI_IMPL_OFF */
   const char *theorem;  /* the Lean theorem */
   const char *axiom;    /* the axiom it rests on, or 0 */
@@ -1761,7 +1822,7 @@ def implRows (p : Prog) : String := Id.run do
   let row (L : Nat) (sym thm : String) (nofma half : Bool) :=
     let a := if nofma && p.nf.isSome then (if L = 1 then nax else nvax)
       else if L = 1 then ax else vax
-    s!"  \{{cstr p.name}, {cstr p.func}, {if p.is64 then 64 else 32}, {if p.ival then -2 else p.acc.code}, {m}, {L}, {p.sig.code}, {flags nofma half}, {cstr thm}, {a}, (mathri_fnptr){sym}},\n"
+    s!"  \{{cstr p.name}, {cstr p.func}, {if p.is64 then 64 else 32}, {match p.sincos with | some _ => -3 | none => if p.ival then -2 else p.acc.code}, {m}, {L}, {p.sig.code}, {flags nofma half}, {cstr thm}, {a}, (mathri_fnptr){sym}},\n"
   let one (L : Nat) (sym : String) : String :=
     let thm := if L = 1 then p.theorem_ else p.vtheorem.getD p.theorem_
     match p.nf with
@@ -1779,10 +1840,10 @@ def implRows (p : Prog) : String := Id.run do
 /-- The declarations of a program and its SPMD versions, for `mathri.h` with `MATHRI_IMPLS`. -/
 def implDecls (p : Prog) : String := Id.run do
   let rty := rtyOf p.is64
-  let mut out := guardWhen p.when s!"{resOf p none} {implName p.name}({declS p.sig rty});\n"
+  let mut out := guardWhen p.when s!"{resOf p none} {implName p.name}({declS p.sig.prog rty});\n"
   for L in lanesOf p.is64 do
     let (o, c) := laneGuard p.is64 L hdrGuard
-    out := out ++ o ++ guardWhen p.when s!"{resOf p (some L)} {implName p.name}_x{L}({declV p.sig p.is64 L});\n" ++ c
+    out := out ++ o ++ guardWhen p.when s!"{resOf p (some L)} {implName p.name}_x{L}({declV p.sig.prog p.is64 L});\n" ++ c
   return out
 
 /-! ## The public names kept -/
@@ -2038,6 +2099,7 @@ def emit (base : System.FilePath) : IO UInt32 := do
   let mut manifest := ""
   let mut manifest64 := ""
   let mut manifest2 := ""
+  let mut manifest3 := ""
   let mut manifestN := ""
   let mut implDecl := ""
   let mut implRow := ""
@@ -2134,8 +2196,9 @@ def emit (base : System.FilePath) : IO UInt32 := do
     implDecl := implDecl ++ implDecls p
     implRow := implRow ++ implRows p
     let req := match p.when with | .fma => "fma" | .nofma => "nofma" | .any => "any"
-    let pstr := if p.ival then "in" else match p.acc with | .cr => "cr" | .p n => toString n
-    if p.sig == .int then manifestN := manifestN ++ s!"{p.name} {bitsOf p.is64} {pstr} {req}\n"
+    let pstr := if p.sincos.isSome then "sincos" else if p.ival then "in" else match p.acc with | .cr => "cr" | .p n => toString n
+    if p.sig == .int || p.sig == .intl then manifestN := manifestN ++ s!"{p.name} {bitsOf p.is64} {pstr} {req}\n"
+    else if p.sig == .three then manifest3 := manifest3 ++ s!"{p.name} {bitsOf p.is64} {pstr} {req}\n"
     else if p.sig == .two then manifest2 := manifest2 ++ s!"{p.name} {bitsOf p.is64} {pstr} {req}\n"
     else if p.is64 then manifest64 := manifest64 ++ s!"{p.name} {pstr} {req}\n"
     else
@@ -2143,20 +2206,26 @@ def emit (base : System.FilePath) : IO UInt32 := do
       manifest := manifest ++ s!"{p.name} {M} {pstr} {req}\n"
   if bad > 0 then IO.eprintln s!"{bad} errors"; return 1
   let noCR := disps.any (·.noCR.isSome)
+  -- the signatures of the special functions alone: their macros are always in that library, whichever
+  -- families are printed, so that `tools/merge_emit.py` need not join them
+  let more := [Sig.three, .intl].filter fun s => Lib.name == some "special" || disps.any (·.sig == s)
   let hdr := genLine ++ Lib.doc ++ s!"#ifndef {guard}_H\n#define {guard}_H\n\n" ++
     (if Lib.name.isNone then fmaMacro ++ x86Macro ++ implsMacro ++ Vec.headerTypes ++ Vec.inTypes
      else "#include \"mathri.h\"\n") ++
-    "\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n" ++ declMacros noCR ++ "\n" ++ decls ++
+    (if Lib.name == some "special" || progs.any (·.sincos.isSome) then "\n" ++ Vec.sincosTypes else "") ++
+    "\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n" ++ declMacros noCR more ++ "\n" ++ decls ++
     "#if MATHRI_IMPLS\n/* The programs, under their own names. */\n" ++ implDecl ++ "\n" ++
     (if Lib.name.isNone then implsTypes else "") ++
     s!"extern const mathri_impl mathri{sfx}_impls[];\nextern const unsigned mathri{sfx}_nimpls;\n" ++
     s!"extern const mathri_export mathri{sfx}_exports[];\nextern const unsigned mathri{sfx}_nexports;\n#endif\n\n" ++
     -- the macros that wrote the declarations are not the header's interface
-    String.join ((declMacroNames noCR).map (s!"#undef {·}\n")) ++
+    String.join ((declMacroNames noCR more).map (s!"#undef {·}\n")) ++
     "\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n"
   if Lib.name.isSome then IO.FS.createDirAll dir
-  if newNames then
+  -- a part of a library always has its own, for `tools/merge_emit.py`
+  if newNames || !Lib.abi then
     IO.FS.writeFile (dir / "exports.txt") exports
+  if newNames then
     IO.println s!"{abiFile}: new public names; record them with: cp {dir / "exports.txt"} {abiFile}"
   -- a table is one array under one name: the same contents (`Registry.tables`) under two are an error
   let mut twice := false
@@ -2189,10 +2258,15 @@ def emit (base : System.FilePath) : IO UInt32 := do
     "\n/* The tables, and the functions several files call (tables.h). */\n" ++ String.join (funs.toList.filterMap fun f =>
       if pl.get? f.name == some (.own f.name) && f.hint != some .hot && !theirs.contains f.name then some f.decl
       else none) ++
-    -- `../internal.h` has the macros already
-    (if Lib.name.isSome then "" else
+    -- `../internal.h` has the macros already, but those of the special functions' own signatures
+    (if Lib.name.isSome then
+      if Lib.name == some "special" then
+        "\n/* The public names of three arguments, and those with an integer first. */\n" ++
+        thunkMacros true more false
+      else ""
+     else
       "\n/* The public names: each calls the program its promise picks (one jump). */\n" ++
-      thunkMacros split) ++
+      thunkMacros split more) ++
     "\n#endif\n"
   for sub in ["impl", "shared", "inline", "table"] do
     clearDir (dir / sub)
@@ -2242,6 +2316,7 @@ def emit (base : System.FilePath) : IO UInt32 := do
   IO.FS.writeFile (dir / "manifest64.txt") manifest64
   IO.FS.writeFile (dir / "manifest2.txt") manifest2
   IO.FS.writeFile (dir / "manifestn.txt") manifestN
+  if !manifest3.isEmpty then IO.FS.writeFile (dir / "manifest3.txt") manifest3
   IO.println s!"wrote {progs.size} program(s) and {exports.splitOn "\n" |>.length |> (· - 1)} public name(s) to {dir}"
   return 0
 

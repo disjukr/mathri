@@ -24,6 +24,7 @@ END = '#endif\n'
 WORD = re.compile(r'\bmathri_\w+')
 # between two functions: a blank line inside one is followed by an indented line
 SEP = re.compile(r'(\n\n)(?=[^\s#]|#if MATHRI_FMA\n)')
+OWN = '\n/* The public names of three arguments, and those with an integer first. */\n'
 DECLS = '\n/* The tables, and the functions several files call (tables.h). */\n'
 IMPLS = '#if MATHRI_IMPLS\n/* The programs, under their own names. */\n'
 TYPES = '\nextern const mathri_impl mathri_special_impls[];\n'
@@ -32,6 +33,10 @@ ROWS = 'const mathri_impl mathri_special_impls[] = {\n'
 NROWS = '};\nconst unsigned mathri_special_nimpls'
 EXP = 'const mathri_export mathri_special_exports[] = {\n'
 NEXP = '};\nconst unsigned mathri_special_nexports'
+
+
+# the last is only in a library that has functions of three arguments
+MANI = ('manifest.txt', 'manifest64.txt', 'manifest2.txt', 'manifestn.txt', 'manifest3.txt')
 
 
 class Fun:
@@ -138,12 +143,15 @@ class Lib:
         self.order = []                       # constraints on the order: lists of names
         top, d = d, d / 'special'
         rd = lambda f: (d / f).read_text(encoding='utf-8')
+        rm = lambda f: '' if f == MANI[-1] and not (d / f).exists() else rd(f)
         for p in sorted((top / 'inline').glob('*.h')):
             self.add(Theirs('mathri_' + p.stem))
         # the headers
         s = rd('internal.h')
         self.ihead, s = s.split(DECLS)
-        decl, self.itail = s.removesuffix('\n#endif\n'), '\n#endif\n'
+        # the call macros of the special functions' own signatures: the same in every library that has them
+        decl, *own = s.removesuffix('\n#endif\n').split(OWN)
+        self.own, self.itail = OWN + own[0] if own else '', '\n#endif\n'
         structs, names, st = {}, [], ''
         for l in decl.splitlines(True):
             if l.startswith('struct '):
@@ -167,8 +175,7 @@ class Lib:
                 fs[-1].struct = fs[-1].struct or structs.get(fs[-1].name, '')
                 for f in fs:
                     self.add(f)
-        mani = [l.split()[0] for f in ('manifest.txt', 'manifest64.txt', 'manifest2.txt', 'manifestn.txt')
-                for l in rd(f).splitlines()]
+        mani = [l.split()[0] for f in MANI for l in rm(f).splitlines()]
         for n in mani:
             t = rd(f'impl/{n.removeprefix("mathri_")}.c').removeprefix(GEN)
             wo = wc = ''
@@ -195,9 +202,13 @@ class Lib:
         self.xmid, s = s.split(EXP)
         exp, self.xtail = s.split(NEXP)
         self.rows, self.exp = chunks(rows), chunks(exp)
-        self.mani = {f: rd(f).splitlines(True) for f in ('manifest.txt', 'manifest64.txt', 'manifest2.txt', 'manifestn.txt')}
+        self.mani = {f: rm(f).splitlines(True) for f in MANI}
         f = d / 'exports.txt'
-        self.exports = (f if f.exists() else ROOT / 'abi/exports_special.txt').read_text().splitlines(True)
+        if not f.exists():
+            if self.dir.resolve() != (ROOT / 'c').resolve():
+                raise SystemExit(f'merge_emit: {f} is missing: print {self.dir} again')
+            f = ROOT / 'abi/exports_special.txt'
+        self.exports = f.read_text().splitlines(True)
 
     @staticmethod
     def blocks(s):
@@ -280,6 +291,7 @@ def cut(old, new, late):
 
 def merge(a, b):
     """`b` added to `a`."""
+    a.own = a.own or b.own
     for f in b.funs.values():
         a.add(f)
     dup = set(a.progs) & set(b.progs)
@@ -289,6 +301,11 @@ def merge(a, b):
     a.tot = a.tot + [n for n in b.tot if n not in set(a.tot)]
     if 'MATHRI_GRID32P' in b.macros and 'MATHRI_GRID32P' not in a.macros:
         a.macros, a.tail = b.macros, b.tail
+    if 'MATHRI_DECL32_3' in b.macros and 'MATHRI_DECL32_3' not in a.macros:
+        assert 'MATHRI_GRID32P' in b.macros or 'MATHRI_GRID32P' not in a.macros
+        a.macros, a.tail, a.ihead = b.macros, b.tail, b.ihead
+    if '_sincos;' in b.pre and '_sincos;' not in a.pre:
+        a.pre = b.pre
     work = {l.split()[0] for l in a.mani['manifest.txt'] if l.split()[1] != 'full'}
     late = lambda s: is_in(s) or any(f'"{n}"' in s for n in work)
     a.pub = cut(a.pub, b.pub, is_in)
@@ -365,11 +382,12 @@ def render(a):
         else:
             t = GEN + unit(('own', n), f.refs) + '\n' + f.wrap(f.hidden())
         out[f.path()] = t
-    out['internal.h'] = a.ihead + DECLS + decl + a.itail
+    out['internal.h'] = a.ihead + DECLS + decl + a.own + a.itail
     out['../mathri_special.h'] = a.pre + a.macros + ''.join(a.pub) + IMPLS + a.impldecl + TYPES + a.tail
     out['impls.c'] = a.xhead + ROWS + ''.join(a.rows) + NROWS + a.xmid + EXP + ''.join(a.exp) + NEXP + a.xtail
     for f, l in a.mani.items():
-        out[f] = ''.join(l)
+        if l or f != MANI[-1]:
+            out[f] = ''.join(l)
     return out
 
 

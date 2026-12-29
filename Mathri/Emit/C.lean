@@ -77,6 +77,8 @@ public names pass theirs, `MathriEmit`). Functions that cannot fail are printed 
 module
 
 public import Mathri.IR
+public import Mathri.IR.Three
+public import Mathri.IR.ThreeIn
 public import Mathri.IR.IntervalN
 public import Mathri.Emit.Lower
 
@@ -1415,42 +1417,58 @@ def implName (name : String) : String := "mathri_impl_" ++ (name.drop 7).toStrin
 `mathri_sqrt`, the declaration of `mathri_fail`), `c/tables.h` (`MATHRI_HIDDEN`) and
 `c/shared/fail.c` (`mathri_fail`). -/
 
-/-- The parameter names of a program of `n` arguments: `x`, or `x`, `y`. -/
-def params (n : Nat) : List String := if n = 1 then ["x"] else ["x", "y"]
+/-- The parameter names of a program of `n` arguments: `x`, `x`, `y`, or `x`, `y`, `z`. -/
+def params (n : Nat) : List String := ["x", "y", "z"].take n
 
-/-- A program's C signature: one argument, two of one type, or one and an `int64_t` (`pown`). -/
-inductive Sig | one | two | int
+/-- A program's C signature: one argument, two or three of one type, or one and an `int64_t` (`pown`). A public
+name may take that integer first (`intl`: `jn`, `Mathri.Family.intFirst`); its program takes it last. -/
+inductive Sig | one | two | int | three | intl
   deriving BEq, Inhabited
 
 /-- The signature of a program of `n` arguments, the second an integer when `intArg`. -/
-def Sig.of (n : Nat) (intArg : Bool) : Sig := if intArg then .int else if n = 1 then .one else .two
+def Sig.of (n : Nat) (intArg : Bool) : Sig :=
+  if intArg then .int else if n = 1 then .one else if n = 2 then .two else .three
 
+/-- The signature of the program behind a public name. -/
+def Sig.prog : Sig → Sig
+  | .intl => .int
+  | s => s
+
+/-- The parameters, in the order of the program. -/
 def Sig.params : Sig → List String
   | .one => ["x"]
   | .two => ["x", "y"]
-  | .int => ["x", "n"]
+  | .int | .intl => ["x", "n"]
+  | .three => ["x", "y", "z"]
 
-/-- `T x`, `T x, T y` or `T x, I n`. -/
+/-- `T x`, `T x, T y`, `T x, T y, T z`, `T x, I n` or `I n, T x`. -/
 def Sig.decl (s : Sig) (T I : String) : String :=
   ", ".intercalate <| match s with
     | .one => [s!"{T} x"]
     | .two => [s!"{T} x", s!"{T} y"]
     | .int => [s!"{T} x", s!"{I} n"]
+    | .intl => [s!"{I} n", s!"{T} x"]
+    | .three => [s!"{T} x", s!"{T} y", s!"{T} z"]
 
-/-- `x`, `x, y` or `x, n`. -/
+/-- `x`, `x, y`, `x, y, z` or `x, n`: the arguments of a call of the program. -/
 def Sig.args (s : Sig) : String := ", ".intercalate s.params
 
-/-- Its code in `mathri_impl.args`: 1, 2, or 3 for an integer second argument. -/
+/-- Its code in `mathri_impl.args`: 1, 2, 3 for an integer second argument, 4 for three arguments, 5 for an
+integer that the public names take first. -/
 def Sig.code : Sig → Nat
   | .one => 1
   | .two => 2
   | .int => 3
+  | .three => 4
+  | .intl => 5
 
-/-- The suffix of the macros of a signature: none, `_2`, `_n`. -/
+/-- The suffix of the macros of a signature: none, `_2`, `_n`, `_3`, `_nl`. -/
 def Sig.sfx : Sig → String
   | .one => ""
   | .two => "_2"
   | .int => "_n"
+  | .three => "_3"
+  | .intl => "_nl"
 
 /-- A program `rty name(aty x, …)` of the parameters `ps` (one or two) with body `lines`
 (`MATHRI_IMPL`: static unless the tests ask for it), behind the rounding-mode guard
@@ -1469,7 +1487,7 @@ def guarded (rty name aty : String) (ps : List String) (lines : Array String)
         s!"MATHRI_IMPL {rty} {name}({", ".intercalate pdecl}) \{\n" ++
         s!"  return {name}__n(\"{name}\", {", ".intercalate ps});\n}\n")
     else ("MATHRI_IMPL", name, "")
-  let two := if ps.length = 2 then (if ity.isSome then "I2" else "2") else ""
+  let two := if ps.length = 2 then (if ity.isSome then "I2" else "2") else if ps.length = 3 then "3" else ""
   let ity' := match ity with | some i => s!"{i}, " | none => ""
   let retry := if rty == aty then s!"MATHRI_RM_RETRY{if fails then "N" else ""}{two}({st}, {rty}, {ity'}{name})"
     else s!"MATHRI_RM_RETRYR{if fails then "N" else ""}{two}({st}, {rty}, {aty}, {ity'}{name})"
@@ -1558,6 +1576,14 @@ def fn2 (f : Fn2) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (
 def fn2d (f : Fn2D) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn "double" f.name (params 2) f.body funs (tabs := tabs)
 
+/-- One `float name(float x, float y, float z)` definition. -/
+def fn3 (f : Fn3) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
+  defn "float" f.name (params 3) f.body funs (tabs := tabs)
+
+/-- One `double name(double x, double y, double z)` definition. -/
+def fn3d (f : Fn3D) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
+  defn "double" f.name (params 3) f.body funs (tabs := tabs)
+
 /-- One `float name(float x, int64_t n)` definition. -/
 def fn2n (f : Fn2N) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn "float" f.name Sig.int.params f.body funs (intArg := true) (tabs := tabs)
@@ -1566,13 +1592,18 @@ def fn2n (f : Fn2N) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String
 def fn2nd (f : Fn2ND) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn "double" f.name Sig.int.params f.body funs (intArg := true) (tabs := tabs)
 
-/-- One `mathri_f32_in name(float x)` definition: the interval `[lo, hi]`. -/
-def fn1i (f : Fn1I) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
-  defn "mathri_f32_in" f.name (params 1) f.body funs "float" (tabs := tabs)
+/-- One `mathri_f32_in name(float x)` definition: the interval `[lo, hi]`; or the pair `res`. -/
+def fn1i (f : Fn1I) (funs : Funs := #[]) (tabs : TabNames := {}) (res : String := "in") :
+    Except String (Printed × Funs) :=
+  defn s!"mathri_f32_{res}" f.name (params 1) f.body funs "float" (tabs := tabs)
 
 /-- One `mathri_f32_in name(float x, float y)` definition: the interval `[lo, hi]`. -/
 def fn2i (f : Fn2I) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn "mathri_f32_in" f.name (params 2) f.body funs "float" (tabs := tabs)
+
+/-- One `mathri_f32_in name(float x, float y, float z)` definition: the interval `[lo, hi]`. -/
+def fn3i (f : Fn3I) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
+  defn "mathri_f32_in" f.name (params 3) f.body funs "float" (tabs := tabs)
 
 /-- One `mathri_f32_in name(float x, int64_t n)` definition: the interval `[lo, hi]`. -/
 def fn2ni (f : Fn2NI) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
@@ -1586,8 +1617,9 @@ def fn2ndi (f : Fn2NDI) (funs : Funs := #[]) (tabs : TabNames := {}) : Except St
 def fn2di (f : Fn2DI) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
   defn "mathri_f64_in" f.name (params 2) f.body funs "double" (tabs := tabs)
 
-/-- One `mathri_f64_in name(double x)` definition: the interval `[lo, hi]`. -/
-def fn1di (f : Fn1DI) (funs : Funs := #[]) (tabs : TabNames := {}) : Except String (Printed × Funs) :=
-  defn "mathri_f64_in" f.name (params 1) f.body funs "double" (tabs := tabs)
+/-- One `mathri_f64_in name(double x)` definition: the interval `[lo, hi]`; or the pair `res`. -/
+def fn1di (f : Fn1DI) (funs : Funs := #[]) (tabs : TabNames := {}) (res : String := "in") :
+    Except String (Printed × Funs) :=
+  defn s!"mathri_f64_{res}" f.name (params 1) f.body funs "double" (tabs := tabs)
 
 end Mathri.Emit
