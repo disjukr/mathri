@@ -907,7 +907,7 @@ MATHRI_THUNKS64(cbrt, p17, cbrt_p15)
 MATHRI_THUNKS64(cbrt, p18, cbrt_p15)
 MATHRI_THUNKS64(cbrt, p19, cbrt_p15)
 MATHRI_THUNKS64(cbrt, p20, cbrt_p15)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS64(cbrt, p21, cbrt_p15)
 MATHRI_THUNKS64(cbrt, p22, cbrt_p15)
 MATHRI_THUNKS64(cbrt, p23, cbrt_p15)

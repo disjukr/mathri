@@ -824,17 +824,17 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_logf_p1_x16(mathri_f32x16 x) {
 
 /* The public names that run it. */
 #if MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNK32(logf, p1, logf_p1)
-MATHRI_THUNK32(logf, p2, logf_p1)
-MATHRI_THUNK32(logf, p3, logf_p1)
-MATHRI_THUNK32(logf, p4, logf_p1)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV32(logf, p1, logf_p1)
 MATHRI_THUNKV32(logf, p2, logf_p1)
 MATHRI_THUNKV32(logf, p3, logf_p1)
 MATHRI_THUNKV32(logf, p4, logf_p1)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNK32(logf, p1, logf_p1)
+MATHRI_THUNK32(logf, p2, logf_p1)
+MATHRI_THUNK32(logf, p3, logf_p1)
+MATHRI_THUNK32(logf, p4, logf_p1)
 #endif
 #endif
 #if !MATHRI_FMA

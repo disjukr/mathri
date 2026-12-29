@@ -146,12 +146,12 @@ With FMA the scalar `mathri_log10p1f_cr` runs the kernel `LK` of [logf.md](logf.
 * Outside round-to-nearest both run `mathri_log10p1f_cr`, and without FMA `mathri_log10p1f_p0`
   (`MATHRI_RM_ALT`; `Mathri.Log10p1.F32.CrAlt.log10p1f_p7_any`, `log10p1f_p17_any`, on `cr`'s
   axiom, and `p7NoFma_any`, `p17NoFma_any`, on none).
-* In scalar code on x86 without FMA the names from `p7` to `p16` run `mathri_log10p1f_p7_h2` (`Mathri.Log10p1.F32.P7.GenH2`), with the polynomial by Horner's scheme in `f²` ([log1pf.md](log1pf.md#mathri_log1pf_p16-mathri_log1pf_p6-fma-and-their-fma-free-variants)).
+* In scalar code without FMA, but on the Apple M4, the names from `p7` to `p16` run `mathri_log10p1f_p7_h2` (`Mathri.Log10p1.F32.P7.GenH2`), with the polynomial by Horner's scheme in `f²` ([log1pf.md](log1pf.md#mathri_log1pf_p16-mathri_log1pf_p6-fma-and-their-fma-free-variants)).
 * Theorems: `Mathri.Log10p1.F32.P17.Gen.p17`, `p17NoFma`, `Mathri.Log10p1.F32.P7.Gen.p7`,
   `p7NoFma`: `Log10p1Spec32 fn.run N`, with no axiom; `p17NoFma_any m` and the like:
   `Log10p1Spec32 (fn.runAlt log10p1f_p0.fn m) N`.
 
-With FMA the SPMD versions of `mathri_log10p1f_cr` and `mathri_log10p1f_p0`, and on x86 without FMA the scalar and the SPMD ones, run `mathri_log10p1f_cr_v` ([log1pf.md](log1pf.md#both-arms-of-the-kernel-cr_v)), `LK` with a second arm for `|x| < 2^-7`: correctly rounded in every mode, and faster there than the previous programs of both.
+With FMA the SPMD versions of `mathri_log10p1f_cr` and `mathri_log10p1f_p0`, and without FMA, but on the Apple M4, the scalar and the SPMD ones, run `mathri_log10p1f_cr_v` ([log1pf.md](log1pf.md#both-arms-of-the-kernel-cr_v)), `LK` with a second arm for `|x| < 2^-7`: correctly rounded in every mode, and faster there than the previous programs of both.
 
 ## Interval version
 

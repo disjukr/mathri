@@ -1,6 +1,6 @@
 # `mathri_asinh_*`, `mathri_acosh_*`, `mathri_atanh_*`: binary64 inverse hyperbolic functions
 
-Each function has its public names: `mathri_<f>_p0` (faithful, no axiom) and `mathri_<f>_cr` (correctly rounded under `Mathri.TMD.<f>_tmd`), the ladders in [`Mathri/Registry.lean`](../Mathri/Registry.lean), and an interval version `mathri_<f>_in` (see [Interval versions](#interval-versions)), from which `mathri_<f>_cr` takes the directed rounding modes. Between them are `mathri_<f>_p26` and, on the [half-angle kernel](#the-half-angle-kernel-p2-p3-and-p26), `mathri_atanh_p2`, `mathri_asinh_p3` and `mathri_acosh_p3` (within `2^N` ulp). Without FMA the ladder is `p0`, `p26` and `cr`, and on x86 `p1` in the SIMD versions of `atanh`, with programs of their own ([Without FMA](#without-fma)).
+Each function has its public names: `mathri_<f>_p0` (faithful, no axiom) and `mathri_<f>_cr` (correctly rounded under `Mathri.TMD.<f>_tmd`), the ladders in [`Mathri/Registry.lean`](../Mathri/Registry.lean), and an interval version `mathri_<f>_in` (see [Interval versions](#interval-versions)), from which `mathri_<f>_cr` takes the directed rounding modes. Between them are `mathri_<f>_p26` and, on the [half-angle kernel](#the-half-angle-kernel-p2-p3-and-p26), `mathri_atanh_p2`, `mathri_asinh_p3` and `mathri_acosh_p3` (within `2^N` ulp). Without FMA the ladder is `p0`, `p26` and `cr`, and, but on the Apple M4, `p1` in the SIMD versions of `atanh`, with programs of their own ([Without FMA](#without-fma)).
 
 ## Timings
 
@@ -336,7 +336,7 @@ The errors on the real numbers are in [`Mathri/Asinh/HalfReal.lean`](../Mathri/A
 
 In the lanes of tiny inputs next to others, the kernel runs on `0`: the square of a tiny number would underflow, which costs some 150 cycles on x86. A call is left for the special values and the last two binades of `asinh`.
 
-The root and the division of `asinh` and `acosh` follow each other, so `p3` has more latency than `p0`, and its public names in scalar code run `p0`. So do the scalar names of `atanh_p2`, but on x86, where its throughput is the higher by a quarter. In the SPMD versions, where `p0` gathers from its table, `p3` has the higher throughput. The SPMD versions of `mathri_acosh_p1` keep [their program](#p1-and-p26-on-the-logarithms-tables), which is faster than `p0` on large inputs.
+The root and the division of `asinh` and `acosh` follow each other, so `p3` has more latency than `p0`, and its public names in scalar code run `p0`. So do the scalar names of `atanh_p2` on the Apple M4; elsewhere they run their own program, whose throughput on x86 is the higher by a quarter. In the SPMD versions, where `p0` gathers from its table, `p3` has the higher throughput. The SPMD versions of `mathri_acosh_p1` keep [their program](#p1-and-p26-on-the-logarithms-tables), which is faster than `p0` on large inputs.
 
 On the cloud machine of [log.md](log.md#the-fast-path-of-cr) (Intel Xeon, 2.1 GHz, AVX-512, clang 18), TSC cycles, latency / throughput per element, the inputs of the timings above, with the programs these replaced (`p1` was the rung above `p0`):
 
@@ -537,7 +537,7 @@ On the cloud machine of [log.md](log.md#the-fast-path-of-cr), TSC cycles, latenc
 | `mathri_atanh_in_x4` | 96.3 / 21.4 | 164.1 / 40.5 |
 | `mathri_atanh_in_x8` | 138.0 / 17.0 | 294.6 / 34.6 |
 
-Built for AVX without FMA (`-march=ivybridge`) the gains are alike, but for `mathri_atanh_p0_x4` and `_x8`: 83.9 / 15.3 cycles against 76.5 / 12.0, and 119.0 / 12.3 against 109.8 / 11.1. On x86 the SIMD versions of `atanh_p0` therefore keep the kernel of `log2_p0` (`atanh_base2NoFma`), and those of `atanh_p1` their own (`ladderNoFmaX86`); elsewhere both run the new `p0`. `asinh_p1` and `acosh_p1` are work versions now: `p0` is faster (within 8% on AVX for `asinh_x4`), and so is it in scalar code for `atanh_p1`.
+Built for AVX without FMA (`-march=ivybridge`) the gains are alike, but for `mathri_atanh_p0_x4` and `_x8`: 83.9 / 15.3 cycles against 76.5 / 12.0, and 119.0 / 12.3 against 109.8 / 11.1. The SIMD versions of `atanh_p0` therefore keep the kernel of `log2_p0` (`atanh_base2NoFma`), and those of `atanh_p1` their own; on the Apple M4 both run the new `p0` (`ladderNoFmaM4`). `asinh_p1` and `acosh_p1` are work versions now: `p0` is faster (within 8% on AVX for `asinh_x4`), and so is it in scalar code for `atanh_p1`.
 
 #### The programs behind them
 
@@ -548,7 +548,7 @@ Without FMA the slow path of each function's `cr` is the same program as with FM
 
 They are correctly rounded under the same axioms.
 
-`p0` has FMA-free programs of its own behind the fast path, on x86 `atanh`'s SIMD versions in every case ([`Mathri/Asinh/F64/P0/NoFma.lean`](../Mathri/Asinh/F64/P0/NoFma.lean), faithful with no axiom: `asinhPNF_faithful`, `acoshPNF_faithful` and `atanhPNF_faithful` in `P0/NoFma/Spec.lean`). They keep the shells of `p0` (the tiny and special inputs, the sign, `atanh`'s halving) and replace the rest with `cr`'s fast path without Ziv's test:
+`p0` has FMA-free programs of its own behind the fast path, but on the Apple M4 `atanh`'s SIMD versions in every case ([`Mathri/Asinh/F64/P0/NoFma.lean`](../Mathri/Asinh/F64/P0/NoFma.lean), faithful with no axiom: `asinhPNF_faithful`, `acoshPNF_faithful` and `atanhPNF_faithful` in `P0/NoFma/Spec.lean`). They keep the shells of `p0` (the tiny and special inputs, the sign, `atanh`'s halving) and replace the rest with `cr`'s fast path without Ziv's test:
 
 * The argument `(c, X)` is `cr`'s FMA-free one (`asArgCR true`, `acCRArg true`, `atCRArg true`): `log X + c` within `2^-68·ℓ` of `ℓ = f(a)` (`atanh`: `2·artanh a`), `|c| ≤ ℓ/2^20`, `ℓ ∈ [2^-28, 750]`. For `a ≥ 2^1022` (`asinh`, `acosh`) the argument is `(LH, a)`: `log a + LH` is within `2^-60·ℓ` of `ℓ` (`asinh_huge_real`, `acosh_huge_real` in `P0/NoFma/Core.lean`).
 * The kernel (`lnPN` in `P0/NoFma/Kernel.lean`) is `log2_p0`'s FMA-free kernel (`Mathri.Log2.l64nKer`, [log2.md](log2.md#without-fma)), within `(1.1·2^-55 + 2^-80)·|log2 X|`, and the head and tail of `log`'s FMA-free product by `log 2` (`lnHeadD`): `rh = hi(h, 27)·LHa` exact, `d = l·LH + (h·LHb + (h - h1)·LHa)`, and the result `rh + RN(d + c)`.

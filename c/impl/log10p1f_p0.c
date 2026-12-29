@@ -7,7 +7,7 @@
 
 /* mathri_impl_log10p1f_p0: mathri_log10p1f_p0, within 2^0 ulp (work version with hardware FMA).
    Lean: Mathri.Log10p1.F32.Inst.log10p1f_p0
-   Without hardware FMA, its public names run it only on processors other than x86 (!MATHRI_X86).
+   Without hardware FMA, its public names run it only on the Apple M4 (MATHRI_M4).
    In every rounding mode, without the rounding-mode guard, Lean: Mathri.Log10p1.F32.Inst.log10p1f_p0_any */
 MATHRI_IMPL_ALT float mathri_impl_log10p1f_p0(float x) {
   MATHRI_FP_EXCEPT
@@ -382,7 +382,7 @@ MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_log10p1f_p0_x16(mathri_f32x16 x) {
 
 /* The public names that run it. */
 #if !MATHRI_FMA
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32(log10p1f, p0, log10p1f_p0)
 MATHRI_THUNK32(log10p1f, p1, log10p1f_p0)
 MATHRI_THUNK32(log10p1f, p2, log10p1f_p0)

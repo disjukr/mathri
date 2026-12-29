@@ -371,7 +371,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_cospif_p0_wide_x16(mathri_f32x16 x) {
 /* The public names that run it. */
 #if MATHRI_FMA
 MATHRI_THUNKV32(cospif, p0, cospif_p0_wide)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV32(cospif, p1, cospif_p0_wide)
 #endif
 #endif

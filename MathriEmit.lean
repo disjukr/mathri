@@ -62,7 +62,8 @@ only with FMA, and `mathri.h` declares it under the same condition. The manifest
 `MATHRI_IMPLS` also compiles `mathri_impls` (every program and SPMD version compiled, once) and
 `mathri_exports` (every public name and the program it runs).
 
-x86: `ladderX86` and `ladderNoFmaX86` take the place of the two ladders where `MATHRI_X86` holds. Only
+The Apple M4: `ladderM4` and `ladderNoFmaM4` take the place of the two ladders, which are chosen for
+x86-64 and serve every other processor, where `MATHRI_M4` holds. Only
 the choice behind the public names differs: a program that only one side runs is compiled on the
 other with `MATHRI_IMPLS` alone, for the tests.
 

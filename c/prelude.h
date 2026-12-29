@@ -358,7 +358,7 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
    L lanes: g(x) on those below b, f_xL__rn(x) on the others; it runs only the one that every lane
    takes, if any.
    MATHRI_RM_ENTRY_SWITCH(f, g, args) is for as many lanes as make one change of mode cost less than what
-   g, f__try or a program of the caller's mode, costs more than f__rn: it runs f__rn on AArch64, g elsewhere
+   g, f__try or a program of the caller's mode, costs more than f__rn: it runs f__rn on the Apple M4 (MATHRI_M4), g elsewhere
    (Mathri.Registry.Entries.switchLanesNoFma).
    MATHRI_RM_ALTDIR64(f, g, lo, b) is for a correctly rounded binary64 program that takes the
    directed modes from an interval version (MATHRI_RM_DIR below): where the word of |x| is in
@@ -633,7 +633,7 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_ALT64(f, g, b, x) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return MATHRI_RM_ALT64_IN(x, b) ? g(x) : f##__rn(x)
 #define MATHRI_RM_ENTRY_TRY(f, ...) if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return f##__try(__VA_ARGS__)
-#if defined(__aarch64__)
+#if MATHRI_M4
 #define MATHRI_RM_ENTRY_SWITCH(f, g, ...) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 1 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
 #else

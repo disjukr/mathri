@@ -608,7 +608,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_asinhf_cr_x16(mathri_f32x16 x) {
 /* The public names that run it. */
 MATHRI_THUNK32(asinhf, cr, asinhf_cr)
 #if MATHRI_FMA
-#if MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS32(asinhf, p0, asinhf_cr)
 MATHRI_THUNKS32(asinhf, p1, asinhf_cr)
 MATHRI_THUNKS32(asinhf, p2, asinhf_cr)

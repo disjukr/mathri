@@ -300,10 +300,10 @@ MATHRI_THUNKS32(tanpif, p6, tanpif_p0_row)
 MATHRI_THUNKS32(tanpif, p7, tanpif_p0_row)
 MATHRI_THUNKS32(tanpif, p8, tanpif_p0_row)
 MATHRI_THUNKS32(tanpif, p9, tanpif_p0_row)
-#if MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(tanpif, p3, tanpif_p0_row)
 #endif
-#if !MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS32(tanpif, p3, tanpif_p0_row)
 #endif
 #endif

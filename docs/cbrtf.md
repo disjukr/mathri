@@ -197,7 +197,7 @@ binary64 tiers use too ([cbrt.md](cbrt.md)). The rounding in a directed mode add
 two, hence `p2`; measured on every binary32, 0.525 ulp in round-to-nearest and 1.025 in the others. It is proved in
 every mode (`P2.Gen.any`), so the C has no guard. The other `x` run the program without FMA of `cr`, called cold.
 
-It serves the scalar names with FMA from `_p2` up, on x86 to `_p5`, and without FMA every SPMD version and the
+It serves the scalar names with FMA from `_p2` to `_p5`, on the M4 from `_p2` up, and without FMA every SPMD version and the
 scalar `_p2` to `_p10`.
 
 ## `mathri_cbrtf_p16`, `_p11`, `_p6`, `_p3`: a bit-trick seed
@@ -208,7 +208,7 @@ scalar `_p2` to `_p10`.
 mode (`Gen.any`, in `Mathri.Registry.anyModes32`), so the C runs without the guard in every mode. The bound is
 `ρ·2^24 + 2` ulp, `ρ` the relative error of the core: `ρ = 33/15625`, `321/4000000`, `3149/10^9`,
 `12581/10^11` for `k = 1..4`. With FMA they serve the SPMD versions, `p16` and `p3`
-(`p6` gained only 6–8% on `p3` there, on the M4 and Zen 5), and on x86 the scalar throughput, `p16` and `p6`. Without FMA
+(`p6` gained only 6–8% on `p3` there, on the M4 and Zen 5), and, but on the M4, the scalar names, `p16` and `p6`, for their throughput on x86. Without FMA
 `p16` and `p11` serve the scalar names; these variants (`…NoFma`) differ in the rounding-error bound `Es` only.
 
 The seed is a bit trick: with `ib` the word of `|x|` (as a binary64), `r = bits(0x553c71c71c71c71c -

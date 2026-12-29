@@ -570,7 +570,7 @@ MATHRI_THUNK32(atanhf, cr, atanhf_cr)
 #if MATHRI_FMA
 MATHRI_THUNKS32(atanhf, p0, atanhf_cr)
 MATHRI_THUNKS32(atanhf, p1, atanhf_cr)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(atanhf, p2, atanhf_cr)
 MATHRI_THUNKS32(atanhf, p3, atanhf_cr)
 MATHRI_THUNKS32(atanhf, p4, atanhf_cr)

@@ -1098,7 +1098,7 @@ MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_asin_cr_any_x8(mathri_f64x8 x) {
 /* The public names that run it. */
 MATHRI_THUNK64(asin, cr, asin_cr)
 #if !MATHRI_FMA
-#if MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKV64(asin, p0, asin_cr)
 MATHRI_THUNKV64(asin, p1, asin_cr)
 #endif

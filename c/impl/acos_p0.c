@@ -1154,12 +1154,12 @@ MATHRI_THUNKS64(acos, p17, acos_p0)
 MATHRI_THUNKS64(acos, p18, acos_p0)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKS64(acos, p0, acos_p0)
-MATHRI_THUNKS64(acos, p1, acos_p0)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK64(acos, p0, acos_p0)
 MATHRI_THUNK64(acos, p1, acos_p0)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKS64(acos, p0, acos_p0)
+MATHRI_THUNKS64(acos, p1, acos_p0)
 #endif
 #endif

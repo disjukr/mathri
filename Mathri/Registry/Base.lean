@@ -61,8 +61,10 @@ measurements, with FMA and without: what no rung runs, being no faster than a mo
 program, or what a program falls back on outside round-to-nearest. A name may be a rung's in one of
 the FMA and FMA-free ladders and a work version's in the other.
 
-- `ladderX86` and `ladderNoFmaX86` are what x86 runs in their place, by default the same. A program
-  that pays only on x86 is in these alone, so that the other two hold only what is faster on the M4.
+- The two are chosen for x86-64, whose performance most processors resemble more than the M4's.
+  `ladderM4` and `ladderNoFmaM4` are what the Apple M4 (`MATHRI_M4`) runs in their place, by default
+  the same: the exceptions, for a program that pays only on one of the two. The M4 always has FMA;
+  `ladderNoFmaM4` is for the tests and timings of the FMA-free programs there (`MATHRI_NO_FMA`).
 - Every program of `ladderNoFma` and `workNoFma`, and its SPMD program, has no FMA.
 - A program without FMA that runs on both kinds of targets is listed in both lists.
 - The same name in both lists means the same promise (the name says the family and the accuracy):
@@ -84,8 +86,8 @@ structure Fam where
   F : Family Fn
   ladder : List (Rung F)
   ladderNoFma : List (Rung F)
-  ladderX86 : List (Rung F) := ladder
-  ladderNoFmaX86 : List (Rung F) := ladderNoFma
+  ladderM4 : List (Rung F) := ladder
+  ladderNoFmaM4 : List (Rung F) := ladderNoFma
   work : List (Rung F) := []
   workNoFma : List (Rung F) := []
   /-- The least `N` of the public names `mathri_<func>_pN`, for a family without `cr` whose most
@@ -103,8 +105,8 @@ def Fam.progsOf (φ : Fam) (l : List (Rung φ.F)) : List (Rung φ.F) :=
 /-- The programs on every input that a target with hardware FMA (`fma`) or without has: its ladder,
 then its work versions. -/
 def Fam.runs (φ : Fam) (fma : Bool) : List (Rung φ.F) :=
-  φ.progsOf (if fma then φ.ladder ++ φ.ladderX86 ++ φ.work
-    else φ.ladderNoFma ++ φ.ladderNoFmaX86 ++ φ.workNoFma)
+  φ.progsOf (if fma then φ.ladder ++ φ.ladderM4 ++ φ.work
+    else φ.ladderNoFma ++ φ.ladderNoFmaM4 ++ φ.workNoFma)
 
 /-- A rung from a certified program. -/
 def prog {C Fn : Type} {F : Family Fn} (mk : C → Impl F) (c : C) : Rung F := { impl := mk c }
@@ -167,7 +169,7 @@ structure Entries where
   tryDirs : List TryDir := []
   tryDirsNoFma : List TryDir := []
   /-- The FMA-free programs whose SPMD versions, on this many lanes or more, change the rounding mode on
-  AArch64 in place of running the program of the caller's mode: one change, shared by the lanes, costs less
+  the Apple M4 (`MATHRI_M4`) in place of running the program of the caller's mode: one change, shared by the lanes, costs less
   there than what that program costs more. By C name, without `mathri_`. -/
   switchLanesNoFma : List (String × Nat) := []
 

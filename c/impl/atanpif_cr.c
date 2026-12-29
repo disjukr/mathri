@@ -747,7 +747,7 @@ MATHRI_THUNK32(atanpif, p9, atanpif_cr)
 MATHRI_THUNK32(atanpif, p10, atanpif_cr)
 MATHRI_THUNK32(atanpif, p11, atanpif_cr)
 MATHRI_THUNK32(atanpif, p12, atanpif_cr)
-#if MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS32(atanpif, p13, atanpif_cr)
 MATHRI_THUNKS32(atanpif, p14, atanpif_cr)
 MATHRI_THUNKS32(atanpif, p15, atanpif_cr)

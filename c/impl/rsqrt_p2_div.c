@@ -274,7 +274,7 @@ MATHRI_THUNKV64(rsqrt, p39, rsqrt_p2_div)
 MATHRI_THUNKV64(rsqrt, p40, rsqrt_p2_div)
 MATHRI_THUNKV64(rsqrt, p41, rsqrt_p2_div)
 MATHRI_THUNKV64(rsqrt, p42, rsqrt_p2_div)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV64(rsqrt, p43, rsqrt_p2_div)
 MATHRI_THUNKV64(rsqrt, p44, rsqrt_p2_div)
 MATHRI_THUNKV64(rsqrt, p45, rsqrt_p2_div)

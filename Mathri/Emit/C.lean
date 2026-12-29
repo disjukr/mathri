@@ -1389,14 +1389,15 @@ def fmaMacro : String := "#if (defined(__FMA__) || defined(__ARM_FEATURE_FMA)) &
 #endif
 "
 
-/-- `MATHRI_X86`: whether the public names run the programs chosen for x86 (`Registry.Fam.ladderX86`);
-for `mathri.h`. `-DMATHRI_X86=1` tests that choice on another target, `-DMATHRI_X86=0` the other one
-on x86. -/
-def x86Macro : String := "#ifndef MATHRI_X86
-#if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
-#define MATHRI_X86 1
+/-- `MATHRI_M4`: whether the public names run the programs chosen for the Apple M4
+(`Registry.Fam.ladderM4`), not those chosen for x86-64, the default everywhere else; for `mathri.h`.
+`-DMATHRI_M4=0` tests the default choice on an Apple processor, `-DMATHRI_M4=1` the M4's elsewhere
+(e.g. on Linux in a virtual machine on the M4). -/
+def m4Macro : String := "#ifndef MATHRI_M4
+#if defined(__APPLE__) && defined(__aarch64__)
+#define MATHRI_M4 1
 #else
-#define MATHRI_X86 0
+#define MATHRI_M4 0
 #endif
 #endif
 "

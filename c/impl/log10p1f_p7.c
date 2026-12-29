@@ -959,19 +959,7 @@ MATHRI_THUNKV32(log10p1f, p15, log10p1f_p7)
 MATHRI_THUNKV32(log10p1f, p16, log10p1f_p7)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKV32(log10p1f, p7, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p8, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p9, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p10, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p11, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p12, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p13, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p14, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p15, log10p1f_p7)
-MATHRI_THUNKV32(log10p1f, p16, log10p1f_p7)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32(log10p1f, p7, log10p1f_p7)
 MATHRI_THUNK32(log10p1f, p8, log10p1f_p7)
 MATHRI_THUNK32(log10p1f, p9, log10p1f_p7)
@@ -982,5 +970,17 @@ MATHRI_THUNK32(log10p1f, p13, log10p1f_p7)
 MATHRI_THUNK32(log10p1f, p14, log10p1f_p7)
 MATHRI_THUNK32(log10p1f, p15, log10p1f_p7)
 MATHRI_THUNK32(log10p1f, p16, log10p1f_p7)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKV32(log10p1f, p7, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p8, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p9, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p10, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p11, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p12, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p13, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p14, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p15, log10p1f_p7)
+MATHRI_THUNKV32(log10p1f, p16, log10p1f_p7)
 #endif
 #endif

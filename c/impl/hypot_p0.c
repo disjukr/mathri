@@ -1142,7 +1142,7 @@ MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_hypot_p0_any_x8(mathri_f64x8 x, mathri_
 /* The public names that run it. */
 MATHRI_THUNKV64_2(hypot, p0, hypot_p0)
 #if !MATHRI_FMA
-#if MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKV64_2(hypot, p1, hypot_p0)
 MATHRI_THUNKV64_2(hypot, p2, hypot_p0)
 MATHRI_THUNKV64_2(hypot, p3, hypot_p0)

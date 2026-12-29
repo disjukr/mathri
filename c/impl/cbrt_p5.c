@@ -514,7 +514,7 @@ MATHRI_THUNKV64(cbrt, p8, cbrt_p5)
 MATHRI_THUNKV64(cbrt, p9, cbrt_p5)
 MATHRI_THUNKV64(cbrt, p10, cbrt_p5)
 MATHRI_THUNKV64(cbrt, p11, cbrt_p5)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV64(cbrt, p12, cbrt_p5)
 MATHRI_THUNKV64(cbrt, p13, cbrt_p5)
 MATHRI_THUNKV64(cbrt, p14, cbrt_p5)

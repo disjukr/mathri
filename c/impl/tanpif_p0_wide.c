@@ -456,7 +456,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanpif_p0_wide_x16(mathri_f32x16 x) {
 MATHRI_THUNKV32(tanpif, p0, tanpif_p0_wide)
 MATHRI_THUNKV32(tanpif, p1, tanpif_p0_wide)
 MATHRI_THUNKV32(tanpif, p2, tanpif_p0_wide)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV32(tanpif, p3, tanpif_p0_wide)
 #endif
 #endif

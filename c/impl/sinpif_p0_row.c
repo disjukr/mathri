@@ -281,10 +281,10 @@ MATHRI_THUNKS32(sinpif, p8, sinpif_p0_row)
 MATHRI_THUNKS32(sinpif, p9, sinpif_p0_row)
 MATHRI_THUNKS32(sinpif, p10, sinpif_p0_row)
 MATHRI_THUNKS32(sinpif, p11, sinpif_p0_row)
-#if MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(sinpif, p1, sinpif_p0_row)
 #endif
-#if !MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS32(sinpif, p1, sinpif_p0_row)
 #endif
 #endif

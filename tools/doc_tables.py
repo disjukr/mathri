@@ -98,7 +98,7 @@ class Library:
     def __init__(self, root):
         self.table = {}     # program -> 'mathri', 'mathri-special' or 'mathri-complex'
         self.function = {}  # program -> its function
-        self.exports = {}   # (fma, x86) -> {(function, accuracy, lanes): program}
+        self.exports = {}   # (fma, m4) -> {(function, accuracy, lanes): program}
         for table, d in ('mathri', 'c'), ('mathri-special', 'c/special'):
             with open(os.path.join(root, d, 'impls.c')) as f:
                 lines = f.read().split('\n')
@@ -107,8 +107,8 @@ class Library:
                     self.table[m[1]] = table
                     self.function[m[1]] = m[2]
             for fma in True, False:
-                for x86 in True, False:
-                    self.exports.setdefault((fma, x86), {}).update(self._exports(d, lines, fma, x86))
+                for m4 in True, False:
+                    self.exports.setdefault((fma, m4), {}).update(self._exports(d, lines, fma, m4))
         with open(os.path.join(root, 'c', 'mathri_complex.h')) as f:
             for b, a, f_ in re.findall(r'^MATHRI_CGRID(32|64)_(p[en]\d+k?)\(MATHRI_CDECL\w+, (\w+)\)', f.read(), re.M):
                 p = f'mathri_{f_}_{a}'
@@ -119,9 +119,9 @@ class Library:
                         e[f_, re.sub(r'\d+', str(n), a), 1] = p
 
     @staticmethod
-    def _exports(d, lines, fma, x86):
+    def _exports(d, lines, fma, m4):
         runs, on, table = {}, [], False
-        known = {'#if MATHRI_FMA': fma, '#if !MATHRI_FMA': not fma, '#if MATHRI_X86': x86, '#if !MATHRI_X86': not x86,
+        known = {'#if MATHRI_FMA': fma, '#if !MATHRI_FMA': not fma, '#if MATHRI_M4': m4, '#if !MATHRI_M4': not m4,
                  '#ifdef MATHRI_VEC256': True, '#ifdef MATHRI_VEC512': True}
         for line in lines:
             line = line.strip()
@@ -170,7 +170,7 @@ def names(c, archs):
     for arch in sorted(archs):
         for fma in True, False:
             by = {}
-            for (f, a, lanes), p in c.exports[fma, arch.startswith('x86') or '-x86' in arch].items():
+            for (f, a, lanes), p in c.exports[fma, arch.endswith('-m4')].items():
                 by.setdefault((f, lanes, p), []).append(a)
             rows = [(arch, 'yes' if fma else 'no', f, ranges(a), str(lanes), p) for (f, lanes, p), a in by.items()]
             out += sorted(rows, key=lambda r: (natural(r[2]), int(r[4]), natural(r[3])))
@@ -253,7 +253,7 @@ class Data:
                     self.mathri[p, fma == 'yes', dom, mode] = (float(lat), float(thr))
                     self.function[p] = f
         self.sets = {(f, dom): s for f, dom, s in read(root, 'domains')}
-        self.runs = Library(root).exports[True, False]  # with FMA, not x86
+        self.runs = Library(root).exports[True, True]  # with FMA, on the M4
 
     def domain(self, f, dom):
         return self.sets.get((f, dom), '') if dom == 'typical' else 'All (log-uniform)'

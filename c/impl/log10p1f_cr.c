@@ -4,7 +4,7 @@
 /* mathri_impl_log10p1f_cr: mathri_log10p1f_cr, correctly rounded.
    Lean: Mathri.Log10p1.F32.CR.LK.Gen.cr (axiom: Mathri.TMD.log10p1f_cell)
    Without hardware FMA: an FMA-free program, Lean: Mathri.Log10p1.F32.Inst.log10p1f_cr (axiom: Mathri.TMD.log10p1f_cell)
-   Without hardware FMA, its public names run it only on processors other than x86 (!MATHRI_X86).
+   Without hardware FMA, its public names run it only on the Apple M4 (MATHRI_M4).
    In the directed rounding modes: correctly rounded in that mode, by the same program without the rounding-mode guard (with hardware FMA), Lean: Mathri.Log10p1.F32.CR.LK.Gen.spec
    Without hardware FMA, in the directed rounding modes: correctly rounded in that mode, by the same program without the rounding-mode guard, Lean: Mathri.Log10p1.F32.Inst.log10p1f_spec */
 #if MATHRI_FMA
@@ -777,7 +777,7 @@ MATHRI_THUNKS32(log10p1f, p15, log10p1f_cr)
 MATHRI_THUNKS32(log10p1f, p16, log10p1f_cr)
 #endif
 #if !MATHRI_FMA
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32(log10p1f, cr, log10p1f_cr)
 #endif
 #endif

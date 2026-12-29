@@ -155,7 +155,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_log2p1f_cr_ker
 /* mathri_impl_log2p1f_cr: mathri_log2p1f_cr, correctly rounded.
    Lean: Mathri.Log2p1.F32.CR.LK.Gen.cr (axiom: Mathri.TMD.log2p1f_cell)
    Without hardware FMA: an FMA-free program, Lean: Mathri.Log2p1.F32.CR.Gen.cr (axiom: Mathri.TMD.log2p1f_cell)
-   Without hardware FMA, its public names run it only on processors other than x86 (!MATHRI_X86).
+   Without hardware FMA, its public names run it only on the Apple M4 (MATHRI_M4).
    In the directed rounding modes: correctly rounded in that mode, by the same program without the rounding-mode guard (with hardware FMA), Lean: Mathri.Log2p1.F32.CR.LK.Gen.spec
    Without hardware FMA, in the directed rounding modes: correctly rounded in that mode, by the same program without the rounding-mode guard, Lean: Mathri.Log2p1.F32.CR.Gen.spec */
 #if MATHRI_FMA
@@ -739,7 +739,7 @@ MATHRI_THUNKS32(log2p1f, p2, log2p1f_cr)
 MATHRI_THUNKS32(log2p1f, p3, log2p1f_cr)
 MATHRI_THUNKS32(log2p1f, p4, log2p1f_cr)
 MATHRI_THUNKS32(log2p1f, p5, log2p1f_cr)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(log2p1f, p6, log2p1f_cr)
 MATHRI_THUNKS32(log2p1f, p7, log2p1f_cr)
 MATHRI_THUNKS32(log2p1f, p8, log2p1f_cr)
@@ -753,7 +753,7 @@ MATHRI_THUNKS32(log2p1f, p15, log2p1f_cr)
 #endif
 #endif
 #if !MATHRI_FMA
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32(log2p1f, cr, log2p1f_cr)
 #endif
 #endif

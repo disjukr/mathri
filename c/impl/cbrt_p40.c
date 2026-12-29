@@ -961,21 +961,7 @@ MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_cbrt_p40_any_x8(mathri_f64x8 x) {
 
 /* The public names that run it. */
 #if MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNK64(cbrt, p40, cbrt_p40)
-MATHRI_THUNK64(cbrt, p41, cbrt_p40)
-MATHRI_THUNK64(cbrt, p42, cbrt_p40)
-MATHRI_THUNK64(cbrt, p43, cbrt_p40)
-MATHRI_THUNK64(cbrt, p44, cbrt_p40)
-MATHRI_THUNK64(cbrt, p45, cbrt_p40)
-MATHRI_THUNK64(cbrt, p46, cbrt_p40)
-MATHRI_THUNK64(cbrt, p47, cbrt_p40)
-MATHRI_THUNK64(cbrt, p48, cbrt_p40)
-MATHRI_THUNK64(cbrt, p49, cbrt_p40)
-MATHRI_THUNK64(cbrt, p50, cbrt_p40)
-MATHRI_THUNK64(cbrt, p51, cbrt_p40)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV64(cbrt, p40, cbrt_p40)
 MATHRI_THUNKV64(cbrt, p41, cbrt_p40)
 MATHRI_THUNKV64(cbrt, p42, cbrt_p40)
@@ -988,6 +974,20 @@ MATHRI_THUNKV64(cbrt, p48, cbrt_p40)
 MATHRI_THUNKV64(cbrt, p49, cbrt_p40)
 MATHRI_THUNKV64(cbrt, p50, cbrt_p40)
 MATHRI_THUNKV64(cbrt, p51, cbrt_p40)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNK64(cbrt, p40, cbrt_p40)
+MATHRI_THUNK64(cbrt, p41, cbrt_p40)
+MATHRI_THUNK64(cbrt, p42, cbrt_p40)
+MATHRI_THUNK64(cbrt, p43, cbrt_p40)
+MATHRI_THUNK64(cbrt, p44, cbrt_p40)
+MATHRI_THUNK64(cbrt, p45, cbrt_p40)
+MATHRI_THUNK64(cbrt, p46, cbrt_p40)
+MATHRI_THUNK64(cbrt, p47, cbrt_p40)
+MATHRI_THUNK64(cbrt, p48, cbrt_p40)
+MATHRI_THUNK64(cbrt, p49, cbrt_p40)
+MATHRI_THUNK64(cbrt, p50, cbrt_p40)
+MATHRI_THUNK64(cbrt, p51, cbrt_p40)
 #endif
 #endif
 #if !MATHRI_FMA

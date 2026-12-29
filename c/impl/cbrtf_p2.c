@@ -417,7 +417,7 @@ MATHRI_THUNK32(cbrtf, p2, cbrtf_p2)
 MATHRI_THUNKS32(cbrtf, p3, cbrtf_p2)
 MATHRI_THUNKS32(cbrtf, p4, cbrtf_p2)
 MATHRI_THUNKS32(cbrtf, p5, cbrtf_p2)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(cbrtf, p6, cbrtf_p2)
 MATHRI_THUNKS32(cbrtf, p7, cbrtf_p2)
 MATHRI_THUNKS32(cbrtf, p8, cbrtf_p2)

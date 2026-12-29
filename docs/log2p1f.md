@@ -82,7 +82,7 @@ arithmetic, with `C = RN(log2 2) = 1` and the polynomial fitted to `log2(1 + f)/
   every special input, `|x| < 2^-24` and `|x| ≥ 2^23` to `p0`. The polynomials and their checks:
   `tools/synth_log1p_pn32.py 2 Mathri.Log2p1.F32` (`P6/Data.lean`, `P16/Data.lean`), `φ = 1/654214`
   (degree 6) and `1/275` (degree 2).
-* In scalar code on x86 the names from `p6` to `p15` run `mathri_log2p1f_p6_h2` (`Mathri.Log2p1.F32.P6.GenH2`), with the polynomial by Horner's scheme in `f²` ([log1pf.md](log1pf.md#mathri_log1pf_p16-mathri_log1pf_p6-fma-and-their-fma-free-variants)).
+* In scalar code, but on the Apple M4, the names from `p6` to `p15` run `mathri_log2p1f_p6_h2` (`Mathri.Log2p1.F32.P6.GenH2`), with the polynomial by Horner's scheme in `f²` ([log1pf.md](log1pf.md#mathri_log1pf_p16-mathri_log1pf_p6-fma-and-their-fma-free-variants)).
 * Outside round-to-nearest both run `mathri_log2p1f_cr`, and without FMA the FMA-free
   `mathri_log2p1f_p0` (`MATHRI_RM_ALT`; `Mathri.Log2p1.F32.CrAlt.log2p1f_p6_any`, `log2p1f_p16_any`,
   on `cr`'s axiom, and `p6NoFma_any`, `p16NoFma_any`, on none).
@@ -165,7 +165,7 @@ round-to-nearest. `Mathri.Log2p1.F32.P0.Gen.any m` and `noFma_any m` give
 
 With FMA the scalar `mathri_log2p1f_cr` runs the kernel `LK` of [logf.md](logf.md#the-fast-path-with-fma), with the table of `log2f`, at `v = 1 + x` in binary64 for `|x| ≥ 2^-7`, `-1 < x < ∞`: `v` rounds once, which moves the logarithm by at most `2^-51` (`Mathri/Log/F32/CR/LK/OnePlus.lean`). Where its two ends round apart, and for every other input, it runs the program above as a cold function. Inputs below `2^-7` go there because the bracket `2^-38` is absolute and too wide for a small result. `Mathri.Log2p1.F32.CR.LK.Gen.spec` proves it correctly rounded in every mode, under the same axiom.
 
-With FMA the SPMD versions of `mathri_log2p1f_cr` and `mathri_log2p1f_p0`, and on x86 without FMA the scalar and the SPMD ones, run `mathri_log2p1f_cr_v` ([log1pf.md](log1pf.md#both-arms-of-the-kernel-cr_v)), `LK` with a second arm for `|x| < 2^-7`: correctly rounded in every mode, and faster there than the previous programs of both.
+With FMA the SPMD versions of `mathri_log2p1f_cr` and `mathri_log2p1f_p0`, and without FMA, but on the Apple M4, the scalar and the SPMD ones, run `mathri_log2p1f_cr_v` ([log1pf.md](log1pf.md#both-arms-of-the-kernel-cr_v)), `LK` with a second arm for `|x| < 2^-7`: correctly rounded in every mode, and faster there than the previous programs of both.
 
 ### `mathri_log2p1f_in`
 

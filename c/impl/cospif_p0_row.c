@@ -208,10 +208,10 @@ MATHRI_THUNKS32(cospif, p8, cospif_p0_row)
 MATHRI_THUNKS32(cospif, p9, cospif_p0_row)
 MATHRI_THUNKS32(cospif, p10, cospif_p0_row)
 MATHRI_THUNKS32(cospif, p11, cospif_p0_row)
-#if MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(cospif, p1, cospif_p0_row)
 #endif
-#if !MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS32(cospif, p1, cospif_p0_row)
 #endif
 #endif

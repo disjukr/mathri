@@ -25,8 +25,8 @@ abbrev Code := Funs → Except String (Printed × Funs)
 inductive When | any | fma | nofma
   deriving BEq
 
-/-- The processors a line holds on: all, x86 alone (`MATHRI_X86`), or all but x86. -/
-inductive Arch | any | x86 | other
+/-- The processors a line holds on: all, the Apple M4 alone (`MATHRI_M4`), or all but it. -/
+inductive Arch | any | m4 | other
   deriving BEq
 
 /-- A program as printed. -/
@@ -1425,9 +1425,9 @@ def targets {Fn : Type} (F : Family Fn) (minP : Nat) (ladder : List (Registry.Ru
     (a, (ladder.find? fun r => decide (r.accuracy.le a)).map fun r =>
       (F.progs.name r.impl.fn, F.progs.name (r.vimpl.getD r.impl).fn))
 
-/-- `a` on x86, `b` elsewhere, `a` alone when they agree. -/
+/-- `a` on the M4, `b` elsewhere, `a` alone when they agree. -/
 def perArch (a b : String) : String :=
-  if a == b then a else "#if MATHRI_X86\n" ++ a ++ "#else\n" ++ b ++ "#endif\n"
+  if a == b then a else "#if MATHRI_M4\n" ++ a ++ "#else\n" ++ b ++ "#endif\n"
 
 /-- A family's public names and the programs behind them. -/
 structure Disp where
@@ -1438,8 +1438,8 @@ structure Disp where
   /-- The accuracy, the programs with hardware FMA and those without (`none`: the family exists
   only with FMA), each as the program of scalar code and that of the SPMD versions. -/
   rows : List (Acc × (String × String) × Option (String × String))
-  /-- The same on x86 (`Registry.Fam.ladderX86`, `ladderNoFmaX86`). -/
-  rowsX86 : List (Acc × (String × String) × Option (String × String))
+  /-- The same on the M4 (`Registry.Fam.ladderM4`, `ladderNoFmaM4`). -/
+  rowsM4 : List (Acc × (String × String) × Option (String × String))
   /-- No `mathri_<func>_cr`, and why (`Family.noCR`). -/
   noCR : Option String := none
   /-- The `N` of the first `mathri_<func>_pN` (`Registry.Fam.minP`). -/
@@ -1481,18 +1481,18 @@ def disp (φ : Registry.Fam) : Except String Disp := do
   let F := φ.F
   if φ.condK && F.noCR.isNone then throw s!"{F.name}: `condK` for a family with `cr`"
   let rows ← dispRows F φ.minP φ.ladder φ.ladderNoFma ""
-  let rowsX86 ← dispRows F φ.minP φ.ladderX86 φ.ladderNoFmaX86 " on x86"
-  if rows.any (·.2.2.isNone) != rowsX86.any (·.2.2.isNone) then
-    throw s!"{F.name}: public names without FMA on x86 or elsewhere, not on both"
+  let rowsM4 ← dispRows F φ.minP φ.ladderM4 φ.ladderNoFmaM4 " on the M4"
+  if rows.any (·.2.2.isNone) != rowsM4.any (·.2.2.isNone) then
+    throw s!"{F.name}: public names without FMA on the M4 or elsewhere, not on both"
   -- the FMA-free programs have no FMA (`progOf` checks the work versions too)
-  for m in φ.ladderNoFma ++ φ.ladderNoFmaX86 ++ φ.workNoFma do
+  for m in φ.ladderNoFma ++ φ.ladderNoFmaM4 ++ φ.workNoFma do
     for q in m.progs do
       for i in [some q.impl, q.spmd].filterMap id do
         if F.progs.hasFma i.fn then
           throw s!"{F.progs.name i.fn}: in the FMA-free ladder of {F.name}, with an FMA"
   return { func := F.name, is64 := F.progs.is64, sig := sigOf F,
            doc := F.doc, noCR := F.noCR, minP := φ.minP, condK := φ.condK,
-           rows, rowsX86 }
+           rows, rowsM4 }
 
 /-- A family's programs by name, in the order of the C: those of its ladder and work versions with
 FMA, each with the entry of the same name in the FMA-free ones, if any, then those of the FMA-free
@@ -1500,8 +1500,8 @@ ones alone; before them, whether the first and the second are work versions (ali
 one). A name is once in each list. -/
 def pairs (φ : Registry.Fam) :
     Except String (List (Bool × Bool × Option (Registry.Rung φ.F) × Option (Registry.Rung φ.F))) := do
-  let lad := φ.ladder ++ φ.ladderX86
-  let ladNf := φ.ladderNoFma ++ φ.ladderNoFmaX86
+  let lad := φ.ladder ++ φ.ladderM4
+  let ladNf := φ.ladderNoFma ++ φ.ladderNoFmaM4
   let k := φ.F.progs
   if φ.ladder.isEmpty && !φ.ladderNoFma.isEmpty then
     throw s!"{φ.F.name}: an FMA-free ladder without a ladder"
@@ -1655,8 +1655,8 @@ def guardWhen (w : When) (ls : String) : String :=
 def guardArch (a : Arch) (ls : String) : String :=
   if ls.isEmpty then "" else match a with
   | .any => ls
-  | .x86 => "#if MATHRI_X86\n" ++ ls ++ "#endif\n"
-  | .other => "#if !MATHRI_X86\n" ++ ls ++ "#endif\n"
+  | .m4 => "#if MATHRI_M4\n" ++ ls ++ "#endif\n"
+  | .other => "#if !MATHRI_M4\n" ++ ls ++ "#endif\n"
 
 /-- The other names of a family (`mathri_<alias>_<a>` beside `mathri_<func>_<a>`, and `_in`): the
 same programs under the name C23 also gives the function. -/
@@ -1670,14 +1670,14 @@ declarations, `exports.txt` lines and `mathri_exports` rows. -/
 def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → Bool) :
     Array (String × When × Arch × String) × String × String × String := Id.run do
   let only := d.rows.any (·.2.2.isNone)
-  let split := (d.rows ++ d.rowsX86).any fun (_, t, u) => t.1 != t.2 || u.any fun u => u.1 != u.2
+  let split := (d.rows ++ d.rowsM4).any fun (_, t, u) => t.1 != t.2 || u.any fun u => u.1 != u.2
   let b := bitsOf d.is64
   let tag := if only then "fma" else "any"
   let short (t : String) := (t.drop 7).toString
   let mut defs : Array (String × When × Arch × String) := #[]
   let mut lines := ""
   let mut rows := ""
-  for ((a, t, u), (_, tx, ux)) in d.rows.zip d.rowsX86 do
+  for ((a, t, u), (_, tm, um)) in d.rows.zip d.rowsM4 do
     let call (m t : String) := s!"{m}{b}({d.func}, {accName a d.condK}, {short t})\n"
     let call' (m t : String) := s!"{m}({d.func}, {accName a d.condK}, {short t})\n"
     let thunk (t k : String) := s!"MATHRI_THUNK{if fails t then "N" else ""}{k}{b}{d.sig.sfx}"
@@ -1686,19 +1686,19 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
     let place1 (w : When) (c : Arch) (st : String × String) : Array (String × When × Arch × String) :=
       if st.1 == st.2 then #[(st.1, w, c, call' (thunk st.1 "") st.1)]
       else #[(st.1, w, c, call' (thunk st.1 "S") st.1), (st.2, w, c, call' (thunk st.2 "V") st.2)]
-    -- `st` on every processor but x86, `sx` there
-    let place (w : When) (st sx : String × String) : Array (String × When × Arch × String) :=
-      if st == sx then place1 w .any st else place1 w .x86 sx ++ place1 w .other st
+    -- `st` on every processor but the M4, `sm` there
+    let place (w : When) (st sm : String × String) : Array (String × When × Arch × String) :=
+      if st == sm then place1 w .any st else place1 w .m4 sm ++ place1 w .other st
     let exportOf (st : String × String) : String :=
       if st.1 == st.2 then call "MATHRI_EXPORT" st.1
       else call "MATHRI_EXPORTS" st.1 ++ call "MATHRI_EXPORTV" st.2
     defs := match u with
       | some u =>
-        let ux := ux.getD u
-        if u == t && ux == tx then defs ++ place .any t tx
-        else defs ++ place .fma t tx ++ place .nofma u ux
-      | none => defs ++ place .fma t tx
-    rows := rows ++ perArch (perFma (exportOf tx) (exportOf (ux.getD tx)))
+        let um := um.getD u
+        if u == t && um == tm then defs ++ place .any t tm
+        else defs ++ place .fma t tm ++ place .nofma u um
+      | none => defs ++ place .fma t tm
+    rows := rows ++ perArch (perFma (exportOf tm) (exportOf (um.getD tm)))
       (perFma (exportOf t) (exportOf (u.getD t)))
     let n := exportName d.func a d.condK
     lines := lines ++ s!"{n} {tag}\n"
@@ -1706,8 +1706,8 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
       lines := lines ++ s!"{n}_x{L} {tag}\n"
   let fmaRows := d.rows.map fun (a, t, _) => (a, t)
   let nfRows := d.rows.map fun (a, t, u) => (a, u.getD t)
-  let fmaX86 := d.rowsX86.map fun (a, t, _) => (a, t)
-  let nfX86 := d.rowsX86.map fun (a, t, u) => (a, u.getD t)
+  let fmaM4 := d.rowsM4.map fun (a, t, _) => (a, t)
+  let nfM4 := d.rowsM4.map fun (a, t, u) => (a, u.getD t)
   let doc := s!"/* {d.func}: {d.doc}
    {ranges d.func fmaRows (thm true) d.condK}." ++
     (if only then "\n   Only with hardware FMA (MATHRI_FMA)."
@@ -1715,9 +1715,9 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
      else if fmaRows == nfRows &&
          fmaRows.all fun (_, s, v) => thm true s == thm false s && thm true v == thm false v then ""
      else s!"\n   Without hardware FMA: {ranges d.func nfRows (thm false) d.condK}.") ++
-    (if fmaX86 == fmaRows then "" else s!"\n   On x86: {ranges d.func fmaX86 (thm true) d.condK}.") ++
-    (if only || nfX86 == nfRows then ""
-     else s!"\n   On x86 without hardware FMA: {ranges d.func nfX86 (thm false) d.condK}.") ++
+    (if fmaM4 == fmaRows then "" else s!"\n   On the Apple M4: {ranges d.func fmaM4 (thm true) d.condK}.") ++
+    (if only || nfM4 == nfRows then ""
+     else s!"\n   On the Apple M4 without hardware FMA: {ranges d.func nfM4 (thm false) d.condK}.") ++
     (match d.noCR with | some w => s!"\n   No mathri_{d.func}_cr: {w}" | none => "") ++
     (if d.minP == 0 then "" else s!"\n   The names start at mathri_{d.func}_p{d.minP}{if d.condK then "k" else ""}: no program is proved more accurate.") ++
     s!"\n   The versions _x{"/_x".intercalate ((lanesOf d.is64).map toString)} run {if split then "their own programs, where named, else the same programs" else "the same programs"} lane by lane. */\n"
@@ -1786,7 +1786,7 @@ typedef struct {
 } mathri_impl;
 #define MATHRI_IMPL_WORK 1u   /* kept for tests and measurements: no public name runs it */
 #define MATHRI_IMPL_NOFMA 2u  /* the FMA-free variant, compiled for a target without FMA */
-#define MATHRI_IMPL_OFF 4u    /* public names run it only where MATHRI_X86 is the other way */
+#define MATHRI_IMPL_OFF 4u    /* public names run it only where MATHRI_M4 is the other way */
 typedef struct {
   const char *name;     /* the public name, without _xL */
   const char *impl;     /* the program it runs (mathri_impl.name) */
@@ -1807,8 +1807,8 @@ def implRows (p : Prog) : String := Id.run do
       (if nofma then ["MATHRI_IMPL_NOFMA"] else []) ++
       match if half then p.narch else p.arch with
       | .any => []
-      | .x86 => ["(MATHRI_X86 ? 0u : MATHRI_IMPL_OFF)"]
-      | .other => ["(MATHRI_X86 ? MATHRI_IMPL_OFF : 0u)"]
+      | .m4 => ["(MATHRI_M4 ? 0u : MATHRI_IMPL_OFF)"]
+      | .other => ["(MATHRI_M4 ? MATHRI_IMPL_OFF : 0u)"]
     if ws.isEmpty then "0u" else " | ".intercalate ws
   let ax := match p.axiom_ with | some a => cstr a | none => "0"
   let m := match p.M with
@@ -1920,12 +1920,12 @@ def check : IO (Option Checked) := do
         -- the processors with a public name that runs it
         let runs (l : List (Registry.Rung φ.F)) := (φ.progsOf l).any fun r =>
           φ.F.progs.name r.impl.fn == p.name
-        let archOf (l lx : List (Registry.Rung φ.F)) : Arch := match runs l, runs lx with
+        let archOf (l lm : List (Registry.Rung φ.F)) : Arch := match runs l, runs lm with
           | true, false => .other
-          | false, true => .x86
+          | false, true => .m4
           | _, _ => .any
-        let a := archOf φ.ladder φ.ladderX86
-        let na := archOf φ.ladderNoFma φ.ladderNoFmaX86
+        let a := archOf φ.ladder φ.ladderM4
+        let na := archOf φ.ladderNoFma φ.ladderNoFmaM4
         progs := progs.push <| match p.when with
           | .any => { p with arch := a, narch := na }
           | .fma => { p with arch := a, narch := a }
@@ -2119,8 +2119,8 @@ def emit (base : System.FilePath) : IO UInt32 := do
          | .nofma => "\n   Only without hardware FMA (!MATHRI_FMA)."
          | .any => "") ++
       (let one (a : Arch) (w : String) : String := match a with
-        | .x86 => s!"\n   {w} public names run it only on x86 (MATHRI_X86)."
-        | .other => s!"\n   {w} public names run it only on processors other than x86 (!MATHRI_X86)."
+        | .m4 => s!"\n   {w} public names run it only on the Apple M4 (MATHRI_M4)."
+        | .other => s!"\n   {w} public names run it only on processors other than the Apple M4 (!MATHRI_M4)."
         | .any => ""
        if p.arch == p.narch then one p.arch "Its"
        else one p.arch "With hardware FMA, its" ++ one p.narch "Without hardware FMA, its") ++
@@ -2210,7 +2210,7 @@ def emit (base : System.FilePath) : IO UInt32 := do
   -- families are printed, so that `tools/merge_emit.py` need not join them
   let more := [Sig.three, .intl].filter fun s => Lib.name == some "special" || disps.any (·.sig == s)
   let hdr := genLine ++ Lib.doc ++ s!"#ifndef {guard}_H\n#define {guard}_H\n\n" ++
-    (if Lib.name.isNone then fmaMacro ++ x86Macro ++ implsMacro ++ Vec.headerTypes ++ Vec.inTypes
+    (if Lib.name.isNone then fmaMacro ++ m4Macro ++ implsMacro ++ Vec.headerTypes ++ Vec.inTypes
      else "#include \"mathri.h\"\n") ++
     (if Lib.name == some "special" || progs.any (·.sincos.isSome) then "\n" ++ Vec.sincosTypes else "") ++
     "\n#ifdef __cplusplus\nextern \"C\" {\n#endif\n\n" ++ declMacros noCR more ++ "\n" ++ decls ++
@@ -2250,7 +2250,7 @@ def emit (base : System.FilePath) : IO UInt32 := do
   for f in funs do
     if pl.get? f.name == some (.own f.name) && ownPath f == "shared/fail.c" then
       IO.eprintln s!"{f.name}: its file would be the hand-written {ownPath f}"; return 1
-  let split := disps.any fun d => (d.rows ++ d.rowsX86).any fun (_, t, u) => t.1 != t.2 || u.any fun u => u.1 != u.2
+  let split := disps.any fun d => (d.rows ++ d.rowsM4).any fun (_, t, u) => t.1 != t.2 || u.any fun u => u.1 != u.2
   let internal := genLine ++ s!"#ifndef {guard}_INTERNAL_H\n#define {guard}_INTERNAL_H\n\n" ++
     (if Lib.name.isNone then
       "#include \"mathri.h\"\n#include \"tables.h\"\n#include \"prelude.h\"\n" ++ Vec.prelude
@@ -2278,7 +2278,7 @@ def emit (base : System.FilePath) : IO UInt32 := do
     let th := if mine.isEmpty then "" else
       "\n/* The public names that run it. */\n" ++
       String.join ([When.any, .fma, .nofma].map fun w => guardWhen w <|
-        String.join ([Arch.any, .x86, .other].map fun a => guardArch a <|
+        String.join ([Arch.any, .m4, .other].map fun a => guardArch a <|
           String.join (mine.toList.filterMap fun (_, w', a', l) =>
             if w' == w && a' == a then some l else none)))
     let body := unitHead funs theirs pl (.prog p.name) refs "../" ++ "\n" ++ text ++ th
@@ -2287,7 +2287,7 @@ def emit (base : System.FilePath) : IO UInt32 := do
     let fallback := (altRefs ++ altNfRefs).any (·.alt.name == p.name)
     -- where a public name runs it: a condition of the preprocessor (none: everywhere)
     let cond (w : Bool) (a : Arch) : String := if w then "0" else match a with
-      | .any => "1" | .x86 => "MATHRI_X86" | .other => "!MATHRI_X86"
+      | .any => "1" | .m4 => "MATHRI_M4" | .other => "!MATHRI_M4"
     let (c, nc) := (cond p.work p.arch, cond p.nwork p.narch)
     let (wo, wc) := if fallback || (c == "1" && nc == "1") then ("", "")
       else if c == "0" && nc == "0" then ("#if MATHRI_IMPLS\n", "#endif\n")

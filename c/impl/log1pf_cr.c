@@ -654,7 +654,7 @@ MATHRI_THUNKS32(logp1f, p2, log1pf_cr)
 MATHRI_THUNKS32(logp1f, p3, log1pf_cr)
 MATHRI_THUNKS32(logp1f, p4, log1pf_cr)
 MATHRI_THUNKS32(logp1f, p5, log1pf_cr)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(log1pf, p6, log1pf_cr)
 MATHRI_THUNKS32(log1pf, p7, log1pf_cr)
 MATHRI_THUNKS32(log1pf, p8, log1pf_cr)
@@ -678,12 +678,12 @@ MATHRI_THUNKS32(logp1f, p15, log1pf_cr)
 #endif
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKS32(log1pf, cr, log1pf_cr)
-MATHRI_THUNKS32(logp1f, cr, log1pf_cr)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32(log1pf, cr, log1pf_cr)
 MATHRI_THUNK32(logp1f, cr, log1pf_cr)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKS32(log1pf, cr, log1pf_cr)
+MATHRI_THUNKS32(logp1f, cr, log1pf_cr)
 #endif
 #endif

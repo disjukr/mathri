@@ -617,16 +617,16 @@ MATHRI_THUNKS32(atanhf, p12, atanhf_p0)
 MATHRI_THUNKS32(atanhf, p13, atanhf_p0)
 MATHRI_THUNKS32(atanhf, p14, atanhf_p0)
 MATHRI_THUNKS32(atanhf, p15, atanhf_p0)
-#if MATHRI_X86
-MATHRI_THUNK32(atanhf, p2, atanhf_p0)
-MATHRI_THUNK32(atanhf, p3, atanhf_p0)
-MATHRI_THUNK32(atanhf, p4, atanhf_p0)
-MATHRI_THUNK32(atanhf, p5, atanhf_p0)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(atanhf, p2, atanhf_p0)
 MATHRI_THUNKS32(atanhf, p3, atanhf_p0)
 MATHRI_THUNKS32(atanhf, p4, atanhf_p0)
 MATHRI_THUNKS32(atanhf, p5, atanhf_p0)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNK32(atanhf, p2, atanhf_p0)
+MATHRI_THUNK32(atanhf, p3, atanhf_p0)
+MATHRI_THUNK32(atanhf, p4, atanhf_p0)
+MATHRI_THUNK32(atanhf, p5, atanhf_p0)
 #endif
 #endif

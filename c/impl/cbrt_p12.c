@@ -509,14 +509,14 @@ MATHRI_THUNKV64(cbrt, p17, cbrt_p12)
 MATHRI_THUNKV64(cbrt, p18, cbrt_p12)
 MATHRI_THUNKV64(cbrt, p19, cbrt_p12)
 MATHRI_THUNKV64(cbrt, p20, cbrt_p12)
-#if MATHRI_X86
-MATHRI_THUNKV64(cbrt, p12, cbrt_p12)
-MATHRI_THUNKV64(cbrt, p13, cbrt_p12)
-MATHRI_THUNKV64(cbrt, p14, cbrt_p12)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV64(cbrt, p21, cbrt_p12)
 MATHRI_THUNKV64(cbrt, p22, cbrt_p12)
 MATHRI_THUNKV64(cbrt, p23, cbrt_p12)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKV64(cbrt, p12, cbrt_p12)
+MATHRI_THUNKV64(cbrt, p13, cbrt_p12)
+MATHRI_THUNKV64(cbrt, p14, cbrt_p12)
 #endif
 #endif

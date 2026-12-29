@@ -231,7 +231,7 @@ called cold.
 
 It serves every name up to `_p44`. The names from `_p45` on run `mathri_hypot_p45`, which has one path for finite arguments of any
 size: faster than `mathri_hypot_p1` on log-uniform arguments. On arguments near 1 it is slower, except in the
-eight lanes of AVX-512, whose square roots are slow. On x86 without FMA `mathri_hypot_p0` serves the SPMD versions
+eight lanes of AVX-512, whose square roots are slow. Without FMA, but on the Apple M4, `mathri_hypot_p0` serves the SPMD versions
 of `_p1` to `_p44`, since without AVX2 GCC compares the lanes of two range tests one by one.
 
 ### Interval version

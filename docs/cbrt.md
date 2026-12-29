@@ -256,8 +256,8 @@ polynomial: `∛x = g·(1 + W) = g·(1 + lam)·(1 + V)`, with `(1 + W)³` within
 `(1 + p(t))³` against `1 + t` by `interval`: within `10·2^-31`, `62·2^-43` and `12·2^-58`. Cubes near `1` that
 close make the values as close, by a third (`Mathri.Cbrt.near_of_cube`), and `tabFn_spec` adds the roundings.
 
-With FMA they serve the scalar names: on the M4 every one, on x86 `_p0` to `_p20` and `_p24` to `_p30`, as
-the seed below keeps a better throughput there for the others. Without FMA they serve every name but the scalar
+With FMA they serve the scalar names: `_p0` to `_p20` and `_p24` to `_p30`, as
+the seed below keeps a better throughput on x86 for the others, and on the M4 every one. Without FMA they serve every name but the scalar
 `_p40` and above. The SPMD versions with FMA keep the seed, which gathers no table.
 
 ## `mathri_cbrt_p40`, `_p31`, `_p21`, `_p12`, `_p5`: a bit-trick seed

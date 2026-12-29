@@ -581,7 +581,7 @@ MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_log2f_cr_x16(mathri_f32x16 x) {
 MATHRI_THUNK32(log2f, cr, log2f_cr)
 MATHRI_THUNK32(log2f, p0, log2f_cr)
 #if MATHRI_FMA
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(log2f, p1, log2f_cr)
 MATHRI_THUNKS32(log2f, p2, log2f_cr)
 MATHRI_THUNKS32(log2f, p3, log2f_cr)

@@ -551,7 +551,7 @@ MATHRI_THUNKS32(acoshf, p12, acoshf_p0)
 MATHRI_THUNKS32(acoshf, p13, acoshf_p0)
 MATHRI_THUNKS32(acoshf, p14, acoshf_p0)
 MATHRI_THUNKS32(acoshf, p15, acoshf_p0)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(acoshf, p16, acoshf_p0)
 MATHRI_THUNKS32(acoshf, p17, acoshf_p0)
 MATHRI_THUNKS32(acoshf, p18, acoshf_p0)

@@ -248,7 +248,7 @@ On the cloud machine of [log.md](log.md#the-fast-path-of-cr) (Intel Xeon, 2.1 GH
 
 On inputs uniform in the exponent over the whole domain the arms in line replace calls made lane by lane: `mathri_atanhf_p2_x16` takes 1.0 cycle an element where it took 19.5.
 
-`p6` of `asinhf` and `atanhf` and `asinhf_p2` are work versions with FMA since. The SPMD versions of `mathri_acoshf_p6` keep its program, which over the whole range is a little faster than `p3`, and those of `mathri_acoshf_p2` theirs, which has less latency than `p0`. In scalar code `mathri_asinhf_cr` and `mathri_acoshf_cr` are faster than `p3`, and the public names run them (on the M4, `asinhf_p0`). The scalar names from `atanhf_p2` to `p15` run `p2` on x86 and `mathri_atanhf_cr` elsewhere.
+`p6` of `asinhf` and `atanhf` and `asinhf_p2` are work versions with FMA since. The SPMD versions of `mathri_acoshf_p6` keep its program, which over the whole range is a little faster than `p3`, and those of `mathri_acoshf_p2` theirs, which has less latency than `p0`. In scalar code `mathri_asinhf_cr` and `mathri_acoshf_cr` are faster than `p3`, and the public names run them (on the M4, `asinhf_p0`). The scalar names from `atanhf_p2` to `p15` run `p2`, on the M4 `mathri_atanhf_cr`.
 
 ### Within 4 ulp, on `logf`'s kernel
 

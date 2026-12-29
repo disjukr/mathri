@@ -631,7 +631,7 @@ MATHRI_THUNK32(logp1f, p2, log1pf_p0)
 MATHRI_THUNK32(logp1f, p3, log1pf_p0)
 MATHRI_THUNK32(logp1f, p4, log1pf_p0)
 MATHRI_THUNK32(logp1f, p5, log1pf_p0)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(log1pf, p6, log1pf_p0)
 MATHRI_THUNKS32(log1pf, p7, log1pf_p0)
 MATHRI_THUNKS32(log1pf, p8, log1pf_p0)

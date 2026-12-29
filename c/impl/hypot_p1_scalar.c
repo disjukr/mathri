@@ -1009,7 +1009,7 @@ MATHRI_THUNKS64_2(hypot, p43, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p44, hypot_p1_scalar)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS64_2(hypot, p1, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p2, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p3, hypot_p1_scalar)
@@ -1055,7 +1055,7 @@ MATHRI_THUNKS64_2(hypot, p42, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p43, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p44, hypot_p1_scalar)
 #endif
-#if !MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS64_2(hypot, p1, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p2, hypot_p1_scalar)
 MATHRI_THUNKS64_2(hypot, p3, hypot_p1_scalar)

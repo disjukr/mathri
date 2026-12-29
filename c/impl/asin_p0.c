@@ -1020,12 +1020,12 @@ MATHRI_THUNK64(asin, p0, asin_p0)
 MATHRI_THUNK64(asin, p1, asin_p0)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKS64(asin, p0, asin_p0)
-MATHRI_THUNKS64(asin, p1, asin_p0)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK64(asin, p0, asin_p0)
 MATHRI_THUNK64(asin, p1, asin_p0)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKS64(asin, p0, asin_p0)
+MATHRI_THUNKS64(asin, p1, asin_p0)
 #endif
 #endif

@@ -608,11 +608,11 @@ MATHRI_THUNKS32(coshf, p19, coshf_p0_tab)
 MATHRI_THUNKS32(coshf, p20, coshf_p0_tab)
 MATHRI_THUNKS32(coshf, p21, coshf_p0_tab)
 MATHRI_THUNKS32(coshf, p22, coshf_p0_tab)
-#if MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(coshf, p0, coshf_p0_tab)
 MATHRI_THUNKS32(coshf, p1, coshf_p0_tab)
 #endif
-#if !MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKS32(coshf, p0, coshf_p0_tab)
 MATHRI_THUNKS32(coshf, p1, coshf_p0_tab)
 #endif

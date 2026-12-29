@@ -542,7 +542,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_coshf_p0_x16(mathri_f32x16 x) {
 #if !MATHRI_FMA
 MATHRI_THUNK32(coshf, p0, coshf_p0)
 MATHRI_THUNK32(coshf, p1, coshf_p0)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS32(coshf, p2, coshf_p0)
 MATHRI_THUNKS32(coshf, p3, coshf_p0)
 MATHRI_THUNKS32(coshf, p4, coshf_p0)

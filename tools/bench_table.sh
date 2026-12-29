@@ -15,7 +15,7 @@
 # by commas (`=j0`: just the function j0); "" for all.
 # OUTDIR/progress.log tells which run is going; the raw runs are kept as OUTDIR/<config>.run<i>.txt (with the
 # times in ns too); the libraries and binaries are deleted at the end unless KEEP=1. CC (default cc) is the
-# compiler, XCFLAGS more flags (e.g. -mcpu=apple-m1 on Linux, the tuning of macOS' Clang); JOBS limits make -j
+# compiler, XCFLAGS more flags (e.g. -mcpu=apple-m1 -DMATHRI_M4=1 on Linux on an M4, the tuning of macOS' Clang and the M4's programs); JOBS limits make -j
 # (e.g. JOBS=3 in a VM whose memory an unlimited -j exhausts).
 #
 # The libs builds time the system's libm and those of the libraries of tools/bench_libs.sh that are in

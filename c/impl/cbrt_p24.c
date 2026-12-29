@@ -971,7 +971,7 @@ MATHRI_THUNKS64(cbrt, p27, cbrt_p24)
 MATHRI_THUNKS64(cbrt, p28, cbrt_p24)
 MATHRI_THUNKS64(cbrt, p29, cbrt_p24)
 MATHRI_THUNKS64(cbrt, p30, cbrt_p24)
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKS64(cbrt, p31, cbrt_p24)
 MATHRI_THUNKS64(cbrt, p32, cbrt_p24)
 MATHRI_THUNKS64(cbrt, p33, cbrt_p24)

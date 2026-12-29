@@ -106,7 +106,7 @@ Four programs (`Mathri.Registry.hypotf`):
 | `_cr`, `_p0` | `mathri_hypotf_cr` | `Mathri.Hypot.F32.hfFastFn_spec`; without FMA `Mathri.Hypot.F32.hypotfCR_spec` |
 | `_p1` … `_p19` | `mathri_hypotf_cr`; SPMD `mathri_hypotf_p1` | `Mathri.Hypot.F32.p1Fn_spec` |
 | `_p20` … `_p22` | `mathri_hypotf_p20` | `Mathri.Hypot.F32.hypotfP20_spec` |
-| `_p20` … `_p22`, SPMD on x86 without FMA | `mathri_hypotf_p20_d` | `Mathri.Hypot.F32.P20.D.hypotfP20_spec` |
+| `_p20` … `_p22`, SPMD without FMA, not on the Apple M4 | `mathri_hypotf_p20_d` | `Mathri.Hypot.F32.P20.D.hypotfP20_spec` |
 
 `mathri_hypotf_cr` has a variant with FMA (below) and one without, which give the same bits; the others use no FMA.
 
@@ -205,7 +205,7 @@ This program has no fast path of its own: the exact test is a handful of operati
 
 `coarse_spec` (`Mathri/Hypot/F32/Coarse.lean`) turns this into a bound of 2<sup>20</sup> ulp, since `2^24·(1/25 + 2^-20) + 2 < 2^20`, and handles the overflow: where the last addition gives `+∞`, `h` is near enough to the largest finite value for `+∞` to be within the bound.
 
-`mathri_hypotf_p20_d` (`P20/DLine.lean`, `P20/DSpec.lean`) computes the same line in binary64 from comparisons of floats, for the SPMD versions on x86 without FMA, where the comparisons of words are slow (above).
+`mathri_hypotf_p20_d` (`P20/DLine.lean`, `P20/DSpec.lean`) computes the same line in binary64 from comparisons of floats, for the SPMD versions without FMA but on the Apple M4: on x86 the comparisons of words are slow (above).
 
 ### No program within 2<sup>16</sup> ulp
 

@@ -488,19 +488,7 @@ MATHRI_THUNKV32(atanf, p21, atanf_p13)
 MATHRI_THUNKV32(atanf, p22, atanf_p13)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKV32(atanf, p13, atanf_p13)
-MATHRI_THUNKV32(atanf, p14, atanf_p13)
-MATHRI_THUNKV32(atanf, p15, atanf_p13)
-MATHRI_THUNKV32(atanf, p16, atanf_p13)
-MATHRI_THUNKV32(atanf, p17, atanf_p13)
-MATHRI_THUNKV32(atanf, p18, atanf_p13)
-MATHRI_THUNKV32(atanf, p19, atanf_p13)
-MATHRI_THUNKV32(atanf, p20, atanf_p13)
-MATHRI_THUNKV32(atanf, p21, atanf_p13)
-MATHRI_THUNKV32(atanf, p22, atanf_p13)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32(atanf, p13, atanf_p13)
 MATHRI_THUNK32(atanf, p14, atanf_p13)
 MATHRI_THUNK32(atanf, p15, atanf_p13)
@@ -511,5 +499,17 @@ MATHRI_THUNK32(atanf, p19, atanf_p13)
 MATHRI_THUNK32(atanf, p20, atanf_p13)
 MATHRI_THUNK32(atanf, p21, atanf_p13)
 MATHRI_THUNK32(atanf, p22, atanf_p13)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKV32(atanf, p13, atanf_p13)
+MATHRI_THUNKV32(atanf, p14, atanf_p13)
+MATHRI_THUNKV32(atanf, p15, atanf_p13)
+MATHRI_THUNKV32(atanf, p16, atanf_p13)
+MATHRI_THUNKV32(atanf, p17, atanf_p13)
+MATHRI_THUNKV32(atanf, p18, atanf_p13)
+MATHRI_THUNKV32(atanf, p19, atanf_p13)
+MATHRI_THUNKV32(atanf, p20, atanf_p13)
+MATHRI_THUNKV32(atanf, p21, atanf_p13)
+MATHRI_THUNKV32(atanf, p22, atanf_p13)
 #endif
 #endif

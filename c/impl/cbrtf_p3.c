@@ -172,7 +172,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_cbrtf_p3_x16(mathri_f32x16 x) {
 MATHRI_THUNKV32(cbrtf, p3, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p4, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p5, cbrtf_p3)
-#if MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNKV32(cbrtf, p6, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p7, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p8, cbrtf_p3)
@@ -184,7 +184,7 @@ MATHRI_THUNKV32(cbrtf, p13, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p14, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p15, cbrtf_p3)
 #endif
-#if !MATHRI_X86
+#if !MATHRI_M4
 MATHRI_THUNKV32(cbrtf, p6, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p7, cbrtf_p3)
 MATHRI_THUNKV32(cbrtf, p8, cbrtf_p3)

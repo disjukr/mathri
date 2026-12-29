@@ -74,7 +74,8 @@ around the timing only.
 Mathri is built from `c/` with `-O3 -DMATHRI_IMPLS=1` (`c/Makefile` adds `-std=c99 -ffp-contract=off
 -fno-math-errno`), once with FMA and once with `-DMATHRI_NO_FMA`, and `tests/bench_table.c` with
 `-O3 -std=gnu99 -ffp-contract=off -fno-math-errno`, all with Apple clang 21.0.0 (clang-2100.3.34.2) on
-macOS 27.0.1, whose default target is `-mcpu=apple-m1`. A Mathri cell of `docs/` gives the program with
+macOS 27.0.1, whose default target is `-mcpu=apple-m1`. The public names run the programs chosen for the M4
+(`MATHRI_M4`), not those of other processors. A Mathri cell of `docs/` gives the program with
 FMA and, in parentheses, its FMA-free variant (— where that build has no such program); the tables of
 functions give the FMA build alone, in round-to-nearest. The timings of Cephes, Metallic and pxfm were taken
 on 2026-12-27, those of Mathri on 2026-12-27 and 2026-12-28 (the programs changed since), those of the other libraries on 2026-12-26; those of the 95 special functions

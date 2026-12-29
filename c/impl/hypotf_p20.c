@@ -287,14 +287,14 @@ MATHRI_THUNK32_2(hypotf, p21, hypotf_p20)
 MATHRI_THUNK32_2(hypotf, p22, hypotf_p20)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKS32_2(hypotf, p20, hypotf_p20)
-MATHRI_THUNKS32_2(hypotf, p21, hypotf_p20)
-MATHRI_THUNKS32_2(hypotf, p22, hypotf_p20)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32_2(hypotf, p20, hypotf_p20)
 MATHRI_THUNK32_2(hypotf, p21, hypotf_p20)
 MATHRI_THUNK32_2(hypotf, p22, hypotf_p20)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKS32_2(hypotf, p20, hypotf_p20)
+MATHRI_THUNKS32_2(hypotf, p21, hypotf_p20)
+MATHRI_THUNKS32_2(hypotf, p22, hypotf_p20)
 #endif
 #endif

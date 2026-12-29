@@ -1104,18 +1104,18 @@ MATHRI_THUNKS32_2(powf, p12, powf_p7)
 MATHRI_THUNKS32_2(powf, p13, powf_p7)
 #endif
 #if !MATHRI_FMA
-#if MATHRI_X86
-MATHRI_THUNKS32_2(powf, p9, powf_p7)
-MATHRI_THUNKS32_2(powf, p10, powf_p7)
-MATHRI_THUNKS32_2(powf, p11, powf_p7)
-MATHRI_THUNKS32_2(powf, p12, powf_p7)
-MATHRI_THUNKS32_2(powf, p13, powf_p7)
-#endif
-#if !MATHRI_X86
+#if MATHRI_M4
 MATHRI_THUNK32_2(powf, p9, powf_p7)
 MATHRI_THUNK32_2(powf, p10, powf_p7)
 MATHRI_THUNK32_2(powf, p11, powf_p7)
 MATHRI_THUNK32_2(powf, p12, powf_p7)
 MATHRI_THUNK32_2(powf, p13, powf_p7)
+#endif
+#if !MATHRI_M4
+MATHRI_THUNKS32_2(powf, p9, powf_p7)
+MATHRI_THUNKS32_2(powf, p10, powf_p7)
+MATHRI_THUNKS32_2(powf, p11, powf_p7)
+MATHRI_THUNKS32_2(powf, p12, powf_p7)
+MATHRI_THUNKS32_2(powf, p13, powf_p7)
 #endif
 #endif
