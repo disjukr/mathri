@@ -23,7 +23,7 @@ open Mathri.IR FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
 /-- The body of a binary64 program, as a C function `name`, on `a`. -/
 def callD (name : String) (f : Fn1D) {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f64 :=
-  .call (ps := [.f64]) name .dontCare f.body (.tcons a .tnil)
+  .call (ps := [.f64]) name .dontCare f.body (.tcons a .tnil) (params := ["x"])
 
 theorem callD_eval (name : String) (f : Fn1D) {Γ : List Ty} (a : Exp Γ .f64) (ρ : Env Γ) :
     (callD name f a).eval ρ = f.run (a.eval ρ) := rfl
