@@ -194,6 +194,29 @@ public import Mathri.Sinh.F32.IN.Inst
 public import Mathri.Sinh.F32.IN.InstRN
 public import Mathri.Sinh.F32.Inst
 public import Mathri.Sinh.F64.CR.TanhQuickData
+public import Mathri.Special.BesselJ.F64.Data
+public import Mathri.Special.Beta.F64.Data
+public import Mathri.Special.Digamma.F64.Data
+public import Mathri.Special.BesselIn.F32.Data
+public import Mathri.Special.BetaincReg.F32.RgF
+public import Mathri.Special.BesselIn.F64.Data
+public import Mathri.Special.BesselJ.F32.Data
+public import Mathri.Special.BesselK.F32.Data
+public import Mathri.Special.BesselK.F64.Data
+public import Mathri.Special.Dilog.F64.Data
+public import Mathri.Special.Fresnel.F64.Data
+public import Mathri.Special.GammaInc.F64.Data
+public import Mathri.Special.Expint.F64.Table
+public import Mathri.Special.Jincpi.F64.Data
+public import Mathri.Special.Shi.F64.Table
+public import Mathri.Special.Chi.F64.Table
+public import Mathri.Special.Si.F64.Table
+public import Mathri.Special.Ci.F64.Table
+public import Mathri.Special.Lambertw0.F64.Data
+public import Mathri.Special.Rcbrt.Data
+public import Mathri.Special.Trigamma.F64.Data
+public import Mathri.Special.RiemannZeta.F32.Data
+public import Mathri.Special.RiemannZeta.F64.Data
 public import Mathri.Tan.F32.CR.CellPoly.Data
 public import Mathri.Tan.F32.CR.CellPoly.HashData
 public import Mathri.Tan.F32.CR.RowData
@@ -430,7 +453,59 @@ def cbrtTables : List (String × List Nat) :=
   -- G[128i+j] = cbrt(2^i/R[j]) as binary64 words, i < 3
   tab "cbrt_scale" Mathri.Cbrt.Data.G ++
   -- pairs (G[n] = cbrt(2^i/R[j]) rounded, relative rest lam), binary64 words
-  tab "cbrt_d6_scale" Mathri.Cbrt.F64.D6Data.T
+  tab "cbrt_d6_scale" Mathri.Cbrt.F64.D6Data.T ++
+  -- pairs (h[n] = cbrt(R[j]/2^i) rounded, relative rest lam), n = 128i+j, binary64 words, for rcbrt
+  tab "rcbrt_scale" Mathri.Special.Rcbrt.Data.T ++
+  -- ζ(c + h) around each even integer c, for riemann_zetaf and riemann_zeta
+  tab "riemann_zetaf" Mathri.Special.RiemannZeta.F32.Data.tab ++
+  tab "riemann_zeta" Mathri.Special.RiemannZeta.F64.tab ++
+  -- the rows of digamma, trigamma, and of beta and lbeta
+  tab "digamma_rows" Mathri.Special.Digamma.F64.Data.T ++
+  tab "trigamma_rows" Mathri.Special.Trigamma.F64.Data.T ++
+  tab "beta_rows" Mathri.Special.Beta.F64.Data.T ++
+  -- the rows of lambertw0 and lambertwm1
+  tab "lambertw0_row" Mathri.Special.Lambertw0.F64.Data.T0 ++
+  tab "lambertwm1_row" Mathri.Special.Lambertw0.F64.Data.T1 ++
+  -- the rows of dilog, fresnel_s and fresnel_c
+  tab "dilog_rows" Mathri.Special.Dilog.F64.Data.T ++
+  tab "fresnel_s_rows" Mathri.Special.Fresnel.F64.Data.TS ++
+  tab "fresnel_c_rows" Mathri.Special.Fresnel.F64.Data.TC ++
+  -- the rows of the exponential, hyperbolic and trigonometric integrals; expint and expint_e1 share theirs
+  tab "expint_rows" Mathri.Special.Expint.F64.Table.T ++
+  tab "shi_rows" Mathri.Special.Shi.F64.Table.lo ++
+  tab "shi_hi_rows" Mathri.Special.Shi.F64.Table.hi ++
+  tab "chi_rows" Mathri.Special.Chi.F64.Table.lo ++
+  tab "chi_hi_rows" Mathri.Special.Chi.F64.Table.hi ++
+  tab "si_rows" Mathri.Special.Si.F64.Table.T ++
+  tab "ci_rows" Mathri.Special.Ci.F64.Table.T ++
+  -- the rows of the modified Bessel functions; k0ef and k1ef use those of k0f and k1f
+  tab "betainc_rgamma" Mathri.Special.BetaincReg.F32.rgTab ++
+  tab "gammainc_rows_a" Mathri.Special.GammaInc.F64.Data.A ++
+  tab "gammainc_rows_b" Mathri.Special.GammaInc.F64.Data.B ++
+  tab "gammainc_rows_c" Mathri.Special.GammaInc.F64.Data.C ++
+  tab "gammainc_row_q" Mathri.Special.GammaInc.F64.Data.cR ++
+  tab "gammainc_row_p" Mathri.Special.GammaInc.F64.Data.fR ++
+  tab "j0_rows" Mathri.Special.BesselJ.F64.Data.J0T ++
+  tab "j1_rows" Mathri.Special.BesselJ.F64.Data.J1T ++
+  tab "y0_rows" Mathri.Special.BesselJ.F64.Data.Y0T ++
+  tab "y1_rows" Mathri.Special.BesselJ.F64.Data.Y1T ++
+  tab "jincpi_rows" Mathri.Special.Jincpi.F64.Data.T ++
+  tab "i0ef_rows" Mathri.Special.BesselIn.F32.Data.T0 ++
+  tab "i1ef_rows" Mathri.Special.BesselIn.F32.Data.T1 ++
+  tab "i2f_rows" Mathri.Special.BesselIn.F32.Data.T2 ++
+  tab "i0_rows" Mathri.Special.BesselIn.F64.Data.T0 ++
+  tab "i1_rows" Mathri.Special.BesselIn.F64.Data.T1 ++
+  tab "i2_rows" Mathri.Special.BesselIn.F64.Data.T2 ++
+  tab "j0f_rows" Mathri.Special.BesselJ.F32.Data.J0T ++
+  tab "j1f_rows" Mathri.Special.BesselJ.F32.Data.J1T ++
+  tab "y0f_rows" Mathri.Special.BesselJ.F32.Data.Y0T ++
+  tab "y1f_rows" Mathri.Special.BesselJ.F32.Data.Y1T ++
+  tab "k0f_rows" Mathri.Special.BesselK.F32.Data.T0 ++
+  tab "k1f_rows" Mathri.Special.BesselK.F32.Data.T1 ++
+  tab "k2f_rows" Mathri.Special.BesselK.F32.Data.T2 ++
+  tab "k0_rows" Mathri.Special.BesselK.F64.Data.T0 ++
+  tab "k1_rows" Mathri.Special.BesselK.F64.Data.T1 ++
+  tab "k2_rows" Mathri.Special.BesselK.F64.Data.T2
 
 /-- Those of `Mathri.Sin`. -/
 def sinTables : List (String × List Nat) :=
