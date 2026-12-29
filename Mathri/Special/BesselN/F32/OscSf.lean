@@ -145,18 +145,18 @@ private theorem w_half (c : Bool) : Fin64 (if c then f64w 0 else f64w 0x3fe00000
   · exact ⟨f2, by rw [ite_eq_right (by decide), ite_eq_right (by decide), f64w, v2]; norm_num⟩
   · exact ⟨f1, by rw [ite_eq_left rfl, ite_eq_left rfl, f64w, v1]; norm_num⟩
 
-/-- **The phase after the reduction.** -/
-theorem sF_ok (fma c : Bool) {y w F : Binary64} {N T : ℝ} (fy : Fin64 y) (fw : Fin64 w) (fF : Fin64 F) (hF : |val F| ≤ 1) (N1 : 1 ≤ N)
-    (N2 : N ≤ 2 ^ 32) (T0 : 1 / 2 ^ 200 ≤ T) (T1 : T ^ 2 ≤ (1 + 1 / 2 ^ 40) / 3) (hy : Rl (val y) (N * T) 6) (hw : Rl (val w) (T ^ 2) 11) :
+/-- **The phase after the reduction**, for small `N` too. -/
+theorem sF_ok2 (fma c : Bool) {y w F : Binary64} {N T B : ℝ} (fy : Fin64 y) (fw : Fin64 w) (fF : Fin64 F) (hF : |val F| ≤ B) (B2 : B ≤ 2) (N0 : 0 < N)
+    (N2 : N ≤ 2 ^ 32) (T0 : 1 / 2 ^ 278 ≤ T) (NTl : 1 / 2 ^ 427 ≤ N * T) (T1 : T ^ 2 ≤ (1 + 1 / 2 ^ 40) / 3) (hy : Rl (val y) (N * T) 6) (hw : Rl (val w) (T ^ 2) 11) :
     Fin64 (sF fma c y w F) ∧ |val (sF fma c y w F)| ≤ 2 ^ 40 ∧
       |val (sF fma c y w F) - (kap c * (N * (Real.arctan T - T) + (if c then 0 else 1 / 2) * (N * T)) + val F)| ≤
-        |kap c| * (N * T) * (T ^ 2 * (48 / 10 ^ 15) + (if c then 0 else 1 / 2) * (2 / 10 ^ 15)) + 1 / 2 ^ 49 := by
-  have T00 : 0 < T := (by positivity : (0 : ℝ) < 1 / 2 ^ 200).trans_le T0
+        |kap c| * (N * T) * (T ^ 2 * (48 / 10 ^ 15) + (if c then 0 else 1 / 2) * (2 / 10 ^ 15)) + (B + 1) / 2 ^ 50 := by
+  have B0 := (abs_nonneg _).trans hF
+  have T00 : 0 < T := (by positivity : (0 : ℝ) < 1 / 2 ^ 278).trans_le T0
   have W0 : 0 < T ^ 2 := by positivity
   have NT0 : 0 < N * T := by positivity
   have T3 : T ≤ 6 / 10 := le_of_pow_le_pow_left₀ two_ne_zero (by norm_num) (T1.trans (by norm_num))
   have NT1 : N * T ≤ 2 ^ 32 := (mul_le_mul N2 (T3.trans (by norm_num)) T00.le (by positivity)).trans (by norm_num : (2 : ℝ) ^ 32 * 1 ≤ _)
-  have NTl : 1 / 2 ^ 200 ≤ N * T := T0.trans (le_mul_of_one_le_left T00.le N1)
   obtain ⟨k1, k0⟩ := kap_abs c
   have kp : 0 < |kap c| := by linarith only [k0]
   obtain ⟨fk, ek⟩ := w_kap c
@@ -164,14 +164,14 @@ theorem sF_ok (fma c : Bool) {y w F : Binary64} {N T : ℝ} (fy : Fin64 y) (fw :
   set K := N * T * |kap c| with hK
   have K0 : 0 < K := by positivity
   have K1 : K ≤ 2 ^ 32 := (mul_le_mul NT1 k1 kp.le (by positivity)).trans (by norm_num)
-  have Kl : 1 / 2 ^ 202 ≤ K := (by norm_num : (1 : ℝ) / 2 ^ 202 = 1 / 2 ^ 200 * (1 / 4)).trans_le (mul_le_mul NTl k0 (by norm_num) NT0.le)
+  have Kl : 1 / 2 ^ 429 ≤ K := (by norm_num : (1 : ℝ) / 2 ^ 429 = 1 / 2 ^ 427 * (1 / 4)).trans_le (mul_le_mul NTl k0 (by norm_num) NT0.le)
   have pw : ∀ {m : ℕ}, m ≤ 990 → (1 : ℝ) / 2 ^ 990 ≤ 1 / 2 ^ m := fun h => one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) h)
   -- `k`
   obtain ⟨f1, e1⟩ := rl_mul fy fk hy ek (by norm_num) (by norm_num) (by norm_num) (.inr (by
     rw [abs_mul, abs_of_pos NT0, ← hK]
     exact ⟨(pw (by norm_num)).trans Kl, K1.trans (pow_le_pow_right₀ (by norm_num) (by norm_num))⟩))
   have W1 : T ^ 2 ≤ 34 / 100 := T1.trans (by norm_num)
-  have Wl : 1 / 2 ^ 400 ≤ T ^ 2 := (by rw [div_pow, one_pow, ← pow_mul] : (1 : ℝ) / 2 ^ 400 = (1 / 2 ^ 200) ^ 2).trans_le
+  have Wl : 1 / 2 ^ 556 ≤ T ^ 2 := (by rw [div_pow, one_pow, ← pow_mul] : (1 : ℝ) / 2 ^ 556 = (1 / 2 ^ 278) ^ 2).trans_le
     (pow_le_pow_left₀ (by positivity) T0 2)
   have aKW : |N * T * kap c * T ^ 2| = K * T ^ 2 := by rw [abs_mul, abs_mul, abs_of_pos NT0, abs_of_pos W0]
   obtain ⟨f2, e2⟩ := rl_mul f1 fw e1 hw (by norm_num) (by norm_num) (by norm_num) (.inr (by
@@ -208,28 +208,28 @@ theorem sF_ok (fma c : Bool) {y w F : Binary64} {N T : ℝ} (fy : Fin64 y) (fw :
     rw [aKW] at this
     norm_num at e2; linarith only [this, e2, KW0]
   -- the inner sum
-  have m1 : |val k * val (if c then f64w 0 else f64w 0x3fe0000000000000)| + |val F| ≤ K * H * (1001 / 1000) + 1 := by
+  have m1 : |val k * val (if c then f64w 0 else f64w 0x3fe0000000000000)| + |val F| ≤ K * H * (1001 / 1000) + B := by
     rw [vh, abs_mul, abs_of_nonneg H0]
     exact add_le_add ((mul_le_mul_of_nonneg_right ak H0).trans (le_of_eq (by ring))) hF
   have KH0 : 0 ≤ K * H := mul_nonneg K0.le H0
   have KH1 : K * H ≤ K * (1 / 2) := mul_le_mul_of_nonneg_left H1 K0.le
-  obtain ⟨f4, e4⟩ := ma_ok fma f1 fh fF m1 (by norm_num at K1 ⊢; linarith only [K1, KH1])
+  obtain ⟨f4, e4⟩ := ma_ok fma f1 fh fF m1 (by norm_num at K1 ⊢; linarith only [K1, KH1, B2])
   set I := maM .nearest fma k (if c then f64w 0 else f64w 0x3fe0000000000000) F with hI
-  have aI : |val I| ≤ K * H * (1002 / 1000) + 11 / 10 := by
+  have aI : |val I| ≤ K * H * (1002 / 1000) + (B + 1 / 10) := by
     have t := abs_sub_abs_le_abs_sub (val I) (val k * val (if c then f64w 0 else f64w 0x3fe0000000000000) + val F)
     have t2 := abs_add_le (val k * val (if c then f64w 0 else f64w 0x3fe0000000000000)) (val F)
-    norm_num at e4 m1 t t2 ⊢; linarith only [e4, m1, t, t2, KH0]
-  have m2 : |val (k * w) * b| + |val I| ≤ K * T ^ 2 * (14 / 10) + (K * H * (1002 / 1000) + 11 / 10) := by
+    norm_num at e4 m1 t t2 ⊢; linarith only [e4, m1, t, t2, KH0, B2]
+  have m2 : |val (k * w) * b| + |val I| ≤ K * T ^ 2 * (14 / 10) + (K * H * (1002 / 1000) + (B + 1 / 10)) := by
     refine add_le_add ?_ aI
     rw [abs_mul]
     refine (mul_le_mul akw b1 (abs_nonneg _) (by positivity)).trans ?_
     linarith only [KW0]
-  obtain ⟨f5, e5⟩ := ma_ok fma f2 f3 f4 m2 (by norm_num at K1 KW1 ⊢; linarith only [K1, KW1, KH1])
+  obtain ⟨f5, e5⟩ := ma_ok fma f2 f3 f4 m2 (by norm_num at K1 KW1 ⊢; linarith only [K1, KW1, KH1, B2])
   refine ⟨f5, ?_, ?_⟩
   · have t := abs_sub_abs_le_abs_sub (val (maM .nearest fma (k * w) (poF fma 4 OscData.atW w) I)) (val (k * w) * b + val I)
     have t2 := abs_add_le (val (k * w) * b) (val I)
     change |val (maM .nearest fma (k * w) (poF fma 4 OscData.atW w) I)| ≤ _
-    norm_num [-abs_mul] at e5 t t2 m2 K1 KW1 ⊢; linarith only [e5, t, t2, m2, K1, KW1, KH1]
+    norm_num [-abs_mul] at e5 t t2 m2 K1 KW1 ⊢; linarith only [e5, t, t2, m2, K1, KW1, KH1, B2]
   change |val (sF fma c y w F) - (val (k * w) * b + val I)| ≤ _ at e5
   rw [vh] at e4
   -- the parts
@@ -238,7 +238,7 @@ theorem sF_ok (fma c : Bool) {y w F : Binary64} {N T : ℝ} (fy : Fin64 y) (fw :
     refine (mul_le_mul e2 b1 (abs_nonneg _) (by positivity)).trans ?_
     norm_num; linarith only [KW0]
   have p2 : |N * kap c * (T * T ^ 2 * b - (Real.arctan T - T))| ≤ K * T ^ 2 * (437 / 10 ^ 16) := by
-    rw [abs_mul, abs_mul, abs_of_nonneg (by linarith only [N1] : 0 ≤ N)]
+    rw [abs_mul, abs_mul, abs_of_pos N0]
     exact (mul_le_mul_of_nonneg_left c1 (by positivity)).trans (le_of_eq (by rw [hK]; ring))
   have p3 : |(val k - N * T * kap c) * H| ≤ K * H * (81 / 10 / 2 ^ 53) := by
     rw [abs_mul, abs_of_nonneg H0]
@@ -257,7 +257,18 @@ theorem sF_ok (fma c : Bool) {y w F : Binary64} {N T : ℝ} (fy : Fin64 y) (fw :
   refine t1.trans ((add_le_add (t2.trans (add_le_add (t3.trans (add_le_add (t4.trans (add_le_add e5 e4)) p1)) p2)) p3).trans ?_)
   generalize K * T ^ 2 = J at *
   generalize K * H = L at *
-  clear * - KW0 KH0
-  norm_num; linarith only [KW0, KH0]
+  clear * - KW0 KH0 B0
+  norm_num; linarith only [KW0, KH0, B0]
+
+theorem sF_ok (fma c : Bool) {y w F : Binary64} {N T : ℝ} (fy : Fin64 y) (fw : Fin64 w) (fF : Fin64 F) (hF : |val F| ≤ 1) (N1 : 1 ≤ N)
+    (N2 : N ≤ 2 ^ 32) (T0 : 1 / 2 ^ 200 ≤ T) (T1 : T ^ 2 ≤ (1 + 1 / 2 ^ 40) / 3) (hy : Rl (val y) (N * T) 6) (hw : Rl (val w) (T ^ 2) 11) :
+    Fin64 (sF fma c y w F) ∧ |val (sF fma c y w F)| ≤ 2 ^ 40 ∧
+      |val (sF fma c y w F) - (kap c * (N * (Real.arctan T - T) + (if c then 0 else 1 / 2) * (N * T)) + val F)| ≤
+        |kap c| * (N * T) * (T ^ 2 * (48 / 10 ^ 15) + (if c then 0 else 1 / 2) * (2 / 10 ^ 15)) + 1 / 2 ^ 49 := by
+  have T00 : 0 < T := (by positivity : (0 : ℝ) < 1 / 2 ^ 200).trans_le T0
+  have p : ∀ {m : ℕ}, 200 ≤ m → (1 : ℝ) / 2 ^ m ≤ 1 / 2 ^ 200 := fun h => one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) h)
+  have := sF_ok2 fma c fy fw fF hF (by norm_num) (by linarith only [N1]) N2 ((p (by norm_num)).trans T0)
+    (((p (by norm_num)).trans T0).trans (le_mul_of_one_le_left T00.le N1)) T1 hy hw
+  rwa [show ((1 : ℝ) + 1) / 2 ^ 50 = 1 / 2 ^ 49 by norm_num] at this
 
 end Mathri.Special.BesselN.F32

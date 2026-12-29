@@ -17,6 +17,7 @@ public import Mathri.Registry.Special.Asech
 public import Mathri.Registry.Special.BesselI
 public import Mathri.Registry.Special.BesselIn
 public import Mathri.Registry.Special.BesselJ
+public import Mathri.Registry.Special.BesselJV
 public import Mathri.Registry.Special.BesselK
 public import Mathri.Registry.Special.BesselN
 public import Mathri.Registry.Special.BesselV
@@ -114,8 +115,9 @@ namespace Mathri.Registry
 prints. -/
 def special : Entries := .join
   [acotEntries, acothEntries, acscEntries, acschEntries, agmEntries, arcDegEntries, arcDeg64Entries,
-   asecEntries, asechEntries, besselIEntries, besselInEntries, besselJEntries, besselKEntries,
-   besselNEntries, besselVEntries, betaEntries, beta64Entries, betaincRegEntries, cathetusEntries,
+   asecEntries, asechEntries, besselIEntries, besselInEntries, besselJEntries, besselJVEntries,
+   besselKEntries, besselNEntries, besselVEntries, betaEntries, beta64Entries, betaincRegEntries,
+   cathetusEntries,
    chiEntries, ciEntries, compEllint1Entries, compEllint2Entries, compEllint3Entries,
    compEllint364Entries, cosm1Entries, cotEntries, cotpiEntries, cscEntries, dawsonEntries,
    degEntries, deg64Entries, digammaEntries, dilogEntries, dilog64Entries, ellintEntries,

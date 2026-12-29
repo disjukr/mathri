@@ -52,7 +52,7 @@ private theorem w2pi : Fin64 (f64w 0x3fe45f306dc9c883) ∧ Rl (val (f64w 0x3fe45
   exact this
 
 /-- The amplitude, with the sign of `z`'s last bit. -/
-private theorem amp_ok {u z : Binary64} {U : ℝ} (fu : Fin64 u) (hu : Rl (val u) U 4) (U1 : 1 / 2 ^ 128 ≤ U) (U2 : U ≤ 1 / 8) :
+private theorem amp_ok {u z : Binary64} {U : ℝ} (fu : Fin64 u) (hu : Rl (val u) U 4) (U1 : 1 / 2 ^ 128 ≤ U) (U2 : U ≤ 1) :
     Fin64 (ampF u z) ∧ ∃ a : ℝ, |a - √(2 / Real.pi * U)| ≤ 1 / 10 ^ 15 * √(2 / Real.pi * U) ∧
       val (ampF u z) = if ExecFloat.Binary.toNatBits z % 2 = 0 then a else -a := by
   have U0 : 0 < U := (by positivity : (0 : ℝ) < 1 / 2 ^ 128).trans_le U1
@@ -104,8 +104,8 @@ private theorem cos_half (a : ℝ) (k : ℤ) : Real.cos (Real.pi * a) = (if k % 
     exact ⟨by ring, by ring⟩
 
 /-- **The rotation** and the amplitude. -/
-theorem rotF_ok (fma : Bool) {p q u s : Binary64} {U : ℝ} (fp : Fin64 p) (fq : Fin64 q) (fu : Fin64 u) (fs : Fin64 s) (hp : |val p| ≤ 2)
-    (hq : |val q| ≤ 1) (hu : Rl (val u) U 4) (U1 : 1 / 2 ^ 128 ≤ U) (U2 : U ≤ 1 / 8) (hs : |val s| ≤ 2 ^ 40) :
+theorem rotF_ok1 (fma : Bool) {p q u s : Binary64} {U : ℝ} (fp : Fin64 p) (fq : Fin64 q) (fu : Fin64 u) (fs : Fin64 s) (hp : |val p| ≤ 2)
+    (hq : |val q| ≤ 1) (hu : Rl (val u) U 4) (U1 : 1 / 2 ^ 128 ≤ U) (U2 : U ≤ 1) (hs : |val s| ≤ 2 ^ 40) :
     Fin64 (rotF fma p q u s) ∧
       |val (rotF fma p q u s) - (val p * Real.cos (Real.pi * val s) - val q * Real.sin (Real.pi * val s)) * √(2 / Real.pi * U)| ≤
         53 / 10 ^ 11 * √(2 / Real.pi * U) := by
@@ -243,5 +243,12 @@ theorem rotF_ok (fma : Bool) {p q u s : Binary64} {U : ℝ} (fp : Fin64 p) (fq :
   have pa' := div_le_div_of_nonneg_right pa (by positivity : (0 : ℝ) ≤ 2 ^ 53)
   refine (add_le_add (add_le_add (add_le_add pa' this) le_rfl) le_rfl).trans ?_
   norm_num; linarith only [A0]
+
+theorem rotF_ok (fma : Bool) {p q u s : Binary64} {U : ℝ} (fp : Fin64 p) (fq : Fin64 q) (fu : Fin64 u) (fs : Fin64 s) (hp : |val p| ≤ 2)
+    (hq : |val q| ≤ 1) (hu : Rl (val u) U 4) (U1 : 1 / 2 ^ 128 ≤ U) (U2 : U ≤ 1 / 8) (hs : |val s| ≤ 2 ^ 40) :
+    Fin64 (rotF fma p q u s) ∧
+      |val (rotF fma p q u s) - (val p * Real.cos (Real.pi * val s) - val q * Real.sin (Real.pi * val s)) * √(2 / Real.pi * U)| ≤
+        53 / 10 ^ 11 * √(2 / Real.pi * U) :=
+  rotF_ok1 fma fp fq fu fs hp hq hu U1 (U2.trans (by norm_num)) hs
 
 end Mathri.Special.BesselN.F32

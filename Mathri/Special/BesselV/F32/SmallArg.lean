@@ -55,13 +55,13 @@ variable {a x : Binary64}
 
 /-! ## The row -/
 
-theorem row_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (a4 : val a < 4) (hg : Gr (val a)) : ∃ k < 8, ixW (ktF a) = BitVec.ofNat 32 k ∧
+theorem row_ok6 (fa : Fin64 a) (a0 : 0 ≤ val a) (a4 : val a < 6) (hg : Gr (val a)) : ∃ k < 12, ixW (ktF a) = BitVec.ofNat 32 k ∧
     0 ≤ 2 * val a - k ∧ 2 * val a - k ≤ 1 ∧ Fin64 (frF (ktF a)) ∧ |val (frF (ktF a))| ≤ 1 / 2 ∧
-      |val (frF (ktF a)) - (1 * (2 * val a - k) - 1 / 2 - 0)| ≤ 1 / 2 ^ 41 := by
+      |val (frF (ktF a)) - (1 * (2 * val a - k) - 1 / 2 - 0)| ≤ 1 / 2 ^ 52 := by
   obtain ⟨f2, v2⟩ : Fin64 (a + a) ∧ val (a + a) = 2 * val a := by
-    obtain ⟨f, v⟩ := add_ok fa fa (by rw [← two_mul, abs_of_nonneg (by linarith only [a0])]; exact le_trans (by linarith only [a4]) (p2_le (by norm_num : 3 ≤ 64)))
+    obtain ⟨f, v⟩ := add_ok fa fa (by rw [← two_mul, abs_of_nonneg (by linarith only [a0])]; exact le_trans (by linarith only [a4]) (p2_le (by norm_num : 4 ≤ 64)))
     exact ⟨f, by rw [v, ← two_mul, roundAt_of_onGrid (onGrid_two_mul (onGrid_val fa))]⟩
-  obtain ⟨f, v⟩ := sub_ok f2 kh.1 (by rw [v2, kh.2]; exact (abs_le.2 ⟨by linarith only [a0], by linarith only [a4]⟩ : _ ≤ (8 : ℝ)).trans (le_trans (by norm_num) (p2_le (by norm_num : 3 ≤ 64))))
+  obtain ⟨f, v⟩ := sub_ok f2 kh.1 (by rw [v2, kh.2]; exact (abs_le.2 ⟨by linarith only [a0], by linarith only [a4]⟩ : _ ≤ (12 : ℝ)).trans (le_trans (by norm_num) (p2_le (by norm_num : 4 ≤ 64))))
   rw [v2, kh.2] at v
   change Fin64 (ktF a) at f
   change val (ktF a) = _ at v
@@ -72,8 +72,8 @@ theorem row_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (a4 : val a < 4) (hg : Gr (val 
     have e := roundAt_err (2 * val a - 1 / 2)
     rw [← v, u_eq] at e
     have ab : |2 * val a - 1 / 2| ≤ 1 := abs_le.2 ⟨by linarith only [a0], by linarith only [s]⟩
-    have e2 : |val (ktF a) - (2 * val a - 1 / 2)| ≤ 1 / 2 ^ 41 := e.trans (by have := η_le; norm_num at this ab ⊢; linarith only [ab, this])
-    obtain ⟨k, hk, w, f', v', b⟩ := fr_ok (K := 8) (by norm_num) f l0 (by push_cast; linarith only [(abs_le.1 e2).2, s])
+    have e2 : |val (ktF a) - (2 * val a - 1 / 2)| ≤ 1 / 2 ^ 52 := e.trans (by have := η_le; norm_num at this ab ⊢; linarith only [ab, this])
+    obtain ⟨k, hk, w, f', v', b⟩ := fr_ok (K := 12) (by norm_num) f l0 (by push_cast; linarith only [(abs_le.1 e2).2, s])
     have : k = 0 := by
       rw [v'] at b
       have : (k : ℝ) < 1 := by linarith only [(abs_le.1 b).1, (abs_le.1 e2).2, s]
@@ -83,28 +83,40 @@ theorem row_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (a4 : val a < 4) (hg : Gr (val 
     refine ⟨0, hk, w, by simpa using a0, by norm_num at s ⊢; linarith only [s], f', b, ?_⟩
     rw [v']; push_cast
     rw [show val (ktF a) - 0 - (1 * (2 * val a - 0) - 1 / 2 - 0) = val (ktF a) - (2 * val a - 1 / 2) by ring]; exact e2
-  · have mb : 0 ≤ m ∧ m < 2 ^ 45 := by
+  · have mb : 0 ≤ m ∧ m < 2 ^ 46 := by
       rw [hm] at a0 a4
       constructor
       · exact_mod_cast (div_nonneg_iff.1 a0).elim (fun h => h.1) fun h => absurd h.2 (by norm_num)
       · rw [div_lt_iff₀ (by positivity)] at a4
-        have : (m : ℝ) < 2 ^ 45 := a4.trans_le (by norm_num)
+        have : (m : ℝ) < 2 ^ 46 := a4.trans_le (by norm_num)
         exact_mod_cast this
     have g : OnGrid (2 * val a - 1 / 2) := by
       have := gr (m := m - 2 ^ 41) (by rw [abs_lt]; constructor <;> omega) (e := 42) (by norm_num)
       rw [hm]; convert this using 1; push_cast; field_simp; ring
     rw [roundAt_of_onGrid g] at v
-    obtain ⟨k, hk, w, f', v', b⟩ := fr_ok (K := 8) (by norm_num) f l0 (by push_cast; linarith only [v, a4])
+    obtain ⟨k, hk, w, f', v', b⟩ := fr_ok (K := 12) (by norm_num) f l0 (by push_cast; linarith only [v, a4])
     rw [v', v] at b
     refine ⟨k, hk, w, by linarith only [(abs_le.1 b).1], by linarith only [(abs_le.1 b).2], f', by rw [v', v]; exact b, ?_⟩
     rw [v', v, show 2 * val a - 1 / 2 - k - (1 * (2 * val a - k) - 1 / 2 - 0) = 0 by ring, abs_zero]; positivity
 
+theorem row_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (a4 : val a < 4) (hg : Gr (val a)) : ∃ k < 8, ixW (ktF a) = BitVec.ofNat 32 k ∧
+    0 ≤ 2 * val a - k ∧ 2 * val a - k ≤ 1 ∧ Fin64 (frF (ktF a)) ∧ |val (frF (ktF a))| ≤ 1 / 2 ∧
+      |val (frF (ktF a)) - (1 * (2 * val a - k) - 1 / 2 - 0)| ≤ 1 / 2 ^ 41 := by
+  obtain ⟨k, hk, w, k0, k1, f, b, e⟩ := row_ok6 fa a0 (by linarith only [a4]) hg
+  have h : k < 8 ∨ k = 8 := by
+    have : (k : ℝ) < 9 := by linarith only [k0, a4]
+    have : k < 9 := by exact_mod_cast this
+    omega
+  rcases h with h | rfl
+  · exact ⟨k, h, w, k0, k1, f, b, e.trans (by norm_num)⟩
+  · push_cast at k0; exact absurd k0 (by linarith only [a4])
+
 /-! ## `n` and `μ` -/
 
-private theorem nW_dec : ∀ k < 8, (BitVec.ofNat 32 k + 1#32) >>> 1 = BitVec.ofNat 32 ((k + 1) / 2) ∧ (BitVec.ofNat 32 ((k + 1) / 2)).toNat = (k + 1) / 2 := by
+private theorem nW_dec : ∀ k < 12, (BitVec.ofNat 32 k + 1#32) >>> 1 = BitVec.ofNat 32 ((k + 1) / 2) ∧ (BitVec.ofNat 32 ((k + 1) / 2)).toNat = (k + 1) / 2 := by
   decide
 
-theorem mu_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (hg : Gr (val a)) {k : ℕ} (hk : k < 8) (hw : ixW (ktF a) = BitVec.ofNat 32 k)
+theorem mu_ok6 (fa : Fin64 a) (a0 : 0 ≤ val a) (hg : Gr (val a)) {k : ℕ} (hk : k < 12) (hw : ixW (ktF a) = BitVec.ofNat 32 k)
     (k0 : 0 ≤ 2 * val a - k) (k1 : 2 * val a - k ≤ 1) : nW a = BitVec.ofNat 32 ((k + 1) / 2) ∧ Fin64 (muF a) ∧
       |val a - ((k + 1) / 2 : ℕ)| ≤ 1 / 2 ∧ 1 / 2 ^ 200 ≤ |val (muF a)| ∧ |val (muF a)| ≤ 1 / 2 ∧
       (val (muF a) = val a - ((k + 1) / 2 : ℕ) ∨ val a - ((k + 1) / 2 : ℕ) = 0 ∧ val (muF a) = 1 / 2 ^ 200) := by
@@ -156,6 +168,12 @@ theorem mu_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (hg : Gr (val a)) {k : ℕ} (hk 
     have z' : val a - n ≠ 0 := fun h => z ((bt_zero f).2 (v.trans h))
     rw [v]
     exact ⟨f, hb, (i2_le (by norm_num : 149 ≤ 200)).trans (key.2.resolve_left z'), hb, .inl rfl⟩
+
+theorem mu_ok (fa : Fin64 a) (a0 : 0 ≤ val a) (hg : Gr (val a)) {k : ℕ} (hk : k < 8) (hw : ixW (ktF a) = BitVec.ofNat 32 k)
+    (k0 : 0 ≤ 2 * val a - k) (k1 : 2 * val a - k ≤ 1) : nW a = BitVec.ofNat 32 ((k + 1) / 2) ∧ Fin64 (muF a) ∧
+      |val a - ((k + 1) / 2 : ℕ)| ≤ 1 / 2 ∧ 1 / 2 ^ 200 ≤ |val (muF a)| ∧ |val (muF a)| ≤ 1 / 2 ∧
+      (val (muF a) = val a - ((k + 1) / 2 : ℕ) ∨ val a - ((k + 1) / 2 : ℕ) = 0 ∧ val (muF a) = 1 / 2 ^ 200) :=
+  mu_ok6 fa a0 hg (by omega) hw k0 k1
 
 /-! ## `log(x/2)` and `Φ` -/
 

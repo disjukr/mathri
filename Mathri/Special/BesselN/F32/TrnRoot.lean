@@ -1,5 +1,5 @@
 /-
-The program's `n^(-1/3)` (`cbF`): for `16 ≤ n < 2^32` it is within `1.9e-11` of `√q`, `q³·n² = 1`, relatively (`cb_ok`). The table has `R`
+The program's `n^(-1/3)` (`cbF`): for `4 ≤ n < 2^32` it is within `1.9e-11` of `√q`, `q³·n² = 1`, relatively (`cb_ok`). The table has `R`
 near `1/n` and `C` near `R^(1/3)` for the exponent of `n` and two more bits (`tab_ok`); the polynomial `p` has `p(t)³·(1 + t)` near 1 for
 `|t| ≤ 1/9` (`cub_near`).
 -/
@@ -104,11 +104,11 @@ private def rOK (k : ℕ) : Bool :=
         7200000 * (lo4 (k + 1) * R) ≤ 8000001 * 2 ^ 90 ∧ (C ^ 3 - R * 2 ^ 180).natAbs ≤ (R * 2 ^ 130).toNat)
     | _ => false
 
-private theorem tab_ok : ∀ j < 112, rOK (4108 + j) = true := by decide +kernel
+private theorem tab_ok : ∀ j < 120, rOK (4100 + j) = true := by decide +kernel
 
 private theorem cb_len : TrnData.CB.length = 256 := by decide +kernel
 
-private theorem tab_spec {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 : val N ≤ 2 ^ 32 - 1) :
+private theorem tab_spec {N : Binary64} (fN : Fin64 N) (h1 : 4 ≤ val N) (h2 : val N ≤ 2 ^ 32 - 1) :
     let r := (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits N) >>> 49).setWidth 32 &&& 0xfe#32
     ∃ R C : ℝ, (Fin64 (rwF TrnData.CB r 0) ∧ val (rwF TrnData.CB r 0) = R) ∧ (Fin64 (rwF TrnData.CB r 1) ∧ val (rwF TrnData.CB r 1) = C) ∧
       (0 < R ∧ 0 < C ∧ R ≤ 1 ∧ C ≤ 1 ∧ 1 / 2 ^ 40 ≤ R ∧ 1 / 2 ^ 40 ≤ C) ∧ |val N * R - 1| ≤ 800001 / 7200000 ∧ |C ^ 3 - R| ≤ R / 2 ^ 50 := by
@@ -117,10 +117,10 @@ private theorem tab_spec {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 :
   have z0 : (2 : ℝ) ^ (-1022 : ℤ) ≤ 1 := by
     rw [← zpow_zero (2 : ℝ)]; exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
   obtain ⟨hs, -, -⟩ := pos_word fN (z0.trans (by linarith only [h1]))
-  have lo : 4108 * 2 ^ 50 ≤ ExecFloat.Binary.toNatBits N := by
+  have lo : 4100 * 2 ^ 50 ≤ ExecFloat.Binary.toNatBits N := by
     by_contra h
-    have := (word_cmp fN (c := 4108 * 2 ^ 50) (by norm_num)).1 (by rw [Nat.mod_eq_of_lt hs]; exact not_le.1 h)
-    rw [abs_of_pos N0, show wordAbs (4108 * 2 ^ 50) = 16 by unfold wordAbs; norm_num] at this
+    have := (word_cmp fN (c := 4100 * 2 ^ 50) (by norm_num)).1 (by rw [Nat.mod_eq_of_lt hs]; exact not_le.1 h)
+    rw [abs_of_pos N0, show wordAbs (4100 * 2 ^ 50) = 4 by unfold wordAbs; norm_num] at this
     exact absurd h1 (not_le.2 this)
   have hi : ExecFloat.Binary.toNatBits N < 4220 * 2 ^ 50 := by
     by_contra h
@@ -130,8 +130,8 @@ private theorem tab_spec {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 :
   set w := ExecFloat.Binary.toNatBits N with hw
   have k1 := Nat.div_add_mod w (2 ^ 50)
   have k2 := Nat.mod_lt w (by norm_num : 0 < 2 ^ 50)
-  obtain ⟨j, j1, j2⟩ : ∃ j < 112, w / 2 ^ 50 = 4108 + j := ⟨w / 2 ^ 50 - 4108, by omega, by omega⟩
-  have hr : r.toNat = 2 * ((4108 + j) % 128) := by
+  obtain ⟨j, j1, j2⟩ : ∃ j < 120, w / 2 ^ 50 = 4100 + j := ⟨w / 2 ^ 50 - 4100, by omega, by omega⟩
+  have hr : r.toNat = 2 * ((4100 + j) % 128) := by
     have m1 : ∀ x : ℕ, x &&& 254 = 2 * (x / 2 % 128) := fun x => by
       rw [← Nat.and_two_pow_sub_one_eq_mod (x / 2) 7]
       apply Nat.eq_of_testBit_eq
@@ -145,14 +145,14 @@ private theorem tab_spec {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 :
     refine (m1 _).trans ?_
     omega
   have h := tab_ok j j1
-  have g : ∀ i < 2, rwF TrnData.CB r i = f64w (TrnData.CB.getD (2 * ((4108 + j) % 128) + i) 0).toNat := fun i hi => by
+  have g : ∀ i < 2, rwF TrnData.CB r i = f64w (TrnData.CB.getD (2 * ((4100 + j) % 128) + i) 0).toNat := fun i hi => by
     rw [rwF, cb_len, BitVec.toNat_add, hr, BitVec.toNat_ofNat,
-      show (2 * ((4108 + j) % 128) + i % 2 ^ 32) % 2 ^ 32 % 256 = 2 * ((4108 + j) % 128) + i by omega]
+      show (2 * ((4100 + j) % 128) + i % 2 ^ 32) % 2 ^ 32 % 256 = 2 * ((4100 + j) % 128) + i by omega]
   simp only [rOK, force_eq, Bool.and_eq_true, decide_eq_true_eq] at h
   rw [g 0 (by norm_num), g 1 (by norm_num), Nat.add_zero]
   obtain ⟨⟨hw2, a1, a2, a3, a4⟩, b1, b2, b3⟩ := h
-  generalize (TrnData.CB.getD (2 * ((4108 + j) % 128)) 0).toNat = wR at *
-  generalize (TrnData.CB.getD (2 * ((4108 + j) % 128) + 1) 0).toNat = wC at *
+  generalize (TrnData.CB.getD (2 * ((4100 + j) % 128)) 0).toNat = wR at *
+  generalize (TrnData.CB.getD (2 * ((4100 + j) % 128) + 1) 0).toNat = wC at *
   generalize wz 90 wR = R at *
   generalize wz 90 wC = C at *
   obtain ⟨f, -, -⟩ := wordsOK_spec hw2
@@ -173,16 +173,16 @@ private theorem tab_spec {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 :
       omega
     have t' : ((|C ^ 3 - R * 2 ^ 180| : ℤ) : ℝ) ≤ ((R * 2 ^ 130 : ℤ) : ℝ) := by exact_mod_cast t
     push_cast at t'; norm_num at t' ⊢; exact t'
-  have c1 := word_ge fN (c := (4108 + j) * 2 ^ 50) (by omega) (by rw [← hw, Nat.mod_eq_of_lt hs]; omega)
-  have c2 := (word_cmp fN (c := (4108 + j + 1) * 2 ^ 50) (by omega)).1 (by
+  have c1 := word_ge fN (c := (4100 + j) * 2 ^ 50) (by omega) (by rw [← hw, Nat.mod_eq_of_lt hs]; omega)
+  have c2 := (word_cmp fN (c := (4100 + j + 1) * 2 ^ 50) (by omega)).1 (by
     rw [← hw, Nat.mod_eq_of_lt hs]; exact (Nat.div_lt_iff_lt_mul (by norm_num)).1 (by rw [j2]; exact Nat.lt_succ_self _))
   rw [abs_of_pos N0, lo4_eq (by omega)] at c1 c2
   have a1 : (2 : ℝ) ^ 50 ≤ R := by exact_mod_cast a1
   have a2 : (2 : ℝ) ^ 50 ≤ C := by exact_mod_cast a2
   have a3 : (R : ℝ) ≤ 2 ^ 90 := by exact_mod_cast a3
   have a4 : (C : ℝ) ≤ 2 ^ 90 := by exact_mod_cast a4
-  have b1 : (6399999 : ℝ) * 2 ^ 90 ≤ 7200000 * (lo4 (4108 + j) * R) := by exact_mod_cast b1
-  have b2 : (7200000 : ℝ) * (lo4 (4108 + j + 1) * R) ≤ 8000001 * 2 ^ 90 := by exact_mod_cast b2
+  have b1 : (6399999 : ℝ) * 2 ^ 90 ≤ 7200000 * (lo4 (4100 + j) * R) := by exact_mod_cast b1
+  have b2 : (7200000 : ℝ) * (lo4 (4100 + j + 1) * R) ≤ 8000001 * 2 ^ 90 := by exact_mod_cast b2
   rw [← vR] at a1 a3 b1 b2 b3
   rw [← vC] at a2 a4 b3
   refine ⟨_, _, ⟨f _ (by simp [fls, f64w]), rfl⟩, ⟨f _ (by simp [fls, f64w]), rfl⟩, ?_, ?_, ?_⟩
@@ -217,7 +217,7 @@ private theorem cube {y e : ℝ} (hy : 0 < y) (h : |y ^ 3 - 1| ≤ e) (he : e �
   linarith only [this, e0]
 
 /-- **`n^(-1/3)`.** -/
-theorem cb_ok (fma : Bool) {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 : val N ≤ 2 ^ 32 - 1) {q : ℝ} (hq : 0 < q)
+theorem cb_ok4 (fma : Bool) {N : Binary64} (fN : Fin64 N) (h1 : 4 ≤ val N) (h2 : val N ≤ 2 ^ 32 - 1) {q : ℝ} (hq : 0 < q)
     (h3 : q ^ 3 * val N ^ 2 = 1) : Fin64 (cbF fma N) ∧ |val (cbF fma N) - √q| ≤ 19 / 10 ^ 12 * √q := by
   obtain ⟨R, C, ⟨fR, vR⟩, ⟨fC, vC⟩, ⟨R0, C0, R1, C1, R2, C2⟩, t1, c3⟩ := tab_spec fN h1 h2
   rw [cbF]
@@ -314,5 +314,9 @@ theorem cb_ok (fma : Bool) {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2
   have r := rn_err (val p * C)
   refine (abs_sub_le _ (val p * C) s).trans ?_
   norm_num [-abs_mul] at r e6 ⊢; linarith only [r, e6, e7, q12]
+
+theorem cb_ok (fma : Bool) {N : Binary64} (fN : Fin64 N) (h1 : 16 ≤ val N) (h2 : val N ≤ 2 ^ 32 - 1) {q : ℝ} (hq : 0 < q)
+    (h3 : q ^ 3 * val N ^ 2 = 1) : Fin64 (cbF fma N) ∧ |val (cbF fma N) - √q| ≤ 19 / 10 ^ 12 * √q :=
+  cb_ok4 fma fN (le_trans (by norm_num) h1) h2 hq h3
 
 end Mathri.Special.BesselN.F32

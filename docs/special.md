@@ -22,6 +22,7 @@ A function has its ISO C or C++ name where there is one, otherwise the usual nam
 | `fresnel_s`, `fresnel_c` | ∫₀ˣ sin(**π**t²/**2**) dt, ∫₀ˣ cos(**π**t²/**2**) dt | Cephes `fresnl`, SciPy `fresnel` alike; some books have sin t² |
 | `jnf(n, x)`, `ynf(n, x)`, `j0`, `j1`, `y0`, `y1` | the Bessel functions J, Y; the order `n` is an `int` and comes first | POSIX (XSI) `jn`, `yn`, `j0`, …, in `double` only; `jnf`, `ynf` in glibc and musl |
 | `i0`, `i1`, `i2`, `k0`, `k1`, `k2` | the modified ones, I, K | those with `e` are scaled: `i0e(x)` = e<sup>-\|x\|</sup>I₀(x), `k0e(x)` = e<sup>x</sup>K₀(x) |
+| `jvf(v, x)`, `yvf(v, x)` | J, Y of a real order `v` with \|v\| ≤ 2²⁴ (NaN beyond), which comes first and may be negative | C++17 `cyl_bessel_j`, `cyl_neumann`, for v ≥ 0; GSL `Jnu`, `Ynu`; SciPy `jv`, `yv` |
 | `ivf(v, x)`, `kvf(v, x)` | I, K of a real order `v`, which comes first and may be negative | C++17 `cyl_bessel_i`, `cyl_bessel_k`, for v ≥ 0; GSL `Inu`, `Knu`; names of Cephes and SciPy |
 | `sinc(x)`, `sincpi(x)` | sin(x)/x, sin(πx)/(πx) | `sinc` is C++ `sph_bessel(0, x)`; NumPy's `sinc` is `sincpi` |
 | `jincpi(x)` | 2J₁(πx)/(πx), 1 at 0 | pxfm; other `jinc`s are half of it, or without π |
@@ -162,6 +163,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`jincpi`](jincpi.md)** | 2·J<sub>1</sub>(πx)/(πx) | 117ᵖ / 47.9ᵖ | — | `_p0`: 64.9 / 13.1 | — |  |
 | **[`jincpif`](jincpi.md)** | 2·J<sub>1</sub>(πx)/(πx) | 52.1ᵖ / 14.3ᵖ | — | `_p0`: 71.4 / 11.8 | — |  |
 | **[`jnf`](jn.md)** | J<sub>n</sub>(x), n an `int` | — | — | `_p0k` | — |  |
+| **[`jvf`](jv.md)** | J<sub>v</sub>(x), v real, \|v\| ≤ 2²⁴ | — | — | `_p0k` | — |  |
 | **[`k0`](besselk.md)** | K<sub>0</sub>(x) | 154ˢ / 77.4ˢ | — | `_p0`: 62.4 / 18.4 | — |  |
 | **[`k0f`](besselk.md)** | K<sub>0</sub>(x) | 62.1ᵖ / 19.8ᵖ | — | `_p0`: 61.6 / 16.9 | — |  |
 | **[`k0e`](besselk.md)** | e<sup>x</sup>·K<sub>0</sub>(x) | 142ˢ / 59.5ˢ | — | `_p0`: 56.1 / 14.1 | — |  |
@@ -256,5 +258,6 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`y1`](besselj.md)** | Y<sub>1</sub>(x) | 65.5ᵐ / 27.0ᵐ | — | `_p0`: 72.2 / 19.3 | — |  |
 | **[`y1f`](besselj.md)** | Y<sub>1</sub>(x) | 53.3ᵖ / 15.9ᵖ | — | `_p0`: 56.8 / 17.0 | — |  |
 | **[`ynf`](jn.md)** | Y<sub>n</sub>(x), n an `int` | — | — | `_p0k` | — |  |
+| **[`yvf`](jv.md)** | Y<sub>v</sub>(x), v real, \|v\| ≤ 2²⁴ | — | — | `_p0k` | — |  |
 | **[`zeta`](zeta.md)** | Σ(n+q)<sup>-s</sup> from n = 0, the Hurwitz ζ(s, q), s > 1 and q > 0 | 339ˢ / 335ˢ | — | `_p0`: 141 / 134 | — |  |
 | **[`zetaf`](zeta.md)** | Σ(n+q)<sup>-s</sup> from n = 0, the Hurwitz ζ(s, q), s > 1 and q > 0 | 342ˢ / 337ˢ | — | `_p0`: 82.1 / 67.5 | — |  |
