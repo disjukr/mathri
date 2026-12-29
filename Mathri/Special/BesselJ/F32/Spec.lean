@@ -192,8 +192,8 @@ private theorem least {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) : 1
   rw [hv, h2]
   exact (zpow_le_zpow_right₀ (by norm_num) he).trans (le_mul_of_one_le_left e0.le h1)
 
-theorem yF_near (fma : Bool) {n : ℕ} (hn : n ≤ 1) {D : Dt} (hD : GoodY n D) {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) :
-    Pow.Close32 (yF fma n D x) (yR n (F32.val x)) 0 := by
+theorem valY_near (fma : Bool) {n : ℕ} (hn : n ≤ 1) {D : Dt} (hD : GoodY n D) {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) :
+    Nr (valY fma n D (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) (extF x)) (yR n (F32.val x)) := by
   obtain ⟨p1, p2, p3⟩ := posword hx hp
   obtain ⟨fa, va⟩ := ext_spec hx
   have hX : F32.val x = |F32.val x| := (abs_of_pos hp).symm
@@ -203,11 +203,6 @@ theorem yF_near (fma : Bool) {n : ℕ} (hn : n ≤ 1) {D : Dt} (hD : GoodY n D) 
   have c2 := cmp hx (c := (0x41c40000#32).toNat) (by decide +kernel)
   rw [wh, ← hX, Nat.mod_eq_of_lt p1] at c1
   rw [w24, ← hX, Nat.mod_eq_of_lt p1] at c2
-  unfold yF
-  dsimp only
-  rw [ite_eq_left (by
-    rw [BitVec.toNat_sub, hU, show (1#32).toNat = 1 from rfl, show (0x7f7fffff#32).toNat = 0x7f7fffff from rfl]; omega)]
-  refine Nr.close ?_
   unfold valY
   rw [hU]
   by_cases h1 : ExecFloat.Binary.toNatBits x < (0x3f000000#32).toNat
@@ -228,6 +223,17 @@ theorem yF_near (fma : Bool) {n : ℕ} (hn : n ≤ 1) {D : Dt} (hD : GoodY n D) 
     · rw [ite_eq_right h2]
       obtain ⟨f, k, b⟩ := hD.far fma hx hX (by linarith only [c2.2 h2]) fa va
       exact ⟨f, .inr ⟨b, k.trans (le_add_of_nonneg_right (by positivity))⟩⟩
+
+theorem yF_near (fma : Bool) {n : ℕ} (hn : n ≤ 1) {D : Dt} (hD : GoodY n D) {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) :
+    Pow.Close32 (yF fma n D x) (yR n (F32.val x)) 0 := by
+  obtain ⟨p1, p2, p3⟩ := posword hx hp
+  have hU : (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)).toNat = ExecFloat.Binary.toNatBits x := by
+    rw [BitVec.toNat_ofNat]; omega
+  unfold yF
+  dsimp only
+  rw [ite_eq_left (by
+    rw [BitVec.toNat_sub, hU, show (1#32).toNat = 1 from rfl, show (0x7f7fffff#32).toNat = 0x7f7fffff from rfl]; omega)]
+  exact (valY_near fma hn hD hx hp).close
 
 theorem yF_ends (fma : Bool) (n : ℕ) (D : Dt) : YEnds32 (yF fma n D) := by
   have go : ∀ x : Binary32, ¬ ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) - 1#32).toNat < (0x7f7fffff#32).toNat →
