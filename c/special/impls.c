@@ -780,6 +780,54 @@ const mathri_impl mathri_special_impls[] = {
 #endif
 #endif
 #if MATHRI_FMA
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 1, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0k", 0, (mathri_fnptr)mathri_impl_jvf_p0k},
+#else
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 1, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_jvf_p0k},
+#endif
+#if MATHRI_FMA
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 4, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0k", 0, (mathri_fnptr)mathri_impl_jvf_p0k_x4},
+#else
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 4, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_jvf_p0k_x4},
+#endif
+#ifdef MATHRI_VEC256
+#if MATHRI_FMA
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 8, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0k", 0, (mathri_fnptr)mathri_impl_jvf_p0k_x8},
+#else
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 8, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_jvf_p0k_x8},
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if MATHRI_FMA
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 16, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0k", 0, (mathri_fnptr)mathri_impl_jvf_p0k_x16},
+#else
+  {"mathri_jvf_p0k", "jvf", 32, 0, 0.0, 16, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.jvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_jvf_p0k_x16},
+#endif
+#endif
+#if MATHRI_FMA
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 1, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0k", 0, (mathri_fnptr)mathri_impl_yvf_p0k},
+#else
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 1, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_yvf_p0k},
+#endif
+#if MATHRI_FMA
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 4, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0k", 0, (mathri_fnptr)mathri_impl_yvf_p0k_x4},
+#else
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 4, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_yvf_p0k_x4},
+#endif
+#ifdef MATHRI_VEC256
+#if MATHRI_FMA
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 8, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0k", 0, (mathri_fnptr)mathri_impl_yvf_p0k_x8},
+#else
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 8, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_yvf_p0k_x8},
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if MATHRI_FMA
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 16, 2, 0u, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0k", 0, (mathri_fnptr)mathri_impl_yvf_p0k_x16},
+#else
+  {"mathri_yvf_p0k", "yvf", 32, 0, 0.0, 16, 2, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselJV.F32.P0K.Inst.yvf_p0kNoFma", 0, (mathri_fnptr)mathri_impl_yvf_p0k_x16},
+#endif
+#endif
+#if MATHRI_FMA
   {"mathri_k0f_p0", "k0f", 32, 0, 0.0, 1, 1, 0u, "Mathri.Special.BesselK.F32.P0.Inst.k0f_p0", 0, (mathri_fnptr)mathri_impl_k0f_p0},
 #else
   {"mathri_k0f_p0", "k0f", 32, 0, 0.0, 1, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.BesselK.F32.P0.Inst.k0f_p0NoFma", 0, (mathri_fnptr)mathri_impl_k0f_p0},
@@ -5677,6 +5725,52 @@ MATHRI_EXPORT64(y1, p48, y1_p0)
 MATHRI_EXPORT64(y1, p49, y1_p0)
 MATHRI_EXPORT64(y1, p50, y1_p0)
 MATHRI_EXPORT64(y1, p51, y1_p0)
+MATHRI_EXPORT32(jvf, p0k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p1k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p2k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p3k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p4k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p5k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p6k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p7k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p8k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p9k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p10k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p11k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p12k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p13k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p14k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p15k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p16k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p17k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p18k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p19k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p20k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p21k, jvf_p0k)
+MATHRI_EXPORT32(jvf, p22k, jvf_p0k)
+MATHRI_EXPORT32(yvf, p0k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p1k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p2k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p3k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p4k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p5k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p6k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p7k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p8k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p9k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p10k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p11k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p12k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p13k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p14k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p15k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p16k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p17k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p18k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p19k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p20k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p21k, yvf_p0k)
+MATHRI_EXPORT32(yvf, p22k, yvf_p0k)
 MATHRI_EXPORT32(k0f, p0, k0f_p0)
 MATHRI_EXPORT32(k0f, p1, k0f_p0)
 MATHRI_EXPORT32(k0f, p2, k0f_p0)
