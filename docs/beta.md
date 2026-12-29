@@ -51,10 +51,9 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 It has no FMA, so that both ladders run it.
 
-There is no `_cr` and no `_in`: they need a search of the hardest cases, which has not been made. There is no binary64
-`beta` either: the same scheme loses the bits that the sum `a + b` and the exponent `L` cost, so that it needs `a + b` and
-`L` as pairs. Nor is there an `lbeta`: `log B(a, b)` is `0` on a curve through `(1, 1)`, and near it the difference of the
-logarithms cancels.
+There is no `_cr` and no `_in`: they need a search of the hardest cases, which has not been made. The binary64 `beta`
+([beta64.md](beta64.md)) is another program: this scheme loses the bits that the sum `a + b` and the exponent `L` cost, so
+it has them as pairs. The logarithm of `beta` is `lbeta` ([lbeta.md](lbeta.md)).
 
 ## Tests
 
