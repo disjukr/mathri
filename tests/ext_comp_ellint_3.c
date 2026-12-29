@@ -3,6 +3,7 @@
  * (DLMF 19.8.5 to 19.8.9) Pi(n) = pi/(4 M) (2 + n/(1 - n) sum Q) from p^2 = 1 - n for n < 1, and the principal value
  * -pi/(4 M) m/(n - m) sum Q from p^2 = 1 - m/n for n > 1. `self` compares it with sums over the definition. */
 #include "ext.h"
+#include <float.h>
 #include <math.h>
 
 #define P 700
@@ -55,7 +56,7 @@ static int self(void) {
     }
     mpfr_set_ld(ck, k, MPFR_RNDN); mpfr_set_ld(cn, n, MPFR_RNDN); ref(cz, ck, cn);
     long double w = s * h / 2, z = mpfr_get_ld(cz, MPFR_RNDN);
-    if (!(fabsl(w - z) <= 1e-13L * (1 + fabsl(z)))) { printf("self: k = %g, n = %g: %.18Lg, the sum %.18Lg\n", K[i], N[j], z, w); bad++; }
+    if (!(fabsl(w - z) <= 0x1p20L * LDBL_EPSILON * (1 + fabsl(z)))) /* long double may be double */ { printf("self: k = %g, n = %g: %.18Lg, the sum %.18Lg\n", K[i], N[j], z, w); bad++; }
   }
   return bad;
 }
