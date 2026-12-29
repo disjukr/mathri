@@ -27,6 +27,7 @@ CEPHES=(cmath edd158659ecf529ccc5d5eb22c1ef2792ad9204cd1e6823bf082b3c05b3be421
   single e82d54c877efd4fee5b77acb568cbefd14176e6f115e9d5c199324bab4f8483b
   cprob fae184467171ac96a1d7c6378618dcedeb2c8f04ff1237de8f77c16986c9111c
   ellf 80e5674a2e1fd162de5377710d812d6e99b8678b9de3c8c0c3f63fca71d7b9f3
+  bessel b0f9c60164af1a91ac6bcef08b7bcb8b2bb8d4c325f48b7b78702bd515a6e43f
   misc 4afe0c1873283a03de023f2f2348a15d24b177e478ddab7e56372ad24b4e3062
   c9x-complex c5a5a808b394214694cfe3d86f6467547bb2f36bd848bc126a57fd77162b9d29)
 METALLIC=0.3.2; METALLIC_COMMIT=9ee1f3496dc44812c264923bbbf2d771192db0f0
@@ -87,7 +88,13 @@ if [[ ! -f $D/libllvm.a ]]; then
     P="$T x"; A=x; (( ${two[(Ie)$f]} )) && { P="$T x, $T y"; A="x, y"; }
     print "#include \"shared/math/$f.h\"\nextern \"C\" $T llvm_$f($P) { return LIBC_NAMESPACE::shared::$f($A); }" > $B/$f.cpp
   done
-  print -l $one $two | xargs -P 8 -I{} $CXX -std=c++17 -O3 -fno-exceptions -fno-rtti -fno-math-errno -frounding-math -w $XF \
+  # both results through pointers: returned as a struct instead, once inlined
+  pair=(sincos sincosf)
+  for f in $pair; do
+    T=double; [[ $f == *f ]] && T=float
+    print "#include \"shared/math/$f.h\"\nstruct pair { $T s, c; };\nextern \"C\" pair llvm_$f($T x) { pair r; LIBC_NAMESPACE::shared::$f(x, &r.s, &r.c); return r; }" > $B/$f.cpp
+  done
+  print -l $one $two $pair | xargs -P 8 -I{} $CXX -std=c++17 -O3 -fno-exceptions -fno-rtti -fno-math-errno -frounding-math -w $XF \
     -DLIBC_NAMESPACE=mathri_bench_llvm_libc -I$L -c $B/{}.cpp -o $B/{}.o
   ar rcs $D/libllvm.a $B/*.o
 fi
@@ -115,18 +122,19 @@ if [[ ! -f $D/libcephes.a ]]; then
   B=$D/obj-cephes; rm -rf $B; mkdir -p $B
   # sqrt is the instruction, for which Cephes' makefile takes assembly; floor, frexp and ldexp are Cephes' own
   srcs=($S/cmath/{acosh,asin,asinh,atan,atanh,cbrt,chbevl,const,cosh,exp,exp2,exp10,fabs,floor,isnan,log,log2,log10,polevl,pow,powi,sin,sindg,sinh,tan,tandg,tanh,unity}.c
-    $S/cprob/{expx2,gamma,ndtr,ndtri}.c $S/ellf/{ellpe,ellpk}.c $S/misc/{dawsn,rgamma}.c
+    $S/cprob/{expx2,gamma,igam,incbet,ndtr,ndtri}.c $S/ellf/{ellie,ellik,ellpe,ellpk}.c
+    $S/misc/{beta,dawsn,expn,fresnl,psi,rgamma,shichi,sici,zeta,zetac}.c $S/bessel/{hyperg,i0,i1,iv,j0,j1,k0,k1,kn}.c
     $S/single/*f.c~*/(clogf|cmplxf|mtstf|sqrtf).c $S/c9x-complex/c9x-complex/{clog,cmplx,cgamma}{,f}.c)
   # Cephes' own prints every error, an overflow for one, to the standard output
   echo 'int merror = 0; int mtherr(char *name, int code) { merror = code; return 0; }' > $B/mtherr.c
   srcs+=($B/mtherr.c)
-  # compiled twice: the first time to learn the names. ANSIC is from mconf.h, which chbevlf.c does not include:
+  # bessel has no mconf.h: it takes that of misc. Compiled twice: the first time to learn the names. ANSIC is from mconf.h, which chbevlf.c does not include:
   # without it chbevlf takes a double where its callers pass a float
   : > $B/rename.h
   for pass in 1 2; do
     rm -f $B/*.o(N)
     print -l $srcs | xargs -P 16 -I{} sh -c 'f=$1; b=$2; shift 2; exec "$@" -c "$f" -o "$b/$(basename "$f" .c).o"' _ {} $B \
-      $CC -std=gnu89 -DANSIC=1 -O3 -fno-math-errno -w -include $B/rename.h $XF
+      $CC -std=gnu89 -DANSIC=1 -O3 -fno-math-errno -w -include $B/rename.h -I$S/misc $XF
     if [[ $pass == 1 ]]; then
       nm -g $B/*.o | sed -nE 's/^[0-9a-f]+ [TDSBCR] _?([A-Za-z][A-Za-z0-9_]*)$/#define \1 cephes_\1/p' | sort -u > $B/names.h
       mv $B/names.h $B/rename.h
@@ -137,9 +145,9 @@ if [[ ! -f $D/libcephes.a ]]; then
   nm -g $D/libcephes.a 2>/dev/null | grep -E ' [TDSBCR] _?[A-Za-z]' | grep -vE ' _?cephes_' && { echo "$D/libcephes.a: names that are not renamed" >&2; exit 1; }
 fi
 
-# rust_lib NAME PREFIX DEPENDENCIES ONE TWO ONEF TWOF: libNAME.a of a crate NAME, with a wrapper NAME_<f> of
-# each function <f> named in the last four, lists of binary64 functions of one and of two arguments, then of
-# binary32 ones. PREFIX is that of the crate's own names (f_sin). With link-time optimization the function is
+# rust_lib NAME PREFIX DEPENDENCIES ONE TWO ONEF TWOF [THREE THREEF PAIR PAIRF]: libNAME.a of a crate NAME, with a
+# wrapper NAME_<f> of each function <f> named in the lists: of binary64 functions of one and of two arguments, then of
+# binary32 ones, then those of three arguments, and those of one with two results, which the wrapper returns as a C struct. PREFIX is that of the crate's own names (f_sin). With link-time optimization the function is
 # compiled into its wrapper, so that the wrapper costs nothing.
 rust_lib() {
   local B=$D/obj-$1 f; rm -rf $B; mkdir -p $B/src
@@ -150,6 +158,11 @@ rust_lib() {
     for f in ${=5}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f64, y: f64) -> f64 { $1::$2$f(x, y) }"; done
     for f in ${=6}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f32) -> f32 { $1::$2$f(x) }"; done
     for f in ${=7}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f32, y: f32) -> f32 { $1::$2$f(x, y) }"; done
+    for f in ${=8:-}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f64, y: f64, z: f64) -> f64 { $1::$2$f(x, y, z) }"; done
+    for f in ${=9:-}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f32, y: f32, z: f32) -> f32 { $1::$2$f(x, y, z) }"; done
+    echo "#[repr(C)] pub struct Pair<T>(T, T);"
+    for f in ${=10:-}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f64) -> Pair<f64> { let r = $1::$2$f(x); Pair(r.0, r.1) }"; done
+    for f in ${=11:-}; do echo "#[unsafe(no_mangle)] extern \"C\" fn $1_$2$f(x: f32) -> Pair<f32> { let r = $1::$2$f(x); Pair(r.0, r.1) }"; done
   } > $B/src/lib.rs
   (cd $B; cargo +$RUST build -q --release)
   # one object has the crate and what it uses of std; the archive's others are Rust's compiler-rt, whose __muldc3
@@ -175,9 +188,12 @@ fi
 
 if [[ ! -f $D/libpxfm.a ]]; then
   checkout $D/dl/pxfm-$PXFM https://github.com/awxkee/pxfm $PXFM $PXFM_COMMIT
-  more=(cosm1 cot csc sec sinc sincpi erfinv erfcinv erfcx logistic logit sqrt1pm1); moref=(${^more}f)
+  more=(cosm1 cot csc sec sinc sincpi erfinv erfcinv erfcx logistic logit sqrt1pm1
+    cotpi digamma i0 i0e i1 i1e i2 j0 j1 jincpi k0 k0e k1 k1e log1pmx rcbrt rerf sinmx trigamma y0 y1); moref=(${^more}f)
+  more2=(beta cathetus gamma_p gamma_q lnbeta powm1); more2f=(${^more2}f)
   rust_lib pxfm f_ "pxfm = { path = \"$D/dl/pxfm-$PXFM\", features = [\"gamma\", \"bessel\", \"erf\"] }" \
-    "$one $more" "$two" "$onef $moref i0f i1f log1pmxf trigammaf" "$twof betaf"
+    "$one $more" "$two $more2" "$onef $moref k2f" "$twof $more2f" \
+    betainc_reg "betainc_regf hypot3f" "sincos sincospi" "sincosf sincospif"
 fi
 
 if [[ ! -f $D/libcm.a && -d $CORE_MATH/src/binary64 ]]; then
@@ -185,7 +201,7 @@ if [[ ! -f $D/libcm.a && -d $CORE_MATH/src/binary64 ]]; then
   # as CORE-MATH's perf.sh compiles them, but for its -march=native
   for d in $CM/src/binary{32,64}/*/Makefile; do
     f=$(sed -n 's/^FUNCTION_UNDER_TEST *:= *//p' $d)
-    [[ -z $f || $f == sincos* || $f == compoundf ]] && continue  # other signatures than the bench's
+    [[ -z $f || $f == compoundf ]] && continue  # another function than compoundn
     echo ${d:h}/$f.c
   done | xargs -P 16 -I{} sh -c 'f=$1; b=$2; shift 2; exec "$@" -c "$f" -o "$b/$(basename "$f" .c).o"' _ {} $B $CC -O3 -frounding-math $XF
   ar rcs $D/libcm.a $B/*.o

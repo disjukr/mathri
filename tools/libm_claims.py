@@ -30,10 +30,10 @@ MUSL = {'exp': ('0.511', None, 'exp_data.c:27'), 'exp2': ('0.511', None, 'exp_da
         'powf': ('0.82', None, 'powf.c:16'), 'cbrt': ('0.667', None, 'cbrt.c:96'), 'erf': ('1', None, 'erf.c:43'),
         'expm1': ('1', None, 'expm1.c:94'), 'log1p': ('1', None, 'log1p.c:38')}
 # GSL: "a relative accuracy of approximately 2e-16", at most 2e-16·2^53 ulp
-GSL = {f: ('1.8', None, 'manual, Special Functions, Modes') for f in ('comp_ellint_1', 'comp_ellint_2')}
+GSL = {f: ('1.8', None, 'manual, Special Functions, Modes') for f in ('comp_ellint_1', 'comp_ellint_2', 'comp_ellint_3', 'ellint_1', 'ellint_2', 'ellint_3')}
 # Cephes, by its own names: the "peak" relative error of its tests in IEEE arithmetic, the largest of the rows, and
-# where it is. Not lgam, whose error is absolute where the value is below 1, nor the complex functions, whose
-# error is relative to the modulus: neither bounds the error of a part.
+# where it is. Not lgam, psi, Ci, Chi, J and Y, whose error is absolute where the value is below 1, nor the complex
+# functions, whose error is relative to the modulus: neither bounds the error of a part.
 CEPHES = {'acos': ('2.2e-16', 'cmath/asin.c:75'), 'acosh': ('4.6e-16', 'cmath/acosh.c:34'),
           'asin': ('1.9e-16', 'cmath/asin.c:31'), 'asinh': ('3.7e-16', 'cmath/asinh.c:31'),
           'atan': ('1.8e-16', 'cmath/atan.c:32'), 'atan2': ('2.5e-16', 'cmath/atan.c:62'),
@@ -74,7 +74,23 @@ CEPHES = {'acos': ('2.2e-16', 'cmath/asin.c:75'), 'acosh': ('4.6e-16', 'cmath/ac
           'sinf': ('3.0e-7', 'single/sinf.c:33'), 'sindgf': ('1.2e-7', 'single/sindgf.c:30'),
           'sinhf': ('1.1e-7', 'single/sinhf.c:30'), 'tanf': ('3.3e-7', 'single/tanf.c:28'),
           'tandgf': ('2.4e-7', 'single/tandgf.c:28'), 'tanhf': ('1.3e-7', 'single/tanhf.c:31'),
-          'zetaf': ('6.9e-7', 'single/zetaf.c:50')}
+          'zetaf': ('6.9e-7', 'single/zetaf.c:50'),
+          'beta': ('8.1e-14', 'misc/beta.c:33'), 'ellie': ('3.3e-15', 'ellf/ellie.c:42'),
+          'ellik': ('7.4e-16', 'ellf/ellik.c:43'), 'expn': ('1.7e-15', 'misc/expn.c:42'),
+          'fresnl': ('2.0e-15', 'misc/fresnl.c:50'), 'i0': ('5.8e-16', 'bessel/i0.c:33'),
+          'i0e': ('5.4e-16', 'bessel/i0.c:64'), 'i1': ('1.9e-15', 'bessel/i1.c:33'),
+          'i1e': ('2.0e-15', 'bessel/i1.c:65'), 'igam': ('9.9e-14', 'cprob/igam.c:36'),
+          'igamc': ('1.4e-13', 'cprob/igam.c:77'), 'incbet': ('8.7e-10', 'cprob/incbet.c:46'),
+          'iv': ('1.7e-14', 'bessel/iv.c:37'), 'k0': ('1.2e-15', 'bessel/k0.c:33'),
+          'k0e': ('1.4e-15', 'bessel/k0.c:67'), 'k1': ('1.2e-15', 'bessel/k1.c:31'),
+          'k1e': ('7.8e-16', 'bessel/k1.c:67'), 'kn': ('1.8e-8', 'bessel/kn.c:32'),
+          'shichi': ('6.9e-16', 'misc/shichi.c:47'), 'zetac': ('9.8e-16', 'misc/zetac.c:41'),
+          'ellief': ('4.5e-7', 'single/ellief.c:41'), 'ellikf': ('2.9e-7', 'single/ellikf.c:43'),
+          'i0ef': ('3.7e-7', 'single/i0f.c:63'), 'i1ef': ('1.5e-6', 'single/i1f.c:64'),
+          'igamf': ('7.8e-6', 'single/igamf.c:39'), 'igamcf': ('7.8e-6', 'single/igamf.c:83'),
+          'incbetf': ('1.7e-4', 'single/incbetf.c:45'), 'k0f': ('7.8e-7', 'single/k0f.c:32'),
+          'k0ef': ('8.1e-7', 'single/k0f.c:66'), 'k1f': ('4.6e-7', 'single/k1f.c:30'),
+          'k1ef': ('4.9e-7', 'single/k1f.c:66'), 'zetacf': ('5.5e-7', 'single/zetacf.c:41')}
 
 def glibc(path):
     d = {}; key = None
@@ -131,7 +147,7 @@ def main():
                         u = e[0] if m == 'RN' else e[1]
                         if u: v = (u, 'stated', ('src/math/' if lib == 'musl' else '') + e[2])
                 elif lib == 'cephes':
-                    if m == 'RN' and f not in cx and (e := CEPHES.get(name)):
+                    if m == 'RN' and f not in cx and f not in ('chi', 'chif') and (e := CEPHES.get(name)):
                         v = (f'{float(e[0]) * 2 ** (24 if name.endswith("f") and name != "erf" else 53):.2g}', 'tested', e[1])
                 elif lib == 'llvm-libc':
                     c = ll.get(f, ''); src = 'libc/docs/headers/math/index.rst'

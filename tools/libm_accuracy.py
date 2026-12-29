@@ -9,7 +9,7 @@ value, not with its rounding, enclosed by python-flint (Arb) at whatever precisi
 rounded function has errors up to 0.5 ulp in round-to-nearest, and up to 1 in the directed modes, never 0. A
 measured error is only a lower bound of the largest one, and says nothing about what a library promises.
 
-Columns: arch, library, function, name, domain, mode, part (`re`, `im` of a complex result, else `-`),
+Columns: arch, library, function, name, domain, mode, part (`re`, `im` of a complex result, `sin`, `cos` of sincos and sincospi, else `-`),
 inputs (compared), max_ulp (the largest error, in ulps of the exact value's binade), misrounded (how many
 results are not the correctly rounded one), wrong (how many are a NaN, or an infinity or a finite number of
 the other kind or sign than the exact value; not in max_ulp), at (the input of max_ulp).
@@ -46,6 +46,34 @@ def fresnel(x, s):    # S or C; Arb's stay wide for x from 2^34 to 2^63, whateve
     c, d = (a * a / 2).cos_pi(), (a * a / 2).sin_pi()
     r = arb(0.5) - f * c - g * d if s else arb(0.5) + f * d - g * c
     return r if x > 0 else -r
+def gammainc(a, x, q):    # Q(a, x) or P(a, x); far from the mean one of them is below 2^-10000
+    u = x / a
+    if abs(x - a) > max(a, 1) / 2 and max(a, x) > 2 ** 20 or a > 1000 and a * (u - 1 - u.log()) > 8000:    # Chernoff's bound
+        return tiny if q == (x > a) else one - tiny
+    return x.gamma_upper(a, regularized=1) if q else x.gamma_lower(a, regularized=1)
+def betainc(a, b, x):    # by Chernoff's bound, far from the mean, below 2^-10000 or as near 1
+    n = float(a) + float(b); m = float(a) / n; l = float(b) / n; u = float(x)
+    if n > 2 ** 15 and m > 0 and l > 0 and float(a) * math.log(m / u) + float(b) * (math.log(l) - math.log1p(-u)) > 8000:
+        return tiny if u < m else one - tiny
+    if ctx.prec > 1440: raise ValueError    # seldom helps
+    return x.beta_lower(a, b, regularized=1)
+def zeta(s, q):
+    if s <= 256: return s.zeta(q)
+    e = s * q.log()
+    if abs(e) > 10000: return arb(2) ** (-10000 if e > 0 else 10000)
+    if q >= 32: return tiny
+    n = 200; t = ((1 - s) * (q + n).log()).exp()    # the terms left out: at most their integral and the first
+    return sum((-s * (q + k).log()).exp() for k in range(n)) + arb(0, (t / (s - 1) + t / (q + n)).upper())
+def rzeta(s):
+    if s > 12000: return one + tiny
+    if s > -4096: return s.zeta()
+    h = (s / 2).sin_pi()    # beyond 2^10000 but at the zeros
+    return h if h.is_zero() else arb(2 ** 10000 if h > 0 else -2 ** 10000)
+def powm1(x, y):
+    if x > 0: return (y * x.log()).expm1()
+    t = y * (-x).log()
+    return -t.exp() - 1 if int(y.unique_fmpz()) & 1 else t.expm1()
+tiny = arb(2) ** -10000
 def tri(x): return acb(x).polygamma(1).real
 def ellk(k): return arb.pi() / (2 * one.agm((1 - k * k).sqrt()))
 
@@ -65,7 +93,7 @@ REAL = {
     'erf': lambda x: x.erf(), 'erfc': lambda x: x.erfc(), 'tgamma': lambda x: x.gamma(), 'rgamma': lambda x: x.rgamma(),
     'lgamma': lambda x: x.lgamma() if x > 0 else abs(x.gamma()).log(),
     'hypot': lambda x, y: (x * x + y * y).sqrt(), 'pow': xpow, 'pown': xpow,
-    'betaf': lambda x, y: (x.lgamma() + y.lgamma() - (x + y).lgamma()).exp(),
+    'beta': lambda x, y: (x.lgamma() + y.lgamma() - (x + y).lgamma()).exp(),
     'comp_ellint_1': ellk, 'comp_ellint_2': lambda k: acb(k * k).elliptic_e().real,
     'dawson': lambda x: (-x * x).exp() * x.erfi() * arb.pi().sqrt() / 2, 'dilog': lambda x: acb(x).polylog(2).real,
     'erfcx': lambda x: (x * x).exp() * x.erfc(), 'expint': lambda x: x.ei(),
@@ -79,23 +107,43 @@ REAL = {
     'sind': lambda x: deg('sin_pi', x), 'cosd': lambda x: deg('cos_pi', x), 'tand': lambda x: deg('sin_pi', x) / deg('cos_pi', x),
     'cot': lambda x: x.cot(), 'cosm1': lambda x: -2 * (x / 2).sin() ** 2,
     'expx2': lambda x: (x * x).exp(), 'expmx2': lambda x: (-x * x).exp(),
-    'fresnel_sf': lambda x: fresnel(x, True), 'fresnel_cf': lambda x: fresnel(x, False),
+    'fresnel_s': lambda x: fresnel(x, True), 'fresnel_c': lambda x: fresnel(x, False),
     'csc': lambda x: x.csc(), 'sec': lambda x: x.sec(), 'sinc': lambda x: x.sinc(),
     'erfinv': lambda x: x.erfinv(), 'erfcinv': lambda x: x.erfcinv(),
     'logistic': lambda x: 1 / (1 + (-x).exp()) if x > 0 else x.exp() / (1 + x.exp()),
     'logit': lambda x: x.log() - (-x).log1p(), 'sqrt1pm1': lambda x: x / (1 + (1 + x).sqrt()),
     'shi': lambda x: x.shi(), 'sincpi': lambda x: x.sinc_pi(), 'trigamma': tri,
 }
-REAL['beta'] = REAL['betaf']
+REAL.update({
+    'lbeta': lambda x, y: x.lgamma() + y.lgamma() - (x + y).lgamma(), 'cathetus': lambda x, y: ((x - y) * (x + y)).sqrt(),
+    'hypot3': lambda x, y, z: (x * x + y * y + z * z).sqrt(), 'powm1': powm1,
+    'gamma_p': lambda a, x: gammainc(a, x, False), 'gamma_q': lambda a, x: gammainc(a, x, True), 'betainc_reg': betainc,
+    'digamma': lambda x: x.digamma(), 'riemann_zeta': rzeta, 'zeta': zeta,
+    'ellint_1': lambda k, f: acb.elliptic_f(f, k * k).real, 'ellint_2': lambda k, f: acb.elliptic_e_inc(f, k * k).real,
+    'ellint_3': lambda k, n, f: acb.elliptic_pi_inc(n, f, k * k).real, 'comp_ellint_3': lambda k, n: acb.elliptic_pi(n, k * k).real,
+    'chi': lambda x: x.chi(), 'ci': lambda x: x.ci(), 'si': lambda x: x.si(),
+    'cotpi': lambda x: x.cot_pi(), 'rcbrt': lambda x: 1 / REAL['cbrt'](x), 'rerf': lambda x: 1 / x.erf(), 'sinmx': lambda x: x.sin() - x,
+    'j0': lambda x: x.bessel_j(0), 'j1': lambda x: x.bessel_j(1), 'y0': lambda x: x.bessel_y(0), 'y1': lambda x: x.bessel_y(1),
+    'jincpi': lambda x: 2 * (arb.pi() * x).bessel_j(1) / (arb.pi() * x),
+    'i2': lambda x: x.bessel_i(2), 'i0e': lambda x: abs(x).bessel_i(0, scaled=True),
+    'i1e': lambda x: abs(x).bessel_i(1, scaled=True) * (1 if x > 0 else -1),
+    'k0': lambda x: x.bessel_k(0), 'k1': lambda x: x.bessel_k(1), 'k2': lambda x: x.bessel_k(2),
+    'k0e': lambda x: x.bessel_k(0, scaled=True), 'k1e': lambda x: x.bessel_k(1, scaled=True),
+    'sincos': lambda x: x.sin_cos(), 'sincospi': lambda x: x.sin_cos_pi(),
+})
 def cpow(z, w): return (w * z.log()).exp()
 COMPLEX = {'c' + f: (lambda f: lambda z: getattr(z, f)())(f) for f in
            'exp log sqrt sin cos tan sinh cosh tanh asin acos atan asinh acosh atanh'.split()}
 COMPLEX.update({'clog10': lambda z: z.log() / ln(10), 'cpow': cpow, 'ctgamma': lambda z: z.gamma()})
 
-# Arguments beyond which the value is a representable number less (-1) or more (1) a term too small to resolve.
+# Arguments (the first) beyond which the value is a representable number less (-1) or more (1) a term too small to resolve.
 SAT = {f: (lambda x: abs(x) > 10, -1) for f in ('tanh', 'erf', 'erfc')}
 SAT.update({f: (lambda x: x < -100, -1) for f in ('expm1', 'exp2m1', 'exp10m1')})
-SAT.update(ndtr=(lambda x: x > 14, -1), log1pexp=(lambda x: x > 100, 1), logistic=(lambda x: x > 100, -1))
+SAT.update(ndtr=(lambda x: x > 14, -1), log1pexp=(lambda x: x > 100, 1), logistic=(lambda x: x > 100, -1),
+    rerf=(lambda x: abs(x) > 10, 1), riemann_zeta=(lambda x: x > 100, 1), j0=(lambda x: abs(x) < 1e-5, -1),
+    jincpi=(lambda x: abs(x) < 1e-5, -1), i0=(lambda x: abs(x) < 1e-5, 1), i0e=(lambda x: abs(x) < 1e-20, -1),
+    gamma_p=(lambda a: True, -1), gamma_q=(lambda a: True, -1), betainc_reg=(lambda a: True, -1),
+    powm1=lambda x, y: 1 if x < 0 and y % 2 else -1)    # x^y next to 0; a function of all arguments
 
 def scaled(v, prec_bits, emin, last, side):
     """v / 2^q = hi + frac, q the exponent of the ulp of v: (q, hi, frac), or None if the precision does not
@@ -130,35 +178,38 @@ TINY = 5e-324
 
 def exact(f, args, cplx, prec_bits, emin, sat, last):
     """The value of f at args (doubles) as `scaled` gives it, one for each part."""
-    side = sat[1] if sat and sat[0](args[0]) else 0
+    side = sat(*args) if callable(sat) else sat[1] if sat and sat[0](args[0]) else 0
     for p in (160, 480, 1440, 2880, 5760, 11520):
         ctx.prec = p
         a = [arb(x) for x in args]
-        if cplx: a = [acb(a[i], a[i + 1]) for i in range(0, len(a), 2)]
+        if cplx == 1: a = [acb(a[i], a[i + 1]) for i in range(0, len(a), 2)]
         try: v = f(*a)
         except (ValueError, ZeroDivisionError): continue
-        out = [scaled(u, prec_bits, emin, p >= last, side) for u in ((v.real, v.imag) if cplx else (v,))]
+        out = [scaled(u, prec_bits, emin, p >= last, side) for u in ((v.real, v.imag) if cplx == 1 else v if cplx else (v,))]
         if None not in out: return out
     return None
 
-def run(exe, func, bits, nparts, ints, cplx, dom):
+CHUNKS = 16
+def run(exe, func, bits, nparts, ints, cplx, dom, chunk):
+    """The rows of one function on one of the CHUNKS parts of the inputs, with the error and its input as (error, input)."""
+    n = N // CHUNKS
     names = [l.split('\t') for l in subprocess.run([exe, func, str(dom), 'l'], capture_output=True, text=True, check=True).stdout.splitlines()]
     if not names: return []
-    raw = subprocess.run([exe, func, str(dom)], capture_output=True, check=True).stdout
+    raw = subprocess.run([exe, func, str(dom), f'{chunk}/{CHUNKS}'], capture_output=True, check=True).stdout
     T = np.float32 if bits == 32 else np.float64; w = bits // 8; off = 0
     def take(t, size):
         nonlocal off
-        off += N * size
-        return np.frombuffer(raw, t, N, off - N * size)
+        off += n * size
+        return np.frombuffer(raw, t, n, off - n * size)
     xs = [take(T, w) for _ in range(nparts)]
     if ints: xs.append(take(np.int64, 8))
     p, emin, emax = (24, -149, 128) if bits == 32 else (53, -1074, 1024)
     base = func[:-1] if bits == 32 and (func[:-1] in REAL or func[:-1] in COMPLEX) else func
-    f = (COMPLEX if cplx else REAL)[base]
+    f = (COMPLEX if cplx == 1 else REAL)[base]
     parts = 2 if cplx else 1
     sat = SAT.get(base); last = 5760 if base == 'hypot' else 1440 if bits == 32 else 2880
     cols = [x.tolist() for x in xs]
-    Q = np.zeros((parts, N), np.int64); H = np.zeros((parts, N)); F = np.zeros((parts, N)); ok = np.ones(N, bool); big = np.zeros((parts, N), np.int8)
+    Q = np.zeros((parts, n), np.int64); H = np.zeros((parts, n)); F = np.zeros((parts, n)); ok = np.ones(n, bool); big = np.zeros((parts, n), np.int8)
     for i, a in enumerate(zip(*cols)):
         r = exact(f, a, cplx, p, emin, sat, last)
         if r is None: ok[i] = False; continue
@@ -187,10 +238,20 @@ def run(exe, func, bits, nparts, ints, cplx, dom):
                 good = fin & ~wrong
                 mis = int(wrong.sum() + (good & (u != exp)).sum() + (o & ~wrong & (y != right)).sum())
                 e = np.where(good, err, -1.); i = int(e.argmax()); mx = float(e[i])
-                rows.append([lib, func, name, DOMAINS[dom], mode, ('re', 'im')[k] if cplx else '-', str(int(ok.sum())),
-                             '-' if mx < 0 else f'{mx:.3f}' if mx < 1000 else f'{mx:.3g}', str(mis), str(int(wrong.sum())),
-                             '-' if mx < 0 else ' '.join(float(c[i]).hex() if not (ints and j == nparts) else str(c[i]) for j, c in enumerate(cols))])
+                rows.append(((lib, func, name, DOMAINS[dom], mode, ((), ('re', 'im'), ('sin', 'cos'))[cplx][k] if cplx else '-'),
+                             int(ok.sum()), mx, mis, int(wrong.sum()), [c[i] for c in cols]))
     return rows
+
+
+def merge(chunks):
+    """The rows of accuracy.tsv, without the machine, of the results of `run` on all parts of the inputs."""
+    out = []
+    for rs in zip(*chunks):
+        _, _, mx, _, _, at = max(rs, key=lambda r: r[2])
+        n, mis, wrong = (sum(r[k] for r in rs) for k in (1, 3, 4))
+        out.append([*rs[0][0], str(n), '-' if mx < 0 else f'{mx:.3f}' if mx < 1000 else f'{mx:.3g}', str(mis), str(wrong),
+                    '-' if mx < 0 else ' '.join(str(c) if isinstance(c, int) else c.hex() for c in at)])
+    return out
 
 COLUMNS = 'arch library function name domain mode part inputs max_ulp misrounded wrong at'.split()
 PREFIX = {'core-math': 'cr_', 'llvm-libc': 'llvm_', 'musl': 'musl_', 'cephes': 'cephes_', 'metallic': 'metallic_',
@@ -205,16 +266,20 @@ def main():
     fs = [l.split('\t') for l in subprocess.run([o.exe], capture_output=True, text=True, check=True).stdout.splitlines()]
     rows = []; n = 0; failed = False
     with ProcessPoolExecutor(o.j) as ex:
-        todo = {ex.submit(run, o.exe, f, *map(int, r), d): (f, d) for f, *r in fs if not o.function or f in o.function for d in (0, 1)}
+        todo = {ex.submit(run, o.exe, f, *map(int, r), d, c): (f, d, c) for f, *r in fs if not o.function or f in o.function
+                for d in (0, 1) for c in range(CHUNKS)}
+        parts = {(f, d): {} for f, d, _ in todo.values()}
         for t in as_completed(todo):
-            n += 1
-            try: rows += [[o.arch, r[0], r[1], r[2].removeprefix(PREFIX.get(r[0], '')), *r[3:]] for r in t.result()]
-            except Exception as e: failed = True; print(f'FAILED {todo[t]}: {type(e).__name__}: {e}', flush=True); continue
-            print(f'{n}/{len(todo)} {todo[t][0]} {DOMAINS[todo[t][1]]}', flush=True)
+            n += 1; *k, c = todo[t]; k = tuple(k)
+            try: parts[k][c] = t.result()
+            except Exception as e: failed = True; print(f'FAILED {k}: {type(e).__name__}: {e}', flush=True); continue
+            print(f'{n}/{len(todo)} {k[0]} {DOMAINS[k[1]]} ({len(parts[k])}/{CHUNKS})', flush=True)
+            if len(parts[k]) == CHUNKS:
+                rows += [[o.arch, r[0], r[1], r[2].removeprefix(PREFIX.get(r[0], '')), *r[3:]] for r in merge([parts[k][c] for c in range(CHUNKS)])]
     new = {tuple(r[:3]) for r in rows}
     if os.path.exists(o.o):
         with open(o.o) as g: rows += [r for r in (l.rstrip('\n').split('\t') for l in g.readlines()[1:]) if tuple(r[:3]) not in new]
-    rows.sort(key=lambda r: (r[0], r[2], r[1], DOMAINS.index(r[4]), MODES.index(r[5]), r[6] == 'im'))
+    rows.sort(key=lambda r: (r[0], r[2], r[1], DOMAINS.index(r[4]), MODES.index(r[5]), r[6] in ('im', 'cos')))
     with open(o.o, 'w') as g:
         for r in [COLUMNS] + rows: g.write('\t'.join(r) + '\n')
     sys.exit(failed)

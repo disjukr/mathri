@@ -17,7 +17,7 @@ The second rewrites, in place and from these files alone, the cells of the Apple
   libm", for each of latency and throughput the least of the libraries', with the library's mark
   (LIB_MARKS), several marks when they print the same; the columns `_cr`, `_p0` and `_in`, the scalar
   program that the name `mathri_<f>_cr`, … runs with FMA, where `<f>` is the first name of the row;
-* in docs/special.md, the same, with `_pN` for the most accurate one;
+* in docs/special.md, the same, with `_pN` (or `_pNk`) for the most accurate one, after which a note in parentheses stays;
 * in docs/complex.md, the table of tools/complex_table.py;
 * in docs/*.md, every table `| Function | Domain | RN | RD | RU | RZ |`: each row of a program
   `mathri_…` gets the cells `FMA<br>(FMA-free)`, `—` for a program that a build does not have, on the
@@ -360,10 +360,11 @@ def function_table(lines, d, path, log):
                     continue
                 k, acc, tag = head.index(h), m[1], ''
                 if acc == 'pN':
-                    acc = min((a for g, a, n in d.runs if g == f and n == 1 and re.fullmatch(r'p\d+', a)), key=natural, default=None)
+                    acc = min((a for g, a, n in d.runs if g == f and n == 1 and re.fullmatch(r'p\d+k?', a)), key=natural, default=None)
                     if acc is None:  # not timed yet
                         continue
-                    tag = f'`_{acc}`: '
+                    note = re.match(r' `_p\d+k?`( \(.*\))', cells[k])  # what the promise is where it is not one in ulps
+                    tag = f'`_{acc}`{note[1] if note else ""}: '
                 v = d.public(f, acc)
                 if v is not None:
                     cells[k] = f' {tag}{v} '
