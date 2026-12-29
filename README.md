@@ -188,8 +188,8 @@ Complex and special functions have printers of their own. The special functions 
 ```sh
 lake build Mathri.Complex.Inst Mathri.Complex.Registry
 lake env lean --run MathriEmitComplex.lean c
-lake build Mathri.Emit.Library Mathri.Registry.Special Mathri.Registry.Tables
-lake env lean --run MathriEmitSpecial.lean c
+lake build mathri-emit-special
+.lake/build/bin/mathri-emit-special c
 ```
 
 The tests compile the C into their own archives under `build/` (with test-only code and `-O2`); link `c/build/libmathri.a` instead.

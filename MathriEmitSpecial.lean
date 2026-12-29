@@ -10,8 +10,7 @@ A program that calls a function or a table that has a file of its own in `DIR` r
 `mathri-emit` goes first, and this program again after any change it makes to those files. It
 refuses to run when one of them is not what its programs call.
 
-Usage: lake build Mathri.Emit.Library Mathri.Registry.Special Mathri.Registry.Tables, then
-lake env lean --run MathriEmitSpecial.lean DIR
+Usage: lake build mathri-emit-special, then .lake/build/bin/mathri-emit-special DIR
 -/
 import Mathri.Emit.Library
 import Mathri.Registry.Special

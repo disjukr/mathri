@@ -27,6 +27,11 @@ minutes. The first build compiles the imported modules of Mathlib and FloatLib t
 lean_exe «mathri-emit» where
   root := `MathriEmit
 
+/-- The printer of the special functions, after `mathri-emit`: `.lake/build/bin/mathri-emit-special DIR`.
+Interpreted (`lean --run`), it takes over 16 GB. -/
+lean_exe «mathri-emit-special» where
+  root := `MathriEmitSpecial
+
 /-- FloatLib's semantics of the binary32 functions, for the differential test (`tools/check_c.py`). -/
 lean_exe «diff-eval» where
   root := `tests.DiffEval
