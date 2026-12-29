@@ -747,6 +747,72 @@ MATHRI_DECL32_nl(ynf, p20k)
 MATHRI_DECL32_nl(ynf, p21k)
 MATHRI_DECL32_nl(ynf, p22k)
 
+/* ivf: for all finite binary32 v and x, x > 0 or x < 0 and v an integer, mathri_ivf_pNk(v, x) is within 2^N (1 + K) ulp of Iv(x),
+   the modified Bessel function of the first kind of the real order v, with K = (|v dI/dv| + |x dI/dx|) / |I| the condition
+   number, or an infinity only where that reaches beyond the largest finite value; the order comes first.
+   x = +-0 gives 1 for v = 0, +-0 for an odd v, +0 for any other v > 0 or integer v, and for the other v < 0 an infinity with
+   the sign of Gamma(v + 1); x = +inf gives +inf and x = -inf (-1)^v inf for an integer v; an infinite v gives 0 for a finite
+   x; x < 0 with v not an integer, both infinite, and NaN give NaN.
+   mathri_ivf_p0k..p22k run mathri_ivf_p0k (Lean: Mathri.Special.BesselV.F32.P0K.Inst.ivf_p0k).
+   Without hardware FMA: mathri_ivf_p0k..p22k run mathri_ivf_p0k (Lean: Mathri.Special.BesselV.F32.P0K.Inst.ivf_p0kNoFma).
+   No mathri_ivf_cr: no bound is known of how near the arguments come to the zeros for v < 0
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_DECL32_2(ivf, p0k)
+MATHRI_DECL32_2(ivf, p1k)
+MATHRI_DECL32_2(ivf, p2k)
+MATHRI_DECL32_2(ivf, p3k)
+MATHRI_DECL32_2(ivf, p4k)
+MATHRI_DECL32_2(ivf, p5k)
+MATHRI_DECL32_2(ivf, p6k)
+MATHRI_DECL32_2(ivf, p7k)
+MATHRI_DECL32_2(ivf, p8k)
+MATHRI_DECL32_2(ivf, p9k)
+MATHRI_DECL32_2(ivf, p10k)
+MATHRI_DECL32_2(ivf, p11k)
+MATHRI_DECL32_2(ivf, p12k)
+MATHRI_DECL32_2(ivf, p13k)
+MATHRI_DECL32_2(ivf, p14k)
+MATHRI_DECL32_2(ivf, p15k)
+MATHRI_DECL32_2(ivf, p16k)
+MATHRI_DECL32_2(ivf, p17k)
+MATHRI_DECL32_2(ivf, p18k)
+MATHRI_DECL32_2(ivf, p19k)
+MATHRI_DECL32_2(ivf, p20k)
+MATHRI_DECL32_2(ivf, p21k)
+MATHRI_DECL32_2(ivf, p22k)
+
+/* kvf: for all finite binary32 v and x > 0, mathri_kvf_pNk(v, x) is within 2^N (1 + K) ulp of Kv(x), the modified Bessel
+   function of the second kind of the real order v, with K = (|v dK/dv| + |x dK/dx|) / |K| the condition number, or +inf
+   only where that reaches beyond the largest finite value; the order comes first.
+   x = +-0 gives +inf, x = +inf +0; an infinite v gives +inf for a finite x >= 0 and NaN for x = +inf; x < 0 and NaN give NaN.
+   mathri_kvf_p0k..p22k run mathri_kvf_p0k (Lean: Mathri.Special.BesselV.F32.P0K.Inst.kvf_p0k).
+   Without hardware FMA: mathri_kvf_p0k..p22k run mathri_kvf_p0k (Lean: Mathri.Special.BesselV.F32.P0K.Inst.kvf_p0kNoFma).
+   No mathri_kvf_cr: the hard cases of two real arguments are not known
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_DECL32_2(kvf, p0k)
+MATHRI_DECL32_2(kvf, p1k)
+MATHRI_DECL32_2(kvf, p2k)
+MATHRI_DECL32_2(kvf, p3k)
+MATHRI_DECL32_2(kvf, p4k)
+MATHRI_DECL32_2(kvf, p5k)
+MATHRI_DECL32_2(kvf, p6k)
+MATHRI_DECL32_2(kvf, p7k)
+MATHRI_DECL32_2(kvf, p8k)
+MATHRI_DECL32_2(kvf, p9k)
+MATHRI_DECL32_2(kvf, p10k)
+MATHRI_DECL32_2(kvf, p11k)
+MATHRI_DECL32_2(kvf, p12k)
+MATHRI_DECL32_2(kvf, p13k)
+MATHRI_DECL32_2(kvf, p14k)
+MATHRI_DECL32_2(kvf, p15k)
+MATHRI_DECL32_2(kvf, p16k)
+MATHRI_DECL32_2(kvf, p17k)
+MATHRI_DECL32_2(kvf, p18k)
+MATHRI_DECL32_2(kvf, p19k)
+MATHRI_DECL32_2(kvf, p20k)
+MATHRI_DECL32_2(kvf, p21k)
+MATHRI_DECL32_2(kvf, p22k)
+
 /* betaf: for finite positive binary32 a and b, mathri_betaf_pN(a, b) is within 2^N ulp of B(a, b) =
    Gamma(a) Gamma(b)/Gamma(a + b), or +inf where a value within 2^N ulp of it is beyond the largest finite
    binary32; a zero gives +inf with a zero or a finite positive argument, +inf gives +0 with +inf or a finite
@@ -6278,6 +6344,26 @@ mathri_f32x8 mathri_impl_ynf_p0k_x8(mathri_f32x8 x, mathri_i64x8 n);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_ynf_p0k_x16(mathri_f32x16 x, mathri_i64x16 n);
+#endif
+float mathri_impl_ivf_p0k(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_ivf_p0k_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_ivf_p0k_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_ivf_p0k_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+float mathri_impl_kvf_p0k(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_kvf_p0k_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_kvf_p0k_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_kvf_p0k_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
 float mathri_impl_betaf_p0(float x, float y);
 #ifdef MATHRI_VEC128

@@ -1,5 +1,7 @@
 mathri_agmf_p0 32 0 any
 mathri_agm_p6 64 6 any
+mathri_ivf_p0k 32 0 any
+mathri_kvf_p0k 32 0 any
 mathri_betaf_p0 32 0 any
 mathri_beta_p0 64 0 any
 mathri_cathetusf_cr 32 cr any
