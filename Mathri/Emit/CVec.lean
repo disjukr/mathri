@@ -1001,9 +1001,11 @@ def headerTypes : String := Id.run do
     out := out ++ s!"typedef float mathri_f32x{L} __attribute__((vector_size({4 * L})));\n"
   for L in lanes64 do
     out := out ++ s!"typedef double mathri_f64x{L} __attribute__((vector_size({8 * L})));\n"
-  -- the integer argument of `pown` on any lane count
+  -- the integer argument of `pown`, and of `jn`, on any lane count
   for L in [2, 4, 8, 16] do
     out := out ++ s!"typedef int64_t mathri_i64x{L} __attribute__((vector_size({8 * L})));\n"
+  for L in [2, 4, 8, 16] do
+    out := out ++ s!"typedef int32_t mathri_i32x{L} __attribute__((vector_size({4 * L})));\n"
   return out ++ "#endif\n"
 
 /-- The expression without its `flag` nodes, in the inline functions it calls too but not in the cold

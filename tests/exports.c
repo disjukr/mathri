@@ -247,24 +247,27 @@ static int check2(const mathri_export *e, const mathri_impl *p, long n) {
     }                                                                                        \
   } while (0)
 
-/* The integer of a public name comes first (jn), its program's last. */
-#define RUNLR(T, R, I, W, L, wf)                                                             \
+/* The integer of a public name comes first (jn), an int32_t; its program's last, an int64_t. */
+#define RUNLR(T, R, J, I, W, L, wf)                                                             \
   do {                                                                                       \
-    R (*f)(I, T) = (R (*)(I, T))e->fn, (*g)(T, I) = (R (*)(T, I))p->fn;                      \
+    R (*f)(J, T) = (R (*)(J, T))e->fn, (*g)(T, I) = (R (*)(T, I))p->fn;                      \
     for (long k = 0; k < n; k++) {                                                           \
       W w[L];                                                                                \
+      int32_t u[L];                                                                          \
       int64_t v[L];                                                                          \
       T x;                                                                                   \
       R y, z;                                                                                \
+      J j;                                                                                   \
       I m;                                                                                   \
       for (int i = 0; i < L; i++) {                                                          \
-        long j = k * L + i;                                                                  \
-        w[i] = wf(j < 100 ? j / 10 : 10);                                                    \
-        v[i] = wn(j < 100 ? j % 10 : 10);                                                    \
+        long c = k * L + i;                                                                  \
+        w[i] = wf(c < 100 ? c / 10 : 10);                                                    \
+        v[i] = u[i] = c < 100 && c % 10 > 6 ? (c % 10 == 7 ? INT32_MIN : INT32_MAX) : (int32_t)wn(c < 100 ? c % 10 : 10); \
       }                                                                                      \
       memcpy(&x, w, sizeof x);                                                               \
+      memcpy(&j, u, sizeof j);                                                               \
       memcpy(&m, v, sizeof m);                                                               \
-      y = f(m, x);                                                                           \
+      y = f(j, x);                                                                           \
       z = g(x, m);                                                                           \
       if (memcmp(&y, &z, sizeof y) != 0) {                                                   \
         fprintf(stderr, "%s (x%d) differs from %s\n", e->name, e->lanes, p->name);          \
@@ -319,25 +322,25 @@ static int check3(const mathri_export *e, const mathri_impl *p, long n) {
 static int checkl(const mathri_export *e, const mathri_impl *p, long n) {
   if (p->bits == 32) {
     switch (e->lanes) {
-    case 1: RUNLR(float, float, int64_t, uint32_t, 1, w32); break;
-    case 4: RUNLR(mathri_f32x4, mathri_f32x4, mathri_i64x4, uint32_t, 4, w32); break;
+    case 1: RUNLR(float, float, int32_t, int64_t, uint32_t, 1, w32); break;
+    case 4: RUNLR(mathri_f32x4, mathri_f32x4, mathri_i32x4, mathri_i64x4, uint32_t, 4, w32); break;
 #ifdef MATHRI_VEC256
-    case 8: RUNLR(mathri_f32x8, mathri_f32x8, mathri_i64x8, uint32_t, 8, w32); break;
+    case 8: RUNLR(mathri_f32x8, mathri_f32x8, mathri_i32x8, mathri_i64x8, uint32_t, 8, w32); break;
 #endif
 #ifdef MATHRI_VEC512
-    case 16: RUNLR(mathri_f32x16, mathri_f32x16, mathri_i64x16, uint32_t, 16, w32); break;
+    case 16: RUNLR(mathri_f32x16, mathri_f32x16, mathri_i32x16, mathri_i64x16, uint32_t, 16, w32); break;
 #endif
     default: fprintf(stderr, "%s: %d lanes?\n", e->name, e->lanes); return 1;
     }
   } else {
     switch (e->lanes) {
-    case 1: RUNLR(double, double, int64_t, uint64_t, 1, w64); break;
-    case 2: RUNLR(mathri_f64x2, mathri_f64x2, mathri_i64x2, uint64_t, 2, w64); break;
+    case 1: RUNLR(double, double, int32_t, int64_t, uint64_t, 1, w64); break;
+    case 2: RUNLR(mathri_f64x2, mathri_f64x2, mathri_i32x2, mathri_i64x2, uint64_t, 2, w64); break;
 #ifdef MATHRI_VEC256
-    case 4: RUNLR(mathri_f64x4, mathri_f64x4, mathri_i64x4, uint64_t, 4, w64); break;
+    case 4: RUNLR(mathri_f64x4, mathri_f64x4, mathri_i32x4, mathri_i64x4, uint64_t, 4, w64); break;
 #endif
 #ifdef MATHRI_VEC512
-    case 8: RUNLR(mathri_f64x8, mathri_f64x8, mathri_i64x8, uint64_t, 8, w64); break;
+    case 8: RUNLR(mathri_f64x8, mathri_f64x8, mathri_i32x8, mathri_i64x8, uint64_t, 8, w64); break;
 #endif
     default: fprintf(stderr, "%s: %d lanes?\n", e->name, e->lanes); return 1;
     }

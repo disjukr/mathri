@@ -270,13 +270,13 @@ static inline void ext_in(const char *name, int bits, int m, double a, double b,
     mpfr_clear(ext_u); EXT_FREE; \
   } while (0)
 
-/* An integer of [nlo, nhi], uniform, that the public name takes first; ref(v, n, x). */
+/* An integer of [nlo, nhi], uniform, an int32_t (C's int) that the public name takes first; ref(v, n, x). */
 #define EXTNL(bits, L, fn, ref, acc, nlo, nhi, ext_lo, ext_hi, n) do { \
     EXT_VARS(bits); \
     for (long ext_i = 0; ext_i < (n); ext_i += L) { \
-      mathri_f##bits##x##L ext_a, ext_y; mathri_i64x##L ext_k; \
+      mathri_f##bits##x##L ext_a, ext_y; mathri_i32x##L ext_k; \
       for (int k = 0; k < L; k++) { \
-        ext_k[k] = (nlo) + (int64_t)(ext_next() % ((uint64_t)(nhi) - (uint64_t)(nlo) + 1)); \
+        ext_k[k] = (int32_t)((nlo) + (int64_t)(ext_next() % ((uint64_t)(nhi) - (uint64_t)(nlo) + 1))); \
         ext_a[k] = (EXT_T##bits)ext_input(bits, ext_i + k, ext_lo, ext_hi); } \
       EXT_MODES(ext_y = fn##_x##L(ext_k, ext_a); fesetround(FE_TONEAREST); \
         for (int k = 0; k < L; k++) { \
@@ -289,7 +289,7 @@ static inline void ext_in(const char *name, int bits, int m, double a, double b,
     EXT_VARS(bits); \
     for (long ext_i = 0; ext_i < (n); ext_i++) { \
       volatile EXT_T##bits ext_a = (EXT_T##bits)ext_input(bits, ext_i, ext_lo, ext_hi); \
-      int64_t ext_k = (nlo) + (int64_t)(ext_next() % ((uint64_t)(nhi) - (uint64_t)(nlo) + 1)); \
+      int32_t ext_k = (int32_t)((nlo) + (int64_t)(ext_next() % ((uint64_t)(nhi) - (uint64_t)(nlo) + 1))); \
       mpfr_set_d(ext_x, ext_a, MPFR_RNDN); ref(ext_v, (long)ext_k, ext_x); \
       EXT_MODES(volatile EXT_T##bits ext_y = fn(ext_k, ext_a); fesetround(FE_TONEAREST); \
                 ext_one(#fn, bits, acc, ext_m, (double)ext_k, ext_a, ext_y, ext_v)) \

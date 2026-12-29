@@ -1422,7 +1422,8 @@ def implName (name : String) : String := "mathri_impl_" ++ (name.drop 7).toStrin
 def params (n : Nat) : List String := ["x", "y", "z"].take n
 
 /-- A program's C signature: one argument, two or three of one type, or one and an `int64_t` (`pown`). A public
-name may take that integer first (`intl`: `jn`, `Mathri.Family.intFirst`); its program takes it last. -/
+name may take the integer first, and then an `int32_t`, C's `int` (`intl`: `jn`, `Mathri.Family.intFirst`); its
+program takes it last, sign-extended to an `int64_t`. -/
 inductive Sig | one | two | int | three | intl
   deriving BEq, Inhabited
 
@@ -1455,7 +1456,7 @@ def Sig.decl (s : Sig) (T I : String) : String :=
 def Sig.args (s : Sig) : String := ", ".intercalate s.params
 
 /-- Its code in `mathri_impl.args`: 1, 2, 3 for an integer second argument, 4 for three arguments, 5 for an
-integer that the public names take first. -/
+integer that the public names take first, as an `int32_t`. -/
 def Sig.code : Sig → Nat
   | .one => 1
   | .two => 2

@@ -1570,11 +1570,15 @@ def laneMacro (name args : String) (is64 : Bool) (s : String) (v : Nat → Strin
 
 def bitsOf (is64 : Bool) : Nat := if is64 then 64 else 32
 
-/-- The parameters of a scalar program of signature `s` on `T`: `T x`, `T x, T y`, `T x, int64_t n`. -/
-def declS (s : Sig) (T : String) : String := s.decl T "int64_t"
+/-- The parameters of a scalar function of signature `s` on `T`: `T x`, `T x, T y`, `T x, int64_t n`, `int32_t n, T x`. -/
+def declS (s : Sig) (T : String) : String := s.decl T (if s == .intl then "int32_t" else "int64_t")
 
-/-- The parameters of its version on `L` lanes (`mathri_i64xL` for the integer). -/
-def declV (s : Sig) (is64 : Bool) (L : Nat) : String := s.decl (vtyOf is64 L) s!"mathri_i64x{L}"
+/-- The parameters of its version on `L` lanes (`mathri_i64xL`, or `mathri_i32xL`, for the integer). -/
+def declV (s : Sig) (is64 : Bool) (L : Nat) : String :=
+  s.decl (vtyOf is64 L) (if s == .intl then s!"mathri_i32x{L}" else s!"mathri_i64x{L}")
+
+/-- The arguments of the call of the program on `L` lanes behind a public name: an `int32_t` is widened. -/
+def argsV (s : Sig) (L : Nat) : String := if s == .intl then s!"x, mathri_convertvector(n, mathri_i64x{L})" else s.args
 
 /-- `MATHRI_GRIDb(D, f)`: `D(f, a)` for every accuracy `a` of `grid`, the public names of a family
 being `mathri_<f>_<a>`; with `noCR`, `MATHRI_GRIDbP(D, f)`: the same without `cr`
@@ -1624,10 +1628,10 @@ def thunkMacros (split : Bool) (more : List Sig := []) (own : Bool := true) : St
     let t := rtyOf is64
     for n in (if own then [Sig.one, .two, .int] else []) ++ more do
       let s := s!"{t} mathri_##f##_##a({declS n t}) \{ return mathri_impl_##t({n.args}); }"
-      let v := fun L => s!"{vtyOf is64 L} mathri_##f##_##a##_x{L}({declV n is64 L}) \{ return mathri_impl_##t##_x{L}({n.args}); }"
+      let v := fun L => s!"{vtyOf is64 L} mathri_##f##_##a##_x{L}({declV n is64 L}) \{ return mathri_impl_##t##_x{L}({argsV n L}); }"
       -- a program that can fail is given the public name, for its report
       let sN := s!"{t} mathri_##f##_##a({declS n t}) \{ return mathri_impl_##t##__n(\"mathri_\" #f \"_\" #a, {n.args}); }"
-      let vN := fun L => s!"{vtyOf is64 L} mathri_##f##_##a##_x{L}({declV n is64 L}) \{ return mathri_impl_##t##_x{L}__n(\"mathri_\" #f \"_\" #a \"_x{L}\", {n.args}); }"
+      let vN := fun L => s!"{vtyOf is64 L} mathri_##f##_##a##_x{L}({declV n is64 L}) \{ return mathri_impl_##t##_x{L}__n(\"mathri_\" #f \"_\" #a \"_x{L}\", {argsV n L}); }"
       out := out ++ laneMacro s!"MATHRI_THUNK{b}{n.sfx}" "f, a, t" is64 s v
       out := out ++ laneMacro s!"MATHRI_THUNKN{b}{n.sfx}" "f, a, t" is64 sN vN
       if split then
@@ -1778,7 +1782,7 @@ typedef struct {
   int args;             /* 1 or 2 arguments (float (*)(float, float), ...), or 3 for a float or double
                            and an int64_t (float (*)(float, int64_t), mathri_f32x4 (*)(mathri_f32x4,
                            mathri_i64x4), ...); 4 for three arguments; 5 as 3, but the public names
-                           take the integer first */
+                           take the integer first, as an int32_t */
   unsigned flags;       /* MATHRI_IMPL_WORK, MATHRI_IMPL_NOFMA, MATHRI_IMPL_OFF */
   const char *theorem;  /* the Lean theorem */
   const char *axiom;    /* the axiom it rests on, or 0 */

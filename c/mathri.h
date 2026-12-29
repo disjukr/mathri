@@ -37,6 +37,10 @@ typedef int64_t mathri_i64x2 __attribute__((vector_size(16)));
 typedef int64_t mathri_i64x4 __attribute__((vector_size(32)));
 typedef int64_t mathri_i64x8 __attribute__((vector_size(64)));
 typedef int64_t mathri_i64x16 __attribute__((vector_size(128)));
+typedef int32_t mathri_i32x2 __attribute__((vector_size(8)));
+typedef int32_t mathri_i32x4 __attribute__((vector_size(16)));
+typedef int32_t mathri_i32x8 __attribute__((vector_size(32)));
+typedef int32_t mathri_i32x16 __attribute__((vector_size(64)));
 #endif
 #ifndef MATHRI_IN_TYPES
 #define MATHRI_IN_TYPES 1
@@ -11281,7 +11285,7 @@ typedef struct {
   int args;             /* 1 or 2 arguments (float (*)(float, float), ...), or 3 for a float or double
                            and an int64_t (float (*)(float, int64_t), mathri_f32x4 (*)(mathri_f32x4,
                            mathri_i64x4), ...); 4 for three arguments; 5 as 3, but the public names
-                           take the integer first */
+                           take the integer first, as an int32_t */
   unsigned flags;       /* MATHRI_IMPL_WORK, MATHRI_IMPL_NOFMA, MATHRI_IMPL_OFF */
   const char *theorem;  /* the Lean theorem */
   const char *axiom;    /* the axiom it rests on, or 0 */
