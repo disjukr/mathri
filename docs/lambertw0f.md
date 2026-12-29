@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `mathri_lambertw0f_pN`, `N ≥ 0` | within 2<sup>N</sup> ulp | `Mathri.Special.Lambertw0.F32.P0.Gen.p0` | none |
 
-There is no `_cr` and no `_in`, as no search has decided the hard cases, and no binary64 version. Not timed yet.
+There is no `_cr` and no `_in`, as no search has decided the hard cases. The binary64 version is on [its own page](lambertw0.md).
 
 ## Timings
 
