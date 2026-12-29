@@ -133,7 +133,7 @@ private theorem rwW_lo {x : Binary32} (hx : F32.Fin32 x) :
   · exact (a.2.2 h).le
   · exact (a.2.1 h.symm).ge
 
-private theorem rwW_in {z : Bool} {x : Binary32} (h : rwIn z x) :
+theorem rwW_in {z : Bool} {x : Binary32} (h : rwIn z x) :
     F32.Fin32 x ∧ (z = false → 1 / 4096 ≤ |F32.val x|) ∧ |F32.val x| < 1048576 := by
   have h' : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x49800000 ∧
       (z = false → 0x39800000 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 31) := by
@@ -152,7 +152,7 @@ private theorem rwW_in {z : Bool} {x : Binary32} (h : rwIn z x) :
   rw [e2] at b
   exact ⟨hx, fun hz => (rwW_lo hx).2 (not_lt.2 (h'.2 hz)), b.1 h'.1⟩
 
-private theorem rwC_dec (c : Bool) : Fin64 (ExecFloat.Binary.ofNatBits (rwC c) : Binary64) ∧
+theorem rwC_dec (c : Bool) : Fin64 (ExecFloat.Binary.ofNatBits (rwC c) : Binary64) ∧
     val (ExecFloat.Binary.ofNatBits (rwC c) : Binary64) =
       ((6755399441055744 + if c then 32 else 0 : ℤ) : ℝ) / 64 := by
   cases c
@@ -248,7 +248,7 @@ theorem rwY_spec {red : Nat → Binary32 → Binary64 × Binary64} (hd : RedOK r
 
 /-! ## The promises -/
 
-private theorem rw_lower {z : Bool} {x : Binary32} (h : rwIn z x) :
+theorem rw_lower {z : Bool} {x : Binary32} (h : rwIn z x) :
     (z = false → 1 / 2 ^ 32 ≤ |Real.sin (F32.val x)|) ∧ 1 / 2 ^ 32 ≤ |Real.cos (F32.val x)| := by
   obtain ⟨hx, h1, h2⟩ := rwW_in h
   have key : 1 / 4096 ≤ |F32.val x| →

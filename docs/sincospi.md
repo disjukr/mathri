@@ -1,0 +1,29 @@
+# `mathri_sincospif_*` and `mathri_sincospi_*`: `sin(πx)` and `cos(πx)` at once
+
+The result is a struct with the members `sin` and `cos`, as for [`sincos`](sincos.md). Each keeps the promise of the function
+alone ([`sinpi`, `cospi`](pi.md), [`sinpif`, `cospif`](pif.md)): at an integer `sin` is a zero with the sign of `x`, at
+`n + 1/2` `cos` is `+0`; `±∞` and NaN give NaN in both.
+
+## Timings
+
+Not measured yet.
+
+## The binary64 program
+
+`mathri_sincospi_p0` (`Mathri/Special/Sincospi/F64/P0/Gen.lean`) makes the exact reduction `x = K/128 + t` of
+`mathri_sinpi_p0` once and runs its kernel on the rows `K` and `K + 64`. Its results are, bit for bit, those of
+`mathri_sinpi_p0` and `mathri_cospi_p0` (`Mathri.Special.Sincospi.scpFn_run`), so that it has their theorems: within an ulp on
+every finite input, with no axiom.
+
+## The binary32 program
+
+`mathri_sincospif_p0` (`Mathri/Special/Sincospi/F32/Fn.lean`), within an ulp in both with no axiom, reduces `x = K/64 + r`
+exactly for `|x| < 2^16` and sums the cubic of `mathri_sinpif_p0` on the rows `K` and `K + 32` modulo 128. Where `r = 0`, and for
+larger `|x|`, it runs `sinpif` and `cospif` on the whole range; without FMA always.
+
+There is no `_cr` and no `_in`: call the functions one by one.
+
+## Tests
+
+`tests/ext_sincospi.c` compares both results with MPFR in the four rounding modes, scalar and SPMD, and the exact results at
+integers and half-integers bit for bit (`tools/check_ext.py`).
