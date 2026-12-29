@@ -22,7 +22,7 @@ A function has its ISO C or C++ name where there is one, otherwise the usual nam
 | `fresnel_s`, `fresnel_c` | ∫₀ˣ sin(**π**t²/**2**) dt, ∫₀ˣ cos(**π**t²/**2**) dt | Cephes `fresnl`, SciPy `fresnel` alike; some books have sin t² |
 | `jnf(n, x)`, `ynf(n, x)`, `j0`, `j1`, `y0`, `y1` | the Bessel functions J, Y; the order `n` is an `int` and comes first | POSIX (XSI) `jn`, `yn`, `j0`, …, in `double` only; `jnf`, `ynf` in glibc and musl |
 | `i0`, `i1`, `i2`, `k0`, `k1`, `k2` | the modified ones, I, K | those with `e` are scaled: `i0e(x)` = e<sup>-\|x\|</sup>I₀(x), `k0e(x)` = e<sup>x</sup>K₀(x) |
-| `jv(ν, x)`, `yv`, `iv`, `kv` | J, Y, I, K of real order | C++ `cyl_bessel_j`, `cyl_neumann`, `cyl_bessel_i`, `cyl_bessel_k`; names of Cephes and SciPy |
+| `ivf(v, x)`, `kvf(v, x)` | I, K of a real order `v`, which comes first and may be negative | C++17 `cyl_bessel_i`, `cyl_bessel_k`, for v ≥ 0; GSL `Inu`, `Knu`; names of Cephes and SciPy |
 | `sinc(x)`, `sincpi(x)` | sin(x)/x, sin(πx)/(πx) | `sinc` is C++ `sph_bessel(0, x)`; NumPy's `sinc` is `sincpi` |
 | `jincpi(x)` | 2J₁(πx)/(πx), 1 at 0 | pxfm; other `jinc`s are half of it, or without π |
 | `logaddexp`, `rel_entr`, `kl_div` | log(e<sup>x</sup>+e<sup>y</sup>), x·log(x/y), x·log(x/y) − x + y | SciPy and NumPy; pxfm `logaddexp` |
@@ -154,6 +154,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`i2f`](besselin.md)** | I<sub>2</sub>(x) | 46.5ᵖ / 8.0ᵖ | — | `_p0`: 53.5 / 11.0 | — |  |
 | **[`invgd`](invgd64.md)** | asinh(tan(x)), its inverse | — | — | `_p0`: 104 / 33.2 | — |  |
 | **[`invgdf`](invgd.md)** | asinh(tan(x)), its inverse | — | — | `_p0`: 168 / 43.0 | — |  |
+| **[`ivf`](iv.md)** | I<sub>v</sub>(x), v real | — | — | `_p0k` | — |  |
 | **[`j0`](besselj.md)** | J<sub>0</sub>(x) | 43.7ᵃ / 12.0ᵐ | — | `_p0`: 54.6 / 17.1 | — |  |
 | **[`j0f`](besselj.md)** | J<sub>0</sub>(x) | 30.1ᵏ / 10.0ᵐᵏ | — | `_p0`: 50.9 / 8.4 | — |  |
 | **[`j1`](besselj.md)** | J<sub>1</sub>(x) | 39.6ᵃ / 9.0ᵃ | — | `_p0`: 58.6 / 17.7 | — |  |
@@ -173,6 +174,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`k2f`](besselk.md)** | K<sub>2</sub>(x) | 69.6ᵖ / 26.3ᵖ | — | `_p0`: 60.4 / 17.9 | — |  |
 | **[`kl_div`](kl_div.md)** | x·log(x/y)-x+y | — | — | `_p0`: 84.1 / 22.0 | — |  |
 | **[`kl_divf`](kl_div.md)** | x·log(x/y)-x+y | — | — | `_p0`: 54.0 / 9.8 | — |  |
+| **[`kvf`](iv.md)** | K<sub>v</sub>(x), v real | — | — | `_p0k` | — |  |
 | **[`lambertw0`](lambertw0.md)** | W₀(x) | 580ˢ / 405ˢ | — | `_p0`: 86.8 / 25.6 | — |  |
 | **[`lambertw0f`](lambertw0f.md)** | W₀(x) | 586ˢ / 407ˢ | — | `_p0`: 164 / 39.7 | — |  |
 | **[`lambertwm1`](lambertwm1.md)** | W<sub>-1</sub>(x) | 318ˢ / 197ˢ | — | `_p0`: 92.8 / 27.8 | — |  |

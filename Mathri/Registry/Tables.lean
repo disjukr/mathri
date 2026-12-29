@@ -207,6 +207,7 @@ public import Mathri.Special.BesselN.F32.ExpData
 public import Mathri.Special.BesselN.F32.OscData
 public import Mathri.Special.BesselN.F32.RowsData
 public import Mathri.Special.BesselN.F32.TrnData
+public import Mathri.Special.BesselV.F32.Data
 public import Mathri.Special.Dilog.F64.Data
 public import Mathri.Special.Fresnel.F64.Data
 public import Mathri.Special.GammaInc.F64.Data
@@ -517,7 +518,12 @@ def cbrtTables : List (String × List Nat) :=
   tab "jnf_turn" Mathri.Special.BesselN.F32.TrnData.NJ ++
   tab "ynf_turn" Mathri.Special.BesselN.F32.TrnData.NY ++
   tab "jnf_rcbrt" Mathri.Special.BesselN.F32.TrnData.CB ++
-  tab "ynf_exp" Mathri.Special.BesselN.F32.ExpData.NY
+  tab "ynf_exp" Mathri.Special.BesselN.F32.ExpData.NY ++
+  tab "iv_far" Mathri.Special.BesselV.F32.Data.TI ++
+  tab "kv_all" Mathri.Special.BesselV.F32.Data.TK ++
+  tab "iv_log" Mathri.Special.BesselV.F32.Data.LT ++
+  tab "iv_log_mid" Mathri.Special.BesselV.F32.Data.LC ++
+  tab "iv_exp" Mathri.Special.BesselV.F32.Data.ET
 
 /-- Those of `Mathri.Sin`. -/
 def sinTables : List (String × List Nat) :=
