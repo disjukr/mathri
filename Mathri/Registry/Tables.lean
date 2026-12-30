@@ -209,6 +209,7 @@ public import Mathri.Special.BesselN.F32.ExpData
 public import Mathri.Special.BesselN.F32.OscData
 public import Mathri.Special.BesselN.F32.RowsData
 public import Mathri.Special.BesselN.F32.TrnData
+public import Mathri.Special.BesselN.F64.ProgData
 public import Mathri.Special.BesselV.F32.Data
 public import Mathri.Special.Dilog.F64.Data
 public import Mathri.Special.Fresnel.F64.Data
@@ -521,6 +522,16 @@ def cbrtTables : List (String × List Nat) :=
   tab "ynf_turn" Mathri.Special.BesselN.F32.TrnData.NY ++
   tab "jnf_rcbrt" Mathri.Special.BesselN.F32.TrnData.CB ++
   tab "ynf_exp" Mathri.Special.BesselN.F32.ExpData.NY ++
+  tab "jn_airy" Mathri.Special.BesselN.F64.ProgData.Airy ++
+  tab "jn_turn_z" Mathri.Special.BesselN.F64.ProgData.Zm ++
+  tab "jn_turn_ab" Mathri.Special.BesselN.F64.ProgData.TurnAB ++
+  tab "jn_osc_m" Mathri.Special.BesselN.F64.ProgData.OscM ++
+  tab "jn_osc_p" Mathri.Special.BesselN.F64.ProgData.OscP ++
+  tab "jn_exp" Mathri.Special.BesselN.F64.ProgData.ExpJ ++
+  tab "yn_exp" Mathri.Special.BesselN.F64.ProgData.ExpY ++
+  tab "jn_small" Mathri.Special.BesselN.F64.ProgData.SmallJ ++
+  tab "yn_small" Mathri.Special.BesselN.F64.ProgData.SmallY ++
+  tab "jn_lommel" Mathri.Special.BesselN.F64.ProgData.Lommel ++
   tab "iv_far" Mathri.Special.BesselV.F32.Data.TI ++
   tab "kv_all" Mathri.Special.BesselV.F32.Data.TK ++
   tab "iv_log" Mathri.Special.BesselV.F32.Data.LT ++

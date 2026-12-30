@@ -203,7 +203,7 @@ private theorem d1_words (t0 c1 c2 c3 c4 c5 : ℕ) :
   omega
 
 /-- The product, on natural numbers. -/
-private theorem d1Prod_spec (m w0 w1 w2 w3 w4 w5 : BitVec 64) (hm : m.toNat < 2 ^ 53)
+theorem d1Prod_spec (m w0 w1 w2 w3 w4 w5 : BitVec 64) (hm : m.toNat < 2 ^ 53)
     (h0 : w0.toNat < 2 ^ 32) (h1 : w1.toNat < 2 ^ 32) (h2 : w2.toNat < 2 ^ 32)
     (h3 : w3.toNat < 2 ^ 32) (h4 : w4.toNat < 2 ^ 32) (h5 : w5.toNat < 2 ^ 32) :
     ((d1Prod m w0 w1 w2 w3 w4 w5).1.toNat + (d1Prod m w0 w1 w2 w3 w4 w5).2.1.toNat * 2 ^ 64 +

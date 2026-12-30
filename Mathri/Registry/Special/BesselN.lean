@@ -1,11 +1,13 @@
 /-
-The registration of `jnf` and `ynf` (docs/jn.md), of the accuracies `_pNk`.
+The registration of `jnf`, `ynf`, `jn` and `yn` (docs/jn.md), of the accuracies `_pNk`.
 -/
 module
 
 public import Mathri.Registry.Base
 public import Mathri.Special.BesselN.Promise
 public import Mathri.Special.BesselN.F32.P0K.Inst
+public import Mathri.Special.BesselN.F64.Promise
+public import Mathri.Special.BesselN.F64.P0K.Inst
 
 @[expose] public section
 
@@ -27,7 +29,21 @@ def ynf : Fam where
   ladderNoFma := [prog BesselN.ofYnf BesselN.F32.P0K.Inst.ynf_p0kNoFma]
   condK := true
 
+/-- `mathri_jn_*k`. -/
+def jn : Fam where
+  F := BesselN.F64.jn
+  ladder := [prog BesselN.F64.ofJn BesselN.F64.P0K.Inst.jn_p0k]
+  ladderNoFma := [prog BesselN.F64.ofJn BesselN.F64.P0K.Inst.jn_p0kNoFma]
+  condK := true
+
+/-- `mathri_yn_*k`. -/
+def yn : Fam where
+  F := BesselN.F64.yn
+  ladder := [prog BesselN.F64.ofYn BesselN.F64.P0K.Inst.yn_p0k]
+  ladderNoFma := [prog BesselN.F64.ofYn BesselN.F64.P0K.Inst.yn_p0kNoFma]
+  condK := true
+
 def besselNEntries : Entries where
-  fams := [jnf, ynf]
+  fams := [jnf, ynf, jn, yn]
 
 end Mathri.Registry

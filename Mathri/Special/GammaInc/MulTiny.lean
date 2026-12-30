@@ -79,7 +79,7 @@ private theorem aB {x y : Binary64} {m n U : ℝ} (fx : Fin64 x) (fy : Fin64 y) 
   exact ⟨⟨f, by linarith only [r, k, hU, abs_nonneg (val x + val y)]⟩, f', by linarith only [r', k', hU, abs_nonneg (val x - val y)]⟩
 
 /-- The high half of a number that is not tiny. -/
-private theorem dkH_le {x : Binary64} (fx : Fin64 x) (x0 : (2 : ℝ) ^ (-484 : ℤ) ≤ |val x|) (x1 : |val x| ≤ 1) : Fin64 (dkH x) ∧ |val (dkH x)| ≤ 2 * |val x| := by
+theorem dkH_le {x : Binary64} (fx : Fin64 x) (x0 : (2 : ℝ) ^ (-484 : ℤ) ≤ |val x|) (x1 : |val x| ≤ 1) : Fin64 (dkH x) ∧ |val (dkH x)| ≤ 2 * |val x| := by
   obtain ⟨M, K, E, va, g1, g2, hM, -, hK, -, -, -⟩ := dkH_halves fx x0 (x1.trans (by norm_num))
   have p : (0 : ℝ) < 2 ^ E := by positivity
   have e : val (dkH x) - val x = -((M - 2 ^ 27 * K : ℤ) : ℝ) * 2 ^ E := by
@@ -96,7 +96,7 @@ private theorem dkH_le {x : Binary64} (fx : Fin64 x) (x0 : (2 : ℝ) ^ (-484 : �
   exact ⟨g1, by linarith only [this]⟩
 
 /-- Without FMA the error of a tiny product is tiny. -/
-private theorem dkP_tiny {x y : Binary64} {c β : ℝ} (fx : Fin64 x) (fy : Fin64 y) (hx : Fin64 (dkH x) ∧ |val (dkH x)| ≤ 1 * c) (hy : Fin64 (dkH y) ∧ |val (dkH y)| ≤ 2 * β)
+theorem dkP_tiny {x y : Binary64} {c β : ℝ} (fx : Fin64 x) (fy : Fin64 y) (hx : Fin64 (dkH x) ∧ |val (dkH x)| ≤ 1 * c) (hy : Fin64 (dkH y) ∧ |val (dkH y)| ≤ 2 * β)
     (x1 : |val x| ≤ 1 * c) (y1 : |val y| ≤ 1 * β) (c1 : c ≤ 1) (β1 : β ≤ 1) (hU : 1 / 2 ^ 1000 ≤ c * β) (c0 : 0 < c) (β0 : 0 < β) :
     Fin64 (mulE false x y (x * y)) ∧ |val (mulE false x y (x * y))| ≤ 2 ^ 9 * (c * β) := by
   obtain ⟨g1, g3⟩ := hx
