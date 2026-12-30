@@ -1358,7 +1358,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_ellint_3f_nofma_fu
   const double X = mathri_f2d(phi);
   const double K = mathri_f2d(k);
   const double m = K * K;
-  const double s = mathri_sin_p9_nf(X);
+  const double s = mathri_sin_p9_nf_frame(X);
   const double c = mathri_cos_p9_nf(X);
   if (ak == 0x3f800000) {
     if (mathri_bits(nu) == 0x3f800000) {
@@ -4046,7 +4046,7 @@ MATHRI_IMPL float mathri_impl_ellint_3f_p0k(float x, float y, float z) {
     } else {
       const double X = mathri_f2d(z);
       const double kd_ = mathri_f2d(x);
-      const double s = mathri_sin_p9_nf(X);
+      const double s = mathri_sin_p9_nf_frame(X);
       const double c = mathri_cos_p9_nf(X);
       // m = k^2 is exact.
       return mathri_ellint_3f_nofma_main(z, s, c, kd_ * kd_, mathri_f2d(y));
@@ -4160,7 +4160,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_ellint_3f_p0k_x4(mathri_f32x4 x, mathri_f32
     if (mv_any_mx4(v5)) {
       const mv_f64x4 X = mv_ext_f32x4(zv);
       const mv_f64x4 kd_ = mv_ext_f32x4(xv);
-      const mv_f64x4 s = mathri_sin_p9_nf_x4(X, v5);
+      const mv_f64x4 s = mathri_sin_p9_nf_frame_x4(X, v5);
       const mv_f64x4 c = mathri_cos_p9_nf_x4(X, v5);
       // m = k^2 is exact.
       const mv_f32x4 v7 = mathri_ellint_3f_nofma_main_x4(zv, s, c, mv_mul_f64x4(kd_, kd_), mv_ext_f32x4(yv), v5);
@@ -4280,7 +4280,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_ellint_3f_p0k_x8(mathri_f32x8 x, mathri_f32
     if (mv_any_mx8(v5)) {
       const mv_f64x8 X = mv_ext_f32x8(zv);
       const mv_f64x8 kd_ = mv_ext_f32x8(xv);
-      const mv_f64x8 s = mathri_sin_p9_nf_x8(X, v5);
+      const mv_f64x8 s = mathri_sin_p9_nf_frame_x8(X, v5);
       const mv_f64x8 c = mathri_cos_p9_nf_x8(X, v5);
       // m = k^2 is exact.
       const mv_f32x8 v7 = mathri_ellint_3f_nofma_main_x8(zv, s, c, mv_mul_f64x8(kd_, kd_), mv_ext_f32x8(yv), v5);
@@ -4401,7 +4401,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_ellint_3f_p0k_x16(mathri_f32x16 x, mathri_
     if (mv_any_mx16(v5)) {
       const mv_f64x16 X = mv_ext_f32x16(zv);
       const mv_f64x16 kd_ = mv_ext_f32x16(xv);
-      const mv_f64x16 s = mathri_sin_p9_nf_x16(X, v5);
+      const mv_f64x16 s = mathri_sin_p9_nf_frame_x16(X, v5);
       const mv_f64x16 c = mathri_cos_p9_nf_x16(X, v5);
       // m = k^2 is exact.
       const mv_f32x16 v7 = mathri_ellint_3f_nofma_main_x16(zv, s, c, mv_mul_f64x16(kd_, kd_), mv_ext_f32x16(yv), v5);

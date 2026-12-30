@@ -96,7 +96,8 @@ partial def visit (prog : String) (lanes : Bool) {Γ : List Ty} {t : Ty} : Exp �
     -- a cold function of an SPMD program is the scalar one, called on each lane
     let lanes := lanes && hint != .cold
     if !lanes && (publicCR? name).isSome then return ka
-    let call := mixs [hash name, hash params, hintFp hint, tysFp ps, tyFp t, if lanes then 1 else 0]
+    let call := mixs [hash name, hash (paramsOr params (Ty.leavesL ps).length), hintFp hint, tysFp ps,
+      tyFp t, if lanes then 1 else 0]
     let at_ := (addr body, call)
     if let some (k, _) := (← get).done.get? at_ then return join ka k
     let key := mixs [call, body.fp, ← visit prog lanes body]

@@ -2,7 +2,7 @@
 #include "../internal.h"
 #include "../inline/log2_dd_nofma_x16.h"
 
-MATHRI_HIDDEN mv_f64x16 mathri_exprel_log1p_frame_x16(mv_f64x16 x, mv_mx16 act) {
+MATHRI_HIDDEN mv_f64x16 mathri_log1p_nf_frame_x16(mv_f64x16 x, mv_mx16 act) {
   static const mk_u64x16 mv_u64x16_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mk_u64x16)) = {MK_K_u64x16(UINT64_C(0x3d20000000000000)), MK_K_u64x16(UINT64_C(0x3ca0000000000000)), MK_K_u64x16(UINT64_C(0xbff0000000000000)), MK_K_u64x16(UINT64_C(0x7ff0000000000000)), MK_K_u64x16(UINT64_C(0x4340000000000000)), MK_K_u64x16(UINT64_C(0x3ff0000000000000)), MK_K_u64x16(UINT64_C(0x7ff8000000000000)), MK_K_u64x16(UINT64_C(0xfff0000000000000)), MK_K_u64x16(UINT64_C(0x7fffffffffffffff))};
   const mk_u64x16 *k_u64x16 = mv_u64x16_k;
   MATHRI_OPAQUE(k_u64x16);

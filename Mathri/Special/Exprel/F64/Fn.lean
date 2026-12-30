@@ -117,20 +117,20 @@ def exprelFn64 (E M : Fn1D) (name : String) : Fn1D :=
       (.div64 (call1 "exprel_expm1" .hot M.body (v# 0)) (v# 0)))))
     (k64 0x7ff0000000000000#64) (.f64 0)⟩
 
-/-- The call of a part: inlined, or for a binary32 function that runs the body on up to 16 lanes a C
-function of its own (`Mathri.Emit.Vec.isFramed`), which keeps the stack frame within a page. -/
-def partIR (wide : Bool) (name : String) (b : Exp [.f64] .f64) {Γ : List Ty} (a : Exp Γ .f64) :
+/-- The call of a part: inlined, or for a binary32 function that runs the body on up to 16 lanes the C
+function `frame` (`Mathri.Emit.Vec.isFramed`), which keeps the stack frame within a page. -/
+def partIR (wide : Bool) (name frame : String) (b : Exp [.f64] .f64) {Γ : List Ty} (a : Exp Γ .f64) :
     Exp Γ .f64 :=
-  if wide then call1 (name ++ "_frame") .dontCare b a else call1 name .hot b a
+  if wide then call1 frame .dontCare b a else call1 name .hot b a
 
 def log1mexpFn64 (E M L G : Fn1D) (name : String) (wide : Bool := false) : Fn1D :=
   ⟨name, shDIR
     (.ite (.lt64 (v# 0) (.f64 0))
-      (.ite (.lt64 (v# 0) (.f64 wM40')) (.neg64 (partIR wide "exprel_exp" E.body (v# 0)))
+      (.ite (.lt64 (v# 0) (.f64 wM40')) (.neg64 (partIR wide "exprel_exp" "exp_nf_frame" E.body (v# 0)))
       (.ite (.lt64 (v# 0) (.f64 wM45))
-        (partIR wide "exprel_log1p" L.body (.neg64 (partIR wide "exprel_exp" E.body (v# 0))))
-      (.ite (.lt64 (.f64 wM60) (v# 0)) (partIR wide "exprel_logd" G.body (.neg64 (v# 0)))
-        (partIR wide "exprel_logd" G.body (.neg64 (partIR wide "exprel_expm1" M.body (v# 0)))))))
+        (partIR wide "exprel_log1p" "log1p_nf_frame" L.body (.neg64 (partIR wide "exprel_exp" "exp_nf_frame" E.body (v# 0))))
+      (.ite (.lt64 (.f64 wM60) (v# 0)) (partIR wide "exprel_logd" "log_nf_frame" G.body (.neg64 (v# 0)))
+        (partIR wide "exprel_logd" "log_nf_frame" G.body (.neg64 (partIR wide "exprel_expm1" "expm1_nf_frame" M.body (v# 0)))))))
     (.ite (.lt64 (.f64 0) (v# 0)) nanIR (.flag .divByZero (v# 0) (k64 0xfff0000000000000#64))))
     nanIR (k64 0x8000000000000000#64)⟩
 

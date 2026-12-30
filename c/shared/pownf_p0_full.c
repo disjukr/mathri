@@ -3,6 +3,44 @@
 #include "../inline/powf_q_core.h"
 
 #if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_pownf_q_slow(float x, uint64_t n) {
+  MATHRI_FP_EXCEPT
+  // pownf: the special cases of C23 Annex F, then |x|^n with the sign.
+  const uint32_t ux = mathri_bits(x);
+  const uint32_t ax = ux & 0x7fffffff;
+  // n = 0 gives 1, even for a NaN x; then a NaN x gives NaN.
+  if (n == 0) {
+    return mathri_float(0x3f800000);
+  } else {
+    if (0x7f800000 < ax) {
+      return mathri_float(0x7fc00000);
+    } else {
+      const uint64_t odd_arg = n & 1;
+      const uint32_t sx = ux & 0x80000000;
+      // x = +-0: infinity for n < 0, else zero; signed like x if n is odd.
+      if (ax == 0) {
+        if (UINT64_C(0x7fffffffffffffff) < n) {
+          mathri_flag_divbyzero_f(x);
+          return mathri_self_eq64(odd_arg, 1, mathri_float(sx | 0x7f800000), mathri_float(0x7f800000));
+        } else {
+          return mathri_self_eq64(odd_arg, 1, x, mathri_float(0));
+        }
+      } else {
+        // x = +-infinity: zero for n < 0, else infinity; signed like x if n is odd.
+        if (ax == 0x7f800000) {
+          return mathri_self_lt64(UINT64_C(0x7fffffffffffffff), n, mathri_self_eq64(odd_arg, 1, mathri_float(sx), mathri_float(0)), mathri_self_eq64(odd_arg, 1, x, mathri_float(0x7f800000)));
+        } else {
+          // Finite nonzero x: |x|^n (n rounded to binary64), with the sign of x for odd n.
+          const uint32_t v0 = mathri_powf_q_core(ax, mathri_i2d(n));
+          return mathri_float(v0 | mathri_sel32_eq64(odd_arg, 1, sx, 0));
+        }
+      }
+    }
+  }
+}
+#endif
+
+#if MATHRI_FMA
 MATHRI_HIDDEN MATHRI_NOINLINE MATHRI_COLD float mathri_pownf_p0_full(float x, uint64_t n) {
   MATHRI_FP_EXCEPT
   if (mathri_bits(x) - 1 < 0x7f7fffff) {

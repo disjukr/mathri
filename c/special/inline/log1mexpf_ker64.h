@@ -14,18 +14,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_log1mexpf_ker64(d
   if (mathri_expect(mathri_abits64(x) < UINT64_C(0x7ff0000000000000), 1)) {
     if (x < 0.0) {
       if (x < kd0) {
-        const double v0 = mathri_exprel_exp_frame(x);
+        const double v0 = mathri_exp_nf_frame(x);
         return -v0;
       } else {
         if (x < kd1) {
-          const double v1 = mathri_exprel_exp_frame(x);
-          return mathri_exprel_log1p_frame(-v1);
+          const double v1 = mathri_exp_nf_frame(x);
+          return mathri_log1p_nf_frame(-v1);
         } else {
           if (kd2 < x) {
-            return mathri_exprel_logd_frame(-x);
+            return mathri_log_nf_frame(-x);
           } else {
-            const double v2 = mathri_exprel_expm1_frame(x);
-            return mathri_exprel_logd_frame(-v2);
+            const double v2 = mathri_expm1_nf_frame(x);
+            return mathri_log_nf_frame(-v2);
           }
         }
       }

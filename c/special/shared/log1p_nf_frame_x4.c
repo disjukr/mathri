@@ -2,7 +2,7 @@
 #include "../internal.h"
 #include "../../inline/log2_dd_nofma_x4.h"
 
-MATHRI_HIDDEN mv_f64x4 mathri_exprel_log1p_frame_x4(mv_f64x4 x, mv_mx4 act) {
+MATHRI_HIDDEN mv_f64x4 mathri_log1p_nf_frame_x4(mv_f64x4 x, mv_mx4 act) {
   static const mk_u64x4 mv_u64x4_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x3d20000000000000)), MK_K_u64x4(UINT64_C(0x3ca0000000000000)), MK_K_u64x4(UINT64_C(0xbff0000000000000)), MK_K_u64x4(UINT64_C(0x7ff0000000000000)), MK_K_u64x4(UINT64_C(0x4340000000000000)), MK_K_u64x4(UINT64_C(0x3ff0000000000000)), MK_K_u64x4(UINT64_C(0x7ff8000000000000)), MK_K_u64x4(UINT64_C(0xfff0000000000000)), MK_K_u64x4(UINT64_C(0x7fffffffffffffff))};
   const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);

@@ -51,7 +51,7 @@ def polyBody (S : List ℕ) : Exp [.f64] .f64 :=
 
 /-- `log`. -/
 def logC {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f64 :=
-  .call (ps := [.f64]) "lambertw_log" .dontCare logIR (.tcons a .tnil)
+  .call (ps := [.f64]) "log_nf_frame" .dontCare logIR (.tcons a .tnil)
 
 /-- `√(2(e·d + 1))`. -/
 def tBody : Exp [.f64] .f64 :=

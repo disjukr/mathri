@@ -52,12 +52,12 @@ theorem bound : PzBound (2 ^ (1 : ℤ) * 2 ^ (-23 : ℤ)) Exp2.F32.P6.Cert.ε 9 
 
 def powf_p9 : CertifiedPowf where
   fn := ⟨"mathri_powf_p9", pzIR (Log2.lq32FastIR Log2.F32.P1.Data.P2)
-    (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powf_pn_slow" (powfQIR magQ)⟩
+    (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powf_p0_full" (powfQIR magQ)⟩
   p := 9
   theorem_ := "Mathri.Pow.F32.P9.Inst.powf_p9"
   sound := by
     have h : (⟨"mathri_powf_p9", pzIR (Log2.lq32FastIR Log2.F32.P1.Data.P2)
-        (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powf_pn_slow" (powfQIR magQ)⟩ : Fn2).run =
+        (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powf_p0_full" (powfQIR magQ)⟩ : Fn2).run =
         pzG Lg K (powfQG pqMag) :=
       funext fun x => funext fun y =>
         pzIR_eval lg_ok ker_ok _ (fun x y => powfQIR_eval magQ_ok x y) x y
@@ -66,12 +66,12 @@ def powf_p9 : CertifiedPowf where
 
 def pownf_p9 : CertifiedPownf where
   fn := ⟨"mathri_pownf_p9", pznIR (Log2.lq32FastIR Log2.F32.P1.Data.P2)
-    (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "pownf_pn_slow" (pownfQIR magQ)⟩
+    (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "pownf_p0_full" (pownfQIR magQ)⟩
   p := 9
   theorem_ := "Mathri.Pow.F32.P9.Inst.pownf_p9"
   sound := by
     have h : (⟨"mathri_pownf_p9", pznIR (Log2.lq32FastIR Log2.F32.P1.Data.P2)
-        (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "pownf_pn_slow" (pownfQIR magQ)⟩ : Fn2N).run =
+        (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "pownf_p0_full" (pownfQIR magQ)⟩ : Fn2N).run =
         pznG Lg K (pownfQG pqMag) :=
       funext fun x => funext fun n =>
         pznIR_eval lg_ok ker_ok _ (fun x n => pownfQIR_eval magQ_ok x n) x n
@@ -81,12 +81,12 @@ def pownf_p9 : CertifiedPownf where
 
 def powrf_p9 : CertifiedPowrf where
   fn := ⟨"mathri_powrf_p9", pzIR (Log2.lq32FastIR Log2.F32.P1.Data.P2)
-    (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powrf_pn_slow" (powrfQIR magQ)⟩
+    (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powrf_p0_full" (powrfQIR magQ)⟩
   p := 9
   theorem_ := "Mathri.Pow.F32.P9.Inst.powrf_p9"
   sound := by
     have h : (⟨"mathri_powrf_p9", pzIR (Log2.lq32FastIR Log2.F32.P1.Data.P2)
-        (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powrf_pn_slow" (powrfQIR magQ)⟩ : Fn2).run =
+        (Exp2.e2pKIR Exp2.F32.P6.Cert.cw) "powrf_p0_full" (powrfQIR magQ)⟩ : Fn2).run =
         pzG Lg K (powrfQG pqMag) :=
       funext fun x => funext fun y =>
         pzIR_eval lg_ok ker_ok _ (fun x y => powrfQIR_eval magQ_ok x y) x y

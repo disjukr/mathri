@@ -17,7 +17,7 @@ namespace Mathri.Special.Ellint3.F32.P0K.Gen
 
 def fn : IR.Fn3 := pi3Fn true "sin_p9_full" "cos_p9_full" Mathri.Sin.F64.P9.GenFull.certified.fn Mathri.Cos.F64.P9.GenFull.certified.fn "mathri_ellint_3f_p0k"
 
-def fnNoFma : IR.Fn3 := pi3Fn false "sin_p9_nf" "cos_p9_nf" Mathri.Sin.F64.P9.NoFma.certified.fn Mathri.Cos.F64.P9.NoFma.certified.fn "mathri_ellint_3f_p0k"
+def fnNoFma : IR.Fn3 := pi3Fn false "sin_p9_nf_frame" "cos_p9_nf" Mathri.Sin.F64.P9.NoFma.certified.fn Mathri.Cos.F64.P9.NoFma.certified.fn "mathri_ellint_3f_p0k"
 
 theorem fn_run : pi3F true Mathri.Sin.F64.P9.GenFull.certified.fn.run Mathri.Cos.F64.P9.GenFull.certified.fn.run = fn.run := by
   funext k n x; exact (pi3Fn_run _ _ _ _ _ _ k n x).symm

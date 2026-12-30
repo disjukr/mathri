@@ -89,7 +89,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_atan2pif_p12_slow_
     const double s = h * h;
     return mathri_d2f(g * h * (s * kd0 + kd1) + (g * t + C));
   } else {
-    return mathri_atan2pif_p0_slow_nf(p0, p1);
+    return mathri_atan2pif_p0_slow(p0, p1);
   }
 }
 

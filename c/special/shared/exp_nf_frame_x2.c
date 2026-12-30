@@ -2,7 +2,7 @@
 #include "../internal.h"
 #include "../../inline/exp2_tab4096_nofma_x2.h"
 
-MATHRI_HIDDEN mv_f64x2 mathri_erfcx_exp_x2(mv_f64x2 x, mv_mx2 act) {
+MATHRI_HIDDEN mv_f64x2 mathri_exp_nf_frame_x2(mv_f64x2 x, mv_mx2 act) {
   static const mk_u64x2 mv_u64x2_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mk_u64x2)) = {MK_K_u64x2(UINT64_C(0x7ff0000000000000)), MK_K_u64x2(UINT64_C(0x40862e42fefa39f0)), MK_K_u64x2(UINT64_C(0x8000000000000000)), MK_K_u64x2(UINT64_C(0xc0874910d52d3052)), MK_K_u64x2(UINT64_C(0x3c70000000000000)), MK_K_u64x2(UINT64_C(0x7fffffffffffffff)), MK_K_u64x2(UINT64_C(0x10000000000000)), MK_K_u64x2(UINT64_C(0xc086232bdd7abcd3)), MK_K_u64x2(UINT64_C(0x400000000000000)), MK_K_u64x2(UINT64_C(0xfff0000000000000)), MK_K_u64x2(UINT64_C(0x7ff8000000000000))};
   const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);

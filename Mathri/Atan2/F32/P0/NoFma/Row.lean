@@ -21,7 +21,7 @@ open Mathri.IR Mathri.Atan2 Mathri.Atan2.Row Mathri.F64 FloatLib.Floats
 /-- `mathri_atan2f_p0` without FMA. -/
 def atan2f_p0 : CertifiedAtan2f where
   fn := rowFn32 Mathri.Atan2.F32.CR.Row.Data.K (rp1IR 0x3feffffff2e01db9 0xbfd5521ce72f300d false)
-    Mathri.Atan2.F32.P0.NoFma.atan2f_p0.fn "atan2f_p0_slow_nf" "mathri_atan2f_p0" false
+    Mathri.Atan2.F32.P0.NoFma.atan2f_p0.fn "atan2f_p0_slow" "mathri_atan2f_p0" false
   p := 0
   theorem_ := "Mathri.Atan2.F32.P0.NoFma.Row.atan2f_p0"
   sound := by
@@ -29,7 +29,7 @@ def atan2f_p0 : CertifiedAtan2f where
       (rp1_ok 0x3feffffff2e01db9 0xbfd5521ce72f300d false)
       (Mathri.Atan2.F32.P0.Row.poly false) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num)
-      Mathri.Atan2.F32.P0.NoFma.atan2f_p0.fn "atan2f_p0_slow_nf" "mathri_atan2f_p0" y x false
+      Mathri.Atan2.F32.P0.NoFma.atan2f_p0.fn "atan2f_p0_slow" "mathri_atan2f_p0" y x false
     obtain ⟨s1, s2⟩ := Mathri.Atan2.F32.P0.NoFma.atan2f_p0.sound
     refine ⟨fun y x hy hx hy0 hx0 => ?_, ends_of_slow (fun y x => (h y x).imp id
       fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩) s2⟩

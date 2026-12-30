@@ -219,7 +219,7 @@ MATHRI_IMPL float mathri_impl_atan2pif_p0(float x, float y) {
     const double s = h * h;
     return mathri_d2f(g * h * (s * kd0 + kd1) + (g * t + C));
   } else {
-    return mathri_atan2pif_p0_slow_nf(x, y);
+    return mathri_atan2pif_p0_slow(x, y);
   }
 }
 MATHRI_IMPL_TRY float mathri_impl_atan2pif_p0_any(float x, float y) {

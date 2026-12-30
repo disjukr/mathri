@@ -392,14 +392,18 @@ def leafNames (ts : List Ty) (nms : List String) : List String :=
     let k := t.leaves.length
     if k = 1 || nm.isEmpty then List.replicate k nm else (List.range k).map (s!"{nm}{·}")
 
-/-- The names of the `n` parameters of the function `fn`, called `params`. Without names, the only
-parameter is `x`, and several are `p0`, `p1`, …. -/
+/-- The names of `n` parameters called `params`: without names, the only parameter is `x`, and several
+are `p0`, `p1`, …. -/
+def paramsOr (params : List String) (n : Nat) : List String :=
+  (List.range n).map fun i => match params[i]? with
+    | some p => if p.isEmpty then s!"p{i}" else p
+    | none => if n = 1 then "x" else s!"p{i}"
+
+/-- The names of the `n` parameters of the function `fn`, called `params` (`paramsOr`). -/
 def paramNames (fn : String) (params : List String) (n : Nat) : M (List String) := do
   if !params.isEmpty && params.length != n then
     throw s!"'{fn}': {params.length} names for {n} parameters"
-  (List.range n).mapM fun i => nameVar (match params[i]? with
-    | some p => if p.isEmpty then s!"p{i}" else p
-    | none => if n = 1 then "x" else s!"p{i}")
+  (paramsOr params n).mapM nameVar
 
 /-- `s` with every identifier `v` replaced by `w`. -/
 def replaceIdent (v w s : String) : String := Id.run do
@@ -902,7 +906,7 @@ once. Of the functions that the body calls it has the names only: `Mathri.Emit.C
 printing that no two functions or tables of the library share a name. -/
 def callKey (ps : List Ty) (t : Ty) (hint : Inline) (params : List String) {Γ : List Ty} (body : Exp Γ t) :
     UInt64 :=
-  mixs [body.fp, hintFp hint, tysFp ps, tyFp t, hash params]
+  mixs [body.fp, hintFp hint, tysFp ps, tyFp t, hash (paramsOr params (Ty.leavesL ps).length)]
 
 /-- Print the function `name` of the body `body`, once for the file (a `static` C function, a `struct` for a
 tuple result), and give its C name, whether it returns a tuple and whether it can fail. `print` prints

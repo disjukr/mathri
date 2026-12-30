@@ -26,7 +26,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_log1mexpf_ker6
       const mv_mdx16 v8 = mv_andn_mdx16(v4, v6);
       mv_f64x16 v23 = mv_zero_f64x16();
       if (mv_any_mdx16(v7)) {
-        const mv_f64x16 v9 = mathri_exprel_exp_frame_x16(x, mv_narrow_mdx16(v7));
+        const mv_f64x16 v9 = mathri_exp_nf_frame_x16(x, mv_narrow_mdx16(v7));
         v23 = mv_neg_f64x16(v9);
       }
       if (mv_any_mdx16(v8)) {
@@ -35,8 +35,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_log1mexpf_ker6
         const mv_mdx16 v12 = mv_andn_mdx16(v8, v10);
         mv_f64x16 v22 = mv_zero_f64x16();
         if (mv_any_mdx16(v11)) {
-          const mv_f64x16 v13 = mathri_exprel_exp_frame_x16(x, mv_narrow_mdx16(v11));
-          const mv_f64x16 v14 = mathri_exprel_log1p_frame_x16(mv_neg_f64x16(v13), mv_narrow_mdx16(v11));
+          const mv_f64x16 v13 = mathri_exp_nf_frame_x16(x, mv_narrow_mdx16(v11));
+          const mv_f64x16 v14 = mathri_log1p_nf_frame_x16(mv_neg_f64x16(v13), mv_narrow_mdx16(v11));
           v22 = v14;
         }
         if (mv_any_mdx16(v12)) {
@@ -45,12 +45,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_log1mexpf_ker6
           const mv_mdx16 v17 = mv_andn_mdx16(v12, v15);
           mv_f64x16 v21 = mv_zero_f64x16();
           if (mv_any_mdx16(v16)) {
-            const mv_f64x16 v18 = mathri_exprel_logd_frame_x16(mv_neg_f64x16(x), mv_narrow_mdx16(v16));
+            const mv_f64x16 v18 = mathri_log_nf_frame_x16(mv_neg_f64x16(x), mv_narrow_mdx16(v16));
             v21 = v18;
           }
           if (mv_any_mdx16(v17)) {
-            const mv_f64x16 v19 = mathri_exprel_expm1_frame_x16(x, mv_narrow_mdx16(v17));
-            const mv_f64x16 v20 = mathri_exprel_logd_frame_x16(mv_neg_f64x16(v19), mv_narrow_mdx16(v17));
+            const mv_f64x16 v19 = mathri_expm1_nf_frame_x16(x, mv_narrow_mdx16(v17));
+            const mv_f64x16 v20 = mathri_log_nf_frame_x16(mv_neg_f64x16(v19), mv_narrow_mdx16(v17));
             v21 = mv_seld_f64x16(v15, v21, v20);
           }
           v22 = mv_seld_f64x16(v10, v22, v21);

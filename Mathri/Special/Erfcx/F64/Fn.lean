@@ -79,7 +79,7 @@ def mainIR (E C : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .let_ "Xh" (.mul64 (v# 1) (v# 1)) <|
   -- Xl: [Xl, Xh, xl, xh, x, …]
   .let_ "Xl" (.add64 (.mul64 (.add64 (v# 2) (v# 2)) (v# 1)) (.mul64 (v# 1) (v# 1))) <|
-  .mul64 (call1 "erfcx_exp" E (v# 1))
+  .mul64 (call1 "exp_nf_frame" E (v# 1))
     (.mul64 (.add64 (.f64 wOne) (.mul64 (v# 0) (hornerIR (v# 0) expQ))) (call1 "erfcx_erfc" C (v# 4)))
 
 theorem mainIR_evalM (E C : Fn1D) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
@@ -91,7 +91,7 @@ theorem mainIR_evalM (E C : Fn1D) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
 
 /-- `smallM`, on `[x, …]`. -/
 def smallIR (E C : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
-  .mul64 (call1 "erfcx_exp" E (.mul64 (v# 0) (v# 0))) (call1 "erfcx_erfc" C (v# 0))
+  .mul64 (call1 "exp_nf_frame" E (.mul64 (v# 0) (v# 0))) (call1 "erfcx_erfc" C (v# 0))
 
 theorem smallIR_evalM (E C : Fn1D) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
     (smallIR E C (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) =

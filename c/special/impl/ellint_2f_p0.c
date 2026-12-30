@@ -1886,7 +1886,7 @@ MATHRI_IMPL float mathri_impl_ellint_2f_p0(float x, float y) {
   } else {
     const double K = mathri_f2d(x);
     const double X = mathri_f2d(y);
-    const double s = mathri_sin_p9_nf(X);
+    const double s = mathri_sin_p9_nf_frame(X);
     const double c = mathri_cos_p9_nf(X);
     const double m = K * K;
     const double m1 = 0x1p0 - m;
@@ -1999,7 +1999,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_ellint_2f_p0_x4(mathri_f32x4 x, mathri_f32x
   if (mv_any_mx4(v2)) {
     const mv_f64x4 K = mv_ext_f32x4(xv);
     const mv_f64x4 X = mv_ext_f32x4(yv);
-    const mv_f64x4 s = mathri_sin_p9_nf_x4(X, v2);
+    const mv_f64x4 s = mathri_sin_p9_nf_frame_x4(X, v2);
     const mv_f64x4 c = mathri_cos_p9_nf_x4(X, v2);
     const mv_f64x4 m = mv_mul_f64x4(K, K);
     const mv_f64x4 m1 = mv_sub_f64x4(mv_k_f64x4(k_f64x4[0]), m);
@@ -2122,7 +2122,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_ellint_2f_p0_x8(mathri_f32x8 x, mathri_f32x
   if (mv_any_mx8(v2)) {
     const mv_f64x8 K = mv_ext_f32x8(xv);
     const mv_f64x8 X = mv_ext_f32x8(yv);
-    const mv_f64x8 s = mathri_sin_p9_nf_x8(X, v2);
+    const mv_f64x8 s = mathri_sin_p9_nf_frame_x8(X, v2);
     const mv_f64x8 c = mathri_cos_p9_nf_x8(X, v2);
     const mv_f64x8 m = mv_mul_f64x8(K, K);
     const mv_f64x8 m1 = mv_sub_f64x8(mv_k_f64x8(k_f64x8[0]), m);
@@ -2246,7 +2246,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_ellint_2f_p0_x16(mathri_f32x16 x, mathri_f
   if (mv_any_mx16(v2)) {
     const mv_f64x16 K = mv_ext_f32x16(xv);
     const mv_f64x16 X = mv_ext_f32x16(yv);
-    const mv_f64x16 s = mathri_sin_p9_nf_x16(X, v2);
+    const mv_f64x16 s = mathri_sin_p9_nf_frame_x16(X, v2);
     const mv_f64x16 c = mathri_cos_p9_nf_x16(X, v2);
     const mv_f64x16 m = mv_mul_f64x16(K, K);
     const mv_f64x16 m1 = mv_sub_f64x16(mv_k_f64x16(k_f64x16[0]), m);

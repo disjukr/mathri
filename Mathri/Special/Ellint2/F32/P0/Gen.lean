@@ -30,7 +30,7 @@ def p0 : Certified32 where
 
 /-- Within one ulp, without FMA. -/
 def p0NoFma : Certified32 where
-  fn := ellFn false (core2 false) one2IR "ellint_2f_nofma_shell" "sin_p9_nf" "cos_p9_nf"
+  fn := ellFn false (core2 false) one2IR "ellint_2f_nofma_shell" "sin_p9_nf_frame" "cos_p9_nf"
     Mathri.Sin.F64.P9.NoFma.certified.fn Mathri.Cos.F64.P9.NoFma.certified.fn "mathri_ellint_2f_p0"
   p := 0
   theorem_ := "Mathri.Special.Ellint2.F32.P0.Gen.p0NoFma"

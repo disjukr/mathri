@@ -2,7 +2,7 @@
 #include "../internal.h"
 #include "../../inline/log2_dd_nofma.h"
 
-MATHRI_HIDDEN double mathri_log1p_nf(double x) {
+MATHRI_HIDDEN double mathri_log1p_nf_frame(double x) {
   MATHRI_FP_EXCEPT
   static const double k_f64_tab[4] MATHRI_POOL_ALIGN(4 * sizeof(double)) = {0x1.62e42fefa39efp-1, 0x1.f7d1cf79abc9ep-24, 0x1.62e42cp-1, 0x1p10};
   const double *k_f64 = k_f64_tab;
