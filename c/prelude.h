@@ -1311,7 +1311,17 @@ static inline MATHRI_ALWAYS_INLINE double mathri_i2d(uint64_t a) { return (doubl
    the sign changed in the register of the double. */
 #define mathri_ndouble(u) (-mathri_double(u))
 #define mathri_adouble(u) mathri_fabs(mathri_double(u))
+#if defined(__x86_64__) && defined(__BMI2__)
+/* The mask of 63 bits would be a move of a byte and bzhi, which waits for the register's old value
+   (mathri_low64): btr clears the one bit, without a constant. */
+static inline MATHRI_ALWAYS_INLINE uint64_t mathri_abits64(double v) {
+  uint64_t u = mathri_bits64(v);
+  __asm__("btrq $63, %0" : "+r"(u) : : "cc");
+  return u;
+}
+#else
 #define mathri_abits64(v) mathri_bits64(mathri_fabs(v))
+#endif
 
 /* The identity, opaque to the optimizer (IR `opq64`): keeps the compiler from packing independent
    scalar lines into vectors (SLP), whose lane moves cost latency. */
