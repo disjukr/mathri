@@ -102,4 +102,27 @@ theorem logShell_ends (m : Mode) (W : Words) (f : Binary32 → Binary32) :
   ends_of_lkEnd fun _ hx =>
     lkShell_rest m W _ f lkEnd (by rw [Bool.eq_false_iff]; exact fun h => hx (lkPos_iff.1 h))
 
+/-- **`normShell` on a positive finite input**, from both of its programs. -/
+theorem normShell_pos {m : Mode} {s f : Binary32 → Binary32} {x : Binary32} {g : ℝ} (hx : F32.Fin32 x)
+    (hpos : 0 < F32.val x) (hs : F32.IsRound m g (s x)) (hf : F32.IsRound m g (f x)) :
+    F32.IsRound m g (normShell s f x) := by
+  unfold normShell
+  rw [ite_eq_left (lkPos_iff.2 ⟨hx, hpos⟩)]
+  split_ifs
+  exacts [hs, hf]
+
+/-- The special inputs. -/
+theorem normShell_ends (s f : Binary32 → Binary32) : Mathri.Log2.Log2SpecEnds32 (normShell s f) :=
+  ends_of_lkEnd fun x hx => by
+    have h : ¬ lkPos x = true := fun h => hx (lkPos_iff.1 h)
+    unfold normShell
+    rw [ite_eq_right fun hn => h (lkPos_of_norm hn), ite_eq_right h]
+
+/-- **The logarithm's program on a positive finite input.** -/
+theorem logFn_pos (m : Mode) {W : Words} {lam : ℝ} (h : OK lam W) {f : Binary32 → Binary32}
+    {x : Binary32} (hx : F32.Fin32 x) (hpos : 0 < F32.val x)
+    (hf : F32.IsRound m (lam * Real.log (F32.val x)) (f x)) :
+    F32.IsRound m (lam * Real.log (F32.val x)) (normShell (lkShell m W lkPos (extM m) f lkEnd) f x) :=
+  normShell_pos hx hpos (logShell_pos m h hx hpos hf) hf
+
 end Mathri.Log.LK

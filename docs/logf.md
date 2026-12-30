@@ -205,7 +205,9 @@ The table has 256 rows `(P[j], L[j])`, next to each other, 4 KB a base. `L[j]` c
 
     r ≤ λ·log v ≤ r + 2^-38
 
-in every rounding mode. The program returns `y = (float)r` unless `y < (float)(r + 2^-38)`. This needs no axiom and no list of inputs: rounding is monotone in each mode, so where both ends round to `y`, so does the value between them. Only the slow program rests on `Mathri.TMD.logf_cell`. The test on `x` is one comparison on the word, for the positive finite inputs, subnormals included (`v` is a normal binary64); every other input runs the slow program.
+in every rounding mode. The program returns `y = (float)r` unless `y < (float)(r + 2^-38)`. This needs no axiom and no list of inputs: rounding is monotone in each mode, so where both ends round to `y`, so does the value between them. Only the slow program rests on `Mathri.TMD.logf_cell`. The test on `x` is one comparison on the word.
+
+The scalar `logf`, `log2f` and `log10f` take the positive normal inputs there, and compute `iv` from the word of `x`, `(bits(x) << 29) + (896 << 52)` (`lkWide_eval`), which spares the conversion and a move from the floating-point registers: 3 cycles less latency on the M4, and on Zen 5 by estimate. A subnormal `x` runs the slow program. On lanes the conversion costs no move, and a subnormal lane would stop the others, so the SPMD versions (`logFnV`) take every positive finite `x`, `v` being a normal binary64, as does `_in`.
 
 The scalar function was also measured on a cloud x86 machine (Intel Xeon at 2.1 GHz with AVX-512, clang 18, `-O3 -march=native`), latency / throughput in ns, round-to-nearest, on the inputs of [timings.md](timings.md), the minimum of three runs. Round-up, the one other mode measured, takes about the same time.
 

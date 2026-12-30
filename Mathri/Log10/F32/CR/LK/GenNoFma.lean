@@ -24,6 +24,29 @@ def fn : Mathri.IR.Fn1 := logFnN Data.W Log10.F32.CR.Gen.fn "log10f_cr_slow_nf" 
 theorem spec (m : Mathri.IR.Mode) : Log10Spec32RM m (fn.runM m) := by
   obtain ⟨h1, -⟩ := Log10.F32.CR.Gen.spec m
   rw [show fn.runM m = _ from logFnN_runM m _ _ _ _]
+  refine ⟨fun x hx hpos => ?_, normShell_ends _ _⟩
+  have e : ∀ X : ℝ, Real.logb 10 X = 1 / Real.log 10 * Real.log X := fun X => by
+    unfold Real.logb; ring
+  have h := h1 x hx hpos
+  rw [e] at h ⊢
+  exact logFnN_pos m Data.ok hx hpos h
+
+/-- `mathri_log10f_cr` without FMA in round-to-nearest, as the family promises. -/
+def cr : CertifiedLog10fCR where
+  fn := fn
+  theorem_ := "Mathri.Log10.F32.CR.LK.GenNoFma.cr"
+  sound := (funext fn.runM_nearest : fn.runM .nearest = fn.run) ▸ log10Spec32CR_of_RM (spec .nearest)
+
+/-! ## The program of the SPMD versions -/
+
+/-- `mathri_log10f_cr` without FMA on lanes. -/
+def fnV : Mathri.IR.Fn1 := logFnNV Data.W Log10.F32.CR.Gen.fn "log10f_cr_slow_nf" "mathri_log10f_cr"
+
+/-- **`mathri_log10f_cr` without FMA on lanes is correctly rounded in every rounding mode**, under
+`Mathri.TMD.log10f_cell`. -/
+theorem specV (m : Mathri.IR.Mode) : Log10Spec32RM m (fnV.runM m) := by
+  obtain ⟨h1, -⟩ := Log10.F32.CR.Gen.spec m
+  rw [show fnV.runM m = _ from logFnNV_runM m _ _ _ _]
   refine ⟨fun x hx hpos => ?_, logShellN_ends m _ _⟩
   have e : ∀ X : ℝ, Real.logb 10 X = 1 / Real.log 10 * Real.log X := fun X => by
     unfold Real.logb; ring
@@ -31,10 +54,10 @@ theorem spec (m : Mathri.IR.Mode) : Log10Spec32RM m (fn.runM m) := by
   rw [e] at h ⊢
   exact logShellN_pos m Data.ok hx hpos h
 
-/-- `mathri_log10f_cr` without FMA in round-to-nearest, as the family promises. -/
-def cr : CertifiedLog10fCR where
-  fn := fn
-  theorem_ := "Mathri.Log10.F32.CR.LK.GenNoFma.cr"
-  sound := (funext fn.runM_nearest : fn.runM .nearest = fn.run) ▸ log10Spec32CR_of_RM (spec .nearest)
+/-- `mathri_log10f_cr` without FMA on lanes in round-to-nearest, as the family promises. -/
+def crV : CertifiedLog10fCR where
+  fn := fnV
+  theorem_ := "Mathri.Log10.F32.CR.LK.GenNoFma.crV"
+  sound := (funext fnV.runM_nearest : fnV.runM .nearest = fnV.run) ▸ log10Spec32CR_of_RM (specV .nearest)
 
 end Mathri.Log10.F32.CR.LK.GenNoFma

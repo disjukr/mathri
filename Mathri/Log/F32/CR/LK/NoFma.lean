@@ -59,10 +59,10 @@ end
 /-- `a·b + c`. -/
 def mulAddIR {Γ : List Ty} (a b c : Exp Γ .f64) : Exp Γ .f64 := .add64 (.mul64 a b) c
 
-/-- The kernel at `v`. -/
-def lkKerNIR (W : Words) {Γ : List Ty} (v : Exp Γ .f64) : Exp Γ .f64 :=
+/-- The kernel at the `v` of the word `iv`. -/
+def lkKerNVIR (W : Words) {Γ : List Ty} (iv : Exp Γ .u64) : Exp Γ .f64 :=
   .note (.rem "v = 2^e * z, z in [1, 2): 2j picks the table row of z's top 8 fraction bits") <|
-  .let_ "iv" (.bits64 v)
+  .let_ "iv" iv
   (.let_ "ix" (.and (.trunc (.shr (v# 0) 43)) (.word 510#32))
   (.note (.rem "w = z * P[j] - lambda, a small argument near 0; no FMA, so two roundings") <|
    .let_ "w" (mulAddIR
@@ -73,22 +73,43 @@ def lkKerNIR (W : Words) {Γ : List Ty} (v : Exp Γ .f64) : Exp Γ .f64 :=
       (mulAddIR (.cvt64 (.shr (v# 2) 52)) (.f64 W.k) (.ofBits64 (.table "" W.tab (.or (v# 1) (.word 1#32)))))
       (mulAddIR (.mul64 (v# 0) (v# 0)) (mulAddIR (v# 0) (.f64 W.q1) (.f64 W.q0)) (v# 0)))))
 
-theorem lkKerNIR_evalM (m : Mode) (W : Words) {Γ : List Ty} (v : Exp Γ .f64) (ρ : Env Γ) :
-    (lkKerNIR W v).evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ =
-      lkKerNM m W (v.evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ) := by
-  simp only [lkKerNIR, mulAddIR, Exp.evalM, Env.get]
+theorem lkKerNVIR_evalM (m : Mode) (W : Words) {Γ : List Ty} (iv : Exp Γ .u64) (ρ : Env Γ) {V : Binary64}
+    (h : iv.evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ = bits64 V) :
+    (lkKerNVIR W iv).evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ = lkKerNM m W V := by
+  simp only [lkKerNVIR, mulAddIR, Exp.evalM, Env.get, h]
   rfl
 
 /-- The logarithm of base `W` without FMA, with the slow program `f`. -/
-def logFnN (W : Words) (f : Fn1) (slow name : String) : Fn1 where
+def logFnN (W : Words) (f : Fn1) (slow name : String) : Fn1 :=
+  normFn (bracketIR (lkKerNVIR W lkWideIR) lkHiIR (slowIR slow f (v# 3))) f slow name
+
+/-- **The program in the mode `m` is the model.** -/
+theorem logFnN_runM (m : Mode) (W : Words) (f : Fn1) (slow name : String) :
+    (logFnN W f slow name).runM m = normShell (logShellN m W (f.runM m)) (f.runM m) :=
+  normFn_runM m f slow name fun x hx => by
+    rw [bracketIR_evalM m (lkKerNVIR_evalM m W _ _ (lkWide_eval m hx)) rfl (slowIR_evalM m slow f _ _)]
+    unfold logShellN
+    rw [ite_eq_left (lkPos_of_norm hx)]
+    rfl
+
+/-- The kernel at `v`. -/
+def lkKerNIR (W : Words) {Γ : List Ty} (v : Exp Γ .f64) : Exp Γ .f64 := lkKerNVIR W (.bits64 v)
+
+theorem lkKerNIR_evalM (m : Mode) (W : Words) {Γ : List Ty} (v : Exp Γ .f64) (ρ : Env Γ) :
+    (lkKerNIR W v).evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ =
+      lkKerNM m W (v.evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ) :=
+  lkKerNVIR_evalM m W _ ρ rfl
+
+/-- `logFnN` for the lanes of SPMD code, as `logFnV`. -/
+def logFnNV (W : Words) (f : Fn1) (slow name : String) : Fn1 where
   name := name
   body := .let_ "ux" (.bits (v# 0))
     (.note (.rem "fast path on positive finite x: kernel, then a rounding test") <|
      .ite (.expect lkPosIR true) (bracketIR (lkKerNIR W (.ext (v# 1))) lkHiIR (slowIR slow f (v# 3))) lkEndIR)
 
 /-- **The program in the mode `m` is the model.** -/
-theorem logFnN_runM (m : Mode) (W : Words) (f : Fn1) (slow name : String) :
-    (logFnN W f slow name).runM m = logShellN m W (f.runM m) := by
+theorem logFnNV_runM (m : Mode) (W : Words) (f : Fn1) (slow name : String) :
+    (logFnNV W f slow name).runM m = logShellN m W (f.runM m) := by
   funext x
   have hb := bracketIR_evalM m (Γ := [.u32, .f32]) (r := lkKerNIR W (.ext (v# 1))) (h := lkHiIR)
     (slow := slowIR slow f (v# 3)) (ρ := .cons (wordF x) (.cons x .nil))
@@ -101,7 +122,7 @@ theorem logFnN_runM (m : Mode) (W : Words) (f : Fn1) (slow name : String) :
           a.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons (wordF x) (.cons x .nil))
         else b.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons (wordF x) (.cons x .nil)) :=
     fun _ _ _ _ => rfl
-  rw [logFnN, e, hb, hp, lkEndIR_evalM]
+  rw [logFnNV, e, hb, hp, lkEndIR_evalM]
   rfl
 
 /-! ## The operations -/
@@ -386,5 +407,12 @@ theorem logShellN_ends (m : Mode) (W : Words) (f : Binary32 → Binary32) :
   ends_of_lkEnd fun _ hx => by
     unfold logShellN
     exact ite_eq_right fun h => hx (lkPos_iff.1 h)
+
+/-- **The program on a positive finite input.** -/
+theorem logFnN_pos (m : Mode) {W : Words} {lam : ℝ} (h : OK lam W) {f : Binary32 → Binary32}
+    {x : Binary32} (hx : F32.Fin32 x) (hpos : 0 < F32.val x)
+    (hf : F32.IsRound m (lam * Real.log (F32.val x)) (f x)) :
+    F32.IsRound m (lam * Real.log (F32.val x)) (normShell (logShellN m W f) f x) :=
+  normShell_pos hx hpos (logShellN_pos m h hx hpos hf) hf
 
 end Mathri.Log.LK

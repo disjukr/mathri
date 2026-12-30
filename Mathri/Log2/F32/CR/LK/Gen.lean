@@ -24,12 +24,12 @@ def fn : Mathri.IR.Fn1 := logFn Data.W CellPoly.GenFma.fn "log2f_cr_slow" "mathr
 theorem spec (m : Mathri.IR.Mode) : Log2Spec32RM m (fn.runM m) := by
   obtain ⟨h1, -⟩ := CellPoly.GenFma.spec m
   rw [show fn.runM m = _ from logFn_runM m _ _ _ _]
-  refine ⟨fun x hx hpos => ?_, logShell_ends m _ _⟩
+  refine ⟨fun x hx hpos => ?_, normShell_ends _ _⟩
   have e : ∀ X : ℝ, Real.logb 2 X = 1 / Real.log 2 * Real.log X := fun X => by
     unfold Real.logb; ring
   have h := h1 x hx hpos
   rw [e] at h ⊢
-  exact logShell_pos m Data.ok hx hpos h
+  exact logFn_pos m Data.ok hx hpos h
 
 /-- `mathri_log2f_cr` with FMA in round-to-nearest, as the family promises. -/
 def cr : CertifiedLog2fCR where

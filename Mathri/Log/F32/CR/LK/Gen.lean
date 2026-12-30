@@ -24,6 +24,29 @@ def fn : Mathri.IR.Fn1 := logFn Data.W CellPoly.GenFma.fn "logf_cr_slow" "mathri
 theorem spec (m : Mathri.IR.Mode) : LogSpec32RM m (fn.runM m) := by
   obtain ⟨h1, -⟩ := CellPoly.GenFma.spec m
   rw [show fn.runM m = _ from logFn_runM m _ _ _ _]
+  refine ⟨fun x hx hpos => ?_, normShell_ends _ _⟩
+  have e : ∀ X : ℝ, Real.log X = 1 * Real.log X := fun X => by
+    rw [one_mul]
+  have h := h1 x hx hpos
+  rw [e] at h ⊢
+  exact logFn_pos m Data.ok hx hpos h
+
+/-- `mathri_logf_cr` with FMA in round-to-nearest, as the family promises. -/
+def cr : CertifiedLogfCR where
+  fn := fn
+  theorem_ := "Mathri.Log.F32.CR.LK.Gen.cr"
+  sound := (funext fn.runM_nearest : fn.runM .nearest = fn.run) ▸ logSpec32CR_of_RM (spec .nearest)
+
+/-! ## The program of the SPMD versions -/
+
+/-- `mathri_logf_cr` with FMA on lanes. -/
+def fnV : Mathri.IR.Fn1 := logFnV Data.W CellPoly.GenFma.fn "logf_cr_slow" "mathri_logf_cr"
+
+/-- **`mathri_logf_cr` with FMA on lanes is correctly rounded in every rounding mode**, under
+`Mathri.TMD.logf_cell`. -/
+theorem specV (m : Mathri.IR.Mode) : LogSpec32RM m (fnV.runM m) := by
+  obtain ⟨h1, -⟩ := CellPoly.GenFma.spec m
+  rw [show fnV.runM m = _ from logFnV_runM m _ _ _ _]
   refine ⟨fun x hx hpos => ?_, logShell_ends m _ _⟩
   have e : ∀ X : ℝ, Real.log X = 1 * Real.log X := fun X => by
     rw [one_mul]
@@ -31,10 +54,10 @@ theorem spec (m : Mathri.IR.Mode) : LogSpec32RM m (fn.runM m) := by
   rw [e] at h ⊢
   exact logShell_pos m Data.ok hx hpos h
 
-/-- `mathri_logf_cr` with FMA in round-to-nearest, as the family promises. -/
-def cr : CertifiedLogfCR where
-  fn := fn
-  theorem_ := "Mathri.Log.F32.CR.LK.Gen.cr"
-  sound := (funext fn.runM_nearest : fn.runM .nearest = fn.run) ▸ logSpec32CR_of_RM (spec .nearest)
+/-- `mathri_logf_cr` with FMA on lanes in round-to-nearest, as the family promises. -/
+def crV : CertifiedLogfCR where
+  fn := fnV
+  theorem_ := "Mathri.Log.F32.CR.LK.Gen.crV"
+  sound := (funext fnV.runM_nearest : fnV.runM .nearest = fnV.run) ▸ logSpec32CR_of_RM (specV .nearest)
 
 end Mathri.Log.F32.CR.LK.Gen

@@ -170,10 +170,10 @@ MATHRI_IMPL_ALT float mathri_impl_log2f_cr(float x) {
   const double kd2 = k_f64[2];
   const double kd3 = k_f64[3];
   const uint32_t ux = mathri_bits(x);
-  // fast path where the range test holds: kernel, then a rounding test
-  if (mathri_expect(ux - 1 < 0x7f7fffff, 1)) {
+  // fast path on positive normal x: kernel, then a rounding test
+  if (mathri_expect(ux - 0x800000 < 0x7f000000, 1)) {
     // v = 2^e * z, z in [1, 2): 2j picks the table row of z's top 8 fraction bits
-    const uint64_t iv = mathri_bits64(mathri_f2d(x));
+    const uint64_t iv = ((uint64_t)ux << 29) + UINT64_C(0x3800000000000000);
     const uint32_t ix = (uint32_t)(iv >> 43) & 510;
     // w = z * P[j] - lambda, a small argument near 0
     const double w = mathri_fma(mathri_double(mathri_low64(iv, 52) | UINT64_C(0x3ff0000000000000)), mathri_double(mathri_tab_log2f_pl[ix]), kd3);
@@ -187,15 +187,20 @@ MATHRI_IMPL_ALT float mathri_impl_log2f_cr(float x) {
       return y;
     }
   } else {
-    if ((ux & 0x7fffffff) == 0) {
-      mathri_flag_divbyzero_f(x);
-      return mathri_float(0xff800000);
+    // a subnormal x, else the special values
+    if (ux - 1 < 0x7f7fffff) {
+      return mathri_log2f_cr_slow(x);
     } else {
-      if (ux == 0x7f800000) {
-        return mathri_float(0x7f800000);
+      if ((ux & 0x7fffffff) == 0) {
+        mathri_flag_divbyzero_f(x);
+        return mathri_float(0xff800000);
       } else {
-        mathri_flag_invalid_f(x);
-        return mathri_float(0x7fc00000);
+        if (ux == 0x7f800000) {
+          return mathri_float(0x7f800000);
+        } else {
+          mathri_flag_invalid_f(x);
+          return mathri_float(0x7fc00000);
+        }
       }
     }
   }
@@ -211,10 +216,10 @@ MATHRI_IMPL_ALT float mathri_impl_log2f_cr(float x) {
   const double kd2 = k_f64[2];
   const double kd3 = k_f64[3];
   const uint32_t ux = mathri_bits(x);
-  // fast path on positive finite x: kernel, then a rounding test
-  if (mathri_expect(ux - 1 < 0x7f7fffff, 1)) {
+  // fast path on positive normal x: kernel, then a rounding test
+  if (mathri_expect(ux - 0x800000 < 0x7f000000, 1)) {
     // v = 2^e * z, z in [1, 2): 2j picks the table row of z's top 8 fraction bits
-    const uint64_t iv = mathri_bits64(mathri_f2d(x));
+    const uint64_t iv = ((uint64_t)ux << 29) + UINT64_C(0x3800000000000000);
     const uint32_t ix = (uint32_t)(iv >> 43) & 510;
     // w = z * P[j] - lambda, a small argument near 0; no FMA, so two roundings
     const double w = mathri_double(mathri_low64(iv, 52) | UINT64_C(0x3ff0000000000000)) * mathri_double(mathri_tab_log2f_pl[ix]) + kd3;
@@ -228,15 +233,20 @@ MATHRI_IMPL_ALT float mathri_impl_log2f_cr(float x) {
       return y;
     }
   } else {
-    if ((ux & 0x7fffffff) == 0) {
-      mathri_flag_divbyzero_f(x);
-      return mathri_float(0xff800000);
+    // a subnormal x, else the special values
+    if (ux - 1 < 0x7f7fffff) {
+      return mathri_log2f_cr_slow_nf(x);
     } else {
-      if (ux == 0x7f800000) {
-        return mathri_float(0x7f800000);
+      if ((ux & 0x7fffffff) == 0) {
+        mathri_flag_divbyzero_f(x);
+        return mathri_float(0xff800000);
       } else {
-        mathri_flag_invalid_f(x);
-        return mathri_float(0x7fc00000);
+        if (ux == 0x7f800000) {
+          return mathri_float(0x7f800000);
+        } else {
+          mathri_flag_invalid_f(x);
+          return mathri_float(0x7fc00000);
+        }
       }
     }
   }
@@ -245,7 +255,9 @@ MATHRI_IMPL_ALT float mathri_impl_log2f_cr(float x) {
 
 /* mathri_impl_log2f_cr, lane by lane on 4 lanes.
    Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.cr (axiom: Mathri.TMD.log2f_cell)
-   In the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.spec */
+   Without hardware FMA, Lean: Mathri.Log2.F32.CR.LK.GenNoFma.crV (axiom: Mathri.TMD.log2f_cell)
+   In the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.spec
+   Without hardware FMA, in the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.LK.GenNoFma.specV */
 #if MATHRI_FMA
 MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_log2f_cr_x4(mathri_f32x4 x) {
   const mv_f32x4 xv = mv_in_f32x4(x);
@@ -360,7 +372,9 @@ MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_log2f_cr_x4(mathri_f32x4 x) {
 
 /* mathri_impl_log2f_cr, lane by lane on 8 lanes.
    Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.cr (axiom: Mathri.TMD.log2f_cell)
-   In the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.spec */
+   Without hardware FMA, Lean: Mathri.Log2.F32.CR.LK.GenNoFma.crV (axiom: Mathri.TMD.log2f_cell)
+   In the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.spec
+   Without hardware FMA, in the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.LK.GenNoFma.specV */
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
 MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_log2f_cr_x8(mathri_f32x8 x) {
@@ -477,7 +491,9 @@ MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_log2f_cr_x8(mathri_f32x8 x) {
 
 /* mathri_impl_log2f_cr, lane by lane on 16 lanes.
    Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.cr (axiom: Mathri.TMD.log2f_cell)
-   In the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.spec */
+   Without hardware FMA, Lean: Mathri.Log2.F32.CR.LK.GenNoFma.crV (axiom: Mathri.TMD.log2f_cell)
+   In the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.CellPoly.GenFma.spec
+   Without hardware FMA, in the directed rounding modes: correctly rounded in that mode, without the rounding-mode guard, Lean: Mathri.Log2.F32.CR.LK.GenNoFma.specV */
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
 MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_log2f_cr_x16(mathri_f32x16 x) {
