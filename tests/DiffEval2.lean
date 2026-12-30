@@ -1,7 +1,7 @@
 /-
 Differential test of the C printer for the functions of two arguments: `Fn2.run` and `Fn2D.run`
 (FloatLib's executable semantics) of every such certified function, binary32 then binary64, on a
-deterministic sample of pairs, one `name x y output` line each. `tests/diff2.c` prints the same lines
+deterministic sample of pairs, one `name x y output` line each. `tests/driver.c diff` prints the same lines
 from the generated C; the two outputs must be identical.
 
 Usage: .lake/build/bin/diff-eval2 COUNT [nofma | all] [NAME...]
@@ -71,7 +71,7 @@ def inProg (fma : Bool) (φ : Mathri.Registry.InFam) : φ.Fn :=
 def fixedN : Array Nat := #[0, 1, 2 ^ 64 - 1, 2, 2 ^ 64 - 2, 3, 2 ^ 64 - 3, 0x1000001,
   0x20000000000001, 0x7FFFFFFFFFFFFFFF, 0x8000000000000000]
 
-/-- The pairs of `k`-word `x` and 64-bit `n` as `tests/diff2.c` makes them with `MATHRI_TEST_INT`:
+/-- The pairs of `k`-word `x` and 64-bit `n` as `tests/driver.c diff` makes them for an integer argument:
 every special word with every integer of `fixedN`, then `x` from the LCG and `n` of 64 random bits,
 of 32 (sign-extended), or in `[-300, 300]`. -/
 def sampleN (k n : Nat) (fixed : Array Nat) : Array (Nat × Nat) := Id.run do

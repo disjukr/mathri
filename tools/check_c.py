@@ -11,21 +11,21 @@
   layer (MATHRI_VEC_REFERENCE), the reference layer without clang's vector builtins
   (MATHRI_VEC_NO_BUILTINS) and per-lane code only (MATHRI_VEC_FALLBACK), against each other on a
   sample: every 32-bit constant of the function's C plus and minus 1 (its exception words and
-  thresholds), the special words and random words, each among neighbouring and among random words;
+  thresholds), the special words and random words, each among neighbouring and among random words
+  (tests/driver.c, one program for each layer);
 - in the same pass, the exception flags of the scalar function on every word of its domain, against
   C's Annex F (all but inexact);
 - the rounding-mode guard, and the differential test of the printer;
 - an interval version (p = in): both ends on every word against RD and RU in the same pass,
-  and both ends in the SPMD, rounding-mode and differential tests (-DMATHRI_TEST_IN);
+  and both ends in the SPMD, rounding-mode and differential tests;
 - a correctly rounded function in every mode, which takes the directed modes from an interval
   version (its C has MATHRI_RM_DIR) or rounds in every mode itself (Mathri.Registry.crModes32):
   the scalar function and its widest SPMD version on every word in RD, RU and RZ
-  in the same pass, its flags in every mode, and its SPMD versions against it in each mode
-  (-DMATHRI_TEST_DIR);
+  in the same pass, its flags in every mode, and its SPMD versions against it in each mode;
 - every public name against the program it runs (tests/exports.c, both formats);
 - the functions of two binary32 arguments (manifest2.txt): against MPFR on random and hard pairs
   (tests/random_hypotf.c for hypotf, tests/random_atan2f.c for atan2f), the SPMD versions against
-  the scalar function on pairs (tests/vec2.c), the rounding-mode guard, and the differential test
+  the scalar function on pairs, the rounding-mode guard, and the differential test
   (tests/DiffEval2.lean).
 
 The versions of a function are printed from one program, so the exhaustive run of one stands for all of
@@ -41,6 +41,8 @@ tests are skipped. MATHRI_C=DIR takes the C in DIR in place of c/. Two runs at o
 With NOFMA=1 (default OUTDIR build/c-nofma) the C is compiled with -DMATHRI_NO_FMA, as for a target
 without FMA: the functions that exist only with FMA (manifest field `fma`) are skipped, the objects
 are checked to have no FMA instruction, and the differential test runs the FMA-free ladders.
+A test of tests/driver.c that crashes, or runs for more than TEST_TIMEOUT seconds (default 120; each of the
+16 parts of an SPMD test by itself), fails alone: the others still run.
 Without NOFMA=1 the functions that exist only without FMA (manifest field `nofma`) are skipped.
 CC, MPFR_PREFIX, NRANDOM, NPAIRS, NM and OBJDUMP override the compiler, MPFR's prefix, the random
 SPMD sample, the pairs per class of the two-argument tests and the tools. NTHREADS sets the threads
@@ -62,11 +64,10 @@ from collections import namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checklib import POLES, Check, any_mode, check2, fail, family, rows2, say  # noqa: E402
+from checklib import (DRIVER, LAYERS, POLES, Check, Job, any_mode, check2, fail, family, modes_opts,  # noqa: E402
+                      rows2, say)
 from reftab import find, header, table_dir  # noqa: E402
 
-LAYERS = [('mathri', None), ('mathri_ref', '-DMATHRI_VEC_REFERENCE'),
-          ('mathri_nb', '-DMATHRI_VEC_NO_BUILTINS'), ('mathri_fb', '-DMATHRI_VEC_FALLBACK')]
 TEST_DEF = [('mathri_cosf', '-DMATHRI_TEST_COS'), ('mathri_tanf', '-DMATHRI_TEST_TAN'),
             ('mathri_exp2f', '-DMATHRI_TEST_EXP2'), ('mathri_expf', '-DMATHRI_TEST_EXP'),
             ('mathri_log2f', '-DMATHRI_TEST_LOG2'), ('mathri_logf', '-DMATHRI_TEST_LOG'),
@@ -87,27 +88,26 @@ def table_of(name):
 POSIX = '-D_POSIX_C_SOURCE=200809L'
 
 
-# A program to test: its row of the manifest, its keys (every word, a sample), whether it is correctly
+# A program to test: its row of the manifest, its keys (every test, all of them on a sample, the pass on
+# every word or a sample alone, which outlives a change of the other tests), whether it is correctly
 # rounded in every mode, and whether it is within its bound in every mode.
-Todo = namedtuple('Todo', 'name M p key sample_key dirm anym')
+Todo = namedtuple('Todo', 'name M p key sample_key words_key dirm anym')
 
 
 def every_word(c, tab, todo, wide, sample, stage):
     """The programs `todo` of the table `tab` on every word (or the sample), in one pass that computes the
     reference once (tests/exhaustive32.c); each that passes is remembered by itself."""
-    def key(t):
-        return t.sample_key if sample else t.key
-    left = [t for t in todo if not c.cached(t.name, stage, key(t))]
+    left = [t for t in todo if not c.cached(t.name, stage, t.words_key)]
     for t in todo:
         if t not in left:
             say(f'{t.name}: every word passed before')
     if not left:
         return
     rows = []
-    for name, M, p, _, _, dirm, anym in left:
+    for name, M, p, _, _, _, dirm, anym in left:
         own = c.own_scalar(name)
         kind = {'cr': 'CR', 'in': 'IN'}.get(p, 'PN')
-        # the modes: 1 RN, 2 RD, 4 RU, 8 RZ. Where a guard makes the others round-to-nearest, tests/rmode.c tests it.
+        # the modes: 1 RN, 2 RD, 4 RU, 8 RZ. Where a guard makes the others round-to-nearest, the test `modes` checks it.
         modes = 15 if dirm or anym else 1
         # The scalar function: for its flags (an interval version has none: it is not a C function), in
         # the modes in which a correctly rounded function promises them; and as the widest SPMD
@@ -139,7 +139,7 @@ def every_word(c, tab, todo, wide, sample, stage):
                     passed.add(m[1])
     for t in left:
         if c.impl(t.name) in passed:
-            c.passed(t.name, stage, key(t))
+            c.passed(t.name, stage, t.words_key)
     if run.returncode != 0 or len(passed) != len(left):
         fail(f'{c.exe(exe)} {c.ncpu}: exit {run.returncode}')
 
@@ -167,10 +167,10 @@ def main():
     lanes = [4] + [8] * ('define MATHRI_VEC256 ' in macros) + [16] * ('define MATHRI_VEC512 ' in macros)
     wide = lanes[-1]
     scripts = ['tools/check_c.py', 'tools/checklib.py']
-    common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/vec_sinf.c', 'tests/rmode.c',
-                        'tests/reftab.h', 'tests/sample32.h', 'tests/xzdec.h', 'tests/pool.h', 'tests/mpfr_ref.h',
+    common_w = c.common(*scripts, 'tests/reftab.h', 'tests/sample32.h', 'tests/xzdec.h', 'tests/pool.h', 'tests/mpfr_ref.h',
                         'tests/exhaustive32.c', 'tests/pif_ieee.h')
-    common_d = c.common(*scripts, 'tests/diff_sinf.c', 'tests/DiffEval.lean')
+    common_c = c.common(*DRIVER)
+    common_d = c.common(*scripts, *DRIVER, 'tests/DiffEval.lean')
     rows = [r for r in c.manifest('manifest.txt', 4) if r[3] != ('fma' if c.nofma else 'nofma')]
     only = os.environ.get('ONLY')
     if only:
@@ -202,45 +202,41 @@ def main():
         if p == 'cr' and anym:
             fail(f'{name}: correctly rounded, but in the other modes only within a bound')
         tab = table_of(name)
-        k = c.key(common_c, name, f'{line}{" dir" if anym else ""} {header(find(tabs, tab))[3]:016x}')
+        kw = c.key(common_w, name, f'{line}{" dir" if anym else ""} {header(find(tabs, tab))[3]:016x}')
+        k = c.key(common_c, name, f'{kw} {nrandom}')
+        if sample:
+            kw = f'{kw} {sample}'
         ks = f'{k} {sample}'
         if c.cached(name, 'c', k) or sample and c.cached(name, 'sample', ks):
             say(f'{name}: passed before')
             continue
-        todo.append(Todo(name, M, p, k, ks, dirm, anym))
+        todo.append(Todo(name, M, p, k, ks, kw, dirm, anym))
 
     stage = 'words-sample' if sample else 'words'
     for tab in dict.fromkeys(table_of(t.name) for t in todo):
         every_word(c, tab, [t for t in todo if table_of(t.name) == tab], wide, sample, stage)
 
-    for name, M, p, k, ks, dirm, anym in todo:
-        say(f'{name}:')
-        ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
-        words = c.o(f'words_{name}.txt')
-        words.write_text(c.words(name), encoding='utf-8')
-
-        # SPMD: the scalar function and every version against each other on the sample.
-        for o, _ in LAYERS:
-            for L in lanes:
-                c.link(f'vec_{name}', POSIX, c.spmd_fn(name, p, 32), f'-DLANES={L}', ival, c.inc,
-                       'tests/vec_sinf.c', c.lib(o), '-lpthread')
-                say(f'{o}: ', end='')
-                c.run_exe(f'vec_{name}', c.ncpu, words, nrandom)
-
-        # Rounding modes: in RU, RD and RZ the function and its SPMD versions give the RN bits; a
-        # function without the guard, the scalar function's bits in that mode.
-        # A function without its guard differs on most inexact results, so a few thousand words would show it.
-        for fn in c.rmode_fns(name, p, 32):
-            c.link(f'rmode_{name}', '-frounding-math', fn, ival,
-                   ['-DMATHRI_TEST_DIR'] if dirm else [],
-                   ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY'] if anym else [], c.inc, 'tests/rmode.c', c.lib(), '-lm')
-            c.run_exe(f'rmode_{name}', 65536)
-        c.passed(name, *(('sample', ks) if sample else ('c', k)))
+    # The SPMD versions against the scalar function on the sample, with every layer; and the rounding modes:
+    # in RU, RD and RZ the function and its SPMD versions give the RN bits; a function without the
+    # guard, the scalar function's bits in that mode. A function without its guard differs on most
+    # inexact results, so a few thousand words would show it.
+    jobs = []
+    for t in todo:
+        words = c.o(f'words_{t.name}.txt')
+        words.write_text(c.words(t.name), encoding='utf-8')
+        jobs += [Job(o, 'spmd', t.name, {'n': nrandom, 'list': words, **c.spmd_opts(t.name, t.p)}) for o, _ in LAYERS]
+        jobs += c.modes_jobs(t.name, t.p, {'n': 65536, **modes_opts(t.dirm, t.anym, 0)})
+    failed = c.drive(jobs)
+    for t in todo:
+        if t.name not in failed:
+            c.passed(t.name, *(('sample', t.sample_key) if sample else ('c', t.key)))
+    if failed:
+        fail(f'failed: {" ".join(sorted(failed))}')
 
     # The guard compiles away with -DMATHRI_RM_GUARD=0.
     c.objects(('mathri_norm', '-DMATHRI_RM_GUARD=0'))
 
-    check2(c, 32, lanes, ['tools/check_c.py', 'tools/checklib.py'])
+    check2(c, 32, ['tools/check_c.py', 'tools/checklib.py'])
 
     # Differential: the C against FloatLib's semantics, bit for bit (NaN payloads included on
     # AArch64; elsewhere any NaN for a NaN: x86 produces a different default NaN).
@@ -248,12 +244,8 @@ def main():
         say('differential test: passed before')
         return
     n = 20000
-    with open(c.o('diff_c.txt'), 'wb') as f:
-        for name in diffs:
-            ival = ['-DMATHRI_TEST_IN'] * any(r[0] == name and r[2] == 'in' for r in rows)
-            c.link(f'diff_{name}', f'-DFN={c.impl(name)}', ival, c.inc, 'tests/diff_sinf.c',
-                   c.lib())
-            c.run_exe(f'diff_{name}', n, stdout=f)
+    if c.drive([Job('mathri', 'diff', name, {'n': n}) for name in diffs], c.o('diff_c.txt')):
+        fail('the C side of the differential test failed')
     if not c.differential('diff_c.txt', 'diff_lean.txt',
                           ['diff-eval', n, 'nofma' if c.nofma else 'all', diffs]):
         return

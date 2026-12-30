@@ -1,7 +1,7 @@
 /-
 Differential test of the C printer, binary64: `Fn1D.run` (FloatLib's executable binary64 semantics)
 of every certified binary64 function on a deterministic sample of words, one `name input output`
-line each. `tests/diff_sin64.c` prints the same lines from the generated C; the two outputs must be
+line each. `tests/driver.c diff` prints the same lines from the generated C; the two outputs must be
 identical.
 
 Usage: .lake/build/bin/diff-eval64 COUNT [COUNT_CR [nofma | all] [NAME...]]
@@ -11,7 +11,7 @@ thousands of word operations, slow in FloatLib's semantics. With `nofma`, the fu
 without FMA has them (`Mathri.Registry.progs64`). With names, only those functions.
 
 The interval versions of one binary64 argument (`Mathri.Registry.inFams`) come last, with
-`COUNT_CR` words, their lines ending with `lo` and `hi`; `tests/diff_sin64.c` prints them with
+`COUNT_CR` words, their lines ending with `lo` and `hi`; `tests/driver.c diff` prints them with
 `-DMATHRI_TEST_IN`.
 -/
 import Mathri.Registry

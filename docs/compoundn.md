@@ -398,13 +398,13 @@ there. `tools/tmd_over64.c` decides the axiom: for a fixed `n`, `b ↦ b^n` incr
   - tiny `x` with large `n`, across the whole result range;
   - exact powers of two (`x = 2^k - 1`);
   - `x` near `-1`.
-- `tests/flags_sample.c` with `-DCOMPOUND`, using `POLE=6` for the pole at `(-1, n < 0)`.
+- `tests/driver.c flags`, with the pole at `(-1, n < 0)`.
 - The programs of [Programs on the powers' kernels](#programs-on-the-powers-kernels), on the C of the emitter compiled for x86-64
   with FMA: `cr` and `in` equal bit for bit to the programs behind them on 12,000,000 adversarial pairs
   each in binary64 and 4,500,000 in binary32, special values included; against 200-bit references,
   `compoundn_p0` within 0.516 ulp, `compoundn_p12` within `2^11.1` and `compoundn_p25` within `2^24`,
   `compoundnf_p0` within 0.513, `compoundnf_p7` within 65 and `compoundnf_p14_f64` within 8,940. The SPMD
-  versions return the scalar bits; all pass `tests/rmode.c`. `cr` passes
-  `tests/flags_sample.c`; `_pN` and `_in` leave out the overflow or underflow flag of a result their kernel
+  versions return the scalar bits; all pass `tests/driver.c modes`. `cr` passes
+  `tests/driver.c flags`; `_pN` and `_in` leave out the overflow or underflow flag of a result their kernel
   takes as beyond the range, which only `cr` promises. The FMA-free programs passed the same tests (compiled for
   x86-64-v2), and `cr` in the directed modes as well.

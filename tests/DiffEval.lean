@@ -1,6 +1,6 @@
 /-
 Differential test of the C printer: `Fn1.run` (FloatLib's executable binary32 semantics) of every
-certified function on a deterministic sample of words, one `name input output` line each. `tests/diff_sinf.c` prints
+certified function on a deterministic sample of words, one `name input output` line each. `tests/driver.c diff` prints
 the same lines from the generated C; the two outputs must be identical.
 
 The interval versions of one argument (`Mathri.Registry.inFams`) come last, their lines ending with

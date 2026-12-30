@@ -232,7 +232,7 @@ A reduction to the nearest multiple of 1/256 doubles `|r|` when `x + SH` rounds 
 
 Without FMA, outside round-to-nearest, everything runs in the caller's mode ([`Mathri/Exp2/F64/AnyMode/NoFma/`](../Mathri/Exp2/F64/AnyMode/NoFma/)). Every `pN` runs the program above on `|x| < 1000` and the accurate path of `cr` next to the ends of the range, faithful with no axiom. `cr` first tries its rounding test on the FMA-free kernel of the mode, within 27·2<sup>-66</sup> relatively, on `|x| < 1021`. `_in` has the two-ended test on that kernel for `2^-56 ≤ |x| < 512` and the integer accurate path elsewhere, on `exp2_in_tmd`.
 
-`tools/check_c64.py` tests them in each mode against MPFR on random inputs and on CORE-MATH's hard cases with their neighbours (`tests/random_exp2_64.c`), the SPMD versions against the scalar function (`tests/rmode.c`), and the flags on sampled inputs.
+`tools/check_c64.py` tests them in each mode against MPFR on random inputs and on CORE-MATH's hard cases with their neighbours (`tests/random_exp2_64.c`), the SPMD versions against the scalar function (`tests/driver.c modes`), and the flags on sampled inputs.
 
 On an AMD Ryzen 7 9700X (Zen 5, `-O2 -march=native`), with `tests/bench_table.c` built with `-DMATHRI_BENCH_RM=FE_DOWNWARD` (`FE_UPWARD`, `FE_TOWARDZERO`) and `-frounding-math`, the scalar throughput in ns, the minimum of two alternating runs (on a busy machine: cells vary by up to 30%): `mathri_exp2_cr` 7.9 in RN, 38–39 in RD, RU, RZ; `mathri_exp2_in` 9.6 in RN, 26–31 in the others. That is about the cost of `mathri_exp2_in` in the same mode, which pays the mode switch, plus `cr`'s own program.
 

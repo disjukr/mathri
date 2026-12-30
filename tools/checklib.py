@@ -21,6 +21,10 @@ from buildpar import BACKSTOP as BUILDPAR_BACKSTOP  # noqa: E402
 Program = namedtuple('Program', 'name p modes spmd')
 Onepass = namedtuple('Onepass', 'tab test defs objs hard extra bits args rows')
 
+# A job of tests/driver.c for Check.drive: the build of the library (LAYERS), the test, the program, its
+# options, and whether a failure is only a warning.
+Job = namedtuple('Job', 'layer test name opts lax', defaults=(False,))
+
 ROOT = Path(__file__).resolve().parent.parent
 EXE = '.exe' if sys.platform == 'win32' else ''
 LIB = '.lib' if sys.platform == 'win32' else '.a'
@@ -127,6 +131,8 @@ class Check:
                      or getattr(os, 'process_cpu_count', os.cpu_count)() or 1)
         self.mpfr = mpfr_prefix()
         self.check_all = os.environ.get('CHECK_ALL', '0') == '1'
+        # The seconds a part of a job of tests/driver.c (at most a 16th of a program's test) may run.
+        self.timeout = int(os.environ.get('TEST_TIMEOUT') or 120)
 
     def target_fma(self):
         """Without NOFMA, test the FMA build. Baseline x86-64 has no FMA, and there the C would
@@ -198,6 +204,105 @@ class Check:
                 elif status:
                     pool.shutdown(wait=False, cancel_futures=True)
                     fail(f'{label}: exit {status}')
+
+    def drive(self, jobs, diff=None):
+        """Run jobs of tests/driver.c, one program for each build of the library, on every core. `diff`:
+        the file for the lines of the `diff` jobs. Returns the names of the programs that failed a test.
+        A job that crashes or hangs ends the driver: it has failed, and the driver starts again with the
+        jobs that are left, up to 5 times for a build."""
+        failed = {}
+        for layer in dict.fromkeys(j.layer for j in jobs):
+            todo = {i: j for i, j in enumerate(jobs) if j.layer == layer}
+            # named after the script: check_c and check_c64 share the directory
+            exe = f'driver_{layer}_{Path(sys.argv[0]).stem}'
+            self.link(exe, '-D_POSIX_C_SOURCE=200809L', '-frounding-math', self.inc, '-Itests',
+                      'tests/driver.c', self.lib(layer), '-lm', '-lpthread')
+            say(f'{layer}: {len(todo)} job(s)')
+            deaths, alone = 0, []
+            while todo:
+                # after a death that names no job, those that were running, one by one
+                batch = [alone.pop()] if alone else list(todo)
+                ended, started, lost = self.drive_once(exe, {i: todo[i] for i in batch}, diff)
+                for i, status in ended.items():
+                    j = todo.pop(i)
+                    if status and j.lax:
+                        say(f'warning: {j.name}: the flags above deviate from Annex F, which only _cr promises')
+                    elif status:
+                        failed.setdefault(j.name, []).append(f'{j.test} ({layer})')
+                if lost is None:
+                    if len(ended) != len(batch):
+                        fail(f'{exe}: exit 0 with {len(batch) - len(ended)} job(s) left')
+                    continue
+                deaths += 1
+                who, why = lost
+                running = [who] if who is not None else [i for i in started if i not in ended]
+                if not running:
+                    fail(f'{exe}: {why}')
+                if len(running) > 1:
+                    say(f'{exe}: {why} in one of: ' + ', '.join(f'{todo[i].name} ({todo[i].test})' for i in running))
+                    alone = running
+                    continue
+                j = todo.pop(running[0])
+                say(f'{j.name}: {j.test} ({layer}): {why}')
+                failed.setdefault(j.name, []).append(f'{j.test} ({layer}): {why}')
+                alone = [i for i in alone if i in todo]
+                if deaths >= 5 and todo:
+                    say(f'{layer}: {len(todo)} job(s) not run after {deaths} crashes or hangs')
+                    for j in todo.values():
+                        failed.setdefault(j.name, []).append(f'{j.test} ({layer}): not run')
+                    break
+        for name, why in failed.items():
+            say(f'FAILED {name}: {"; ".join(why)}')
+        return set(failed)
+
+    def drive_once(self, exe, jobs, diff):
+        """One run of the driver: the status of each job that ended, the jobs that started, and None or
+        (the job it died of or None, how)."""
+        path = self.o(f'{exe}.jobs')
+        path.write_text(''.join('\t'.join([str(i), j.test, j.name] + [
+            f'{k}={int(v) if isinstance(v, bool) else v}' for k, v in j.opts.items()]) + '\n'
+            for i, j in jobs.items()), encoding='utf-8')
+        cmd = flat([self.exe(exe), path, self.ncpu, self.timeout, diff])
+        ended, started, lost, text = {}, [], None, []
+        with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, encoding='utf-8') as p:
+            for line in p.stdout:
+                m = re.match(r'@(start|done|crash|hang) (\d+)(?: (\d+))?$', line)
+                if not m:
+                    text.append(line)
+                    continue
+                i = int(m[2])
+                if m[1] == 'start':
+                    started.append(i)
+                elif m[1] == 'done':
+                    ended[i] = int(m[3])
+                elif m[1] == 'crash':
+                    lost = i, f'crashed, signal {m[3]}'
+                else:
+                    lost = i, f'hangs: a part of it ran for more than {self.timeout} s (TEST_TIMEOUT)'
+                if text and m[1] == 'done':
+                    say(f'{jobs[i].layer}: ' + ''.join(text), end='')
+                text = []
+        if p.returncode == 2:
+            fail(f'{shlex.join(cmd)}: exit 2')
+        if p.returncode and lost is None:
+            lost = None, f'died, exit {p.returncode}'
+        return ended, started, lost
+
+    def spmd_opts(self, name, p):
+        """The options of the tests of the SPMD versions of `name`: `splat` where the scalar function runs
+        another program and is not correctly rounded (their results differ), so that the reference is the
+        narrowest SPMD version."""
+        return {'splat': 1} if self.splat(name, p) else {}
+
+    def splat(self, name, p):
+        return p not in ('cr', 'in') and self.own_scalar(name)
+
+    def modes_jobs(self, name, p, opts):
+        """The jobs `modes` of a program: the scalar function with its SPMD versions, or each alone where
+        they run different programs."""
+        if not self.splat(name, p):
+            return [Job('mathri', 'modes', name, opts)]
+        return [Job('mathri', 'modes', name, {**opts, 'alone': 1}), Job('mathri', 'modes', name, {**opts, 'splat': 1})]
 
     @property
     def mpfr_inc(self):
@@ -447,30 +552,16 @@ class Check:
     def own_scalar(self, name):
         """Whether the scalar function of the program `name` runs another program than its SPMD
         versions (Mathri.Registry.Rung.spmd): impls.c gives them other theorems."""
-        thms = {}
-        rows = re.findall(r'\{"(\w+)", "\w+", \d+, [^,]*, [^,]*, (\d+), \d+, (\w+), "([^"]*)"',
-                          (Path(self.src) / 'impls.c').read_text(encoding='utf-8'))
-        for n, lanes, flags, thm in rows:
-            nofma = 'NOFMA' in flags
-            # the row of this build: the FMA-free one where the two differ
-            if n == name and (nofma == self.nofma or not nofma and int(lanes) not in thms):
-                thms[int(lanes)] = thm
-        return len(set(thms.values())) > 1
-
-    def spmd_fn(self, name, p, bits, args=1):
-        """-DFN for the tests of the SPMD versions of `name` against a scalar function: the scalar
-        function itself, or, where it runs another program and is not correctly rounded (their
-        results differ), the narrowest SPMD version (tests/spmd_ref.h)."""
-        if p in ('cr', 'in') or not self.own_scalar(name):
-            return [f'-DFN={self.impl(name)}']
-        return ['-DFN=mathri_spmd_ref', f'-DSPMD_OF={self.impl(name)}', '-DSPMD_F64' * (bits == 64),
-                '-DSPMD_ARGS2' * (args == 2), '-include', 'tests/spmd_ref.h']
-
-    def rmode_fns(self, name, p, bits, args=1):
-        """The -DFN flags of each run of tests/rmode.c: the scalar function with its SPMD versions,
-        or each alone where they run different programs (spmd_fn)."""
-        fn = self.spmd_fn(name, p, bits, args)
-        return [fn] if len(fn) == 1 else [[f'-DFN={self.impl(name)}', '-DMATHRI_TEST_SCALAR'], fn]
+        if not hasattr(self, '_thms'):
+            self._thms = {}
+            rows = re.findall(r'\{"(\w+)", "\w+", \d+, [^,]*, [^,]*, (\d+), \d+, (\w+), "([^"]*)"',
+                              (Path(self.src) / 'impls.c').read_text(encoding='utf-8'))
+            for n, lanes, flags, thm in rows:
+                nofma, thms = 'NOFMA' in flags, self._thms.setdefault(n, {})
+                # the row of this build: the FMA-free one where the two differ
+                if nofma == self.nofma or not nofma and int(lanes) not in thms:
+                    thms[int(lanes)] = thm
+        return len(set(self._thms.get(name, {}).values())) > 1
 
     def onepass(self, tabs, n):
         """The random tests against MPFR (tests/onepass_run.h), one program for each function, which
@@ -659,10 +750,12 @@ RANDOM2 = {'hypot': ('random_hypot.c',), 'hypotf': ('random_hypotf.c',),
            'pown': ('random_pown64.c',), 'pownf': ('random_pownf.c',),
            'rootn': ('random_rootn.c',), 'rootnf': ('random_rootn.c', '-DF32'),
            'compoundn': ('random_compoundn.c',), 'compoundnf': ('random_compoundn.c', '-DF32')}
+# The test program of the jobs of Check.drive.
+DRIVER = ('tests/driver.c', 'tests/driver.h', 'tests/pool.h')
 LAYERS = [('mathri', None), ('mathri_ref', '-DMATHRI_VEC_REFERENCE'),
           ('mathri_nb', '-DMATHRI_VEC_NO_BUILTINS'), ('mathri_fb', '-DMATHRI_VEC_FALLBACK')]
 
-# The poles of the functions (tests/exhaustive32.c, tests/flags_sample.c: POLE), and those whose zero
+# The poles of the functions (tests/exhaustive32.c, tests/driver.h: is_pole), and those whose zero
 # result from a nonzero first argument is an underflow (ZERO_UF).
 POLES = {'log': 1, 'log2': 1, 'log10': 1, 'atanh': 2, 'tanpi': 3, 'pow': 4, 'pown': 4, 'powr': 4, 'rootn': 4,
          'log1p': 5, 'log2p1': 5, 'log10p1': 5, 'compoundn': 6, 'tgamma': 1, 'lgamma': 7, 'rsqrt': 1}
@@ -708,11 +801,11 @@ def alt_mode(ctext, nofma):
     return re.search(r'MATHRI_RM_ALT(64)?\(', of_build(ctext, nofma)) is not None
 
 
-def switch_defs(ctext, impl, nofma):
-    """The definition tests/rmode.c takes for a program whose widest versions change the rounding mode on
-    AArch64 (MATHRI_RM_ENTRY_SWITCH) while the others run a program proved in the caller's mode."""
-    ls = [int(m) for m in re.findall(rf'MATHRI_RM_ENTRY_SWITCH\({impl}_x(\d+),', of_build(ctext, nofma))]
-    return [f'-DMATHRI_TEST_SWITCH={min(ls)}'] if ls else []
+def switch_lanes(ctext, impl, nofma):
+    """The least lanes of the versions that change the rounding mode on AArch64 (MATHRI_RM_ENTRY_SWITCH)
+    while the others run a program proved in the caller's mode; 0 if none does."""
+    return min((int(m) for m in re.findall(rf'MATHRI_RM_ENTRY_SWITCH\({impl}_x(\d+),', of_build(ctext, nofma))),
+               default=0)
 
 
 def try_mode(ctext, nofma):
@@ -726,13 +819,18 @@ def family(name):
     return name.removeprefix('mathri_').split('_')[0].removesuffix('f')
 
 
-def flag_defs(name):
-    """The definitions tests/flags_sample.c takes for a function."""
+def flag_opts(name):
+    """The options of the test `flags` of tests/driver.c for a function."""
     f = family(name)
-    return ([f'-DPOLE={POLES.get(f, 0)}'] + ['-DZERO_UF'] * (f in ZERO_UF) +
-            ['-DHYPOT'] * (f == 'hypot') + ['-DEXP2'] * (f == 'exp2') +
-            ['-DPOW'] * (f in ('pow', 'pown', 'powr')) + ['-DROOTN'] * (f == 'rootn') +
-            ['-DCOMPOUND'] * (f == 'compoundn'))
+    tiny = {'pown': 'pow', 'powr': 'pow'}.get(f, f)
+    return {'pole': POLES.get(f, 0), 'zero_uf': f in ZERO_UF,
+            **({'tiny': tiny} if tiny in ('hypot', 'exp2', 'pow', 'rootn', 'compoundn') else {})}
+
+
+def modes_opts(dirm, anym, switch):
+    """The options of the test `modes`: a function correctly rounded in every mode, one proved in every mode
+    without the guard, and the lanes from which its versions change the mode (switch_lanes)."""
+    return {'dir': dirm or anym, 'any': anym, **({'switch': switch} if anym and switch else {})}
 
 
 def rows2(c, bits):
@@ -744,33 +842,28 @@ def rows2(c, bits):
             and not (only and not re.match(only, r[0]))]
 
 
-def check2(c, bits, lanes, scripts):
+def check2(c, bits, scripts):
     """The functions of two arguments of one format (manifest2.txt, bits 32 or 64): against MPFR on
-    random and hard pairs (Check.onepass), the SPMD versions against the scalar function on pairs
-    (tests/vec2.c), the rounding-mode guard, the exception flags (tests/flags_sample.c), and the
-    differential test (tests/DiffEval2.lean); with ONLY=REGEX, only the rows of rows2(). An
-    interval version (p = in) gets -DMATHRI_TEST_IN; a function of a float or double and a long long
-    (manifestn.txt, pown) -DMATHRI_TEST_INT. A function correctly rounded in every mode
+    random and hard pairs (Check.onepass), the SPMD versions against the scalar function on pairs, the
+    rounding-mode guard, the exception flags (tests/driver.c), and the differential test
+    (tests/DiffEval2.lean); with ONLY=REGEX, only the rows of rows2(). A function correctly rounded in every mode
     (MATHRI_RM_DIR2, Mathri.Dir32Of2), one proved in every mode without the guard
     (Mathri.AnyMode32Of2) and one that runs another program there (MATHRI_RM_TRY, Mathri.TryMode) are
-    tested against MPFR in each directed mode, and in tests/rmode.c the SPMD versions as the scalar
+    tested against MPFR in each directed mode, and in the test `modes` the SPMD versions as the scalar
     function in each mode. A correctly rounded pown or pownf runs tests/pown_window.c too: its
     overflow flag in the directed modes where |x^n| is between the largest finite value and the next
     power of two (rootnf's test checks its own overflow window); a correctly rounded compoundnf
     tests/compoundn_window.c, the same around (1 + x)^n = 2^128 for |x| < 2^-29."""
     npairs = os.environ.get('NPAIRS') or '1000000'
     f64 = ['-DMATHRI_TEST_F64'] if bits == 64 else []
-    common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/vec2.c', 'tests/rmode.c', 'tests/flags_sample.c',
-                        'tests/pown_window.c')
-    common_d = c.common(*scripts, 'tests/diff2.c', 'tests/DiffEval2.lean')
+    common_c = c.common(*scripts, *DRIVER, 'tests/pown_window.c')
+    common_d = c.common(*scripts, *DRIVER, 'tests/DiffEval2.lean')
     rows = rows2(c, bits)
     if not rows:
         return
-    intargs = {r[0] for r in c.manifest('manifestn.txt', 4)}
     diffs, todo, tabs = [], [], {}
     for name, b, p, req in rows:
         line = f'{name} {b} {p} {req}'
-        vfn = c.spmd_fn(name, p, bits, 2)
         if not c.cached(name, 'diff', c.key(common_d, name, line)):
             diffs.append(name)
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
@@ -783,32 +876,23 @@ def check2(c, bits, lanes, scripts):
         window = 'tests/compoundn_window.c' if dirm and bits == 32 and family(name) == 'compoundn' else None
         modes = 15 if dirm or anym or p == 'in' else 1
         tab = name.split('_')[1]
-        tabs.setdefault(tab, []).append(Program(name, p, modes, len(vfn) > 1))
+        tabs.setdefault(tab, []).append(Program(name, p, modes, c.splat(name, p)))
         k = c.key(common_c, name, f'{line} {npairs}{" any" if anym else ""}{file_hash(window) if window else ""}')
         if c.cached(name, 'c', k):
             say(f'{name}: passed before')
         else:
-            todo.append((name, p, k, vfn, dirm, anym, window, switch_defs(ctext, c.impl(name), c.nofma)))
+            todo.append((name, p, k, dirm, anym, window, switch_lanes(ctext, c.impl(name), c.nofma)))
     c.onepass([Onepass(tab, RANDOM2[tab][0], list(RANDOM2[tab][1:]), [], None, '', bits, 2, progs)
                for tab, progs in tabs.items()], npairs)
 
-    tasks = []
-    for name, p, k, vfn, dirm, anym, window, switch in todo:
-        ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
-        ival += ['-DMATHRI_TEST_INT'] * (name in intargs)
-        # SPMD: every version against the scalar function, with every layer.
-        for o, _ in LAYERS:
-            for L in lanes:
-                tasks.append((f'{name}, {o}', f'vec2_{name}_{o}_{L}',
-                              ['-D_POSIX_C_SOURCE=200809L', vfn, f'-DLANES={L}', f64, ival, c.inc, 'tests/vec2.c',
-                               c.lib(o)], [npairs], None, False))
-        # Rounding modes, as for one argument.
-        for i, fn in enumerate(c.rmode_fns(name, p, bits, 2)):
-            tasks.append((f'{name}, modes', f'rmode_{name}_{i}',
-                          ['-frounding-math', '-DMATHRI_TEST_ARGS2', f64, ival,
-                           ['-DMATHRI_TEST_DIR'] if dirm else [],
-                           ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY', *switch] if anym else [],
-                           fn, c.inc, 'tests/rmode.c', c.lib(), '-lm'], [65536], None, False))
+    tasks, jobs = [], []
+    for name, p, k, dirm, anym, window, switch in todo:
+        jobs += [Job(o, 'spmd', name, {'n': npairs, **c.spmd_opts(name, p)}) for o, _ in LAYERS]
+        jobs += c.modes_jobs(name, p, {'n': 65536, **modes_opts(dirm, anym, switch)})
+        # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
+        # version, which is no C function. Only _cr promises them.
+        if p != 'in':
+            jobs.append(Job('mathri', 'flags', name, {'n': 1000000, **flag_opts(name)}, p != 'cr'))
         # pown and pownf in the directed modes around the overflow threshold, where overflow
         # depends on whether |x^n| reaches 2^1024 (2^128): Mathri.Emit.Library.dirOverflow's test.
         if dirm and family(name) == 'pown':
@@ -817,29 +901,21 @@ def check2(c, bits, lanes, scripts):
             tasks.append((f'{name}, overflow window', f'window_{name}',
                           ['-frounding-math', f64, f'-DFN={c.impl(name)}', c.inc, c.mpfr_inc, window, c.lib(),
                            c.mpfr_lib, '-lm'], [], None, False))
-        # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
-        # version, which is no C function. Only _cr promises them.
-        if p != 'in':
-            tasks.append((f'{name}, flags', f'flags2_{name}',
-                          ['-DARGS2', *(['-DINTARG'] if name in intargs else []), *(['-DF64'] if bits == 64 else []),
-                           *flag_defs(name), f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c', c.lib(), '-lm'],
-                          [1000000], None, p != 'cr'))
+    failed = c.drive(jobs)
     c.run_all(tasks)
     for name, _, k, *_ in todo:
-        c.passed(name, 'c', k)
+        if name not in failed:
+            c.passed(name, 'c', k)
+    if failed:
+        fail(f'failed: {" ".join(sorted(failed))}')
 
     if not diffs:
         say(f'differential test (two binary{bits} arguments): passed before')
         return
     n = 20000 if bits == 32 else 2000
     txt = f'diff2_{bits}'
-    with open(c.o(f'{txt}_c.txt'), 'wb') as f:
-        for name in diffs:
-            c.link(f'diff2_{name}', f'-DFN={c.impl(name)}', f64,
-                   ['-DMATHRI_TEST_IN'] * any(r[0] == name and r[2] == 'in' for r in rows),
-                   ['-DMATHRI_TEST_INT'] * (name in intargs), c.inc,
-                   'tests/diff2.c', c.lib())
-            c.run_exe(f'diff2_{name}', n, stdout=f)
+    if c.drive([Job('mathri', 'diff', name, {'n': n}) for name in diffs], c.o(f'{txt}_c.txt')):
+        fail('the C side of the differential test failed')
     if not c.differential(f'{txt}_c.txt', f'{txt}_lean.txt',
                           ['diff-eval2', n, 'nofma' if c.nofma else 'all', diffs]):
         return

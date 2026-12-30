@@ -4,7 +4,7 @@
  * or after sample32_init, with the environment variable MATHRI_TEST_SAMPLE=N, those of the sample:
  *
  * - one index at random in each of N equal parts of [0, nv), the same ones in every run;
- * - the words of the file MATHRI_TEST_WORDS (as for tests/vec_sinf.c: a 32-bit integer or a float
+ * - the words of the file MATHRI_TEST_WORDS (as for tests/driver.c: a 32-bit integer or a float
  *   literal each, the constants of the function's C), plus and minus 1, and the special words, each
  *   of either sign.
  *

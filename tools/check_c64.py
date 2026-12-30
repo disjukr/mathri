@@ -10,8 +10,8 @@ mathri_sinh_* … mathri_atanh_*, by tests/random_hyp64.c; exp10, expm1, exp2m1,
 log1p, log2p1, log10p1, atanpi, asinpi, acospi, rsqrt, cbrt, erf, erfc, tgamma and lgamma by tests/random_cm64.c, with CORE-MATH's correctly rounded function as the
 reference (CORE_MATH: a CORE-MATH checkout, default ../core-math) and MPFR deciding where the two
 differ), its SPMD versions
-against it, the rounding-mode guard, the exception flags against C's Annex F on sampled inputs
-(tests/flags_sample.c), and the differential test of the printer; every public name
+against it, the rounding-mode guard, the exception flags against C's Annex F on sampled inputs, and the
+differential test of the printer (tests/driver.c, one program for each layer of the C); every public name
 against the program it runs (tests/exports.c, both formats); the functions of two binary64 arguments
 (manifest2.txt) as tools/check_c.py checks those of binary32 (tests/random_hypot.c for hypot,
 tests/random_atan2.c for atan2).
@@ -32,11 +32,10 @@ With NOFMA=1 (default OUTDIR build/c-nofma), as for a target without FMA, and wi
 Lean: see tools/check_c.py.
 A function whose C, test sources, inputs and compiler have not changed since it passed is not
 checked again (tools/checklib.py; CHECK_ALL=1 checks every function).
-In the other tests an interval version (p = in) gets -DMATHRI_TEST_IN, and no flag test (it is not a C
-function); a function correctly rounded in every mode gets -DMATHRI_TEST_DIR in the rounding-mode test
-and the flag test: its SPMD versions give the scalar function's bits in each mode, and its flags are
-those of that mode; one proved in every mode within 2^p ulp gets -DMATHRI_TEST_DIR -DMATHRI_TEST_ANY in the
-rounding-mode test.
+In the other tests an interval version (p = in) has no flag test (it is not a C function); the SPMD versions
+of a function correctly rounded in every mode, or proved in every mode within 2^p ulp, give the scalar
+function's bits in each mode, and the flags of the former are those of that mode. A test that crashes or
+hangs fails alone (TEST_TIMEOUT: see tools/check_c.py).
 ONLY=REGEX checks only the binary64 functions whose name matches REGEX from the start, of one
 argument or two, and fails if none does. Run under tools/leanw.py: it builds and runs Lean (unless LEAN=0).
 """
@@ -46,8 +45,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checklib import (LAYERS, ROOT, Check, Onepass, Program, alt_mode, check2, fail,  # noqa: E402
-                      file_hash, flag_defs, of_build, rows2, run, say, switch_defs, try_mode)
+from checklib import (DRIVER, LAYERS, ROOT, Check, Job, Onepass, Program, alt_mode, check2, fail,  # noqa: E402
+                      file_hash, flag_opts, modes_opts, of_build, rows2, run, say, switch_lanes, try_mode)
 
 PI = re.compile(r'mathri_(sin|cos|tan)pi_')
 # atan, asin and acos (not mathri_atanf_ and the like: the underscore ends the name)
@@ -119,13 +118,9 @@ def main():
     c.check_object()
     c.check_exports()
     c.check_default_link()
-    # The lane counts the target has.
-    macros = c.macros()
-    lanes = [2] + [4] * ('define MATHRI_VEC256 ' in macros) + [8] * ('define MATHRI_VEC512 ' in macros)
     scripts = ['tools/check_c64.py', 'tools/checklib.py']
-    common_c = c.common(*scripts, 'tests/spmd_ref.h', 'tests/vec_sin64.c', 'tests/rmode.c',
-                        'tests/flags_sample.c')
-    common_d = c.common(*scripts, 'tests/diff_sin64.c', 'tests/DiffEval64.lean')
+    common_c = c.common(*scripts, *DRIVER)
+    common_d = c.common(*scripts, *DRIVER, 'tests/DiffEval64.lean')
 
     def altm(name):
         """Whether a function runs, outside round-to-nearest, a program proved in the caller's mode
@@ -174,11 +169,11 @@ def main():
 
     # Random words and the hard cases against MPFR, all the programs of a function in one pass. An interval
     # version gives the same ends in every mode; a program that keeps its guard gives the results of
-    # round-to-nearest in the others (tests/rmode.c).
+    # round-to-nearest in the others (the test `modes`).
     tabs = {}
     for name, p, req in rows:
         modes = 15 if p == 'in' or dirm(name, p) or altm(name) else 1
-        tabs.setdefault(name.split('_')[1], []).append(Program(name, p, modes, len(c.spmd_fn(name, p, 64)) > 1))
+        tabs.setdefault(name.split('_')[1], []).append(Program(name, p, modes, c.splat(name, p)))
     jobs = []
     for tab, progs in tabs.items():
         name, f = progs[0].name, cm_of(progs[0].name)
@@ -189,43 +184,33 @@ def main():
 
     # A function without its guard differs on most inexact results, so a few thousand words would show it.
     c.objects(('mathri_norm', '-DMATHRI_RM_GUARD=0'))
-    tasks = []
+    jobs = []
     for name, p, req in todo:
-        # SPMD: every NAME_xL (L = 2, 4, 8, as the target has them) against NAME, bit for bit, on random
-        # words; with the target's layer, the reference layer (MATHRI_VEC_REFERENCE), the reference layer
-        # without clang's vector builtins (MATHRI_VEC_NO_BUILTINS) and per-lane code only
-        # (MATHRI_VEC_FALLBACK). The file of hard cases (millions of words for some functions) goes to
+        # SPMD: every version against the scalar function, bit for bit, on random words, with every
+        # layer. The file of hard cases (millions of words for some functions) goes to
         # the target's layer only: the other layers differ from it in how lanes are spelled, not in the
         # paths the words take.
         wc = wc_of(name) if p in ('cr', 'in') else None
-        ival = ['-DMATHRI_TEST_IN'] if p == 'in' else []
         for o, _ in LAYERS:
-            for L in lanes:
-                tasks.append((f'{name}, {o}', f'vec64_{name}_{o}_{L}',
-                              [POSIX, c.spmd_fn(name, p, 64), f'-DLANES={L}', ival, c.inc, 'tests/vec_sin64.c',
-                               c.lib(o), '-lpthread'], [n, 1], wc if o == 'mathri' else None, False))
+            jobs.append(Job(o, 'spmd', name, {'n': n, **c.spmd_opts(name, p),
+                                              **({'list': wc} if wc and o == 'mathri' else {})}))
         # Rounding modes: in RU, RD and RZ every function and its SPMD versions give the RN bits (the
         # guard), or those of the mode.
-        rdefs = ['-DMATHRI_TEST_DIR'] if dirm(name, p) else []
-        rdefs += ['-DMATHRI_TEST_DIR', '-DMATHRI_TEST_ANY', *switch_defs(
-            (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8'),
-            c.impl(name), c.nofma)] if altm(name) else []
-        for i, fn in enumerate(c.rmode_fns(name, p, 64)):
-            tasks.append((f'{name}, modes', f'rmode_{name}_{i}',
-                          ['-frounding-math', '-DMATHRI_TEST_F64', ival, rdefs, fn, c.inc, 'tests/rmode.c', c.lib(),
-                           '-lm'], [16384 if name.endswith('cr_acc') else 65536], None, False))
+        ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
+        jobs += c.modes_jobs(name, p, {'n': 16384 if name.endswith('cr_acc') else 65536, **modes_opts(
+            dirm(name, p), altm(name), switch_lanes(ctext, c.impl(name), c.nofma))})
         # Exception flags (C's Annex F, all but inexact), on sampled inputs; an interval version
         # has none (it is not a C function). Only _cr promises them.
         if p != 'in':
-            dflags = ['-DMATHRI_TEST_DIR', '-frounding-math'] if dirm(name, p) else []
-            tasks.append((f'{name}, flags', f'flags64_{name}',
-                          ['-DF64', *flag_defs(name), dflags, f'-DFN={c.impl(name)}', c.inc, 'tests/flags_sample.c',
-                           c.lib(), '-lm'], [1000000], None, p != 'cr'))
-    c.run_all(tasks)
+            jobs.append(Job('mathri', 'flags', name, {'n': 1000000, 'dir': dirm(name, p), **flag_opts(name)}, p != 'cr'))
+    failed = c.drive(jobs)
     for name, p, req in todo:
-        c.passed(name, 'c64', key64(name, p, req))
+        if name not in failed:
+            c.passed(name, 'c64', key64(name, p, req))
+    if failed:
+        fail(f'failed: {" ".join(sorted(failed))}')
 
-    check2(c, 64, lanes, scripts)
+    check2(c, 64, scripts)
 
     # Differential: the C against FloatLib's semantics, bit for bit. The correctly rounded
     # functions get fewer words: FloatLib's semantics is slow on their accurate path.
@@ -233,12 +218,9 @@ def main():
         say('differential test: passed before')
         return
     nd, ndcr = 20000, 1000
-    with open(c.o('diff64_c.txt'), 'wb') as f:
-        for name, p, req in rows:
-            if name in diffs:
-                c.link(f'diff64_{name}', f'-DFN={c.impl(name)}', ['-DMATHRI_TEST_IN'] * (p == 'in'), c.inc,
-                       'tests/diff_sin64.c', c.lib())
-                c.run_exe(f'diff64_{name}', ndcr if p in ('cr', 'in') else nd, stdout=f)
+    if c.drive([Job('mathri', 'diff', name, {'n': ndcr if p in ('cr', 'in') else nd})
+                for name, p, req in rows if name in diffs], c.o('diff64_c.txt')):
+        fail('the C side of the differential test failed')
     if not c.differential('diff64_c.txt', 'diff64_lean.txt',
                           ['diff-eval64', nd, ndcr, 'nofma' if c.nofma else 'all', diffs]):
         return

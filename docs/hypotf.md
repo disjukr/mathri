@@ -221,6 +221,6 @@ The four tangent lines of `mathri_hypot_p45` ([`hypot.md`](hypot.md#within-245-u
   - every pair of special words.
 - the same test for `mathri_hypotf_in`: `lo = RD(h)` and `hi = RU(h)` against MPFR, bit for bit, on the same kinds of pairs aimed at binary32 values instead of midpoints, and exact norms in the normal and the subnormal range.
 - the same test for `mathri_hypotf_cr` in each directed mode against MPFR's directed `hypot`, on the same pairs and the special words.
-- `tests/vec2.c`: every SPMD version against the scalar function, bit for bit, with every layer (`-DMATHRI_TEST_IN`: both ends).
-- `tests/rmode.c` (`-DMATHRI_TEST_ARGS2`) for the rounding-mode guard, and with `-DMATHRI_TEST_DIR` for `mathri_hypotf_cr`: its SPMD versions as the scalar function in each directed mode. `mathri_hypotf_in` has no guard: it is proved in every mode.
-- The differential test `tests/diff2.c` against `tests/DiffEval2.lean`.
+- `tests/driver.c spmd`: every SPMD version against the scalar function, bit for bit, with every layer (of an interval version, both ends).
+- `tests/driver.c modes` for the rounding-mode guard, and for `mathri_hypotf_cr` the directed modes: its SPMD versions as the scalar function in each directed mode. `mathri_hypotf_in` has no guard: it is proved in every mode.
+- The differential test `tests/driver.c diff` against `tests/DiffEval2.lean`.

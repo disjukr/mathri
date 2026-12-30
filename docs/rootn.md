@@ -334,13 +334,13 @@ that fails. The overflow flag is raised for `n = -1` and `|x| ≤ 2^-1024`
 - `tests/random_rootn.c`: against MPFR's
   `mpfr_rootn_si` on random pairs, on `x` near `±1` with large `n`, and on `x = m^n` for midpoints
   and representable `m` (the hardest cases).
-- `tests/flags_sample.c` with `-DROOTN`: the flags, where a subnormal result is exact for `n = 1`,
+- `tests/driver.c flags`: the flags, where a subnormal result is exact for `n = 1`,
   and for `n = -1` when `x·y = 1`.
 - The programs on the powers' kernels, on the C of the emitter compiled for x86-64 with FMA: `cr` and
   `in` equal bit for bit to the programs behind them on 12,000,000 adversarial pairs each in binary64
   and 4,500,000 in binary32, special values included; against MPFR, `rootn_p0` within 0.501 ulp,
   `rootn_p12` within `2^10.2` and `rootn_p25` within `2^20`, `rootnf_p0_f64` within 0.513, `rootnf_p7` and
-  `rootnf_p14_f64` within 62. The SPMD versions return the scalar bits; all pass `tests/rmode.c`. `cr` passes
-  `tests/flags_sample.c`; `_pN` and `_in` leave out the overflow or underflow flag of a result their kernel
+  `rootnf_p14_f64` within 62. The SPMD versions return the scalar bits; all pass `tests/driver.c modes`. `cr` passes
+  `tests/driver.c flags`; `_pN` and `_in` leave out the overflow or underflow flag of a result their kernel
   takes as beyond the range, which only `cr` promises. The FMA-free programs passed the same tests (compiled for
   x86-64-v2), and `cr` in the directed modes as well.
