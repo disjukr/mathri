@@ -47,7 +47,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | `mathri_lgammaf_in_x16` | [-π/2, π/2] | 235 / 14.1<br>(963 / 58.6) | 1440 / 90.5<br>(962 / 58.4) | 1433 / 90.1<br>(963 / 58.5) | 1442 / 90.5<br>(961 / 58.5) |
 | | All (log-uniform) | 1166 / 72.5<br>(1363 / 83.5) | 797 / 49.6<br>(1361 / 83.4) | 805 / 50.2<br>(1361 / 83.5) | 805 / 50.3<br>(1360 / 83.4) |
 
-`mathri_lgammaf_p0` runs [the fast program](#the-fast-p0) in round-to-nearest, and `mathri_lgammaf_p0_any` (the program above, with the CellPoly logarithm and the same promise) in the other modes.
+The names of `mathri_lgammaf_p0` run `cr`, which is faster. The rows of `_p0` above are of [the fast p0](#the-fast-p0), a work version.
 
 ## Programs
 
@@ -81,7 +81,7 @@ The absolute part `B` comes from the kernel's relative error, which the logarith
 
 ## The fast p0
 
-`mathri_lgammaf_p0` (`Mathri/Lgamma/F32/P0/FastFn.lean`, `FastSpec.lean`, `GenFast.lean`) keeps the kernel's path of `mathri_lgammaf_cr` but takes the logarithm of `|y|` from the binary64 `mathri_log_p26` ([log.md](log.md)) in place of the CellPoly one, which is most of the cost: no tables of cells, no stretching to `2^-190 ≤ v ≤ 2^191`. For `|x|` in the kernel's domain (`-42.5 ≤ x < 0x1.18522p5`, `Mathri.Lgamma.lgRegionB`) the result is `l' = log_p26(|y|)`. The error of `y` and `Mathri.Real.log_rel` put `l' ` within `2^-25·|log |Γ(x)||` of `log |Γ(x)|` once `|l'| ≥ 2^-16` (`fast_real`), and rounding `l'` on its words then lands within an ulp (`lgFastF_close`). Where `|l'| < 2^-16` (near `1` and `2`, whose relative error is absolute-sized) and outside the kernel's domain, the program is the slow `mathri_lgammaf_p0_any`: Stirling, the reflection, the overflow and the specials are its. The promise is `±2^0` ulp in round-to-nearest; the other modes run `mathri_lgammaf_p0_any` (`Mathri.Registry.altModes32`). The FMA-free build runs the cells below instead, and this program, with `mathri_log_p26`'s FMA-free variant, is a work version there.
+The `mathri_lgammaf_p0` before `cr` had its cells, now a work version (`Mathri/Lgamma/F32/P0/FastFn.lean`, `FastSpec.lean`, `GenFast.lean`) keeps the kernel's path of `mathri_lgammaf_cr` but takes the logarithm of `|y|` from the binary64 `mathri_log_p26` ([log.md](log.md)) in place of the CellPoly one, which is most of the cost: no tables of cells, no stretching to `2^-190 ≤ v ≤ 2^191`. For `|x|` in the kernel's domain (`-42.5 ≤ x < 0x1.18522p5`, `Mathri.Lgamma.lgRegionB`) the result is `l' = log_p26(|y|)`. The error of `y` and `Mathri.Real.log_rel` put `l' ` within `2^-25·|log |Γ(x)||` of `log |Γ(x)|` once `|l'| ≥ 2^-16` (`fast_real`), and rounding `l'` on its words then lands within an ulp (`lgFastF_close`). Where `|l'| < 2^-16` (near `1` and `2`, whose relative error is absolute-sized) and outside the kernel's domain, the program is the slow `mathri_lgammaf_p0_any`: Stirling, the reflection, the overflow and the specials are its. The promise is `±2^0` ulp in round-to-nearest; the other modes run `mathri_lgammaf_p0_any` (`Mathri.Registry.altModes32`). The FMA-free build runs the cells below instead, and this program, with `mathri_log_p26`'s FMA-free variant, is a work version there.
 
 ## The cells of `_cr` with FMA
 
@@ -112,7 +112,7 @@ Its effect, on a cloud virtual machine with an Intel Xeon at 2.1 GHz (AVX-512; c
 | --- | ---: | ---: | ---: |
 | `lgammaf` | 86.4 / 51.2 | 187.7 / 89.5 | 43.0 / 17.1 |
 
-The SPMD versions run the program for every input alone: a lane that leaves the new path would run it by itself, and outside round-to-nearest every lane would.
+The SPMD versions run the same program. The lanes that leave it run the program for every input together, as a vector function out of line (`Mathri.Emit.Vec.vecRest`), not one by one. With FMA `mathri_lgammaf_p0` runs `cr` too, which is faster than [its own program](#the-fast-p0), now a work version.
 
 The printed C agrees with CORE-MATH on all 2<sup>32</sup> inputs in round-to-nearest.
 

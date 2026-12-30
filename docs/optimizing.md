@@ -30,6 +30,7 @@ The directed modes of `_cr` take their result from `_in` (`dirs64`), so they gai
 * `p1`–`p4`: one pass in plain binary64, no compensation but the last addition; an additive reduction with FMA; a table of at most 128–512 entries.
 * Lower tiers (`p9`, `p12`, `p26`, …): a one-step reduction and a polynomial of lower degree, no table where the vectors gather slowly.
 * Tables in SPMD code: entries that are used together lie side by side in one row, 2, 4 or 8 of them from a multiple of that. On x86 the printer then loads each lane's row as a vector and transposes the rows (`mv_row8` and its like), which takes about half the instructions of reading the entries lane by lane.
+* The program behind a first stage is a cold call in scalar code. In SPMD code a cold call runs lane by lane, which is right for inputs that hardly occur (a failed rounding test) and slow for a range that does, such as tiny or huge arguments. List such a function in `Mathri.Emit.Vec.vecRest`: its SPMD versions then run it once for all the lanes that need it.
 * binary32 `pN`: binary32 arithmetic, which doubles the lanes. Scalar code may keep a binary64 kernel (`rungAt` takes a scalar and an SPMD program apart).
 * Branch-free on the common range, special cases in one cold branch.
 

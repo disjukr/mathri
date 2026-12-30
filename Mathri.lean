@@ -2409,7 +2409,6 @@ public import Mathri.Erfc.F32.P16.Cert.Cells10
 public import Mathri.Erfc.F32.P16.Cert.Cells11
 public import Mathri.Erfc.F32.P16.Cert.Cells12
 public import Mathri.Erfc.F32.CR.Estrin.Gen
-public import Mathri.Erfc.F32.CR.Estrin.GenSpmd
 public import Mathri.Erfc.F32.CR.Estrin.NoFma
 public import Mathri.Erfc.F32.CR.Gen
 public import Mathri.Erfc.F32.CR.GenFma

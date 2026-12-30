@@ -2,7 +2,7 @@
 The correctly rounded binary64 `atanpi` with FMA in two stages: `mathri_atanpi_cr`, the first stage
 `Mathri.Atanpi.ap64KZ` with its test after the result, the accurate path of `Mathri.Atanpi.F64.CR.Gen`
 (axiom `Mathri.TMD.atanpi_tmd`) when the test fails, and the program there outside
-`2^-27 ≤ |x| < 255`. Scalar: the SPMD versions run `Gen.cr_spmd`.
+`2^-27 ≤ |x| < 255`.
 -/
 module
 

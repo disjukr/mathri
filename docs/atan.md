@@ -193,7 +193,7 @@ The present scalar `_cr` with FMA beside the program before it, in round-to-near
 | `asin` | 24.4 / 13.5 | 24.2 / 14.6 | 19.0 / 8.1 |
 | `acos` | 24.0 / 9.4 | 24.8 / 15.8 | 18.6 / 8.1 |
 
-The SPMD versions run the program before, at its speed.
+The SPMD versions of `atan_cr` with FMA run the new program as well; those of `asin_cr` and `acos_cr` run the program before, at its speed.
 
 The scalar programs beside the ones they replace, on another shared virtual machine (time-stamp counter ticks, not core cycles; Clang 18, `-O3 -march=native`; all of them in one interleaved run, the minimum of 40 rounds), in round-to-nearest, latency / throughput:
 
@@ -267,7 +267,7 @@ Every operand is computed and the arms are selects, so the program has no branch
 
 The result before its last rounding is within 2<sup>-56</sup>·arctan a of `arctan a` (`a64KerXB_spec` in `Mathri/Atan/F64/P0/XKerF.lean`), so the program is faithful with no axiom (`atan64XF_faithful`). The real-number part of the bound is in `P0/XKerR.lean`, the model and its IR (`atan64XIR fm`, one `Bool` for FMA) in `P0/XFn.lean`, the theorem in `P0/XSpec.lean`. The programs are `Mathri.Atan.F64.P0.XInst.atan_p0` and `atan_p0NoFma`. The SPMD versions run the same program, so `atan64VIR` no longer backs either `p0`. On random inputs the largest error is 0.511 ulp, with and without FMA.
 
-`Mathri.Atan.F64.CR.XInst.atan_cr`, the program of the SPMD versions of `mathri_atan_cr` with FMA (the scalar one runs it outside its [first stage](#the-two-stage-programs-with-fma)), replaces the table branch of `K2` above `2^-8·(1 + 2^-7)` by the same reduction, as a double-double (`a64KX` in `Mathri/Atan/F64/CR/XFn.lean`):
+`Mathri.Atan.F64.CR.XInst.atan_cr`, the program of `mathri_atan_cr` with FMA outside its [first stage](#the-two-stage-programs-with-fma), replaces the table branch of `K2` above `2^-8·(1 + 2^-7)` by the same reduction, as a double-double (`a64KX` in `Mathri/Atan/F64/CR/XFn.lean`):
 
     n = a - t                                    exact
     dh = fma(a, t, 1),  dl = fma(a, t, 1 - dh)   1 + a·t = dh + dl, up to 2^-106 relatively
@@ -365,7 +365,7 @@ Without FMA, `atan_p27` (in its SPMD versions only) and `asin_p2`, `_p10`, `_p26
 
 ### The two-stage programs with FMA
 
-The scalar `mathri_atan_cr`, `mathri_asin_cr` and `mathri_acos_cr` with FMA put a shorter first stage in front of the programs of this section. It computes `f(x)` as an unevaluated sum `s + L` of two binary64 numbers, `L` small, forms the result `y = s + L`, and then asks whether the error of `s + L` could have changed the rounding. Computing the residual and testing it do not delay `y`: the branch on the test is predicted, so `y` is already on its way to the caller. An input whose test fails, and every input outside the first stage's range, takes a cold call of the previous program (for `atan` in range, of the accurate path directly). The FMA-free programs and the SPMD versions are unchanged.
+The scalar `mathri_atan_cr`, `mathri_asin_cr` and `mathri_acos_cr` with FMA put a shorter first stage in front of the programs of this section. It computes `f(x)` as an unevaluated sum `s + L` of two binary64 numbers, `L` small, forms the result `y = s + L`, and then asks whether the error of `s + L` could have changed the rounding. Computing the residual and testing it do not delay `y`: the branch on the test is predicted, so `y` is already on its way to the caller. An input whose test fails, and every input outside the first stage's range, takes a cold call of the previous program (for `atan` in range, of the accurate path directly). The SPMD versions of `atan_cr` run the same program, whose lanes outside the range run the previous one together, as a vector function out of line (`Mathri.Emit.Vec.vecRest`), not one by one. Those of `asin_cr` and `acos_cr`, which would lose throughput with it, and the FMA-free programs are unchanged.
 
 **The test** (`Mathri/Atan/F64/CR/ZTest.lean`) accepts `y` when
 

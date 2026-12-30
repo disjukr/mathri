@@ -53,22 +53,13 @@ private theorem tn_zero (nf : Bool) : ∀ x : Binary64, Fin64 x → val x = 0 �
     tnAccF nf (atanpiColdF Mathri.Atan.F64.CR.AccData.D) (bits64 x) = x :=
   fun x hx h0 => tnAccF_zero nf hx h0 (acc_zero x hx h0)
 
-/-- `mathri_atanpi_cr` with FMA: the scalar program. -/
+/-- `mathri_atanpi_cr` with FMA, on the inputs that the first stage (`ZGen`) leaves. -/
 def cr : CertifiedAtanpiCR where
   fn := ⟨"mathri_atanpi_cr", atanpi64CRIR true Mathri.Atan.F64.XData.W
     (apCall "atanpi_accurate" body) (tn false) false⟩
   theorem_ := "Mathri.Atanpi.F64.CR.Gen.cr"
   sound := by
     rw [atanpi64CRIR_run Mathri.Atan.F64.XData.W call_ir (tn_ir _) _ false]
-    exact atanpi64CRF_spec Mathri.Atan.F64.XData.inst acc_spec (tn_spec _) (tn_zero _)
-
-/-- `mathri_atanpi_cr` with FMA: the program of the SPMD versions. -/
-def cr_spmd : CertifiedAtanpiCR where
-  fn := ⟨"mathri_atanpi_cr", atanpi64CRIR true Mathri.Atan.F64.XData.W
-    (apCall "atanpi_accurate" body) (tn false) true⟩
-  theorem_ := "Mathri.Atanpi.F64.CR.Gen.cr_spmd"
-  sound := by
-    rw [atanpi64CRIR_run Mathri.Atan.F64.XData.W call_ir (tn_ir _) _ true]
     exact atanpi64CRF_spec Mathri.Atan.F64.XData.inst acc_spec (tn_spec _) (tn_zero _)
 
 /-- `mathri_atanpi_cr` without FMA: the scalar program. -/

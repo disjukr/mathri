@@ -98,7 +98,7 @@ Its effect, on a cloud virtual machine with an Intel Xeon at 2.1 GHz (AVX-512; c
 | --- | ---: | ---: | ---: |
 | `erfcf` | 57.5 / 17.9 | 64.8 / 24.6 | 29.2 / 7.4 |
 
-With FMA the SPMD versions run the same cells (`Mathri.Erfc.F32.CR.Estrin.GenSpmd`) after the constants of `erfcf_cr_shell`: a vector whose results are all next to `0`, `1` or `2` evaluates nothing. A lane past `x = 191/64` runs the SPMD version of the program for every input on its vector, as do the other rounding modes.
+With FMA the SPMD versions run the same program. The lanes past `x = 191/64` run the program for every input together, as a vector function out of line (`Mathri.Emit.Vec.vecRest`), not one by one, and so do all lanes in the other rounding modes.
 
 The printed C agrees with CORE-MATH on all 2<sup>32</sup> inputs in round-to-nearest.
 

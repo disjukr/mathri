@@ -202,6 +202,14 @@ def chain {Γ : List Ty} {t : Ty} : Exp Γ t → List (Exp Γ .bool × Exp Γ t)
   | .ite c a b => if cheap a then let (l, d) := chain b; ((c, a) :: l, d) else ([], .ite c a b)
   | e => ([], e)
 
+/-- The `cold` functions that are vector functions in the SPMD versions, out of line, and not called on the
+lanes one by one: the program for the rest of the domain, or for the inputs that a short first stage leaves,
+of a function whose inputs may well be there. One lane is seldom there alone, and the vector function costs
+about what two or three calls do. -/
+def vecRest : List String :=
+  ["erff_cr_slow", "erfcf_cr_slow", "lgammaf_cr_slow", "log2f_cr_slow", "atan_rest", "atanpi_rest",
+    "asinpi_rest", "acospi_rest"]
+
 /-- The least number of levels of a chain that is flattened. -/
 def chainMin : Nat := 8
 
@@ -752,7 +760,7 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
         else pure s!"return {← one r'.toList};"
       let body' := pool st'.vk ++ voids ++ lines.push ret
       let f : Fun := {
-               name := vname, hint, struct_, noinline := isFramed name,
+               name := vname, hint, struct_, noinline := isFramed name || vecRest.contains name,
                proto := s!"{rty} {cname}({", ".intercalate params.toList})",
                body := " {\n" ++ "\n".intercalate (indent body').toList ++ "\n}\n",
                fma := st'.fma, refs := st'.refs, fails := st'.fails, key }
@@ -1223,6 +1231,7 @@ partial def dropFlags {Γ : List Ty} {t : Ty} : Exp Γ t → Exp Γ t
   | .unpack e body nms => .unpack (dropFlags e) (dropFlags body) nms
   | .call name hint body args params =>
     -- a cold function is the scalar one, called on each lane
+    let hint := if vecRest.contains name then .dontCare else hint
     .call name hint (if hint == .cold then body else dropFlags body) (dropFlags args) params
   | .prim p args => .prim p (dropFlags args)
   | .note n e => .note n (dropFlags e)

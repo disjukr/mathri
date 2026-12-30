@@ -565,7 +565,6 @@ public import Mathri.Erf.F32.P16.Row.NoFma
 public import Mathri.Erfc.Promise
 public import Mathri.Erfc.F32.CR.Estrin.Gen
 public import Mathri.Erfc.F32.CR.Estrin.NoFma
-public import Mathri.Erfc.F32.CR.Estrin.GenSpmd
 public import Mathri.Erfc.F32.CR.GenAll
 public import Mathri.Erfc.F32.CR.Any
 public import Mathri.Erfc.F32.P5.Row.Gen
@@ -1326,7 +1325,7 @@ def log2f : Fam where
     rungAt (.p 6) (prog Log2.ofLog2f Log2.F32.P5.Gen.p5) (prog Log2.ofLog2f Log2.F32.P6.Gen.p6),
     prog Log2.ofLog2f Log2.F32.P5.Gen.p5,
     prog Log2.ofLog2f Log2.F32.P1.Gen.p1,
-    progV Log2.ofLog2fCR Log2.F32.CR.LK.Gen.cr Log2.F32.CR.CellPoly.GenFma.cr]
+    prog Log2.ofLog2fCR Log2.F32.CR.LK.Gen.cr]
   ladderNoFma := [prog Log2.ofLog2f Log2.F32.P19.Gen.p19NoFma,
     prog Log2.ofLog2f Log2.F32.P16.Gen.p16NoFma,
     rungAt (.p 6) (prog Log2.ofLog2f Log2.F32.P5.Gen.p5NoFma)
@@ -1340,9 +1339,9 @@ def log2f : Fam where
     prog Log2.ofLog2f Log2.F32.P16.Gen.p16,
     rungAt (.p 6) (prog Log2.ofLog2f Log2.F32.P5.Gen.p5) (prog Log2.ofLog2f Log2.F32.P6.Gen.p6),
     prog Log2.ofLog2f Log2.F32.P5.Gen.p5,
-    rungAt (.p 1) (progV Log2.ofLog2fCR Log2.F32.CR.LK.Gen.cr Log2.F32.CR.CellPoly.GenFma.cr)
+    rungAt (.p 1) (prog Log2.ofLog2fCR Log2.F32.CR.LK.Gen.cr)
       (prog Log2.ofLog2f Log2.F32.P1.Gen.p1),
-    progV Log2.ofLog2fCR Log2.F32.CR.LK.Gen.cr Log2.F32.CR.CellPoly.GenFma.cr]
+    prog Log2.ofLog2fCR Log2.F32.CR.LK.Gen.cr]
 
 def logf : Fam where
   F := Log.logf
@@ -1519,7 +1518,7 @@ def atanpi : Fam where
   F := Atanpi.atanpi
   ladder := [prog Atanpi.ofAtanpi Atanpi.F64.P27.Gen.p27,
     progV Atanpi.ofAtanpi Atanpi.F64.P0.ZGen.p0 Atanpi.F64.P0.ZGen.p0V,
-    progV Atanpi.ofAtanpiCR Atanpi.F64.CR.ZGen.cr Atanpi.F64.CR.Gen.cr_spmd]
+    prog Atanpi.ofAtanpiCR Atanpi.F64.CR.ZGen.cr]
   work := [prog Atanpi.ofAtanpi Atanpi.F64.P28.Gen.p28,
     prog Atanpi.ofAtanpi Atanpi.F64.P13.Gen.p13,
     prog Atanpi.ofAtanpi Atanpi.F64.P4.Gen.p4]
@@ -1533,7 +1532,7 @@ def asinpi : Fam where
   ladder := [prog Atanpi.ofAsinpi Atanpi.F64.P26.AsinGen.p26,
     prog Atanpi.ofAsinpi Atanpi.F64.P2.AsinGen.p2,
     prog Atanpi.ofAsinpi Atanpi.F64.P0.AsinArcGen.p0,
-    progV Atanpi.ofAsinpiCR Atanpi.F64.CR.RowGen.asinpi_cr Atanpi.F64.CR.AsinGen.cr]
+    prog Atanpi.ofAsinpiCR Atanpi.F64.CR.RowGen.asinpi_cr]
   work := [prog Atanpi.ofAsinpi Atanpi.F64.P27.AsinGen.p27,
     prog Atanpi.ofAsinpi Atanpi.F64.P3.AsinGen.p3]
   ladderNoFma := [prog Atanpi.ofAsinpi Atanpi.F64.P27.AsinGen.p27NoFma,
@@ -1548,7 +1547,7 @@ def acospi : Fam where
   ladder := [prog Atanpi.ofAcospi Atanpi.F64.P26.AcosGen.p26,
     prog Atanpi.ofAcospi Atanpi.F64.P2.AcosGen.p2,
     prog Atanpi.ofAcospi Atanpi.F64.P0.AcosArcGen.p0,
-    progV Atanpi.ofAcospiCR Atanpi.F64.CR.RowGen.acospi_cr Atanpi.F64.CR.AcosGen.cr]
+    prog Atanpi.ofAcospiCR Atanpi.F64.CR.RowGen.acospi_cr]
   work := [prog Atanpi.ofAcospi Atanpi.F64.P27.AcosGen.p27,
     prog Atanpi.ofAcospi Atanpi.F64.P3.AcosGen.p3]
   ladderNoFma := [prog Atanpi.ofAcospi Atanpi.F64.P27.AcosGen.p27NoFma,
@@ -1835,15 +1834,14 @@ def rsqrt : Fam where
   work := [prog Rsqrt.ofRsqrtCR Rsqrt.F64.CR.GenInt.cr]
 
 /-- `cr` is a table of cells (`Estrin.Gen`, without FMA `Estrin.NoFma`) in round-to-nearest, before the program
-for every input (`GenFma`: one `fma` per Horner step; `Gen`). That one with FMA is the work version `cr_all` and
-what the SPMD versions run. `cr` is faster than the `p0` program
-(`Mathri.Erf.F32.P0.Gen`, no FMA) in every mode, so `mathri_erff_p0` runs `cr`, and the `p0` program
+for every input (`GenFma`: one `fma` per Horner step; `Gen`). That one with FMA is the work version `cr_all`.
+`cr` is faster than the `p0` program (`Mathri.Erf.F32.P0.Gen`, no FMA) in every mode, so `mathri_erff_p0` runs `cr`, and the `p0` program
 is a work version. `p2` and `p16` are rows of binary32 coefficients (`Mathri.Erf.erffW`), of
 degree 3 and 1, in one table; outside round-to-nearest they run `cr` (`altModes32`). -/
 def erff : Fam where
   F := Erf.erff
   ladder := [prog Erf.ofErff Erf.F32.P16.Row.Gen.p16, prog Erf.ofErff Erf.F32.P2.Row.Gen.p2,
-    progV Erf.ofErffCR Erf.F32.CR.Estrin.Gen.cr Erf.F32.CR.GenFma.cr]
+    prog Erf.ofErffCR Erf.F32.CR.Estrin.Gen.cr]
   ladderNoFma := [prog Erf.ofErff Erf.F32.P16.Row.NoFma.p16,
     prog Erf.ofErff Erf.F32.P2.Row.NoFma.p2, prog Erf.ofErffCR Erf.F32.CR.Estrin.NoFma.cr]
   work := [prog Erf.ofErffCR Erf.F32.CR.GenAll.cr, prog Erf.ofErff Erf.F32.P0.Gen.certified]
@@ -1864,14 +1862,14 @@ def erf : Fam where
 
 /-- `cr` is a table of cells (`Estrin.Gen`, without FMA `Estrin.NoFma`) in round-to-nearest, before the
 program for every input (`GenFma`: one `fma` per Horner step; `Gen`). That one with FMA is the work version
-`cr_all`. The SPMD versions with FMA run the cells inside the constant results (`Estrin.GenSpmd`).
+`cr_all`.
 `p5` and `p16` are rows of binary32 coefficients (`Mathri.Erf.Row32`), of degree 3 and 2, below `x = 8.2`,
 before cells of degree 6 and 3 (`Mathri.Erfc.pnFn`); outside round-to-nearest they run `cr` (`altModes32`,
 `altModes32NoFma`). -/
 def erfcf : Fam where
   F := Erfc.erfcf
   ladder := [prog Erfc.ofErfcf Erfc.F32.P16.Row.Gen.p16, prog Erfc.ofErfcf Erfc.F32.P5.Row.Gen.p5,
-    progV Erfc.ofErfcfCR Erfc.F32.CR.Estrin.Gen.cr Erfc.F32.CR.Estrin.GenSpmd.cr]
+    prog Erfc.ofErfcfCR Erfc.F32.CR.Estrin.Gen.cr]
   ladderNoFma := [prog Erfc.ofErfcf Erfc.F32.P16.Row.NoFma.p16,
     prog Erfc.ofErfcf Erfc.F32.P5.Row.NoFma.p5, prog Erfc.ofErfcfCR Erfc.F32.CR.Estrin.NoFma.cr]
   work := [prog Erfc.ofErfcfCR Erfc.F32.CR.GenAll.cr]
@@ -1918,21 +1916,16 @@ def tgamma : Fam where
     prog Tgamma.ofTgammaCR Tgamma.F64.CR.Gen.crNoFma]
 
 /-- `cr` with FMA is a table of cells (`Estrin.Gen`) in round-to-nearest, before the program for
-every input (`Gen`), which has no FMA and is the work version `cr_all`; `p0` runs `GenFast`, and the
-first `p0` program (`Mathri.Lgamma.F32.P0.Gen`, under the same axiom) has fewer exceptions than `cr`,
-and is a work version. Without FMA `p0` and `cr` are the same cells in every rounding mode
+every input (`Gen`), which has no FMA and is the work version `cr_all`; `p0` runs it as well. The
+`p0` programs before are work versions: `GenFast`, and the first one (`Mathri.Lgamma.F32.P0.Gen`, under the
+same axiom), which has fewer exceptions than `cr`. Without FMA `p0` and `cr` are the same cells in every rounding mode
 (`Estrin.NoFma`), before the program of `Gen`. -/
 def lgammaf : Fam where
   F := Lgamma.lgammaf
-  ladder := [
-    rungAt (.p 0) (progV Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.Gen.cr Lgamma.F32.CR.Gen.cr)
-      (prog Lgamma.ofLgammaf Lgamma.F32.P0.GenFast.fast),
-    progV Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.Gen.cr Lgamma.F32.CR.Gen.cr]
-  ladderNoFma := [
-    rungAt (.p 0) (prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.NoFma.cr)
-      (prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.NoFma.cr),
-    prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.NoFma.cr]
+  ladder := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.Gen.cr]
+  ladderNoFma := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.NoFma.cr]
   work := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.GenAll.cr,
+    prog Lgamma.ofLgammaf Lgamma.F32.P0.GenFast.fast,
     prog Lgamma.ofLgammaf Lgamma.F32.P0.Gen.certified]
   workNoFma := [prog Lgamma.ofLgammaf Lgamma.F32.P0.Gen.certified]
 
@@ -2516,7 +2509,7 @@ def atan : Fam where
     rungAt (.p 12) atanCells
       (prog Atan.ofAtan Atan.F64.P12.Inst.atan_p12),
     atanCells,
-    progV Atan.ofAtanCR Atan.F64.CR.ZInst.atan_cr Atan.F64.CR.XInst.atan_cr]
+    prog Atan.ofAtanCR Atan.F64.CR.ZInst.atan_cr]
   ladderNoFma := [
     rungAt (.p 27) (prog Atan.ofAtan Atan.F64.P22.NoFma.Gen.certified)
       (prog Atan.ofAtan Atan.F64.P27.Inst.atan_p27NoFma),
@@ -3648,10 +3641,6 @@ def crModes32Spmd : List CRMode32 :=
        rw [Erased.out_mk] at h0 ⊢
        exact (Tan.F32.CR.CellPoly.Gen.spec m).1 x hx fun e => h0 (by rw [e, Real.tan_zero]),
      "Mathri.Tan.F32.CR.CellPoly.Gen.spec"⟩,
-   ⟨Log2.log2f, .mk fun x => Real.logb 2 x, fun x => 0 < x,
-     Log2.ofLog2fCR Log2.F32.CR.CellPoly.GenFma.cr, rfl, fun {m} _ x hx hd _ => by
-       rw [Erased.out_mk]; exact (Log2.F32.CR.CellPoly.GenFma.spec m).1 x hx hd,
-     "Mathri.Log2.F32.CR.CellPoly.GenFma.spec"⟩,
    ⟨Log1p.log1pf, .mk fun v => Real.log (1 + v), (-1 < ·),
      Log1p.ofLog1pfCR Log1p.F32.CR.Gen.log1pf_cr, rfl, fun {m} _ x hx hd h0 => by
        rw [Erased.out_mk] at h0 ⊢
@@ -3689,23 +3678,10 @@ def crModes32Spmd : List CRMode32 :=
        exact (Asinh.F32.CR.CellPoly.FmaInst.atanhf_spec m).1 x hx hd
          fun e => h0 (by rw [e, Real.artanh_zero]),
      "Mathri.Asinh.F32.CR.CellPoly.FmaInst.atanhf_spec"⟩,
-   ⟨Erf.erff, .mk FloatLib.Numerics.erf, fun _ => True, Erf.ofErffCR Erf.F32.CR.GenFma.cr, rfl,
-     fun {m} _ x hx _ h0 => by
-       rw [Erased.out_mk] at h0 ⊢; exact Erf.F32.CR.GenFma.isRound m x hx h0,
-     "Mathri.Erf.F32.CR.GenFma.spec"⟩,
-   ⟨Erfc.erfcf, .mk FloatLib.Numerics.erfc, fun _ => True,
-     Erfc.ofErfcfCR Erfc.F32.CR.Estrin.GenSpmd.cr, rfl,
-     fun {m} _ x hx _ _ => by
-       rw [Erased.out_mk]; exact Erfc.F32.CR.Estrin.GenSpmd.isRound m x hx,
-     "Mathri.Erfc.F32.CR.Estrin.GenSpmd.spec"⟩,
    ⟨Tgamma.tgammaf, .mk Real.Gamma, Tgamma.Reg, Tgamma.ofTgammafCR Tgamma.F32.CR.GenFma.cr, rfl,
      fun {m} _ x hx hd _ => by
        rw [Erased.out_mk]; exact (Tgamma.F32.CR.GenFma.spec m).1 x hx hd,
      "Mathri.Tgamma.F32.CR.GenFma.spec"⟩,
-   ⟨Lgamma.lgammaf, .mk Lgamma.lgam, Tgamma.Reg, Lgamma.ofLgammafCR Lgamma.F32.CR.Gen.cr, rfl,
-     fun {m} _ x hx hd _ => by
-       rw [Erased.out_mk]; exact (Lgamma.F32.CR.Gen.spec m).1 x hx hd,
-     "Mathri.Lgamma.F32.CR.Gen.spec"⟩,
    ⟨Log.logf, .mk fun x => Real.log x, fun x => 0 < x, Log.ofLogfCR Log.F32.CR.LK.Gen.crV,
      rfl, fun {m} _ x hx hd _ => by rw [Erased.out_mk]; exact (Log.F32.CR.LK.Gen.specV m).1 x hx hd,
      "Mathri.Log.F32.CR.LK.Gen.specV"⟩,

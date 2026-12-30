@@ -102,7 +102,7 @@ Its effect, on a cloud virtual machine with an Intel Xeon at 2.1 GHz (AVX-512; c
 | --- | ---: | ---: | ---: |
 | `erff` | 41.0 / 12.7 | 54.6 / 15.0 | 29.2 / 7.4 |
 
-The SPMD versions run the program for every input alone: near `0`, where half the binary32 numbers lie, its polynomial costs less than a table row in every lane.
+The SPMD versions run the same program. The lanes that leave it run the program for every input together, as a vector function out of line (`Mathri.Emit.Vec.vecRest`), not one by one.
 
 The printed C agrees with CORE-MATH on all 2<sup>32</sup> inputs in round-to-nearest.
 
