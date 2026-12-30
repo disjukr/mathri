@@ -45,6 +45,28 @@ def PnOK (fm : Bool) (ρ : ℚ) (t p : ℕ) (W : PnWords) (P : List (ℕ × ℕ 
   (List.range nCell).all (pnCellOK fm ρ t W P) &&
   decide (0 ≤ ρ) && decide (ρ * 2 ^ 24 + t / 2 ≤ 2 ^ p)
 
+/-- An FMA's bound is the smaller one: it rounds once. -/
+private theorem hornerE32_fma {R : ℚ} (hR : 0 ≤ R) : ∀ cs, hornerE32 true R cs ≤ hornerE32 false R cs
+  | [] => le_rfl
+  | [_] => le_rfl
+  | c :: d :: cs => by
+    have h1 := mul_le_mul_of_nonneg_left (hornerE32_fma hR (d :: cs)) hR
+    have h2 := mul_nonneg hR (add_nonneg (Mathri.Exp10m1.hornerB_nonneg R hR (d :: cs)) (hornerE32_nonneg false R hR (d :: cs)))
+    simp only [hornerE32, Bool.false_eq_true, ↓reduceIte]
+    unfold fU fH
+    linarith only [h1, h2]
+
+/-- **The checks without FMA are enough** for both programs. -/
+theorem PnOK.any {ρ : ℚ} {t p : ℕ} {W : PnWords} {P : List (ℕ × ℕ × ℕ × ℕ)} (h : PnOK false ρ t p W P = true) :
+    ∀ fm : Bool, PnOK fm ρ t p W P = true
+  | false => h
+  | true => by
+    simp only [PnOK, pnCellOK, PCell.ok, pieceOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h ⊢
+    refine ⟨⟨fun k hk => ⟨(h.1.1 k hk).1, ?_⟩, h.1.2⟩, h.2⟩
+    have hc := (h.1.1 k hk).2
+    exact ⟨hc.1, fun i hi => ⟨(hc.2 i hi).1,
+      (add_le_add_right (hornerE32_fma (by norm_num) _) _).trans (hc.2 i hi).2⟩⟩
+
 /-- `±0` give `1`. -/
 def PnZero (fm : Bool) (W : PnWords) : Prop :=
   pnF fm W (ExecFloat.Binary.ofNatBits 0) = one32 ∧

@@ -131,7 +131,7 @@ def emit(deg, name):
     nm = f'Mathri.Erfc.F32.{name}'
     d = os.path.join(ROOT, 'Mathri/Erfc/F32', name)
     os.makedirs(os.path.join(d, 'Cert'), exist_ok=True)
-    os.makedirs(os.path.join(d, 'NoFma', 'Cert'), exist_ok=True)
+    os.makedirs(os.path.join(d, 'NoFma'), exist_ok=True)
     # the tables' length is a power of two (the printer masks the index); no cell reads the padding
     pad = [bv(0)] * (256 - NCELL)
     centers = rows([bv(E.f32w(float(center(k)))) for k in range(NCELL)] + pad, 4, 6)
@@ -182,14 +182,14 @@ end {nm}.Data
         cost += c
     chunks.append((cur, NCELL))
     nch = len(chunks)
-    for fm, sub, ns in ((True, 'Cert', f'{nm}.Cert'), (False, 'NoFma/Cert', f'{nm}.NoFma.Cert')):
-        for k in range(nch):
-            a, b = chunks[k]
-            txt = f"""/-
+    ns = f'{nm}.Cert'
+    for k in range(nch):
+        a, b = chunks[k]
+        txt = f"""/-
 {hdr}
 
-The checks of the cells {a} … {b - 1} of `mathri_erfcf_p{p}`{'' if fm else ', FMA-free'}
-(`Mathri.Erfc.pnCellOK`).
+The checks of the cells {a} … {b - 1} of `mathri_erfcf_p{p}` without FMA (`Mathri.Erfc.pnCellOK`), enough for
+both programs (`Mathri.Erfc.PnOK.any`).
 -/
 import {nm}.Data
 
@@ -198,19 +198,48 @@ namespace {ns}.Cells{k}
 open Mathri.Erfc {nm}.Data
 
 set_option maxRecDepth 100000 in
-theorem ok : ((List.range' {a} {b - a}).all (pnCellOK {str(fm).lower()} ρ t W P)) = true := by
+theorem ok : ((List.range' {a} {b - a}).all (pnCellOK false ρ t W P)) = true := by
   decide +kernel
 
 end {ns}.Cells{k}
 """
-            open(os.path.join(d, sub, f'Cells{k}.lean'), 'w').write(as_module(txt))
-    imps = lambda ns: '\n'.join(f'import {ns}.Cells{k}' for k in range(nch))
+        open(os.path.join(d, 'Cert', f'Cells{k}.lean'), 'w').write(as_module(txt))
+    imps = '\n'.join(f'import {ns}.Cells{k}' for k in range(nch))
     oks = ' ++\n      '.join(f"List.range' {a} {b - a}" for a, b in chunks)
-    for fm, gn, cn in ((True, f'{nm}.Gen', f'{nm}.Cert'),
-                       (False, f'{nm}.NoFma.Gen', f'{nm}.NoFma.Cert')):
+    simps = ',\n    '.join(', '.join(f'Cells{k}.ok' for k in range(r, min(nch, r + 3))) for r in range(0, nch, 3))
+    txt = f"""/-
+{hdr}
+
+The checks of `mathri_erfcf_p{p}`, with FMA and without: those of the cells, put together.
+-/
+module
+
+public import {nm}.Data
+{imps}
+
+@[expose] public section
+
+namespace {ns}
+
+open Mathri.Erfc {nm}.Data
+
+set_option maxRecDepth 100000 in
+private theorem ok0 : PnOK false ρ t {p} W P = true := by
+  have e : List.range {NCELL} =
+      {oks} := by decide
+  unfold PnOK
+  rw [show nCell = 226 from rfl, e]
+  simp only [List.all_append,
+    {simps}, Bool.true_and]
+  decide +kernel
+
+theorem ok : ∀ fm : Bool, PnOK fm ρ t {p} W P = true := PnOK.any ok0
+
+end {ns}
+"""
+    open(os.path.join(d, 'Cert.lean'), 'w').write(as_module(txt))
+    for fm, gn in ((True, f'{nm}.Gen'), (False, f'{nm}.NoFma.Gen')):
         fms = str(fm).lower()
-        simps = ',\n    '.join(', '.join(f'Cert.Cells{k}.ok' for k in range(r, min(nch, r + 3)))
-                              for r in range(0, nch, 3))
         nf = '' if fm else ' without FMA'
         c0, an = ('certified0Fma', 'anyFma') if fm else ('certified0', 'any')
         sub = '' if fm else 'NoFma/'
@@ -219,7 +248,7 @@ end {ns}.Cells{k}
 
 `mathri_erfcf_p{p}`{nf}: binary32 `erfc` within `2^{p}` ulp on every input, in binary32
 arithmetic (`Mathri.Erfc.pnFn`) with no axiom, `|y - erfc x| ≤ ρ·erfc x + t·η` per cell
-(`Mathri.Erfc.PCell.spec`), with the words of `{nm}.Data` checked in `Cert`. Outside
+(`Mathri.Erfc.PCell.spec`), with the words of `{nm}.Data` checked in `{nm}.Cert`. Outside
 round-to-nearest it runs
 `mathri_erfcf_cr`{nf}, within one ulp in every mode (`p{p}_any`).
 -/
@@ -228,7 +257,7 @@ module
 public import {nm}.Data
 public import Mathri.Erfc.F32.Alt
 public import Mathri.Erfc.F32.CR.Any
-{imps(cn)}
+import {nm}.Cert
 import FloatLib.Tactic.FloatDecide
 
 @[expose] public section
@@ -237,15 +266,7 @@ namespace {gn}
 
 open Mathri.Erfc {nm}.Data FloatLib.Floats
 
-set_option maxRecDepth 100000 in
-theorem ok : PnOK {fms} ρ t {p} W P = true := by
-  have e : List.range {NCELL} =
-      {oks} := by decide
-  unfold PnOK
-  rw [show nCell = 226 from rfl, e]
-  simp only [List.all_append,
-    {simps}, Bool.true_and]
-  decide +kernel
+theorem ok : PnOK {fms} ρ t {p} W P = true := Cert.ok {fms}
 
 set_option maxRecDepth 100000 in
 /-- `±0` give `1`, by evaluation. -/
