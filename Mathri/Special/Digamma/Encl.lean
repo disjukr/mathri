@@ -5,7 +5,7 @@ recurrence over `S` terms on integers (`Mathri.Real.sumN`), then the asymptotic 
 -/
 module
 
-public import Mathri.Special.Real.HzEncl
+public import Mathri.Real.HzEncl
 public import Mathri.Special.Digamma.Real
 public import FloatLib.Numerics.Enclosure.Elementary.BinaryGridRuntime
 import FloatLib.Numerics.Enclosure.Elementary.BinaryGridProof

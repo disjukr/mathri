@@ -5,7 +5,7 @@
 -/
 module
 
-public import Mathri.Special.Real.HzEncl
+public import Mathri.Real.HzEncl
 public import Mathri.Special.Trigamma.Ser
 
 @[expose] public section

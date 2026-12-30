@@ -14,64 +14,6 @@ namespace Mathri.Real
 
 open Finset FloatLib.Numerics
 
-/-- The enclosure of `ζ(k, c)`: the first `S` terms, each rounded down to a multiple of `2^-B`, and
-FloatLib's enclosure of `ζ(k, c + S)`. -/
-def zEnclK (B : ℕ) (c : ℚ) (hc : 0 < c) (n k : ℕ) : RationalInterval :=
-  let S := zShift c n k
-  let s := ((List.range S).map fun j : ℕ => rdK B (1 / (c + (j : ℚ)) ^ k)).sum
-  let Z := Enclosure.zeta (k : ℚ) (c + S) (add_pos_of_pos_of_nonneg hc (Nat.cast_nonneg S)) n
-  ⟨s + Z.lo, s + S / 2 ^ B + Z.hi⟩
-
-private theorem sum_map_range'' (f : ℕ → ℚ) (N : ℕ) :
-    ((List.range N).map f).sum = ∑ j ∈ range N, f j := by
-  induction N with
-  | zero => simp
-  | succ N ih => rw [List.range_succ, List.map_append, List.sum_append, ih, sum_range_succ]; simp
-
-theorem zEnclK_contains (B : ℕ) {c : ℚ} (hc : 0 < c) (n : ℕ) {k : ℕ} (hk : 2 ≤ k) :
-    (zEnclK B c hc n k).Contains (hz k c) := by
-  set S := zShift c n k
-  have hcR : (0 : ℝ) < c := by exact_mod_cast hc
-  have hs : (1 : ℚ) < k := by exact_mod_cast hk
-  have hcS : (0 : ℚ) < c + S := add_pos_of_pos_of_nonneg hc (Nat.cast_nonneg S)
-  have hZ := (Enclosure.zeta_spec hs hcS n).1
-  have hcS' : (0 : ℝ) < ((c + S : ℚ) : ℝ) := by exact_mod_cast hcS
-  have hk' : ((k : ℚ) : ℝ) = ((k : ℕ) : ℝ) := by push_cast; rfl
-  rw [hk', ← hz_eq_zeta k hcS'] at hZ
-  push_cast at hZ
-  -- hz k c = Σ_{j<S} + hz k (c + S)
-  have hsplit : hz k c = ∑ j ∈ range S, 1 / ((c : ℝ) + j) ^ k + hz k ((c : ℝ) + S) := by
-    unfold hz
-    rw [← (summable_hz hk hcR).sum_add_tsum_nat_add S]
-    congr 1
-    refine tsum_congr fun i => ?_
-    push_cast; ring_nf
-  -- the rounded terms
-  have hlo : ∀ j ∈ range S, ((rdK B (1 / (c + j) ^ k) : ℚ) : ℝ) ≤ 1 / ((c : ℝ) + j) ^ k := by
-    intro j _
-    have h1 := (Rat.cast_le (K := ℝ)).2 (rdK_le B (1 / (c + j) ^ k))
-    push_cast at h1 ⊢
-    exact h1
-  have hhi : ∀ j ∈ range S,
-      1 / ((c : ℝ) + j) ^ k ≤ ((rdK B (1 / (c + j) ^ k) : ℚ) : ℝ) + 1 / 2 ^ B := by
-    intro j _
-    have h1 := (Rat.cast_le (K := ℝ)).2 (lt_rdK_add B (1 / (c + j) ^ k)).le
-    push_cast at h1 ⊢
-    exact h1
-  have s1 := sum_le_sum hlo
-  have s2 := sum_le_sum hhi
-  rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul] at s2
-  unfold zEnclK RationalInterval.Contains
-  simp only []
-  rw [sum_map_range'']
-  push_cast
-  rw [hsplit]
-  obtain ⟨z1, z2⟩ := hZ
-  constructor
-  · linarith
-  · have : (S : ℝ) * (1 / 2 ^ B) = S / 2 ^ B := by ring
-    linarith
-
 /-- The coefficient `(-1)^j ζ(j+2, c)/(j+2)` from its enclosure: midpoint and radius. -/
 def lgCoefK (B : ℕ) (c : ℚ) (hc : 0 < c) (n K j : ℕ) : ℚ × ℚ :=
   let z := imid K (zEnclK B c hc n (j + 2))

@@ -5,7 +5,7 @@ multiples of `2^-100` (`tayOK`, `tayOK_spec`), an error relative to `|h|`: the c
 -/
 module
 
-public import Mathri.Special.Real.HzEncl
+public import Mathri.Real.HzEncl
 public import Mathri.Special.Digamma.Real
 
 @[expose] public section

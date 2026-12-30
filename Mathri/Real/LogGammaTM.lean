@@ -1,14 +1,15 @@
 /-
 A Taylor model of `log Γ(c + h) - log Γ(c)` on `|h| ≤ r < c`, at a rational `c > 0`, from the
-expansion `Mathri.Real.abs_logGamma_expand_le` and FloatLib's enclosures of `ψ(c)` and of
-`ζ(k, c)` at precision `n` (`lgTM`, `tm_lgTM`): the coefficients are the enclosures' midpoints
+expansion `Mathri.Real.abs_logGamma_expand_le`, FloatLib's enclosure of `ψ(c)` and that of
+`ζ(k, c)` (`zEnclK`) at precision `n` (`lgTM`, `tm_lgTM`): the coefficients are the enclosures' midpoints
 rounded to multiples of `2^-K`, and the error holds their radii and the remainder of the expansion.
 -/
 module
 
 public import Mathri.Real.LogGamma
 public import Mathri.Real.TaylorModel
-public import FloatLib.Numerics.Enclosure.Special.Zeta
+public import Mathri.Real.HzEncl
+public import FloatLib.Numerics.Enclosure.Special.Digamma
 
 @[expose] public section
 
@@ -46,66 +47,61 @@ theorem lt_rdK_add (K : ℕ) (q : ℚ) : q < rdK K q + 1 / 2 ^ K := by
   rw [← add_div, lt_div_iff₀ h2]
   linarith
 
-/-- The shift that carries `c` past `k + 2·(n/5 + 2)`, where FloatLib's enclosure of `ζ(k, c + S)`
-needs no terms of its own. -/
+/-- The shift that carries `c` past `k + 2·(n/5 + 2)`, where the Euler–Maclaurin formula of that
+order holds. -/
 def zShift (c : ℚ) (n k : ℕ) : ℕ := (⌈(k : ℚ) + 2 * ((n / 5 + 2 : ℕ) : ℚ) - c⌉).toNat
 
-/-- The enclosure of `ζ(k, c)`: the first `S` terms, each rounded down to a multiple of `2^-100`, and
-FloatLib's enclosure of `ζ(k, c + S)`. -/
-def zEncl (c : ℚ) (hc : 0 < c) (n k : ℕ) : RationalInterval :=
+/-- The enclosure of `ζ(k, c)`: the first `S` terms, each rounded down to a multiple of `2^-B`, and
+the Euler–Maclaurin formula of the order `n/5 + 2` (45 at most) at `c + S`, from the literal list of
+its coefficients (`tailL`): FloatLib's enclosure computes the Bernoulli numbers anew. -/
+def zEnclK (B : ℕ) (c : ℚ) (_ : 0 < c) (n k : ℕ) : RationalInterval :=
   let S := zShift c n k
-  let s := ((List.range S).map fun j : ℕ => rdK 100 (1 / (c + (j : ℚ)) ^ k)).sum
-  let Z := Enclosure.zeta (k : ℚ) (c + S) (add_pos_of_pos_of_nonneg hc (Nat.cast_nonneg S)) n
-  ⟨s + Z.lo, s + S / 2 ^ 100 + Z.hi⟩
+  let s := (sumT B c.den k c.num.toNat S : ℚ) / 2 ^ B
+  let N := min (n / 5 + 2) 45
+  let t := rdK B (tailL (bernT.take N) k (c + S))
+  let e : ℚ := 4 / 6 ^ (2 * N)
+  ⟨s + t - e, s + S / 2 ^ B + t + 1 / 2 ^ B + e⟩
 
-private theorem sum_map_range'' (f : ℕ → ℚ) (N : ℕ) :
-    ((List.range N).map f).sum = ∑ j ∈ range N, f j := by
-  induction N with
-  | zero => simp
-  | succ N ih => rw [List.range_succ, List.map_append, List.sum_append, ih, sum_range_succ]; simp
+theorem zEnclK_contains (B : ℕ) {c : ℚ} (hc : 0 < c) (n : ℕ) {k : ℕ} (hk : 2 ≤ k) :
+    (zEnclK B c hc n k).Contains (hz k c) := by
+  set S := zShift c n k with hSd
+  set N := min (n / 5 + 2) 45 with hN
+  have hcR : (0 : ℝ) < c := by exact_mod_cast hc
+  have hC : (k : ℚ) + 2 * N ≤ c + S := by
+    have h1 : (k : ℚ) + 2 * ((n / 5 + 2 : ℕ) : ℚ) - c ≤ S := by
+      have := Int.self_le_toNat ⌈(k : ℚ) + 2 * ((n / 5 + 2 : ℕ) : ℚ) - c⌉
+      exact (Int.le_ceil _).trans (by rw [hSd, zShift]; exact_mod_cast (Int.cast_le (R := ℚ)).2 this)
+    have h2 : (N : ℚ) ≤ (n / 5 + 2 : ℕ) := by exact_mod_cast min_le_left _ _
+    linarith only [h1, h2]
+  have hZ := tailL_spec (N := N) (by omega) (min_le_right _ _) hk hC
+  set T := tailL (bernT.take N) k (c + S) with hT
+  have hsplit := hz_split hk hcR S
+  -- the rounded terms
+  have hn : 0 < c.num.toNat := by have := Rat.num_pos.2 hc; omega
+  have ec : ((c.num.toNat : ℕ) : ℝ) / c.den = c := by
+    rw [Rat.cast_def c]
+    congr 1
+    exact_mod_cast Int.toNat_of_nonneg (Rat.num_pos.2 hc).le
+  obtain ⟨s1, s2⟩ := sumT_spec B k c.den_pos hn S
+  rw [ec] at s1 s2
+  have hB : (0 : ℝ) < 2 ^ B := by positivity
+  rw [← div_le_iff₀' hB] at s1
+  rw [← le_div_iff₀' hB, add_div] at s2
+  have t1 := (Rat.cast_le (K := ℝ)).2 (rdK_le B T)
+  have t2 := (Rat.cast_le (K := ℝ)).2 (lt_rdK_add B T).le
+  obtain ⟨z1, z2⟩ := abs_le.1 hZ
+  unfold zEnclK RationalInterval.Contains
+  simp only []
+  rw [← hSd, ← hN, ← hT]
+  push_cast at t2 z1 z2 ⊢
+  constructor <;> linarith only [hsplit, s1, s2, t1, t2, z1, z2]
+
+/-- `zEnclK` with the terms at `2^-100`. -/
+def zEncl : (c : ℚ) → 0 < c → ℕ → ℕ → RationalInterval := zEnclK 100
 
 theorem zEncl_contains {c : ℚ} (hc : 0 < c) (n : ℕ) {k : ℕ} (hk : 2 ≤ k) :
-    (zEncl c hc n k).Contains (hz k c) := by
-  set S := zShift c n k
-  have hcR : (0 : ℝ) < c := by exact_mod_cast hc
-  have hs : (1 : ℚ) < k := by exact_mod_cast hk
-  have hcS : (0 : ℚ) < c + S := add_pos_of_pos_of_nonneg hc (Nat.cast_nonneg S)
-  have hZ := (Enclosure.zeta_spec hs hcS n).1
-  have hcS' : (0 : ℝ) < ((c + S : ℚ) : ℝ) := by exact_mod_cast hcS
-  have hk' : ((k : ℚ) : ℝ) = ((k : ℕ) : ℝ) := by push_cast; rfl
-  rw [hk', ← hz_eq_zeta k hcS'] at hZ
-  push_cast at hZ
-  -- hz k c = Σ_{j<S} + hz k (c + S)
-  have hsplit : hz k c = ∑ j ∈ range S, 1 / ((c : ℝ) + j) ^ k + hz k ((c : ℝ) + S) := by
-    unfold hz
-    rw [← (summable_hz hk hcR).sum_add_tsum_nat_add S]
-    congr 1
-    refine tsum_congr fun i => ?_
-    push_cast; ring_nf
-  -- the rounded terms
-  have hlo : ∀ j ∈ range S, ((rdK 100 (1 / (c + j) ^ k) : ℚ) : ℝ) ≤ 1 / ((c : ℝ) + j) ^ k := by
-    intro j _
-    have h1 := (Rat.cast_le (K := ℝ)).2 (rdK_le 100 (1 / (c + j) ^ k))
-    push_cast at h1 ⊢
-    exact h1
-  have hhi : ∀ j ∈ range S, 1 / ((c : ℝ) + j) ^ k ≤ ((rdK 100 (1 / (c + j) ^ k) : ℚ) : ℝ) + 1 / 2 ^ 100 := by
-    intro j _
-    have h1 := (Rat.cast_le (K := ℝ)).2 (lt_rdK_add 100 (1 / (c + j) ^ k)).le
-    push_cast at h1 ⊢
-    exact h1
-  have s1 := sum_le_sum hlo
-  have s2 := sum_le_sum hhi
-  rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul] at s2
-  unfold zEncl RationalInterval.Contains
-  simp only []
-  rw [sum_map_range'']
-  push_cast
-  rw [hsplit]
-  obtain ⟨z1, z2⟩ := hZ
-  constructor
-  · linarith
-  · have : (S : ℝ) * (1 / 2 ^ 100) = S / 2 ^ 100 := by ring
-    linarith
+    (zEncl c hc n k).Contains (hz k c) :=
+  zEnclK_contains 100 hc n hk
 
 /-- The coefficient `(-1)^j ζ(j+2, c)/(j+2)` from its enclosure: midpoint and radius. -/
 def lgCoef (c : ℚ) (hc : 0 < c) (n K j : ℕ) : ℚ × ℚ :=

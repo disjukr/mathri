@@ -71,7 +71,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 There is no axiom.
 
-* `ψ` and its derivatives `ψ^(k)(x) = ±k!·ζ(k + 1, x)` come from their series (`Mathri/Special/Digamma/Real.lean`); the Hurwitz zeta values are enclosed by a partial sum and the Euler–Maclaurin tail in integers (`Mathri/Special/Real/HzEncl.lean`, `Mathri/Special/Digamma/Encl.lean`).
+* `ψ` and its derivatives `ψ^(k)(x) = ±k!·ζ(k + 1, x)` come from their series (`Mathri/Special/Digamma/Real.lean`); the Hurwitz zeta values are enclosed by a partial sum and the Euler–Maclaurin tail in integers (`Mathri/Real/HzEncl.lean`, `Mathri/Special/Digamma/Encl.lean`).
 * A row is checked by the Taylor polynomial of `ψ` at its center: the kernel's polynomial less the Taylor one is bounded by its coefficients, and the rounding errors by a run of the kernel on bounds (`rowOK`, `Cert/Rows0`–`Rows7`). `rowOK_spec` turns the check into a bound over the reals.
 * The row of the zero is checked for each binade of `|x - c|`, and on the 7 doubles next to the zero one by one (`Mathri/Special/Digamma/F64/Zero.lean`, `Cert/Pts`).
 * The series and the logarithm are bounded with `Mathri.IR.SL`.
