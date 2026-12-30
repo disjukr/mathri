@@ -13,7 +13,7 @@ Layers, each usable alone:
 """
 import argparse, math, random, re, shlex, struct, subprocess, sys, tempfile
 from collections import namedtuple
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
@@ -152,6 +152,7 @@ class Emulator:
     HEAP, HEAP_SIZE = 0x7f0000000000, 0x4000000
     TLS, TLS_SIZE = 0x7d0000000000, 0x200000
     RETURN = 0x7c0000000000
+    simulate = staticmethod(simulate)       # the core model that measure() replays its traces through
 
     def __init__(self, elf):
         with open(elf, 'rb') as f:
@@ -305,18 +306,18 @@ def _run(cmd):
     if p.stderr.strip(): print(p.stderr.rstrip(), file=sys.stderr)
 
 
-def build(sources, sig, out_dir, chain=0, cc=CC, cflags=''):
-    """Compile sources (.c, or prebuilt AArch64 .o/.a) with the driver.  Returns the path of the ELF."""
+def build(sources, sig, out_dir, chain=0, cc=CC, cflags='', defaults=CFLAGS, link=('-static', '-lm')):
+    """Compile sources (.c, or prebuilt .o/.a of the target) with the driver.  Returns the path of the ELF."""
     out_dir = Path(out_dir); cc = shlex.split(cc); objs = []
     driver = out_dir / 'driver.c'; driver.write_text(driver_source(sig, chain))
     for k, s in enumerate(map(Path, sources)):
         if not s.exists(): raise Error(f'{s}: no such file')
         if s.suffix in ('.o', '.a'): objs.append(str(s)); continue
         o = out_dir / f'{k}_{s.stem}.o'; objs.append(str(o))
-        _run(cc + shlex.split(CFLAGS) + shlex.split(cflags) + ['-c', str(s), '-o', str(o)])
+        _run(cc + shlex.split(defaults) + shlex.split(cflags) + ['-c', str(s), '-o', str(o)])
     elf = out_dir / 'driver.elf'
     # separate objects, no LTO: the function is called, never inlined into the loops
-    _run(cc + ['-O3', '-w', '-fno-sanitize=all', '-fno-builtin', '-static', str(driver), *objs, '-lm', '-o', str(elf)])
+    _run(cc + ['-O3', '-w', '-fno-sanitize=all', '-fno-builtin', str(driver), *objs, *link, '-o', str(elf)])
     return elf
 
 
@@ -358,9 +359,9 @@ class Result:
                 f'mispredicts {self.mispredicts:.2f}  instructions {self.instructions:.0f}')
 
 
-def measure(elf, sig, inputs, chain=0, core=None):
-    """Measure sig in an ELF made by build().  inputs: one list per argument, equally long."""
-    emu = elf if isinstance(elf, Emulator) else Emulator(elf)
+def measure(emu, sig, inputs, chain=0, core=None):
+    """Measure sig in an Emulator, or an ELF made by build().  inputs: one list per argument, equally long."""
+    if isinstance(emu, (str, Path)): emu = Emulator(emu)
     n = len(inputs[0]); warmup = 0.2; calls = n * (1 - warmup); code = TYPES[sig.ret][0]
     emu.reset()
     ptr = [emu.alloc(struct.pack(f'<{n}{TYPES[t][0]}', *v)) for t, v in zip(sig.args, inputs)]
@@ -368,9 +369,9 @@ def measure(elf, sig, inputs, chain=0, core=None):
 
     latency = None; warnings = []
     if sig.chainable(chain):
-        latency = simulate(*emu.trace(f'L_{sig.name}', *ptr, out, n), core, warmup).cycles / calls
+        latency = emu.simulate(*emu.trace(f'L_{sig.name}', *ptr, out, n), core, warmup).cycles / calls
     insns, mem = emu.trace(f'T_{sig.name}', *ptr, out, n)
-    t = simulate(insns, mem, core, warmup)
+    t = emu.simulate(insns, mem, core, warmup)
     outputs = list(struct.unpack(f'<{n}{code}', emu.read(out, size)))
 
     if TYPES[sig.ret][1]:
@@ -386,11 +387,13 @@ def measure(elf, sig, inputs, chain=0, core=None):
                   sorted(((c, i) for i, c in count.items()), key=lambda x: x[1].addr))
 
 
-def estimate(sources, function, ranges=('0:1',), n=250, seed=1, chain=0, core=None, cc=CC, cflags='', keep=None):
+def estimate(sources, function, ranges=('0:1',), n=250, seed=1, chain=0, core=None, cc=CC, cflags='', keep=None,
+             emulator=Emulator, **target):
     """Build and measure one function.
 
     function: C signature.  ranges: per argument, see make_inputs (the last one repeats for the remaining arguments).
-    chain: the argument that receives the previous result in the latency loop.  keep: directory for the build files."""
+    chain: the argument that receives the previous result in the latency loop.  keep: directory for the build files.
+    emulator, target: another processor than the M4 (zen5cyc): its Emulator, and `defaults` and `link` of build()."""
     sig = Signature.parse(function); ranges = list(ranges)
     if n < 10: raise Error('at least 10 calls are needed')
     if not 0 <= chain < len(sig.args): raise Error(f'no argument {chain} to chain through')
@@ -400,16 +403,18 @@ def estimate(sources, function, ranges=('0:1',), n=250, seed=1, chain=0, core=No
     inputs = [make_inputs(s, t, n, rng) for s, t in zip(ranges, sig.args)]
     if keep:
         Path(keep).mkdir(parents=True, exist_ok=True)
-        return measure(build(sources, sig, keep, chain, cc, cflags), sig, inputs, chain, core)
+        return measure(emulator(build(sources, sig, keep, chain, cc, cflags, **target)), sig, inputs, chain, core)
     with tempfile.TemporaryDirectory(prefix='m4cyc-') as d:
-        return measure(build(sources, sig, d, chain, cc, cflags), sig, inputs, chain, core)
+        return measure(emulator(build(sources, sig, d, chain, cc, cflags, **target)), sig, inputs, chain, core)
 
 
 # ---------------------------------------------------------------- command line
 
-def main(argv=None):
-    p = argparse.ArgumentParser(description='Estimate Apple M4 cycles per call of C functions.')
-    p.add_argument('sources', nargs='+', help='.c files, or AArch64 Linux .o/.a files')
+def main(argv=None, cpu='Apple M4', core=None, cc=CC, defaults=CFLAGS, **target):
+    """The command line; the other arguments are of zen5cyc."""
+    core = core or Core()
+    p = argparse.ArgumentParser(description=f'Estimate {cpu} cycles per call of C functions.')
+    p.add_argument('sources', nargs='+', help='.c files, or .o/.a files of the same architecture, for Linux')
     p.add_argument('-f', '--function', action='append', required=True, metavar='SIG',
                    help='"double foo(double, int)", or a bare name for double(double); repeatable')
     p.add_argument('-r', '--range', action='append', metavar='R',
@@ -418,30 +423,30 @@ def main(argv=None):
     p.add_argument('-n', type=int, default=250, help='calls per loop (default %(default)s)')
     p.add_argument('--seed', type=int, default=1)
     p.add_argument('--chain', type=int, default=0, metavar='K', help='argument fed by the previous result (default 0)')
-    p.add_argument('--cc', default=CC, help='compiler command (default: %(default)s)')
-    p.add_argument('--cflags', default='', help=f'added after the defaults ({CFLAGS})'.replace('%', '%%'))
+    p.add_argument('--cc', default=cc, help='compiler command (default: %(default)s)')
+    p.add_argument('--cflags', default='', help=f'added after the defaults ({defaults})'.replace('%', '%%'))
     p.add_argument('--set', action='append', default=[], metavar='NAME=N',
-                   help='core parameter: ' + ', '.join(f'{f.name}={f.default}' for f in fields(Core)))
+                   help='core parameter: ' + ', '.join(f'{k}={v}' for k, v in vars(core).items() if isinstance(v, int)))
     p.add_argument('--dump', action='store_true', help='list executed instructions: count per call, unit, latency')
     p.add_argument('--keep', metavar='DIR', help='keep the driver and the objects there')
     a = p.parse_args(argv)
     try:
-        core = Core()
         for s in a.set:
             k, _, v = s.partition('=')
-            if k not in vars(core) or not v.isdigit() or int(v) < 1: raise Error(f'bad parameter {s!r}')
+            if not isinstance(getattr(core, k, None), int) or not v.isdigit() or int(v) < 1: raise Error(f'bad parameter {s!r}')
             setattr(core, k, int(v))
         ranges = [[float(x) for x in Path(r[1:]).read_text().split()] if r.startswith('@') else r
                   for r in a.range or ['0:1']]
         for f in a.function:
-            r = estimate(a.sources, f, ranges, a.n, a.seed, a.chain, core, a.cc, a.cflags, a.keep)
+            r = estimate(a.sources, f, ranges, a.n, a.seed, a.chain, core, a.cc, a.cflags, a.keep, defaults=defaults, **target)
             print(r, flush=True)
             for w in r.warnings: print(f'  warning: {w}', file=sys.stderr)
             if a.dump:
                 for c, i in r.listing:
-                    print(f'  {c / a.n:7.2f}  {i.kind or "-":4s} {i.latency:2d}  {i.addr:#x}  {i.mnemonic} {i.operands}')
+                    unit = f'{i.kind or "-":4s} {i.latency:2d}' if isinstance(i, Insn) else core.describe(i)
+                    print(f'  {c / a.n:7.2f}  {unit}  {i.addr:#x}  {i.mnemonic} {i.operands}')
     except (Error, OSError, ValueError) as ex:
-        print(f'm4cyc: {ex}', file=sys.stderr); return 1
+        print(f'{Path(p.prog).stem}: {ex}', file=sys.stderr); return 1
     return 0
 
 

@@ -23,7 +23,7 @@ adds about 2 cycles to the latency.
 Setup: python3 -m venv .venv; .venv/bin/pip install -r tools/m4cyc/requirements.txt ziglang (or zig in PATH).
 Objects are kept in build/m4/. Options go before the names. --range LO:HI (one per argument) replaces the inputs.
 """
-import argparse, glob, math, random, re, shlex, shutil, struct, subprocess, sys, tempfile
+import argparse, glob, random, re, shlex, shutil, struct, subprocess, sys, tempfile
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -32,13 +32,17 @@ if not sys.prefix.startswith(str(ROOT)) and (ROOT / '.venv/bin/python').exists()
     sys.exit(subprocess.call([str(ROOT / '.venv/bin/python'), __file__, *sys.argv[1:]]))
 sys.path.insert(0, str(ROOT / 'tools' / 'm4cyc'))
 import m4cyc                                                                                    # noqa: E402
+from estlib import HALF_PI, Program, Tree                                                       # noqa: E402
 
 ZIG = 'zig' if shutil.which('zig') else f'{shlex.quote(sys.executable)} -m ziglang'
 CC = shlex.split(m4cyc.CC.replace('zig', ZIG, 1))
 FLAGS = shlex.split(m4cyc.CFLAGS) + ['-std=c99', '-Wno-psabi', '-DMATHRI_IMPLS=1']
-C = ROOT / 'c'
-OUT = ROOT / 'build' / 'm4'
-HALF_PI = math.pi / 2
+
+
+def tree(c=None):
+    """The library in the directory `c`, by default that of the repository."""
+    c = Path(c or ROOT / 'c').resolve(); out = ROOT / 'build' / 'm4'
+    return Tree(c, out if c == ROOT / 'c' else out / c.name, CC, FLAGS, [*shlex.split(ZIG), 'ar'])
 
 
 def inputs(fam):
@@ -54,50 +58,6 @@ def inputs(fam):
     return [(-HALF_PI, HALF_PI)]
 
 
-def tree(c):
-    """Take the programs from the library in the directory `c`."""
-    global C, OUT
-    C = Path(c).resolve(); OUT = ROOT / 'build' / 'm4' / C.name
-
-
-def compile_one(job):
-    src, obj, *c_dir = job
-    if c_dir and c_dir[0]: tree(c_dir[0])
-    p = subprocess.run(CC + FLAGS + ['-I', str(C), '-c', str(src), '-o', str(obj)], capture_output=True, text=True)
-    return p.returncode and f'{src}:\n{p.stderr[:2000]}'
-
-
-def library(fams):
-    """An archive of the programs of these families and what they use, those of c/special too."""
-    dirs = [d for d in (C, C / 'special') if d.is_dir()]
-    # only what the programs name, directly or through others: a tree has hundreds of tables
-    at = {'mathri_' + ('tab_' if t == 'table' else '') + s.stem: s
-          for d in dirs for t in ('shared', 'table', 'inline') for s in (d / t).glob('*.[ch]')}
-    todo = [s for f in fams for d in dirs for s in (d / 'impl').glob(f + '_*.c')]
-    src, seen = [], set(todo)
-    while todo:
-        q = todo.pop()
-        if q.suffix == '.c': src.append(q)
-        for n in set(re.findall(r'\bmathri_\w+', q.read_text(encoding='utf-8'))):
-            r = at.get(n) or at.get(re.sub(r'_x\d+$', '', n))
-            if r and r not in seen: seen.add(r); todo.append(r)
-    newest = max(p.stat().st_mtime for d in dirs for g in ('*.h', 'inline/*.h') for p in d.glob(g))
-    OUT.mkdir(parents=True, exist_ok=True)
-    objs = {s: OUT / ('_'.join(s.relative_to(C).with_suffix('.o').parts)) for s in src}
-    todo = [(s, o) for s, o in objs.items()
-            if not o.exists() or o.stat().st_mtime < max(newest, s.stat().st_mtime)]
-    if todo: print(f'compiling {len(todo)} files', file=sys.stderr)
-    with Pool() as p:
-        for e in p.imap_unordered(compile_one, [(s, o, C) for s, o in todo]):
-            if e: sys.exit(e)
-    lib = OUT / ('_'.join(fams)[:80] + '.a')
-    lib.unlink(missing_ok=True)
-    # the names in a file: on Windows they are too long for a command line
-    rsp = lib.with_suffix('.rsp'); rsp.write_text('\n'.join(f'"{o.as_posix()}"' for o in objs.values()))
-    subprocess.run(shlex.split(ZIG) + ['ar', 'rcs', str(lib), f'@{rsp}'], check=True)
-    return lib
-
-
 def draw(rng, r, f32):
     """An input of the range r; 'log': every binade alike, the subnormals as one, with a random sign, as the `log-uniform`
     of tests/bench_table.c for a function of all reals."""
@@ -108,34 +68,20 @@ def draw(rng, r, f32):
 
 
 def estimate(job):
-    spec, objs, prefix, ranges, c_dir, finite = job
-    if c_dir: tree(c_dir)  # in a worker process
-    name, _, L = spec.partition(':'); L = int(L or 1); fam, kind = name.rsplit('_', 1)
-    f32 = fam.endswith('f') and fam not in ('erf', 'rerf'); w = 32 if f32 else 64; x = f'x{L}' if L > 1 else ''
-    V = f'mathri_f{w}{x}' if x else ('float' if f32 else 'double')
-    R, lo, inc = V, '', 'mathri_special.h' if (C / 'mathri_special.h').exists() else 'mathri.h'
-    if kind == 'in': R, lo = f'mathri_f{w}{x}_in', '.lo'
-    y = f'y{lo}'
-    if fam.startswith('sincos'): R, y = f'mathri_f{w}{x}_sincos', '(y.sin+y.cos)'
+    spec, objs, prefix, ranges, lib, finite = job; p = Program(spec, prefix); f32, w, L = p.f32, p.bits, p.lanes
+    inc = 'mathri_special.h' if (lib.c / 'mathri_special.h').exists() else 'mathri.h'
+    y = 'y.lo' if p.kind == 'in' else '(y.sin+y.cos)' if p.pair else 'y'
     if finite:
-        if x or kind == 'in' or fam.startswith('sincos'): return spec, '--finite is for a scalar function with one result'
+        if L > 1 or p.pair: return spec, '--finite is for a scalar function with one result'
         t, m = ('u32', '0xbfffffffu') if f32 else ('u64', '0xbfffffffffffffffull')
         y = f'vget_lane_f{w}(vreinterpret_f{w}_{t}(vand_{t}(vreinterpret_{t}_f{w}(vset_lane_f{w}(y,vdup_n_f{w}(0),0)),vdup_n_{t}({m}))),0)'
-    fn = prefix + name + ('_' + x if x else ''); k = len(ranges); n = 320; m = n // L
-    params = ','.join(f'const {V}*a{i}' for i in range(k)); rest = ''.join(f',a{i}[i]' for i in range(1, k))
-    src = f'''#include <arm_neon.h>
-#include "{inc}"
-{R} {fn}({','.join([V] * k)});
-__attribute__((noinline)) void T_({params},{R}*o,long n){{for(long i=0;i<n;i++)o[i]={fn}(a0[i]{rest});}}
-__attribute__((noinline)) void L_({params},{R}*o,long n){{{R} y={{0}};
-for(long i=0;i<n;i++)y={fn}(a0[i]+{y}*{'0' if ranges[0] == 'log' else '0x1p-100f' if f32 else '0x1p-200'}{rest});*({R}*)o=y;}}
-int main(int c,char**v){{void*volatile p[]={{(void*)T_,(void*)L_}};return p[c]!=0;}}
-'''
+    n = 320; m = n // L; tiny = '0' if ranges[0] == 'log' else '0x1p-100f' if f32 else '0x1p-200'
+    src = f'#include <arm_neon.h>\n#include "{inc}"\n' + p.loops(len(ranges), f'{y}*{tiny}')
     try:
         with tempfile.TemporaryDirectory() as d:
             c, elf = Path(d) / 'd.c', Path(d) / 'e'; c.write_text(src)
             m4cyc._run(CC + ['-O3', '-w', '-fno-sanitize=all', '-fno-builtin', '-static', '-DMATHRI_IMPLS=1',
-                             '-I', str(C), str(c), *objs, '-lm', '-o', str(elf)])
+                             '-I', str(lib.c), str(c), *objs, '-lm', '-o', str(elf)])
             emu = m4cyc.Emulator(elf)
         rng = random.Random(1); code = 'f' if f32 else 'd'
         ptr = [emu.alloc(struct.pack(f'<{n}{code}', *[draw(rng, r, f32) for _ in range(n)])) for r in ranges]
@@ -165,15 +111,15 @@ def main():
     p.add_argument('--finite', action='store_true', help='keep large and infinite results out of the latency chain')
     p.add_argument('names', nargs='+')
     a = p.parse_args()
-    if a.c: tree(a.c)
-    fams = sorted({n.partition(':')[0].rsplit('_', 1)[0] for n in a.names}); objs = [str(library(fams))]
+    lib = tree(a.c)
+    fams = sorted({n.partition(':')[0].rsplit('_', 1)[0] for n in a.names}); objs = [str(lib.library(fams))]
     if a.new:
-        o = OUT / 'new.o'; e = compile_one((a.new, o))
+        o = lib.out / 'new.o'; e = lib.compile((a.new, o))
         if e: sys.exit(e)
         objs.insert(0, str(o))
     prefix = a.prefix or ('mathri_new_' if a.new else 'mathri_impl_')
     given = [r if r == 'log' else tuple(map(float, r.split(':'))) for r in a.range or []]
-    jobs = [(n, objs, prefix, given or inputs(n.partition(':')[0].rsplit('_', 1)[0]), a.c, a.finite) for n in a.names]
+    jobs = [(n, objs, prefix, given or inputs(n.partition(':')[0].rsplit('_', 1)[0]), lib, a.finite) for n in a.names]
     cells = measured(); bad = 0
     print(f'{"":24s}{"lat":>7s}{"thr":>7s}{"instr":>7s}{"miss":>6s}   docs, M4 measured')
     with Pool() as pool:
