@@ -473,11 +473,7 @@ In round-down the scalar functions were 19.9 / 7.2, 19.4 / 7.2 and 23.9 / 7.5, w
 
 ### Every rounding mode
 
-MathriIR cannot read the mode, so the program tests it by arithmetic (`Mathri.F32.rneIR`, `rneIR_evalM`):
-
-    z = (opq(1) + 2^-53) + 1.5·2^-53,   round-to-nearest-even  ⟺  z = 1 + 2^-52
-
-The first sum is a tie: ties-to-even gives 1, ties-away and up `1 + 2^-52`, down and toward zero 1. The second sum then gives `1 + 2^-52` only to nearest-even (`1 + 2·2^-52` from `1 + 2^-52` to nearest, up or away; 1 down or toward zero). `opq` keeps the compiler from folding it. The C is one `if`/`else` on the test: two additions and a comparison off the path of `x`, and only one of the two programs runs.
+The program tests the mode by the node `isRn` (`Mathri.F32.rneIR`, `rneIR_evalM`), in C `mathri_is_rn()`: the test of the rounding-mode guard, a read of FPCR on AArch64 and one addition on x86. The C is one `if`/`else` on it, off the path of `x`, and only one of the two programs runs.
 
 Why not one CellPoly program for every mode: a single polynomial costs a Horner chain of 7 (8) steps on `r²`, about 1.5× the latency and 2× the throughput of the table programs to nearest. A piecewise polynomial (32 pieces of degree 4 in `r²`) gained nothing: 18.3 / 3.2 for `sinpif` even with FMA contraction, against 18.0 / 3.9 for the single polynomial without. A table program correct in every mode (256 or 512 entries of `sin`/`cos`, a short polynomial pair, the octant fixed up in any mode) matched the table `_cr` to nearest in a prototype (12.0 / 2.4 for `sinpif`, 10.5 / 2.2 for `cospif`), but the CellPoly generator cannot express it: its `Func` gives each LP row one basis on `r`, while this kernel's rows are two polynomials weighted by the table's values at `K`, and its exact rows need bisection on a non-scalar quotient. It would also need a proof of its own.
 

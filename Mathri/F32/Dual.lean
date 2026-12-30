@@ -6,15 +6,8 @@ rounded in every mode (`g`, e.g. a CellPoly program under a `_cell` axiom) in th
 programs runs.
 
 The test of the mode is the node `isRn` (`rneIR`), with the hint that it usually holds. Its C,
-`mathri_is_rn()` in `c/prelude.h`, tells the modes apart by arithmetic:
-
-    z = (opq(1) + 2^-53) + 1.5·2^-53,   round-to-nearest-even  ⟺  z = 1 + 2^-52
-
-The first sum is a tie: ties-to-even gives 1, ties-away, up and away `1 + 2^-52`; down and toward
-zero give 1. From 1 the second sum, `1 + 0.75·2^-52`, gives `1 + 2^-52` to nearest and 1 down or
-toward zero; from `1 + 2^-52` it gives `1 + 2·2^-52` to nearest, up and away. The opaque `opq`
-keeps the C compiler from folding the test as round-to-nearest; it costs two additions and a
-comparison, off the path of `x`, and one well-predicted branch. Without the rounding-mode guard
+`mathri_is_rn()` in `c/prelude.h`, is the test of the rounding-mode guard: a read of FPCR on
+AArch64, one addition on x86, off the path of `x`, and one well-predicted branch. Without the guard
 (`-DMATHRI_RM_GUARD=0`), whose caller stays in round-to-nearest, it is 1.
 
 A family's promise to nearest (`Model.roundAt fmt v` with `Fin32 y`) and the promise in the mode

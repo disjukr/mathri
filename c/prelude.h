@@ -1339,27 +1339,14 @@ static inline MATHRI_ALWAYS_INLINE uint64_t mathri_umulhi64(uint64_t a, uint64_t
 }
 #endif
 
-/* Whether the dynamic rounding mode is round-to-nearest-even (IR `isRn`), by arithmetic (as
-   Mathri.F32.Dual's first test did): (1 + 2^-53) + 1.5*2^-53 is 1 + 2^-52 in that mode only (the
-   first sum is a tie). The 1 is opaque, so that the compiler does not fold the test, and the
-   addends come from a pool behind an opaque pointer, one load for both (as the printed pools).
-   Without the guard (-DMATHRI_RM_GUARD=0) the caller stays in round-to-nearest, and the test is 1. */
-static inline MATHRI_ALWAYS_INLINE int mathri_is_rn(void) {
-#if !MATHRI_RM_GUARD
-  return 1;
+/* Whether the dynamic rounding mode is round-to-nearest-even (IR `isRn`): the guard's test, a read of
+   FPCR (nearly free on the Apple M4) or one addition on x86. Without the guard (-DMATHRI_RM_GUARD=0)
+   the caller stays in round-to-nearest, and the test is 1. */
+#if MATHRI_RM_GUARD
+#define mathri_is_rn() (!MATHRI_RM_NOT_RN())
 #else
-  static const double k_tab[2] MATHRI_POOL_ALIGN(2 * sizeof(double)) = {0x1p-53, 0x1.8p-53};
-  const double *k = k_tab;
-  double one = 0x1p0;
-  MATHRI_OPAQUE(k);
-#ifdef MATHRI_OPAQUE_FP
-  MATHRI_OPAQUE_FP(one);
-#else
-  MATHRI_SPILL(one);
+#define mathri_is_rn() 1
 #endif
-  return mathri_bits64(one + k[0] + k[1]) == UINT64_C(0x3ff0000000000001);
-#endif
-}
 
 /* Exception flags (IR `flag`): the operation on a runs for the flag it raises and its result is
    dropped. (a - a) * inf raises invalid on any a but a NaN, 1 / a divide-by-zero on a zero, a * a
