@@ -39,6 +39,18 @@ def fail(msg):
     sys.exit(1)
 
 
+def remove(path):
+    """Remove a file. On Windows a program just run can stay open for a moment (the scanner): wait for it if
+    need be."""
+    for _ in range(50 if sys.platform == 'win32' else 0):
+        try:
+            Path(path).unlink(missing_ok=True)
+            return
+        except PermissionError:
+            time.sleep(0.1)
+    Path(path).unlink(missing_ok=True)
+
+
 def flat(args):
     out = []
     for a in args:
@@ -165,16 +177,10 @@ class Check:
         run(self.cc, self.cflags, *args)
 
     def link(self, exe, *args):
-        """Compile and link a test program EXE into the output directory. On Windows a program just
-        run can stay open for a moment (the scanner), and ld then fails with status 5 rewriting it:
-        it is removed first, waiting for it if need be."""
+        """Compile and link a test program EXE into the output directory. It is removed first: on Windows
+        ld fails with status 5 rewriting a program still open."""
         out = Path(self.exe(exe))
-        for _ in range(50 if sys.platform == 'win32' else 0):
-            try:
-                out.unlink(missing_ok=True)
-                break
-            except PermissionError:
-                time.sleep(0.1)
+        remove(out)
         run(self.cc, self.cflags, *args, '-o', out)
 
     def run_exe(self, exe, *args, stdin=None, stdout=None):
@@ -193,7 +199,7 @@ class Check:
                 r = subprocess.run(flat([self.exe(exe), *args]), stdin=fin, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True)
             if r.returncode == 0:
-                Path(self.exe(exe)).unlink(missing_ok=True)
+                remove(self.exe(exe))
             return r.returncode, r.stdout
         with concurrent.futures.ThreadPoolExecutor(self.ncpu) as pool:
             for (label, exe, _, _, _, lax), r in [(t, pool.submit(one, t)) for t in tasks]:
@@ -209,7 +215,7 @@ class Check:
         """Run jobs of tests/driver.c, one program for each build of the library, on every core. `diff`:
         the file for the lines of the `diff` jobs. Returns the names of the programs that failed a test.
         A job that crashes or hangs ends the driver: it has failed, and the driver starts again with the
-        jobs that are left, up to 5 times for a build."""
+        jobs that are left, up to 5 times for a build. A driver whose jobs all passed is deleted (20 MB)."""
         failed = {}
         for layer in dict.fromkeys(j.layer for j in jobs):
             todo = {i: j for i, j in enumerate(jobs) if j.layer == layer}
@@ -218,7 +224,7 @@ class Check:
             self.link(exe, '-D_POSIX_C_SOURCE=200809L', '-frounding-math', self.inc, '-Itests',
                       'tests/driver.c', self.lib(layer), '-lm', '-lpthread')
             say(f'{layer}: {len(todo)} job(s)')
-            deaths, alone = 0, []
+            deaths, alone, before = 0, [], sum(map(len, failed.values()))
             while todo:
                 # after a death that names no job, those that were running, one by one
                 batch = [alone.pop()] if alone else list(todo)
@@ -251,6 +257,9 @@ class Check:
                     for j in todo.values():
                         failed.setdefault(j.name, []).append(f'{j.test} ({layer}): not run')
                     break
+            if sum(map(len, failed.values())) == before:
+                remove(self.exe(exe))
+                remove(self.o(f'{exe}.jobs'))
         for name, why in failed.items():
             say(f'FAILED {name}: {"; ".join(why)}')
         return set(failed)
@@ -706,8 +715,9 @@ class Check:
 
     def differential(self, txt_c, txt_lean, lean_args):
         """Compare the C's results (already in txt_c) with FloatLib's semantics, bit for bit; False
-        when skipped (LEAN=0)."""
+        when skipped (LEAN=0). The two files (hundreds of MB) stay only if they differ."""
         if not self.lean:
+            remove(self.o(txt_c))
             say('differential test: skipped (LEAN=0)')
             return False
         with open(self.o(txt_lean), 'wb') as f:
@@ -734,6 +744,8 @@ class Check:
                     nans += 1
                     continue
                 fail(f'{self.o(txt_c)} {self.o(txt_lean)} differ: {x!r} against {y!r} (sorted)')
+        for t in (txt_c, txt_lean):
+            remove(self.o(t))
         n = a.count(b'\n')
         say(f'differential test: {n} results identical' +
             (f' ({nans} with NaNs of different bits, as the hardware makes them)' if nans else ''))
