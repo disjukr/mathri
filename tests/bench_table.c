@@ -71,7 +71,8 @@ static const char *const dom_names[NDOM]={"typical","log-uniform"};
    either sign. */
 enum { OLO=1, OHI=2, EITHER=4 };
 typedef struct { double lo, hi; int flags; } range;
-/* The integers n: from -4 to 4 on the typical domain, else +-2^e, e uniform in [0, 63), rounded down. */
+/* The integers n: from -4 to 4 on the typical domain, else +-2^e, e uniform in [0, 63), or [0, 31) for an int32_t,
+   rounded down. */
 enum { NZ=1 /* n != 0 */, ODD=2 /* x > 0 or n odd */, YINT=4 /* x > 0 or y an integer */,
   LEG=8 /* |y| <= |x|: exchanged where it is not */ };
 typedef struct { const char *func; range r[NDOM][3]; const char *set[NDOM]; int fix; } fam;
@@ -157,6 +158,12 @@ static const fam fams[]={
   TWO("comp_ellint_3",OUNIT,OUNIT,OUNIT,ALL,"(-1, 1)²","(-1, 1) × (-∞, ∞)"),
   THREE("ellint_3",OUNIT,OUNIT,PI2,OUNIT,ALL,ALL,"(-1, 1)² × [-π/2, π/2]","(-1, 1) × (-∞, ∞)²"),
   THREE("betainc_reg",PPI2,PPI2,O01,POS,POS,O01,"(0, π/2]² × (0, 1)","(0, ∞)² × (0, 1)"),
+  /* the order first, as in C; a function of an integer order takes it last in mathri_impls */
+  ONE("jn",PI2,ALL,"{-4, …, 4} × [-π/2, π/2]","±[1, 2³¹) × (-∞, ∞)"), ONE("yn",PPI2,POS,"{-4, …, 4} × (0, π/2]","±[1, 2³¹) × (0, ∞)"),
+#define ORD24 {-0x1p24,0x1p24,0}
+#define ORDT "[-π/2, π/2] × (0, π/2]"
+  TWO("jv",PI2,PPI2,ORD24,POS,ORDT,"[-2²⁴, 2²⁴] × (0, ∞)"), TWO("yv",PI2,PPI2,ORD24,POS,ORDT,"[-2²⁴, 2²⁴] × (0, ∞)"),
+  TWO("iv",PI2,PPI2,ALL,POS,ORDT,"(-∞, ∞) × (0, ∞)"), TWO("kv",PI2,PPI2,ALL,POS,ORDT,"(-∞, ∞) × (0, ∞)"),
   THREE("hypot3",UNIT,UNIT,UNIT,ALL,ALL,ALL,"[-1, 1]³","(-∞, ∞)³"),
 };
 /* The complex functions: the sets are those of the real and of the imaginary parts. */
@@ -195,7 +202,7 @@ static double draw(range r, int dom, int bits){ double v;
 
 /* ---- The functions ---- */
 /* PAIR: a struct of two results, the ends of an interval or a sine and a cosine. args is that of mathri_impl:
-   1 or 2, 3 for an x and an integer n, 4 for three arguments. */
+   1 or 2, 3 for an x and an integer n, 4 for three arguments, 5 for an x and an integer n in the range of int32_t. */
 enum { REAL, PAIR, COMPLEX };
 typedef struct { const char *lib, *func, *name; int bits, lanes, args, kind; double max_abs; mathri_fnptr fn; } prog;
 static const fam *family(const prog *p){
@@ -206,10 +213,10 @@ static const fam *family(const prog *p){
 static void inputs(const prog *p, int dom){
   const fam *m=family(p); const range *r=m->r[dom];
   int parts=p->kind==COMPLEX?2:1; rng_s=1;
-  ints=p->args==3; nparts=parts*(p->args==4?3:p->args==2?2:1);
+  ints=p->args==3||p->args==5; nparts=parts*(p->args==4?3:p->args==2?2:1);
   for(int i=0;i<NA;i++){ double v[4]; int64_t n=0;
     for(int k=0;k<nparts;k++) v[k]=draw(r[k/parts],dom,p->bits);
-    if(ints){ do n=dom==TYPICAL ? (int64_t)(rng()%9)-4 : (int64_t)exp2(63*rng01())*(rng()>>63?-1:1); while(n==0 && m->fix&NZ); }
+    if(ints){ do n=dom==TYPICAL ? (int64_t)(rng()%9)-4 : (int64_t)exp2((p->args==5?31:63)*rng01())*(rng()>>63?-1:1); while(n==0 && m->fix&NZ); }
     if((m->fix&YINT && v[1]!=rint(v[1])) || (m->fix&ODD && !(n&1))) v[0]=fabs(v[0]);
     if(m->fix&LEG && fabs(v[1])>fabs(v[0])){ double t=v[0]; v[0]=v[1]; v[1]=t; }
     for(int k=0;k<nparts;k++){ if(p->bits==32) x32[k][i]=(float)v[k]; else x64[k][i]=v[k]; }
@@ -632,7 +639,7 @@ int main(int argc, char **argv){
         if(rn_only(p)) continue;
 #endif
         if(!have){ inputs(p,d); have=1; }
-        if(p->args==1) run1(p,d); else if(p->args==2) run2(p,d); else if(p->args==3) run3(p,d); else run4(p,d); } } }
+        if(p->args==1) run1(p,d); else if(p->args==2) run2(p,d); else if(p->args==4) run4(p,d); else run3(p,d); } } }
   if(!domains) cyc_report();
   return 0;
 }

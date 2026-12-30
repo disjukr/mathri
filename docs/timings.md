@@ -40,7 +40,7 @@ Every program has two rows, for two sets of inputs:
 Both leave out the infinities, NaN and 0. [`timings/domains.tsv`](timings/domains.tsv) lists both sets for
 every function; `fams` and `cfams` of `tests/bench_table.c` define them. In them `±[a, b]` is `[a, b]` with
 either sign, and each argument is drawn by itself. Of the integers `n`, the typical ones are uniform, the others
-`±2^e` rounded towards 0, `e` uniform in `[0, 63)`. A function whose domain has isolated holes (the
+`±2^e` rounded towards 0, `e` uniform in `[0, 63)`, or in `[0, 31)` for an `int` (`jn`). A function whose domain has isolated holes (the
 poles of `tgamma` at the negative integers) gets them too. Where a pair would be outside the domain, `x < 0`
 with a `y` that is not an integer (`pow`) or an even `n` (`rootn`), `|x|` takes the place of `x`; for `cathetus`, `x` and `y` are exchanged where `|y| > |x|`.
 

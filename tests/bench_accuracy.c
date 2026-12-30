@@ -40,7 +40,7 @@ int main(int argc, char **argv){
   for(size_t k=0;k<LEN(libs);k++){ const prog *p=&libs[k];
     int parts=p->kind==COMPLEX?2:1, outs=p->kind==REAL?1:2, w=p->bits/8;
     if(argc<3){ int seen=0; for(size_t j=0;j<k;j++) seen|=!strcmp(libs[j].func,p->func);
-      if(!seen) printf("%s\t%d\t%d\t%d\t%d\n",p->func,p->bits,parts*(p->args==4?3:p->args==2?2:1),p->args==3,p->kind==COMPLEX?1:p->kind==PAIR?2:0);
+      if(!seen) printf("%s\t%d\t%d\t%d\t%d\n",p->func,p->bits,parts*(p->args==4?3:p->args==2?2:1),p->args==3||p->args==5,p->kind==COMPLEX?1:p->kind==PAIR?2:0);
       continue; }
     if(strcmp(p->func,argv[1]) || (dom==LOGU && p->max_abs!=0)) continue;
     if(argc>3){ printf("%s\t%s\t%d\n",p->lib,p->name,rn_only(p)?1:4); continue; }
