@@ -6,6 +6,7 @@ program fails (`lower_same`), so nothing here is trusted; the printer writes one
 
 The passes, in order:
 
+* `phRule`: the Payne-Hanek reduction of the binary64 trigonometric functions on 64-bit words;
 * `eqRule`: the tests for equality and for zero that word programs write with `<`;
 * `nameRule`, `inlineHook`: a comparison bound to a variable is written where the variable is used,
   its operands named, so that each select compares its operands;
@@ -21,6 +22,7 @@ The vector printer (`Mathri.Emit.CVec`) prints the program itself, with `rows` a
 module
 
 public import Mathri.Emit.Lower.Choose
+public import Mathri.Emit.Lower.PayneHanek
 public import Mathri.Emit.Lower.Rows
 public import Mathri.IR.Mode64
 
@@ -33,7 +35,7 @@ open Mathri.IR
 /-- A program as the scalar printer prints it; `cold`: the body of a slow path. The functions it calls are
 lowered when they are printed. -/
 def lower {Γ : List Ty} {t : Ty} (e : Exp Γ t) (cold : Bool := false) : Exp Γ t :=
-  let e := (e.bottomUp eqRule cold).bottomUp nameRule cold
+  let e := ((e.bottomUp phRule cold).bottomUp eqRule cold).bottomUp nameRule cold
   let e := walk pickHook .empty (walk inlineHook .empty e)
   let e := walk selectHook .empty (e.bottomUp mergeRule cold)
   rows false ((e.bottomUp signRule cold).bottomUp lowRule cold)
@@ -48,6 +50,7 @@ theorem lower_same {Γ : List Ty} {t : Ty} (e : Exp Γ t) (cold : Bool) : (lower
   (walk_same pickHook_sound _).trans <|
   (walk_same inlineHook_sound _).trans <|
   (Exp.bottomUp_same nameRule_good _ _).trans <|
-  Exp.bottomUp_same eqRule_good _ _
+  (Exp.bottomUp_same eqRule_good _ _).trans <|
+  Exp.bottomUp_same phRule_good _ _
 
 end Mathri.Emit.Lower

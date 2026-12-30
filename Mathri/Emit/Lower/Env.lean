@@ -147,6 +147,16 @@ def same? {Γ : List Ty} {t : Ty} : (a b : Exp Γ t) → Option (PLift (a = b))
       | some ⟨h1⟩, some ⟨h2⟩ => some ⟨by rw [h1, h2]⟩
       | _, _ => none
     | _ => none
+  | .shrv a c, b => match b with
+    | .shrv a' c' => match same? a a', same? c c' with
+      | some ⟨h1⟩, some ⟨h2⟩ => some ⟨by rw [h1, h2]⟩
+      | _, _ => none
+    | _ => none
+  | .table n ws i, b => match b with
+    | .table n' ws' i' => match same? i i' with
+      | some ⟨h1⟩ => if h : n = n' ∧ ws = ws' then some ⟨by rw [h1, h.1, h.2]⟩ else none
+      | none => none
+    | _ => none
   | .shl a k, b => match b with
     | .shl a' k' => match same? a a' with
       | some ⟨h1⟩ => if h : k = k' then some ⟨by rw [h1, h]⟩ else none

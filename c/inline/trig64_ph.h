@@ -20,55 +20,29 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_ph_r mathr
   const uint64_t sft = 2046 - (ax >> 52);
   const uint32_t q = (uint32_t)(sft >> 5);
   const uint64_t r = sft & 31;
-  // Seven 32-bit limbs of B from limb q = sft >> 5.
-  const uint64_t b0 = mathri_tab_sin_inv_pi_limbs[q & 63];
-  const uint64_t b1 = mathri_tab_sin_inv_pi_limbs[(q + 1) & 63];
-  const uint64_t b2 = mathri_tab_sin_inv_pi_limbs[(q + 2) & 63];
-  const uint64_t b3 = mathri_tab_sin_inv_pi_limbs[(q + 3) & 63];
-  const uint64_t b4 = mathri_tab_sin_inv_pi_limbs[(q + 4) & 63];
-  const uint64_t b5 = mathri_tab_sin_inv_pi_limbs[(q + 5) & 63];
-  const uint64_t b6 = mathri_tab_sin_inv_pi_limbs[(q + 6) & 63];
-  // The 32-bit limbs of W: two limbs of B shifted right by r = sft & 31.
-  const uint64_t w0 = (((b1 << 32) | b0) >> r) & 0xffffffff;
-  const uint64_t w1 = (((b2 << 32) | b1) >> r) & 0xffffffff;
-  const uint64_t w2 = (((b3 << 32) | b2) >> r) & 0xffffffff;
-  const uint64_t w3 = (((b4 << 32) | b3) >> r) & 0xffffffff;
-  const uint64_t w4 = (((b5 << 32) | b4) >> r) & 0xffffffff;
-  const uint64_t w5 = (((b6 << 32) | b5) >> r) & 0xffffffff;
-
-  // F = m*W mod 2^192, m the 53-bit significand, in exact 64-bit products of 32-bit halves.
   const uint64_t m = mathri_low64(ax, 52) + UINT64_C(0x10000000000000);
-  const uint64_t mh = m >> 32;
-  const uint64_t ml = m & 0xffffffff;
-  // The carry chain of ml*W.
-  const uint64_t t0 = ml * w0;
-  const uint64_t t1 = ml * w1 + (t0 >> 32);
-  const uint64_t t2 = ml * w2 + (t1 >> 32);
-  const uint64_t t3 = ml * w3 + (t2 >> 32);
-  const uint64_t t4 = ml * w4 + (t3 >> 32);
-  const uint64_t t5 = ml * w5 + (t4 >> 32);
-  // The carry chain of mh*W, which is 32 bits higher.
-  const uint64_t u0 = mh * w0;
-  const uint64_t u1 = mh * w1 + (u0 >> 32);
-  const uint64_t u2 = mh * w2 + (u1 >> 32);
-  const uint64_t u3 = mh * w3 + (u2 >> 32);
-  const uint64_t u4 = mh * w4 + (u3 >> 32);
-  // Add the two chains column by column, with carries.
-  const uint64_t c1 = (t1 & 0xffffffff) + (u0 & 0xffffffff);
-  const uint64_t c2 = (t2 & 0xffffffff) + (u1 & 0xffffffff) + (c1 >> 32);
-  const uint64_t c3 = (t3 & 0xffffffff) + (u2 & 0xffffffff) + (c2 >> 32);
-  const uint64_t c4 = (t4 & 0xffffffff) + (u3 & 0xffffffff) + (c3 >> 32);
-  const uint64_t c5 = (t5 & 0xffffffff) + (u4 & 0xffffffff) + (c4 >> 32);
-  const uint64_t P0 = (t0 & 0xffffffff) + ((c1 & 0xffffffff) << 32);
-  const uint64_t P1 = (c2 & 0xffffffff) + ((c3 & 0xffffffff) << 32);
-  const uint64_t P2 = (c4 & 0xffffffff) + (c5 << 32);
+  // The 128 bits of B from its limb q = sft >> 5 on, and the 128 after them.
+  const uint64_t B0 = mathri_tab_sin_inv_pi_words[q & 63];
+  const uint64_t B1 = mathri_tab_sin_inv_pi_words[(q + 2) & 63];
+  const uint64_t B2 = mathri_tab_sin_inv_pi_words[(q + 4) & 63];
+  const uint64_t B3 = mathri_tab_sin_inv_pi_words[(q + 6) & 63];
+  // The words of W: B shifted right by r = sft & 31.
+  const uint64_t W0 = (B0 >> r) + ((B1 << 1) << (r ^ 63));
+  const uint64_t W1 = (B1 >> r) + ((B2 << 1) << (r ^ 63));
+  const uint64_t W2 = (B2 >> r) + ((B3 << 1) << (r ^ 63));
+
+  // F = m*W mod 2^192, m the 53-bit significand, as the words F0, F1 and F2.
+  const uint64_t L1 = m * W1;
+  const uint64_t F0 = m * W0;
+  const uint64_t F1 = L1 + mathri_umulhi64(m, W0);
+  const uint64_t F2 = m * W2 + mathri_umulhi64(m, W1) + mathri_bit64(F1 < L1);
 
   // G = F + 2^183 rounds to the nearest multiple of pi/128: the index is G >> 184, and G
   // mod 2^184, cut into n2, n1, n0 of 53, 52 and 52 bits, is the fraction.
-  const uint64_t G2 = P2 + UINT64_C(0x80000000000000);
+  const uint64_t G2 = F2 + UINT64_C(0x80000000000000);
   const uint64_t n2 = (G2 << 8) >> 11;
-  const uint64_t n1 = ((G2 & 7) << 49) + (P1 >> 15);
-  const uint64_t n0 = ((P1 & 0x7fff) << 37) + (P0 >> 27);
+  const uint64_t n1 = ((G2 & 7) << 49) + (F1 >> 15);
+  const uint64_t n0 = ((F1 & 0x7fff) << 37) + (F0 >> 27);
 
   // In floating point: f = n2/2^53 - 1/2 + n1/2^105 + n0/2^157, in [-1/2, 1/2), as sv + lo.
   const double v2 = mathri_fma(mathri_i2d(n2), kd4, -0x1p-1);

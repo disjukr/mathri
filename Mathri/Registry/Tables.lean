@@ -62,6 +62,7 @@ public import Mathri.Cbrt.Data
 public import Mathri.Cbrt.F64.CR.D6Data
 public import Mathri.Cos.F32.CR.CellPoly.Data
 public import Mathri.Cos.F32.IN.Gen
+public import Mathri.Emit.Lower.PayneHanek
 public import Mathri.Erf.F32.CR.Estrin.Data
 public import Mathri.Erf.F32.CR.Gen
 public import Mathri.Erf.F32.Data
@@ -576,7 +577,9 @@ def sinTables : List (String × List Nat) :=
   -- sin(i*pi/128) scaled by 2^224, i = 0..64, 8 limbs of 32 bits each
   tab "sin_acc_quarter" Mathri.Sin.c64TL ++
   -- 32-bit limbs of 2^1162/pi, least significant first (Payne-Hanek)
-  tab "sin_inv_pi_limbs" Mathri.Sin.d1PB
+  tab "sin_inv_pi_limbs" Mathri.Sin.d1PB ++
+  -- the same limbs, two in a word: word i holds the limbs i and i + 1
+  tab "sin_inv_pi_words" Mathri.Emit.Lower.phB
 
 /-- Those of `Mathri.Pow`. -/
 def powTables : List (String × List Nat) :=
