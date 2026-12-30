@@ -248,7 +248,7 @@ structure Fun where
   name : String
   /-- `none` for a table, else how the function is to be inlined. -/
   hint : Option Inline := none
-  /-- Whether a `dontCare` function is never to be inlined (`Mathri.Emit.Vec.isWide`). -/
+  /-- Whether a `dontCare` function is never to be inlined (`isRest`, `Mathri.Emit.Vec.isFramed`). -/
   noinline : Bool := false
   /-- The `struct` of a tuple result (`struct mathri_<name>_r { … };`), or empty. -/
   struct_ : String := ""
@@ -267,6 +267,12 @@ structure Fun where
   key : UInt64 := 0
   /-- `callKey` of the lowered body, for the scalar printer. -/
   low : UInt64 := 0
+
+/-- Whether a scalar function is never to be inlined, by its name: `…_cr…_rest`, the part of the domain
+that a correctly rounded program leaves to the end. It is not cold (its inputs may come in a row), but
+inlined, its calls make the program save registers on the main path too (`exp_cr`'s throughput on the
+M4: 8.6 cycles, against 7.0). The interval versions (`…_in_rest`) lose by it. -/
+def isRest (name : String) : Bool := name.endsWith "_rest" && (name.splitOn "_cr").length > 1
 
 /-- The attributes of a function, after `static` (the empty string for a table). -/
 def Fun.attr (f : Fun) : String := match f.hint with
@@ -943,7 +949,7 @@ def funDef (ps : List Ty) (t : Ty) (name : String) (hint : Inline) (body : Exp (
   let ps' := if params.isEmpty then "void" else ", ".intercalate params.toList
   let body' := #["MATHRI_FP_EXCEPT"] ++ skPool st'.sk st'.dk lines ++ voids ++ lines
   let f : Fun := {
-    name, hint, struct_, proto := s!"{rty} {cname}({ps'})",
+    name, hint, struct_, noinline := isRest name, proto := s!"{rty} {cname}({ps'})",
     body := " {\n" ++ "\n".intercalate (indent body').toList ++ "\n}\n", fma := st'.fma,
     refs := st'.refs, fails := st'.fails, key, low }
   addFun f

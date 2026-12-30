@@ -146,7 +146,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_exp10_cr_full(dou
 #endif
 
 #if MATHRI_FMA
-static MATHRI_UNUSED double mathri_exp10_cr_rest(double x) {
+static MATHRI_NOINLINE MATHRI_UNUSED double mathri_exp10_cr_rest(double x) {
   MATHRI_FP_EXCEPT
   static const double k_f64_tab[13] MATHRI_POOL_ALIGN(13 * sizeof(double)) = {0x0.0000000000001p-1022, 0x1.74876e8p36, 0x1.d1a94a2p39, 0x1.26bb1bbb55516p1, 0x1.53524c73cea69p1, 0x1.0470591de2ca4p1, 0x1.2bd7609fd98c4p0, -0x1.9dc1da994fd21p-71, 0x1.34413509f79ffp-14, 0x1.8p52, 0x1.a934f0979a371p13, 0x1p-63, 0x1p1023};
   const double *k_f64 = k_f64_tab;
@@ -407,7 +407,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_exp10_cr_nofma_fu
   }
 }
 
-static MATHRI_UNUSED double mathri_exp10_cr_nofma_rest(double x) {
+static MATHRI_NOINLINE MATHRI_UNUSED double mathri_exp10_cr_nofma_rest(double x) {
   MATHRI_FP_EXCEPT
   static const double k_f64_tab[13] MATHRI_POOL_ALIGN(13 * sizeof(double)) = {0x0.0000000000001p-1022, 0x1.74876e8p36, 0x1.d1a94a2p39, 0x1.26bb1bbb55516p1, 0x1.53524c73cea69p1, 0x1.0470591de2ca4p1, 0x1.2bd7609fd98c4p0, 0x1.f79fef311f12bp-46, 0x1.34413508p-14, 0x1.8p52, 0x1.a934f0979a371p13, 0x1p-63, 0x1p1023};
   const double *k_f64 = k_f64_tab;
