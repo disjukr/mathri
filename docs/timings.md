@@ -60,10 +60,11 @@ libraries' functions, on the same inputs, each through a pointer to it:
   repetition of a chunk leaves the others alone, so that the result hardly depends on what else the machine does;
 - before and after each chunk a gauge (below) that tells whether the process had a free core of the right kind. A
   chunk without two undisturbed repetitions that agree within 3% is timed again, for a while;
-- every build run once, then all of them again in the same order (`tools/bench_table.py`, `RUNS=2`), each run from a
-  new copy of the program, then up to three times more the functions of which no two runs agree within 10%; and the
+- every build run once, then all of them again in the same order (`tools/bench_table.py`, `RUNS`: 2, on Linux 3), on
+  Linux once more with fixed addresses, each run from a
+  new copy of the program, then up to three times more the functions of which the best two runs do not agree within 10%; and the
   minimum of the runs. Now and then a function is slow for all of a launch, up to 4.6 times, on an idle machine and by
-  the core's counter too. Why is not known.
+  the core's counter too ([below](#slow-launches)).
 
 `tests/bench_cycles.h` does this. The tables of the M4 were made before it, with three repetitions of all
 2<sup>18</sup> inputs and the minimum of the three. On an idle M4 the two methods agree: over 424 programs the medians
@@ -87,6 +88,18 @@ second chain, of another instruction, checks that latency, and the first one che
 one. Where both are possible they agree, with medians within 0.5%: on the M4 the cycles from the clock are within 5%
 of the counted ones for 99% of the latencies and 97% of the throughputs, on a Zen 5 (Ryzen 7 9700X, WSL2) for 98%
 and 88%, where two runs with the counter agree as well as that. `progress.log` says which it was, `counter` or `clock`.
+
+### Slow launches
+
+On the Zen 5 some functions have two speeds, each launch one of them. `mathri_sinhc_p0` in round-down takes 94
+or 314 cycles per element, nothing between, and `mathri_erfcinvf_in` is slow in the same launches. It is the
+addresses that the launch gets: of ten launches each, 3 to 7 were slow with the system's random addresses, also with the
+process tied to one processor (`taskset`), and none with fixed ones (`setarch -R`). What about the addresses
+matters is not known, nor whether the slow launches on the M4 have the same cause.
+
+Two launches can both be slow, and then agree. Fixed addresses alone are no remedy: they are the same in every launch, and with
+them 655 of the 55,808 Mathri cells had a throughput more than 25% above their best. Hence several launches with
+random addresses, one with fixed ones, and the minimum.
 
 ### A busy machine
 

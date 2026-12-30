@@ -8,8 +8,9 @@ CONFIG is <build>-<mode>, the build fma, nofma (Mathri with and without FMA) or 
 Mathri is compared with), the mode RN, RD, RU or RZ (default: all twelve). Builds the library from c/
 (MATHRI_C=DIR: from DIR) with -O3 -DMATHRI_IMPLS=1, once with FMA and once with -DMATHRI_NO_FMA, and
 bench_table for each config (-DMATHRI_BENCH_RM=FE_* and -frounding-math in the directed modes), then runs
-every config once, all of them again in the same order (RUNS=2 times in all), then up to EXTRA=3 times more the
-functions of which no two undisturbed runs agree within 10%, and writes
+every config once, all of them again in the same order (RUNS times in all, default 3 on Linux, else 2), on Linux
+once more without the randomization of addresses (FIXED=0: not), then up to EXTRA=3 times more the
+functions of which the best two undisturbed runs do not agree within 10%, and writes
   OUTDIR/merged.tsv    `library family function config domain latency throughput`, core cycles, the
                        minimum over the runs, for tools/doc_tables.py;
   OUTDIR/noisy.tsv     the cells of merged.tsv that no run timed undisturbed, with the percentage of the best
@@ -31,6 +32,7 @@ The libs builds time the system's libm and those of the libraries of tools/bench
 LIBS=DIR (default build/bench-libs; none is needed).
 """
 import concurrent.futures
+import ctypes
 import os
 import re
 import shlex
@@ -42,6 +44,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = sys.platform == 'win32'
+LINUX = sys.platform == 'linux'
 EXE = '.exe' if WINDOWS else ''
 MODES = {'RN': None, 'RD': 'FE_DOWNWARD', 'RU': 'FE_UPWARD', 'RZ': 'FE_TOWARDZERO'}
 LIBS = {'cm': 'CORE_MATH', 'llvm': 'LLVM', 'musl': 'MUSL', 'gsl': 'GSL', 'cephes': 'CEPHES',
@@ -49,6 +52,15 @@ LIBS = {'cm': 'CORE_MATH', 'llvm': 'LLVM', 'musl': 'MUSL', 'gsl': 'GSL', 'cephes
 CLEAN = 90  # the percentage of undisturbed chunks from which a timing counts
 WIDTH = 1.06  # and how far above that of a free core their gauge may be
 AGREE = 1.1  # two runs that agree
+ADDR_NO_RANDOMIZE = 0x0040000  # of personality(2)
+
+
+def fix_addresses():
+    """In the child, before it runs the bench: no randomization of addresses (Linux)."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    old = libc.personality(ctypes.c_ulong(0xffffffff))
+    if old == -1 or libc.personality(ctypes.c_ulong(old | ADDR_NO_RANDOMIZE)) == -1:
+        raise OSError(ctypes.get_errno(), 'personality')
 
 
 def run(cmd, **kw):
@@ -153,17 +165,21 @@ class Bench:
             lines |= set(run([self.binary(config), '--domains'], capture_output=True).stdout.decode('utf-8').splitlines())
         (self.out / 'domains.tsv').write_text(''.join(l + '\n' for l in sorted(lines)), encoding='utf-8')
 
-    def time(self, r, config, filt):
-        """Run r of a config, on the functions of filt."""
-        # A new copy each time: some functions are slow for all of a launch, now and then.
+    def time(self, r, config, filt, fixed=False):
+        """Run r of a config, on the functions of filt; fixed: without the randomization of addresses."""
+        # A new copy each time: some functions are slow for all of a launch, now and then. On x86 that depends on the
+        # addresses the launch gets. Without their randomization all launches get the same ones, which are good
+        # for most functions but bad for some: one such launch among several others.
         exe = self.out / f'bt-{config}.run{r}{EXE}'
         shutil.copy2(self.binary(config), exe)
-        self.log(f'run {r} {config}' + (f': {filt.count("=")} functions again' if filt != self.filt else ''))
+        self.log(f'run {r} {config}' + (', fixed addresses' if fixed else '')
+                 + (f': {filt.count("=")} functions again' if filt != self.filt else ''))
         env = dict(os.environ)
         if self.width < 1e9:
             env['MATHRI_BENCH_WIDTH'] = str(self.width)  # what a free core is
         with open(self.out / f'{config}.run{r}.txt', 'wb') as f:
-            p = run([exe, filt], stdout=f, stderr=subprocess.PIPE, env=env)
+            p = run([exe, filt], stdout=f, stderr=subprocess.PIPE, env=env,
+                    preexec_fn=fix_addresses if fixed else None)
         for line in p.stderr.decode('utf-8', 'replace').splitlines():
             self.log('  ' + line)
             m = re.match(r'cycles: \w+, width ([\d.]+)', line)
@@ -186,7 +202,7 @@ class Bench:
         g = self.good(cell)
         return len(g) >= 2 and all(sorted(x[i] for x in g)[1] <= AGREE * min(x[i] for x in g) for i in (0, 1))
 
-    def times(self, runs, extra):
+    def times(self, runs, extra, fixed):
         for config in self.configs:
             for f in self.out.glob(f'{config}.run*.txt'):
                 f.unlink()  # of a bench before this one
@@ -194,6 +210,10 @@ class Bench:
         for r in range(1, runs + 1):
             for config in self.configs:
                 self.time(r, config, self.filt)
+        if fixed:
+            runs += 1
+            for config in self.configs:
+                self.time(runs, config, self.filt, fixed=True)
         for r in range(runs + 1, runs + extra + 1) if runs > 1 else ():
             for config in self.configs:
                 again = sorted({k[1] for k in self.cells if k[3] == config and not self.settled(k)})
@@ -232,11 +252,12 @@ def main():
     for c in configs:
         if not re.fullmatch('(fma|nofma|libs)-(RN|RD|RU|RZ)', c):
             sys.exit(f'{c}: not a config')
-    runs = int(os.environ.get('RUNS') or 2)
+    runs = int(os.environ.get('RUNS') or (3 if LINUX else 2))
+    fixed = LINUX and os.environ.get('FIXED') != '0'
     b = Bench(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else '', configs)
     b.build()
     b.domains()
-    b.times(runs, int(os.environ.get('EXTRA') or 3))
+    b.times(runs, int(os.environ.get('EXTRA') or 3), fixed)
     b.merge()
     if os.environ.get('KEEP', '0') != '1':
         b.clean()
