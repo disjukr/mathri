@@ -169,7 +169,7 @@ everything that the tables of the pages show, and only the files are edited by t
 | [`claims.tsv`](timings/claims.tsv) | `library arch function name mode part ulp kind source` | what each library says of its accuracy |
 | [`accuracy.tsv`](timings/accuracy.tsv) | `arch library function name domain mode part inputs max_ulp misrounded wrong at` | the errors measured |
 
-`arch` is the machine, `apple-m4` so far; `fma` is `yes` or `no`, the build; `domain` is `typical` or
+`arch` is the machine, `apple-m4` or `ryzen-9700x` ([below](#the-ryzen-7-9700x)); `fma` is `yes` or `no`, the build; `domain` is `typical` or
 `log-uniform`; `mode` is `RN`, `RD`, `RU` or `RZ`; the timings are in core cycles; `accuracies` is a list
 like `cr,p0-p3`.
 
@@ -366,6 +366,23 @@ does, and has a row in round-to-nearest only.
 
 A Mac mini with an Apple M4 (4 performance and 6 efficiency cores, 32 GB), macOS 27.0.1. The
 performance cores run at up to 4.4 GHz, about 4.4 cycles per ns.
+
+### The Ryzen 7 9700X
+
+The rows `ryzen-9700x` of the files, which no page shows yet, are of an AMD Ryzen 7 9700X (Zen 5, 8 cores), taken on 2026-12-30
+at commit `af0a38ecf` in WSL2 (Ubuntu 22.04, kernel 6.18) on Windows 11, by the core's counter. They differ from
+those of the M4 in more than the machine:
+
+- everything in C and C++ is compiled by clang 22.1.8 with `-march=native` (`znver5`), Metallic and pxfm by rustc 1.99.1 with
+  `target-cpu=native`. The libraries have the versions given above, except glibc: 2.35, as Ubuntu built it;
+- there are two runs of everything and up to three more of the functions that did not agree, as `tools/bench_table.py` did
+  then. After that came up to 14 more launches of the functions that were suspicious, mostly those slower in one directed mode than
+  in the others by more than on the M4, and one of all of Mathri, but not of the libraries, with fixed addresses. That one made 38 of
+  111,616 values more than 10% faster, by 1.32 times at most;
+- the best two launches of 443 of the 62,882 cells still differ by more than 10%.
+
+Setting round-to-nearest and restoring the mode, which most programs do when called in another mode, costs a median of 22 cycles
+of latency and 37 of throughput per call there, against 88 and 126 on the M4 (programs that do only that, any width).
 
 ## Other timings
 
