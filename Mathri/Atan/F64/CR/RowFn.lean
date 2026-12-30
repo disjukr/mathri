@@ -226,7 +226,9 @@ def acosRkIRK (W : RkW) : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
   -- [C, ml, m, v, u, hCl, hC, nl, nm, nx, …, a, x]
   (.let_ "C" (.ite (.lt64 (v# 15) (.f64 wHalf64)) (.f64 W.wCh) (v# 5))
   -- [Cl, C, ml, m, v, u, hCl, hC, nl, nm, nx, …, a, x]
-  (.let_ "Cl" (.ite (.lt64 (v# 16) (.f64 wHalf64)) (.f64 W.wCl) (v# 5))
+  -- not `hCl`: with one word in all three arms (`acospi`) nothing is left to choose
+  (.let_ "Cl" (.ite (.lt64 (v# 16) (.f64 wHalf64)) (.f64 W.wCl)
+      (.ite (.lt64 (v# 17) (.f64 wZero64)) (.f64 W.wDl) (.f64 wZero64)))
     (rkKerIR W.T))))))))))))))
 
 end

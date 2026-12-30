@@ -274,13 +274,12 @@ MATHRI_IMPL double mathri_impl_acospi_cr(double x) {
     const double nm = mathri_negd_ltd(x_1, 0.0, m0);
     const double nl = mathri_negd_ltd(x_1, 0.0, ml0);
     const double hC = mathri_seld_ltd(x_1, 0.0, 0x1p0, 0.0);
-    const double hCl = 0.0;
     const double u = mathri_seld_ltd(a, 0x1p-1, a, oma);
     const double v = mathri_mind(a, 0x1p-1);
     const double m = mathri_seld_ltd(a, 0x1p-1, -x_1, nm);
     const double ml = mathri_seld_ltd(a, 0x1p-1, 0.0, nl);
     const double C = mathri_seld_ltd(a, 0x1p-1, 0x1p-1, hC);
-    const double Cl = mathri_seld_ltd(a, 0x1p-1, 0.0, hCl);
+    const double Cl = 0.0;
     // f = (C + Cl) + (m + ml)*S(w), w = u*v. Row of the table: j/128 nearest to w.
     const double s0 = mathri_fma(u, v, kd0);
     const uint64_t j = (mathri_bits64(s0) & 63) << 3;
