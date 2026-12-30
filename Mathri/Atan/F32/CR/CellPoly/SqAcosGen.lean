@@ -22,57 +22,8 @@ abbrev E : List (ℕ × ℕ) := Mathri.Atan.F32.CR.CellPoly.AcosGen.E
 abbrev H : Mathri.IR.ExHash := Mathri.Atan.F32.CR.CellPoly.AcosGen.H
 
 set_option maxRecDepth 100000 in
-private theorem nearEval_nearest : asqAcosNearEval .nearest E Mathri.TMD.acosfCellNear = true := by
-  simp only [asqAcosNearEval, Mathri.TMD.acosfCellNear, List.all_cons, List.all_nil, Bool.and_true]
-  float_decide [asqAcosNearEval, asqAcosKerM, asqAcosK, asqAcosC, asqKerM, asqPolyM, asqLo, asqPos, acpInCellM, extM, f64w, wAsqHalf, wAsqMHalf, wAsqOne, wAsqMOne, wAsqTwo, wAsqMTwo, wAsqMPi2, wAsqZero, wACPPi2, wArcPi,
-    wC0, wC1, wC2, wC3, wC4, wC5, wC6, wC7, wC8, wC9, wC10, wC11, wC12, wC13, g25Q,
-    FloatLib.Floats.Formats.BinaryInterchange.Model.IEEERoundingMode.negate,
-    Mathri.Atan.F32.CR.CellPoly.AcosGen.E, Mathri.TMD.acosfCellNear]
-
-set_option maxRecDepth 100000 in
-private theorem nearEval_nearestAway : asqAcosNearEval .nearestAway E Mathri.TMD.acosfCellNear = true := by
-  simp only [asqAcosNearEval, Mathri.TMD.acosfCellNear, List.all_cons, List.all_nil, Bool.and_true]
-  float_decide [asqAcosNearEval, asqAcosKerM, asqAcosK, asqAcosC, asqKerM, asqPolyM, asqLo, asqPos, acpInCellM, extM, f64w, wAsqHalf, wAsqMHalf, wAsqOne, wAsqMOne, wAsqTwo, wAsqMTwo, wAsqMPi2, wAsqZero, wACPPi2, wArcPi,
-    wC0, wC1, wC2, wC3, wC4, wC5, wC6, wC7, wC8, wC9, wC10, wC11, wC12, wC13, g25Q,
-    FloatLib.Floats.Formats.BinaryInterchange.Model.IEEERoundingMode.negate,
-    Mathri.Atan.F32.CR.CellPoly.AcosGen.E, Mathri.TMD.acosfCellNear]
-
-set_option maxRecDepth 100000 in
-private theorem nearEval_towardZero : asqAcosNearEval .towardZero E Mathri.TMD.acosfCellNear = true := by
-  simp only [asqAcosNearEval, Mathri.TMD.acosfCellNear, List.all_cons, List.all_nil, Bool.and_true]
-  float_decide [asqAcosNearEval, asqAcosKerM, asqAcosK, asqAcosC, asqKerM, asqPolyM, asqLo, asqPos, acpInCellM, extM, f64w, wAsqHalf, wAsqMHalf, wAsqOne, wAsqMOne, wAsqTwo, wAsqMTwo, wAsqMPi2, wAsqZero, wACPPi2, wArcPi,
-    wC0, wC1, wC2, wC3, wC4, wC5, wC6, wC7, wC8, wC9, wC10, wC11, wC12, wC13, g25Q,
-    FloatLib.Floats.Formats.BinaryInterchange.Model.IEEERoundingMode.negate,
-    Mathri.Atan.F32.CR.CellPoly.AcosGen.E, Mathri.TMD.acosfCellNear]
-
-set_option maxRecDepth 100000 in
-private theorem nearEval_up : asqAcosNearEval .up E Mathri.TMD.acosfCellNear = true := by
-  simp only [asqAcosNearEval, Mathri.TMD.acosfCellNear, List.all_cons, List.all_nil, Bool.and_true]
-  float_decide [asqAcosNearEval, asqAcosKerM, asqAcosK, asqAcosC, asqKerM, asqPolyM, asqLo, asqPos, acpInCellM, extM, f64w, wAsqHalf, wAsqMHalf, wAsqOne, wAsqMOne, wAsqTwo, wAsqMTwo, wAsqMPi2, wAsqZero, wACPPi2, wArcPi,
-    wC0, wC1, wC2, wC3, wC4, wC5, wC6, wC7, wC8, wC9, wC10, wC11, wC12, wC13, g25Q,
-    FloatLib.Floats.Formats.BinaryInterchange.Model.IEEERoundingMode.negate,
-    Mathri.Atan.F32.CR.CellPoly.AcosGen.E, Mathri.TMD.acosfCellNear]
-
-set_option maxRecDepth 100000 in
-private theorem nearEval_down : asqAcosNearEval .down E Mathri.TMD.acosfCellNear = true := by
-  simp only [asqAcosNearEval, Mathri.TMD.acosfCellNear, List.all_cons, List.all_nil, Bool.and_true]
-  float_decide [asqAcosNearEval, asqAcosKerM, asqAcosK, asqAcosC, asqKerM, asqPolyM, asqLo, asqPos, acpInCellM, extM, f64w, wAsqHalf, wAsqMHalf, wAsqOne, wAsqMOne, wAsqTwo, wAsqMTwo, wAsqMPi2, wAsqZero, wACPPi2, wArcPi,
-    wC0, wC1, wC2, wC3, wC4, wC5, wC6, wC7, wC8, wC9, wC10, wC11, wC12, wC13, g25Q,
-    FloatLib.Floats.Formats.BinaryInterchange.Model.IEEERoundingMode.negate,
-    Mathri.Atan.F32.CR.CellPoly.AcosGen.E, Mathri.TMD.acosfCellNear]
-
-set_option maxRecDepth 100000 in
-private theorem nearEval_away : asqAcosNearEval .away E Mathri.TMD.acosfCellNear = true := by
-  simp only [asqAcosNearEval, Mathri.TMD.acosfCellNear, List.all_cons, List.all_nil, Bool.and_true]
-  float_decide [asqAcosNearEval, asqAcosKerM, asqAcosK, asqAcosC, asqKerM, asqPolyM, asqLo, asqPos, acpInCellM, extM, f64w, wAsqHalf, wAsqMHalf, wAsqOne, wAsqMOne, wAsqTwo, wAsqMTwo, wAsqMPi2, wAsqZero, wACPPi2, wArcPi,
-    wC0, wC1, wC2, wC3, wC4, wC5, wC6, wC7, wC8, wC9, wC10, wC11, wC12, wC13, g25Q,
-    FloatLib.Floats.Formats.BinaryInterchange.Model.IEEERoundingMode.negate,
-    Mathri.Atan.F32.CR.CellPoly.AcosGen.E, Mathri.TMD.acosfCellNear]
-
 theorem nearEval (m : Mathri.IR.Mode) : asqAcosNearEval m E Mathri.TMD.acosfCellNear = true := by
-  cases m
-  exacts [nearEval_nearest, nearEval_nearestAway, nearEval_towardZero, nearEval_up,
-    nearEval_down, nearEval_away]
+  cases m <;> decide +kernel
 
 theorem ok : ACQOK E Mathri.TMD.acosfCellNear :=
   ⟨Mathri.Atan.F32.CR.CellPoly.AcosGen.excOK, nearEval⟩
