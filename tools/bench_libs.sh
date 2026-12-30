@@ -12,12 +12,17 @@
 # of LLVM-libc, which are C++ templates and inline functions in headers, get wrappers llvm_<f>. Every
 # external name of Cephes gets the prefix cephes_. Metallic and pxfm, which are Rust crates, get wrappers
 # metallic_<f> and pxfm_f_<f>; they are built with the toolchain RUST below (cargo comes from rustup).
-# CC, CXX (default cc, c++) and XCFLAGS as in tools/bench_table.sh.
+# CC, CXX (default cc, c++) and XCFLAGS as in tools/bench_table.py: on x86 everything is compiled for the
+# machine it is built on (-march=native, and rustc's target-cpu=native) unless XCFLAGS and RUSTFLAGS say otherwise.
+# For macOS and Linux; on Windows bench_table.py times MinGW's libm only.
 set -e
 setopt extendedglob
 R=${0:A:h:h}
 D=${1:-$R/build/bench-libs}; mkdir -p $D/dl; D=${D:A}
 CC=${CC:-cc}; CXX=${CXX:-c++}
+if [[ $(uname -m) == x86_64 ]]; then
+  XCFLAGS=${XCFLAGS--march=native}; export RUSTFLAGS=${RUSTFLAGS--C target-cpu=native}
+fi
 XF=(${=XCFLAGS:-})
 MUSL=1.2.6;   MUSL_COMMIT=9fa28ece75d8a2191de7c5bb53bed224c5947417
 LLVM=23.1.8;  LLVM_COMMIT=14f30cd491b3e5a60328599532a421dd486af82f

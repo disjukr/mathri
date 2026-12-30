@@ -52,22 +52,77 @@ seed, the same in every build and for every library.
 `tests/bench_table.c` times every program of `mathri.h`, `mathri_special.h` and `mathri_complex.h`, and the
 libraries' functions, on the same inputs, each through a pointer to it:
 
-- 2<sup>18</sup> inputs per repetition, shuffled again before each repetition, so that no sequence of
-  inputs repeats: the branch predictor learns a repeated sequence, and a branchy function then times up to a
-  third faster than on fresh inputs;
-- three repetitions, and the minimum of them, which leaves out a
-  repetition that the system moved to an efficiency core;
-- every build run once, then all of them again in the same order (`tools/bench_table.sh`, `RUNS=2`),
-  and the minimum of the two runs, which agree within 3% for 99% of the timings; 61 of 98,000 differed by more
-  than 15%.
+- 2<sup>18</sup> inputs, in chunks that take a fraction of a millisecond each (longer for slow functions). A chunk is
+  timed at least three times, its inputs shuffled among themselves before each, so that no sequence of inputs
+  repeats: the branch predictor learns a repeated sequence, and a branchy function then times up to a third
+  faster than on fresh inputs;
+- the minimum of each chunk over its repetitions, and the sum of these over the chunks. What interrupts one
+  repetition of a chunk leaves the others alone, so that the result hardly depends on what else the machine does;
+- before and after each chunk a gauge (below) that tells whether the process had a free core of the right kind. A
+  chunk without two undisturbed repetitions that agree within 3% is timed again, for a while;
+- every build run once, then all of them again in the same order (`tools/bench_table.py`, `RUNS=2`), each run from a
+  new copy of the program, then up to three times more the functions of which no two runs agree within 10%; and the
+  minimum of the runs. Now and then a function is slow for all of a launch, up to 4.6 times, on an idle machine and by
+  the core's counter too. Why is not known.
 
-The cycles are the core's own count, read by the process (`proc_pid_rusage` on macOS, `perf_event_open`
-on Linux, user mode only); reading it costs about 1,400 cycles, 0.2% of the fastest functions.
+`tests/bench_cycles.h` does this. The tables of the M4 were made before it, with three repetitions of all
+2<sup>18</sup> inputs and the minimum of the three. On an idle M4 the two methods agree: over 424 programs the medians
+differ by less than 0.5%, and all latencies and 98% of the throughputs are within 5%. With 20 busy processes
+on its 10 cores, all latencies and 95% of the throughputs of 232 programs stay within 5% of those of the idle machine;
+with the old method, 82% and 76% did.
+
+### The cycles
+
+| System | Cycles |
+|---|---|
+| macOS | the core's count for the process (`proc_pid_rusage`) |
+| Linux | the core's count in user mode (`perf_event_open`), if `/proc/sys/kernel/perf_event_paranoid` is at most 2 |
+| Windows, and Linux without a counter (most virtual machines) | the time (on x86 by the TSC), times the clock |
+
+Windows lets no ordinary process read the counters of the core, and what it calls the cycles of a thread
+(`QueryThreadCycleTime`) are ticks of the TSC, whose rate is fixed. There the clock is measured right before and
+after each chunk, by a chain of dependent instructions of known latency (64-bit multiplications of 3 cycles on
+x86, additions of 1 on AArch64); a chunk with clocks that differ by more than 1% is timed again. At the start a
+second chain, of another instruction, checks that latency, and the first one checks the counter where there is
+one. Where both are possible they agree, with medians within 0.5%: on the M4 the cycles from the clock are within 5%
+of the counted ones for 99% of the latencies and 97% of the throughputs, on a Zen 5 (Ryzen 7 9700X, WSL2) for 98%
+and 88%, where two runs with the counter agree as well as that. `progress.log` says which it was, `counter` or `clock`.
+
+### A busy machine
+
+A counter tells how many cycles pass, not why: when another process runs on the other thread of the core (SMT),
+or this one on an efficiency core, a function takes more of them. The gauge is the time of a loop with as many
+independent instructions as the core can start, divided by that of the chain, so that the clock cancels out. It rises when the core is
+shared or narrower. A chunk counts if both of its gauges are within 5% of a free core's. After eight in a row that
+are not, the process moves to another core, of those its affinity allows (not on macOS, which has no
+affinity). On Windows it also runs at high priority.
+
+This needs a free core now and then. On the Zen 5 (8 cores, Windows), with 8 busy processes 97% of the latencies and 85% of the
+throughputs stay within 5% of those of the idle machine, where a second idle run gives 99% and 92%. With 16, both threads of
+every core are busy all the time, and the numbers are too high. This is reported: `noisy.tsv` lists the cells of which less than 90%
+of the chunks were ever undisturbed, judged by the lowest gauge of all runs, to be timed again. Not detected are other
+processes that fill the shared cache or the memory's bandwidth.
+
+In a virtual machine that does not tie its processors to cores, such as WSL2, moving to another processor may not
+lead away from a busy core.
+
+On Windows `MATHRI_BENCH_GUARD=1` keeps other processes off the core's other thread, by a sleeping thread of its own. The
+timings then hardly change even with 16 busy processes, but they are not those of a free core: the
+throughputs are 20% higher at the median, as the core splits some of its resources between two threads even when one
+sleeps. Compare guarded timings only with each other, and do not import them.
+
+### The rounding modes
 
 Each table gives four rounding modes: round-to-nearest (RN) and, with `tests/bench_table.c` built with
 `-DMATHRI_BENCH_RM=FE_DOWNWARD` (`FE_UPWARD`, `FE_TOWARDZERO`) and `-frounding-math`, round-down (RD),
 round-up (RU) and round-toward-zero (RZ). The inputs are made in round-to-nearest, and the mode is set
 around the timing only.
+
+### Other machines
+
+`tools/bench_table.py OUTDIR` runs on macOS, Linux and Windows (with MinGW-w64), on AArch64 and x86-64. On x86 it
+compiles with `-march=native`, and times only the vector widths that the processor has.
+`tools/doc_tables.py --import OUTDIR --arch NAME` keeps the timings of another machine beside those of the M4.
 
 ## Mathri
 
@@ -81,7 +136,7 @@ functions give the FMA build alone, in round-to-nearest. The timings of Cephes, 
 on 2026-12-27, those of Mathri from 2026-12-27 to 2026-12-29 (the programs changed since), those of the other libraries on 2026-12-26; those of the 95 special functions
 added later, from `acosd` to `zetaf`, and of the libraries' functions for them, on 2026-12-29.
 
-`tools/bench_table.sh OUTDIR` runs the twelve builds (Mathri with and without FMA and the libraries, in four
+`tools/bench_table.py OUTDIR` runs the twelve builds (Mathri with and without FMA and the libraries, in four
 modes), `tools/doc_tables.py --import OUTDIR` puts their timings into the files below, and
 `tools/doc_tables.py` writes the cells of the README and of `docs/` from those. The Mathri cells are measured
 again whenever a program changes; the libraries' cells need not be, and stay comparable as long as the
@@ -197,13 +252,10 @@ calls glibc's shared `libm.so.6`. glibc 2.39 has no `sinpi`,
 returns both, whose call, stores and loads count. LLVM-libc's is compiled into such a function.
 
 A guest of Virtualization.framework has no PMU: `perf_event_open` fails, and no cycle counter can be
-read. `tests/bench_table.c` then counts the cycles as the time integrated over the core's clock, which
-each reading of the count measures with chains of dependent adds (one cycle each: four chains of
-2<sup>18</sup> adds, about 60 µs, the fastest of them) and leaves out of the time it counts: between two
-readings, the time times the mean of their two clocks. The clock has to be measured at each reading
-because it moves with the host's load (a performance core runs at 4.4 GHz alone and about 4.0 GHz in a
-long bench): one calibration at the start was off by up to 10%. As with the counter, a repetition that
-ran on an efficiency core reads as more cycles and is left out by the minimum.
+read, so that the cycles come from the clock. As these timings were made before the present method, the clock was
+measured at each reading of the count (by four chains of 2<sup>18</sup> adds, about 60 µs, the fastest of them):
+it moves with the host's load (a performance core runs at 4.4 GHz alone and about 4.0 GHz in a long bench), and one
+calibration at the start was off by up to 10%.
 
 Checked against the counter: the same Mathri objects (Homebrew clang 22.1.4, `-mcpu=apple-m1` for both
 targets, as Apple clang's default), timed in the guest and on macOS, agree within 5% for 97% of the

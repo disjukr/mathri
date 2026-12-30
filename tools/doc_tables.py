@@ -2,7 +2,7 @@
 """Keep the timings of docs/timings/*.tsv, and write the tables of README.md and docs/*.md from them
 (docs/timings.md tells how they were measured, and the format of the files).
 
-    tools/doc_tables.py --import OUTDIR [--arch ARCH]   # OUTDIR: of tools/bench_table.sh
+    tools/doc_tables.py --import OUTDIR [--arch ARCH]   # OUTDIR: of tools/bench_table.py
     tools/doc_tables.py [--check] [--root DIR]
 
 The first form puts the timings of a bench into docs/timings/, in core cycles: those of the libraries

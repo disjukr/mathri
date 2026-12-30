@@ -45,7 +45,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ### `_in` on a cloud x86 machine
 
-The present programs beside those they replaced under the same names, in round-to-nearest, **nanoseconds** (not cycles), latency / throughput, before → now: a shared virtual machine (Intel Xeon at 2.10 GHz with AVX-512, no cycle counter), `-O3 -march=native`, a loop like that of `tools/bench_table.sh` over `0 < x ≤ π/2`, the minimum of 21 runs. Compare them with each other only.
+The present programs beside those they replaced under the same names, in round-to-nearest, **nanoseconds** (not cycles), latency / throughput, before → now: a shared virtual machine (Intel Xeon at 2.10 GHz with AVX-512, no cycle counter), `-O3 -march=native`, a loop like that of `tools/bench_table.py` over `0 < x ≤ π/2`, the minimum of 21 runs. Compare them with each other only.
 
 | Function | Program before | GCC 13.3 | Clang 18.1 |
 |---|---|---|---|

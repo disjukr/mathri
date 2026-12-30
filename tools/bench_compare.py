@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two benches of tools/bench_table.sh.
+"""Compare two benches of tools/bench_table.py.
 
     tools/bench_compare.py BASE/merged.tsv NEW/merged.tsv [--filter SUBSTR] [--all]
 

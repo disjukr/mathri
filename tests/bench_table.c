@@ -1,6 +1,6 @@
 /* The tables of README.md and docs/: the latency (per call, each input depending on the previous result)
  * and the throughput (per element) of every program of mathri.h, mathri_special.h and mathri_complex.h,
- * SPMD versions included, and of other libraries. tools/bench_table.sh builds and runs it, and
+ * SPMD versions included, and of other libraries. tools/bench_table.py builds and runs it, and
  * docs/timings.md tells the method.
  *
  *   bench_table [FILTER]     the functions whose names (or whose family's) contain FILTER, or one of several
@@ -9,7 +9,8 @@
  *
  * One binary times either Mathri or, with -DMATHRI_BENCH_LIBS, the libraries: the system's libm, and those
  * of tools/bench_libs.sh with -DMATHRI_BENCH_CORE_MATH, _LLVM, _MUSL, _GSL, _CEPHES, _METALLIC and _PXFM (that
- * build only needs mathri.h, not the library). Mathri needs every vector width: AArch64, or x86 with AVX-512F; with
+ * build only needs mathri.h, not the library). On x86 the target must be named (-march=native): its baseline has
+ * no FMA, and only the vector widths that the target has are timed. With
  * -DMATHRI_NO_FMA it times the FMA-free programs.
  *
  * Every function is timed on two domains (`fams`): "typical", uniform over a small range, and
@@ -21,11 +22,10 @@
  *
  * With -DMATHRI_BENCH_RM=FE_DOWNWARD (or FE_UPWARD, FE_TOWARDZERO) and -frounding-math it times every
  * function in that rounding mode. Each line gives, separated by tabs, the library, the family, the function,
- * the domain, then the latency and the throughput in ns, then in core cycles where the process can read its
- * own counter (macOS: proc_pid_rusage; Linux: perf_event_open, user mode only; an AArch64 Linux without a
- * PMU, such as a VM on a Mac: the time at the clock measured around it), "-" elsewhere. Each is the minimum
- * over the repetitions. The tables give the cycles: by default the repetitions are too few for the time,
- * which the clock frequency moves (more, for the time: -DMATHRI_BENCH_REPS=20). */
+ * the domain, then the latency and the throughput in ns, then in core cycles, then the percentage of the
+ * timings that nothing disturbed (bench_cycles.h): the cycles of a line with less than about 90 are too high,
+ * by an unknown amount; and the gauge that 90% of them stayed below, to be compared with the least of all runs. The tables give the cycles; the ns move with the clock frequency. The last line of the
+ * standard error tells whether the cycles were counted or derived from the clock. */
 #ifdef __linux__
 #define _GNU_SOURCE
 #endif
@@ -44,66 +44,7 @@
 #include "mathri_special.h"
 #include "mathri_complex.h"
 #endif
-static double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+1e-9*t.tv_nsec;}
-/* The core cycles this process has run, or -1 where they cannot be read. */
-#if defined(__APPLE__)
-#include <libproc.h>
-#include <unistd.h>
-static void cyc_init(void){}
-static double cyc(void){ struct rusage_info_v4 r;
-  return proc_pid_rusage(getpid(), RUSAGE_INFO_V4, (rusage_info_t *)&r) ? -1 : (double)r.ri_cycles; }
-#elif defined(__linux__)
-#include <linux/perf_event.h>
-#include <sys/syscall.h>
-#include <unistd.h>
-static int cyc_fd=-1;
-#if defined(__aarch64__)
-/* A guest of Apple's Virtualization.framework has no PMU, and perf_event_open fails. The cycles are then
-   the time integrated over the clock, which each reading measures with four chains of 2^18 dependent adds
-   (one cycle each, about 60 us; the fastest, which no interrupt of the guest slowed down) and leaves out of
-   the time it counts: between two readings, the time times the mean of their two clocks. The clock moves
-   with the load of the host (an M4 performance core: 4.4 GHz alone, about 4.0 GHz in a long run), so one
-   calibration at the start would be off by up to 10%. On an efficiency core the chain measures that core's
-   clock, and the repetition reads as its (more) cycles, which the minimum over the repetitions leaves out,
-   as with the counter. On the M4, with the same objects (Clang, -mcpu=apple-m1 as on macOS), the guest
-   agrees with macOS within 5% for 97% of the scalar latencies, with a median within 1%; two runs in the
-   guest agree within 5% for 95% of them (on macOS: within 1%). */
-static int cyc_vm=0;
-static double cyc_hz(void){ double best=0;
-  for(int k=0;k<4;k++){ unsigned long long x=0, n=1ull<<16; double t0=now();
-    for(unsigned long long i=0;i<n;i++) __asm__ volatile("add %0,%0,#1\n\tadd %0,%0,#1\n\tadd %0,%0,#1\n\tadd %0,%0,#1":"+r"(x));
-    double hz=4.0*n/(now()-t0); if(hz>best) best=hz; }
-  return best; }
-static double cyc_vm_read(void){ static double acc=0, last=-1, hz0=0; double t=now(), hz=cyc_hz();
-  if(last>=0) acc+=(t-last)*0.5*(hz0+hz);
-  last=now(); hz0=hz; return acc; }
-#endif
-static void cyc_init(void){ struct perf_event_attr a; memset(&a,0,sizeof a); a.type=PERF_TYPE_HARDWARE; a.size=sizeof a;
-  a.config=PERF_COUNT_HW_CPU_CYCLES; a.exclude_kernel=1; a.exclude_hv=1; cyc_fd=(int)syscall(SYS_perf_event_open,&a,0,-1,-1,0);
-#if defined(__aarch64__)
-  if(cyc_fd<0){ cyc_vm=1; cyc_vm_read(); fprintf(stderr, "bench_table: no PMU; cycles from the time at the measured clock\n"); }
-#endif
-}
-static double cyc(void){ unsigned long long v;
-#if defined(__aarch64__)
-  if(cyc_vm) return cyc_vm_read();
-#endif
-  return cyc_fd>=0 && read(cyc_fd,&v,sizeof v)==(ssize_t)sizeof v ? (double)v : -1; }
-#else
-static void cyc_init(void){}
-static double cyc(void){ return -1; }
-#endif
-static void pcyc(double c){ if(c<0) printf("\t-"); else printf("\t%.2f",c); }
-/* The best of up to MATHRI_BENCH_REPS repetitions, fewer for slow functions (at least 3, or 2 s), each over
-   NA inputs, shuffled before it, so that no sequence of inputs repeats: the branch predictor learns a
-   repeated sequence, and a branchy function (libm's atan2, asin, ...) then times up to a third faster than
-   on fresh inputs. With 3 repetitions two runs agree on the cycles within 3% for 99% of the functions. The
-   cost of reading the counter (about 1,400 cycles on the M4) adds about 0.2% to the fastest functions. */
-#ifndef MATHRI_BENCH_REPS
-#define MATHRI_BENCH_REPS 3
-#endif
-#define NA (1<<18)
-
+#include "bench_cycles.h"
 /* The inputs: up to four parts (the real and imaginary parts of two complex arguments), or the integers n. */
 static float x32[4][NA], o32[2][NA]; static double x64[4][NA], o64[2][NA]; static int64_t xn[NA];
 static int nparts, ints; /* what the function at hand uses */
@@ -111,8 +52,9 @@ static unsigned long long rng_s;
 static unsigned long long rng(void){ unsigned long long z=(rng_s+=0x9e3779b97f4a7c15ull); /* splitmix64 */
   z=(z^(z>>30))*0xbf58476d1ce4e5b9ull; z=(z^(z>>27))*0x94d049bb133111ebull; return z^(z>>31); }
 static double rng01(void){ return (double)(rng()>>11)*0x1p-53; }
-static void shuffle(int bits){
-  for(int i=NA-1;i>0;i--){ int j=(int)(((rng()>>32)*(unsigned long long)(i+1))>>32);
+/* the inputs from lo to hi - 1 among themselves */
+static void shuffle(int bits, int lo, int hi){
+  for(int i=hi-1;i>lo;i--){ int j=lo+(int)(((rng()>>32)*(unsigned long long)(i-lo+1))>>32);
     for(int k=0;k<nparts;k++){
       if(bits==32){ float t=x32[k][i]; x32[k][i]=x32[k][j]; x32[k][j]=t; }
       else { double t=x64[k][i]; x64[k][i]=x64[k][j]; x64[k][j]=t; } }
@@ -283,20 +225,21 @@ static void rm_off(void){ fesetround(FE_TONEAREST); }
 static void rm_on(void){}
 static void rm_off(void){}
 #endif
-#define LOOP(L, body, lbody) do{ double best=1e9, lat=1e9, cbest=1e30, clat=1e30, t00=now(); rm_on(); \
-  for(int rep=0;rep<MATHRI_BENCH_REPS && (rep<3 || now()-t00<2.0);rep++){ shuffle(p->bits); \
-    double c0=cyc(), t0=now(); for(int i=0;i<NA;i+=L){ body; } double t=(now()-t0)/NA, c=(cyc()-c0)/NA; if(t<best)best=t; if(c<cbest)cbest=c; \
-    c0=cyc(); t0=now(); for(int i=0;i<NA;i+=L){ lbody; } t=(now()-t0)/NA*L; c=(cyc()-c0)/NA*L; if(t<lat)lat=t; if(c<clat)clat=c; } \
+/* The throughput, by body on every L-th i, and the latency, by lbody. */
+#define LOOP(L, body, lbody) do{ meas mt=meas_new(), ml=meas_new(); rm_on(); \
+  for(;meas_next(&mt,shuffle,p->bits);meas_end(&mt)) for(int i=mt.lo;i<mt.hi;i+=L){ body; } \
+  const double thr=meas_cycles(&mt)/NA, tns=meas_time(&mt)/NA*1e9, tok=meas_clean(&mt), tw=meas_width(&mt); \
+  for(;meas_next(&ml,shuffle,p->bits);meas_end(&ml)) for(int i=ml.lo;i<ml.hi;i+=L){ lbody; } \
+  const double lat=meas_cycles(&ml)/NA*L, lns=meas_time(&ml)/NA*L*1e9, lok=meas_clean(&ml), lw=meas_width(&ml); \
   rm_off(); \
   double a=0; for(int i=0;i<NA;i++) a+=p->bits==32?o32[0][i]+o32[1][i]:o64[0][i]+o64[1][i]; sink=a; \
   printf("%s\t%s\t%s",p->lib,p->func,p->name); if(p->lanes>1) printf("_x%d",p->lanes); \
-  printf("\t%s\t%.3f\t%.3f",dom_names[dom],lat*1e9,best*1e9); \
-  if(cyc()<0){ cbest=clat=-1; } pcyc(clat); pcyc(cbest); printf("\n"); fflush(stdout); }while(0)
+  printf("\t%s\t%.3f\t%.3f\t%.2f\t%.2f\t%.0f\t%.4f\n",dom_names[dom],lns,tns,lat,thr,lok<tok?lok:tok,lw>tw?lw:tw); fflush(stdout); }while(0)
 /* The dependence of an input on the previous result y: x + (y & 0), the zero unknown to the compiler. It
    costs an `and` and an addition, and leaves x as it is whatever y is, infinities and NaN included. */
 #define DEP(VT,y,m) ((VT)((__typeof__(m))(y) & (m)))
 typedef float v4f __attribute__((vector_size(16))); typedef double v2d __attribute__((vector_size(16)));
-typedef __typeof__((v4f){0}==(v4f){0}) m4f; typedef __typeof__((v2d){0}==(v2d){0}) m2d;
+typedef int32_t m4f __attribute__((vector_size(16))); typedef int64_t m2d __attribute__((vector_size(16)));
 #define ZERO(MT,m) MT m={0}; __asm__("":"+m"(m))
 static inline __attribute__((always_inline)) float dep32(float y, m4f m){ v4f v; v[0]=y; return DEP(v4f,v,m)[0]; }
 static inline __attribute__((always_inline)) double dep64(double y, m2d m){ v2d v; v[0]=y; return DEP(v2d,v,m)[0]; }
@@ -316,7 +259,7 @@ static inline __attribute__((always_inline)) double dep64(double y, m2d m){ v2d 
   else { F##n(mathri_f##B##_in,T,int64_t); LOOP(1, mathri_f##B##_in r=f(x##B[0][i] A##n(x##B,T,int64_t)); o##B[0][i]=r.lo; o##B[1][i]=r.hi, \
     y=f(x##B[0][i]+dep##B(y,m) A##n(x##B,T,int64_t)).lo); } \
   sink+=y; }
-#define VECTOR(B,L,n) { typedef mathri_f##B##x##L VT; typedef mathri_i64x##L IT; typedef __typeof__((VT){0}==(VT){0}) MT; \
+#define VECTOR(B,L,n) { typedef mathri_f##B##x##L VT; typedef mathri_i64x##L IT; typedef int##B##_t MT __attribute__((vector_size(sizeof(VT)))); \
   ZERO(MT,m); VT y={0}; \
   if(p->kind==REAL){ F##n(VT,VT,IT); LOOP(L, VT v=f(LD(VT,x##B[0]) A##n(x##B,VT,IT)); memcpy(o##B[0]+i,&v,sizeof v), \
     y=f(LD(VT,x##B[0])+DEP(VT,y,m) A##n(x##B,VT,IT))); } \
@@ -334,13 +277,23 @@ static inline __attribute__((always_inline)) double dep64(double y, m2d m){ v2d 
     y=f(CX(T,x##B[0][i]+dep##B(__real__ y,m),x##B[1][i]+dep##B(__imag__ y,m)) C##n(x##B,T))); \
   sink+=__real__ y+__imag__ y; }
 #define CRUN(n) if(p->kind==COMPLEX){ if(p->bits==32) CSCALAR(32,float,m4f,n) else CSCALAR(64,double,m2d,n) }
+#ifdef MATHRI_VEC256
+#define VEC256(X) X
+#else
+#define VEC256(X)
+#endif
+#ifdef MATHRI_VEC512
+#define VEC512(X) X
+#else
+#define VEC512(X)
+#endif
 #define RUN(n) do{ \
   if(p->bits==32) switch(p->lanes){ \
     case 1: SCALAR(32,float,m4f,n) break; case 4: VECTOR(32,4,n) break; \
-    case 8: VECTOR(32,8,n) break; case 16: VECTOR(32,16,n) break; } \
+    VEC256(case 8: VECTOR(32,8,n) break;) VEC512(case 16: VECTOR(32,16,n) break;) } \
   else switch(p->lanes){ \
     case 1: SCALAR(64,double,m2d,n) break; case 2: VECTOR(64,2,n) break; \
-    case 4: VECTOR(64,4,n) break; case 8: VECTOR(64,8,n) break; } }while(0)
+    VEC256(case 4: VECTOR(64,4,n) break;) VEC512(case 8: VECTOR(64,8,n) break;) } }while(0)
 static void run1(const prog *p, int dom){ CRUN(1) else RUN(1); }
 static void run2(const prog *p, int dom){ CRUN(2) else RUN(2); }
 static void run3(const prog *p, int dom){ CRUN(3) else RUN(3); }
@@ -553,6 +506,8 @@ static const prog libs[]={
 #define SYS "apple"
 #elif defined(__GLIBC__)
 #define SYS "glibc"
+#elif defined(__MINGW32__)
+#define SYS "mingw" /* MinGW-w64's own functions, and those of the UCRT it takes instead */
 #endif
 #ifdef SYS
   C99(R1,R2,Z1,Z2,SYS,)
@@ -569,6 +524,9 @@ static const prog libs[]={
 #if __GLIBC__ > 2 || __GLIBC_MINOR__ >= 40
   R1(SYS,,exp2m1) R1(SYS,,exp10m1) R1(SYS,,log2p1) R1(SYS,,log10p1)
 #endif
+#elif defined(__MINGW32__)
+#define B64(l,p,n) FN(l,n,p##n,64,1,REAL)
+  BESSEL(B64,SYS,)
 #endif
 #ifdef MATHRI_BENCH_CORE_MATH
   C23(R1,R2,"core-math",cr_) PR("core-math",cr_,sincos)
@@ -617,7 +575,7 @@ static const prog libs[]={
 #endif
 };
 #else
-/* tools/bench_table.sh writes complex_impls.h from mathri_complex.h, which has no table: the most accurate
+/* tools/bench_table.py writes complex_impls.h from mathri_complex.h, which has no table: the most accurate
    name of each function, X(bits, function, accuracy, args), args as in mathri_impl. */
 static const prog complex_impls[]={
 #define X(bits,f,a,args) {"mathri",#f,"mathri_" #f "_" #a,bits,1,args,COMPLEX,0,(mathri_fnptr)mathri_##f##_##a},
@@ -675,5 +633,6 @@ int main(int argc, char **argv){
 #endif
         if(!have){ inputs(p,d); have=1; }
         if(p->args==1) run1(p,d); else if(p->args==2) run2(p,d); else if(p->args==3) run3(p,d); else run4(p,d); } } }
+  if(!domains) cyc_report();
   return 0;
 }
