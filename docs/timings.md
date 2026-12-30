@@ -101,6 +101,11 @@ Two launches can both be slow, and then agree. Fixed addresses alone are no reme
 them 655 of the 55,808 Mathri cells had a throughput more than 25% above their best. Hence several launches with
 random addresses, one with fixed ones, and the minimum.
 
+The order in which the objects are linked matters too, and no number of launches shows it: with the same objects,
+`mathri_atan_in` in round-down has a latency of 266 cycles in every launch of one program, and 90 in those of four
+others that differ only in the order of linking. `tools/bench_table.py` links once, so a function that is slower than
+before only there, mostly in the directed modes, is to be timed in other orders before it counts as slower.
+
 ### A busy machine
 
 A counter tells how many cycles pass, not why: when another process runs on the other thread of the core (SMT),
@@ -371,20 +376,21 @@ performance cores run at up to 4.4 GHz, about 4.4 cycles per ns.
 
 ### The Ryzen 7 9700X
 
-The rows `ryzen-9700x` of the files, which only the [speed page](#the-speed-page) shows, are of an AMD Ryzen 7 9700X (Zen 5, 8 cores), taken on 2026-12-30
-at commit `af0a38ecf` in WSL2 (Ubuntu 22.04, kernel 6.18) on Windows 11, by the core's counter. They differ from
-those of the M4 in more than the machine:
+The rows `ryzen-9700x` of the files, which only the [speed page](#the-speed-page) shows, are of an AMD Ryzen 7 9700X (Zen 5, 8 cores),
+in WSL2 (Ubuntu 22.04, kernel 6.18) on Windows 11, by the core's counter: those of Mathri taken on 2026-12-31 at commit
+`361c672ac`, those of the libraries on 2026-12-30. They differ from those of the M4 in more than the machine:
 
 - everything in C and C++ is compiled by clang 22.1.8 with `-march=native` (`znver5`), Metallic and pxfm by rustc 1.99.1 with
   `target-cpu=native`. The libraries have the versions given above, except glibc: 2.35, as Ubuntu built it;
-- there are two runs of everything and up to three more of the functions that did not agree, as `tools/bench_table.py` did
-  then. After that came up to 14 more launches of the functions that were suspicious, mostly those slower in one directed mode than
-  in the others by more than on the M4, and one of all of Mathri, but not of the libraries, with fixed addresses. That one made 38 of
-  111,616 values more than 10% faster, by 1.32 times at most;
-- the best two launches of 443 of the 62,882 cells still differ by more than 10%.
+- of Mathri there are the runs of `tools/bench_table.py`, after which the best two of 160 of the 55,872 cells still differed by
+  more than 10%, and two to three more of the functions that were suspicious: more than 10% slower than at commit `af0a38ecf`, or in one
+  directed mode than in another. Those that stayed so were timed in up to four more programs, of the same objects
+  [linked in another order](#slow-launches). A cell is the minimum of all;
+- of the libraries there are two runs of everything, up to three more of the functions that did not agree, and more launches of
+  suspicious ones, all of one program.
 
 Setting round-to-nearest and restoring the mode, which most programs do when called in another mode, costs a median of 22 cycles
-of latency and 37 of throughput per call there, against 88 and 126 on the M4 (programs that do only that, any width).
+of latency and 37 of throughput per call there (at commit `af0a38ecf`), against 88 and 126 on the M4 (programs that do only that, any width).
 
 ## Other timings
 
