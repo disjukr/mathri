@@ -5,7 +5,8 @@ Cert/OscF.lean, and the cells of the polynomial of the arctangent, Cert/OscAt.le
     gen_bessel_n64_osc.py [--check]
 
 --check compares them with the files instead. It reads the tables from ProgData.lean and the form from OscData.lean. The search is in fixed point; the
-kernel's check (`Mathri.Special.BesselN.F64.OscFit.str`) is exact."""
+kernel's check (`Mathri.Special.BesselN.F64.OscFit.str`) is exact. The differences of
+the tables from the form (`Tb.dif`), which all strips of a table share, are evaluated by Lean, which needs OscFit built."""
 import re
 import sys
 from fractions import Fraction as Fr
@@ -16,6 +17,7 @@ import numpy as np
 
 from gen_bessel_n64_fit import dbl, table
 from leanmod import as_module
+from leanval import matrix_def, values
 
 ROOT = Path(__file__).resolve().parent.parent
 DST = ROOT / 'Mathri/Special/BesselN/F64'
@@ -122,19 +124,20 @@ def put(name, s):
 
 
 def main():
-    body = ''
+    dif = values(['tP.dif', 'tQ.dif'], [NS + x for x in ('.OscData', '.ProgData', '.ExpFit', '.OscFit')], [NS + '.OscFit'], 'build/bessel_n64')
+    body = ''.join(matrix_def('D' + x, v) + '\ntheorem dif%s : t%s.dif = D%s := by decide +kernel\n\n' % (x, x, x) for x, v in zip('PQ', dif))
     for nm, form, tab, L, one, K in (('P', 'oP', 'OscM', LP, 1, 145), ('Q', 'oQ', 'OscP', LQ, 0, 3500)):
         D = diff(form, tab, L, one)
         k = K * 2**47 // 1000
         S = strips(D, (k - 2**12) << W - 47)
         for i, (l, h, E) in enumerate(S):
-            body += 'theorem %s%d : str t%s.dif %d %d 792 %s %d %d = true := by decide +kernel\n\n' % (nm.lower(), i, nm, T, k, E, l, h)
+            body += 'theorem %s%d : str t%s.dif %d %d 792 %s %d %d = true := by\n  rw [dif%s]; decide +kernel\n\n' % (nm.lower(), i, nm, T, k, E, l, h, nm)
         # the smallest box around 0
         if one:
             o = sum(abs(x) for x in (smat(D.shape[0], 0, 1).T.dot(D.dot(smat(D.shape[1], 0, 1)) >> W)).flat) >> W
             k0 = 35 * 2**47 // 1000
             assert o < (k0 - 2**12) << W - 47, o / 2**W
-            body += 'theorem p : str tP.dif %d %d 1 [1] 0 1 = true := by decide +kernel\n\n' % (T, k0)
+            body += 'theorem p : str tP.dif %d %d 1 [1] 0 1 = true := by\n  rw [difP]; decide +kernel\n\n' % (T, k0)
         e = 'b0'
         body += ('/-- `%s` on the whole domain. -/\ntheorem %s {a b : ℝ} (a0 : 0 ≤ a) (a1 : 2 ^ 10 * a ≤ 792) (b0 : 0 ≤ b) (b1 : 2 ^ 10 * b ≤ 793) : Near t%s %d a b := by\n'
                  '  have b0 : ((0 : ℕ) : ℝ) ≤ 2 ^ 10 * b := by push_cast; linarith only [b0]\n') % (nm, nm, nm, k)

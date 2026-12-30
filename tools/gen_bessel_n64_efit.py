@@ -6,7 +6,8 @@
 writes Mathri/Special/BesselN/F64/Cert/ExpF*.lean, or compares them with what is there. It reads the form from ExpData.lean and the tables from
 ProgData.lean. For the cell k of the program and the cell j, m of the form it cuts the part of the cell where the program uses the table into strips of
 g and these into boxes of omega, by the test of the checks: the sum of the magnitudes of the coefficients around the middle of the box. The numbers are
-fixed point, 2^-FP. The strips are kept in build/bessel_n64; without them it takes a few minutes."""
+fixed point, 2^-FP. The differences of the tables from the form (`Tab.dif`), which all strips of a table share, are evaluated by Lean, which needs ExpTab
+built. The strips and the differences are kept in build/bessel_n64; without them it takes a few minutes."""
 import argparse
 import hashlib
 import json
@@ -17,6 +18,8 @@ import struct
 import sys
 from fractions import Fraction as Q
 from multiprocessing import Pool
+
+from leanval import matrix_def, values
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, 'Mathri', 'Special', 'BesselN', 'F64')
@@ -32,6 +35,7 @@ UL = [0, 0, 0, 35087718, 43478259, 54054053]
 UH = [35087721] * 3 + [43478262, 54054055, 101000000]
 LEN = {'J': [12, 11, 10, 9, 8, 7, 6, 5], 'Y': [14, 14, 14, 13, 13, 13, 12, 12, 12, 11, 11, 11, 10]}
 MODS = 24
+TABS = 4        # tables a module
 
 
 def read(f):
@@ -193,7 +197,7 @@ def head(what, imports, ns, opts=True):
 
 def files():
     R = cells()
-    ths, body = [], []
+    ths, body, tabs = [], [], []
     for key in KEYS:
         f, k, j, m = key
         b, st, n, rows, norm = R[key]
@@ -206,7 +210,9 @@ def files():
                 q = next((q for q in range(1, n) if c ** q >= 1 << bits), n) if c > 1 else n
                 c = max(c, 1)
                 t = (S + 1) * (n + rows - 2) + bits + 1
-                ths.append((1.2 + len(e) * q * rows / 600, f'theorem {nm}_{i} : strOK ({T}) (({T}).dif {M}) {S} {t} {n} {q} {c} {json.dumps(e)} {l} {h} {b} {b1} = true := by decide +kernel\n', f'{nm}_{i}'))
+                ths.append((1.2 + len(e) * q * rows / 600, f'theorem {nm}_{i} : strOK ({T}) (({T}).dif {M}) {S} {t} {n} {q} {c} {json.dumps(e)} {l} {h} {b} {b1} = true := by\n  rw [{nm}_dif]; decide +kernel\n', nm))
+                if (nm, T, M) not in tabs:
+                    tabs.append((nm, T, M))
                 P.append(f'fun _ => ⟨_, _, _, _, _, {nm}_{i}⟩')
             else:
                 P.append('fun h => absurd h (by decide)')
@@ -217,11 +223,21 @@ def files():
     print(f'{len(ths)} theorems, about {tot:.0f} s', file=sys.stderr)
     out, mod, acc = {}, [[] for _ in range(MODS)], 0
     for t in ths:
-        mod[min(MODS - 1, int(acc / tot * MODS))].append(t[1])
+        mod[min(MODS - 1, int(acc / tot * MODS))].append(t[1:])
         acc += t[0]
     imp = 'public import Mathri.Special.BesselN.F64.ExpTab'
+    B = 'Mathri.Special.BesselN.F64.'
+    where, vals = {}, values([f'({T}).dif {M}' for _, T, M in tabs], [B + x for x in ('ExpData', 'ProgData', 'ExpFit', 'ExpTab')], [B + 'ExpFit', B + 'ExpData'], 'build/bessel_n64')
+    for i in range(0, len(tabs), TABS):
+        x = f'ExpT{i // TABS}'
+        t = head('The differences of the tables of `ejK` and `eyK` from the form (`Tab.dif`), for all strips of a table.', imp, 'ExpF')
+        for (nm, T, M), d in zip(tabs[i:i + TABS], vals[i:]):
+            where[nm] = x
+            t += matrix_def(f'{nm}_D', d) + f'\ntheorem {nm}_dif : ({T}).dif {M} = {nm}_D := by decide +kernel\n\n'
+        out[x + '.lean'] = t + 'end Mathri.Special.BesselN.F64.Cert.ExpF\n'
     for i, m in enumerate(mod):
-        out[f'ExpF{i}.lean'] = head('Strips of the tables of `ejK` and `eyK` against the form (`strOK`). The time is the kernel\'s.', imp, 'ExpF') + '\n'.join(m) + \
+        out[f'ExpF{i}.lean'] = head('Strips of the tables of `ejK` and `eyK` against the form (`strOK`). The time is the kernel\'s.',
+                                  '\n'.join([imp] + [f'import Mathri.Special.BesselN.F64.Cert.{x}' for x in dict.fromkeys(where[t[1]] for t in m)]), 'ExpF') + '\n'.join(t[0] for t in m) + \
             '\nend Mathri.Special.BesselN.F64.Cert.ExpF\n'
     s = head('The strips of every cell, and that they cover what the program uses of it.', '\n'.join([imp] + [f'import Mathri.Special.BesselN.F64.Cert.ExpF{i}' for i in range(MODS)]), 'ExpF')
     for key, first, L, T, M, nm, P in body:
