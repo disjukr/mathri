@@ -3,22 +3,26 @@
 
 A whole `lake build` runs every ready module at once, and their own memory adds up past the cap of
 tools/leanw. Here a module is started as soon as its Mathri imports are built (so no two Lakes
-write the same files; Lake locks only its configuration), those on the longest remaining path first, while
+write the same files; Lake locks only its configuration), those on the longest remaining path first
+(a smaller one before one that does not fit, for 30 s at most), while
 
     in use now + sum over running modules of (estimate - private memory so far) + its estimate
         <= budget,
 
 where `in use` is measured on the whole process tree as tools/leanw.py does (tools/memtree.py: the
 private memory of every process plus the shared, memory-mapped .olean pages once, as the largest share of
-a `lean` running now, and 3.6 GB at least), and an estimate
-is a module's peak private memory plus its Lake's. A module's private memory is that of its `lean`
-process. Every second the total is measured; above the budget
-the newest Lake is killed, the estimate of its largest module raised, and its modules are queued again. A single module above 12 GB
-(or its own cap in tools/leancaps.txt) is a runaway proof: it is killed and counts as failed. Each module's peak private
-memory and time are kept in .lake/buildcost.json for the next run; unknown modules are assumed
-heavy. A final plain `lake build` catches whatever the test of `outdated` below missed. The whole run is
-under tools/leanw.py, with 15% above the budget as its cap: modules that start together can pass the
-budget for a second before the newest is stopped, and the backstop must not end the run for that.
+a `lean` running now, and 3.6 GB at least), and an estimate is a module's peak private memory plus its
+Lake's. A module's private memory is that of its `lean` process, its time that of the same process: not
+since its Lake's start, which includes the trace checks and the wait for the rest of the batch. Every
+second the total is measured; above the budget the newest Lake is killed, the estimate of its largest
+module raised, and its modules are queued again. A single module above 12 GB (or its own cap in
+tools/leancaps.txt) is a runaway proof: it is killed and counts as failed. Each module's peak private
+memory and time are kept in .lake/buildcost.json for the next run; an unknown module is taken to need
+what the other parts of its certificate do, else 2 GB if its source has a `decide`, `interval` or the
+like, else 0.6 GB. No more than 1.4 modules for each processor run at once: some are still waiting for
+their Lake. A final plain `lake build` catches whatever the test of `outdated` below missed. The whole
+run is under tools/leanw.py, with 15% above the budget as its cap: modules that start together can pass
+the budget for a second before the newest is stopped, and the backstop must not end the run for that.
 
 On Windows, Lean reads the imported .olean files into each process's private memory instead of
 sharing one mapping (Mathlib alone commits about 6 GB per process), so nothing is counted as shared
@@ -26,9 +30,10 @@ there, and an unmeasured module's estimate includes its imports.
 
 Each Lake first checks the traces of everything below its modules, several seconds of CPU time however
 little there is to build, so modules are started in batches, `lake build M1 M2 …`: the scheduler waits
-until --batch N of them (else BUILDPAR_BATCH, else 4) fit at once, or every module that is ready does, or
-as many as are still running, or one of those that fit takes 20 s or more. A batch holds nothing back: a module counts as built, and those above it as ready, once its own trace is
-written, while the rest of its batch still runs. Which `lean` builds which module is read from its command line.
+until half of --batch N of them (else BUILDPAR_BATCH, else 4) fit at once, or every module that is ready
+does, or as many as are still running, or one of those that fit takes 20 s or more. A batch holds nothing
+back: a module counts as built, and those above it as ready, once its own trace is written, while the
+rest of its batch still runs. Which `lean` builds which module is read from its command line.
 
 The budget is --budget GB, else BUILDPAR_BUDGET (GB), else the larger of 80% of the memory available
 at the start and 8 GB.
@@ -71,12 +76,17 @@ GB = 1 << 30
 # Windows, shared elsewhere (see `shared` in `schedule`).
 WIN = sys.platform == 'win32'
 DEFAULT = {'mem': 4.0 if WIN else 2.0, 'time': 10.0}
+# One without any of these is ordinary proofs: of 2477 measured, half take 0.4 GB and all but 1% at most 0.55 GB.
+HEAVY = re.compile(r'decide \+kernel|by decide|float_decide|\binterval\b|maxRecDepth|maxHeartbeats')
+LIGHT = {'mem': 4.0 if WIN else 0.6, 'time': 5.0}
 MARGIN = 0.5  # GB kept free below the budget
 SHARED = 0.0 if WIN else 3.6  # GB: the .olean pages, counted once, at least (a new `lean` has yet to read its own)
 LONG = 20.0  # s: a module that does not wait for a batch
-LAKE = 0.3  # GB: a Lake process of its own, and a lean process's start
+LAKE = 0.3  # GB: a Lake process of its own, one for each batch
 MIN_BUDGET = 8.0  # GB: the default budget is at least this
 RUNAWAY = 18.0 if WIN else 12.0  # GB: a module above it (or its line in tools/leancaps.txt) has failed
+CROWD = 1.4  # modules for each processor, some of them still waiting for their Lake
+PATIENCE = 30.0  # s: how long smaller modules may start before one that does not fit yet
 BACKSTOP = 1.15  # the backstop's cap, relative to the budget
 
 
@@ -248,6 +258,21 @@ def cost(costs, m):
     return {**DEFAULT, **costs.get(m, {})}
 
 
+def guesses(costs, mods):
+    """`costs` with an estimate for each unmeasured module of `mods`: the largest of its family, else by its source."""
+    like = {}
+    for m, c in costs.items():
+        x = like.setdefault(family(m), dict(c))
+        x.update({k: max(x.get(k, 0), v) for k, v in c.items()})
+    return {**costs, **{m: like.get(family(m)) or (DEFAULT if HEAVY.search(src(m).read_text(encoding='utf-8')) else LIGHT)
+                        for m in mods if m not in costs}}
+
+
+def family(m):
+    """The modules that differ only in their number: the parts of one certificate."""
+    return m.rstrip('0123456789')
+
+
 def built(m, deps):
     """Whether a Lake that is still running has finished the module: its trace, which Lake writes after
     the outputs, is current, and so is the hash of its .olean, which Lake removes before it builds."""
@@ -275,11 +300,13 @@ def commands(pids):
 
 class Job:
     """`lake build M1 M2 …`, its output gathered in a thread. `left` are its modules not yet built,
-    `peak` their peak private memory, `lean` the module that each `lean` process below it builds."""
+    `peak` their peak private memory, `time` how long their `lean` has run, `lean` the module that each `lean`
+    process below it builds."""
 
     def __init__(self, mods):
         self.left, self.t0, self.out, self.runaway = list(mods), time.time(), [], ''
         self.peak, self.lean, self.live = dict.fromkeys(mods, 0), {}, set()
+        self.time, self.seen = dict.fromkeys(mods, 0.0), {}  # `seen`: when each `lean` was first seen
         group = ({'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else
                  {'start_new_session': True})
         self.p = subprocess.Popen(['lake', 'build', *mods], cwd=ROOT, stdout=subprocess.PIPE,
@@ -291,6 +318,8 @@ class Job:
     def sample(self, procs, kids):
         """Update `peak` and `live`, the modules with a `lean` now; the (rss, private) of each `lean`."""
         pids = [p for p in memtree.tree(self.p.pid, kids) if procs.get(p, (0, ''))[1] == 'lean']
+        for p in pids:
+            self.seen.setdefault(p, time.time())
         new = [p for p in pids if p not in self.lean]
         if len(self.peak) == 1:
             self.lean.update(dict.fromkeys(new, next(iter(self.peak))))
@@ -305,6 +334,7 @@ class Job:
         for p, (_, fp) in us.items():
             if p in self.lean:
                 self.peak[self.lean[p]] = max(self.peak[self.lean[p]], fp)
+                self.time[self.lean[p]] = time.time() - self.seen[p]
         return list(us.values())
 
     def failures(self):
@@ -328,11 +358,17 @@ class Job:
 
 
 def schedule(deps, order, todo, costs, budget, jobs, batch, dry):
-    users = {m: [u for u in deps if m in deps[u]] for m in deps}
+    users = {m: [] for m in deps}
+    for u in deps:
+        for m in set(deps[u]):
+            users[m].append(u)
+    known, costs = costs, guesses(costs, deps)  # what is saved, and what the schedule goes by
     prio = {}  # time along the longest path from the module to the end
     for m in reversed(order):
         prio[m] = cost(costs, m)['time'] + max((prio[u] for u in users[m]), default=0)
     done = set(deps) - todo
+    now = {}  # {family: the memory of its modules measured in this run}
+    stuck = {}  # when a module was first passed over for want of memory
     running = []  # the Lakes
     failed = set()
     total = len(todo)
@@ -350,10 +386,18 @@ def schedule(deps, order, todo, costs, budget, jobs, batch, dry):
     def measured(m, j):
         if not j.peak[m]:  # just Lake finding the module up to date
             return ' (no lean ran)'
-        c = costs[m] = {**cost(costs, m), 'time': round(time.time() - j.t0, 1),
-                        'mem': round(j.peak[m] / GB, 2)}
-        save_costs(costs)
+        # its time: up to half a second before it was first seen, and after it was last
+        c = costs[m] = known[m] = {'time': round(j.time[m] + 1, 1), 'mem': round(j.peak[m] / GB, 2)}
+        now.setdefault(family(m), {})[m] = c['mem']
+        save_costs(known)
         return f' ({c["time"]}s, {j.peak[m] / GB:.1f} GB)'
+
+    def mem(m):
+        """The estimate. A check that has changed changes the memory of every certificate it runs on:
+        once two modules that differ from `m` only in their number are measured, `m` is not taken to
+        need more than half as much again."""
+        like, c = now.get(family(m), {}), cost(costs, m)['mem']
+        return min(c, 1.5 * max(like.values())) if len(like) > 1 and m not in like else c
 
     def fail(m):  # keep going: drop the module and everything above it
         failed.add(m)
@@ -407,13 +451,14 @@ def schedule(deps, order, todo, costs, budget, jobs, batch, dry):
             j.kill()
             running.remove(j)
             m = max(j.left, key=lambda m: j.peak[m])
-            c = costs.setdefault(m, dict(DEFAULT))
+            c = dict(cost(costs, m))
             c['mem'] = round(max(c['mem'], j.peak[m] / GB) * 1.5, 2)
-            save_costs(costs)
+            costs[m] = known[m] = c
+            save_costs(known)
             print(f'{tag()} {used:.1f} GB in use; stopped {" ".join(j.left)}, to retry later', flush=True)
         # start ready modules that fit
         busy = {m for j in running for m in j.left}
-        est = private + shared + sum(max(cost(costs, m)['mem'] + LAKE - j.peak[m] / GB, 0)
+        est = private + shared + sum(max(mem(m) - j.peak[m] / GB, 0)
                                       for j in running for m in j.left)
 
         def waiting():
@@ -429,15 +474,19 @@ def schedule(deps, order, todo, costs, budget, jobs, batch, dry):
             ready = waiting()
         group = []
         for m in ready:
-            c = cost(costs, m)['mem'] + LAKE
+            c = mem(m) + (0 if len(group) % batch else LAKE)
             n = len(busy) + len(group)
-            if n and (est + c > budget or jobs and n >= jobs):
+            if n and n >= jobs:
                 break
+            if n and est + c > budget:  # a smaller one may fit, but not for so long that this one never does
+                if time.time() - stuck.setdefault(m, time.time()) > PATIENCE:
+                    break
+                continue
             group.append(m)
             est += c
-        # wait until a whole batch fits, or all that is ready, or as many as still run (a small budget);
+        # wait until half a batch fits, or all that is ready, or as many as still run (a small budget);
         # not with a long module, for which a Lake's start is little
-        if group and (len(group) >= min(batch, len(ready), len(busy))
+        if group and (len(group) >= min((batch + 1) // 2, len(ready), len(busy))
                       or any(cost(costs, m)['time'] >= LONG for m in group)):
             for k in range(0, len(group), batch):
                 ms = group[k:k + batch]
@@ -489,6 +538,8 @@ def main():
     order = topo(deps)
     todo = outdated(deps, order)
     costs = load_costs()
+    if args.root == ['Mathri']:  # forget the modules that are gone
+        costs = {m: c for m, c in costs.items() if src(m).exists()}
     print(f'buildpar: {len(todo)} of {len(deps)} modules to build', flush=True)
     t0 = time.time()
     limited = args.jobs and not args.dry_run
@@ -500,7 +551,7 @@ def main():
         print('buildpar: a killed run left one thread per module set; resetting', flush=True)
         reconfigure()
     try:
-        rc = schedule(deps, order, todo, costs, args.budget - MARGIN, args.jobs,
+        rc = schedule(deps, order, todo, costs, args.budget - MARGIN, args.jobs or int(CROWD * os.cpu_count()),
                       max(args.batch, 1), args.dry_run)
         if rc == 0 and not args.dry_run:
             target = [] if args.root == ['Mathri'] else args.root
