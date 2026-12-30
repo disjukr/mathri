@@ -1,4 +1,4 @@
-# `mathri_betainc_regf_*`: the regularized incomplete beta function
+# `mathri_betainc_reg_*`, `mathri_betainc_regf_*`: the regularized incomplete beta function
 
 `I_x(a, b) = (∫₀ˣ t^(a-1)·(1-t)^(b-1) dt)/B(a, b)` for finite positive `a` and `b` and `0 ≤ x ≤ 1`, with the arguments in the order
 `a, b, x`, as in SciPy (`betainc`), Boost (`ibeta`) and Cephes (`incbet`). `1 - I_x(a, b) = I_(1-x)(b, a)`.
@@ -34,6 +34,15 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | `mathri_betainc_regf_p0_x16` | (0, π/2]² × (0, 1) | 3412 / 213<br>(3466 / 216) | 3597 / 225<br>(3657 / 228) | 3599 / 224<br>(3641 / 228) | 3600 / 225<br>(3655 / 228) |
 | | All (log-uniform) | 2307 / 144<br>(2384 / 149) | 2492 / 155<br>(2566 / 160) | 2493 / 156<br>(2564 / 160) | 2491 / 155<br>(2564 / 160) |
 
+`mathri_betainc_reg_*`: not measured yet.
+
+| | promise | domain |
+|---|---|---|
+| `betainc_regf` | `_p0`: within an ulp | all of binary32 |
+| `betainc_reg` | `_p3`: within 8 ulp | all of binary64 |
+
+Subnormal arguments and results are included. There is no `_cr` and no `_in`: they need a search of the hardest cases, which has not been made.
+
 ## The binary32 program
 
 `mathri_betainc_regf_p0` (`Mathri/Special/BetaincReg/F32/Fn.lean`) is within an ulp for all finite positive binary32 `a` and `b` and
@@ -61,8 +70,52 @@ of `I_x(a, b)` and `I_(1-x)(b, a)`, and rounds it or `1` minus it. With `y = 1 -
 * `d` is exact but for a relative error: the products are exact in binary64, and their sum is by 2Sum.
 
 The programs with and without FMA have one text, in which only the fraction and `S` use it. Both call the bodies of the FMA-free
-`mathri_exp_p0` and `mathri_expm1_p0`. There is no `_cr` and no `_in`: they need a search of the hardest cases, which has not been made.
-There is no binary64 version.
+`mathri_exp_p0` and `mathri_expm1_p0`.
+
+## The binary64 program
+
+`mathri_betainc_reg_p3` (`Mathri/Special/BetaincReg/F64/`) is within 8 ulp for all finite positive `a` and `b` and `0 < x < 1`, with FMA and
+without, with no axiom (`Mathri.Special.BetaincReg.F64.P3.Gen.fn_spec`). It has one text for both and no loop. Except in the tails of polynomials and the
+first steps of the fractions, it computes in pairs of binary64. `log2` and `2^X` are the pair kernels of `pow`. As in binary32 one of
+`I` and `1 - I` is computed, as a pair and an exponent, and that or `1` minus it is rounded.
+
+**A parameter below 8.** Let `B` be it, `A ≥ 8` the other, `y` the variable of `B` (`x` or `1 - x`), `l = A + (B-1)/2`, `R = 2·l·y/(2-y)`,
+and `B = m + b` with `m` an integer and `0 < b ≤ 1`. `R_b` is `R` with `b` in place of `B`.
+
+| | the side of `B` or of `A` | form |
+|---|---|---|
+| `R ≥ 1500` | 0 and 1 | |
+| `B ≤ 1`, `R ≤ 1/2` | both | `-(expm1(L) + e^L·g)`, `L = B·log(…)`, for `A`'s side, `e^L·(1 + g)` for `B`'s |
+| `R ≤ max(B, 1/2)` | `B` | the front factor times a power series in `y` with 60 terms, all positive |
+| `R_b < 6.95` | `A` | the front factor times a polynomial in `b`, `1/l²` and `1/(1+R_b)`, then `m` steps of the recurrence in `B` |
+| otherwise | `A` | the front factor times a continued fraction after 21 steps, then the same `m` steps |
+
+* **The front factor** is `x^A·y^B/(B·B(A, B))`, but for simple factors. `Γ(A+B)/Γ(A)` is `l^B` times a series in `1/l²`, so that no `Γ` of a large argument
+  is taken. This series, with `1/Γ(B)`, is a table of 8 polynomials in `B` and `1/l²`, one for each unit of `B`.
+* **The polynomial** of the third variable `1/(1+R_b)` is read from two tables, in 116 blocks of 4 by 4 coefficients.
+* **Both below 8.** `I_x(a, b)` is a sum of 8 positive terms plus `I_x(a+8, b)`, and the latter goes by the table above.
+
+**Both at least 8.** Let `d = b·x - a·(1-x)`, a sum of products without error, `c = 1/a + 1/b`, `m = (b-a)/(a+b)` and `w = d/(b·x + a·(1-x))`, on the side where `d ≤ 0`, which is computed.
+`E = a·φ(d/a) + b·φ(-d/b)` with `φ(u) = u - log(1+u)`.
+
+| | form |
+|---|---|
+| `E > 1200` | 0 |
+| `a, b ≥ 32`, `w ≥ -0.149` and `2w² ≤ 13.9·c` | `e^-E·(erfcx(√E)/2 + √(c/(2π))·S(c, m, w))` |
+| otherwise | the front factor times the fraction of Didonato and Morris after 26 steps, the last 4 in pairs |
+
+`S` is a polynomial with 296 coefficients: one formula for all `a, b ≥ 32`, up to the largest binary64.
+
+**Scaling.** Nothing overflows, and nothing but the result underflows, because of these powers of two:
+
+* A parameter below `2^-740` is multiplied by `2^300`, the other one too if it is below `2^-370`. `I` depends on both together only by their quotient then;
+  for `b` alone `I` is a multiple of `b`, and the result is multiplied by `2^-300`; for `a` alone it is `1 - I`, and so `1`.
+* `A > 2^280` is multiplied by `2^-190` and `y` by `2^190`, for `I` is a function of `A·y` and `B` then. For `a, b ≥ 8` and one of them above `2^600` both are multiplied by `2^-400`.
+* The last step multiplies by a power of two in two halves, the second of which is the only one that rounds a subnormal result.
+
+**Size.** On x86-64 (gcc 15, `-O2`) the code of the scalar program takes 38 KB with FMA and 43 KB without, and its tables and constants about 30 KB, 5 KB of them the tables of `pow`.
+Without FMA a product of two doubles takes 17 operations, so the products, quotients and roots of pairs are functions of their own there: inlined, they would take 14 KB more and save about a
+tenth of the time. `pairInl` in `F64/DWMul.lean` says so for this program.
 
 ## The proof
 
@@ -88,9 +141,32 @@ Half an ulp is at least `2^-25` relatively, and rounding once leaves that much f
 * **Rounding** (`Grow.lean`, `F32/`): the errors of the recurrence of the fraction grow by at most `2^11`, which the kernel checks on the
   same boxes. For results near underflow the last rounding is still the only one to binary32, and its lemma (`rnd31`) covers subnormal results.
 
+In binary64, let `u = 2^-53`. Just below a power of two an ulp is `u` of the value, so 8 ulp leave `7.5·u` before the last rounding. Before it every path is proved within `6.99·u` of the
+result, or, where `1 - V` is returned and is between 1/3 and 1/2, within `7.1·u` (`F64/Side.lean`, `F64/Last.lean`). The tightest are the uniform form (`6.95·u`), the fraction for
+`b < a` (`6.82·u`) and the polynomial for a parameter below 8 (`6.97·u`).
+
+The largest error seen in the tests is 1.21 ulp.
+
+* **The forms** (`Mid.lean`, `UniChain.lean`): as in binary32 the derivatives of both sides are compared. An error relative to `I` never grows along `x` as long as the residual
+  of the differential equation is below it, so that a chain of cells with a polynomial each reaches from the end of the interval to the mean. These polynomials (`MidData.lean`, `UniData.lean`) are closer
+  than the program's, which are compared with them. All checks are inequalities between polynomials with integer coefficients on boxes, proved by the kernel, a module for each (`F64/Cert/`).
+* **The `Γ` quotients** (`GamSer.lean`, `GG.lean`, `Ln.lean`): the series in `1/l²` is compared with `log Γ` by its steps from `l` to `l + 1`, whose errors add up to that of the series.
+* **The fractions** (`FracCheck.lean`, `Frac1*.lean`, `Frac2*.lean`): the convergents by their derivative, as in binary32, and then the errors of each step of the recurrence.
+* **The power series** (`Ser*.lean`): its rest by an approximate solution of its recurrence.
+* **What `1 - V` loses** (`KerV.lean`): lower bounds of the other side, for `B ≤ 1` by `I_y(1, A)^B`, and at least 1/2 from the mean on for `1 ≤ B < A`, as the median is below the mean.
+* **Results of 0 and 1** (`Chern.lean`): `I ≤ e^-E` below the mean, less than `2^-1480` where the program gives 0.
+* **The scalings** (`Tiny.lean`, `Lim.lean`) change `I` by less than `2^-58` relatively.
+* **The program**: each function of the C has a lemma for its value in terms of the operations on pairs (`…IR.lean`). These operations have the same error bounds with FMA and
+  without, so that the rest of the proof is shared.
+
+`tools/gen_betainc_reg64.py` writes the program's tables, whose words are in `tools/betainc_reg64_tab.txt`, and the certificates about them; `gen_betainc_reg64_gam.py` the
+data for the `Γ` quotients; `gen_betainc_reg64_mid.py` and `gen_betainc_reg64_uni.py` the closer polynomials and their certificates.
+
 ## Tests
 
-`tests/ext_betainc_reg.c` compares with MPFR in the four rounding modes: `a` and `b` of every magnitude, `x` uniform, close to `0` and `1`,
+`tests/ext_betainc_reg.c` and `tests/ext_betainc_reg64.c` compare with MPFR in the four rounding modes: `a` and `b` of every magnitude, `x` uniform, close to `0` and `1`,
 within a few standard deviations of the mean, and on both sides of each step between the regions. The reference is the power
 series, whose terms are positive, and for large `(a+b)·x` the integral itself by the tanh-sinh rule; the test compares the two with
-each other first. The ends are compared bit for bit, and so are the SPMD versions of 4, 8 and 16 lanes with the scalar one.
+each other first. The ends are compared bit for bit, and so are the SPMD versions with the scalar one. The binary64 test also takes parameters
+and results that are subnormal, parameters on both sides of `2^-740`, `2^-370`, 1, 8, 32, `2^280` and `2^600` and up to the largest, and `x` next to each step
+of the tables above; it runs every branch of the scalar program.

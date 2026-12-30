@@ -360,8 +360,8 @@ round-to-nearest only.
 
 [pxfm](https://github.com/awxkee/pxfm) 0.2.4 (commit `12b3f63d`), a Rust crate, with its features `gamma`, `bessel` and
 `erf`, compiled as Metallic is. A row gives its name, `f_<f>`. `lbeta` is its `f_lnbeta`; `sincos` and `sincospi`, which give a pair, are
-returned as a C struct. Its functions that Mathri does not have (`compound`, …) are left out, and so is the binary64
-`betainc_reg`, which Mathri has in binary32 only. `f_powm1f` panics outside round-to-nearest, as Metallic's `tgamma`
+returned as a C struct. Its functions that Mathri does not have (`compound`, …) are left out. The binary64
+`betainc_reg` has not been compared yet. `f_powm1f` panics outside round-to-nearest, as Metallic's `tgamma`
 does, and has a row in round-to-nearest only.
 
 ## The machine

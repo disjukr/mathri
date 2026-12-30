@@ -45,23 +45,23 @@ noncomputable def ua (a b w : ℝ) : ℝ :=
 section
 variable {a b w : ℝ}
 
-private theorem c_pos (ha : 0 < a) (hb : 0 < b) : 0 < uc a b := by unfold uc; positivity
-private theorem m_bd (ha : 0 < a) (hb : 0 < b) : -1 < um a b ∧ um a b < 1 := by
+theorem c_pos (ha : 0 < a) (hb : 0 < b) : 0 < uc a b := by unfold uc; positivity
+theorem m_bd (ha : 0 < a) (hb : 0 < b) : -1 < um a b ∧ um a b < 1 := by
   have r0 : 0 < a + b := by positivity
   unfold um
   exact ⟨by rw [lt_div_iff₀ r0]; linarith only [hb], by rw [div_lt_iff₀ r0]; linarith only [ha]⟩
 
 /-- `1 - m·w ≥ 1 - |w|`. -/
-private theorem d_lo (ha : 0 < a) (hb : 0 < b) (h0 : w ≤ 0) : 1 + w ≤ 1 - w * um a b := by
+theorem d_lo (ha : 0 < a) (hb : 0 < b) (h0 : w ≤ 0) : 1 + w ≤ 1 - w * um a b := by
   obtain ⟨m0, m1⟩ := m_bd ha hb
   nlinarith only [mul_nonneg (neg_nonneg.2 h0) (by linarith only [m0] : 0 ≤ 1 + um a b)]
 
-private theorem den_eq (ha : 0 < a) (hb : 0 < b) (w : ℝ) : a * (1 + w) + b * (1 - w) = (a + b) * (1 - w * um a b) := by
+theorem den_eq (ha : 0 < a) (hb : 0 < b) (w : ℝ) : a * (1 + w) + b * (1 - w) = (a + b) * (1 - w * um a b) := by
   unfold um; field_simp; ring
 
-private theorem ue_zero (a b : ℝ) : ue a b 0 = 0 := by simp [ue]
+theorem ue_zero (a b : ℝ) : ue a b 0 = 0 := by simp [ue]
 
-private theorem ue_der (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) :
+theorem ue_der (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) :
     HasDerivAt (ue a b) (4 * w / (uc a b * ((1 - w * um a b) * (1 - w * w)))) w := by
   have p : 0 < 1 + w := by linarith only [h1]
   have q : 0 < 1 - w := by linarith only [h0]
@@ -202,21 +202,21 @@ theorem dn_ux (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) :
   unfold lg lnG ue Mathri.Real.stirMain
   ring
 
-private theorem ux_mem (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) : 0 < ux a b w ∧ ux a b w < 1 := by
+theorem ux_mem (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) : 0 < ux a b w ∧ ux a b w < 1 := by
   have p : 0 < 1 + w := by linarith only [h1]
   have q : 0 < 1 - w := by linarith only [h0]
   unfold ux
   exact ⟨by positivity, by rw [div_lt_one (by positivity)]; linarith only [mul_pos hb q]⟩
 
 /-- `e^(-E)/√(2πc)`. -/
-private noncomputable def ud (a b w : ℝ) : ℝ := Real.exp (-ue a b w) / √(2 * Real.pi * uc a b)
+noncomputable def ud (a b w : ℝ) : ℝ := Real.exp (-ue a b w) / √(2 * Real.pi * uc a b)
 
-private theorem ud_pos (ha : 0 < a) (hb : 0 < b) : 0 < ud a b w := by
+theorem ud_pos (ha : 0 < a) (hb : 0 < b) : 0 < ud a b w := by
   have := c_pos ha hb
   have := Real.pi_pos
   unfold ud; positivity
 
-private theorem inc_ux (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) :
+theorem inc_ux (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) :
     HasDerivAt (fun w => betainc a b (ux a b w))
       (ud a b w / ((1 - w * um a b) * (1 - w * w)) * (2 * Real.exp (lg a b) * (1 - w * um a b))) w := by
   have p : 0 < 1 + w := by linarith only [h1]
@@ -244,7 +244,7 @@ private theorem inc_ux (ha : 0 < a) (hb : 0 < b) (h1 : -1 < w) (h0 : w ≤ 0) :
   ring
 
 /-- `|w|·√(2/(cE))`, for `w < 0`. -/
-private noncomputable def uy (a b w : ℝ) : ℝ := -w * √2 / (√(ue a b w) * √(uc a b))
+noncomputable def uy (a b w : ℝ) : ℝ := -w * √2 / (√(ue a b w) * √(uc a b))
 
 private theorem ua_der (ha : 0 < a) (hb : 0 < b) (h1 : -(1 / 3) < w) (h0 : w < 0) {s' : ℝ}
     (hs : HasDerivAt (fun w => sR (uc a b) w (um a b)) s' w) :

@@ -70,6 +70,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`atandf`](asindf.md)** | atan(x)·180/π | — | — | `_p0`: 100 / 20.4 | — |  |
 | **[`beta`](beta64.md)** | Γ(a)Γ(b)/Γ(a+b) | 147ᵏ / 120ᵖ | — | `_p0`: 145 / 68.2 | — |  |
 | **[`betaf`](beta.md)** | Γ(a)Γ(b)/Γ(a+b) | 112ᵏ / 68.3ᵖ | — | `_p0`: 335 / 247 | — |  |
+| **[`betainc_reg`](betainc_reg.md)** | I<sub>x</sub>(a, b) | — | — | `_p3` | — |  |
 | **[`betainc_regf`](betainc_reg.md)** | I<sub>x</sub>(a, b) | 333ᵖ / 313ᵖ | — | `_p0`: 298 / 205 | — |  |
 | **[`cathetus`](cathetus.md)** | √(x²-y²) | 48.6ᵖ / 6.7ᵖ | — | `_p0`: 36.4 / 4.0 | — |  |
 | **[`cathetusf`](cathetus.md)** | √(x²-y²) | 28.0ᵖ / 5.0ᵖ | 32.1 / 5.0 | `_p0`: 32.1 / 5.0 | 49.3 / 9.6 | — |

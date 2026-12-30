@@ -199,6 +199,9 @@ public import Mathri.Special.Beta.F64.Data
 public import Mathri.Special.Digamma.F64.Data
 public import Mathri.Special.BesselIn.F32.Data
 public import Mathri.Special.BetaincReg.F32.RgF
+public import Mathri.Special.BetaincReg.F64.Tab.GG
+public import Mathri.Special.BetaincReg.F64.Tab.KC
+public import Mathri.Special.BetaincReg.F64.Tab.Mid
 public import Mathri.Special.BesselIn.F64.Data
 public import Mathri.Special.BesselJ.F32.Data
 public import Mathri.Special.BesselJV.F32.Data
@@ -488,6 +491,14 @@ def cbrtTables : List (String × List Nat) :=
   tab "ci_rows" Mathri.Special.Ci.F64.Table.T ++
   -- the rows of the modified Bessel functions; k0ef and k1ef use those of k0f and k1f
   tab "betainc_rgamma" Mathri.Special.BetaincReg.F32.rgTab ++
+  tab "betainc_front" Mathri.Special.BetaincReg.F64.Tab.GG.ggA ++
+  tab "betainc_front_low" Mathri.Special.BetaincReg.F64.Tab.GG.ggD ++
+  tab "betainc_front_tail" Mathri.Special.BetaincReg.F64.Tab.GG.ggE ++
+  tab "betainc_front_scale" Mathri.Special.BetaincReg.F64.Tab.GG.ggN ++
+  tab "betainc_front_log" Mathri.Special.BetaincReg.F64.Tab.KC.kcH ++
+  tab "betainc_front_log_low" Mathri.Special.BetaincReg.F64.Tab.KC.kcL ++
+  tab "betainc_middle" Mathri.Special.BetaincReg.F64.Tab.Mid.mid0 ++
+  tab "betainc_middle_high" Mathri.Special.BetaincReg.F64.Tab.Mid.mid1 ++
   tab "gammainc_rows_a" Mathri.Special.GammaInc.F64.Data.A ++
   tab "gammainc_rows_b" Mathri.Special.GammaInc.F64.Data.B ++
   tab "gammainc_rows_c" Mathri.Special.GammaInc.F64.Data.C ++
