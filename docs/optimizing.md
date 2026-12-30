@@ -64,6 +64,8 @@ The IR and the printer (`Mathri/IR*`, `Mathri/Emit/`, `MathriEmit.lean`, `c/prel
 * A gather of 64-bit words by 64-bit indices. Clang 18 with AVX-512 narrows the index of `exp2_p1` and `exp2_p4` to 32 bits (`vpmovqd`, then `vpgatherdq`), and their latency at x4 and x8 is 10–14% longer than that of the previous program, whose index stayed at 64 bits. Rewriting the index in C did not change it.
 * A list of the binary64 programs proved in every rounding mode, as `anyModes32` is for binary32, so that they go without the rounding-mode guard: `cbrt_p40` to `cbrt_p5` are proved so and still carry it. Dropping it by hand from the C of `cbrt_p24` cut its scalar throughput from 1.28 to 1.10 times that of `cbrt_p31` (GCC 13, x86-64).
 
-## Estimates for the M4
+## Estimates for the M4 and for Zen 5
 
 `tools/m4est.py exp_in exp_p0:4` estimates the M4 cycles of programs of `c/`, and with `--new FILE.c` of ones `tools/emit1.py` printed, by the core model of `tools/m4cyc`; its header says how far it can be trusted. Compare a new program with the estimate of the old one, take differences under 10% for none, and keep measured cells only in the tables.
+
+`tools/zen5est.py` does the same for a Ryzen 7 9700X (`tools/zen5cyc`), with `--no-fma` for the FMA-free build and `--log` for log-uniform inputs, and shows the measured cell of `docs/timings` beside each estimate.
