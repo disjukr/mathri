@@ -12,6 +12,7 @@ module
 
 public import Mathri.F64.Ops
 public import Mathri.F64.Bits
+public import Mathri.F64.TabRows
 
 @[expose] public section
 
@@ -37,15 +38,14 @@ def cbGOK (i : ℕ) (r g : ℚ) : Bool :=
 
 /-- **The check of the tables.** -/
 def cbTabOK (R G : List (BitVec 64)) : Bool :=
-  R.length == 128 && G.length == 512 &&
-  (List.range 128).all fun j =>
-    match cbQ (R.getD j 0).toNat with
-    | some r => cbROK j r && (List.range 3).all fun i =>
-        (G.getD (128 * i + j) 0).toNat / 2 ^ 52 == 1023 &&
-        match cbQ (G.getD (128 * i + j) 0).toNat with
-        | some g => cbGOK i r g
-        | none => false
-    | none => false
+  R.length == 128 && G.length == 512 && (List.range 3).all fun i =>
+    rowsAll2 1 1 (fun j L M =>
+      match cbQ (L.getD 0 0).toNat with
+      | some r => cbROK j r && ((M.getD 0 0).toNat / 2 ^ 52 == 1023 &&
+          match cbQ (M.getD 0 0).toNat with
+          | some g => cbGOK i r g
+          | none => false)
+      | none => false) 128 0 R (G.drop (128 * i))
 
 /-! ## Their meaning -/
 
@@ -104,20 +104,18 @@ theorem cbTabOK_spec {R G : List (BitVec 64)} (h : cbTabOK R G = true) :
         CbG (val (ExecFloat.Binary.ofNatBits (R.getD j 0).toNat : Binary64))
           (val (ExecFloat.Binary.ofNatBits (G.getD (128 * i + j) 0).toNat : Binary64)) i := by
   unfold cbTabOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, rowsAll2_iff, List.drop_drop,
+    getD_drop', Nat.one_mul, Nat.add_zero] at h
   obtain ⟨⟨hR, hG⟩, ht⟩ := h
   refine ⟨hR, hG, fun j hj => ?_⟩
-  have h' := ht j hj
+  have h' := fun i hi => ht i hi j hj
   cases ha : cbQ (R.getD j 0).toNat with
-  | none => rw [ha] at h'; simp at h'
+  | none => simp only [ha] at h'; exact absurd (h' 0 (by norm_num)) (by simp)
   | some r =>
-    rw [ha] at h'
-    simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h'
+    simp only [ha, Bool.and_eq_true, beq_iff_eq] at h'
     obtain ⟨fr, vr⟩ := cbQ_spec ha
-    refine ⟨fr, vr ▸ cbR_spec h'.1, fun i hi => ?_⟩
-    have hi' := h'.2 i hi
-    simp only [beq_iff_eq] at hi'
-    obtain ⟨hE, hi'⟩ := hi'
+    refine ⟨fr, vr ▸ cbR_spec (h' 0 (by norm_num)).1, fun i hi => ?_⟩
+    obtain ⟨-, hE, hi'⟩ := h' i hi
     cases hb : cbQ (G.getD (128 * i + j) 0).toNat with
     | none => rw [hb] at hi'; simp at hi'
     | some g =>

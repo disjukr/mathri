@@ -21,9 +21,8 @@ set_option exponentiation.threshold 5000
 
 /-- Interleaved 512-entry `(Th, Trel)` table check for the `exp2` program of every mode. -/
 def anyTabOK (T : List (BitVec 64)) : Bool :=
-  T.length == 1024 && (List.range 512).all fun j =>
-    match ExecFloat.Binary.toRat? (tabW T (2 * j)),
-          ExecFloat.Binary.toRat? (tabW T (2 * j + 1)) with
+  T.length == 1024 && rowsAll 2 (fun j L =>
+    match ExecFloat.Binary.toRat? (tabW L 0), ExecFloat.Binary.toRat? (tabW L 1) with
     | some h, some r =>
         let v := h * (1 + r)
         let q := truncQ v 70
@@ -31,7 +30,7 @@ def anyTabOK (T : List (BitVec 64)) : Bool :=
         (j != 0 || (h == 1 && r == 0)) &&
         decide ((q * (1 - 1 / 2 ^ 65)) ^ 512 ≤ 2 ^ j) &&
         decide ((2 : ℚ) ^ j ≤ ((q + 1 / 2 ^ 70) * (1 + 1 / 2 ^ 65)) ^ 512)
-    | _, _ => false
+    | _, _ => false) 512 0 T
 
 set_option maxRecDepth 10000 in
 theorem anyTab_spec {T : List (BitVec 64)} (h : anyTabOK T = true) :
@@ -43,7 +42,7 @@ theorem anyTab_spec {T : List (BitVec 64)} (h : anyTabOK T = true) :
       |val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) - (2 : ℝ) ^ ((j : ℝ) / 512)| ≤
         val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) / 2 ^ 64 := by
   unfold anyTabOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, rowsAll_iff, tabW, getD_drop', Nat.add_zero] at h
   obtain ⟨hT, h⟩ := h
   refine ⟨hT, fun j hj => ?_⟩
   have hj' := h j hj

@@ -13,6 +13,7 @@ module
 
 import Mathri.Exp2.F64.Fn
 public import Mathri.F64.Ops
+public import Mathri.F64.TabRows
 public import Mathri.Real.Exp2
 
 @[expose] public section

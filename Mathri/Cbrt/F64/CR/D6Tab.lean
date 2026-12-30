@@ -20,13 +20,11 @@ def d6LamOK (i : ℕ) (r g lam : ℚ) : Bool :=
 
 /-- **The check of the table.** -/
 def d6TabOK (R G T : List (BitVec 64)) : Bool :=
-  T.length == 1024 &&
-  (List.range 128).all fun j => (List.range 3).all fun i =>
-    T.getD (2 * (128 * i + j)) 0 == G.getD (128 * i + j) 0 &&
-    match cbQ (R.getD j 0).toNat, cbQ (G.getD (128 * i + j) 0).toNat,
-        cbQ (T.getD (2 * (128 * i + j) + 1) 0).toNat with
+  T.length == 1024 && rowsAll2 2 1 (fun _ L M => L.getD 0 0 == M.getD 0 0) 384 0 T G &&
+  (List.range 3).all fun i => rowsAll2 1 2 (fun _ L M =>
+    match cbQ (L.getD 0 0).toNat, cbQ (M.getD 0 0).toNat, cbQ (M.getD 1 0).toNat with
     | some r, some g, some lam => d6LamOK i r g lam
-    | _, _, _ => false
+    | _, _, _ => false) 128 0 R (T.drop (2 * (128 * i)))
 
 /-- The facts of `lam`. -/
 structure D6L (r g lam : ℝ) (i : ℕ) : Prop where
@@ -44,9 +42,12 @@ theorem d6TabOK_spec {R G T : List (BitVec 64)} (h : d6TabOK R G T = true) :
         (val (ExecFloat.Binary.ofNatBits (G.getD (128 * i + j) 0).toNat : Binary64))
         (val (ExecFloat.Binary.ofNatBits (T.getD (2 * (128 * i + j) + 1) 0).toNat : Binary64)) i := by
   unfold d6TabOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
-  refine ⟨h.1, fun j hj i hi => ?_⟩
-  obtain ⟨h1, h2⟩ := h.2 j hj i hi
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, rowsAll2_iff, List.drop_drop,
+    getD_drop', Nat.one_mul, Nat.add_zero, ← Nat.mul_add] at h
+  refine ⟨h.1.1, fun j hj i hi => ?_⟩
+  have h1 := h.1.2 (128 * i + j) (by omega)
+  have h2 := h.2 i hi j hj
+  rw [h1] at h2
   refine ⟨h1, ?_⟩
   cases ha : cbQ (R.getD j 0).toNat with
   | none => rw [ha] at h2; simp at h2

@@ -45,11 +45,11 @@ def ddRowOK (i : ℕ) (r lh ll : ℚ) : Bool :=
 /-- The table of the logarithm: 256 rows of four words, the last checked by
 `ddTab4OK`. -/
 def ddTabOK (T : List (BitVec 64)) : Bool :=
-  T.length == 1024 && (List.range 256).all fun i =>
-    match ExecFloat.Binary.toRat? (tabW T (4 * i)), ExecFloat.Binary.toRat? (tabW T (4 * i + 1)),
-      ExecFloat.Binary.toRat? (tabW T (4 * i + 2)) with
+  T.length == 1024 && rowsAll 4 (fun i L =>
+    match ExecFloat.Binary.toRat? (tabW L 0), ExecFloat.Binary.toRat? (tabW L 1),
+      ExecFloat.Binary.toRat? (tabW L 2) with
     | some r, some lh, some ll => ddRowOK i r lh ll
-    | _, _, _ => false
+    | _, _, _ => false) 256 0 T
 
 private theorem int_of_den {q : ℚ} {G : ℕ} (h : (q * 2 ^ G).den = 1) : ∃ n : ℤ, (q : ℝ) = n / 2 ^ G := by
   refine ⟨(q * 2 ^ G).num, ?_⟩
@@ -75,7 +75,7 @@ structure Row (i : ℕ) (R Lh Ll : Binary64) : Prop where
 theorem ddTab_spec {T : List (BitVec 64)} (h : ddTabOK T = true) :
     T.length = 1024 ∧ ∀ i < 256, Row i (tabW T (4 * i)) (tabW T (4 * i + 1)) (tabW T (4 * i + 2)) := by
   unfold ddTabOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, rowsAll_iff, tabW, getD_drop', Nat.add_zero] at h
   refine ⟨h.1, fun i hi => ?_⟩
   have h' := h.2 i hi
   have cast : ∀ {a b : ℚ}, a ≤ b → (a : ℝ) ≤ b := fun h => by exact_mod_cast h
@@ -119,12 +119,12 @@ theorem ddTab_spec {T : List (BitVec 64)} (h : ddTabOK T = true) :
 
 /-- The last word of each row: `Lh + Ll`, rounded. -/
 def ddTab4OK (T : List (BitVec 64)) : Bool :=
-  (List.range 256).all fun i =>
-    match ExecFloat.Binary.toRat? (tabW T (4 * i + 1)), ExecFloat.Binary.toRat? (tabW T (4 * i + 2)),
-      ExecFloat.Binary.toRat? (tabW T (4 * i + 3)), ExecFloat.Binary.toRat? (tabW T (4 * i)) with
+  rowsAll 4 (fun i L =>
+    match ExecFloat.Binary.toRat? (tabW L 1), ExecFloat.Binary.toRat? (tabW L 2),
+      ExecFloat.Binary.toRat? (tabW L 3), ExecFloat.Binary.toRat? (tabW L 0) with
     | some lh, some ll, some l, some r => decide (|l - (lh + ll)| * 2 ^ 53 ≤ |lh + ll|) && decide (0 < r) &&
       decide (|cLo i * r - 1| ≤ 29 / 10000) && decide (|cHi i * r - 1| ≤ 29 / 10000)
-    | _, _, _, _ => false
+    | _, _, _, _ => false) 256 0 T
 
 theorem ddTab4_spec {T : List (BitVec 64)} (h : ddTab4OK T = true) {i : ℕ} (hi : i < 256) :
     Fin64 (tabW T (4 * i + 3)) ∧
@@ -132,7 +132,7 @@ theorem ddTab4_spec {T : List (BitVec 64)} (h : ddTab4OK T = true) {i : ℕ} (hi
         1 / 2 ^ 53 * |val (tabW T (4 * i + 1)) + val (tabW T (4 * i + 2))| ∧
       ∀ z : ℝ, (cLo i : ℝ) ≤ z → z ≤ cHi i → |z * val (tabW T (4 * i)) - 1| ≤ 29 / 10000 := by
   unfold ddTab4OK at h
-  simp only [List.all_eq_true, List.mem_range] at h
+  simp only [rowsAll_iff, tabW, getD_drop', Nat.add_zero] at h
   have h' := h i hi
   cases ha : ExecFloat.Binary.toRat? (tabW T (4 * i + 1)) with
   | none => rw [ha] at h'; simp at h'
@@ -165,18 +165,18 @@ theorem ddTab4_spec {T : List (BitVec 64)} (h : ddTab4OK T = true) {i : ℕ} (hi
 
 /-- The table of `2^(j/256)` as `h·(1 + t)`, to `2^-90`. -/
 def ddExpOK (T : List (BitVec 64)) : Bool :=
-  (List.range 256).all fun j =>
-    match ExecFloat.Binary.toRat? (tabW T (2 * j)), ExecFloat.Binary.toRat? (tabW T (2 * j + 1)) with
+  rowsAll 2 (fun j L =>
+    match ExecFloat.Binary.toRat? (tabW L 0), ExecFloat.Binary.toRat? (tabW L 1) with
     | some h, some t => decide (0 ≤ h * (1 + t)) &&
         decide ((h * (1 + t) * (1 - 1 / 2 ^ 90)) ^ 256 ≤ 2 ^ j) &&
         decide ((2 : ℚ) ^ j ≤ (h * (1 + t) * (1 + 1 / 2 ^ 90)) ^ 256)
-    | _, _ => false
+    | _, _ => false) 256 0 T
 
 theorem ddExp_spec {T : List (BitVec 64)} (h : ddExpOK T = true) {j : ℕ} (hj : j < 256) :
     |val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) - (2 : ℝ) ^ ((j : ℝ) / 256)| ≤
       val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) / 2 ^ 90 := by
   unfold ddExpOK at h
-  simp only [List.all_eq_true, List.mem_range] at h
+  simp only [rowsAll_iff, tabW, getD_drop', Nat.add_zero] at h
   have h' := h j hj
   cases ha : ExecFloat.Binary.toRat? (tabW T (2 * j)) with
   | none => rw [ha] at h'; simp at h'

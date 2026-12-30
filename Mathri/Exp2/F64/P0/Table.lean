@@ -53,9 +53,8 @@ theorem truncQ_bounds {x : ℚ} {k : ℕ} :
 
 /-- Interleaved 256-entry `(Th, Trel)` table check for `exp2_p0`. -/
 def p0TabOK (T : List (BitVec 64)) : Bool :=
-  T.length == 512 && (List.range 256).all fun j =>
-    match ExecFloat.Binary.toRat? (tabW T (2 * j)),
-          ExecFloat.Binary.toRat? (tabW T (2 * j + 1)) with
+  T.length == 512 && rowsAll 2 (fun j L =>
+    match ExecFloat.Binary.toRat? (tabW L 0), ExecFloat.Binary.toRat? (tabW L 1) with
     | some h, some r =>
         let v := h * (1 + r)
         let q := truncQ v 70
@@ -63,7 +62,7 @@ def p0TabOK (T : List (BitVec 64)) : Bool :=
         (j != 0 || (h == 1 && r == 0)) &&
         decide ((q * (1 - 1 / 2 ^ 65)) ^ 256 ≤ 2 ^ j) &&
         decide ((2 : ℚ) ^ j ≤ ((q + 1 / 2 ^ 70) * (1 + 1 / 2 ^ 65)) ^ 256)
-    | _, _ => false
+    | _, _ => false) 256 0 T
 
 set_option maxRecDepth 10000 in
 theorem p0Tab_spec {T : List (BitVec 64)} (h : p0TabOK T = true) :
@@ -75,7 +74,7 @@ theorem p0Tab_spec {T : List (BitVec 64)} (h : p0TabOK T = true) :
       |val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) - (2 : ℝ) ^ ((j : ℝ) / 256)| ≤
         val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) / 2 ^ 64 := by
   unfold p0TabOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, rowsAll_iff, tabW, getD_drop', Nat.add_zero] at h
   obtain ⟨hT, h⟩ := h
   refine ⟨hT, fun j hj => ?_⟩
   have hj' := h j hj
@@ -132,9 +131,8 @@ theorem p0Tab_spec {T : List (BitVec 64)} (h : p0TabOK T = true) :
 
 /-- Interleaved 64-entry `(T0h, T0r)` table check for pre-scaled `exp2_cr` / `exp2_in`. -/
 def crTab0OK (T : List (BitVec 64)) : Bool :=
-  T.length == 128 && (List.range 64).all fun j =>
-    match ExecFloat.Binary.toRat? (tabW T (2 * j)),
-          ExecFloat.Binary.toRat? (tabW T (2 * j + 1)) with
+  T.length == 128 && rowsAll 2 (fun j L =>
+    match ExecFloat.Binary.toRat? (tabW L 0), ExecFloat.Binary.toRat? (tabW L 1) with
     | some h, some r =>
         let v := h * (1 + r)
         let q := truncQ v 105
@@ -142,7 +140,7 @@ def crTab0OK (T : List (BitVec 64)) : Bool :=
         (j != 0 || (h == 1 && r == 0)) &&
         decide ((q * (1 - 1 / 2 ^ 101)) ^ 64 ≤ 2 ^ j) &&
         decide ((2 : ℚ) ^ j ≤ ((q + 1 / 2 ^ 105) * (1 + 1 / 2 ^ 101)) ^ 64)
-    | _, _ => false
+    | _, _ => false) 64 0 T
 
 set_option maxRecDepth 10000 in
 theorem crTab0_spec {T : List (BitVec 64)} (h : crTab0OK T = true) :
@@ -154,7 +152,7 @@ theorem crTab0_spec {T : List (BitVec 64)} (h : crTab0OK T = true) :
       |val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) - (2 : ℝ) ^ ((j : ℝ) / 64)| ≤
         val (tabW T (2 * j)) * (1 + val (tabW T (2 * j + 1))) / 2 ^ 100 := by
   unfold crTab0OK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
+  simp only [Bool.and_eq_true, beq_iff_eq, rowsAll_iff, tabW, getD_drop', Nat.add_zero] at h
   obtain ⟨hT, h⟩ := h
   refine ⟨hT, fun j hj => ?_⟩
   have hj' := h j hj
