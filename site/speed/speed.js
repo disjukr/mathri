@@ -6,9 +6,10 @@ const DOMAIN_NAMES = ['Typical inputs', 'All inputs (log-uniform)'];
 const FMA_NAMES = ['no FMA', 'FMA'];
 const WIDTHS = ['Scalar', '128-bit', '256-bit', '512-bit'];
 const LEVEL_VARS = LEVELS.map(l => `var(--${l})`);
-const FUNCTIONS = SPEED.functions, BY_NAME = new Map(FUNCTIONS.map(f => [f.name, f]));
-const view = {width: 0, sort: 'gap'};
-let filtered = [], listed = [];  // the functions of the summary: those the filters leave, and its rows in order
+const CPUS = SPEED.cpus;
+for (const c of CPUS) c.byName = new Map(c.functions.map(f => [f.name, f]));
+const view = {cpu: CPUS.find(c => c.arch === new URLSearchParams(location.search).get('cpu')) ?? CPUS[0], width: 0, sort: 'gap'};
+let listed = [];  // the functions of the summary, in the order of its rows
 
 // An element: h('td', {class: 'x', data-c: 3}, 'text', child, …).
 function h(tag, attrs = {}, ...children) {
@@ -28,12 +29,12 @@ const caseName = c => `${DOMAIN_NAMES[c.domain]}, ${FMA_NAMES[c.fma]}, ${MODES[c
 // ---- the states of all functions -----------------------------------------------------------------
 
 const cache = new Map();
-// {lat: [status by case], thr: […], score, worst} of every function, for a width and the present options.
-function states(width) {
-  const opt = options(), key = JSON.stringify([width, opt]);
+// {lat: [status by case], thr: […], score, worst} of every function, for a width, a CPU and the present options.
+function states(width, cpu = view.cpu) {
+  const opt = options(), key = JSON.stringify([cpu.arch, width, opt]);
   if (cache.has(key)) return cache.get(key);
   const out = new Map();
-  for (const f of FUNCTIONS) {
+  for (const f of cpu.functions) {
     const s = {score: 0, worst: null, any: false};
     for (const m of METRICS) {
       s[m] = CASES.map(c => status(f, c, m, width, opt));
@@ -77,9 +78,14 @@ function tile(s) {
 }
 const sep = c => c.i === 8 ? 'sep' : c.mode === 0 && c.i ? 'sep2' : null;
 
+// The functions of a CPU that the filters leave.
+function matching(cpu) {
+  const st = states(view.width, cpu), find = $('find').value.trim().toLowerCase(), group = $('group').value, bits = $('bits').value;
+  return cpu.functions.filter(f => st.has(f.name) && (!group || f.group === group) && (!bits || f.bits === +bits) && f.name.includes(find));
+}
+
 function overview() {
-  const st = states(view.width), find = $('find').value.trim().toLowerCase(), group = $('group').value, bits = $('bits').value;
-  const all = filtered = FUNCTIONS.filter(f => st.has(f.name) && (!group || f.group === group) && (!bits || f.bits === +bits) && f.name.includes(find));
+  const st = states(view.width), all = matching(view.cpu);
   listed = $('onlyGaps').checked ? all.filter(f => st.get(f.name).worst) : [...all];
   const value = f => {
     const s = st.get(f.name);
@@ -94,12 +100,20 @@ function overview() {
     h('tr', {}, h('th', {class: 'name'}), h('th'), [0, 4, 8, 12].map(i => h('th', {colspan: 4, class: sep(CASES[i])}, FMA_NAMES[CASES[i].fma])), h('th')),
     h('tr', {}, sorter('name', 'Function', {class: 'name'}), h('th'), CASES.map(c => sorter(c.i, MODES[c.mode], {class: sep(c)})), sorter('gap', 'Largest gap (sorts by all of them)')));
 
-  const sums = h('tr', {}, h('th', {class: 'name', scope: 'row'}, `${all.length} functions`, h('br'), h('small', {}, 'with a gap')),
-    h('td', {class: 'which'}, METRICS.map(m => h('span', {class: 'sum'}, m))),
-    CASES.map(c => h('td', {class: sep(c), 'data-sum': c.i}, METRICS.map(m => {
-      const n = count(all, st, m, c.i);
-      return h('div', {class: 'sum'}, String(n[2] + n[3] + n[4]), h('i', {}, n.map((k, l) => k ? h('s', {style: `flex:${k};background:${LEVEL_VARS[l]}`}) : null)));
-    }))), h('td'));
+  // how many functions have a gap: on this CPU, and dimmed on the others, a click away
+  const order = [view.cpu, ...CPUS.filter(c => c !== view.cpu)];
+  const sums = order.map((cpu, row) => {
+    const own = cpu === view.cpu, fs = own ? all : matching(cpu), s = states(view.width, cpu);
+    const gap = fs.filter(f => s.get(f.name).worst).length;
+    return h('tr', {class: [own ? null : 'other', row === order.length - 1 ? 'sums-end' : null].filter(Boolean).join(' ') || null, 'data-cpu': cpu.arch},
+      h('th', {class: 'name cpu', scope: 'row'}, own ? h('span', {}, cpu.name) : h('button', {type: 'button', title: `Show the ${cpu.name}`}, cpu.name)),
+      h('td', {class: 'which'}, METRICS.map(m => h('span', {class: 'sum'}, m))),
+      CASES.map(c => h('td', {class: sep(c), 'data-sum': c.i}, METRICS.map(m => {
+        const n = count(fs, s, m, c.i);
+        return h('div', {class: 'sum'}, String(n[2] + n[3] + n[4]), h('i', {}, n.map((k, l) => k ? h('s', {style: `flex:${k};background:${LEVEL_VARS[l]}`}) : null)));
+      }))),
+      h('td', {class: 'why'}, h('span', {}, h('b', {}, String(gap)), ` of ${fs.length} functions with a gap`)));
+  });
 
   const rows = listed.map(f => {
     const s = st.get(f.name), w = s.worst;
@@ -126,7 +140,8 @@ function legend() {
     t('behind', '1.3', 'up to 1.5×'), t('far', '1.7', 'up to 2×'), t('worst', '2.4', 'more'),
     t('own behind', '1.3', 'only behind another Mathri program'), t('none', '·', 'no such program'),
     h('span', {}, 'FMA-free programs are compared with each other only, unless the box above holds them to the libraries.'),
-    h('span', {}, 'A number is how many times slower the worst program is than the fastest one at least as accurate. † the errors of the libraries are measured otherwise than Mathri’s. _in is compared with two calls of a correctly rounded function, one in RD and one in RU.'));
+    h('span', {}, 'A number is how many times slower the worst program is than the fastest one at least as accurate. † the errors of the libraries are measured otherwise than Mathri’s. _in is compared with two calls of a correctly rounded function, one in RD and one in RU.'),
+    view.cpu.errors ? h('span', {}, `The errors of the libraries were not measured on the ${view.cpu.name}: those measured on the ${view.cpu.errors} stand in for them.`) : '');
 }
 
 function overviewTip(e) {
@@ -135,8 +150,9 @@ function overviewTip(e) {
   const st = states(view.width);
   if (td.dataset.sum) {
     const c = CASES[td.dataset.sum];
-    return tip(e, [h('div', {class: 't'}, caseName(c)), ...METRICS.flatMap(m => [h('div', {class: 't'}, METRIC_NAMES[m]),
-      ...count(filtered, st, m, c.i).map((n, l) => n ? h('div', {}, h('b', {}, String(n)), ' ' + LEVEL_NAMES[l]) : null).filter(Boolean)])]);
+    const cpu = CPUS.find(x => x.arch === td.parentNode.dataset.cpu), fs = matching(cpu), s = states(view.width, cpu);
+    return tip(e, [h('div', {class: 't'}, `${cpu.name}: ${caseName(c)}`), ...METRICS.flatMap(m => [h('div', {class: 't'}, METRIC_NAMES[m]),
+      ...count(fs, s, m, c.i).map((n, l) => n ? h('div', {}, h('b', {}, String(n)), ' ' + LEVEL_NAMES[l]) : null).filter(Boolean)])]);
   }
   const c = CASES[td.dataset.c], f = td.parentNode.dataset.f, s = st.get(f);
   tip(e, [h('div', {class: 't'}, `${f}: ${caseName(c)}`), ...METRICS.flatMap(m => {
@@ -182,7 +198,7 @@ function detail(f) {
 
   const at = listed.indexOf(f), near = d => { const g = listed[at + d]; return at >= 0 && g ? h('a', {href: '#' + g.name}, d < 0 ? `← ${g.name}` : `${g.name} →`) : null; };
   const kids = [
-    h('div', {class: 'head'}, h('h2', {}, f.name), h('span', {}, `binary${f.bits}`), h('nav', {}, h('a', {href: '#'}, 'All functions'), near(-1), near(1))),
+    h('div', {class: 'head'}, h('h2', {}, f.name), h('span', {}, `binary${f.bits}, ${view.cpu.name}`), h('nav', {}, h('a', {href: '#'}, 'All functions'), near(-1), near(1))),
     h('p', {class: 'facts'}, `Typical inputs: ${f.sets[0]}. All inputs: ${f.sets[1]}, log-uniform.`),
     f.norm && f.libs.length ? h('p', {class: 'note'}, `† Mathri bounds the error of ${f.name} relative to the modulus of the result and its condition; the errors of the libraries are of each part by itself, which can be far larger. They may be placed too far to the right, and a gap may be missing here.`) : null,
   ];
@@ -217,7 +233,7 @@ function panelLegend() {
     s(icon(line('var(--nofma)', 2), h('svg:rect', {x: 9.5, y: 3.5, width: 7, height: 7, fill: 'var(--nofma)'})), 'Mathri without FMA'),
     s(icon(h('svg:circle', {cx: 13, cy: 7, r: 3, fill: 'var(--lib)'})), 'library, by what it claims'),
     s(icon(h('svg:circle', {cx: 13, cy: 7, r: 3, fill: 'var(--surface)', stroke: 'var(--lib)', 'stroke-width': 1.5})), 'by its largest error measured, as it claims nothing'),
-    h('span', {}, Object.values(LIBS).map(l => `${l.mark} ${l.name}`).join(', ')),
+    h('span', {}, Object.entries(LIBS).filter(([k]) => view.cpu.functions.some(f => f.libs.some(l => l.lib === k))).map(([, l]) => `${l.mark} ${l.name}`).join(', ')),
     s(icon(h('svg:circle', {cx: 13, cy: 7, r: 3.5, fill: 'var(--surface)', stroke: 'var(--fma)', 'stroke-width': 1.5})), 'over “in”: _cr called in RD and in RU; elsewhere, a scalar program'),
     s(icon(line('var(--frontier)', 8)), 'Pareto frontier with FMA'),
     s(icon(line('var(--behind)', 3)), 'gap to the fastest one at least as accurate (dashed: only Mathri’s own)'));
@@ -333,7 +349,7 @@ function highlight(key) {
 const lg = x => x.toFixed(2).replace(/\.?0+$/, '').replace('-0', '0').replace(/^0\./, '0.');
 function precision(f, l, t) {
   const c = l.claim[t % 4], e = l.ulp[t], claim = !c ? 'claims nothing' : c[0] === 'cr' ? 'claims correct rounding' : `${c[1]} ulp ${c[0]}`;
-  return claim + (e === null ? '' : `, ${e >= 1e5 ? e.toExponential(1) : +e.toPrecision(4)} ulp measured`) + (l.wrong[t] ? `, ${l.wrong[t]} results of the wrong kind` : '');
+  return claim + (e === null ? '' : `, ${e >= 1e5 ? e.toExponential(1) : +e.toPrecision(4)} ulp measured${view.cpu.errors ? ` on the ${view.cpu.errors}` : ''}`) + (l.wrong[t] ? `, ${l.wrong[t]} results of the wrong kind` : '');
 }
 function pointLines(f, q, p) {
   const out = [h('div', {class: 't'}, implName(q) + (q.l || q.p.fma ? '' : ', no FMA'))];
@@ -379,6 +395,31 @@ function implTable(f) {
 
 // ---- the page ------------------------------------------------------------------------------------
 
+function cpus() {
+  $('cpu').replaceChildren($('cpu').querySelector('legend'), ...CPUS.map(c =>
+    h('label', {}, h('input', {type: 'radio', name: 'cpu', value: c.arch, ...(c === view.cpu ? {checked: ''} : {})}), c.name)));
+}
+// Show the timings of another CPU. The address keeps it, for links and a reload.
+function choose(arch) {
+  view.cpu = CPUS.find(c => c.arch === arch);
+  const url = new URL(location);
+  if (view.cpu === CPUS[0]) url.searchParams.delete('cpu'); else url.searchParams.set('cpu', arch);
+  try { history.replaceState(null, '', url); } catch { /* a browser may refuse it for a file */ }
+  for (const e of $('cpu').querySelectorAll('input')) e.checked = e.value === arch;
+  legend();
+  widths();
+}
+// The function that the address names: {name, f}, f undefined when this CPU has no timings of it, or null.
+function named() {
+  const name = decodeURIComponent(location.hash.slice(1));
+  return CPUS.some(c => c.byName.has(name)) ? {name, f: view.cpu.byName.get(name)} : null;
+}
+function one({name, f}) {
+  if (f) return detail(f);
+  $('detail').replaceChildren(h('div', {class: 'head'}, h('h2', {}, name), h('nav', {}, h('a', {href: '#'}, 'All functions'))),
+    h('p', {}, `There are no timings of ${name} on the ${view.cpu.name}.`));
+}
+
 function widths() {
   const legendEl = $('width').querySelector('legend');
   $('width').replaceChildren(legendEl, ...WIDTHS.map((w, i) => {
@@ -389,7 +430,7 @@ function widths() {
 
 let scroll = 0;
 function show() {
-  const f = BY_NAME.get(decodeURIComponent(location.hash.slice(1)));
+  const f = named();
   untip();
   if (f && !$('overview').hidden) scroll = scrollY;
   const back = !f && $('overview').hidden;
@@ -398,23 +439,29 @@ function show() {
   $('detail').hidden = !f;
   document.title = (f ? f.name + ' – ' : '') + 'Mathri: speed against accuracy';
   overview();
-  if (f) { detail(f); scrollTo(0, 0); } else if (back) scrollTo(0, scroll);
+  if (f) { one(f); scrollTo(0, 0); } else if (back) scrollTo(0, scroll);
 }
 function redraw() {
-  const f = document.body.className === 'detail' && BY_NAME.get(decodeURIComponent(location.hash.slice(1)));
+  const f = document.body.className === 'detail' && named();
+  untip();
   overview();
-  if (f) detail(f);
+  if (f) one(f);
 }
 
 $('controls').addEventListener('input', e => {
+  if (e.target.name === 'cpu') choose(e.target.value);
   if (e.target.name === 'width') view.width = +e.target.value;
   if (['rivals', 'libsNoFma'].includes(e.target.id)) widths();
   redraw();
 });
 $('controls').addEventListener('submit', e => e.preventDefault());
 $('table').addEventListener('click', e => {
-  const b = e.target.closest('button[data-sort]'), td = e.target.closest('td[data-c]');
-  if (b) {
+  const b = e.target.closest('button[data-sort]'), td = e.target.closest('td[data-c]'), other = e.target.closest('tr.other');
+  if (other) {
+    choose(other.dataset.cpu);
+    redraw();
+    $('cpu').querySelector(':checked').focus({preventScroll: true});
+  } else if (b) {
     view.sort = /^\d+$/.test(b.dataset.sort) ? +b.dataset.sort : b.dataset.sort;
     overview();
     $('table').querySelector(`button[data-sort="${view.sort}"]`).focus();
@@ -426,6 +473,7 @@ addEventListener('scroll', untip, {passive: true});
 addEventListener('hashchange', show);
 let last = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== last) { last = innerWidth; redraw(); } });
+cpus();
 legend();
 widths();
 show();

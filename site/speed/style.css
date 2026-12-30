@@ -28,6 +28,7 @@ header p { margin: 2px 0 12px; color: var(--ink2); }
 .overview .detail-only, .detail .overview-only { display: none !important; }
 select, input[type=search], button { font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--axis); border-radius: 5px; padding: 3px 7px; }
+#cpu { flex-basis: 100%; }
 fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: center; }
 fieldset legend { float: left; padding: 0 8px 0 0; color: var(--ink2); }
 fieldset label { position: relative; padding: 3px 9px; background: var(--surface); border: 1px solid var(--axis); margin-left: -1px; cursor: pointer; }
@@ -77,6 +78,15 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .sum i { display: flex; gap: 1px; height: 6px; border-radius: 2px; overflow: hidden; }
 .sum i s { display: block; }
 #table .which .sum { font-size: 10px; text-align: left; display: block; height: 24px; line-height: 16px; }
+
+#table .cpu { font-weight: 600; }
+#table .cpu small { font-weight: 400; color: var(--ink2); }
+#table tr.other > * > * { opacity: .45; }
+#table tr.other:hover > * > * { opacity: 1; }
+#table tr.other { cursor: pointer; }
+#table .other button { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; }
+#table .other button:focus-visible { opacity: 1; }
+#table tr.sums-end > * { border-bottom: 1px solid var(--axis); }
 
 /* One function. */
 .head { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }

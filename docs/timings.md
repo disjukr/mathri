@@ -187,6 +187,8 @@ checkout, write its data first:
 * `_in` is compared with two calls of a correctly rounded function, in RD and in RU. Its latency is the sum of theirs,
   less the 5 cycles that the bench adds to each and the pair would have once; changing the mode is not counted.
 * A gap of 10% or less is taken for noise.
+* It shows one CPU at a time, and of the others the number of functions with a gap. The errors of the libraries were measured
+  on the M4 only, and count for the Ryzen too, those of glibc although it is another version there.
 * The latency of an SPMD version is compared with those of the same width only, its throughput with the scalar ones too.
 
 ## The accuracy of the libraries
@@ -369,7 +371,7 @@ performance cores run at up to 4.4 GHz, about 4.4 cycles per ns.
 
 ### The Ryzen 7 9700X
 
-The rows `ryzen-9700x` of the files, which no page shows yet, are of an AMD Ryzen 7 9700X (Zen 5, 8 cores), taken on 2026-12-30
+The rows `ryzen-9700x` of the files, which only the [speed page](#the-speed-page) shows, are of an AMD Ryzen 7 9700X (Zen 5, 8 cores), taken on 2026-12-30
 at commit `af0a38ecf` in WSL2 (Ubuntu 22.04, kernel 6.18) on Windows 11, by the core's counter. They differ from
 those of the M4 in more than the machine:
 
