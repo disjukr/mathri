@@ -5,7 +5,7 @@ within a bound. Everything is expanded over a cell of `σ`, `N` coefficients and
 -/
 module
 
-public import Mathri.Special.BesselN.Tay
+public import Mathri.Special.BesselN.TayLine
 public import Mathri.Special.BesselN.F64.BorderCell
 public import Mathri.Special.BesselN.F64.ProgData
 import Mathlib.Tactic.Linarith
@@ -48,9 +48,9 @@ theorem tile_ok {P : ℕ} {T : Ta} {y v : ℝ} (h : TIn P T y v) {e : ℕ} {E : 
 
 /-- The check on `σ ∈ [l, h]/2^20`. -/
 def zmOK (i eH eP : ℕ) (l h : ℤ) (EH EP : List ℤ) : Bool :=
-  decide (l < h) && force ((zmRow i 0).map (wz 128)) fun W => force ((zmRow i 16).map (wz 128)) fun W' =>
+  decide (l < h) && decide (l.natAbs + (h - l).natAbs ≤ 2 ^ 20) && force ((zmRow i 0).map (wz 128)) fun W => force ((zmRow i 16).map (wz 128)) fun W' =>
     wordsOK 128 (zmRow i 0) W && wordsOK 128 (zmRow i 16) W' &&
-    force [l * 2 ^ 80, (h - l) * 2 ^ 80] fun s => (Ta.ev 100 26 ⟨s, 0⟩ TransData.kZ).frc fun K => (Ta.ev 100 26 ⟨s, 0⟩ (deriv (0 :: TransData.kZ))).frc fun K₁ =>
+    force [l * 2 ^ 80, (h - l) * 2 ^ 80] fun s => (Ta.line 20 l (h - l) 26 TransData.kZ).frc fun K => (Ta.line 20 l (h - l) 26 (deriv (0 :: TransData.kZ))).frc fun K₁ =>
       (Ta.mul 100 26 ⟨s, 0⟩ K).frc fun Z => (Ta.mul 100 26 (Z.sub (Ta.con 100 (286 * i - 1097) 2048)) (Ta.con 100 8062388144103825 (2 ^ 49))).frc fun z =>
         tileOK ((Ta.mul 100 26 (Ta.ev 100 26 z (mrg 1 W)) (K.smul 2)).sub
             ((Ta.mul 100 26 (Ta.con 100 kap (2 ^ 100)) ((Ta.con 100 1 1).sub Z)).smul (2 ^ 28))) eH EH &&
@@ -62,7 +62,7 @@ theorem zmOK_spec {i eH eP : ℕ} {l h : ℤ} {EH EP : List ℤ} (H : zmOK i eH 
     |rv 1 (zmRow i 0) (zPl i σ) * (2 * kk σ) - kap / 2 ^ 100 * (1 - σ * kk σ)| ≤ (eH : ℝ) / 2 ^ 128 ∧
       |rv 1 (zmRow i 16) (zPl i σ) ^ 2 * (1 - (σ * kk σ) ^ 2) - (kap / 2 ^ 100) ^ 2 * kk₁ σ| ≤ (eP : ℝ) / 2 ^ 156 := by
   simp only [zmOK, force_eq, Ta.frc_eq, Bool.and_eq_true, decide_eq_true_eq] at H
-  obtain ⟨hl, ⟨hw, hw'⟩, H, H'⟩ := H
+  obtain ⟨⟨hl, b1⟩, ⟨hw, hw'⟩, H, H'⟩ := H
   have d0 : (0 : ℝ) < h - l := by have : (l : ℝ) < h := by exact_mod_cast hl
                                   linarith only [this]
   rw [div_le_iff₀ (by positivity)] at h0
@@ -73,9 +73,11 @@ theorem zmOK_spec {i eH eP : ℕ} {l h : ℤ} {EH EP : List ℤ} (H : zmOK i eH 
   have ew : σ * 2 ^ 20 = l + (h - l) * y := by rw [hy]; field_simp; ring
   have S := TIn.pt 100 (l * 2 ^ 80) ((h - l) * 2 ^ 80) y
   rw [show (((l * 2 ^ 80 : ℤ) : ℝ) + ((h - l) * 2 ^ 80 : ℤ) * y) / 2 ^ 100 = σ by push_cast; linear_combination (-(1 / 2 ^ 20 : ℝ)) * ew] at S
-  have K := S.ev 26 y0 y1 TransData.kZ
-  have K₁ := S.ev 26 y0 y1 (deriv (0 :: TransData.kZ))
-  rw [ev1_eq] at K
+  have eσ : ((l : ℝ) + ((h - l : ℤ) : ℝ) * y) / 2 ^ 20 = σ := by push_cast; linear_combination (-(1 / 2 ^ 20 : ℝ)) * ew
+  have K := TIn.line 100 b1 26 y0 y1 TransData.kZ
+  have K₁ := TIn.line 100 b1 26 y0 y1 (deriv (0 :: TransData.kZ))
+  rw [eσ] at K K₁
+  rw [← ev1_eq] at K₁
   change TIn 100 _ y (kk σ) at K
   change TIn 100 _ y (kk₁ σ) at K₁
   have Z := S.mul 26 y0 y1 K
