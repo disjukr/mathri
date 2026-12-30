@@ -28,7 +28,7 @@ Every value of type `t` becomes a vector of the layer, `mv_f32xL`, `mv_f64xL`, `
 | `zext`, `trunc`, `ext`, `rnd`, `cvt`, `cvt64` | `zext`, `trunc`, `ext`, `rnd`, `cvtf`, `cvtd` |
 | `table`           | `gather`: lane `j` reads entry `i[j] & (len - 1)` of the `static const` array, or entry `(r[j] & m) + k` where that is the index and in the table (`Lower.rows`) (a 64-bit table whose entries fit in 32 bits is stored as 32-bit words and zero-extended); `rowW`, `W` = 8, 4 or 2, where most of `W` entries side by side of one row are read (`rowPlan`): the same entry, and on x86 from 4 lanes on the lanes' rows loaded as vectors and transposed |
 | `ite`             | both arms where needed, blended by the mask (`sel`)                    |
-| `call`            | a vector function `mathri_NAME_xL`; a `cold` one runs the scalar function per lane, through arrays of lanes (`store`, `load`), in a function `mathri_NAME_lanes_xL` from 4 lanes on |
+| `call`            | a vector function `mathri_NAME_xL`; a `cold` one runs the scalar function per lane, through arrays of lanes (`store`, `load`), from 4 lanes on in a function `mathri_NAME_lanes_xL` if under a mask |
 | `fail`            | only inside a `cold` function, whose scalar code runs on the lanes that take it alone |
 
 The layer is the reference one (`prelude`: GCC/Clang vector types and operators) or one of
@@ -215,7 +215,8 @@ def chainMin : Nat := 8
 
 /-- From this many lanes on, the loop of a `cold` call over the lanes is a cold function of its own
 (`laneLoop`): it is rarely run, and written in the program it took a quarter of the vector code and
-registers around it. On two lanes the loop is as short as the call. -/
+registers around it. On two lanes the loop is as short as the call. A call on all the lanes (no mask)
+keeps its loop too: it is no rare one, but what the program does in the directed modes. -/
 def outLanes : Nat := 4
 
 /-- The scalar function `cname`, of result `rty`, on the running lanes `act` one by one: the arguments
@@ -671,9 +672,9 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
       let (cname, isTup, fails) ← funDef ps t name hint body
         (fun m body ns' => Mathri.Emit.expr m body ns') params
       let rs := t.leaves
-      if L < outLanes then
-        let (ls, vs) ← laneLoop L cname isTup fails (← if isTup then pure s!"struct {cname}_r" else tyM t)
-          (pts.zip xs0) rs act
+      let rty0 ← if isTup then pure s!"struct {cname}_r" else tyM t
+      let some act := (if L < outLanes then none else act) |
+        let (ls, vs) ← laneLoop L cname isTup fails rty0 (pts.zip xs0) rs act
         return (s1 ++ ls, vs)
       -- on more lanes the loop is a cold function of its own, given the mask of the running lanes
       let vname := s!"{name}_lanes_x{L}"
@@ -689,7 +690,7 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
         set ({ funs := st.funs, tabs := st.tabs, taken := Std.HashSet.ofList ["act"] } : St)
         callFun scalar
         let pnames ← paramNames name params pts.length
-        let (ls, vs) ← laneLoop L cname isTup fails (← if isTup then pure s!"struct {cname}_r" else tyM t)
+        let (ls, vs) ← laneLoop L cname isTup fails rty0
           (pts.zip pnames) rs (some "act")
         let ret := if isTup' then s!"return ({rty})\{ {", ".intercalate vs} };" else s!"return {vs.headD ""};"
         let mut ps' := if fails then #["const char *mathri_fn"] else #[]
@@ -707,9 +708,7 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
         addFun f
         pure f
       callFun f
-      let m ← match act with
-        | some m => mconv L m 32
-        | none => pure s!"mv_true_mx{L}()"
+      let m ← mconv L act 32
       let mut xs1 := #[]
       for (ty, x) in pts.zip xs0 do
         xs1 := xs1.push (← if ty matches .bool then mconv L x 32 else pure x)

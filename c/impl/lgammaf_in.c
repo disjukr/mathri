@@ -514,8 +514,19 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_lgammaf_in_x4(mathri_f32x4 x) {
     }
     return (mathri_f32x4_in){ mv_out_f32x4(v22), mv_out_f32x4(v23) };
   } else {
-    const struct mathri_lgammaf_in_slow_lanes_x4_r res_4 = mathri_lgammaf_in_slow_lanes_x4(xv, mv_true_mx4());
-    return (mathri_f32x4_in){ mv_out_f32x4(res_4.r0), mv_out_f32x4(res_4.r1) };
+    float v24[4];
+    mv_store_f32x4(v24, xv);
+    float v26[4] = {0};
+    float v27[4] = {0};
+    MV_UNROLL
+    for (int v25 = 0; v25 < 4; v25++) {
+      const struct mathri_lgammaf_in_slow_r v28 = mathri_lgammaf_in_slow(v24[v25]);
+      v26[v25] = v28.r0;
+      v27[v25] = v28.r1;
+    }
+    const mv_f32x4 v29 = mv_load_f32x4(v26);
+    const mv_f32x4 v30 = mv_load_f32x4(v27);
+    return (mathri_f32x4_in){ mv_out_f32x4(v29), mv_out_f32x4(v30) };
   }
 }
 #else
@@ -797,8 +808,19 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_lgammaf_in_x8(mathri_f32x8 x) {
     }
     return (mathri_f32x8_in){ mv_out_f32x8(v22), mv_out_f32x8(v23) };
   } else {
-    const struct mathri_lgammaf_in_slow_lanes_x8_r res_4 = mathri_lgammaf_in_slow_lanes_x8(xv, mv_true_mx8());
-    return (mathri_f32x8_in){ mv_out_f32x8(res_4.r0), mv_out_f32x8(res_4.r1) };
+    float v24[8];
+    mv_store_f32x8(v24, xv);
+    float v26[8] = {0};
+    float v27[8] = {0};
+    MV_UNROLL
+    for (int v25 = 0; v25 < 8; v25++) {
+      const struct mathri_lgammaf_in_slow_r v28 = mathri_lgammaf_in_slow(v24[v25]);
+      v26[v25] = v28.r0;
+      v27[v25] = v28.r1;
+    }
+    const mv_f32x8 v29 = mv_load_f32x8(v26);
+    const mv_f32x8 v30 = mv_load_f32x8(v27);
+    return (mathri_f32x8_in){ mv_out_f32x8(v29), mv_out_f32x8(v30) };
   }
 }
 #else
@@ -1081,8 +1103,19 @@ MATHRI_IMPL mathri_f32x16_in mathri_impl_lgammaf_in_x16(mathri_f32x16 x) {
     }
     return (mathri_f32x16_in){ mv_out_f32x16(v22), mv_out_f32x16(v23) };
   } else {
-    const struct mathri_lgammaf_in_slow_lanes_x16_r res_4 = mathri_lgammaf_in_slow_lanes_x16(xv, mv_true_mx16());
-    return (mathri_f32x16_in){ mv_out_f32x16(res_4.r0), mv_out_f32x16(res_4.r1) };
+    float v24[16];
+    mv_store_f32x16(v24, xv);
+    float v26[16] = {0};
+    float v27[16] = {0};
+    MV_UNROLL
+    for (int v25 = 0; v25 < 16; v25++) {
+      const struct mathri_lgammaf_in_slow_r v28 = mathri_lgammaf_in_slow(v24[v25]);
+      v26[v25] = v28.r0;
+      v27[v25] = v28.r1;
+    }
+    const mv_f32x16 v29 = mv_load_f32x16(v26);
+    const mv_f32x16 v30 = mv_load_f32x16(v27);
+    return (mathri_f32x16_in){ mv_out_f32x16(v29), mv_out_f32x16(v30) };
   }
 }
 #else
