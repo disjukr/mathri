@@ -45,7 +45,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_bessel_wave_nf_x2
   const mv_f64x2 s = mv_add_f64x2(h, f);
   const mv_f64x2 v = mv_sub_f64x2(s, h);
   const mv_f64x2 w = mv_add_f64x2(mv_add_f64x2(mv_sub_f64x2(h, mv_sub_f64x2(s, v)), mv_sub_f64x2(f, v)), mv_add_f64x2(l, g));
-  const struct mathri_bessel_sin_nf_x2_r res = mathri_bessel_sin_nf_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, mv_shl_u32x2(i, 2), 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, mv_shl_u32x2(i, 2), 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, mv_shl_u32x2(i, 2), 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, mv_shl_u32x2(i, 2), 1020u)), w, s, act);
+  const struct mathri_bessel_sin_nf_x2_r res = mathri_bessel_sin_nf_x2(mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, mv_shl_u32x2(i, 2), 1020u, 0)), mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, mv_shl_u32x2(i, 2), 1020u, 1)), mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, mv_shl_u32x2(i, 2), 1020u, 2)), mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, mv_shl_u32x2(i, 2), 1020u, 3)), w, s, act);
   return (struct mathri_bessel_wave_nf_x2_r){ res.r0, res.r1 };
 }
 

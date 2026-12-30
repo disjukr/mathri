@@ -3494,7 +3494,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ellint_3_row_x2_r
   (void)act;
   // sin(j*pi/128) and cos(j*pi/128) in two words each, j in the low bits of J.
   const mv_u32x2 i = mv_shl_u32x2(mv_and_u32x2(mv_trunc_u64x2(mv_bits_f64x2(J)), mv_k_u32x2(k_u32x2[0])), 2);
-  return (struct mathri_ellint_3_row_x2_r){ mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, i, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, i, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, i, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, i, 1020u)) };
+  return (struct mathri_ellint_3_row_x2_r){ mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, i, 1020u, 0)), mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, i, 1020u, 1)), mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, i, 1020u, 2)), mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, i, 1020u, 3)) };
 }
 
 struct mathri_ellint_3_radd_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
@@ -6286,7 +6286,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ellint_3_row_x4_r
   (void)act;
   // sin(j*pi/128) and cos(j*pi/128) in two words each, j in the low bits of J.
   const mv_u32x4 i = mv_shl_u32x4(mv_and_u32x4(mv_trunc_u64x4(mv_bits_f64x4(J)), mv_k_u32x4(k_u32x4[0])), 2);
-  return (struct mathri_ellint_3_row_x4_r){ mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, i, 1020u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, i, 1020u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, i, 1020u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, i, 1020u)) };
+  return (struct mathri_ellint_3_row_x4_r){ mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, i, 1020u, 0)), mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, i, 1020u, 1)), mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, i, 1020u, 2)), mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, i, 1020u, 3)) };
 }
 
 struct mathri_ellint_3_radd_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
@@ -9050,7 +9050,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ellint_3_row_x8_r
   (void)act;
   // sin(j*pi/128) and cos(j*pi/128) in two words each, j in the low bits of J.
   const mv_u32x8 i = mv_shl_u32x8(mv_and_u32x8(mv_trunc_u64x8(mv_bits_f64x8(J)), mv_k_u32x8(k_u32x8[0])), 2);
-  return (struct mathri_ellint_3_row_x8_r){ mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, i, 1020u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, i, 1020u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, i, 1020u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, i, 1020u)) };
+  return (struct mathri_ellint_3_row_x8_r){ mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, i, 1020u, 0)), mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, i, 1020u, 1)), mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, i, 1020u, 2)), mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, i, 1020u, 3)) };
 }
 
 struct mathri_ellint_3_radd_x8_r { mv_f64x8 r0; mv_f64x8 r1; };

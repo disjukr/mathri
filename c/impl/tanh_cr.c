@@ -1328,10 +1328,10 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_tanh_cr_x2(mathri_f64x2 x) {
     // tanh x for |x| >= 1/16: row i of the interval of |x| (32 per octave)
     const mv_u64x2 i = mv_shl_u64x2(mv_sub_u64x2(mv_shr_u64x2(mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[0])), 47), mv_k_u64x2(k_u64x2[6])), 2);
     // tanh c = T + Tl and 1 - tanh^2 c = A + Al at the midpoint c of the interval
-    const mv_f64x2 T = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u));
-    const mv_f64x2 Tl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows + 1, mv_trunc_u64x2(i), 2044u));
-    const mv_f64x2 A = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows + 2, mv_trunc_u64x2(i), 2044u));
-    const mv_f64x2 Al = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows + 3, mv_trunc_u64x2(i), 2044u));
+    const mv_f64x2 T = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 0));
+    const mv_f64x2 Tl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 1));
+    const mv_f64x2 A = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 2));
+    const mv_f64x2 Al = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 3));
 
     // r = x - c, exact, |r| <= 1/32 (c: x with its low 47 bits set to 100...0)
     const mv_u64x2 s = mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[5]));
@@ -1542,10 +1542,10 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_tanh_cr_x2(mathri_f64x2 x) {
     // tanh x for |x| >= 1/16: row i of the interval of |x| (32 per octave)
     const mv_u64x2 i = mv_shl_u64x2(mv_sub_u64x2(mv_shr_u64x2(mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[0])), 47), mv_k_u64x2(k_u64x2[7])), 2);
     // tanh c = T + Tl and 1 - tanh^2 c = A + Al at the midpoint c of the interval
-    const mv_f64x2 T = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u));
-    const mv_f64x2 Tl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows + 1, mv_trunc_u64x2(i), 2044u));
-    const mv_f64x2 A = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows + 2, mv_trunc_u64x2(i), 2044u));
-    const mv_f64x2 Al = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_tanh_rows + 3, mv_trunc_u64x2(i), 2044u));
+    const mv_f64x2 T = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 0));
+    const mv_f64x2 Tl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 1));
+    const mv_f64x2 A = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 2));
+    const mv_f64x2 Al = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_tanh_rows, mv_trunc_u64x2(i), 2044u, 3));
 
     // r = x - c, exact, |r| <= 1/32 (c: x with its low 47 bits set to 100...0)
     const mv_u64x2 s = mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[6]));
@@ -1745,10 +1745,10 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_tanh_cr_x4(mathri_f64x4 x) {
     // tanh x for |x| >= 1/16: row i of the interval of |x| (32 per octave)
     const mv_u64x4 i = mv_shl_u64x4(mv_sub_u64x4(mv_shr_u64x4(mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0])), 47), mv_k_u64x4(k_u64x4[6])), 2);
     // tanh c = T + Tl and 1 - tanh^2 c = A + Al at the midpoint c of the interval
-    const mv_f64x4 T = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u));
-    const mv_f64x4 Tl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows + 1, mv_trunc_u64x4(i), 2044u));
-    const mv_f64x4 A = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows + 2, mv_trunc_u64x4(i), 2044u));
-    const mv_f64x4 Al = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows + 3, mv_trunc_u64x4(i), 2044u));
+    const mv_f64x4 T = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 0));
+    const mv_f64x4 Tl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 1));
+    const mv_f64x4 A = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 2));
+    const mv_f64x4 Al = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 3));
 
     // r = x - c, exact, |r| <= 1/32 (c: x with its low 47 bits set to 100...0)
     const mv_u64x4 s = mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[5]));
@@ -1935,10 +1935,10 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_tanh_cr_x4(mathri_f64x4 x) {
     // tanh x for |x| >= 1/16: row i of the interval of |x| (32 per octave)
     const mv_u64x4 i = mv_shl_u64x4(mv_sub_u64x4(mv_shr_u64x4(mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0])), 47), mv_k_u64x4(k_u64x4[7])), 2);
     // tanh c = T + Tl and 1 - tanh^2 c = A + Al at the midpoint c of the interval
-    const mv_f64x4 T = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u));
-    const mv_f64x4 Tl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows + 1, mv_trunc_u64x4(i), 2044u));
-    const mv_f64x4 A = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows + 2, mv_trunc_u64x4(i), 2044u));
-    const mv_f64x4 Al = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_tanh_rows + 3, mv_trunc_u64x4(i), 2044u));
+    const mv_f64x4 T = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 0));
+    const mv_f64x4 Tl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 1));
+    const mv_f64x4 A = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 2));
+    const mv_f64x4 Al = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_tanh_rows, mv_trunc_u64x4(i), 2044u, 3));
 
     // r = x - c, exact, |r| <= 1/32 (c: x with its low 47 bits set to 100...0)
     const mv_u64x4 s = mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[6]));
@@ -2127,10 +2127,10 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_tanh_cr_x8(mathri_f64x8 x) {
     // tanh x for |x| >= 1/16: row i of the interval of |x| (32 per octave)
     const mv_u64x8 i = mv_shl_u64x8(mv_sub_u64x8(mv_shr_u64x8(mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0])), 47), mv_k_u64x8(k_u64x8[6])), 2);
     // tanh c = T + Tl and 1 - tanh^2 c = A + Al at the midpoint c of the interval
-    const mv_f64x8 T = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u));
-    const mv_f64x8 Tl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows + 1, mv_trunc_u64x8(i), 2044u));
-    const mv_f64x8 A = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows + 2, mv_trunc_u64x8(i), 2044u));
-    const mv_f64x8 Al = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows + 3, mv_trunc_u64x8(i), 2044u));
+    const mv_f64x8 T = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 0));
+    const mv_f64x8 Tl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 1));
+    const mv_f64x8 A = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 2));
+    const mv_f64x8 Al = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 3));
 
     // r = x - c, exact, |r| <= 1/32 (c: x with its low 47 bits set to 100...0)
     const mv_u64x8 s = mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[5]));
@@ -2317,10 +2317,10 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_tanh_cr_x8(mathri_f64x8 x) {
     // tanh x for |x| >= 1/16: row i of the interval of |x| (32 per octave)
     const mv_u64x8 i = mv_shl_u64x8(mv_sub_u64x8(mv_shr_u64x8(mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0])), 47), mv_k_u64x8(k_u64x8[7])), 2);
     // tanh c = T + Tl and 1 - tanh^2 c = A + Al at the midpoint c of the interval
-    const mv_f64x8 T = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u));
-    const mv_f64x8 Tl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows + 1, mv_trunc_u64x8(i), 2044u));
-    const mv_f64x8 A = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows + 2, mv_trunc_u64x8(i), 2044u));
-    const mv_f64x8 Al = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tanh_rows + 3, mv_trunc_u64x8(i), 2044u));
+    const mv_f64x8 T = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 0));
+    const mv_f64x8 Tl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 1));
+    const mv_f64x8 A = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 2));
+    const mv_f64x8 Al = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_tanh_rows, mv_trunc_u64x8(i), 2044u, 3));
 
     // r = x - c, exact, |r| <= 1/32 (c: x with its low 47 bits set to 100...0)
     const mv_u64x8 s = mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[6]));

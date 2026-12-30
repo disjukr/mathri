@@ -301,10 +301,10 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_k0ef_p0_x4(mathri_f32x4 x) {
         // x < 32: a polynomial about the centre of the row that the top bits of x give
         const mv_f64x4 xr = a;
         const mv_u32x4 r = mv_shl_u32x4(mv_sub_u32x4(mv_trunc_u64x4(mv_shr_u64x4(mv_bits_f64x4(xr), 49)), mv_k_u32x4(k_u32x4[4])), 3);
-        const mv_f64x4 z_1 = mv_sub_f64x4(xr, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows, r, 504u)));
+        const mv_f64x4 z_1 = mv_sub_f64x4(xr, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 0)));
         const mv_f64x4 z2_1 = mv_mul_f64x4(z_1, z_1);
         const mv_f64x4 z4 = mv_mul_f64x4(z2_1, z2_1);
-        v10 = mv_fma_f64x4(z4, mv_fma_f64x4(z2_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 7, r, 504u)), mv_fma_f64x4(z_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 6, r, 504u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 5, r, 504u)))), mv_fma_f64x4(z2_1, mv_fma_f64x4(z_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 4, r, 504u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 3, r, 504u))), mv_fma_f64x4(z_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 2, r, 504u)), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 1, r, 504u)))));
+        v10 = mv_fma_f64x4(z4, mv_fma_f64x4(z2_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 7)), mv_fma_f64x4(z_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 6)), mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 5)))), mv_fma_f64x4(z2_1, mv_fma_f64x4(z_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 4)), mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 3))), mv_fma_f64x4(z_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 2)), mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 1)))));
       }
       if (mv_any_mx4(v9)) {
         // x >= 32: a polynomial in t = 1/x, over sqrt(x)
@@ -411,10 +411,10 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_k0ef_p0_x4(mathri_f32x4 x) {
         // x < 32: a polynomial about the centre of the row that the top bits of x give
         const mv_f64x4 xr = a;
         const mv_u32x4 r = mv_shl_u32x4(mv_sub_u32x4(mv_trunc_u64x4(mv_shr_u64x4(mv_bits_f64x4(xr), 49)), mv_k_u32x4(k_u32x4[4])), 3);
-        const mv_f64x4 z_1 = mv_sub_f64x4(xr, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows, r, 504u)));
+        const mv_f64x4 z_1 = mv_sub_f64x4(xr, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 0)));
         const mv_f64x4 z2_1 = mv_mul_f64x4(z_1, z_1);
         const mv_f64x4 z4 = mv_mul_f64x4(z2_1, z2_1);
-        v10 = mv_add_f64x4(mv_mul_f64x4(z4, mv_add_f64x4(mv_mul_f64x4(z2_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 7, r, 504u))), mv_add_f64x4(mv_mul_f64x4(z_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 6, r, 504u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 5, r, 504u))))), mv_add_f64x4(mv_mul_f64x4(z2_1, mv_add_f64x4(mv_mul_f64x4(z_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 4, r, 504u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 3, r, 504u)))), mv_add_f64x4(mv_mul_f64x4(z_1, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 2, r, 504u))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_k0f_rows + 1, r, 504u)))));
+        v10 = mv_add_f64x4(mv_mul_f64x4(z4, mv_add_f64x4(mv_mul_f64x4(z2_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 7))), mv_add_f64x4(mv_mul_f64x4(z_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 6))), mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 5))))), mv_add_f64x4(mv_mul_f64x4(z2_1, mv_add_f64x4(mv_mul_f64x4(z_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 4))), mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 3)))), mv_add_f64x4(mv_mul_f64x4(z_1, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 2))), mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_k0f_rows, r, 504u, 1)))));
       }
       if (mv_any_mx4(v9)) {
         // x >= 32: a polynomial in t = 1/x, over sqrt(x)
@@ -524,10 +524,10 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_k0ef_p0_x8(mathri_f32x8 x) {
         // x < 32: a polynomial about the centre of the row that the top bits of x give
         const mv_f64x8 xr = a;
         const mv_u32x8 r = mv_shl_u32x8(mv_sub_u32x8(mv_trunc_u64x8(mv_shr_u64x8(mv_bits_f64x8(xr), 49)), mv_k_u32x8(k_u32x8[4])), 3);
-        const mv_f64x8 z_1 = mv_sub_f64x8(xr, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows, r, 504u)));
+        const mv_f64x8 z_1 = mv_sub_f64x8(xr, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 0)));
         const mv_f64x8 z2_1 = mv_mul_f64x8(z_1, z_1);
         const mv_f64x8 z4 = mv_mul_f64x8(z2_1, z2_1);
-        v10 = mv_fma_f64x8(z4, mv_fma_f64x8(z2_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 7, r, 504u)), mv_fma_f64x8(z_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 6, r, 504u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 5, r, 504u)))), mv_fma_f64x8(z2_1, mv_fma_f64x8(z_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 4, r, 504u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 3, r, 504u))), mv_fma_f64x8(z_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 2, r, 504u)), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 1, r, 504u)))));
+        v10 = mv_fma_f64x8(z4, mv_fma_f64x8(z2_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 7)), mv_fma_f64x8(z_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 6)), mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 5)))), mv_fma_f64x8(z2_1, mv_fma_f64x8(z_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 4)), mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 3))), mv_fma_f64x8(z_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 2)), mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 1)))));
       }
       if (mv_any_mx8(v9)) {
         // x >= 32: a polynomial in t = 1/x, over sqrt(x)
@@ -634,10 +634,10 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_k0ef_p0_x8(mathri_f32x8 x) {
         // x < 32: a polynomial about the centre of the row that the top bits of x give
         const mv_f64x8 xr = a;
         const mv_u32x8 r = mv_shl_u32x8(mv_sub_u32x8(mv_trunc_u64x8(mv_shr_u64x8(mv_bits_f64x8(xr), 49)), mv_k_u32x8(k_u32x8[4])), 3);
-        const mv_f64x8 z_1 = mv_sub_f64x8(xr, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows, r, 504u)));
+        const mv_f64x8 z_1 = mv_sub_f64x8(xr, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 0)));
         const mv_f64x8 z2_1 = mv_mul_f64x8(z_1, z_1);
         const mv_f64x8 z4 = mv_mul_f64x8(z2_1, z2_1);
-        v10 = mv_add_f64x8(mv_mul_f64x8(z4, mv_add_f64x8(mv_mul_f64x8(z2_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 7, r, 504u))), mv_add_f64x8(mv_mul_f64x8(z_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 6, r, 504u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 5, r, 504u))))), mv_add_f64x8(mv_mul_f64x8(z2_1, mv_add_f64x8(mv_mul_f64x8(z_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 4, r, 504u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 3, r, 504u)))), mv_add_f64x8(mv_mul_f64x8(z_1, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 2, r, 504u))), mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_k0f_rows + 1, r, 504u)))));
+        v10 = mv_add_f64x8(mv_mul_f64x8(z4, mv_add_f64x8(mv_mul_f64x8(z2_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 7))), mv_add_f64x8(mv_mul_f64x8(z_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 6))), mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 5))))), mv_add_f64x8(mv_mul_f64x8(z2_1, mv_add_f64x8(mv_mul_f64x8(z_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 4))), mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 3)))), mv_add_f64x8(mv_mul_f64x8(z_1, mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 2))), mv_ofbits_u64x8(mv_row8_u64x8(mathri_tab_k0f_rows, r, 504u, 1)))));
       }
       if (mv_any_mx8(v9)) {
         // x >= 32: a polynomial in t = 1/x, over sqrt(x)
@@ -748,10 +748,10 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_k0ef_p0_x16(mathri_f32x16 x) {
         // x < 32: a polynomial about the centre of the row that the top bits of x give
         const mv_f64x16 xr = a;
         const mv_u32x16 r = mv_shl_u32x16(mv_sub_u32x16(mv_trunc_u64x16(mv_shr_u64x16(mv_bits_f64x16(xr), 49)), mv_k_u32x16(k_u32x16[4])), 3);
-        const mv_f64x16 z_1 = mv_sub_f64x16(xr, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows, r, 504u)));
+        const mv_f64x16 z_1 = mv_sub_f64x16(xr, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 0)));
         const mv_f64x16 z2_1 = mv_mul_f64x16(z_1, z_1);
         const mv_f64x16 z4 = mv_mul_f64x16(z2_1, z2_1);
-        v10 = mv_fma_f64x16(z4, mv_fma_f64x16(z2_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 7, r, 504u)), mv_fma_f64x16(z_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 6, r, 504u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 5, r, 504u)))), mv_fma_f64x16(z2_1, mv_fma_f64x16(z_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 4, r, 504u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 3, r, 504u))), mv_fma_f64x16(z_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 2, r, 504u)), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 1, r, 504u)))));
+        v10 = mv_fma_f64x16(z4, mv_fma_f64x16(z2_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 7)), mv_fma_f64x16(z_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 6)), mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 5)))), mv_fma_f64x16(z2_1, mv_fma_f64x16(z_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 4)), mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 3))), mv_fma_f64x16(z_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 2)), mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 1)))));
       }
       if (mv_any_mx16(v9)) {
         // x >= 32: a polynomial in t = 1/x, over sqrt(x)
@@ -858,10 +858,10 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_k0ef_p0_x16(mathri_f32x16 x) {
         // x < 32: a polynomial about the centre of the row that the top bits of x give
         const mv_f64x16 xr = a;
         const mv_u32x16 r = mv_shl_u32x16(mv_sub_u32x16(mv_trunc_u64x16(mv_shr_u64x16(mv_bits_f64x16(xr), 49)), mv_k_u32x16(k_u32x16[4])), 3);
-        const mv_f64x16 z_1 = mv_sub_f64x16(xr, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows, r, 504u)));
+        const mv_f64x16 z_1 = mv_sub_f64x16(xr, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 0)));
         const mv_f64x16 z2_1 = mv_mul_f64x16(z_1, z_1);
         const mv_f64x16 z4 = mv_mul_f64x16(z2_1, z2_1);
-        v10 = mv_add_f64x16(mv_mul_f64x16(z4, mv_add_f64x16(mv_mul_f64x16(z2_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 7, r, 504u))), mv_add_f64x16(mv_mul_f64x16(z_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 6, r, 504u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 5, r, 504u))))), mv_add_f64x16(mv_mul_f64x16(z2_1, mv_add_f64x16(mv_mul_f64x16(z_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 4, r, 504u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 3, r, 504u)))), mv_add_f64x16(mv_mul_f64x16(z_1, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 2, r, 504u))), mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_k0f_rows + 1, r, 504u)))));
+        v10 = mv_add_f64x16(mv_mul_f64x16(z4, mv_add_f64x16(mv_mul_f64x16(z2_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 7))), mv_add_f64x16(mv_mul_f64x16(z_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 6))), mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 5))))), mv_add_f64x16(mv_mul_f64x16(z2_1, mv_add_f64x16(mv_mul_f64x16(z_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 4))), mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 3)))), mv_add_f64x16(mv_mul_f64x16(z_1, mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 2))), mv_ofbits_u64x16(mv_row8_u64x16(mathri_tab_k0f_rows, r, 504u, 1)))));
       }
       if (mv_any_mx16(v9)) {
         // x >= 32: a polynomial in t = 1/x, over sqrt(x)

@@ -15,18 +15,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_beta_row_x4_r mat
   const mv_f64x4 zs = z;
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
-  const mv_f64x4 c1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows, r, 2032u));
-  const mv_f64x4 c1l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 1, r, 2032u));
-  const mv_f64x4 k0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 2, r, 2032u));
-  const mv_f64x4 k1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 3, r, 2032u));
-  const mv_f64x4 k2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 4, r, 2032u));
-  const mv_f64x4 k3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 5, r, 2032u));
-  const mv_f64x4 k4 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 6, r, 2032u));
-  const mv_f64x4 k5 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 7, r, 2032u));
-  const mv_f64x4 k6 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 8, r, 2032u));
-  const mv_f64x4 k7 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 9, r, 2032u));
-  const mv_f64x4 h0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 10, rp, 2032u));
-  const mv_f64x4 h1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 11, rp, 2032u));
+  const mv_f64x4 c1h = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 0));
+  const mv_f64x4 c1l = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 1));
+  const mv_f64x4 k0 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 2));
+  const mv_f64x4 k1 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 3));
+  const mv_f64x4 k2 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 4));
+  const mv_f64x4 k3 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 5));
+  const mv_f64x4 k4 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 6));
+  const mv_f64x4 k5 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 7));
+  const mv_f64x4 k6 = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_beta_rows + 8, r, 2032u, 0));
+  const mv_f64x4 k7 = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_beta_rows + 8, r, 2032u, 1));
+  const mv_f64x4 h0 = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_beta_rows + 8, rp, 2032u, 2));
+  const mv_f64x4 h1 = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_beta_rows + 8, rp, 2032u, 3));
   const mv_f64x4 z_1 = z;
   const mv_f64x4 zs_1 = zs;
   const mv_f64x4 v0 = mv_mul_f64x4(z_1, z_1);
@@ -47,8 +47,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_beta_row_x4_r mat
   const mv_f64x4 v15 = mv_add_f64x4(v11, v14);
   const mv_f64x4 v16 = mv_add_f64x4(v13, v15);
   const mv_f64x4 t = mv_fma_f64x4(v2, v9, v16);
-  const mv_f64x4 k0_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows + 2, r, 2032u));
-  const mv_f64x4 D = mv_fma_f64x4(mv_add_f64x4(k0_1, k0_1), z, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_beta_rows, r, 2032u)));
+  const mv_f64x4 k0_1 = mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 2));
+  const mv_f64x4 D = mv_fma_f64x4(mv_add_f64x4(k0_1, k0_1), z, mv_ofbits_u64x4(mv_row8_u64x4(mathri_tab_beta_rows, r, 2032u, 0)));
   const mv_f64x4 S = mv_add_f64x4(s, t);
   const mv_f64x4 B = mv_sub_f64x4(S, s);
   const mv_f64x4 l = mv_add_f64x4(mv_sub_f64x4(s, mv_sub_f64x4(S, B)), mv_sub_f64x4(t, B));

@@ -236,10 +236,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_p2_short_ke
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x2 j = mv_shl_u32x2(i, 2);
-  const mv_f64x2 s = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x2 c = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x2 s = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x2 sl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x2 c = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x2 cl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = rh - kf*P2; r + sn ~ sin r, and q ~ (cos r - 1)/r^2.
   const mv_f64x2 r = mv_fma_f64x2(kf_, mv_k_f64x2(k_f64x2[6]), rh);
   const mv_f64x2 z = mv_mul_f64x2(r, r);
@@ -329,10 +329,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_p2_nfs_kern
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x2 j = mv_shl_u32x2(i, 2);
-  const mv_f64x2 s = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x2 c = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x2 s = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x2 sl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x2 c = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x2 cl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
   const mv_f64x2 w = mv_mul_f64x2(kf_, mv_k_f64x2(k_f64x2[7]));
   const mv_f64x2 r = mv_sub_f64x2(rh, w);
@@ -429,10 +429,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_p2_short_ke
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x4 j = mv_shl_u32x4(i, 2);
-  const mv_f64x4 s = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x4 c = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x4 s = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x4 sl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x4 c = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x4 cl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = rh - kf*P2; r + sn ~ sin r, and q ~ (cos r - 1)/r^2.
   const mv_f64x4 r = mv_fma_f64x4(kf_, mv_k_f64x4(k_f64x4[6]), rh);
   const mv_f64x4 z = mv_mul_f64x4(r, r);
@@ -522,10 +522,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_p2_nfs_kern
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x4 j = mv_shl_u32x4(i, 2);
-  const mv_f64x4 s = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x4 c = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x4 s = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x4 sl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x4 c = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x4 cl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
   const mv_f64x4 w = mv_mul_f64x4(kf_, mv_k_f64x4(k_f64x4[7]));
   const mv_f64x4 r = mv_sub_f64x4(rh, w);
@@ -622,10 +622,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_tan_p2_short_ke
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x8 j = mv_shl_u32x8(i, 2);
-  const mv_f64x8 s = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x8 s = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x8 sl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x8 c = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x8 cl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = rh - kf*P2; r + sn ~ sin r, and q ~ (cos r - 1)/r^2.
   const mv_f64x8 r = mv_fma_f64x8(kf_, mv_k_f64x8(k_f64x8[6]), rh);
   const mv_f64x8 z = mv_mul_f64x8(r, r);
@@ -715,10 +715,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_tan_p2_nfs_kern
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x8 j = mv_shl_u32x8(i, 2);
-  const mv_f64x8 s = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x8 s = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x8 sl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x8 c = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x8 cl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
   const mv_f64x8 w = mv_mul_f64x8(kf_, mv_k_f64x8(k_f64x8[7]));
   const mv_f64x8 r = mv_sub_f64x8(rh, w);

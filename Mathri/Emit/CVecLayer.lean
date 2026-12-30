@@ -87,6 +87,58 @@ def xf (e : E) (R : Nat) : String :=
   match e with | .f32 => b | .f64 => b ++ "d" | _ => xi R
 def xs (e : E) : String := match e with | .f32 => "ps" | .f64 => "pd" | .u32 => "epi32" | .u64 => "epi64"
 
+/-- Entry `k` of a table's row on the 64-bit lanes of a register of `R` bytes, for x86 (`mr_rowW_R(t, i, m, k)`
+is `t[(i[j] & m) + k]`, `k < W`), where the program reads most of the `W` entries: each lane's row is loaded
+as one vector, and the rows are transposed. The calls for the entries of one row share all of this (the
+operations are pure, so a compiler computes them once), which is a load and at most three shuffles an entry
+on AVX-512, where lane by lane it takes eight loads and seven. -/
+def rowOps (R : Nat) : String :=
+  let sg (W ir : String) (body : String) := s!"MV_INLINE mr_u64_{R} mr_row{W}_{R}(const uint64_t *t, {ir} i, uint32_t m, int k) \{
+  const mr_u32_{if R = 64 then 32 else 16} j = i & m;
+{body}}
+"
+  let q (x : String) := s!"_mm_loadu_si128((const __m128i *)(t + {x}))"
+  let y (x : String) := s!"_mm256_loadu_si256((const __m256i *)(t + {x}))"
+  let z (x : String) := s!"_mm512_loadu_si512((const void *)(t + {x}))"
+  if R = 64 then
+    let ir := "mr_u32_32"
+    let q4 (a b c d : Nat) := s!"_mm512_inserti64x2(_mm512_inserti64x2(_mm512_inserti64x2(_mm512_castsi128_si512(\
+{q s!"j[{a}]"}), {q s!"j[{b}]"}, 1), {q s!"j[{c}]"}, 2), {q s!"j[{d}]"}, 3)"
+    let y2 (a b : Nat) := s!"_mm512_inserti64x4(_mm512_castsi256_si512({y s!"j[{a}]"}), {y s!"j[{b}]"}, 1)"
+    let un (c a b : String) := s!"{c} ? _mm512_unpackhi_epi64({a}, {b}) : _mm512_unpacklo_epi64({a}, {b})"
+    sg "2" ir s!"  const __m512i a = {q4 0 2 4 6};
+  const __m512i b = {q4 1 3 5 7};
+  return (mr_u64_64)({un "k" "a" "b"});
+" ++
+    sg "4" ir s!"  const __m512i r0 = {y2 0 4}, r1 = {y2 1 5};
+  const __m512i r2 = {y2 2 6}, r3 = {y2 3 7};
+  const __m512i a = {un "(k & 1)" "r0" "r1"};
+  const __m512i b = {un "(k & 1)" "r2" "r3"};
+  return (mr_u64_64)(k & 2 ? _mm512_permutex2var_epi64(a, _mm512_setr_epi64(2, 3, 10, 11, 6, 7, 14, 15), b)
+      : _mm512_permutex2var_epi64(a, _mm512_setr_epi64(0, 1, 8, 9, 4, 5, 12, 13), b));
+" ++
+    sg "8" ir (String.join ((List.range 4).map fun n =>
+        let (a, b) := (z s!"j[{2 * n}]", z s!"j[{2 * n + 1}]")
+        s!"  const __m512i a{n} = {un "(k & 1)" a b};\n") ++
+      "  const __m512i b0 = k & 2 ? _mm512_shuffle_i64x2(a0, a1, 0xdd) : _mm512_shuffle_i64x2(a0, a1, 0x88);
+  const __m512i b1 = k & 2 ? _mm512_shuffle_i64x2(a2, a3, 0xdd) : _mm512_shuffle_i64x2(a2, a3, 0x88);
+  return (mr_u64_64)(k & 4 ? _mm512_shuffle_i64x2(b0, b1, 0xdd) : _mm512_shuffle_i64x2(b0, b1, 0x88));
+")
+  else if R = 32 then
+    let ir := "mr_u32_16"
+    let q2 (a b : Nat) := s!"_mm256_inserti128_si256(_mm256_castsi128_si256({q s!"j[{a}]"}), {q s!"j[{b}]"}, 1)"
+    let un (c a b : String) := s!"{c} ? _mm256_unpackhi_epi64({a}, {b}) : _mm256_unpacklo_epi64({a}, {b})"
+    sg "2" ir s!"  const __m256i a = {q2 0 2}, b = {q2 1 3};
+  return (mr_u64_32)({un "k" "a" "b"});
+" ++
+    sg "4" ir s!"  const __m256i a = {un "(k & 1)" (y "j[0]") (y "j[1]")};
+  const __m256i b = {un "(k & 1)" (y "j[2]") (y "j[3]")};
+  return (mr_u64_32)(k & 2 ? _mm256_permute2x128_si256(a, b, 0x31) : _mm256_permute2x128_si256(a, b, 0x20));
+" ++
+    "MV_INLINE mr_u64_32 mr_row8_32(const uint64_t *t, mr_u32_16 i, uint32_t m, int k) { return mr_row4_32(t + (k & 4), i, m, k & 3); }\n"
+  else ""
+
+
 /-- The register-level operations of x86 on registers of `R` bytes. -/
 def x86Regs (isa : Isa) (R : Nat) : String := Id.run do
   let p := xp R
@@ -237,6 +289,7 @@ def x86Regs (isa : Isa) (R : Nat) : String := Id.run do
   let g64 := if R = 64 then s!"_mm512_i32gather_epi64(({hI})(i & m), (const void *)t, 8)"
     else s!"{p}i32gather_epi64((const long long *)t, ({hI})(i & m), 8)"
   o := o ++ s!"{fn} {u64} mr_hwgather64_{R}(const uint64_t *t, {uh} i, uint32_t m) \{ return ({u64}){g64}; }\n"
+  o := o ++ rowOps R
   let _ := hp
   -- the halves of a register of 32-bit lanes
   if R ≥ 32 then
@@ -465,6 +518,11 @@ def typeLevel (isa : Isa) (L : Nat) : String := Id.run do
   {perReg (vt .u64 L) P64 fun j => s!"mv_lgather_u64_{R64}x{L}(t, {lanes32 j "i"}, m)"}
 }
 "
+  -- entry k of a row whose entries are read together (`rowOps`): on x86 from 4 lanes on
+  for W in [2, 4, 8] do
+    if isa.x86 && R64 ≥ 32 then
+      o := o ++ s!"{fn} {vt .u64 L} mv_row{W}_u64x{L}(const uint64_t *t, {vt .u32 L} i, uint32_t m, int k) \{ {perReg (vt .u64 L) P64 fun j => s!"mr_row{W}_{R64}(t, {lanes32 j "i"}, m, k)"} }\n"
+    else o := o ++ s!"#define mv_row{W}_u64x{L}(t, i, m, k) mv_gather_u64x{L}((t) + (k), i, m)\n"
   -- masks, comparisons, blends, lane tests
   let md := s!"mv_mdx{L}"
   if isa.kmask then

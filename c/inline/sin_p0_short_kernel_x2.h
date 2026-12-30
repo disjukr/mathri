@@ -11,10 +11,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p0_short_ke
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
   const mv_u32x2 j = mv_shl_u32x2(i, 2);
-  const mv_f64x2 s = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x2 sl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x2 c = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x2 s = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x2 sl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x2 c = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x2 cl = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 3));
   // r = RN(rh - kf*P2), kf*P2 exact; sn holds its rounding error, kf*P3 and sin r - r.
   const mv_f64x2 p2 = mv_mul_f64x2(kf_, mv_k_f64x2(k_f64x2[6]));
   const mv_f64x2 r = mv_sub_f64x2(rh, p2);

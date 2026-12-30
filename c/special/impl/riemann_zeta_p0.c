@@ -756,7 +756,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_riemann_zeta_p0_x2(mathri_f64x2 x) {
       const mv_u32x2 r1 = r_1;
       const mv_f64x2 h2 = h1_1;
       // dh + dl = la*h - 4.
-      const mv_f64x2 la = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_riemann_zeta + 1, r1, 4094u));
+      const mv_f64x2 la = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_riemann_zeta, r1, 4094u, 1));
       const mv_f64x2 z_2 = h2;
       const mv_f64x2 v77 = mv_mul_f64x2(z_2, la);
       const mv_f64x2 v78 = mv_fma_f64x2(z_2, la, mv_neg_f64x2(v77));
@@ -803,7 +803,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_riemann_zeta_p0_x2(mathri_f64x2 x) {
       const mv_f64x2 w_1 = mv_add_f64x2(v86, v90);
       // One rounding, then the scale, which may overflow.
       const mv_f64x2 R = mv_add_f64x2(v, w_1);
-      const mv_f64x2 back = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_riemann_zeta, r_1, 4094u));
+      const mv_f64x2 back = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_riemann_zeta, r_1, 4094u, 0));
       const mv_f64x2 rn = mv_neg_f64x2(mv_mul_f64x2(mv_neg_f64x2(R), back));
       const mv_f64x2 rp = mv_mul_f64x2(R, back);
       const mv_mdx2 v92 = mv_lt_f64x2(R, mv_k_f64x2(k_f64x2[10]));
@@ -1043,7 +1043,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_riemann_zeta_p0_x2(mathri_f64x2 x) {
       const mv_u32x2 r1 = r_1;
       const mv_f64x2 h2 = h1_1;
       // dh + dl = la*h - 4.
-      const mv_f64x2 la = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_riemann_zeta + 1, r1, 4094u));
+      const mv_f64x2 la = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_riemann_zeta, r1, 4094u, 1));
       const mv_f64x2 z_2 = h2;
       const mv_f64x2 v116 = mv_mul_f64x2(z_2, la);
       const mv_f64x2 v117 = mathri_two_prod_err_x2(z_2, la, v116, v8);
@@ -1092,7 +1092,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_riemann_zeta_p0_x2(mathri_f64x2 x) {
       const mv_f64x2 w_1 = mv_add_f64x2(v126, v132);
       // One rounding, then the scale, which may overflow.
       const mv_f64x2 R = mv_add_f64x2(v, w_1);
-      const mv_f64x2 back = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_riemann_zeta, r_1, 4094u));
+      const mv_f64x2 back = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_riemann_zeta, r_1, 4094u, 0));
       const mv_f64x2 rn = mv_neg_f64x2(mv_mul_f64x2(mv_neg_f64x2(R), back));
       const mv_f64x2 rp = mv_mul_f64x2(R, back);
       const mv_mdx2 v136 = mv_lt_f64x2(R, mv_k_f64x2(k_f64x2[10]));
@@ -1301,7 +1301,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
       const mv_u32x4 r1 = r_1;
       const mv_f64x4 h2 = h1_1;
       // dh + dl = la*h - 4.
-      const mv_f64x4 la = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_riemann_zeta + 1, r1, 4094u));
+      const mv_f64x4 la = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_riemann_zeta, r1, 4094u, 1));
       const mv_f64x4 z_2 = h2;
       const mv_f64x4 v77 = mv_mul_f64x4(z_2, la);
       const mv_f64x4 v78 = mv_fma_f64x4(z_2, la, mv_neg_f64x4(v77));
@@ -1348,7 +1348,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
       const mv_f64x4 w_1 = mv_add_f64x4(v86, v90);
       // One rounding, then the scale, which may overflow.
       const mv_f64x4 R = mv_add_f64x4(v, w_1);
-      const mv_f64x4 back = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_riemann_zeta, r_1, 4094u));
+      const mv_f64x4 back = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_riemann_zeta, r_1, 4094u, 0));
       const mv_f64x4 rn = mv_neg_f64x4(mv_mul_f64x4(mv_neg_f64x4(R), back));
       const mv_f64x4 rp = mv_mul_f64x4(R, back);
       const mv_mdx4 v92 = mv_lt_f64x4(R, mv_k_f64x4(k_f64x4[10]));
@@ -1576,7 +1576,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
       const mv_u32x4 r1 = r_1;
       const mv_f64x4 h2 = h1_1;
       // dh + dl = la*h - 4.
-      const mv_f64x4 la = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_riemann_zeta + 1, r1, 4094u));
+      const mv_f64x4 la = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_riemann_zeta, r1, 4094u, 1));
       const mv_f64x4 z_2 = h2;
       const mv_f64x4 v116 = mv_mul_f64x4(z_2, la);
       const mv_f64x4 v117 = mathri_two_prod_err_x4(z_2, la, v116, v8);
@@ -1625,7 +1625,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
       const mv_f64x4 w_1 = mv_add_f64x4(v126, v132);
       // One rounding, then the scale, which may overflow.
       const mv_f64x4 R = mv_add_f64x4(v, w_1);
-      const mv_f64x4 back = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_riemann_zeta, r_1, 4094u));
+      const mv_f64x4 back = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_riemann_zeta, r_1, 4094u, 0));
       const mv_f64x4 rn = mv_neg_f64x4(mv_mul_f64x4(mv_neg_f64x4(R), back));
       const mv_f64x4 rp = mv_mul_f64x4(R, back);
       const mv_mdx4 v136 = mv_lt_f64x4(R, mv_k_f64x4(k_f64x4[10]));
@@ -1823,7 +1823,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
       const mv_u32x8 r1 = r_1;
       const mv_f64x8 h2 = h1_1;
       // dh + dl = la*h - 4.
-      const mv_f64x8 la = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_riemann_zeta + 1, r1, 4094u));
+      const mv_f64x8 la = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_riemann_zeta, r1, 4094u, 1));
       const mv_f64x8 z_2 = h2;
       const mv_f64x8 v77 = mv_mul_f64x8(z_2, la);
       const mv_f64x8 v78 = mv_fma_f64x8(z_2, la, mv_neg_f64x8(v77));
@@ -1870,7 +1870,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
       const mv_f64x8 w_1 = mv_add_f64x8(v86, v90);
       // One rounding, then the scale, which may overflow.
       const mv_f64x8 R = mv_add_f64x8(v, w_1);
-      const mv_f64x8 back = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_riemann_zeta, r_1, 4094u));
+      const mv_f64x8 back = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_riemann_zeta, r_1, 4094u, 0));
       const mv_f64x8 rn = mv_neg_f64x8(mv_mul_f64x8(mv_neg_f64x8(R), back));
       const mv_f64x8 rp = mv_mul_f64x8(R, back);
       const mv_mdx8 v92 = mv_lt_f64x8(R, mv_k_f64x8(k_f64x8[10]));
@@ -2098,7 +2098,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
       const mv_u32x8 r1 = r_1;
       const mv_f64x8 h2 = h1_1;
       // dh + dl = la*h - 4.
-      const mv_f64x8 la = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_riemann_zeta + 1, r1, 4094u));
+      const mv_f64x8 la = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_riemann_zeta, r1, 4094u, 1));
       const mv_f64x8 z_2 = h2;
       const mv_f64x8 v116 = mv_mul_f64x8(z_2, la);
       const mv_f64x8 v117 = mathri_two_prod_err_x8(z_2, la, v116, v8);
@@ -2147,7 +2147,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
       const mv_f64x8 w_1 = mv_add_f64x8(v126, v132);
       // One rounding, then the scale, which may overflow.
       const mv_f64x8 R = mv_add_f64x8(v, w_1);
-      const mv_f64x8 back = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_riemann_zeta, r_1, 4094u));
+      const mv_f64x8 back = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_riemann_zeta, r_1, 4094u, 0));
       const mv_f64x8 rn = mv_neg_f64x8(mv_mul_f64x8(mv_neg_f64x8(R), back));
       const mv_f64x8 rp = mv_mul_f64x8(R, back);
       const mv_mdx8 v136 = mv_lt_f64x8(R, mv_k_f64x8(k_f64x8[10]));

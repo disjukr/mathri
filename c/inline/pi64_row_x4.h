@@ -12,10 +12,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_row_x4_r mat
   (void)act;
   // The row of i: sh + sl = sin(i*pi/128) and ph + pl = pi*cos(i*pi/128).
   const mv_u32x4 j = mv_shl_u32x4(i, 2);
-  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinpi_rows, j, 1020u));
-  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinpi_rows + 1, j, 1020u));
-  const mv_f64x4 ph = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinpi_rows + 2, j, 1020u));
-  const mv_f64x4 pl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sinpi_rows + 3, j, 1020u));
+  const mv_f64x4 sh = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sinpi_rows, j, 1020u, 0));
+  const mv_f64x4 sl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sinpi_rows, j, 1020u, 1));
+  const mv_f64x4 ph = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sinpi_rows, j, 1020u, 2));
+  const mv_f64x4 pl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sinpi_rows, j, 1020u, 3));
 
   // s = t^2; c and d: cos(pi*t) = 1 + s*c and sin(pi*t) = pi*t*(1 + s*d).
   const mv_f64x4 s = mv_mul_f64x4(t, t);

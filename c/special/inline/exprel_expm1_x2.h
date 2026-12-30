@@ -28,8 +28,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_exprel_expm1_x2
     // t = 2^(k/512) (high word of the table pair, plus the exponent) and tr its relative
     // tail, k being the low bits of v.
     const mv_u64x2 i = mv_shl_u64x2(mv_and_u64x2(v, mv_k_u64x2(k_u64x2[4])), 1);
-    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i), 1022u), mv_shl_u64x2(v, 43)));
-    const mv_f64x2 tr = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x2(i), 1022u));
+    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_row2_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i), 1022u, 0), mv_shl_u64x2(v, 43)));
+    const mv_f64x2 tr = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i), 1022u, 1));
 
     // q = e^y - 1 + tr*e^y, so that b^x - 1 = (t - 1) + t*q.
     const mv_f64x2 w = mv_mul_f64x2(y, y);

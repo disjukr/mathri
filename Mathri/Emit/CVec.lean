@@ -26,7 +26,7 @@ Every value of type `t` becomes a vector of the layer, `mv_f32xL`, `mv_f64xL`, `
 | `shlv`, `shrv`    | `shlv`, `shrv` by the lanes of the amount, masked unless below the width |
 | `ult`, `eq`, `lt`, `lt64` | `ult`, `eq`, `lt`: a mask (of 64-bit lanes for 64-bit operands) |
 | `zext`, `trunc`, `ext`, `rnd`, `cvt`, `cvt64` | `zext`, `trunc`, `ext`, `rnd`, `cvtf`, `cvtd` |
-| `table`           | `gather`: lane `j` reads entry `i[j] & (len - 1)` of the `static const` array, or entry `(r[j] & m) + k` where that is the index and in the table (`Lower.rows`) (a 64-bit table whose entries fit in 32 bits is stored as 32-bit words and zero-extended) |
+| `table`           | `gather`: lane `j` reads entry `i[j] & (len - 1)` of the `static const` array, or entry `(r[j] & m) + k` where that is the index and in the table (`Lower.rows`) (a 64-bit table whose entries fit in 32 bits is stored as 32-bit words and zero-extended); `rowW`, `W` = 8, 4 or 2, where most of `W` entries side by side of one row are read (`rowPlan`): the same entry, and on x86 from 4 lanes on the lanes' rows loaded as vectors and transposed |
 | `ite`             | both arms where needed, blended by the mask (`sel`)                    |
 | `call`            | a vector function `mathri_NAME_xL`; a `cold` one runs the scalar function per lane, through arrays of lanes (`store`, `load`), in a function `mathri_NAME_lanes_xL` from 4 lanes on |
 | `fail`            | only inside a `cold` function, whose scalar code runs on the lanes that take it alone |
@@ -248,6 +248,86 @@ def laneLoop (L : Nat) (cname : String) (isTup fails : Bool) (rty : String) (xs 
     post := post.push s!"const {← vty L ty} {v} = {← op "load" L ty}({rb});"
   return (pre ++ #["MV_UNROLL", s!"for (int {k} = 0; {k} < {L}; {k}++) \{"] ++ indent body ++ #["}"] ++ post, vs)
 
+/-! A row of a 64-bit table is read by `mv_rowW` (`W` = 8, 4 or 2) where the program reads most of `W`
+entries that lie side by side: `rowPlan` finds them. The entries of one row are those read at one place
+(an arm of a choice is a place of its own) from one start, `ixKey`. -/
+
+/-- An index as a key, the same for the same value: a variable by its number in `ids`, under conversions,
+shifts and masks. -/
+def ixKey {Γ : List Ty} {t : Ty} (ids : List Nat) : Exp Γ t → Option String
+  | .var i => some s!"v{ids.getD (Var.idx i) 0}"
+  | .trunc a => (ixKey ids a).map ("t" ++ ·)
+  | .zext a => (ixKey ids a).map ("z" ++ ·)
+  | .bits64 a => (ixKey ids a).map ("b" ++ ·)
+  | .shl a k => (ixKey ids a).map (s!"l{k}" ++ ·)
+  | .shr a k => (ixKey ids a).map (s!"r{k}" ++ ·)
+  | .and a (.word w) => (ixKey ids a).map (s!"a{w.toNat}" ++ ·)
+  | .note _ a => ixKey ids a
+  | _ => none
+
+/-- What `rowReads` collects: the next number of a variable or place, and for each row (its table, the mask
+of the start, the place and the start) the entries read. -/
+structure Reads where
+  n : Nat := 0
+  rows : Std.HashMap (String × Nat × Nat × String) (List Nat) := {}
+
+/-- Collect the entries of rows that a program reads at the place `at_`; a function it calls is another. -/
+def rowReads {Γ : List Ty} {t : Ty} (at_ : Nat) (ids : List Nat) : Exp Γ t → StateM Reads Unit
+  | .var _ | .f32 _ | .word _ | .f64 _ | .bconst _ | .isRn | .tnil | .fail _ => pure ()
+  | .add a b | .sub a b | .mul a b | .div a b | .xor a b | .and a b | .or a b | .iadd a b | .isub a b
+  | .imul a b | .umulhi a b | .shlv a b | .shrv a b | .ult a b | .eq a b | .lt a b | .lt64 a b
+  | .add64 a b | .sub64 a b | .mul64 a b | .div64 a b | .tcons a b | .flag _ a b => do
+    rowReads at_ ids a; rowReads at_ ids b
+  | .fma a b c | .fma64 a b c => do rowReads at_ ids a; rowReads at_ ids b; rowReads at_ ids c
+  | .neg a | .abs a | .bits a | .ofBits a | .shl a _ | .shr a _ | .zext a | .trunc a | .cvt a | .ext a
+  | .rnd a | .bits64 a | .ofBits64 a | .cvt64 a | .neg64 a | .sqrt a | .sqrt64 a | .opq64 a
+  | .expect a _ | .prim _ a | .note _ a | .call _ _ _ a _ => rowReads at_ ids a
+  | .table nm ws i => do
+    rowReads at_ ids i
+    if let some (r, m, k) := Lower.startOf i then
+      if m + k < ws.length then
+        if let some x := ixKey ids r then
+          modify fun s => { s with rows := s.rows.alter (nm, m, at_, x) fun l => some ((l.getD []).insert k) }
+  | .ite c a b => do
+    rowReads at_ ids c
+    let n ← modifyGet fun s => (s.n, { s with n := s.n + 2 })
+    rowReads n ids a
+    rowReads (n + 1) ids b
+  | .let_ _ e body => do
+    rowReads at_ ids e
+    let i ← match e.bare with
+      | .var i => pure (ids.getD (Var.idx i) 0)
+      | _ => modifyGet fun s => (s.n, { s with n := s.n + 1 })
+    rowReads at_ (i :: ids) body
+  | @Exp.unpack _ ts _ e body _ => do
+    rowReads at_ ids e
+    let n ← modifyGet fun s => (s.n, { s with n := s.n + ts.length })
+    rowReads at_ ((List.range ts.length).map (n + ·) ++ ids) body
+
+/-- The width `W` of the group in which entry `k` is read, of a row with the entries `ks`: the widest whose
+`W` entries lie in the row (of `s`) and are read, but for a quarter of them. -/
+def groupOf (s : Nat) (ks : List Nat) (k : Nat) : Option Nat :=
+  [8, 4, 2].find? fun W =>
+    let b := k - k % W
+    b + W ≤ s && W - W / 4 ≤ (ks.filter fun j => b ≤ j && j < b + W).length
+
+/-- The groups of a program: for a table, the mask of the start and the entry, the width of the group it is
+read in, where that is the same in every row. -/
+def rowPlan {Γ : List Ty} {t : Ty} (e : Exp Γ t) : Std.HashMap (String × Nat × Nat) Nat := Id.run do
+  let (_, r) := (rowReads 0 (List.range Γ.length) e).run { n := Γ.length + 1 }
+  let mut good : Std.HashMap (String × Nat × Nat) Nat := {}
+  let mut bad : Std.HashSet (String × Nat × Nat) := {}
+  for ((nm, m, _, _), ks) in r.rows.toList do
+    -- the entries after a start: the lowest bit of the mask
+    let s := 2 ^ Lower.tz 32 m
+    for k in ks do
+      match groupOf s ks k with
+      | none => bad := bad.insert (nm, m, k)
+      | some W =>
+        if good.getD (nm, m, k) W != W then bad := bad.insert (nm, m, k)
+        good := good.insert (nm, m, k) W
+  return bad.fold (fun g x => g.erase x) good
+
 /-- An expression on vectors of `L` lanes, while the lanes of the mask `act` run (`none`: all of
 them): the statements to run first and the C expressions of its scalar components. Every node is
 an operation of the layer (`layer`), lane by lane the scalar one. -/
@@ -390,8 +470,14 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
       | none => (i, len - 1, 0)
     let (s1, i) ← one' i ns
     let v ← table nm w len vs
-    let v := if k = 0 then v else s!"{v} + {natLit k}"
-    let g := s!"{← op "gather" L (.bv w)}({v}, {i}, {m}u)"
+    let row := (← get).rowW.get? (nm, m, k) |>.filter fun _ => w = 64
+    let k0 := match row with
+      | some W => k - k % W
+      | none => k
+    let v := if k0 = 0 then v else s!"{v} + {natLit k0}"
+    let g ← match row with
+      | some W => pure s!"mv_row{W}_u64x{L}({v}, {i}, {m}u, {k - k0})"
+      | none => pure s!"{← op "gather" L (.bv w)}({v}, {i}, {m}u)"
     if narrow32 then return (s1, [s!"{← op "zext" L (.bv 32)}({g})"])
     return (s1, [g])
   | .ite (.bconst k) a b, ns => expr L act (if k then a else b) ns
@@ -635,9 +721,10 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
     | some g => if g.key != key then throw s!"two functions named '{vname}'" else pure g
     | none => do
       let st ← get
-      set ({ funs := st.funs, tabs := st.tabs, taken := Std.HashSet.ofList ["act"] } : St)
+      let body' := Lower.rows true body
+      set ({ funs := st.funs, tabs := st.tabs, taken := Std.HashSet.ofList ["act"], rowW := rowPlan body' } : St)
       let pnames ← paramNames name params pts.length
-      let (lines, r) ← expr L (some "act") (Lower.rows true body) (split ps pnames).reverse
+      let (lines, r) ← expr L (some "act") body' (split ps pnames).reverse
       let st' ← get
       set { st with funs := st'.funs, tabs := st'.tabs }
       let lines := tidy lines
@@ -902,6 +989,8 @@ static inline MATHRI_UNUSED MATHRI_ALWAYS_INLINE {t} mv_gather_u{w}x{L}(const {c
 {hw}  return ({t})\{{lit}};
 }
 "
+    for W in [2, 4, 8] do
+      out := out ++ s!"#define mv_row{W}_u64x{L}(t, i, m, k) mv_gather_u64x{L}((t) + (k), i, m)\n"
   -- the rest, by C operators and conversions
   for L in Ls do
     let m := s!"mv_mx{L}"
@@ -1156,7 +1245,7 @@ def defn {Γ : List Ty} {t : Ty} (L : Nat) (rty name : String) (ps : List String
   -- the whole body, its pools first
   let whole (b : Exp Γ t) : M (Array String) := do
     let st ← get
-    set { st with vk := #[] }
+    set { st with vk := #[], rowW := rowPlan b }
     let (ls, r) ← expr L none b ns
     let ls := ls.push (← ret r)
     let vk := (← get).vk

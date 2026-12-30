@@ -306,6 +306,9 @@ structure St where
   refs : Array String := #[]
   /-- The vector printer's constants of the function, by vector type: the scalar literals. -/
   vk : Array (String × Array String) := #[]
+  /-- The vector printer's groups of row entries read together (`Vec.rowPlan`): by the table, the mask of
+  the row's start and the entry, the width of the group. -/
+  rowW : Std.HashMap (String × Nat × Nat) Nat := {}
   /-- The vector printer's bounds on its named words: the value is below `2 ^ b`. -/
   bnd : Std.HashMap String Nat := {}
   /-- The largest values of the named words (`maxBy`). -/

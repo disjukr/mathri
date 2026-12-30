@@ -404,8 +404,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_atanhf_p2_x4(mathri_f32x4 x) {
         const mv_u64x4 j2 = mv_shl_u64x4(mv_and_u64x4(mv_shr_u64x4(vb, 45), mv_k_u64x4(k_u64x4[4])), 1);
         // mv = m: the mantissa of v with the exponent of 1
         const mv_f64x4 mv = mv_ofbits_u64x4(mv_add_u64x4(mv_and_u64x4(vb, mv_k_u64x4(k_u64x4[2])), mv_k_u64x4(k_u64x4[3])));
-        const mv_f64x4 inv = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x4(j2), 254u));
-        const mv_f64x4 lh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_asinhf_log_inv_hi + 1, mv_trunc_u64x4(j2), 254u));
+        const mv_f64x4 inv = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x4(j2), 254u, 0));
+        const mv_f64x4 lh = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x4(j2), 254u, 1));
         const mv_f64x4 kd_ = mv_cvtd_u64x4(k_1);
         // log(1 + r) ~ r*P(r), P = 1 - r/2 + r^2/3 - r^3/4, without FMA; the large terms are
         // added first
@@ -560,8 +560,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_atanhf_p2_x8(mathri_f32x8 x) {
         const mv_u64x8 j2 = mv_shl_u64x8(mv_and_u64x8(mv_shr_u64x8(vb, 45), mv_k_u64x8(k_u64x8[4])), 1);
         // mv = m: the mantissa of v with the exponent of 1
         const mv_f64x8 mv = mv_ofbits_u64x8(mv_add_u64x8(mv_and_u64x8(vb, mv_k_u64x8(k_u64x8[2])), mv_k_u64x8(k_u64x8[3])));
-        const mv_f64x8 inv = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x8(j2), 254u));
-        const mv_f64x8 lh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_asinhf_log_inv_hi + 1, mv_trunc_u64x8(j2), 254u));
+        const mv_f64x8 inv = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x8(j2), 254u, 0));
+        const mv_f64x8 lh = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x8(j2), 254u, 1));
         const mv_f64x8 kd_ = mv_cvtd_u64x8(k_1);
         // log(1 + r) ~ r*P(r), P = 1 - r/2 + r^2/3 - r^3/4, without FMA; the large terms are
         // added first
@@ -717,8 +717,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_atanhf_p2_x16(mathri_f32x16 x) {
         const mv_u64x16 j2 = mv_shl_u64x16(mv_and_u64x16(mv_shr_u64x16(vb, 45), mv_k_u64x16(k_u64x16[4])), 1);
         // mv = m: the mantissa of v with the exponent of 1
         const mv_f64x16 mv = mv_ofbits_u64x16(mv_add_u64x16(mv_and_u64x16(vb, mv_k_u64x16(k_u64x16[2])), mv_k_u64x16(k_u64x16[3])));
-        const mv_f64x16 inv = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x16(j2), 254u));
-        const mv_f64x16 lh = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_asinhf_log_inv_hi + 1, mv_trunc_u64x16(j2), 254u));
+        const mv_f64x16 inv = mv_ofbits_u64x16(mv_row2_u64x16(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x16(j2), 254u, 0));
+        const mv_f64x16 lh = mv_ofbits_u64x16(mv_row2_u64x16(mathri_tab_asinhf_log_inv_hi, mv_trunc_u64x16(j2), 254u, 1));
         const mv_f64x16 kd_ = mv_cvtd_u64x16(k_1);
         // log(1 + r) ~ r*P(r), P = 1 - r/2 + r^2/3 - r^3/4, without FMA; the large terms are
         // added first

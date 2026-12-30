@@ -14,10 +14,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_nf_ker
 
   // The table row i mod 256 holds sin and cos of i*pi/128 as sh + sl and ch + cl.
   const mv_u32x8 j = mv_shl_u32x8(i, 2);
-  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x8 sh = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x8 sl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x8 ch = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x8 cl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 3));
 
   // Polynomials: v ~ sin r - r + rl and c ~ cos r - 1.
   const mv_f64x8 z = mv_mul_f64x8(r, r);

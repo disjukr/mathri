@@ -479,9 +479,9 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_exp2_p0_x2(mathri_f64x2 x) {
     // The table holds pairs: n = 256 k + j selects entry j = n mod 256
     const mv_u64x2 idx = mv_shl_u64x2(mv_and_u64x2(sb, mv_k_u64x2(k_u64x2[3])), 1);
     // t = 2^k * Th[j], adding k to the exponent field
-    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u), mv_shl_u64x2(mv_shr_u64x2(sb, 8), 52)));
+    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_row2_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u, 0), mv_shl_u64x2(mv_shr_u64x2(sb, 8), 52)));
     // tr: the relative correction, Th[j] * (1 + tr) ~ 2^(j/256)
-    const mv_f64x2 tr = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x2(idx), 510u));
+    const mv_f64x2 tr = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u, 1));
 
     // P ~ (2^r - 1) / r by Estrin's scheme
     const mv_f64x2 r2 = mv_mul_f64x2(r, r);
@@ -580,9 +580,9 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_exp2_p0_x2(mathri_f64x2 x) {
     // The table holds pairs: n = 256 k + j selects entry j = n mod 256
     const mv_u64x2 idx = mv_shl_u64x2(mv_and_u64x2(sb, mv_k_u64x2(k_u64x2[3])), 1);
     // t = 2^k * Th[j], adding k to the exponent field
-    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u), mv_shl_u64x2(mv_shr_u64x2(sb, 8), 52)));
+    const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_row2_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u, 0), mv_shl_u64x2(mv_shr_u64x2(sb, 8), 52)));
     // tr: the relative correction, Th[j] * (1 + tr) ~ 2^(j/256)
-    const mv_f64x2 tr = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x2(idx), 510u));
+    const mv_f64x2 tr = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u, 1));
 
     // p ~ 2^r - 1 by Estrin's scheme, without FMA
     const mv_f64x2 r2 = mv_mul_f64x2(r, r);
@@ -705,9 +705,9 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp2_p0_x4(mathri_f64x4 x) {
     // The table holds pairs: n = 256 k + j selects entry j = n mod 256
     const mv_u64x4 idx = mv_shl_u64x4(mv_and_u64x4(sb, mv_k_u64x4(k_u64x4[3])), 1);
     // t = 2^k * Th[j], adding k to the exponent field
-    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u), mv_shl_u64x4(mv_shr_u64x4(sb, 8), 52)));
+    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u, 0), mv_shl_u64x4(mv_shr_u64x4(sb, 8), 52)));
     // tr: the relative correction, Th[j] * (1 + tr) ~ 2^(j/256)
-    const mv_f64x4 tr = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x4(idx), 510u));
+    const mv_f64x4 tr = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u, 1));
 
     // P ~ (2^r - 1) / r by Estrin's scheme
     const mv_f64x4 r2 = mv_mul_f64x4(r, r);
@@ -794,9 +794,9 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp2_p0_x4(mathri_f64x4 x) {
     // The table holds pairs: n = 256 k + j selects entry j = n mod 256
     const mv_u64x4 idx = mv_shl_u64x4(mv_and_u64x4(sb, mv_k_u64x4(k_u64x4[3])), 1);
     // t = 2^k * Th[j], adding k to the exponent field
-    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u), mv_shl_u64x4(mv_shr_u64x4(sb, 8), 52)));
+    const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u, 0), mv_shl_u64x4(mv_shr_u64x4(sb, 8), 52)));
     // tr: the relative correction, Th[j] * (1 + tr) ~ 2^(j/256)
-    const mv_f64x4 tr = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x4(idx), 510u));
+    const mv_f64x4 tr = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u, 1));
 
     // p ~ 2^r - 1 by Estrin's scheme, without FMA
     const mv_f64x4 r2 = mv_mul_f64x4(r, r);
@@ -908,9 +908,9 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp2_p0_x8(mathri_f64x8 x) {
     // The table holds pairs: n = 256 k + j selects entry j = n mod 256
     const mv_u64x8 idx = mv_shl_u64x8(mv_and_u64x8(sb, mv_k_u64x8(k_u64x8[3])), 1);
     // t = 2^k * Th[j], adding k to the exponent field
-    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u), mv_shl_u64x8(mv_shr_u64x8(sb, 8), 52)));
+    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_row2_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u, 0), mv_shl_u64x8(mv_shr_u64x8(sb, 8), 52)));
     // tr: the relative correction, Th[j] * (1 + tr) ~ 2^(j/256)
-    const mv_f64x8 tr = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x8(idx), 510u));
+    const mv_f64x8 tr = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u, 1));
 
     // P ~ (2^r - 1) / r by Estrin's scheme
     const mv_f64x8 r2 = mv_mul_f64x8(r, r);
@@ -997,9 +997,9 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp2_p0_x8(mathri_f64x8 x) {
     // The table holds pairs: n = 256 k + j selects entry j = n mod 256
     const mv_u64x8 idx = mv_shl_u64x8(mv_and_u64x8(sb, mv_k_u64x8(k_u64x8[3])), 1);
     // t = 2^k * Th[j], adding k to the exponent field
-    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u), mv_shl_u64x8(mv_shr_u64x8(sb, 8), 52)));
+    const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_row2_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u, 0), mv_shl_u64x8(mv_shr_u64x8(sb, 8), 52)));
     // tr: the relative correction, Th[j] * (1 + tr) ~ 2^(j/256)
-    const mv_f64x8 tr = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x8(idx), 510u));
+    const mv_f64x8 tr = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u, 1));
 
     // p ~ 2^r - 1 by Estrin's scheme, without FMA
     const mv_f64x8 r2 = mv_mul_f64x8(r, r);

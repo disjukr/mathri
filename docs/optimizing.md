@@ -29,6 +29,7 @@ The directed modes of `_cr` take their result from `_in` (`dirs64`), so they gai
 * `p0` in binary64: `cr`'s first-stage kernel without its rounding test, with the old `p0` (no axiom) cold outside its range (`Mathri/Exp/F64/P0/Fn.lean`, `Mathri/F64/TQ.lean`).
 * `p1`–`p4`: one pass in plain binary64, no compensation but the last addition; an additive reduction with FMA; a table of at most 128–512 entries.
 * Lower tiers (`p9`, `p12`, `p26`, …): a one-step reduction and a polynomial of lower degree, no table where the vectors gather slowly.
+* Tables in SPMD code: entries that are used together lie side by side in one row, 2, 4 or 8 of them from a multiple of that. On x86 the printer then loads each lane's row as a vector and transposes the rows (`mv_row8` and its like), which takes about half the instructions of reading the entries lane by lane.
 * binary32 `pN`: binary32 arithmetic, which doubles the lanes. Scalar code may keep a binary64 kernel (`rungAt` takes a scalar and an SPMD program apart).
 * Branch-free on the common range, special cases in one cold branch.
 

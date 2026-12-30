@@ -49,10 +49,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_cr_kernel_x
   const mv_f64x4 pcs_1 = pcs;
   const mv_f64x4 st_1 = st;
   const mv_f64x4 rr_1 = rr;
-  const mv_f64x4 sh = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u));
-  const mv_f64x4 sl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, idx, 1020u));
-  const mv_f64x4 ch = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
-  const mv_f64x4 cl = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, idx, 1020u));
+  const mv_f64x4 sh = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 0));
+  const mv_f64x4 sl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 1));
+  const mv_f64x4 ch = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 2));
+  const mv_f64x4 cl = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 3));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x4 p = mv_mul_f64x4(ch, rh_1);
@@ -84,10 +84,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_tan_cr_kernel_x
   const mv_f64x4 pcs_2 = pcs;
   const mv_f64x4 st_2 = st;
   const mv_f64x4 rr_2 = rr;
-  const mv_f64x4 sh_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, idx, 1020u));
-  const mv_f64x4 sl_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 3, idx, 1020u));
-  const mv_f64x4 ch_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, idx, 1020u), mv_k_u64x4(k_u64x4[0])));
-  const mv_f64x4 cl_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 1, idx, 1020u), mv_k_u64x4(k_u64x4[0])));
+  const mv_f64x4 sh_1 = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 2));
+  const mv_f64x4 sl_2 = mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 3));
+  const mv_f64x4 ch_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 0), mv_k_u64x4(k_u64x4[0])));
+  const mv_f64x4 cl_1 = mv_ofbits_u64x4(mv_xor_u64x4(mv_row4_u64x4(mathri_tab_sin_sincos, idx, 1020u, 1), mv_k_u64x4(k_u64x4[0])));
 
   // sin(a + r) as double-double: table row (sh, sl, ch, cl) and terms in r.
   const mv_f64x4 p_1 = mv_mul_f64x4(ch_1, rh_2);

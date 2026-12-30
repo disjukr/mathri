@@ -12,10 +12,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_x2_r mat
   (void)act;
   // The rows of i: s0 + s1 = sin(i*pi/128) and c0 + c1 = cos(i*pi/128).
   const mv_u32x2 j = mv_shl_u32x2(i, 2);
-  const mv_f64x2 s0 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x2 s1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x2 c0 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x2 c1 = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x2 s0 = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x2 s1 = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x2 c0 = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x2 c1 = mv_ofbits_u64x2(mv_row4_u64x2(mathri_tab_sin_sincos, j, 1020u, 3));
 
   // r = t*pi as rh + rl, and ra near tan(r).
   const mv_f64x2 rh = mv_mul_f64x2(t, mv_k_f64x2(k_f64x2[6]));

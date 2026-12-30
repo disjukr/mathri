@@ -11,7 +11,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_tab512_x4_r 
   (void)act;
   // 2^(n/512), n in the low bits of sb, is about t*(1 + tr); the table holds pairs.
   const mv_u64x4 idx = mv_shl_u64x4(mv_and_u64x4(sb, mv_k_u64x4(k_u64x4[0])), 1);
-  return (struct mathri_exp2_tab512_x4_r){ mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow512_any, mv_trunc_u64x4(idx), 1022u), mv_shl_u64x4(mv_shr_u64x4(sb, 9), 52))), mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow512_any + 1, mv_trunc_u64x4(idx), 1022u)) };
+  return (struct mathri_exp2_tab512_x4_r){ mv_ofbits_u64x4(mv_add_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow512_any, mv_trunc_u64x4(idx), 1022u, 0), mv_shl_u64x4(mv_shr_u64x4(sb, 9), 52))), mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow512_any, mv_trunc_u64x4(idx), 1022u, 1)) };
 }
 
 #endif

@@ -11,10 +11,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p2_nf_kerne
   // Kernel without FMA: sin(i*pi/128 + rh + rl) from the table row i mod 256, sin and cos
   // of i*pi/128 as sh + sl and ch + cl.
   const mv_u32x8 j = mv_shl_u32x8(i, 2);
-  const mv_f64x8 sh = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1020u));
-  const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, j, 1020u));
-  const mv_f64x8 ch = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
-  const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
+  const mv_f64x8 sh = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 0));
+  const mv_f64x8 sl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 1));
+  const mv_f64x8 ch = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 2));
+  const mv_f64x8 cl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 3));
 
   // ps ~ sin rh - rh and pc ~ cos rh - 1; the result is sh + ch*rh plus the small terms.
   const mv_f64x8 z = mv_mul_f64x8(rh, rh);

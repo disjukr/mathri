@@ -26,10 +26,10 @@ MATHRI_HIDDEN struct mathri_si_sincos_nf_x8_r mathri_si_sincos_nf_x8(mv_f64x8 x,
     const mv_f64x8 rh = mv_sub_f64x8(x, mv_mul_f64x8(kf_, mv_k_f64x8(k_f64x8[7])));
     // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
     const mv_u32x8 j = mv_shl_u32x8(i, 2);
-    const mv_f64x8 s = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos, j, 1020u));
-    const mv_f64x8 sl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 1, j, 1020u));
-    const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
-    const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
+    const mv_f64x8 s = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 0));
+    const mv_f64x8 sl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 1));
+    const mv_f64x8 c = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 2));
+    const mv_f64x8 cl = mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_sincos, j, 1020u, 3));
     // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
     const mv_f64x8 w = mv_mul_f64x8(kf_, mv_k_f64x8(k_f64x8[6]));
     const mv_f64x8 r = mv_sub_f64x8(rh, w);

@@ -134,7 +134,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_cospif_p11_x4(mathri_f32x4 x) {
     const mv_f64x4 r = mv_ext_f32x4(rf);
     const mv_u32x4 j = mv_shl_u32x4(mv_and_u32x4(mv_bits_f32x4(kf_), mv_k_u32x4(k_u32x4[2])), 3);
     // A quadratic in r from the row: (c2*r + c1)*r + c0.
-    v4 = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, j, 1016u))));
+    v4 = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_row_coef, j, 1016u, 2)), r, mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_row_coef, j, 1016u, 1))), r, mv_ofbits_u64x4(mv_row4_u64x4(mathri_tab_sin_row_coef, j, 1016u, 0))));
   }
   if (mv_any_mx4(v2)) {
     const mv_f32x4 v3 = mathri_cospif_p11_slow_lanes_x4(xv, v2);
@@ -169,7 +169,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_cospif_p11_x8(mathri_f32x8 x) {
     const mv_f64x8 r = mv_ext_f32x8(rf);
     const mv_u32x8 j = mv_shl_u32x8(mv_and_u32x8(mv_bits_f32x8(kf_), mv_k_u32x8(k_u32x8[2])), 3);
     // A quadratic in r from the row: (c2*r + c1)*r + c0.
-    v4 = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, j, 1016u))));
+    v4 = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_row_coef, j, 1016u, 2)), r, mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_row_coef, j, 1016u, 1))), r, mv_ofbits_u64x8(mv_row4_u64x8(mathri_tab_sin_row_coef, j, 1016u, 0))));
   }
   if (mv_any_mx8(v2)) {
     const mv_f32x8 v3 = mathri_cospif_p11_slow_lanes_x8(xv, v2);
@@ -205,7 +205,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_cospif_p11_x16(mathri_f32x16 x) {
     const mv_f64x16 r = mv_ext_f32x16(rf);
     const mv_u32x16 j = mv_shl_u32x16(mv_and_u32x16(mv_bits_f32x16(kf_), mv_k_u32x16(k_u32x16[2])), 3);
     // A quadratic in r from the row: (c2*r + c1)*r + c0.
-    v4 = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, j, 1016u))));
+    v4 = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_row4_u64x16(mathri_tab_sin_row_coef, j, 1016u, 2)), r, mv_ofbits_u64x16(mv_row4_u64x16(mathri_tab_sin_row_coef, j, 1016u, 1))), r, mv_ofbits_u64x16(mv_row4_u64x16(mathri_tab_sin_row_coef, j, 1016u, 0))));
   }
   if (mv_any_mx16(v2)) {
     const mv_f32x16 v3 = mathri_cospif_p11_slow_lanes_x16(xv, v2);

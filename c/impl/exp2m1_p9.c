@@ -642,7 +642,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_exp2m1_p9_x2(mathri_f64x2 x) {
       // tail, k being the low bits of v.
       const mv_u64x2 i_1 = mv_shl_u64x2(mv_and_u64x2(v_1, mv_k_u64x2(k_u64x2[3])), 1);
       const mv_f64x2 t_1 = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i_1), 1022u), mv_shl_u64x2(v_1, 43)));
-      const mv_f64x2 tr = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x2(i_1), 1022u));
+      const mv_f64x2 tr = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i_1), 1022u, 1));
 
       // q = r*P(r) + tr*2^r, with r*P(r) = 2^r - 1.
       // 2^x - 1 = (t - 1) + t*q.
@@ -942,7 +942,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_exp2m1_p9_x2(mathri_f64x2 x) {
       // tail, k being the low bits of v.
       const mv_u64x2 i_1 = mv_shl_u64x2(mv_and_u64x2(v_1, mv_k_u64x2(k_u64x2[3])), 1);
       const mv_f64x2 t_1 = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i_1), 1022u), mv_shl_u64x2(v_1, 43)));
-      const mv_f64x2 tr = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x2(i_1), 1022u));
+      const mv_f64x2 tr = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_exp2_quick512, mv_trunc_u64x2(i_1), 1022u, 1));
 
       // q = e^y - 1 + tr*e^y, so that b^x - 1 = (t - 1) + t*q.
       const mv_f64x2 w_1 = mv_mul_f64x2(y_1, y_1);
@@ -1280,7 +1280,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp2m1_p9_x4(mathri_f64x4 x) {
       // tail, k being the low bits of v.
       const mv_u64x4 i_1 = mv_shl_u64x4(mv_and_u64x4(v_1, mv_k_u64x4(k_u64x4[3])), 1);
       const mv_f64x4 t_1 = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_quick512, mv_trunc_u64x4(i_1), 1022u), mv_shl_u64x4(v_1, 43)));
-      const mv_f64x4 tr = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x4(i_1), 1022u));
+      const mv_f64x4 tr = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_exp2_quick512, mv_trunc_u64x4(i_1), 1022u, 1));
 
       // q = r*P(r) + tr*2^r, with r*P(r) = 2^r - 1.
       // 2^x - 1 = (t - 1) + t*q.
@@ -1580,7 +1580,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp2m1_p9_x4(mathri_f64x4 x) {
       // tail, k being the low bits of v.
       const mv_u64x4 i_1 = mv_shl_u64x4(mv_and_u64x4(v_1, mv_k_u64x4(k_u64x4[3])), 1);
       const mv_f64x4 t_1 = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_quick512, mv_trunc_u64x4(i_1), 1022u), mv_shl_u64x4(v_1, 43)));
-      const mv_f64x4 tr = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x4(i_1), 1022u));
+      const mv_f64x4 tr = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_exp2_quick512, mv_trunc_u64x4(i_1), 1022u, 1));
 
       // q = e^y - 1 + tr*e^y, so that b^x - 1 = (t - 1) + t*q.
       const mv_f64x4 w_1 = mv_mul_f64x4(y_1, y_1);
@@ -1919,7 +1919,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp2m1_p9_x8(mathri_f64x8 x) {
       // tail, k being the low bits of v.
       const mv_u64x8 i_1 = mv_shl_u64x8(mv_and_u64x8(v_1, mv_k_u64x8(k_u64x8[3])), 1);
       const mv_f64x8 t_1 = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_quick512, mv_trunc_u64x8(i_1), 1022u), mv_shl_u64x8(v_1, 43)));
-      const mv_f64x8 tr = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x8(i_1), 1022u));
+      const mv_f64x8 tr = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_exp2_quick512, mv_trunc_u64x8(i_1), 1022u, 1));
 
       // q = r*P(r) + tr*2^r, with r*P(r) = 2^r - 1.
       // 2^x - 1 = (t - 1) + t*q.
@@ -2219,7 +2219,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp2m1_p9_x8(mathri_f64x8 x) {
       // tail, k being the low bits of v.
       const mv_u64x8 i_1 = mv_shl_u64x8(mv_and_u64x8(v_1, mv_k_u64x8(k_u64x8[3])), 1);
       const mv_f64x8 t_1 = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_quick512, mv_trunc_u64x8(i_1), 1022u), mv_shl_u64x8(v_1, 43)));
-      const mv_f64x8 tr = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_quick512 + 1, mv_trunc_u64x8(i_1), 1022u));
+      const mv_f64x8 tr = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_exp2_quick512, mv_trunc_u64x8(i_1), 1022u, 1));
 
       // q = e^y - 1 + tr*e^y, so that b^x - 1 = (t - 1) + t*q.
       const mv_f64x8 w_1 = mv_mul_f64x8(y_1, y_1);

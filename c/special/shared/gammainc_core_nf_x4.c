@@ -1143,8 +1143,8 @@ MATHRI_HIDDEN mv_f64x4 mathri_gammainc_core_nf_x4(mv_f64x4 a, mv_f64x4 x, mv_f64
         const mv_f64x4 c4_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_a, mv_add_u32x4(oA, mv_k_u32x4(k_u32x4[4])), 2047u));
         const mv_f64x4 c3_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_a, mv_add_u32x4(oA, mv_k_u32x4(k_u32x4[2])), 2047u));
         const mv_f64x4 c2_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_a, mv_add_u32x4(oA, mv_k_u32x4(k_u32x4[0])), 2047u));
-        const mv_f64x4 c1_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_a + 1, oA, 2046u));
-        const mv_f64x4 c0_2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_a, oA, 2046u));
+        const mv_f64x4 c1_2 = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_gammainc_rows_a, oA, 2046u, 1));
+        const mv_f64x4 c0_2 = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_gammainc_rows_a, oA, 2046u, 0));
         const mv_f64x4 w_21 = y_2;
         const mv_f64x4 w_22 = s_2;
         const mv_f64x4 v585 = mv_mul_f64x4(w_21, w_21);
@@ -1629,8 +1629,8 @@ MATHRI_HIDDEN mv_f64x4 mathri_gammainc_core_nf_x4(mv_f64x4 a, mv_f64x4 x, mv_f64
       const mv_f64x4 c4_3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_c, mv_add_u32x4(oC_1, mv_k_u32x4(k_u32x4[4])), 511u));
       const mv_f64x4 c3_3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_c, mv_add_u32x4(oC_1, mv_k_u32x4(k_u32x4[2])), 511u));
       const mv_f64x4 c2_3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_c, mv_add_u32x4(oC_1, mv_k_u32x4(k_u32x4[0])), 511u));
-      const mv_f64x4 c1_3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_c + 1, oC_1, 510u));
-      const mv_f64x4 c0_3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_c, oC_1, 510u));
+      const mv_f64x4 c1_3 = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_gammainc_rows_c, oC_1, 510u, 1));
+      const mv_f64x4 c0_3 = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_gammainc_rows_c, oC_1, 510u, 0));
       const mv_f64x4 c136_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_b, mv_add_u32x4(oB_1, mv_k_u32x4(k_u32x4[136])), 1023u));
       const mv_f64x4 c135_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_b, mv_add_u32x4(oB_1, mv_k_u32x4(k_u32x4[135])), 1023u));
       const mv_f64x4 c134_1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_gammainc_rows_b, mv_add_u32x4(oB_1, mv_k_u32x4(k_u32x4[134])), 1023u));

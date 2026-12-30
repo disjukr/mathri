@@ -195,8 +195,8 @@ static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x2 mathri_impl_pown_cr_ln_x2__n(c
       // Table: 2^(n/256) = 2^k t[j] with n = 256 k + j;
       // tr is the relative correction of t
       const mv_u64x2 idx = mv_shl_u64x2(mv_and_u64x2(sb, mv_k_u64x2(k_u64x2[9])), 1);
-      const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u), mv_shl_u64x2(mv_shr_u64x2(sb, 8), 52)));
-      const mv_f64x2 tr = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x2(idx), 510u));
+      const mv_f64x2 t = mv_ofbits_u64x2(mv_add_u64x2(mv_row2_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u, 0), mv_shl_u64x2(mv_shr_u64x2(sb, 8), 52)));
+      const mv_f64x2 tr = mv_ofbits_u64x2(mv_row2_u64x2(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x2(idx), 510u, 1));
 
       // Width of the test: E = |th|*C1 + C0, C1 = 1.125*2^-65, C0 = 1.625*2^-62
       const mv_f64x2 E = mv_fma_f64x2(mv_ofbits_u64x2(mv_and_u64x2(mv_bits_f64x2(v20), mv_k_u64x2(k_u64x2[7]))), mv_k_f64x2(k_f64x2[9]), mv_k_f64x2(k_f64x2[10]));
@@ -339,8 +339,8 @@ static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x4 mathri_impl_pown_cr_ln_x4__n(c
       // Table: 2^(n/256) = 2^k t[j] with n = 256 k + j;
       // tr is the relative correction of t
       const mv_u64x4 idx = mv_shl_u64x4(mv_and_u64x4(sb, mv_k_u64x4(k_u64x4[9])), 1);
-      const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u), mv_shl_u64x4(mv_shr_u64x4(sb, 8), 52)));
-      const mv_f64x4 tr = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x4(idx), 510u));
+      const mv_f64x4 t = mv_ofbits_u64x4(mv_add_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u, 0), mv_shl_u64x4(mv_shr_u64x4(sb, 8), 52)));
+      const mv_f64x4 tr = mv_ofbits_u64x4(mv_row2_u64x4(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x4(idx), 510u, 1));
 
       // Width of the test: E = |th|*C1 + C0, C1 = 1.125*2^-65, C0 = 1.625*2^-62
       const mv_f64x4 E = mv_fma_f64x4(mv_ofbits_u64x4(mv_and_u64x4(mv_bits_f64x4(v20), mv_k_u64x4(k_u64x4[7]))), mv_k_f64x4(k_f64x4[9]), mv_k_f64x4(k_f64x4[10]));
@@ -442,8 +442,8 @@ static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x8 mathri_impl_pown_cr_ln_x8__n(c
       // Table: 2^(n/256) = 2^k t[j] with n = 256 k + j;
       // tr is the relative correction of t
       const mv_u64x8 idx = mv_shl_u64x8(mv_and_u64x8(sb, mv_k_u64x8(k_u64x8[9])), 1);
-      const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u), mv_shl_u64x8(mv_shr_u64x8(sb, 8), 52)));
-      const mv_f64x8 tr = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_exp2_pow256_pairs + 1, mv_trunc_u64x8(idx), 510u));
+      const mv_f64x8 t = mv_ofbits_u64x8(mv_add_u64x8(mv_row2_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u, 0), mv_shl_u64x8(mv_shr_u64x8(sb, 8), 52)));
+      const mv_f64x8 tr = mv_ofbits_u64x8(mv_row2_u64x8(mathri_tab_exp2_pow256_pairs, mv_trunc_u64x8(idx), 510u, 1));
 
       // Width of the test: E = |th|*C1 + C0, C1 = 1.125*2^-65, C0 = 1.625*2^-62
       const mv_f64x8 E = mv_fma_f64x8(mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(v20), mv_k_u64x8(k_u64x8[7]))), mv_k_f64x8(k_f64x8[9]), mv_k_f64x8(k_f64x8[10]));
