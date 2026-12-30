@@ -257,7 +257,7 @@ theorem cert : ∀ x ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2),
     {KA} x {lq(q1)} {lq(qs[0])} {ls} + |{rs}| + 1 / 2 ^ 38 ≤
       ({eps.numerator} / {eps.denominator} / 2 ^ 24) * (hT x - 1 / 2 ^ 38) := by
   simp only [{KA}, {'hornerNE, hornerND' if a.nofma else 'hornerE'}, hornerR, hT, gT, u, η]
-  interval (precision := 128) (degree := 40) (depth := 20)
+  interval (precision := 64) (degree := 40) (depth := 20)
 
 /-! ## The kernel's promise -/
 

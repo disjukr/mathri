@@ -27,7 +27,7 @@ set_option maxRecDepth 10000 in
 private theorem resid_le : ∀ t ∈ Set.Icc (-1733 / 5000 : ℝ) (1733 / 5000),
     |t * (-2638606245/9007199254740992 + t * (-38313321139/4503599627370496 + t * (1048246809665/108086391056891904 + t * (50000272936909/216172782113783808 + t * (-372034618995841/8646911284551352320 + t * (-1/720 + t * (-1/5040 + t * (-1/40320 + t * (-1/362880)))))))))| + 1 / 2 ^ 36 ≤
       94 / 10 ^ 9 * Real.exp t := by
-  interval (precision := 128) (degree := 40) (depth := 20)
+  interval (precision := 64) (degree := 40) (depth := 20)
 
 /-- **The polynomial against `e^t`.** -/
 theorem p30_cert {t : ℝ} (ht : |t| ≤ 1733 / 5000) : |p30Pol t - Real.exp t| ≤ 94 / 10 ^ 9 * Real.exp t := by

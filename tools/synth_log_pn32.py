@@ -147,7 +147,7 @@ theorem {name} : LP32Inst {"true" if b2 else "false"} {P} {qlit(ch)}
   poly := by
     simp only [List.map_cons, List.map_nil, logCoefs, subCoefs, hornR, baseL{"" if b2 else ", Bool.false_eq_true"}, ↓reduceIte]
     norm_num
-    interval (precision := 96) (degree := 30) (depth := 16)
+    interval (precision := 64) (degree := 30) (depth := 16)
   phi0 := by norm_num
   bound := by norm_num
   hN := by norm_num

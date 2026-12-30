@@ -235,7 +235,7 @@ theorem cert : ∀ r ∈ Set.Icc ({fam['aneg']} : ℝ) ({fam['alean']}),
     {hE} {ls} + (|r * {rs}| + 1 / 2 ^ 36) ≤
       ({eps.numerator} / {eps.denominator} / 2 ^ 24) * {fam['tf']} := by
   simp only [{hEs}, hornerR, u, η]
-  interval (precision := 128) (degree := 40) (depth := 20)
+  interval (precision := 64) (degree := 40) (depth := 20)
 
 /-! ## The kernel's promise -/
 

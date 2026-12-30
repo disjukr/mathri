@@ -116,7 +116,7 @@ theorem cert : ∀ r ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2),
     hornerME r 1 {ls} + (|r * {rs}| + 1 / 2 ^ 36) ≤
       ({eps.numerator} / {eps.denominator} / 2 ^ 24) * (2 : ℝ) ^ r := by
   simp only [hornerME, hmP, hornerR, u, η]
-  interval (precision := 128) (degree := 40) (depth := 20)
+  interval (precision := 64) (degree := 40) (depth := 20)
 
 /-! ## The kernel's promise -/
 

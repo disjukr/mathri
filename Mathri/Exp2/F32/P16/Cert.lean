@@ -46,7 +46,7 @@ theorem cert : ∀ r ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2),
     hornerE r 0 1 [(5896703/8388608 : ℝ), (8048501/33554432 : ℝ)] + (|r * (((5896703/8388608 : ℝ) - Real.log 2 ^ 1 / 1) + r * (((8048501/33554432 : ℝ) - Real.log 2 ^ 2 / 2) + r * ((-(Real.log 2 ^ 3 / 6)) + r * ((-(Real.log 2 ^ 4 / 24)) + r * ((-(Real.log 2 ^ 5 / 120)) + r * ((-(Real.log 2 ^ 6 / 720)) + r * ((-(Real.log 2 ^ 7 / 5040)) + r * ((-(Real.log 2 ^ 8 / 40320)) + r * (-(Real.log 2 ^ 9 / 362880))))))))))| + 1 / 2 ^ 36) ≤
       (158121 / 4 / 2 ^ 24) * (2 : ℝ) ^ r := by
   simp only [hornerE, hornerR, u, η]
-  interval (precision := 128) (degree := 40) (depth := 20)
+  interval (precision := 64) (degree := 40) (depth := 20)
 
 /-! ## The kernel's promise -/
 

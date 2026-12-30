@@ -35,7 +35,7 @@ theorem inst2 : L1P32Inst true P2 (1 : ℚ)
   poly := by
     simp only [List.map_cons, List.map_nil, logCoefs, subCoefs, hornR, baseL, ↓reduceIte]
     norm_num
-    interval (precision := 96) (degree := 30) (depth := 16)
+    interval (precision := 64) (degree := 30) (depth := 16)
   phi0 := by norm_num
   bound := by norm_num
   hN := by norm_num

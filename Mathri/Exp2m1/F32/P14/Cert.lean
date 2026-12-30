@@ -57,7 +57,7 @@ theorem cert : ∀ x ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2),
     e2m1KA x (1453635/2097152 : ℝ) (16240053/67108864 : ℝ) [(3732397/67108864 : ℝ)] + |(((1453635/2097152 : ℝ) - Real.log 2) + x * (((16240053/67108864 : ℝ) - Real.log 2 ^ 2 / 2) + x * (((3732397/67108864 : ℝ) - Real.log 2 ^ 3 / 6) + x * ((-(Real.log 2 ^ 4 / 24)) + x * ((-(Real.log 2 ^ 5 / 120)) + x * ((-(Real.log 2 ^ 6 / 720)) + x * ((-(Real.log 2 ^ 7 / 5040)) + x * ((-(Real.log 2 ^ 8 / 40320)) + x * ((-(Real.log 2 ^ 9 / 362880)) + x * (-(Real.log 2 ^ 10 / 3628800)))))))))))| + 1 / 2 ^ 38 ≤
       (459289 / 50 / 2 ^ 24) * (hT x - 1 / 2 ^ 38) := by
   simp only [e2m1KA, hornerE, hornerR, hT, gT, u, η]
-  interval (precision := 128) (degree := 40) (depth := 20)
+  interval (precision := 64) (degree := 40) (depth := 20)
 
 /-! ## The kernel's promise -/
 

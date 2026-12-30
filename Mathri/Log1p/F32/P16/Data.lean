@@ -36,7 +36,7 @@ theorem instE : L1P32Inst false PE (1453635 / 2097152 : ℚ)
   poly := by
     simp only [List.map_cons, List.map_nil, logCoefs, subCoefs, hornR, baseL, Bool.false_eq_true, ↓reduceIte]
     norm_num
-    interval (precision := 96) (degree := 30) (depth := 16)
+    interval (precision := 64) (degree := 30) (depth := 16)
   phi0 := by norm_num
   bound := by norm_num
   hN := by norm_num
