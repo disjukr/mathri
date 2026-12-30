@@ -12,6 +12,7 @@ public import Mathri.Special.BesselN.F32.TrnBox
 namespace Mathri.Special.BesselV
 
 open Mathri.Special.BesselN Filter Topology
+open Mathri.Poly (forceN forceN_eq)
 
 /-- `c·p + q`. -/
 def ax (c : ℤ) : List ℤ → List ℤ → List ℤ
@@ -128,14 +129,42 @@ theorem ev2_lim {ι : Type*} {l : Filter ι} {a b : ι → ℝ} {a₀ b₀ : ℝ
 
 /-! ## Boxes -/
 
-/-- `0 ≤ M` on every box `[s, s + 1]/A × [r, r + 1]/B`, for a column `(s, A)` with its `(r, B)`. -/
+/-- `⌊M/D⌋`, entry by entry. -/
+def flr (D : ℕ) (M : List (List ℤ)) : List (List ℤ) := M.map fun r => r.map fun c => Int.ediv c D
+
+private theorem flr1_le {D : ℕ} (hD : 0 < D) {b : ℝ} (hb : 0 ≤ b) : ∀ r : List ℤ, D * ev1 b (r.map fun c => Int.ediv c D) ≤ ev1 b r
+  | [] => by simp [ev1]
+  | c :: r => by
+    have k : (D : ℝ) * (Int.ediv c D : ℤ) ≤ c := by
+      have := Int.mul_ediv_self_le (x := c) (k := D) (by omega)
+      exact_mod_cast this
+    rw [List.map_cons, ev1, ev1, mul_add, mul_left_comm]
+    exact add_le_add k (mul_le_mul_of_nonneg_left (flr1_le hD hb r) hb)
+
+private theorem flr_le {D : ℕ} (hD : 0 < D) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) : ∀ M : List (List ℤ), D * ev2 a b (flr D M) ≤ ev2 a b M
+  | [] => by simp [flr, ev2]
+  | r :: M => by
+    rw [flr, List.map_cons, ev2, ev2, mul_add, mul_left_comm]
+    exact add_le_add (flr1_le hD hb r) (mul_le_mul_of_nonneg_left (flr_le hD ha hb M) ha)
+
+/-- `0 ≤ M` on every box `[s, s + 1]/A × [r, r + 1]/B`, `0 ≤ s`, `0 ≤ r`, for a column `(s, A)` with its `(r, B)`. The boxes test
+`⌊M/D⌋`, with the largest coefficients of about 128 bits: besides being smaller, those are not all multiples of `2^64`, which the
+kernel's caches hash to the same value (the hash of a numeral is its last 64 bits). -/
 def colsOK (n m : ℕ) (L : List (ℤ × ℤ × List (ℤ × ℤ))) (M : List (List ℤ)) : Bool :=
-  force2 M fun M => L.all fun c => c.2.2.all fun q => F32.nnB n m c.1 c.2.1 q.1 q.2 M
+  force2 M fun M => forceN (2 ^ (Nat.log2 (F32.l1M M) - 128)) fun D => force2 (flr D M) fun M =>
+    L.all fun c => c.2.2.all fun q => F32.nnB n m c.1 c.2.1 q.1 q.2 M
 
 theorem colsOK_spec {n m : ℕ} {L : List (ℤ × ℤ × List (ℤ × ℤ))} {M : List (List ℤ)} (h : colsOK n m L M = true)
     {s A r B : ℤ} {l : List (ℤ × ℤ)} (h1 : (s, A, l) ∈ L) (h2 : (r, B) ∈ l) {a b : ℝ}
     (a0 : (s : ℝ) ≤ A * a) (a1 : A * a ≤ s + 1) (b0 : (r : ℝ) ≤ B * b) (b1 : B * b ≤ r + 1) : 0 ≤ ev2 a b M := by
-  rw [colsOK, force2_eq] at h
-  exact F32.nnB_spec (List.all_eq_true.1 (List.all_eq_true.1 h _ h1) _ h2) a0 a1 b0 b1
+  rw [colsOK, force2_eq, forceN_eq, force2_eq] at h
+  have k := List.all_eq_true.1 (List.all_eq_true.1 h _ h1) _ h2
+  have pos : ∀ {s A : ℤ} {x : ℝ}, 0 ≤ s → s + 1 ≤ A → (s : ℝ) ≤ A * x → 0 ≤ x := fun {s A x} hs hA hx =>
+    nonneg_of_mul_nonneg_right ((Int.cast_nonneg hs).trans hx) (Int.cast_pos.2 (by omega))
+  have t := k
+  simp only [F32.nnB, Bool.and_eq_true, decide_eq_true_eq] at t
+  obtain ⟨⟨⟨s0, s1, r0, r1⟩, _⟩, _⟩ := t
+  exact (mul_nonneg (Nat.cast_nonneg _) (F32.nnB_spec k a0 a1 b0 b1)).trans
+    (flr_le (Nat.two_pow_pos _) (pos s0 s1 a0) (pos r0 r1 b0) M)
 
 end Mathri.Special.BesselV

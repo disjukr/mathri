@@ -40,7 +40,7 @@ theorem chn_spec : ∀ (L : List (ℤ × ℤ)) (y : ℚ) (t : ℝ), chn y L = tr
 /-- `colsOK` in parts. -/
 theorem colsOK_append {n m : ℕ} {L L' : List (ℤ × ℤ × List (ℤ × ℤ))} {M : List (List ℤ)} (h : colsOK n m L M = true)
     (h' : colsOK n m L' M = true) : colsOK n m (L ++ L') M = true := by
-  rw [colsOK, BesselN.force2_eq] at *
+  rw [colsOK, BesselN.force2_eq, Mathri.Poly.forceN_eq, BesselN.force2_eq] at *
   rw [List.all_append, h, h']; rfl
 
 /-- The columns as intervals. -/
