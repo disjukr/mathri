@@ -9,7 +9,6 @@ public import Mathri.Atan.F64.P0.Data
 public import Mathri.Atan.F64.P0.Inst
 public import Mathri.Atanpi.F64.P0.Spec
 public import Mathri.Atanpi.F64.P0.ZKerF
-import Mathri.Atanpi.F64.P0.Spec
 
 @[expose] public section
 

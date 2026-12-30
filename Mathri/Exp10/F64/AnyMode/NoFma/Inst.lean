@@ -15,8 +15,6 @@ import Mathri.Exp10.F64.CR.LinRed
 public import Mathri.Exp2.F64.Inst
 import Mathri.Exp10.F64.Spec
 import Mathri.Exp10.F64.CR.AccRed
-import Mathri.Exp10.F64.CR.LinAcc
-import Mathri.Exp10.F64.CR.LinRed
 import Mathri.Exp10.Real
 import Mathri.F64.Tight
 import Mathri.F64.Exact

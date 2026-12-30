@@ -28,7 +28,6 @@ import Mathri.F64.ModeEnds
 import Mathri.F64.Word
 import Mathri.F64.Interval
 import Mathri.F64.Mode
-import Mathri.F64.ModeDD
 import Mathri.F64.Err
 import Mathri.F64.EndsS
 import Mathri.F64.Sign

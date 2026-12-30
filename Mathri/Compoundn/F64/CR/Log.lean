@@ -22,7 +22,6 @@ public import Mathri.Compoundn.F64.CR.Hs
 public import Mathri.Rootn.F64.CR.Rcp
 public import Mathri.Pow.F64.CR.AccSpec
 public import Mathri.Log1p.F64.P0.Fn
-import Mathri.Compoundn.F64.CR.Hs
 import Mathri.Log1p.F64.P0.Red
 import Mathri.F64.Bits
 import Mathri.F64.Scale

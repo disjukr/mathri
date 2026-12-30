@@ -8,7 +8,6 @@ module
 
 public import Mathri.Special.BesselI.F32.Err
 import Mathri.F32.LastRnd
-import Mathri.F32.Cmp
 import Mathri.F32.Class
 import Mathri.F32.Ends
 import Mathri.F32.Interval
