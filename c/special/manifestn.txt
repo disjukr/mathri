@@ -1,2 +1,4 @@
 mathri_jnf_p0k 32 0 any
 mathri_ynf_p0k 32 0 any
+mathri_jn_p0k 64 0 any
+mathri_yn_p0k 64 0 any

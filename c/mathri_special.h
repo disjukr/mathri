@@ -816,6 +816,128 @@ MATHRI_DECL32_nl(ynf, p20k)
 MATHRI_DECL32_nl(ynf, p21k)
 MATHRI_DECL32_nl(ynf, p22k)
 
+/* jn: for every int n and every finite binary64 x != 0, mathri_jn_pNk(n, x) is within 2^N (1 + K) ulp of Jn(x), the
+   Bessel function of the first kind of the order n, with K = |x Jn'(x) / Jn(x)| the condition number in x;
+   J(-n)(x) = (-1)^n Jn(x). +-0 give 1 for n = 0; +-0 for n != 0, and +-inf, give a zero, -0 for an odd n where
+   just one of n and x has a minus sign; NaN gives NaN.
+   mathri_jn_p0k..p51k run mathri_jn_p0k (Lean: Mathri.Special.BesselN.F64.P0K.Inst.jn_p0k).
+   Without hardware FMA: mathri_jn_p0k..p51k run mathri_jn_p0k (Lean: Mathri.Special.BesselN.F64.P0K.Inst.jn_p0kNoFma).
+   No mathri_jn_cr: no bound is known of how near the arguments come to the zeros of every order
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_DECL64_nl(jn, p0k)
+MATHRI_DECL64_nl(jn, p1k)
+MATHRI_DECL64_nl(jn, p2k)
+MATHRI_DECL64_nl(jn, p3k)
+MATHRI_DECL64_nl(jn, p4k)
+MATHRI_DECL64_nl(jn, p5k)
+MATHRI_DECL64_nl(jn, p6k)
+MATHRI_DECL64_nl(jn, p7k)
+MATHRI_DECL64_nl(jn, p8k)
+MATHRI_DECL64_nl(jn, p9k)
+MATHRI_DECL64_nl(jn, p10k)
+MATHRI_DECL64_nl(jn, p11k)
+MATHRI_DECL64_nl(jn, p12k)
+MATHRI_DECL64_nl(jn, p13k)
+MATHRI_DECL64_nl(jn, p14k)
+MATHRI_DECL64_nl(jn, p15k)
+MATHRI_DECL64_nl(jn, p16k)
+MATHRI_DECL64_nl(jn, p17k)
+MATHRI_DECL64_nl(jn, p18k)
+MATHRI_DECL64_nl(jn, p19k)
+MATHRI_DECL64_nl(jn, p20k)
+MATHRI_DECL64_nl(jn, p21k)
+MATHRI_DECL64_nl(jn, p22k)
+MATHRI_DECL64_nl(jn, p23k)
+MATHRI_DECL64_nl(jn, p24k)
+MATHRI_DECL64_nl(jn, p25k)
+MATHRI_DECL64_nl(jn, p26k)
+MATHRI_DECL64_nl(jn, p27k)
+MATHRI_DECL64_nl(jn, p28k)
+MATHRI_DECL64_nl(jn, p29k)
+MATHRI_DECL64_nl(jn, p30k)
+MATHRI_DECL64_nl(jn, p31k)
+MATHRI_DECL64_nl(jn, p32k)
+MATHRI_DECL64_nl(jn, p33k)
+MATHRI_DECL64_nl(jn, p34k)
+MATHRI_DECL64_nl(jn, p35k)
+MATHRI_DECL64_nl(jn, p36k)
+MATHRI_DECL64_nl(jn, p37k)
+MATHRI_DECL64_nl(jn, p38k)
+MATHRI_DECL64_nl(jn, p39k)
+MATHRI_DECL64_nl(jn, p40k)
+MATHRI_DECL64_nl(jn, p41k)
+MATHRI_DECL64_nl(jn, p42k)
+MATHRI_DECL64_nl(jn, p43k)
+MATHRI_DECL64_nl(jn, p44k)
+MATHRI_DECL64_nl(jn, p45k)
+MATHRI_DECL64_nl(jn, p46k)
+MATHRI_DECL64_nl(jn, p47k)
+MATHRI_DECL64_nl(jn, p48k)
+MATHRI_DECL64_nl(jn, p49k)
+MATHRI_DECL64_nl(jn, p50k)
+MATHRI_DECL64_nl(jn, p51k)
+
+/* yn: for every int n and every finite binary64 x > 0, mathri_yn_pNk(n, x) is within 2^N (1 + K) ulp of Yn(x), the
+   Bessel function of the second kind of the order n, with K = |x Yn'(x) / Yn(x)| the condition number in x, or
+   an infinity only where that reaches beyond the largest finite value; Y(-n)(x) = (-1)^n Yn(x).
+   +-0 give -inf, or +inf for a negative odd n; +inf gives +0; x < 0 (where Yn is not real) and NaN give NaN.
+   mathri_yn_p0k..p51k run mathri_yn_p0k (Lean: Mathri.Special.BesselN.F64.P0K.Inst.yn_p0k).
+   Without hardware FMA: mathri_yn_p0k..p51k run mathri_yn_p0k (Lean: Mathri.Special.BesselN.F64.P0K.Inst.yn_p0kNoFma).
+   No mathri_yn_cr: no bound is known of how near the arguments come to the zeros of every order
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_DECL64_nl(yn, p0k)
+MATHRI_DECL64_nl(yn, p1k)
+MATHRI_DECL64_nl(yn, p2k)
+MATHRI_DECL64_nl(yn, p3k)
+MATHRI_DECL64_nl(yn, p4k)
+MATHRI_DECL64_nl(yn, p5k)
+MATHRI_DECL64_nl(yn, p6k)
+MATHRI_DECL64_nl(yn, p7k)
+MATHRI_DECL64_nl(yn, p8k)
+MATHRI_DECL64_nl(yn, p9k)
+MATHRI_DECL64_nl(yn, p10k)
+MATHRI_DECL64_nl(yn, p11k)
+MATHRI_DECL64_nl(yn, p12k)
+MATHRI_DECL64_nl(yn, p13k)
+MATHRI_DECL64_nl(yn, p14k)
+MATHRI_DECL64_nl(yn, p15k)
+MATHRI_DECL64_nl(yn, p16k)
+MATHRI_DECL64_nl(yn, p17k)
+MATHRI_DECL64_nl(yn, p18k)
+MATHRI_DECL64_nl(yn, p19k)
+MATHRI_DECL64_nl(yn, p20k)
+MATHRI_DECL64_nl(yn, p21k)
+MATHRI_DECL64_nl(yn, p22k)
+MATHRI_DECL64_nl(yn, p23k)
+MATHRI_DECL64_nl(yn, p24k)
+MATHRI_DECL64_nl(yn, p25k)
+MATHRI_DECL64_nl(yn, p26k)
+MATHRI_DECL64_nl(yn, p27k)
+MATHRI_DECL64_nl(yn, p28k)
+MATHRI_DECL64_nl(yn, p29k)
+MATHRI_DECL64_nl(yn, p30k)
+MATHRI_DECL64_nl(yn, p31k)
+MATHRI_DECL64_nl(yn, p32k)
+MATHRI_DECL64_nl(yn, p33k)
+MATHRI_DECL64_nl(yn, p34k)
+MATHRI_DECL64_nl(yn, p35k)
+MATHRI_DECL64_nl(yn, p36k)
+MATHRI_DECL64_nl(yn, p37k)
+MATHRI_DECL64_nl(yn, p38k)
+MATHRI_DECL64_nl(yn, p39k)
+MATHRI_DECL64_nl(yn, p40k)
+MATHRI_DECL64_nl(yn, p41k)
+MATHRI_DECL64_nl(yn, p42k)
+MATHRI_DECL64_nl(yn, p43k)
+MATHRI_DECL64_nl(yn, p44k)
+MATHRI_DECL64_nl(yn, p45k)
+MATHRI_DECL64_nl(yn, p46k)
+MATHRI_DECL64_nl(yn, p47k)
+MATHRI_DECL64_nl(yn, p48k)
+MATHRI_DECL64_nl(yn, p49k)
+MATHRI_DECL64_nl(yn, p50k)
+MATHRI_DECL64_nl(yn, p51k)
+
 /* ivf: for all finite binary32 v and x, x > 0 or x < 0 and v an integer, mathri_ivf_pNk(v, x) is within 2^N (1 + K) ulp of Iv(x),
    the modified Bessel function of the first kind of the real order v, with K = (|v dI/dv| + |x dI/dx|) / |I| the condition
    number, or an infinity only where that reaches beyond the largest finite value; the order comes first.
@@ -6433,6 +6555,26 @@ mathri_f32x8 mathri_impl_ynf_p0k_x8(mathri_f32x8 x, mathri_i64x8 n);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_ynf_p0k_x16(mathri_f32x16 x, mathri_i64x16 n);
+#endif
+double mathri_impl_jn_p0k(double x, int64_t n);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_jn_p0k_x2(mathri_f64x2 x, mathri_i64x2 n);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_jn_p0k_x4(mathri_f64x4 x, mathri_i64x4 n);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_jn_p0k_x8(mathri_f64x8 x, mathri_i64x8 n);
+#endif
+double mathri_impl_yn_p0k(double x, int64_t n);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_yn_p0k_x2(mathri_f64x2 x, mathri_i64x2 n);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_yn_p0k_x4(mathri_f64x4 x, mathri_i64x4 n);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_yn_p0k_x8(mathri_f64x8 x, mathri_i64x8 n);
 #endif
 float mathri_impl_ivf_p0k(float x, float y);
 #ifdef MATHRI_VEC128
