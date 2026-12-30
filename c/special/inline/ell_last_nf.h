@@ -2,8 +2,8 @@
 #ifndef MATHRI_INLINE_ELL_LAST_NF_H
 #define MATHRI_INLINE_ELL_LAST_NF_H
 #include "../internal.h"
-#include "../inline/ell_half_diff.h"
 #include "../inline/ell_sqrt_nf.h"
+#include "../inline/ell_half_diff.h"
 
 struct mathri_ell_last_nf_r { double r0; double r1; double r2; double r3; double r4; double r5; double r6; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_last_nf_r mathri_ell_last_nf(double sh, double sl, double zh, double zl, double ah, double al, double bh, double bl, double Uh, double Ul, double Vh, double Vl, double Ch, double Cl) {

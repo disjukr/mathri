@@ -3,11 +3,11 @@
 #define MATHRI_INLINE_CEL_FIRST_NF_X4_H
 #include "../internal.h"
 #include "../inline/ell_add_x4.h"
+#include "../inline/ell_div_nf_x4.h"
+#include "../inline/ell_sqrt_nf_x4.h"
 #include "../inline/ell_half_x4.h"
 #include "../inline/ell_mean_x4.h"
-#include "../inline/ell_div_nf_x4.h"
 #include "../inline/ell_1mk2_nf_x4.h"
-#include "../inline/ell_sqrt_nf_x4.h"
 #include "../inline/ell_mul_nf_x4.h"
 
 struct mathri_cel_first_nf_x4_r { mv_f64x4 r0; mv_f64x4 r1; mv_f64x4 r2; mv_f64x4 r3; mv_f64x4 r4; mv_f64x4 r5; mv_f64x4 r6; mv_f64x4 r7; mv_f64x4 r8; mv_f64x4 r9; };

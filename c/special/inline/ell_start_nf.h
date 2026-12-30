@@ -3,8 +3,8 @@
 #define MATHRI_INLINE_ELL_START_NF_H
 #include "../internal.h"
 #include "../inline/ell_add.h"
-#include "../inline/ell_1mk2_nf.h"
 #include "../inline/ell_sqrt_nf.h"
+#include "../inline/ell_1mk2_nf.h"
 #include "../inline/ell_mul_nf.h"
 #include "../inline/ell_norm.h"
 

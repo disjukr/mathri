@@ -4,11 +4,11 @@
 #include "../internal.h"
 #include "../inline/ell_fast2sum_x2.h"
 #include "../inline/ell_add_x2.h"
+#include "../inline/ell_div_nf_x2.h"
+#include "../inline/ell_sqrt_nf_x2.h"
 #include "../inline/ell_half_x2.h"
 #include "../inline/ell_mean_x2.h"
 #include "../inline/ell_half_diff_x2.h"
-#include "../inline/ell_div_nf_x2.h"
-#include "../inline/ell_sqrt_nf_x2.h"
 #include "../inline/ell_mul_nf_x2.h"
 
 struct mathri_ell_affine_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };

@@ -2,8 +2,8 @@
 #ifndef MATHRI_INLINE_ELL_C2_NF_H
 #define MATHRI_INLINE_ELL_C2_NF_H
 #include "../internal.h"
-#include "../inline/ell_mean.h"
 #include "../inline/ell_div_nf.h"
+#include "../inline/ell_mean.h"
 #include "../inline/ell_mul_nf.h"
 
 struct mathri_ell_c2_nf_r { double r0; double r1; };

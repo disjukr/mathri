@@ -1267,6 +1267,30 @@ const mathri_impl mathri_special_impls[] = {
   {"mathri_betainc_regf_p0", "betainc_regf", 32, 0, 0.0, 16, 4, MATHRI_IMPL_NOFMA, "Mathri.Special.BetaincReg.F32.P0.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_betainc_regf_p0_x16},
 #endif
 #endif
+#if MATHRI_FMA
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 1, 4, 0u, "Mathri.Special.BetaincReg.F64.P3.Gen.p3", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3},
+#else
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 1, 4, MATHRI_IMPL_NOFMA, "Mathri.Special.BetaincReg.F64.P3.Gen.p3NoFma", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3},
+#endif
+#if MATHRI_FMA
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 2, 4, 0u, "Mathri.Special.BetaincReg.F64.P3.Gen.p3", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3_x2},
+#else
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 2, 4, MATHRI_IMPL_NOFMA, "Mathri.Special.BetaincReg.F64.P3.Gen.p3NoFma", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3_x2},
+#endif
+#ifdef MATHRI_VEC256
+#if MATHRI_FMA
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 4, 4, 0u, "Mathri.Special.BetaincReg.F64.P3.Gen.p3", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3_x4},
+#else
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 4, 4, MATHRI_IMPL_NOFMA, "Mathri.Special.BetaincReg.F64.P3.Gen.p3NoFma", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3_x4},
+#endif
+#endif
+#ifdef MATHRI_VEC512
+#if MATHRI_FMA
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 8, 4, 0u, "Mathri.Special.BetaincReg.F64.P3.Gen.p3", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3_x8},
+#else
+  {"mathri_betainc_reg_p3", "betainc_reg", 64, 3, 0.0, 8, 4, MATHRI_IMPL_NOFMA, "Mathri.Special.BetaincReg.F64.P3.Gen.p3NoFma", 0, (mathri_fnptr)mathri_impl_betainc_reg_p3_x8},
+#endif
+#endif
   {"mathri_cathetusf_cr", "cathetusf", 32, -1, 0.0, 1, 2, 0u, "Mathri.Special.Cathetus.F32.CR.Gen.cr", 0, (mathri_fnptr)mathri_impl_cathetusf_cr},
   {"mathri_cathetusf_cr", "cathetusf", 32, -1, 0.0, 4, 2, 0u, "Mathri.Special.Cathetus.F32.CR.Gen.cr", 0, (mathri_fnptr)mathri_impl_cathetusf_cr_x4},
 #ifdef MATHRI_VEC256
@@ -6488,6 +6512,55 @@ MATHRI_EXPORT32(betainc_regf, p19, betainc_regf_p0)
 MATHRI_EXPORT32(betainc_regf, p20, betainc_regf_p0)
 MATHRI_EXPORT32(betainc_regf, p21, betainc_regf_p0)
 MATHRI_EXPORT32(betainc_regf, p22, betainc_regf_p0)
+MATHRI_EXPORT64(betainc_reg, p3, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p4, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p5, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p6, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p7, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p8, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p9, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p10, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p11, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p12, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p13, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p14, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p15, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p16, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p17, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p18, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p19, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p20, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p21, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p22, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p23, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p24, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p25, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p26, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p27, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p28, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p29, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p30, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p31, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p32, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p33, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p34, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p35, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p36, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p37, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p38, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p39, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p40, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p41, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p42, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p43, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p44, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p45, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p46, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p47, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p48, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p49, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p50, betainc_reg_p3)
+MATHRI_EXPORT64(betainc_reg, p51, betainc_reg_p3)
 MATHRI_EXPORT32(cathetusf, cr, cathetusf_cr)
 MATHRI_EXPORT32(cathetusf, p0, cathetusf_cr)
 MATHRI_EXPORT32(cathetusf, p1, cathetusf_cr)

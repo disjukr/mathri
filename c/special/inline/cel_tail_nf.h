@@ -3,8 +3,8 @@
 #define MATHRI_INLINE_CEL_TAIL_NF_H
 #include "../internal.h"
 #include "../inline/ell_fast2sum.h"
-#include "../inline/ell_half_diff.h"
 #include "../inline/ell_div_nf.h"
+#include "../inline/ell_half_diff.h"
 #include "../inline/ell_mul_nf.h"
 #include "../inline/cel_step_nf.h"
 #include "../inline/ell_poly_f_nf.h"

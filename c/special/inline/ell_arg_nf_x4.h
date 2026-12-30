@@ -2,9 +2,9 @@
 #ifndef MATHRI_INLINE_ELL_ARG_NF_X4_H
 #define MATHRI_INLINE_ELL_ARG_NF_X4_H
 #include "../internal.h"
+#include "../inline/ell_fast2sum_x4.h"
 #include "../../inline/sin_nf_pair_x4.h"
 #include "../inline/ci_red_nf_x4.h"
-#include "../inline/ell_fast2sum_x4.h"
 
 struct mathri_ell_arg_nf_x4_r { mv_f64x4 r0; mv_f64x4 r1; mv_f64x4 r2; mv_f64x4 r3; mv_f64x4 r4; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_arg_nf_x4_r mathri_ell_arg_nf_x4(mv_f64x4 x, mv_mx4 act) {

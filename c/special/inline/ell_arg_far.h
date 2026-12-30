@@ -2,10 +2,10 @@
 #ifndef MATHRI_INLINE_ELL_ARG_FAR_H
 #define MATHRI_INLINE_ELL_ARG_FAR_H
 #include "../internal.h"
-#include "../inline/ci_red.h"
-#include "../../inline/sin_nf_pair.h"
 #include "../inline/ell_2sum.h"
 #include "../inline/ell_fast2sum.h"
+#include "../inline/ci_red.h"
+#include "../../inline/sin_nf_pair.h"
 
 #if MATHRI_FMA
 struct mathri_ell_arg_far_r { double r0; double r1; double r2; double r3; double r4; double r5; double r6; };

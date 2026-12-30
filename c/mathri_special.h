@@ -1033,6 +1033,65 @@ MATHRI_GRID64P(MATHRI_DECL64_2, beta)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32_3, betainc_regf)
 
+/* betainc_reg: for finite positive binary64 a and b and 0 < x < 1, mathri_betainc_reg_pN(a, b, x) is within 2^N ulp of the
+   regularized incomplete beta function I_x(a, b) = (integral of t^(a-1) (1-t)^(b-1) from 0 to x)/B(a, b). It is +0 for
+   x = 0 and 1 for x = 1; for 0 < x < 1 it is 1 where a = 0 or b = +inf and +0 where b = 0 or a = +inf; a and b both
+   zero or both +inf, a negative argument, x > 1 and NaN give NaN.
+   mathri_betainc_reg_p3..p51 run mathri_betainc_reg_p3 (Lean: Mathri.Special.BetaincReg.F64.P3.Gen.p3).
+   Without hardware FMA: mathri_betainc_reg_p3..p51 run mathri_betainc_reg_p3 (Lean: Mathri.Special.BetaincReg.F64.P3.Gen.p3NoFma).
+   No mathri_betainc_reg_cr: no search of its hardest cases exists
+   The names start at mathri_betainc_reg_p3: no program is proved more accurate.
+   The versions _x2/_x4/_x8 run the same programs lane by lane. */
+MATHRI_DECL64_3(betainc_reg, p3)
+MATHRI_DECL64_3(betainc_reg, p4)
+MATHRI_DECL64_3(betainc_reg, p5)
+MATHRI_DECL64_3(betainc_reg, p6)
+MATHRI_DECL64_3(betainc_reg, p7)
+MATHRI_DECL64_3(betainc_reg, p8)
+MATHRI_DECL64_3(betainc_reg, p9)
+MATHRI_DECL64_3(betainc_reg, p10)
+MATHRI_DECL64_3(betainc_reg, p11)
+MATHRI_DECL64_3(betainc_reg, p12)
+MATHRI_DECL64_3(betainc_reg, p13)
+MATHRI_DECL64_3(betainc_reg, p14)
+MATHRI_DECL64_3(betainc_reg, p15)
+MATHRI_DECL64_3(betainc_reg, p16)
+MATHRI_DECL64_3(betainc_reg, p17)
+MATHRI_DECL64_3(betainc_reg, p18)
+MATHRI_DECL64_3(betainc_reg, p19)
+MATHRI_DECL64_3(betainc_reg, p20)
+MATHRI_DECL64_3(betainc_reg, p21)
+MATHRI_DECL64_3(betainc_reg, p22)
+MATHRI_DECL64_3(betainc_reg, p23)
+MATHRI_DECL64_3(betainc_reg, p24)
+MATHRI_DECL64_3(betainc_reg, p25)
+MATHRI_DECL64_3(betainc_reg, p26)
+MATHRI_DECL64_3(betainc_reg, p27)
+MATHRI_DECL64_3(betainc_reg, p28)
+MATHRI_DECL64_3(betainc_reg, p29)
+MATHRI_DECL64_3(betainc_reg, p30)
+MATHRI_DECL64_3(betainc_reg, p31)
+MATHRI_DECL64_3(betainc_reg, p32)
+MATHRI_DECL64_3(betainc_reg, p33)
+MATHRI_DECL64_3(betainc_reg, p34)
+MATHRI_DECL64_3(betainc_reg, p35)
+MATHRI_DECL64_3(betainc_reg, p36)
+MATHRI_DECL64_3(betainc_reg, p37)
+MATHRI_DECL64_3(betainc_reg, p38)
+MATHRI_DECL64_3(betainc_reg, p39)
+MATHRI_DECL64_3(betainc_reg, p40)
+MATHRI_DECL64_3(betainc_reg, p41)
+MATHRI_DECL64_3(betainc_reg, p42)
+MATHRI_DECL64_3(betainc_reg, p43)
+MATHRI_DECL64_3(betainc_reg, p44)
+MATHRI_DECL64_3(betainc_reg, p45)
+MATHRI_DECL64_3(betainc_reg, p46)
+MATHRI_DECL64_3(betainc_reg, p47)
+MATHRI_DECL64_3(betainc_reg, p48)
+MATHRI_DECL64_3(betainc_reg, p49)
+MATHRI_DECL64_3(betainc_reg, p50)
+MATHRI_DECL64_3(betainc_reg, p51)
+
 /* cathetusf: for finite binary32 x, y with |y| <= |x|, mathri_cathetusf_pN(x, y) is within 2^N ulp of
    sqrt(x^2 - y^2), and mathri_cathetusf_cr(x, y) is it correctly rounded to nearest-even; |x| = |y| gives +0;
    |y| > |x|, a NaN or an infinite y gives NaN; x = +-inf with a finite y gives +inf.
@@ -6625,6 +6684,16 @@ mathri_f32x8 mathri_impl_betainc_regf_p0_x8(mathri_f32x8 x, mathri_f32x8 y, math
 #endif
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_betainc_regf_p0_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
+double mathri_impl_betainc_reg_p3(double x, double y, double z);
+#ifdef MATHRI_VEC128
+mathri_f64x2 mathri_impl_betainc_reg_p3_x2(mathri_f64x2 x, mathri_f64x2 y, mathri_f64x2 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f64x4 mathri_impl_betainc_reg_p3_x4(mathri_f64x4 x, mathri_f64x4 y, mathri_f64x4 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f64x8 mathri_impl_betainc_reg_p3_x8(mathri_f64x8 x, mathri_f64x8 y, mathri_f64x8 z);
 #endif
 float mathri_impl_cathetusf_cr(float x, float y);
 #ifdef MATHRI_VEC128

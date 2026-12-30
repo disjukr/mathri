@@ -4,10 +4,10 @@
 #include "../internal.h"
 #include "../inline/ell_fast2sum.h"
 #include "../inline/ell_add.h"
+#include "../inline/ell_sqrt_nf.h"
 #include "../inline/ell_half.h"
 #include "../inline/ell_mean.h"
 #include "../inline/ell_half_diff.h"
-#include "../inline/ell_sqrt_nf.h"
 #include "../inline/ell_affine_nf.h"
 #include "../inline/ell_c2_nf.h"
 

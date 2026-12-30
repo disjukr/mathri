@@ -2,9 +2,9 @@
 #ifndef MATHRI_INLINE_ELL_ARG_X8_H
 #define MATHRI_INLINE_ELL_ARG_X8_H
 #include "../internal.h"
+#include "../inline/ell_fast2sum_x8.h"
 #include "../inline/ci_red_x8.h"
 #include "../../inline/sin_nf_pair_x8.h"
-#include "../inline/ell_fast2sum_x8.h"
 
 #if MATHRI_FMA
 struct mathri_ell_arg_x8_r { mv_f64x8 r0; mv_f64x8 r1; mv_f64x8 r2; mv_f64x8 r3; mv_f64x8 r4; };

@@ -2,10 +2,10 @@
 #ifndef MATHRI_INLINE_ELL_ARG_FAR_NF_H
 #define MATHRI_INLINE_ELL_ARG_FAR_NF_H
 #include "../internal.h"
-#include "../../inline/sin_nf_pair.h"
-#include "../inline/ci_red_nf.h"
 #include "../inline/ell_2sum.h"
 #include "../inline/ell_fast2sum.h"
+#include "../../inline/sin_nf_pair.h"
+#include "../inline/ci_red_nf.h"
 
 struct mathri_ell_arg_far_nf_r { double r0; double r1; double r2; double r3; double r4; double r5; double r6; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_arg_far_nf_r mathri_ell_arg_far_nf(double x) {
