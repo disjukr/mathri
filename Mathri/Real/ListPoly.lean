@@ -6,8 +6,8 @@ that the certificates of piecewise polynomial kernels evaluate in the kernel (`d
   `pv p (t + s) = pv (pshift p t) s`), `pv_pexpT` (Taylor's polynomial of `exp` of degree `M - 1`
   composed with `p`);
 * `integral_pv`: `∫₀ʰ pv p = pv (pint p) h`;
-* `abs_pv_le`: `|pv p s| ≤ pabs p r` for `|s| ≤ r` (the sum of `|pₖ|·r^k`), and `abs_pv_le_pbnd`,
-  the same on `[a, a + m·w]` cut into `m` pieces, each bounded around its center;
+* `abs_pv_le`: `|pv p s| ≤ pabs p r` for `|s| ≤ r` (the sum of `|pₖ|·r^k`); `Mathri.Real.PieceBound` has the
+  same on an interval cut into pieces;
 * `abs_integral_exp_pv_sub_le`: `∫₀ʰ e^(pv u)` against `pv (pint (pexpT M u)) h`, from
   `Real.exp_bound`, where `|pv u| ≤ 1` on the way.
 -/
@@ -162,31 +162,6 @@ theorem abs_pv_le {r : ℚ} {s : ℝ} (hs : |s| ≤ r) : ∀ p, |pv p s| ≤ pab
           rw [← abs_mul]; exact abs_add_le _ _
       _ ≤ |(c : ℝ)| + r * pabs cs r := by
           have := mul_le_mul hs ih (abs_nonneg _) hr; linarith only [this]
-
-/-- The largest of the bounds on `m` pieces of width `w` from `a`, each around its center. -/
-def pbnd (p : List ℚ) (a w : ℚ) : ℕ → ℚ
-  | 0 => pabs (pshift p a) 0
-  | m + 1 => max (pabs (pshift p (a + w / 2)) (w / 2)) (pbnd p (a + w) w m)
-
-theorem abs_pv_le_pbnd (p : List ℚ) {w : ℚ} (hw : 0 ≤ w) :
-    ∀ (m : ℕ) (a : ℚ) {s : ℝ}, (a : ℝ) ≤ s → s ≤ a + m * w → |pv p s| ≤ pbnd p a w m
-  | 0, a, s, h1, h2 => by
-    have hs : s = a := by push_cast at h2; linarith
-    simp only [pbnd]
-    have hrw : pv p s = pv (pshift p a) 0 := by rw [pv_pshift, hs, add_zero]
-    rw [hrw]; exact abs_pv_le (by simp) _
-  | m + 1, a, s, h1, h2 => by
-    simp only [pbnd]; push_cast
-    by_cases hs : s ≤ a + w
-    · refine le_trans ?_ (le_max_left _ _)
-      have hrw : pv p s = pv (pshift p (a + w / 2)) (s - (a + w / 2 : ℚ)) := by
-        rw [pv_pshift]; congr 1; push_cast; ring
-      rw [hrw]
-      refine abs_pv_le ?_ _
-      rw [abs_le]; push_cast; constructor <;> linarith
-    · refine le_trans ?_ (le_max_right _ _)
-      exact_mod_cast abs_pv_le_pbnd p hw m (a + w) (by push_cast; linarith)
-        (by push_cast at h2 ⊢; linarith)
 
 /-- A Lipschitz constant on `[-R, R]`: `Σ k·|pₖ|·R^(k-1)`, by Horner's scheme. -/
 def plip : List ℚ → ℚ → ℚ

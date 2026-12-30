@@ -9,7 +9,7 @@ public import Mathri.IR.SL
 import Mathri.IR.SL.Exact
 public import Mathri.Special.Real.EllGaussEnd
 import Mathri.Real.Atan
-import Mathri.Real.ListPoly
+import Mathri.Real.PieceBound
 import Mathri.F64.Exact
 import Mathlib.Tactic
 

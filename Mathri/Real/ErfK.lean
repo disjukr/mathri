@@ -6,6 +6,7 @@ bounds near `2^-126`: `abs_sub_erf_le_cellErrK`.
 module
 
 public import Mathri.Real.Erf
+public import Mathri.Real.PieceBound
 
 @[expose] public section
 

@@ -13,6 +13,7 @@ module
 
 public import Mathri.Erf.F64.Poly
 public import Mathri.Tgamma.F32.Cert.G
+public import Mathri.Real.PieceBound
 import Mathri.Real.GammaBounds
 
 @[expose] public section

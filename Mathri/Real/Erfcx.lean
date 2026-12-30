@@ -12,6 +12,7 @@ the piecewise polynomial kernel of `erfc` (`erfc x = e^(-x²)·erfcx x`).
 module
 
 public import Mathri.Real.Erf
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Special.Erfcx
 
 @[expose] public section

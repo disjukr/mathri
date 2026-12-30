@@ -378,7 +378,7 @@ def main():
         body = HEAD % (more + '''import Mathri.IR.SL.Exact
 import Mathri.Special.Real.EllGaussEnd
 import Mathri.Real.Atan
-import Mathri.Real.ListPoly
+import Mathri.Real.PieceBound
 import Mathri.F64.Exact
 import Mathlib.Tactic
 ''') + ops(ns) + fns(ns) + '''
@@ -390,7 +390,7 @@ private noncomputable def wv (w : ℕ) : ℝ := val (SL.word w)
 private theorem wv_of {w : ℕ} {q : ℚ} (h : decodes w q = true) : wv w = q := (of_decodes h).2
 ''' + ''.join(thm[n]() for n in ns) + '\nend Mathri.Special.F64\n'
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Mathri', 'Special', 'F64', mod + '.lean')
-        open(path, 'w', encoding='utf-8', newline='\n').write(as_module(body, private_imports=r'Mathri\.(IR\.SL\.Exact|Real\.Atan|Real\.ListPoly|F64\.Exact)|Mathlib\.Tactic'))
+        open(path, 'w', encoding='utf-8', newline='\n').write(as_module(body, private_imports=r'Mathri\.(IR\.SL\.Exact|Real\.Atan|Real\.PieceBound|F64\.Exact)|Mathlib\.Tactic'))
 
 
 if __name__ == '__main__':

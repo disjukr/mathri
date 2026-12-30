@@ -13,6 +13,7 @@ module
 
 public import Mathri.Special.Erfi.Real
 public import Mathri.Erf.F32.Poly
+public import Mathri.Real.PieceBound
 
 @[expose] public section
 

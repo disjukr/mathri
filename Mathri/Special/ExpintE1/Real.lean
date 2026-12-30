@@ -11,6 +11,7 @@ module
 
 public import Mathri.Special.ExpintE1.Spec
 public import Mathri.Special.Shi.Real
+public import Mathri.Real.PieceBound
 import Mathri.Real.ErfcxTay
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

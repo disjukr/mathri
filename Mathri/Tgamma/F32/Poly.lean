@@ -8,6 +8,7 @@ log 2)` as a Taylor model (`Mathri.Real.lgTM`, `Mathri.Real.tmExp`), and the pro
 module
 
 public import Mathri.Real.LogGammaTM
+public import Mathri.Real.PieceBound
 
 @[expose] public section
 

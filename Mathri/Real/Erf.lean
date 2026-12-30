@@ -12,6 +12,7 @@ The error function on a cell `[c - r, c + r]`, for the piecewise polynomial kern
 module
 
 public import Mathri.Real.ListPoly
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Special.Erf
 public import FloatLib.Numerics.Enclosure.Elementary.LogAddExp
 

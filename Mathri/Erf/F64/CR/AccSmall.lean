@@ -15,6 +15,7 @@ module
 
 public import Mathri.Erf.F64.CR.AccCell
 public import Mathri.Log2.F64.CR.AccKernel
+public import Mathri.Real.PieceBound
 
 @[expose] public section
 

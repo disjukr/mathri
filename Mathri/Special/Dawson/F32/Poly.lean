@@ -17,6 +17,7 @@ module
 public import Mathri.Special.Dawson.Real
 public import Mathri.Real.ErfK
 public import Mathri.Erf.F32.Poly
+public import Mathri.Real.PieceBound
 
 @[expose] public section
 

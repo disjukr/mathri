@@ -12,6 +12,7 @@ module
 
 public import Mathri.Special.Expint.Spec
 public import Mathri.Special.ExpintE1.Real
+public import Mathri.Real.PieceBound
 import Mathri.Real.ErfcxTay
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Calculus.Deriv.MeanValue

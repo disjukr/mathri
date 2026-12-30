@@ -7,6 +7,7 @@ module
 public import Mathri.Special.ExpintE1.Real
 public import Mathri.Special.ExpintE1.F32.P0.Fn
 public import Mathri.Special.Dawson.F32.Poly
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Elementary.Image
 
 @[expose] public section

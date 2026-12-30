@@ -6,6 +6,7 @@ the logarithm by its series at `1` and by that of `atanh`.
 module
 
 public import Mathri.Real.ListPoly
+public import Mathri.Real.PieceBound
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecificLimits.Normed
 

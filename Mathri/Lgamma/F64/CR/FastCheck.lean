@@ -17,6 +17,7 @@ public import Mathri.Real.LogGammaTM1K
 public import Mathri.Real.ListPoly
 public import Mathri.Erf.F32.Poly
 public import Mathri.Tgamma.F64.Cell
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Special.Gamma
 
 @[expose] public section

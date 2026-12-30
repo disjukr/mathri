@@ -19,6 +19,7 @@ module
 
 public import Mathri.Real.ErfK
 public import Mathri.Real.ErfcxTay
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Special.Erfcx
 
 @[expose] public section

@@ -8,6 +8,7 @@ module
 public import Mathri.Special.Expint.Real
 public import Mathri.Special.Expint.F32.P0.Fn
 public import Mathri.Special.Dawson.F32.Poly
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Elementary.LogAddExp
 
 @[expose] public section

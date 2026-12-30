@@ -11,6 +11,7 @@ module
 
 public import Mathri.Tgamma.F64.Cell
 public import Mathri.Real.LogGammaTM
+public import Mathri.Real.PieceBound
 public import FloatLib.Numerics.Enclosure.Special.Gamma
 
 @[expose] public section
