@@ -262,19 +262,19 @@ class Check:
         """objects((NAME, FLAG), ...): compile the C to the objects of NAME with FLAG (None for
         none), every file in parallel, and archive them (self.lib(NAME)). An object is kept when it
         is newer than its source and every header, and was compiled with the same command."""
-        srcs = self.sources()
         s = self.src
         headers = [s / 'mathri.h', s / 'internal.h', s / 'tables.h', s / 'prelude.h',
                    *(s / 'inline').glob('*.h')]
         newest = max(h.stat().st_mtime for h in headers)
         version = run(self.cc, '--version', capture=True)
         jobs, stamps, archives = [], [], []
-        for name, flag in pairs:
+
+        def group(name, flags, srcs, newest):
+            """The objects of one directory."""
             d = self.o(f'obj/{name}')
             d.mkdir(parents=True, exist_ok=True)
             # -fstack-usage: each object's frame sizes beside it (.su), for check_object
-            extra = self.fallback_flags() if flag == '-DMATHRI_VEC_FALLBACK' else []
-            cmd = flat([self.cc, self.cflags, flag, extra, '-fstack-usage'])
+            cmd = flat([self.cc, flags, '-fstack-usage'])
             stamp, sig = d / 'command.txt', shlex.join(cmd) + '\n' + version
             same = stamp.exists() and stamp.read_text(encoding='utf-8') == sig
             objs = []
@@ -284,17 +284,22 @@ class Check:
                 fresh = obj.exists() and obj.stat().st_mtime > max(src.stat().st_mtime, newest)
                 if not (same and fresh):
                     jobs.append(cmd + ['-c', str(src), '-o', str(obj)])
-            stale = len(jobs)
             for obj in d.glob('*.o'):
                 if obj not in objs:
                     obj.unlink()
                     obj.with_suffix('.su').unlink(missing_ok=True)
-                    stale += 1
-            lib = self.o(f'obj/{name}{LIB}')
-            if stale or not lib.exists() or not same:
-                archives.append((lib, objs))
-            self.libs[name] = lib
             stamps.append((stamp, sig))
+            return objs
+
+        srcs = self.sources()
+        # The tables see tables.h only, none of the macros of a build: one set of objects for all.
+        tables = group('table', [f for f in self.cflags if f != '-DMATHRI_IMPLS=1'],
+                       [f for f in srcs if f.parent.name == 'table'], (s / 'tables.h').stat().st_mtime)
+        for name, flag in pairs:
+            extra = self.fallback_flags() if flag == '-DMATHRI_VEC_FALLBACK' else []
+            objs = group(name, [self.cflags, flag, extra], [f for f in srcs if f.parent.name != 'table'], newest)
+            self.libs[name] = self.o(f'obj/{name}{LIB}')
+            archives.append((self.libs[name], objs + tables))
         say(f'compiling {len(jobs)} file(s)')
         sys.stdout.flush()
         with concurrent.futures.ThreadPoolExecutor(self.ncpu) as ex:
@@ -303,6 +308,11 @@ class Check:
                     fail(f'{shlex.join(cmd)}: exit {p.returncode}')
         ar = os.environ.get('AR') or ('llvm-ar' if sys.platform == 'win32' else 'ar')
         for lib, objs in archives:
+            # An archive is kept when it is newer than its objects, and of the same ones.
+            members, names = lib.with_suffix('.txt'), ''.join(f'{o.parent.name}/{o.name}\n' for o in objs)
+            if (lib.exists() and members.exists() and members.read_text(encoding='utf-8') == names
+                    and lib.stat().st_mtime > max(o.stat().st_mtime for o in objs)):
+                continue
             # Built under a name of this process's own and renamed: check_c and check_c64 share
             # the directory and may run at once, and a half-written archive would be kept (its
             # objects are fresh).
@@ -312,6 +322,7 @@ class Check:
             for i in range(0, len(objs), 256):
                 run(ar, 'rcs' if i + 256 >= len(objs) else 'rc', tmp, *objs[i:i + 256])
             os.replace(tmp, lib)
+            members.write_text(names, encoding='utf-8')
         for stamp, sig in stamps:
             stamp.write_text(sig, encoding='utf-8')
 
