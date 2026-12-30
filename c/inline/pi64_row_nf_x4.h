@@ -5,8 +5,8 @@
 
 struct mathri_pi64_row_nf_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_row_nf_x4_r mathri_pi64_row_nf_x4(mv_u32x4 i, mv_f64x4 t, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1.86a8e4720db67p-3), MV_K_f64x4(0x1.9f9cb402bc46cp-1), MV_K_f64x4(-0x1.a51a6625307d3p0), MV_K_f64x4(-0x1.55d3694e4546ap0), MV_K_f64x4(0x1.03c1f081accd4p2), MV_K_f64x4(-0x1.3bd3cc9be45dep2)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_f64x4)) = {MK_K_f64x4(-0x1.86a8e4720db67p-3), MK_K_f64x4(0x1.9f9cb402bc46cp-1), MK_K_f64x4(-0x1.a51a6625307d3p0), MK_K_f64x4(-0x1.55d3694e4546ap0), MK_K_f64x4(0x1.03c1f081accd4p2), MK_K_f64x4(-0x1.3bd3cc9be45dep2)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // The row of i: sh + sl = sin(i*pi/128) and ph + pl = pi*cos(i*pi/128).
@@ -18,8 +18,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_row_nf_x4_r 
 
   // s = t^2; c and d: cos(pi*t) = 1 + s*c and sin(pi*t) = pi*t*(1 + s*d).
   const mv_f64x4 s = mv_mul_f64x4(t, t);
-  const mv_f64x4 c = mv_add_f64x4(mv_mul_f64x4(s, mv_add_f64x4(mv_mul_f64x4(s, k_f64x4[3]), k_f64x4[4])), k_f64x4[5]);
-  const mv_f64x4 d = mv_add_f64x4(mv_mul_f64x4(s, mv_add_f64x4(mv_mul_f64x4(s, k_f64x4[0]), k_f64x4[1])), k_f64x4[2]);
+  const mv_f64x4 c = mv_add_f64x4(mv_mul_f64x4(s, mv_add_f64x4(mv_mul_f64x4(s, mv_k_f64x4(k_f64x4[3])), mv_k_f64x4(k_f64x4[4]))), mv_k_f64x4(k_f64x4[5]));
+  const mv_f64x4 d = mv_add_f64x4(mv_mul_f64x4(s, mv_add_f64x4(mv_mul_f64x4(s, mv_k_f64x4(k_f64x4[0])), mv_k_f64x4(k_f64x4[1]))), mv_k_f64x4(k_f64x4[2]));
 
   // h + l = sh + sl + (ph + pl)*t + s*(...). a and b are the high parts of ph and t, so
   // that a*b is exact; u + up = ph*t and h + hp = sh + u, and the rest goes to l.

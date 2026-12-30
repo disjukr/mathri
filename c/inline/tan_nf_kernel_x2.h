@@ -5,8 +5,8 @@
 #include "../inline/sin_nf_pair_x2.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_nf_kernel_x2(mv_u32x2 i, mv_f64x2 rh, mv_f64x2 rl, mv_mx2 act) {
-  static const mv_u32x2 mv_u32x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x2)) = {MV_K_u32x2(64)};
-  const mv_u32x2 *k_u32x2 = mv_u32x2_k;
+  static const mk_u32x2 mv_u32x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u32x2)) = {MK_K_u32x2(64)};
+  const mk_u32x2 *k_u32x2 = mv_u32x2_k;
   MATHRI_OPAQUE(k_u32x2);
   (void)act;
   // Faithful tan without FMA: q = sh/ch from the sine and cosine pairs, corrected by the
@@ -15,7 +15,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_tan_nf_kernel_x
   const struct mathri_sin_nf_pair_x2_r res = mathri_sin_nf_pair_x2(i, rh, rl, act);
   const mv_f64x2 sh = res.r0;
   const mv_f64x2 sl = res.r1;
-  const struct mathri_sin_nf_pair_x2_r res_1 = mathri_sin_nf_pair_x2(mv_add_u32x2(i, k_u32x2[0]), rh, rl, act);
+  const struct mathri_sin_nf_pair_x2_r res_1 = mathri_sin_nf_pair_x2(mv_add_u32x2(i, mv_k_u32x2(k_u32x2[0])), rh, rl, act);
   const mv_f64x2 ch = res_1.r0;
   const mv_f64x2 cl = res_1.r1;
   // q = sh/ch; chh and qh keep the high bits of ch and q, so p = chh*qh is exact.

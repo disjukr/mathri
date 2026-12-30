@@ -4,8 +4,8 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p26_nf_kernel_x2(mv_u32x2 i, mv_f64x2 rh, mv_f64x2 rl, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1p-1), MV_K_f64x2(0x1p0), MV_K_f64x2(-0x1.5555555555555p-3)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_f64x2)) = {MK_K_f64x2(-0x1p-1), MK_K_f64x2(0x1p0), MK_K_f64x2(-0x1.5555555555555p-3)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // Kernel without FMA, leading table words only: sh, ch are sin and cos of i*pi/128 for
@@ -17,7 +17,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p26_nf_kern
   // sh*cos q + ch*sin q with q = rh + rl, cos q ~ 1 - q^2/2 and sin q ~ q + S1*q^3.
   const mv_f64x2 q = mv_add_f64x2(rh, rl);
   const mv_f64x2 z = mv_mul_f64x2(q, q);
-  return mv_add_f64x2(mv_mul_f64x2(sh, mv_add_f64x2(mv_mul_f64x2(z, k_f64x2[0]), k_f64x2[1])), mv_mul_f64x2(ch, mv_add_f64x2(mv_mul_f64x2(mv_mul_f64x2(q, z), k_f64x2[2]), q)));
+  return mv_add_f64x2(mv_mul_f64x2(sh, mv_add_f64x2(mv_mul_f64x2(z, mv_k_f64x2(k_f64x2[0])), mv_k_f64x2(k_f64x2[1]))), mv_mul_f64x2(ch, mv_add_f64x2(mv_mul_f64x2(mv_mul_f64x2(q, z), mv_k_f64x2(k_f64x2[2])), q)));
 }
 
 #endif

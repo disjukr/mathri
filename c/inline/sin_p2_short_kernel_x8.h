@@ -5,8 +5,8 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p2_short_kernel_x8(mv_u32x8 i, mv_f64x8 kf_, mv_f64x8 rh, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1.6c165cada5f64p-10), MV_K_f64x8(0x1.5555555549ad3p-5), MV_K_f64x8(-0x1p-1), MV_K_f64x8(0x1.1110b78cfdf2p-7), MV_K_f64x8(-0x1.5555555544373p-3), MV_K_f64x8(0x1.f1976b7ed8fbcp-116), MV_K_f64x8(-0x1.1a62633145c07p-60)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mk_f64x8)) = {MK_K_f64x8(-0x1.6c165cada5f64p-10), MK_K_f64x8(0x1.5555555549ad3p-5), MK_K_f64x8(-0x1p-1), MK_K_f64x8(0x1.1110b78cfdf2p-7), MK_K_f64x8(-0x1.5555555544373p-3), MK_K_f64x8(0x1.f1976b7ed8fbcp-116), MK_K_f64x8(-0x1.1a62633145c07p-60)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c ~ cos a, a = i*pi/128.
@@ -16,10 +16,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p2_short_ke
   const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
   // r = rh - kf*P2 for the higher terms; sn ~ sin r takes kf*P3 too, and q ~ (cos r -
   // 1)/r^2.
-  const mv_f64x8 r = mv_fma_f64x8(kf_, k_f64x8[6], rh);
+  const mv_f64x8 r = mv_fma_f64x8(kf_, mv_k_f64x8(k_f64x8[6]), rh);
   const mv_f64x8 z = mv_mul_f64x8(r, r);
-  const mv_f64x8 sn = mv_fma_f64x8(mv_mul_f64x8(r, z), mv_fma_f64x8(z, k_f64x8[3], k_f64x8[4]), mv_fma_f64x8(kf_, k_f64x8[5], r));
-  const mv_f64x8 q = mv_fma_f64x8(z, mv_fma_f64x8(z, k_f64x8[0], k_f64x8[1]), k_f64x8[2]);
+  const mv_f64x8 sn = mv_fma_f64x8(mv_mul_f64x8(r, z), mv_fma_f64x8(z, mv_k_f64x8(k_f64x8[3]), mv_k_f64x8(k_f64x8[4])), mv_fma_f64x8(kf_, mv_k_f64x8(k_f64x8[5]), r));
+  const mv_f64x8 q = mv_fma_f64x8(z, mv_fma_f64x8(z, mv_k_f64x8(k_f64x8[0]), mv_k_f64x8(k_f64x8[1])), mv_k_f64x8(k_f64x8[2]));
   return mv_add_f64x8(s, mv_fma_f64x8(c, sn, mv_fma_f64x8(mv_mul_f64x8(s, z), q, sl)));
 }
 #endif

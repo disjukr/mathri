@@ -7,12 +7,12 @@
 #if MATHRI_FMA
 struct mathri_ell_1mk2_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_1mk2_x4_r mathri_ell_1mk2_x4(mv_f64x4 k, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1p0)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1p0)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   const mv_f64x4 P = mv_mul_f64x4(k, k);
-  const struct mathri_ell_fast2sum_x4_r res = mathri_ell_fast2sum_x4(k_f64x4[0], mv_neg_f64x4(P), act);
+  const struct mathri_ell_fast2sum_x4_r res = mathri_ell_fast2sum_x4(mv_k_f64x4(k_f64x4[0]), mv_neg_f64x4(P), act);
   const mv_f64x4 sh = res.r0;
   const mv_f64x4 sl = res.r1;
   const struct mathri_ell_fast2sum_x4_r res_1 = mathri_ell_fast2sum_x4(sh, mv_sub_f64x4(sl, mv_fma_f64x4(k, k, mv_neg_f64x4(P))), act);

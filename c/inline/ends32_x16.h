@@ -5,11 +5,11 @@
 
 struct mathri_ends32_x16_r { mv_f32x16 r0; mv_f32x16 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ends32_x16_r mathri_ends32_x16(mv_f64x16 v, mv_mx16 act) {
-  static const mv_u32x16 mv_u32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x16)) = {MV_K_u32x16(0)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
+  static const mk_u32x16 mv_u32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u32x16)) = {MK_K_u32x16(0)};
+  const mk_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
-  static const mv_u64x16 mv_u64x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x16)) = {MV_K_u64x16(UINT64_C(0x7fffffffffffffff))};
-  const mv_u64x16 *k_u64x16 = mv_u64x16_k;
+  static const mk_u64x16 mv_u64x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x16)) = {MK_K_u64x16(UINT64_C(0x7fffffffffffffff))};
+  const mk_u64x16 *k_u64x16 = mv_u64x16_k;
   MATHRI_OPAQUE(k_u64x16);
   (void)act;
   // Ends [lo, hi] of floats around the double v: c = v rounded to float, we = bits of v -
@@ -18,9 +18,9 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ends32_x16_r math
   const mv_f32x16 c = mv_rnd_f64x16(v);
   const mv_u64x16 we = mv_bits_f64x16(mv_sub_f64x16(v, mv_ext_f32x16(c)));
   const mv_u32x16 wc = mv_bits_f32x16(c);
-  const mv_u64x16 nz = mv_shr_u64x16(mv_add_u64x16(mv_and_u64x16(we, k_u64x16[0]), k_u64x16[0]), 63);
+  const mv_u64x16 nz = mv_shr_u64x16(mv_add_u64x16(mv_and_u64x16(we, mv_k_u64x16(k_u64x16[0])), mv_k_u64x16(k_u64x16[0])), 63);
   const mv_u64x16 dn = mv_shr_u64x16(mv_add_u64x16(nz, mv_shr_u64x16(we, 63)), 1);
-  const mv_u32x16 m = mv_sub_u32x16(k_u32x16[0], mv_shr_u32x16(wc, 31));
+  const mv_u32x16 m = mv_sub_u32x16(mv_k_u32x16(k_u32x16[0]), mv_shr_u32x16(wc, 31));
   return (struct mathri_ends32_x16_r){ mv_ofbits_u32x16(mv_sub_u32x16(wc, mv_sub_u32x16(mv_xor_u32x16(mv_trunc_u64x16(dn), m), m))), mv_ofbits_u32x16(mv_add_u32x16(wc, mv_sub_u32x16(mv_xor_u32x16(mv_trunc_u64x16(mv_sub_u64x16(nz, dn)), m), m))) };
 }
 

@@ -7,44 +7,44 @@
 #if MATHRI_FMA
 struct mathri_atan_red_any_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_red_any_x2_r mathri_atan_red_any_x2(mv_f64x2 a, mv_mx2 act) {
-  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x3fe6666666666666))};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  static const mk_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x2)) = {MK_K_u64x2(UINT64_C(0x3fe6666666666666))};
+  const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
-  static const mv_f64x2 mv_f64x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p0), MV_K_f64x2(0x1p-1)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1p0), MK_K_f64x2(0x1p-1)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // For 2^-27 <= a < 1, in any rounding mode: h + l ~ arctan of a/sqrt(1 - a^2) below 0.7,
   // of sqrt(1 - a^2)/a from there.
   // 1 - a^2 = z - y^2, with y = a, z = 1 below 0.7 and y = 1 - a, z = 2 y (both exact)
   // above.
-  const mv_f64x2 u = mv_sub_f64x2(k_f64x2[0], a);
+  const mv_f64x2 u = mv_sub_f64x2(mv_k_f64x2(k_f64x2[0]), a);
   const mv_f64x2 uu = mv_add_f64x2(u, u);
-  const mv_mdx2 v15 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
+  const mv_mdx2 v15 = mv_ult_u64x2(mv_bits_f64x2(a), mv_k_u64x2(k_u64x2[0]));
   const mv_f64x2 y = mv_seld_f64x2(v15, a, u);
-  const mv_mdx2 v12 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
-  const mv_f64x2 z = mv_seld_f64x2(v12, k_f64x2[0], uu);
+  const mv_mdx2 v12 = mv_ult_u64x2(mv_bits_f64x2(a), mv_k_u64x2(k_u64x2[0]));
+  const mv_f64x2 z = mv_seld_f64x2(v12, mv_k_f64x2(k_f64x2[0]), uu);
   // wh + wl = 1 - a^2, sh + sl its square root.
   const mv_f64x2 wh = mv_fma_f64x2(mv_neg_f64x2(y), y, z);
   const mv_f64x2 wl = mv_fma_f64x2(mv_neg_f64x2(y), y, mv_sub_f64x2(z, wh));
   const mv_f64x2 sh = mv_sqrt_f64x2(wh);
-  const mv_f64x2 ish = mv_mul_f64x2(sh, mv_div_f64x2(k_f64x2[0], wh));
-  const mv_f64x2 sl = mv_mul_f64x2(mv_add_f64x2(mv_fma_f64x2(mv_neg_f64x2(sh), sh, wh), wl), mv_mul_f64x2(k_f64x2[1], ish));
+  const mv_f64x2 ish = mv_mul_f64x2(sh, mv_div_f64x2(mv_k_f64x2(k_f64x2[0]), wh));
+  const mv_f64x2 sl = mv_mul_f64x2(mv_add_f64x2(mv_fma_f64x2(mv_neg_f64x2(sh), sh, wh), wl), mv_mul_f64x2(mv_k_f64x2(k_f64x2[1]), ish));
 
   // The quotient num/den, den = sh + sl below 0.7 and num = sh + sl above, with R ~ 1/den:
   // qh = num R, ql = the remainder times R.
-  const mv_f64x2 ia = mv_div_f64x2(k_f64x2[0], a);
-  const mv_mdx2 v9 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
+  const mv_f64x2 ia = mv_div_f64x2(mv_k_f64x2(k_f64x2[0]), a);
+  const mv_mdx2 v9 = mv_ult_u64x2(mv_bits_f64x2(a), mv_k_u64x2(k_u64x2[0]));
   const mv_f64x2 num = mv_seld_f64x2(v9, a, sh);
-  const mv_mdx2 v6 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
+  const mv_mdx2 v6 = mv_ult_u64x2(mv_bits_f64x2(a), mv_k_u64x2(k_u64x2[0]));
   const mv_f64x2 den = mv_seld_f64x2(v6, sh, a);
-  const mv_mdx2 v3 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
+  const mv_mdx2 v3 = mv_ult_u64x2(mv_bits_f64x2(a), mv_k_u64x2(k_u64x2[0]));
   const mv_f64x2 R = mv_seld_f64x2(v3, ish, ia);
   const mv_f64x2 qh = mv_mul_f64x2(num, R);
   const mv_f64x2 rem = mv_fma_f64x2(mv_neg_f64x2(qh), den, num);
   const mv_f64x2 c1 = mv_fma_f64x2(mv_neg_f64x2(qh), sl, rem);
   const mv_f64x2 c2 = mv_add_f64x2(rem, sl);
-  const mv_mdx2 v0 = mv_ult_u64x2(mv_bits_f64x2(a), k_u64x2[0]);
+  const mv_mdx2 v0 = mv_ult_u64x2(mv_bits_f64x2(a), mv_k_u64x2(k_u64x2[0]));
   const struct mathri_atan64_any_x2_r res = mathri_atan64_any_x2(qh, mv_mul_f64x2(mv_seld_f64x2(v0, c1, c2), R), act);
   const mv_f64x2 h = res.r0;
   const mv_f64x2 l = res.r1;

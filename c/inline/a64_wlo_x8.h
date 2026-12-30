@@ -5,16 +5,16 @@
 
 struct mathri_a64_wlo_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_a64_wlo_x8_r mathri_a64_wlo_x8(mv_f64x8 a, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // 1 - a^2 as a double-double: a^2 as p + e, then 1 - p and its rounding error.
   // p + e is about a*b without FMA: the halves of a, b multiply exactly.
   const mv_f64x8 p = mv_mul_f64x8(mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(a), 27), 27)), mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(a), 26), 26)));
   const mv_f64x8 e = mv_add_f64x8(mv_mul_f64x8(mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(a), 27), 27)), mv_sub_f64x8(a, mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(a), 26), 26)))), mv_mul_f64x8(mv_sub_f64x8(a, mv_ofbits_u64x8(mv_shl_u64x8(mv_shr_u64x8(mv_bits_f64x8(a), 27), 27))), a));
-  const mv_f64x8 v = mv_sub_f64x8(k_f64x8[0], p);
-  const mv_f64x8 w0 = mv_sub_f64x8(mv_sub_f64x8(mv_sub_f64x8(k_f64x8[0], v), p), e);
+  const mv_f64x8 v = mv_sub_f64x8(mv_k_f64x8(k_f64x8[0]), p);
+  const mv_f64x8 w0 = mv_sub_f64x8(mv_sub_f64x8(mv_sub_f64x8(mv_k_f64x8(k_f64x8[0]), v), p), e);
   return (struct mathri_a64_wlo_x8_r){ mv_add_f64x8(v, w0), mv_sub_f64x8(w0, mv_sub_f64x8(mv_add_f64x8(v, w0), v)) };
 }
 

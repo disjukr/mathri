@@ -7,12 +7,12 @@
 
 struct mathri_ell_1mk2_nf_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_1mk2_nf_x8_r mathri_ell_1mk2_nf_x8(mv_f64x8 k, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   const mv_f64x8 P = mv_mul_f64x8(k, k);
-  const struct mathri_ell_fast2sum_x8_r res = mathri_ell_fast2sum_x8(k_f64x8[0], mv_neg_f64x8(P), act);
+  const struct mathri_ell_fast2sum_x8_r res = mathri_ell_fast2sum_x8(mv_k_f64x8(k_f64x8[0]), mv_neg_f64x8(P), act);
   const mv_f64x8 sh = res.r0;
   const mv_f64x8 sl = res.r1;
   const mv_f64x8 v0 = mathri_two_prod_err_x8(k, k, P, act);

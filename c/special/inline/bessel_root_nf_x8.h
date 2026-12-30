@@ -6,8 +6,8 @@
 
 struct mathri_bessel_root_nf_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_bessel_root_nf_x8_r mathri_bessel_root_nf_x8(mv_f64x8 B, mv_f64x8 y, mv_f64x8 c, mv_f64x8 l, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p-1)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p-1)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // (c + l)/sqrt(B) as a pair, y = 1/B rounded.
@@ -15,7 +15,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_bessel_root_nf_x8
   const mv_f64x8 r = mv_mul_f64x8(s, y);
   const mv_f64x8 q = mv_mul_f64x8(c, r);
   const mv_f64x8 v1 = mathri_two_prod_err_x8(s, s, mv_mul_f64x8(s, s), act);
-  const mv_f64x8 d = mv_mul_f64x8(mv_mul_f64x8(mv_sub_f64x8(mv_sub_f64x8(B, mv_mul_f64x8(s, s)), v1), r), k_f64x8[0]);
+  const mv_f64x8 d = mv_mul_f64x8(mv_mul_f64x8(mv_sub_f64x8(mv_sub_f64x8(B, mv_mul_f64x8(s, s)), v1), r), mv_k_f64x8(k_f64x8[0]));
   const mv_f64x8 v0 = mathri_two_prod_err_x8(q, s, mv_mul_f64x8(q, s), act);
   return (struct mathri_bessel_root_nf_x8_r){ q, mv_mul_f64x8(mv_add_f64x8(mv_mul_f64x8(mv_neg_f64x8(q), d), mv_add_f64x8(mv_sub_f64x8(mv_sub_f64x8(c, mv_mul_f64x8(q, s)), v0), l)), r) };
 }

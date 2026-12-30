@@ -107,21 +107,23 @@ def konst (ty x : String) : M String := do
     let vk := if st.vk.any (·.1 == ty) then st.vk.map fun (t, ls) => if t == ty then (t, ls.push x) else (t, ls)
       else st.vk.push (ty, #[x])
     set { st with vk }
-  return s!"k_{ty.replace "mv_" ""}[{i}]"
+  let tn := ty.replace "mv_" ""
+  return s!"mv_k_{tn}(k_{tn}[{i}])"
 
 /-- The declarations of a function's pools of constants: a `static const` array per vector type
-(an entry is the layer's `MV_K_<type>(x)`, `x` in every lane), aligned as the scalar pools are
-(`Mathri.Emit.C.skPool`), read through a pointer the compiler
+(an entry is the layer's `MK_K_<type>(x)`, of its type `mk_<type>`, which `mv_k_<type>` makes the
+vector with `x` in every lane: one register of it, or on AVX-512 the scalar), aligned as the scalar
+pools are (`Mathri.Emit.C.skPool`), read through a pointer the compiler
 cannot see through (an empty `asm` produces it), so that a constant costs one load rather than a
 sequence of moves into a general register and a broadcast. -/
 def pool (vk : Array (String × Array String)) : Array String := Id.run do
   let mut out := #[]
   for (ty, lits) in vk do
     let tn := ty.replace "mv_" ""
-    let es := lits.toList.map fun x => s!"MV_K_{tn}({x})"
+    let es := lits.toList.map fun x => s!"MK_K_{tn}({x})"
     let k := s!"k_{tn}"
-    out := out.push s!"static const {ty} {ty}_k[{lits.size}] MATHRI_POOL_ALIGN({lits.size} * sizeof({ty})) = \{{", ".intercalate es}};"
-    out := out.push s!"const {ty} *{k} = {ty}_k;"
+    out := out.push s!"static const mk_{tn} {ty}_k[{lits.size}] MATHRI_POOL_ALIGN({lits.size} * sizeof(mk_{tn})) = \{{", ".intercalate es}};"
+    out := out.push s!"const mk_{tn} *{k} = {ty}_k;"
     out := out.push s!"MATHRI_OPAQUE({k});"
   return out
 
@@ -738,6 +740,7 @@ def prelude : String := Id.run do
     for e in ["f32", "f64", "u32", "u64"] do
       out := out ++ s!"typedef mathri_{e}x{L} mv_{e}x{L};\n"
       out := out ++ s!"#define MV_K_{e}x{L}(x) \{{", ".intercalate (List.replicate L "x")}}\n"
+      out := out ++ Layer.poolWhole s!"{e}x{L}"
     out := out ++ s!"typedef mathri_m32x{L} mv_mx{L};\n"
   -- FMA, by increasing width: a vector wider than the intrinsics is done as its two halves
   for L in Ls do

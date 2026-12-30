@@ -5,12 +5,12 @@
 #include "../inline/logistic_exp_x8.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_logisticf_ker_x8(mv_f64x8 x, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   const mv_f64x8 v0 = mathri_logistic_exp_x8(mv_neg_f64x8(x), act);
-  return mv_div_f64x8(k_f64x8[0], mv_add_f64x8(k_f64x8[0], v0));
+  return mv_div_f64x8(mv_k_f64x8(k_f64x8[0]), mv_add_f64x8(mv_k_f64x8(k_f64x8[0]), v0));
 }
 
 #endif

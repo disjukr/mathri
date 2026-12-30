@@ -4,20 +4,20 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x16 mathri_ellint_f_nofma_ser_slow_x16(mv_f64x16 m1, mv_f64x16 m, mv_f64x16 t, mv_mx16 act) {
-  static const mv_f64x16 mv_f64x16_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.d89d89d89d89ep-6), MV_K_f64x16(0x1p-4), MV_K_f64x16(0x1.1745d1745d174p-4), MV_K_f64x16(0x1.2492492492492p-4), MV_K_f64x16(0x1.89d89d89d89d9p-6), MV_K_f64x16(0x1.5555555555555p-5), MV_K_f64x16(0x1.999999999999ap-4), MV_K_f64x16(0x1p0), MV_K_f64x16(0x1p1), MV_K_f64x16(0x1.8p1)};
-  const mv_f64x16 *k_f64x16 = mv_f64x16_k;
+  static const mk_f64x16 mv_f64x16_k[10] MATHRI_POOL_ALIGN(10 * sizeof(mk_f64x16)) = {MK_K_f64x16(0x1.d89d89d89d89ep-6), MK_K_f64x16(0x1p-4), MK_K_f64x16(0x1.1745d1745d174p-4), MK_K_f64x16(0x1.2492492492492p-4), MK_K_f64x16(0x1.89d89d89d89d9p-6), MK_K_f64x16(0x1.5555555555555p-5), MK_K_f64x16(0x1.999999999999ap-4), MK_K_f64x16(0x1p0), MK_K_f64x16(0x1p1), MK_K_f64x16(0x1.8p1)};
+  const mk_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
   (void)act;
-  const mv_f64x16 c0 = k_f64x16[9];
-  const mv_f64x16 c1 = k_f64x16[8];
-  const mv_f64x16 c2 = k_f64x16[7];
-  const mv_f64x16 c3 = k_f64x16[6];
-  const mv_f64x16 c4 = k_f64x16[5];
-  const mv_f64x16 c5 = k_f64x16[4];
-  const mv_f64x16 c6 = k_f64x16[3];
-  const mv_f64x16 c7 = k_f64x16[2];
-  const mv_f64x16 c8 = k_f64x16[1];
-  const mv_f64x16 c9 = k_f64x16[0];
+  const mv_f64x16 c0 = mv_k_f64x16(k_f64x16[9]);
+  const mv_f64x16 c1 = mv_k_f64x16(k_f64x16[8]);
+  const mv_f64x16 c2 = mv_k_f64x16(k_f64x16[7]);
+  const mv_f64x16 c3 = mv_k_f64x16(k_f64x16[6]);
+  const mv_f64x16 c4 = mv_k_f64x16(k_f64x16[5]);
+  const mv_f64x16 c5 = mv_k_f64x16(k_f64x16[4]);
+  const mv_f64x16 c6 = mv_k_f64x16(k_f64x16[3]);
+  const mv_f64x16 c7 = mv_k_f64x16(k_f64x16[2]);
+  const mv_f64x16 c8 = mv_k_f64x16(k_f64x16[1]);
+  const mv_f64x16 c9 = mv_k_f64x16(k_f64x16[0]);
   const mv_f64x16 v0 = mv_mul_f64x16(t, t);
   const mv_f64x16 v1 = mv_mul_f64x16(m, m);
   const mv_f64x16 v2 = mv_add_f64x16(v1, m1);

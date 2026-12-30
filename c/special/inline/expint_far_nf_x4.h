@@ -7,24 +7,24 @@
 
 struct mathri_expint_far_nf_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_expint_far_nf_x4_r mathri_expint_far_nf_x4(mv_f64x4 a, mv_u32x4 j, mv_f64x4 w, mv_f64x4 kr, mv_f64x4 K, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1p0)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1p0)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // k*a*exp(-+a)*Ei(+-a) = k*(u*h(u) +- e*(h(u) - 1)), u = 1/a rounded, e = 1 - a*u, h from
   // the row of the nearest center, which adding w rounds u to.
-  const mv_f64x4 u = mv_div_f64x4(k_f64x4[0], a);
+  const mv_f64x4 u = mv_div_f64x4(mv_k_f64x4(k_f64x4[0]), a);
   const mv_u32x4 r = mv_shl_u32x4(mv_add_u32x4(mv_trunc_u64x4(mv_bits_f64x4(mv_add_f64x4(u, w))), j), 4);
   const struct mathri_expint_row_nf_x4_r res = mathri_expint_row_nf_x4(u, r, act);
   const mv_f64x4 s = res.r0;
   const mv_f64x4 l = res.r1;
   const mv_f64x4 au = mv_mul_f64x4(a, u);
   const mv_f64x4 v1 = mathri_two_prod_err_x4(a, u, au, act);
-  const mv_f64x4 e = mv_sub_f64x4(mv_sub_f64x4(k_f64x4[0], au), v1);
+  const mv_f64x4 e = mv_sub_f64x4(mv_sub_f64x4(mv_k_f64x4(k_f64x4[0]), au), v1);
   const mv_f64x4 U = mv_mul_f64x4(u, kr);
   const mv_f64x4 p = mv_mul_f64x4(U, s);
   const mv_f64x4 v0 = mathri_two_prod_err_x4(U, s, p, act);
-  return (struct mathri_expint_far_nf_x4_r){ p, mv_add_f64x4(v0, mv_add_f64x4(mv_mul_f64x4(U, l), mv_mul_f64x4(mv_mul_f64x4(e, mv_add_f64x4(mv_sub_f64x4(s, k_f64x4[0]), l)), K))) };
+  return (struct mathri_expint_far_nf_x4_r){ p, mv_add_f64x4(v0, mv_add_f64x4(mv_mul_f64x4(U, l), mv_mul_f64x4(mv_mul_f64x4(e, mv_add_f64x4(mv_sub_f64x4(s, mv_k_f64x4(k_f64x4[0])), l)), K))) };
 }
 
 #endif

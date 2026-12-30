@@ -4,8 +4,8 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_cathetusf_ker_x8(mv_f64x8 X, mv_f64x8 Y, mv_mx8 act) {
-  static const mv_u64x8 mv_u64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0xfffffffff0000002)), MV_K_u64x8(0x1fffffff), MV_K_u64x8(5)};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0xfffffffff0000002)), MK_K_u64x8(0x1fffffff), MK_K_u64x8(5)};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   (void)act;
   // A double z rounding to float like h = sqrt(X^2 - Y^2). P and Q are exact, so s = RN(P -
@@ -16,7 +16,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_cathetusf_ker_x
   const mv_u64x8 t = mv_bits_f64x8(mv_sqrt_f64x8(s));
   // Only if the low 29 bits of r are within 2 of 2^28 can a midpoint of floats lie between
   // r and h.
-  const mv_mdx8 v0 = mv_ult_u64x8(mv_and_u64x8(mv_add_u64x8(t, k_u64x8[0]), k_u64x8[1]), k_u64x8[2]);
+  const mv_mdx8 v0 = mv_ult_u64x8(mv_and_u64x8(mv_add_u64x8(t, mv_k_u64x8(k_u64x8[0])), mv_k_u64x8(k_u64x8[1])), mv_k_u64x8(k_u64x8[2]));
   const mv_mdx8 v1 = mv_and_mdx8(mv_widen_mx8(act), v0);
   mv_f64x8 v12 = mv_zero_f64x8();
   if (mv_any_mdx8(v1)) {

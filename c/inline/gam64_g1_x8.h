@@ -5,19 +5,19 @@
 
 struct mathri_gam64_g1_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_g1_x8_r mathri_gam64_g1_x8(mv_f64x8 u, mv_mx8 act) {
-  static const mv_u32x8 mv_u32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x8)) = {MV_K_u32x8(16)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
+  static const mk_u32x8 mv_u32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u32x8)) = {MK_K_u32x8(16)};
+  const mk_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
-  static const mv_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.8p52), MV_K_f64x8(0x1p5)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.8p52), MK_K_f64x8(0x1p5)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // Gamma(1 + u), |u| <= 1/2, as a double-double: y = 32*u, k = round(y), z = y - k, cell
   // index k + 16; the two leading coefficients are double-doubles.
-  const mv_f64x8 y = mv_mul_f64x8(u, k_f64x8[1]);
-  const mv_f64x8 s = mv_add_f64x8(y, k_f64x8[0]);
-  const mv_f64x8 z = mv_sub_f64x8(y, mv_sub_f64x8(s, k_f64x8[0]));
-  const mv_u32x8 i = mv_add_u32x8(mv_trunc_u64x8(mv_bits_f64x8(s)), k_u32x8[0]);
+  const mv_f64x8 y = mv_mul_f64x8(u, mv_k_f64x8(k_f64x8[1]));
+  const mv_f64x8 s = mv_add_f64x8(y, mv_k_f64x8(k_f64x8[0]));
+  const mv_f64x8 z = mv_sub_f64x8(y, mv_sub_f64x8(s, mv_k_f64x8(k_f64x8[0])));
+  const mv_u32x8 i = mv_add_u32x8(mv_trunc_u64x8(mv_bits_f64x8(s)), mv_k_u32x8(k_u32x8[0]));
   const mv_f64x8 c0h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tgamma_cell_c0_hi, i, 63u));
   const mv_f64x8 c0l = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tgamma_cell_c0_lo, i, 63u));
   const mv_f64x8 c1h = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_tgamma_cell_c1_hi, i, 63u));

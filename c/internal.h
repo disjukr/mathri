@@ -258,12 +258,24 @@ MV_INLINE mr_u32_32 mr_hi_64(mr_u32_64 x) { return (mr_u32_32)_mm512_extracti64x
 MV_INLINE mr_u32_64 mr_cat_64(mr_u32_32 l, mr_u32_32 h) { return (mr_u32_64)_mm512_inserti64x4(_mm512_castsi256_si512((__m256i)l), (__m256i)h, 1); }
 typedef mr_f32_16 mv_f32x2;
 #define MV_K_f32x2(x) {x, x, x, x}
+typedef float mk_f32x2;
+#define MK_K_f32x2(x) x
+MV_INLINE mv_f32x2 mv_k_f32x2(mk_f32x2 a) { const mr_f32_16 s = {a, a, a, a}; return s; }
 typedef mr_f64_16 mv_f64x2;
 #define MV_K_f64x2(x) {x, x}
+typedef double mk_f64x2;
+#define MK_K_f64x2(x) x
+MV_INLINE mv_f64x2 mv_k_f64x2(mk_f64x2 a) { const mr_f64_16 s = {a, a}; return s; }
 typedef mr_u32_16 mv_u32x2;
 #define MV_K_u32x2(x) {x, x, x, x}
+typedef uint32_t mk_u32x2;
+#define MK_K_u32x2(x) x
+MV_INLINE mv_u32x2 mv_k_u32x2(mk_u32x2 a) { const mr_u32_16 s = {a, a, a, a}; return s; }
 typedef mr_u64_16 mv_u64x2;
 #define MV_K_u64x2(x) {x, x}
+typedef uint64_t mk_u64x2;
+#define MK_K_u64x2(x) x
+MV_INLINE mv_u64x2 mv_k_u64x2(mk_u64x2 a) { const mr_u64_16 s = {a, a}; return s; }
 typedef uint32_t mv_mx2;
 MV_INLINE mv_f32x2 mv_add_f32x2(mv_f32x2 a, mv_f32x2 b) { return mr_add_f32_16(a, b); }
 MV_INLINE mv_f32x2 mv_sub_f32x2(mv_f32x2 a, mv_f32x2 b) { return mr_sub_f32_16(a, b); }
@@ -377,12 +389,24 @@ MV_INLINE mathri_f64x2 mv_out_f64x2(mv_f64x2 a) { return (mathri_f64x2)a; }
 MV_INLINE mv_u64x2 mv_in_i64x2(mathri_i64x2 a) { mv_u64x2 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef mr_f32_16 mv_f32x4;
 #define MV_K_f32x4(x) {x, x, x, x}
+typedef float mk_f32x4;
+#define MK_K_f32x4(x) x
+MV_INLINE mv_f32x4 mv_k_f32x4(mk_f32x4 a) { const mr_f32_16 s = {a, a, a, a}; return s; }
 typedef mr_f64_32 mv_f64x4;
 #define MV_K_f64x4(x) {x, x, x, x}
+typedef double mk_f64x4;
+#define MK_K_f64x4(x) x
+MV_INLINE mv_f64x4 mv_k_f64x4(mk_f64x4 a) { const mr_f64_32 s = {a, a, a, a}; return s; }
 typedef mr_u32_16 mv_u32x4;
 #define MV_K_u32x4(x) {x, x, x, x}
+typedef uint32_t mk_u32x4;
+#define MK_K_u32x4(x) x
+MV_INLINE mv_u32x4 mv_k_u32x4(mk_u32x4 a) { const mr_u32_16 s = {a, a, a, a}; return s; }
 typedef mr_u64_32 mv_u64x4;
 #define MV_K_u64x4(x) {x, x, x, x}
+typedef uint64_t mk_u64x4;
+#define MK_K_u64x4(x) x
+MV_INLINE mv_u64x4 mv_k_u64x4(mk_u64x4 a) { const mr_u64_32 s = {a, a, a, a}; return s; }
 typedef uint32_t mv_mx4;
 MV_INLINE mv_f32x4 mv_add_f32x4(mv_f32x4 a, mv_f32x4 b) { return mr_add_f32_16(a, b); }
 MV_INLINE mv_f32x4 mv_sub_f32x4(mv_f32x4 a, mv_f32x4 b) { return mr_sub_f32_16(a, b); }
@@ -496,12 +520,24 @@ MV_INLINE mathri_f64x4 mv_out_f64x4(mv_f64x4 a) { return (mathri_f64x4)a; }
 MV_INLINE mv_u64x4 mv_in_i64x4(mathri_i64x4 a) { mv_u64x4 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef mr_f32_32 mv_f32x8;
 #define MV_K_f32x8(x) {x, x, x, x, x, x, x, x}
+typedef float mk_f32x8;
+#define MK_K_f32x8(x) x
+MV_INLINE mv_f32x8 mv_k_f32x8(mk_f32x8 a) { const mr_f32_32 s = {a, a, a, a, a, a, a, a}; return s; }
 typedef mr_f64_64 mv_f64x8;
 #define MV_K_f64x8(x) {x, x, x, x, x, x, x, x}
+typedef double mk_f64x8;
+#define MK_K_f64x8(x) x
+MV_INLINE mv_f64x8 mv_k_f64x8(mk_f64x8 a) { const mr_f64_64 s = {a, a, a, a, a, a, a, a}; return s; }
 typedef mr_u32_32 mv_u32x8;
 #define MV_K_u32x8(x) {x, x, x, x, x, x, x, x}
+typedef uint32_t mk_u32x8;
+#define MK_K_u32x8(x) x
+MV_INLINE mv_u32x8 mv_k_u32x8(mk_u32x8 a) { const mr_u32_32 s = {a, a, a, a, a, a, a, a}; return s; }
 typedef mr_u64_64 mv_u64x8;
 #define MV_K_u64x8(x) {x, x, x, x, x, x, x, x}
+typedef uint64_t mk_u64x8;
+#define MK_K_u64x8(x) x
+MV_INLINE mv_u64x8 mv_k_u64x8(mk_u64x8 a) { const mr_u64_64 s = {a, a, a, a, a, a, a, a}; return s; }
 typedef uint32_t mv_mx8;
 MV_INLINE mv_f32x8 mv_add_f32x8(mv_f32x8 a, mv_f32x8 b) { return mr_add_f32_32(a, b); }
 MV_INLINE mv_f32x8 mv_sub_f32x8(mv_f32x8 a, mv_f32x8 b) { return mr_sub_f32_32(a, b); }
@@ -615,12 +651,24 @@ MV_INLINE mathri_f64x8 mv_out_f64x8(mv_f64x8 a) { return (mathri_f64x8)a; }
 MV_INLINE mv_u64x8 mv_in_i64x8(mathri_i64x8 a) { mv_u64x8 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef mr_f32_64 mv_f32x16;
 #define MV_K_f32x16(x) {x, x, x, x, x, x, x, x, x, x, x, x, x, x, x, x}
+typedef float mk_f32x16;
+#define MK_K_f32x16(x) x
+MV_INLINE mv_f32x16 mv_k_f32x16(mk_f32x16 a) { const mr_f32_64 s = {a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a}; return s; }
 typedef struct { mr_f64_64 p[2]; } mv_f64x16;
 #define MV_K_f64x16(x) {{{x, x, x, x, x, x, x, x}, {x, x, x, x, x, x, x, x}}}
+typedef double mk_f64x16;
+#define MK_K_f64x16(x) x
+MV_INLINE mv_f64x16 mv_k_f64x16(mk_f64x16 a) { const mr_f64_64 s = {a, a, a, a, a, a, a, a}; mv_f64x16 r; r.p[0] = s; r.p[1] = s; return r; }
 typedef mr_u32_64 mv_u32x16;
 #define MV_K_u32x16(x) {x, x, x, x, x, x, x, x, x, x, x, x, x, x, x, x}
+typedef uint32_t mk_u32x16;
+#define MK_K_u32x16(x) x
+MV_INLINE mv_u32x16 mv_k_u32x16(mk_u32x16 a) { const mr_u32_64 s = {a, a, a, a, a, a, a, a, a, a, a, a, a, a, a, a}; return s; }
 typedef struct { mr_u64_64 p[2]; } mv_u64x16;
 #define MV_K_u64x16(x) {{{x, x, x, x, x, x, x, x}, {x, x, x, x, x, x, x, x}}}
+typedef uint64_t mk_u64x16;
+#define MK_K_u64x16(x) x
+MV_INLINE mv_u64x16 mv_k_u64x16(mk_u64x16 a) { const mr_u64_64 s = {a, a, a, a, a, a, a, a}; mv_u64x16 r; r.p[0] = s; r.p[1] = s; return r; }
 typedef uint32_t mv_mx16;
 MV_INLINE mv_f32x16 mv_add_f32x16(mv_f32x16 a, mv_f32x16 b) { return mr_add_f32_64(a, b); }
 MV_INLINE mv_f32x16 mv_sub_f32x16(mv_f32x16 a, mv_f32x16 b) { return mr_sub_f32_64(a, b); }
@@ -917,12 +965,24 @@ MV_INLINE mr_u32_16 mr_hi_32(mr_u32_32 x) { return (mr_u32_16)_mm256_extracti128
 MV_INLINE mr_u32_32 mr_cat_32(mr_u32_16 l, mr_u32_16 h) { return (mr_u32_32)_mm256_inserti128_si256(_mm256_castsi128_si256((__m128i)l), (__m128i)h, 1); }
 typedef mr_f32_16 mv_f32x2;
 #define MV_K_f32x2(x) {x, x, x, x}
+typedef mv_f32x2 mk_f32x2;
+#define MK_K_f32x2(x) MV_K_f32x2(x)
+#define mv_k_f32x2(a) (a)
 typedef mr_f64_16 mv_f64x2;
 #define MV_K_f64x2(x) {x, x}
+typedef mv_f64x2 mk_f64x2;
+#define MK_K_f64x2(x) MV_K_f64x2(x)
+#define mv_k_f64x2(a) (a)
 typedef mr_u32_16 mv_u32x2;
 #define MV_K_u32x2(x) {x, x, x, x}
+typedef mv_u32x2 mk_u32x2;
+#define MK_K_u32x2(x) MV_K_u32x2(x)
+#define mv_k_u32x2(a) (a)
 typedef mr_u64_16 mv_u64x2;
 #define MV_K_u64x2(x) {x, x}
+typedef mv_u64x2 mk_u64x2;
+#define MK_K_u64x2(x) MV_K_u64x2(x)
+#define mv_k_u64x2(a) (a)
 typedef mv_u32x2 mv_mx2;
 MV_INLINE mv_f32x2 mv_add_f32x2(mv_f32x2 a, mv_f32x2 b) { return mr_add_f32_16(a, b); }
 MV_INLINE mv_f32x2 mv_sub_f32x2(mv_f32x2 a, mv_f32x2 b) { return mr_sub_f32_16(a, b); }
@@ -1036,12 +1096,24 @@ MV_INLINE mathri_f64x2 mv_out_f64x2(mv_f64x2 a) { return (mathri_f64x2)a; }
 MV_INLINE mv_u64x2 mv_in_i64x2(mathri_i64x2 a) { mv_u64x2 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef mr_f32_16 mv_f32x4;
 #define MV_K_f32x4(x) {x, x, x, x}
+typedef mv_f32x4 mk_f32x4;
+#define MK_K_f32x4(x) MV_K_f32x4(x)
+#define mv_k_f32x4(a) (a)
 typedef mr_f64_32 mv_f64x4;
 #define MV_K_f64x4(x) {x, x, x, x}
+typedef mv_f64x4 mk_f64x4;
+#define MK_K_f64x4(x) MV_K_f64x4(x)
+#define mv_k_f64x4(a) (a)
 typedef mr_u32_16 mv_u32x4;
 #define MV_K_u32x4(x) {x, x, x, x}
+typedef mv_u32x4 mk_u32x4;
+#define MK_K_u32x4(x) MV_K_u32x4(x)
+#define mv_k_u32x4(a) (a)
 typedef mr_u64_32 mv_u64x4;
 #define MV_K_u64x4(x) {x, x, x, x}
+typedef mv_u64x4 mk_u64x4;
+#define MK_K_u64x4(x) MV_K_u64x4(x)
+#define mv_k_u64x4(a) (a)
 typedef mv_u32x4 mv_mx4;
 MV_INLINE mv_f32x4 mv_add_f32x4(mv_f32x4 a, mv_f32x4 b) { return mr_add_f32_16(a, b); }
 MV_INLINE mv_f32x4 mv_sub_f32x4(mv_f32x4 a, mv_f32x4 b) { return mr_sub_f32_16(a, b); }
@@ -1155,12 +1227,24 @@ MV_INLINE mathri_f64x4 mv_out_f64x4(mv_f64x4 a) { return (mathri_f64x4)a; }
 MV_INLINE mv_u64x4 mv_in_i64x4(mathri_i64x4 a) { mv_u64x4 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef mr_f32_32 mv_f32x8;
 #define MV_K_f32x8(x) {x, x, x, x, x, x, x, x}
+typedef mv_f32x8 mk_f32x8;
+#define MK_K_f32x8(x) MV_K_f32x8(x)
+#define mv_k_f32x8(a) (a)
 typedef struct { mr_f64_32 p[2]; } mv_f64x8;
 #define MV_K_f64x8(x) {{{x, x, x, x}, {x, x, x, x}}}
+typedef mr_f64_32 mk_f64x8;
+#define MK_K_f64x8(x) {x, x, x, x}
+MV_INLINE mv_f64x8 mv_k_f64x8(mk_f64x8 a) { mv_f64x8 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef mr_u32_32 mv_u32x8;
 #define MV_K_u32x8(x) {x, x, x, x, x, x, x, x}
+typedef mv_u32x8 mk_u32x8;
+#define MK_K_u32x8(x) MV_K_u32x8(x)
+#define mv_k_u32x8(a) (a)
 typedef struct { mr_u64_32 p[2]; } mv_u64x8;
 #define MV_K_u64x8(x) {{{x, x, x, x}, {x, x, x, x}}}
+typedef mr_u64_32 mk_u64x8;
+#define MK_K_u64x8(x) {x, x, x, x}
+MV_INLINE mv_u64x8 mv_k_u64x8(mk_u64x8 a) { mv_u64x8 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef mv_u32x8 mv_mx8;
 MV_INLINE mv_f32x8 mv_add_f32x8(mv_f32x8 a, mv_f32x8 b) { return mr_add_f32_32(a, b); }
 MV_INLINE mv_f32x8 mv_sub_f32x8(mv_f32x8 a, mv_f32x8 b) { return mr_sub_f32_32(a, b); }
@@ -1274,12 +1358,24 @@ MV_INLINE mathri_f64x8 mv_out_f64x8(mv_f64x8 a) { mathri_f64x8 r; mathri_memcpy(
 MV_INLINE mv_u64x8 mv_in_i64x8(mathri_i64x8 a) { mv_u64x8 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef struct { mr_f32_32 p[2]; } mv_f32x16;
 #define MV_K_f32x16(x) {{{x, x, x, x, x, x, x, x}, {x, x, x, x, x, x, x, x}}}
+typedef mr_f32_32 mk_f32x16;
+#define MK_K_f32x16(x) {x, x, x, x, x, x, x, x}
+MV_INLINE mv_f32x16 mv_k_f32x16(mk_f32x16 a) { mv_f32x16 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef struct { mr_f64_32 p[4]; } mv_f64x16;
 #define MV_K_f64x16(x) {{{x, x, x, x}, {x, x, x, x}, {x, x, x, x}, {x, x, x, x}}}
+typedef mr_f64_32 mk_f64x16;
+#define MK_K_f64x16(x) {x, x, x, x}
+MV_INLINE mv_f64x16 mv_k_f64x16(mk_f64x16 a) { mv_f64x16 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; return r; }
 typedef struct { mr_u32_32 p[2]; } mv_u32x16;
 #define MV_K_u32x16(x) {{{x, x, x, x, x, x, x, x}, {x, x, x, x, x, x, x, x}}}
+typedef mr_u32_32 mk_u32x16;
+#define MK_K_u32x16(x) {x, x, x, x, x, x, x, x}
+MV_INLINE mv_u32x16 mv_k_u32x16(mk_u32x16 a) { mv_u32x16 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef struct { mr_u64_32 p[4]; } mv_u64x16;
 #define MV_K_u64x16(x) {{{x, x, x, x}, {x, x, x, x}, {x, x, x, x}, {x, x, x, x}}}
+typedef mr_u64_32 mk_u64x16;
+#define MK_K_u64x16(x) {x, x, x, x}
+MV_INLINE mv_u64x16 mv_k_u64x16(mk_u64x16 a) { mv_u64x16 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; return r; }
 typedef mv_u32x16 mv_mx16;
 MV_INLINE mv_f32x16 mv_add_f32x16(mv_f32x16 a, mv_f32x16 b) { mv_f32x16 r; r.p[0] = mr_add_f32_32(a.p[0], b.p[0]); r.p[1] = mr_add_f32_32(a.p[1], b.p[1]); return r; }
 MV_INLINE mv_f32x16 mv_sub_f32x16(mv_f32x16 a, mv_f32x16 b) { mv_f32x16 r; r.p[0] = mr_sub_f32_32(a.p[0], b.p[0]); r.p[1] = mr_sub_f32_32(a.p[1], b.p[1]); return r; }
@@ -1499,12 +1595,24 @@ MV_INLINE mr_u32_8 mr_hi_16(mr_u32_16 x) { return (mr_u32_8)vget_high_u32((uint3
 MV_INLINE mr_u32_16 mr_cat_16(mr_u32_8 l, mr_u32_8 h) { return (mr_u32_16)vcombine_u32((uint32x2_t)l, (uint32x2_t)h); }
 typedef mr_f32_8 mv_f32x2;
 #define MV_K_f32x2(x) {x, x}
+typedef mv_f32x2 mk_f32x2;
+#define MK_K_f32x2(x) MV_K_f32x2(x)
+#define mv_k_f32x2(a) (a)
 typedef mr_f64_16 mv_f64x2;
 #define MV_K_f64x2(x) {x, x}
+typedef mv_f64x2 mk_f64x2;
+#define MK_K_f64x2(x) MV_K_f64x2(x)
+#define mv_k_f64x2(a) (a)
 typedef mr_u32_8 mv_u32x2;
 #define MV_K_u32x2(x) {x, x}
+typedef mv_u32x2 mk_u32x2;
+#define MK_K_u32x2(x) MV_K_u32x2(x)
+#define mv_k_u32x2(a) (a)
 typedef mr_u64_16 mv_u64x2;
 #define MV_K_u64x2(x) {x, x}
+typedef mv_u64x2 mk_u64x2;
+#define MK_K_u64x2(x) MV_K_u64x2(x)
+#define mv_k_u64x2(a) (a)
 typedef mv_u32x2 mv_mx2;
 MV_INLINE mv_f32x2 mv_add_f32x2(mv_f32x2 a, mv_f32x2 b) { return mr_add_f32_8(a, b); }
 MV_INLINE mv_f32x2 mv_sub_f32x2(mv_f32x2 a, mv_f32x2 b) { return mr_sub_f32_8(a, b); }
@@ -1618,12 +1726,24 @@ MV_INLINE mathri_f64x2 mv_out_f64x2(mv_f64x2 a) { return (mathri_f64x2)a; }
 MV_INLINE mv_u64x2 mv_in_i64x2(mathri_i64x2 a) { mv_u64x2 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef mr_f32_16 mv_f32x4;
 #define MV_K_f32x4(x) {x, x, x, x}
+typedef mv_f32x4 mk_f32x4;
+#define MK_K_f32x4(x) MV_K_f32x4(x)
+#define mv_k_f32x4(a) (a)
 typedef struct { mr_f64_16 p[2]; } mv_f64x4;
 #define MV_K_f64x4(x) {{{x, x}, {x, x}}}
+typedef mr_f64_16 mk_f64x4;
+#define MK_K_f64x4(x) {x, x}
+MV_INLINE mv_f64x4 mv_k_f64x4(mk_f64x4 a) { mv_f64x4 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef mr_u32_16 mv_u32x4;
 #define MV_K_u32x4(x) {x, x, x, x}
+typedef mv_u32x4 mk_u32x4;
+#define MK_K_u32x4(x) MV_K_u32x4(x)
+#define mv_k_u32x4(a) (a)
 typedef struct { mr_u64_16 p[2]; } mv_u64x4;
 #define MV_K_u64x4(x) {{{x, x}, {x, x}}}
+typedef mr_u64_16 mk_u64x4;
+#define MK_K_u64x4(x) {x, x}
+MV_INLINE mv_u64x4 mv_k_u64x4(mk_u64x4 a) { mv_u64x4 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef mv_u32x4 mv_mx4;
 MV_INLINE mv_f32x4 mv_add_f32x4(mv_f32x4 a, mv_f32x4 b) { return mr_add_f32_16(a, b); }
 MV_INLINE mv_f32x4 mv_sub_f32x4(mv_f32x4 a, mv_f32x4 b) { return mr_sub_f32_16(a, b); }
@@ -1737,12 +1857,24 @@ MV_INLINE mathri_f64x4 mv_out_f64x4(mv_f64x4 a) { mathri_f64x4 r; mathri_memcpy(
 MV_INLINE mv_u64x4 mv_in_i64x4(mathri_i64x4 a) { mv_u64x4 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef struct { mr_f32_16 p[2]; } mv_f32x8;
 #define MV_K_f32x8(x) {{{x, x, x, x}, {x, x, x, x}}}
+typedef mr_f32_16 mk_f32x8;
+#define MK_K_f32x8(x) {x, x, x, x}
+MV_INLINE mv_f32x8 mv_k_f32x8(mk_f32x8 a) { mv_f32x8 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef struct { mr_f64_16 p[4]; } mv_f64x8;
 #define MV_K_f64x8(x) {{{x, x}, {x, x}, {x, x}, {x, x}}}
+typedef mr_f64_16 mk_f64x8;
+#define MK_K_f64x8(x) {x, x}
+MV_INLINE mv_f64x8 mv_k_f64x8(mk_f64x8 a) { mv_f64x8 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; return r; }
 typedef struct { mr_u32_16 p[2]; } mv_u32x8;
 #define MV_K_u32x8(x) {{{x, x, x, x}, {x, x, x, x}}}
+typedef mr_u32_16 mk_u32x8;
+#define MK_K_u32x8(x) {x, x, x, x}
+MV_INLINE mv_u32x8 mv_k_u32x8(mk_u32x8 a) { mv_u32x8 r; r.p[0] = a; r.p[1] = a; return r; }
 typedef struct { mr_u64_16 p[4]; } mv_u64x8;
 #define MV_K_u64x8(x) {{{x, x}, {x, x}, {x, x}, {x, x}}}
+typedef mr_u64_16 mk_u64x8;
+#define MK_K_u64x8(x) {x, x}
+MV_INLINE mv_u64x8 mv_k_u64x8(mk_u64x8 a) { mv_u64x8 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; return r; }
 typedef mv_u32x8 mv_mx8;
 MV_INLINE mv_f32x8 mv_add_f32x8(mv_f32x8 a, mv_f32x8 b) { mv_f32x8 r; r.p[0] = mr_add_f32_16(a.p[0], b.p[0]); r.p[1] = mr_add_f32_16(a.p[1], b.p[1]); return r; }
 MV_INLINE mv_f32x8 mv_sub_f32x8(mv_f32x8 a, mv_f32x8 b) { mv_f32x8 r; r.p[0] = mr_sub_f32_16(a.p[0], b.p[0]); r.p[1] = mr_sub_f32_16(a.p[1], b.p[1]); return r; }
@@ -1856,12 +1988,24 @@ MV_INLINE mathri_f64x8 mv_out_f64x8(mv_f64x8 a) { mathri_f64x8 r; mathri_memcpy(
 MV_INLINE mv_u64x8 mv_in_i64x8(mathri_i64x8 a) { mv_u64x8 r; mathri_memset(&r, 0, sizeof r); mathri_memcpy(&r, &a, sizeof a); return r; }
 typedef struct { mr_f32_16 p[4]; } mv_f32x16;
 #define MV_K_f32x16(x) {{{x, x, x, x}, {x, x, x, x}, {x, x, x, x}, {x, x, x, x}}}
+typedef mr_f32_16 mk_f32x16;
+#define MK_K_f32x16(x) {x, x, x, x}
+MV_INLINE mv_f32x16 mv_k_f32x16(mk_f32x16 a) { mv_f32x16 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; return r; }
 typedef struct { mr_f64_16 p[8]; } mv_f64x16;
 #define MV_K_f64x16(x) {{{x, x}, {x, x}, {x, x}, {x, x}, {x, x}, {x, x}, {x, x}, {x, x}}}
+typedef mr_f64_16 mk_f64x16;
+#define MK_K_f64x16(x) {x, x}
+MV_INLINE mv_f64x16 mv_k_f64x16(mk_f64x16 a) { mv_f64x16 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; r.p[4] = a; r.p[5] = a; r.p[6] = a; r.p[7] = a; return r; }
 typedef struct { mr_u32_16 p[4]; } mv_u32x16;
 #define MV_K_u32x16(x) {{{x, x, x, x}, {x, x, x, x}, {x, x, x, x}, {x, x, x, x}}}
+typedef mr_u32_16 mk_u32x16;
+#define MK_K_u32x16(x) {x, x, x, x}
+MV_INLINE mv_u32x16 mv_k_u32x16(mk_u32x16 a) { mv_u32x16 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; return r; }
 typedef struct { mr_u64_16 p[8]; } mv_u64x16;
 #define MV_K_u64x16(x) {{{x, x}, {x, x}, {x, x}, {x, x}, {x, x}, {x, x}, {x, x}, {x, x}}}
+typedef mr_u64_16 mk_u64x16;
+#define MK_K_u64x16(x) {x, x}
+MV_INLINE mv_u64x16 mv_k_u64x16(mk_u64x16 a) { mv_u64x16 r; r.p[0] = a; r.p[1] = a; r.p[2] = a; r.p[3] = a; r.p[4] = a; r.p[5] = a; r.p[6] = a; r.p[7] = a; return r; }
 typedef mv_u32x16 mv_mx16;
 MV_INLINE mv_f32x16 mv_add_f32x16(mv_f32x16 a, mv_f32x16 b) { mv_f32x16 r; r.p[0] = mr_add_f32_16(a.p[0], b.p[0]); r.p[1] = mr_add_f32_16(a.p[1], b.p[1]); r.p[2] = mr_add_f32_16(a.p[2], b.p[2]); r.p[3] = mr_add_f32_16(a.p[3], b.p[3]); return r; }
 MV_INLINE mv_f32x16 mv_sub_f32x16(mv_f32x16 a, mv_f32x16 b) { mv_f32x16 r; r.p[0] = mr_sub_f32_16(a.p[0], b.p[0]); r.p[1] = mr_sub_f32_16(a.p[1], b.p[1]); r.p[2] = mr_sub_f32_16(a.p[2], b.p[2]); r.p[3] = mr_sub_f32_16(a.p[3], b.p[3]); return r; }
@@ -1977,39 +2121,87 @@ MV_INLINE mv_u64x16 mv_in_i64x16(mathri_i64x16 a) { mv_u64x16 r; mathri_memset(&
 #else
 typedef mathri_f32x2 mv_f32x2;
 #define MV_K_f32x2(x) {x, x}
+typedef mv_f32x2 mk_f32x2;
+#define MK_K_f32x2(x) MV_K_f32x2(x)
+#define mv_k_f32x2(a) (a)
 typedef mathri_f64x2 mv_f64x2;
 #define MV_K_f64x2(x) {x, x}
+typedef mv_f64x2 mk_f64x2;
+#define MK_K_f64x2(x) MV_K_f64x2(x)
+#define mv_k_f64x2(a) (a)
 typedef mathri_u32x2 mv_u32x2;
 #define MV_K_u32x2(x) {x, x}
+typedef mv_u32x2 mk_u32x2;
+#define MK_K_u32x2(x) MV_K_u32x2(x)
+#define mv_k_u32x2(a) (a)
 typedef mathri_u64x2 mv_u64x2;
 #define MV_K_u64x2(x) {x, x}
+typedef mv_u64x2 mk_u64x2;
+#define MK_K_u64x2(x) MV_K_u64x2(x)
+#define mv_k_u64x2(a) (a)
 typedef mathri_m32x2 mv_mx2;
 typedef mathri_f32x4 mv_f32x4;
 #define MV_K_f32x4(x) {x, x, x, x}
+typedef mv_f32x4 mk_f32x4;
+#define MK_K_f32x4(x) MV_K_f32x4(x)
+#define mv_k_f32x4(a) (a)
 typedef mathri_f64x4 mv_f64x4;
 #define MV_K_f64x4(x) {x, x, x, x}
+typedef mv_f64x4 mk_f64x4;
+#define MK_K_f64x4(x) MV_K_f64x4(x)
+#define mv_k_f64x4(a) (a)
 typedef mathri_u32x4 mv_u32x4;
 #define MV_K_u32x4(x) {x, x, x, x}
+typedef mv_u32x4 mk_u32x4;
+#define MK_K_u32x4(x) MV_K_u32x4(x)
+#define mv_k_u32x4(a) (a)
 typedef mathri_u64x4 mv_u64x4;
 #define MV_K_u64x4(x) {x, x, x, x}
+typedef mv_u64x4 mk_u64x4;
+#define MK_K_u64x4(x) MV_K_u64x4(x)
+#define mv_k_u64x4(a) (a)
 typedef mathri_m32x4 mv_mx4;
 typedef mathri_f32x8 mv_f32x8;
 #define MV_K_f32x8(x) {x, x, x, x, x, x, x, x}
+typedef mv_f32x8 mk_f32x8;
+#define MK_K_f32x8(x) MV_K_f32x8(x)
+#define mv_k_f32x8(a) (a)
 typedef mathri_f64x8 mv_f64x8;
 #define MV_K_f64x8(x) {x, x, x, x, x, x, x, x}
+typedef mv_f64x8 mk_f64x8;
+#define MK_K_f64x8(x) MV_K_f64x8(x)
+#define mv_k_f64x8(a) (a)
 typedef mathri_u32x8 mv_u32x8;
 #define MV_K_u32x8(x) {x, x, x, x, x, x, x, x}
+typedef mv_u32x8 mk_u32x8;
+#define MK_K_u32x8(x) MV_K_u32x8(x)
+#define mv_k_u32x8(a) (a)
 typedef mathri_u64x8 mv_u64x8;
 #define MV_K_u64x8(x) {x, x, x, x, x, x, x, x}
+typedef mv_u64x8 mk_u64x8;
+#define MK_K_u64x8(x) MV_K_u64x8(x)
+#define mv_k_u64x8(a) (a)
 typedef mathri_m32x8 mv_mx8;
 typedef mathri_f32x16 mv_f32x16;
 #define MV_K_f32x16(x) {x, x, x, x, x, x, x, x, x, x, x, x, x, x, x, x}
+typedef mv_f32x16 mk_f32x16;
+#define MK_K_f32x16(x) MV_K_f32x16(x)
+#define mv_k_f32x16(a) (a)
 typedef mathri_f64x16 mv_f64x16;
 #define MV_K_f64x16(x) {x, x, x, x, x, x, x, x, x, x, x, x, x, x, x, x}
+typedef mv_f64x16 mk_f64x16;
+#define MK_K_f64x16(x) MV_K_f64x16(x)
+#define mv_k_f64x16(a) (a)
 typedef mathri_u32x16 mv_u32x16;
 #define MV_K_u32x16(x) {x, x, x, x, x, x, x, x, x, x, x, x, x, x, x, x}
+typedef mv_u32x16 mk_u32x16;
+#define MK_K_u32x16(x) MV_K_u32x16(x)
+#define mv_k_u32x16(a) (a)
 typedef mathri_u64x16 mv_u64x16;
 #define MV_K_u64x16(x) {x, x, x, x, x, x, x, x, x, x, x, x, x, x, x, x}
+typedef mv_u64x16 mk_u64x16;
+#define MK_K_u64x16(x) MV_K_u64x16(x)
+#define mv_k_u64x16(a) (a)
 typedef mathri_m32x16 mv_mx16;
 
 MV_INLINE mathri_f32x2 mv_fma_f32x2(mathri_f32x2 a, mathri_f32x2 b, mathri_f32x2 c) {

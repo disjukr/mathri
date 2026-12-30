@@ -4,8 +4,8 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_sin_p2_nf_kernel_x4(mv_u32x4 i, mv_f64x4 rh, mv_f64x4 rl, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1.6c16c16c16c17p-10), MV_K_f64x4(0x1.5555555555555p-5), MV_K_f64x4(-0x1p-1), MV_K_f64x4(-0x1.a01a01a01a01ap-13), MV_K_f64x4(0x1.1111111111111p-7), MV_K_f64x4(-0x1.5555555555555p-3)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_f64x4)) = {MK_K_f64x4(-0x1.6c16c16c16c17p-10), MK_K_f64x4(0x1.5555555555555p-5), MK_K_f64x4(-0x1p-1), MK_K_f64x4(-0x1.a01a01a01a01ap-13), MK_K_f64x4(0x1.1111111111111p-7), MK_K_f64x4(-0x1.5555555555555p-3)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // Kernel without FMA: sin(i*pi/128 + rh + rl) from the table row i mod 256, sin and cos
@@ -18,8 +18,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_sin_p2_nf_kerne
 
   // ps ~ sin rh - rh and pc ~ cos rh - 1; the result is sh + ch*rh plus the small terms.
   const mv_f64x4 z = mv_mul_f64x4(rh, rh);
-  const mv_f64x4 ps = mv_mul_f64x4(mv_mul_f64x4(rh, z), mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, k_f64x4[3]), k_f64x4[4])), k_f64x4[5]));
-  const mv_f64x4 pc = mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, k_f64x4[0]), k_f64x4[1])), k_f64x4[2]));
+  const mv_f64x4 ps = mv_mul_f64x4(mv_mul_f64x4(rh, z), mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_k_f64x4(k_f64x4[3])), mv_k_f64x4(k_f64x4[4]))), mv_k_f64x4(k_f64x4[5])));
+  const mv_f64x4 pc = mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_k_f64x4(k_f64x4[0])), mv_k_f64x4(k_f64x4[1]))), mv_k_f64x4(k_f64x4[2])));
   return mv_add_f64x4(sh, mv_add_f64x4(mv_mul_f64x4(ch, rh), mv_add_f64x4(mv_mul_f64x4(ch, mv_add_f64x4(rl, ps)), mv_add_f64x4(mv_mul_f64x4(cl, rh), mv_add_f64x4(mv_mul_f64x4(sh, pc), sl)))));
 }
 

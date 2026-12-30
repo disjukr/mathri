@@ -4,13 +4,13 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sincos_p0_nf_row_x8(mv_f64x8 s, mv_f64x8 sl, mv_f64x8 c, mv_f64x8 cl, mv_f64x8 r, mv_f64x8 v, mv_f64x8 z, mv_f64x8 q, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.8p52)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.8p52)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // c0 is c to the nearest integer, 0 or +-1, so p = c0*r is exact; h + ((s - h) + p) = s +
   // p.
-  const mv_f64x8 c0 = mv_sub_f64x8(mv_add_f64x8(c, k_f64x8[0]), k_f64x8[0]);
+  const mv_f64x8 c0 = mv_sub_f64x8(mv_add_f64x8(c, mv_k_f64x8(k_f64x8[0])), mv_k_f64x8(k_f64x8[0]));
   const mv_f64x8 p = mv_mul_f64x8(c0, r);
   const mv_f64x8 h = mv_add_f64x8(s, p);
   // Only this last sum rounds at the size of the result.

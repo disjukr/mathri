@@ -7,23 +7,23 @@
 
 struct mathri_atan_red_any_nf_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_red_any_nf_x8_r mathri_atan_red_any_nf_x8(mv_f64x8 a, mv_mx8 act) {
-  static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x3fe6666666666666))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0x3fe6666666666666))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
-  static const mv_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0), MV_K_f64x8(0x1p-1)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0), MK_K_f64x8(0x1p-1)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // For 2^-27 <= a < 1, in any rounding mode, without FMA: h + l ~ arctan of a/sqrt(1 -
   // a^2) below 0.7, of sqrt(1 - a^2)/a from there.
   // 1 - a^2 = z - y^2, with y = a, z = 1 below 0.7 and y = 1 - a, z = 2 y (both exact)
   // above.
-  const mv_f64x8 u = mv_sub_f64x8(k_f64x8[0], a);
+  const mv_f64x8 u = mv_sub_f64x8(mv_k_f64x8(k_f64x8[0]), a);
   const mv_f64x8 uu = mv_add_f64x8(u, u);
-  const mv_mdx8 v18 = mv_ult_u64x8(mv_bits_f64x8(a), k_u64x8[0]);
+  const mv_mdx8 v18 = mv_ult_u64x8(mv_bits_f64x8(a), mv_k_u64x8(k_u64x8[0]));
   const mv_f64x8 y = mv_seld_f64x8(v18, a, u);
-  const mv_mdx8 v15 = mv_ult_u64x8(mv_bits_f64x8(a), k_u64x8[0]);
-  const mv_f64x8 z = mv_seld_f64x8(v15, k_f64x8[0], uu);
+  const mv_mdx8 v15 = mv_ult_u64x8(mv_bits_f64x8(a), mv_k_u64x8(k_u64x8[0]));
+  const mv_f64x8 z = mv_seld_f64x8(v15, mv_k_f64x8(k_f64x8[0]), uu);
   // wh + wl = 1 - a^2: p = y^2 rounded, z - wh exact, and Dekker's error of p.
   const mv_f64x8 p = mv_mul_f64x8(y, y);
   const mv_f64x8 wh = mv_sub_f64x8(z, p);
@@ -31,21 +31,21 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_red_any_nf_x
   const mv_f64x8 wl = mv_sub_f64x8(mv_sub_f64x8(mv_sub_f64x8(z, wh), p), v14);
   // sh + sl = sqrt(wh + wl): wh - sh^2 is exact from the rounded square.
   const mv_f64x8 sh = mv_sqrt_f64x8(wh);
-  const mv_f64x8 ish = mv_mul_f64x8(sh, mv_div_f64x8(k_f64x8[0], wh));
+  const mv_f64x8 ish = mv_mul_f64x8(sh, mv_div_f64x8(mv_k_f64x8(k_f64x8[0]), wh));
   const mv_f64x8 msh = mv_neg_f64x8(sh);
   const mv_f64x8 ps = mv_mul_f64x8(msh, sh);
   const mv_f64x8 v13 = mathri_two_prod_err_x8(msh, sh, ps, act);
   const mv_f64x8 sr = mv_add_f64x8(mv_add_f64x8(ps, wh), v13);
-  const mv_f64x8 sl = mv_mul_f64x8(mv_add_f64x8(sr, wl), mv_mul_f64x8(k_f64x8[1], ish));
+  const mv_f64x8 sl = mv_mul_f64x8(mv_add_f64x8(sr, wl), mv_mul_f64x8(mv_k_f64x8(k_f64x8[1]), ish));
 
   // The quotient num/den, den = sh + sl below 0.7 and num = sh + sl above, with R ~ 1/den:
   // qh = num R, ql = the remainder times R.
-  const mv_f64x8 ia = mv_div_f64x8(k_f64x8[0], a);
-  const mv_mdx8 v10 = mv_ult_u64x8(mv_bits_f64x8(a), k_u64x8[0]);
+  const mv_f64x8 ia = mv_div_f64x8(mv_k_f64x8(k_f64x8[0]), a);
+  const mv_mdx8 v10 = mv_ult_u64x8(mv_bits_f64x8(a), mv_k_u64x8(k_u64x8[0]));
   const mv_f64x8 num = mv_seld_f64x8(v10, a, sh);
-  const mv_mdx8 v7 = mv_ult_u64x8(mv_bits_f64x8(a), k_u64x8[0]);
+  const mv_mdx8 v7 = mv_ult_u64x8(mv_bits_f64x8(a), mv_k_u64x8(k_u64x8[0]));
   const mv_f64x8 den = mv_seld_f64x8(v7, sh, a);
-  const mv_mdx8 v4 = mv_ult_u64x8(mv_bits_f64x8(a), k_u64x8[0]);
+  const mv_mdx8 v4 = mv_ult_u64x8(mv_bits_f64x8(a), mv_k_u64x8(k_u64x8[0]));
   const mv_f64x8 R = mv_seld_f64x8(v4, ish, ia);
   const mv_f64x8 qh = mv_mul_f64x8(num, R);
   const mv_f64x8 mq = mv_neg_f64x8(qh);
@@ -54,7 +54,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_atan_red_any_nf_x
   const mv_f64x8 rem = mv_add_f64x8(mv_add_f64x8(pr, num), v3);
   const mv_f64x8 c1 = mv_add_f64x8(mv_mul_f64x8(mq, sl), rem);
   const mv_f64x8 c2 = mv_add_f64x8(rem, sl);
-  const mv_mdx8 v0 = mv_ult_u64x8(mv_bits_f64x8(a), k_u64x8[0]);
+  const mv_mdx8 v0 = mv_ult_u64x8(mv_bits_f64x8(a), mv_k_u64x8(k_u64x8[0]));
   const struct mathri_atan64_any_nf_x8_r res = mathri_atan64_any_nf_x8(qh, mv_mul_f64x8(mv_seld_f64x8(v0, c1, c2), R), act);
   const mv_f64x8 h = res.r0;
   const mv_f64x8 l = res.r1;

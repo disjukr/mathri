@@ -5,17 +5,17 @@
 
 struct mathri_a64_whi_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_a64_whi_x2_r mathri_a64_whi_x2(mv_f64x2 a, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p0)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1p0)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // (1 - a)(1 + a) as a double-double, for a near 1.
-  const mv_f64x2 d = mv_sub_f64x2(k_f64x2[0], a);
-  const mv_f64x2 u = mv_add_f64x2(k_f64x2[0], a);
+  const mv_f64x2 d = mv_sub_f64x2(mv_k_f64x2(k_f64x2[0]), a);
+  const mv_f64x2 u = mv_add_f64x2(mv_k_f64x2(k_f64x2[0]), a);
   // p + e is about a*b without FMA: the halves of a, b multiply exactly.
   const mv_f64x2 p = mv_mul_f64x2(mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_bits_f64x2(d), 27), 27)), mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_bits_f64x2(u), 26), 26)));
   const mv_f64x2 e = mv_add_f64x2(mv_mul_f64x2(mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_bits_f64x2(d), 27), 27)), mv_sub_f64x2(u, mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_bits_f64x2(u), 26), 26)))), mv_mul_f64x2(mv_sub_f64x2(d, mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_bits_f64x2(d), 27), 27))), u));
-  const mv_f64x2 w0 = mv_add_f64x2(e, mv_mul_f64x2(d, mv_sub_f64x2(a, mv_sub_f64x2(u, k_f64x2[0]))));
+  const mv_f64x2 w0 = mv_add_f64x2(e, mv_mul_f64x2(d, mv_sub_f64x2(a, mv_sub_f64x2(u, mv_k_f64x2(k_f64x2[0])))));
   return (struct mathri_a64_whi_x2_r){ mv_add_f64x2(p, w0), mv_sub_f64x2(w0, mv_sub_f64x2(mv_add_f64x2(p, w0), p)) };
 }
 

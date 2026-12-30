@@ -5,17 +5,17 @@
 
 struct mathri_hypot_any_nf_ker_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_hypot_any_nf_ker_x8_r mathri_hypot_any_nf_ker_x8(mv_f64x8 A, mv_f64x8 B, mv_mx8 act) {
-  static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0xfffffffff8000000))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0xfffffffff8000000))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   (void)act;
   // In any rounding mode: h + l ~ sqrt(A^2 + B^2) within 2^-70 of it.
   // ah, al and bh, bl are halves of A and B; s + se = ah^2 + bh^2, t = the rest of A^2 +
   // B^2;
   // h = sqrt(A^2 + B^2) roughly, r = A^2 + B^2 - h^2 from the halves hh, hl of h.
-  const mv_f64x8 ah = mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(A), k_u64x8[0]));
+  const mv_f64x8 ah = mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(A), mv_k_u64x8(k_u64x8[0])));
   const mv_f64x8 al = mv_sub_f64x8(A, ah);
-  const mv_f64x8 bh = mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(B), k_u64x8[0]));
+  const mv_f64x8 bh = mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(B), mv_k_u64x8(k_u64x8[0])));
   const mv_f64x8 bl = mv_sub_f64x8(B, bh);
   const mv_f64x8 p = mv_mul_f64x8(ah, ah);
   const mv_f64x8 q = mv_mul_f64x8(bh, bh);
@@ -23,7 +23,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_hypot_any_nf_ker_
   const mv_f64x8 se = mv_sub_f64x8(q, mv_sub_f64x8(s, p));
   const mv_f64x8 t = mv_add_f64x8(mv_mul_f64x8(al, mv_add_f64x8(A, ah)), mv_mul_f64x8(bl, mv_add_f64x8(B, bh)));
   const mv_f64x8 h = mv_sqrt_f64x8(mv_add_f64x8(s, t));
-  const mv_f64x8 hh = mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(h), k_u64x8[0]));
+  const mv_f64x8 hh = mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(h), mv_k_u64x8(k_u64x8[0])));
   const mv_f64x8 hl = mv_sub_f64x8(h, hh);
   const mv_f64x8 r = mv_add_f64x8(mv_sub_f64x8(mv_sub_f64x8(s, mv_mul_f64x8(hh, hh)), mv_mul_f64x8(hl, mv_add_f64x8(h, hh))), mv_add_f64x8(se, t));
   const mv_f64x8 l = mv_div_f64x8(r, mv_add_f64x8(h, h));

@@ -5,18 +5,18 @@
 
 #if MATHRI_FMA
 MATHRI_HIDDEN struct mathri_gam64_lg_stir_x4_r mathri_gam64_lg_stir_x4(mv_f64x4 x, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x4)) = {MV_K_f64x4(0.0)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x4)) = {MK_K_f64x4(0.0)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x4330000000000000))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x4330000000000000))};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   (void)act;
   // x >= 8.5: Stirling's series; another form from 2^52 on.
-  const struct mathri_gam64_lndd_x4_r res = mathri_gam64_lndd_x4(x, k_f64x4[0], act);
+  const struct mathri_gam64_lndd_x4_r res = mathri_gam64_lndd_x4(x, mv_k_f64x4(k_f64x4[0]), act);
   const mv_f64x4 lh = res.r0;
   const mv_f64x4 ll = res.r1;
-  const mv_mdx4 v0 = mv_ult_u64x4(mv_bits_f64x4(x), k_u64x4[0]);
+  const mv_mdx4 v0 = mv_ult_u64x4(mv_bits_f64x4(x), mv_k_u64x4(k_u64x4[0]));
   const mv_mdx4 v1 = mv_and_mdx4(mv_widen_mx4(act), v0);
   const mv_mdx4 v2 = mv_andn_mdx4(mv_widen_mx4(act), v0);
   mv_f64x4 v13 = mv_zero_f64x4();

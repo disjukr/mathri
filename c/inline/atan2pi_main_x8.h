@@ -6,11 +6,11 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_atan2pi_main_x8(mv_f64x8 y, mv_f64x8 x, mv_mx8 act) {
-  static const mv_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x8)) = {MV_K_u64x8(1), MV_K_u64x8(UINT64_C(0x7ff8000000000000))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x8)) = {MK_K_u64x8(1), MK_K_u64x8(UINT64_C(0x7ff8000000000000))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
-  static const mv_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.45f306dc9c883p-2), MV_K_f64x8(-0x1.6b01ec5417056p-56)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.45f306dc9c883p-2), MK_K_f64x8(-0x1.6b01ec5417056p-56)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   const struct mathri_atan2_hl_any_x8_r res = mathri_atan2_hl_any_x8(y, x, act);
@@ -18,15 +18,15 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_atan2pi_main_x8
   const mv_f64x8 s = res.r1;
   const mv_f64x8 l = res.r2;
   // (h + l)/pi as p + s, 1/pi in two words.
-  const mv_f64x8 p = mv_mul_f64x8(s, k_f64x8[0]);
-  const mv_f64x8 s_1 = mv_add_f64x8(mv_fma_f64x8(s, k_f64x8[0], mv_neg_f64x8(p)), mv_fma_f64x8(s, k_f64x8[1], mv_mul_f64x8(l, k_f64x8[0])));
+  const mv_f64x8 p = mv_mul_f64x8(s, mv_k_f64x8(k_f64x8[0]));
+  const mv_f64x8 s_1 = mv_add_f64x8(mv_fma_f64x8(s, mv_k_f64x8(k_f64x8[0]), mv_neg_f64x8(p)), mv_fma_f64x8(s, mv_k_f64x8(k_f64x8[1]), mv_mul_f64x8(l, mv_k_f64x8(k_f64x8[0]))));
   // y + 2*e with e the error of y = h + l: within an ulp of the result in every rounding
   // mode.
   const mv_f64x8 y_1 = mv_add_f64x8(p, s_1);
   const mv_f64x8 e = mv_add_f64x8(mv_sub_f64x8(p, y_1), s_1);
   const mv_f64x8 r = mv_add_f64x8(y_1, mv_add_f64x8(e, e));
-  const mv_mdx8 v0 = mv_ult_u64x8(bad, k_u64x8[0]);
-  return mv_seld_f64x8(v0, r, mv_ofbits_u64x8(k_u64x8[1]));
+  const mv_mdx8 v0 = mv_ult_u64x8(bad, mv_k_u64x8(k_u64x8[0]));
+  return mv_seld_f64x8(v0, r, mv_ofbits_u64x8(mv_k_u64x8(k_u64x8[1])));
 }
 #endif
 

@@ -30,18 +30,18 @@ MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x2, mathri_impl_sin_cr_acc_x2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_sin_cr_acc_x2(mathri_f64x2 x) {
   MATHRI_RM_ENTRY(mathri_impl_sin_cr_acc_x2, x);
   const mv_f64x2 xv = mv_in_f64x2(x);
-  static const mv_u64x2 mv_u64x2_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x7ff0000000000000)), MV_K_u64x2(UINT64_C(0x3e50000000000000)), MV_K_u64x2(UINT64_C(0x7ff8000000000000)), MV_K_u64x2(UINT64_C(0x7fffffffffffffff))};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  static const mk_u64x2 mv_u64x2_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u64x2)) = {MK_K_u64x2(UINT64_C(0x7ff0000000000000)), MK_K_u64x2(UINT64_C(0x3e50000000000000)), MK_K_u64x2(UINT64_C(0x7ff8000000000000)), MK_K_u64x2(UINT64_C(0x7fffffffffffffff))};
+  const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
   // Correctly rounded sin by the accurate path alone.
-  const mv_u64x2 ax = mv_and_u64x2(mv_bits_f64x2(xv), k_u64x2[3]);
+  const mv_u64x2 ax = mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[3]));
   const mv_u64x2 ux = mv_bits_f64x2(xv);
-  const mv_mdx2 v0 = mv_ult_u64x2(ax, k_u64x2[0]);
+  const mv_mdx2 v0 = mv_ult_u64x2(ax, mv_k_u64x2(k_u64x2[0]));
   const mv_mdx2 v1 = v0;
   mv_f64x2 v13 = mv_zero_f64x2();
   if (mv_any_mdx2(v1)) {
     // |x| < 2^-26: sin x rounds to x.
-    const mv_mdx2 v3 = mv_ult_u64x2(ax, k_u64x2[1]);
+    const mv_mdx2 v3 = mv_ult_u64x2(ax, mv_k_u64x2(k_u64x2[1]));
     const mv_mdx2 v5 = mv_andn_mdx2(v1, v3);
     mv_f64x2 v12 = mv_zero_f64x2();
     v12 = xv;
@@ -63,7 +63,7 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_sin_cr_acc_x2(mathri_f64x2 x) {
     }
     v13 = v12;
   }
-  v13 = mv_seld_f64x2(v0, v13, mv_ofbits_u64x2(k_u64x2[2]));
+  v13 = mv_seld_f64x2(v0, v13, mv_ofbits_u64x2(mv_k_u64x2(k_u64x2[2])));
   return mv_out_f64x2(v13);
 }
 
@@ -73,18 +73,18 @@ MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x4, mathri_impl_sin_cr_acc_x4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_sin_cr_acc_x4(mathri_f64x4 x) {
   MATHRI_RM_ENTRY(mathri_impl_sin_cr_acc_x4, x);
   const mv_f64x4 xv = mv_in_f64x4(x);
-  static const mv_u64x4 mv_u64x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x7ff0000000000000)), MV_K_u64x4(UINT64_C(0x3e50000000000000)), MV_K_u64x4(UINT64_C(0x7ff8000000000000)), MV_K_u64x4(UINT64_C(0x7fffffffffffffff))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x7ff0000000000000)), MK_K_u64x4(UINT64_C(0x3e50000000000000)), MK_K_u64x4(UINT64_C(0x7ff8000000000000)), MK_K_u64x4(UINT64_C(0x7fffffffffffffff))};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   // Correctly rounded sin by the accurate path alone.
-  const mv_u64x4 ax = mv_and_u64x4(mv_bits_f64x4(xv), k_u64x4[3]);
+  const mv_u64x4 ax = mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[3]));
   const mv_u64x4 ux = mv_bits_f64x4(xv);
-  const mv_mdx4 v0 = mv_ult_u64x4(ax, k_u64x4[0]);
+  const mv_mdx4 v0 = mv_ult_u64x4(ax, mv_k_u64x4(k_u64x4[0]));
   const mv_mdx4 v1 = v0;
   mv_f64x4 v13 = mv_zero_f64x4();
   if (mv_any_mdx4(v1)) {
     // |x| < 2^-26: sin x rounds to x.
-    const mv_mdx4 v3 = mv_ult_u64x4(ax, k_u64x4[1]);
+    const mv_mdx4 v3 = mv_ult_u64x4(ax, mv_k_u64x4(k_u64x4[1]));
     const mv_mdx4 v5 = mv_andn_mdx4(v1, v3);
     mv_f64x4 v12 = mv_zero_f64x4();
     v12 = xv;
@@ -106,7 +106,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_sin_cr_acc_x4(mathri_f64x4 x) {
     }
     v13 = v12;
   }
-  v13 = mv_seld_f64x4(v0, v13, mv_ofbits_u64x4(k_u64x4[2]));
+  v13 = mv_seld_f64x4(v0, v13, mv_ofbits_u64x4(mv_k_u64x4(k_u64x4[2])));
   return mv_out_f64x4(v13);
 }
 #endif
@@ -117,18 +117,18 @@ MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x8, mathri_impl_sin_cr_acc_x8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_sin_cr_acc_x8(mathri_f64x8 x) {
   MATHRI_RM_ENTRY(mathri_impl_sin_cr_acc_x8, x);
   const mv_f64x8 xv = mv_in_f64x8(x);
-  static const mv_u64x8 mv_u64x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x7ff0000000000000)), MV_K_u64x8(UINT64_C(0x3e50000000000000)), MV_K_u64x8(UINT64_C(0x7ff8000000000000)), MV_K_u64x8(UINT64_C(0x7fffffffffffffff))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0x7ff0000000000000)), MK_K_u64x8(UINT64_C(0x3e50000000000000)), MK_K_u64x8(UINT64_C(0x7ff8000000000000)), MK_K_u64x8(UINT64_C(0x7fffffffffffffff))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   // Correctly rounded sin by the accurate path alone.
-  const mv_u64x8 ax = mv_and_u64x8(mv_bits_f64x8(xv), k_u64x8[3]);
+  const mv_u64x8 ax = mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[3]));
   const mv_u64x8 ux = mv_bits_f64x8(xv);
-  const mv_mdx8 v0 = mv_ult_u64x8(ax, k_u64x8[0]);
+  const mv_mdx8 v0 = mv_ult_u64x8(ax, mv_k_u64x8(k_u64x8[0]));
   const mv_mdx8 v1 = v0;
   mv_f64x8 v13 = mv_zero_f64x8();
   if (mv_any_mdx8(v1)) {
     // |x| < 2^-26: sin x rounds to x.
-    const mv_mdx8 v3 = mv_ult_u64x8(ax, k_u64x8[1]);
+    const mv_mdx8 v3 = mv_ult_u64x8(ax, mv_k_u64x8(k_u64x8[1]));
     const mv_mdx8 v5 = mv_andn_mdx8(v1, v3);
     mv_f64x8 v12 = mv_zero_f64x8();
     v12 = xv;
@@ -150,7 +150,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_sin_cr_acc_x8(mathri_f64x8 x) {
     }
     v13 = v12;
   }
-  v13 = mv_seld_f64x8(v0, v13, mv_ofbits_u64x8(k_u64x8[2]));
+  v13 = mv_seld_f64x8(v0, v13, mv_ofbits_u64x8(mv_k_u64x8(k_u64x8[2])));
   return mv_out_f64x8(v13);
 }
 #endif

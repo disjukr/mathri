@@ -44,18 +44,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lgcell_x4_r
 #if MATHRI_FMA
 struct mathri_gam64_lg_cell_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_gam64_lg_cell_x4_r mathri_gam64_lg_cell_x4(mv_f64x4 t, mv_mx4 act) {
-  static const mv_u32x4 mv_u32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x4)) = {MV_K_u32x4(16)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u32x4)) = {MK_K_u32x4(16)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
-  static const mv_f64x4 mv_f64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1.8p52), MV_K_f64x4(0x1p5)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1.8p52), MK_K_f64x4(0x1p5)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // log Gamma(1 + t), |t| <= 1/2, from the cell k = round(64 t) of width 1/64.
-  const mv_f64x4 y = mv_mul_f64x4(k_f64x4[1], t);
-  const mv_f64x4 s = mv_add_f64x4(y, k_f64x4[0]);
-  const mv_f64x4 k = mv_sub_f64x4(s, k_f64x4[0]);
-  const struct mathri_gam64_lgcell_x4_r res = mathri_gam64_lgcell_x4(mv_sub_f64x4(y, k), mv_add_u32x4(mv_trunc_u64x4(mv_bits_f64x4(s)), k_u32x4[0]), act);
+  const mv_f64x4 y = mv_mul_f64x4(mv_k_f64x4(k_f64x4[1]), t);
+  const mv_f64x4 s = mv_add_f64x4(y, mv_k_f64x4(k_f64x4[0]));
+  const mv_f64x4 k = mv_sub_f64x4(s, mv_k_f64x4(k_f64x4[0]));
+  const struct mathri_gam64_lgcell_x4_r res = mathri_gam64_lgcell_x4(mv_sub_f64x4(y, k), mv_add_u32x4(mv_trunc_u64x4(mv_bits_f64x4(s)), mv_k_u32x4(k_u32x4[0])), act);
   return (struct mathri_gam64_lg_cell_x4_r){ res.r0, res.r1 };
 }
 #endif

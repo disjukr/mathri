@@ -6,21 +6,21 @@
 
 struct mathri_bessel_sin_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_bessel_sin_nf_x2_r mathri_bessel_sin_nf_x2(mv_f64x2 sh, mv_f64x2 sl, mv_f64x2 ch, mv_f64x2 cl, mv_f64x2 l, mv_f64x2 z, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1p-1), MV_K_f64x2(0x1.5555555555555p-5), MV_K_f64x2(-0x1.6c16c16c16c17p-10), MV_K_f64x2(-0x1.5555555555555p-3), MV_K_f64x2(0x1.1111111111111p-7), MV_K_f64x2(-0x1.a01a01a01a01ap-13)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_f64x2)) = {MK_K_f64x2(-0x1p-1), MK_K_f64x2(0x1.5555555555555p-5), MK_K_f64x2(-0x1.6c16c16c16c17p-10), MK_K_f64x2(-0x1.5555555555555p-3), MK_K_f64x2(0x1.1111111111111p-7), MK_K_f64x2(-0x1.a01a01a01a01ap-13)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   const mv_f64x2 v0 = mv_mul_f64x2(z, z);
-  const mv_f64x2 v1 = mv_mul_f64x2(v0, k_f64x2[5]);
-  const mv_f64x2 v2 = mv_add_f64x2(v1, k_f64x2[4]);
+  const mv_f64x2 v1 = mv_mul_f64x2(v0, mv_k_f64x2(k_f64x2[5]));
+  const mv_f64x2 v2 = mv_add_f64x2(v1, mv_k_f64x2(k_f64x2[4]));
   const mv_f64x2 v3 = mv_mul_f64x2(v0, v2);
-  const mv_f64x2 v4 = mv_add_f64x2(v3, k_f64x2[3]);
+  const mv_f64x2 v4 = mv_add_f64x2(v3, mv_k_f64x2(k_f64x2[3]));
   const mv_f64x2 v5 = mv_mul_f64x2(z, v0);
   const mv_f64x2 v6 = mv_mul_f64x2(v5, v4);
-  const mv_f64x2 v7 = mv_mul_f64x2(v0, k_f64x2[2]);
-  const mv_f64x2 v8 = mv_add_f64x2(v7, k_f64x2[1]);
+  const mv_f64x2 v7 = mv_mul_f64x2(v0, mv_k_f64x2(k_f64x2[2]));
+  const mv_f64x2 v8 = mv_add_f64x2(v7, mv_k_f64x2(k_f64x2[1]));
   const mv_f64x2 v9 = mv_mul_f64x2(v0, v8);
-  const mv_f64x2 v10 = mv_add_f64x2(v9, k_f64x2[0]);
+  const mv_f64x2 v10 = mv_add_f64x2(v9, mv_k_f64x2(k_f64x2[0]));
   const mv_f64x2 v11 = mv_mul_f64x2(v0, v10);
   const mv_f64x2 v12 = mv_mul_f64x2(ch, z);
   const mv_f64x2 v13 = mathri_two_prod_err_x2(ch, z, v12, act);

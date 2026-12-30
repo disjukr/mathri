@@ -6,17 +6,17 @@
 #include "../inline/gam64_lg_cell_nofma_x8.h"
 
 MATHRI_HIDDEN struct mathri_gam64_lg_refl_nofma_x8_r mathri_gam64_lg_refl_nofma_x8(mv_f64x8 x, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x8)) = {MV_K_f64x8(0.0), MV_K_f64x8(0x1p52)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x8)) = {MK_K_f64x8(0.0), MK_K_f64x8(0x1p52)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
-  static const mv_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x7fffffffffffffff))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0x7fffffffffffffff))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   (void)act;
   // Reflection for x <= -17.5: y = -x, t = round(y) - y.
   const mv_f64x8 y = mv_neg_f64x8(x);
-  const mv_f64x8 t = mv_sub_f64x8(mv_sub_f64x8(mv_add_f64x8(y, k_f64x8[1]), k_f64x8[1]), y);
-  const struct mathri_gam64_lndd_nofma_x8_r res = mathri_gam64_lndd_nofma_x8(y, k_f64x8[0], act);
+  const mv_f64x8 t = mv_sub_f64x8(mv_sub_f64x8(mv_add_f64x8(y, mv_k_f64x8(k_f64x8[1])), mv_k_f64x8(k_f64x8[1])), y);
+  const struct mathri_gam64_lndd_nofma_x8_r res = mathri_gam64_lndd_nofma_x8(y, mv_k_f64x8(k_f64x8[0]), act);
   const mv_f64x8 yh = res.r0;
   const mv_f64x8 yl = res.r1;
 
@@ -30,7 +30,7 @@ MATHRI_HIDDEN struct mathri_gam64_lg_refl_nofma_x8_r mathri_gam64_lg_refl_nofma_
   const struct mathri_gam64_ddadd_x8_r res_3 = mathri_gam64_ddadd_x8(g1h, g1l, g2h, g2l, act);
   const mv_f64x8 gh = res_3.r0;
   const mv_f64x8 gl = res_3.r1;
-  const struct mathri_gam64_lndd_nofma_x8_r res_4 = mathri_gam64_lndd_nofma_x8(mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(t), k_u64x8[0])), k_f64x8[0], act);
+  const struct mathri_gam64_lndd_nofma_x8_r res_4 = mathri_gam64_lndd_nofma_x8(mv_ofbits_u64x8(mv_and_u64x8(mv_bits_f64x8(t), mv_k_u64x8(k_u64x8[0]))), mv_k_f64x8(k_f64x8[0]), act);
   const mv_f64x8 th = res_4.r0;
   const mv_f64x8 tl = res_4.r1;
   const struct mathri_gam64_ddadd_x8_r res_5 = mathri_gam64_ddadd_x8(gh, gl, mv_neg_f64x8(th), mv_neg_f64x8(tl), act);

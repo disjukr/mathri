@@ -6,27 +6,27 @@
 #if MATHRI_FMA
 struct mathri_trig64_any_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_x4_r mathri_trig64_any_x4(mv_f64x4 x, mv_u32x4 off, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1.6c165cada5f64p-10), MV_K_f64x4(0x1.5555555549ad3p-5), MV_K_f64x4(-0x1p-1), MV_K_f64x4(-0x1.a01a01a01a01ap-13), MV_K_f64x4(0x1.1111111111111p-7), MV_K_f64x4(-0x1.5555555555555p-3), MV_K_f64x4(-0x1.f1976b7ed8fbcp-116), MV_K_f64x4(0x1.1a62633145c07p-60), MV_K_f64x4(-0x1.921fb54442d18p-6), MV_K_f64x4(0x1.8p36), MV_K_f64x4(0x1.45f306dc9c883p5)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mk_f64x4)) = {MK_K_f64x4(-0x1.6c165cada5f64p-10), MK_K_f64x4(0x1.5555555549ad3p-5), MK_K_f64x4(-0x1p-1), MK_K_f64x4(-0x1.a01a01a01a01ap-13), MK_K_f64x4(0x1.1111111111111p-7), MK_K_f64x4(-0x1.5555555555555p-3), MK_K_f64x4(-0x1.f1976b7ed8fbcp-116), MK_K_f64x4(0x1.1a62633145c07p-60), MK_K_f64x4(-0x1.921fb54442d18p-6), MK_K_f64x4(0x1.8p36), MK_K_f64x4(0x1.45f306dc9c883p5)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
-  static const mv_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0xffffffffffff0000)), MV_K_u64x4(0x8000)};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0xffffffffffff0000)), MK_K_u64x4(0x8000)};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   (void)act;
   // In any rounding mode: h + l ~ sin(x + off*pi/128) within 2^-60.6 of it, for 2^-27 <=
   // |x| < 2^29.
   // Reduction: x = k*pi/128 + rh + rl. s = x*128/pi + 1.5*2^36 keeps 16 bits below the
   // integer part; k rounds it to nearest on its word b, whatever the mode.
-  const mv_f64x4 s = mv_fma_f64x4(x, k_f64x4[10], k_f64x4[9]);
-  const mv_u64x4 b = mv_add_u64x4(mv_bits_f64x4(s), k_u64x4[1]);
-  const mv_f64x4 kf_ = mv_sub_f64x4(mv_ofbits_u64x4(mv_and_u64x4(b, k_u64x4[0])), k_f64x4[9]);
+  const mv_f64x4 s = mv_fma_f64x4(x, mv_k_f64x4(k_f64x4[10]), mv_k_f64x4(k_f64x4[9]));
+  const mv_u64x4 b = mv_add_u64x4(mv_bits_f64x4(s), mv_k_u64x4(k_u64x4[1]));
+  const mv_f64x4 kf_ = mv_sub_f64x4(mv_ofbits_u64x4(mv_and_u64x4(b, mv_k_u64x4(k_u64x4[0]))), mv_k_f64x4(k_f64x4[9]));
   // pi/128 = P1 + P2 + P3: r1 = x - k*P1 (exact), k*P2 = w + we (exact).
-  const mv_f64x4 r1 = mv_fma_f64x4(kf_, k_f64x4[8], x);
-  const mv_f64x4 w = mv_mul_f64x4(kf_, k_f64x4[7]);
-  const mv_f64x4 we = mv_fma_f64x4(kf_, k_f64x4[7], mv_neg_f64x4(w));
+  const mv_f64x4 r1 = mv_fma_f64x4(kf_, mv_k_f64x4(k_f64x4[8]), x);
+  const mv_f64x4 w = mv_mul_f64x4(kf_, mv_k_f64x4(k_f64x4[7]));
+  const mv_f64x4 we = mv_fma_f64x4(kf_, mv_k_f64x4(k_f64x4[7]), mv_neg_f64x4(w));
   const mv_u32x4 i = mv_add_u32x4(mv_trunc_u64x4(mv_shr_u64x4(b, 16)), off);
   const mv_f64x4 rh = mv_sub_f64x4(r1, w);
-  const mv_f64x4 rl = mv_sub_f64x4(mv_sub_f64x4(mv_sub_f64x4(r1, rh), w), mv_fma_f64x4(kf_, k_f64x4[6], we));
+  const mv_f64x4 rl = mv_sub_f64x4(mv_sub_f64x4(mv_sub_f64x4(r1, rh), w), mv_fma_f64x4(kf_, mv_k_f64x4(k_f64x4[6]), we));
   const mv_f64x4 r = mv_add_f64x4(rh, rl);
 
   // The table row i mod 256 holds sin and cos of i*pi/128 as sh + sl and ch + cl.
@@ -40,8 +40,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_trig64_any_x4_r m
   const mv_f64x4 z = mv_mul_f64x4(r, r);
   const mv_f64x4 r3 = mv_mul_f64x4(r, z);
   const mv_f64x4 z4 = mv_mul_f64x4(z, z);
-  const mv_f64x4 v = mv_fma_f64x4(r3, mv_fma_f64x4(z, mv_fma_f64x4(z, k_f64x4[3], k_f64x4[4]), k_f64x4[5]), rl);
-  const mv_f64x4 c = mv_mul_f64x4(z, mv_fma_f64x4(z4, k_f64x4[0], mv_fma_f64x4(z, k_f64x4[1], k_f64x4[2])));
+  const mv_f64x4 v = mv_fma_f64x4(r3, mv_fma_f64x4(z, mv_fma_f64x4(z, mv_k_f64x4(k_f64x4[3]), mv_k_f64x4(k_f64x4[4])), mv_k_f64x4(k_f64x4[5])), rl);
+  const mv_f64x4 c = mv_mul_f64x4(z, mv_fma_f64x4(z4, mv_k_f64x4(k_f64x4[0]), mv_fma_f64x4(z, mv_k_f64x4(k_f64x4[1]), mv_k_f64x4(k_f64x4[2]))));
 
   // h = sh + ch*rh, he its rounding error (rounded once more), pe that of ch*rh (exact).
   const mv_f64x4 p = mv_mul_f64x4(ch, rh);

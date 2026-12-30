@@ -9,11 +9,11 @@
 #if MATHRI_FMA
 struct mathri_ell_arg_x4_r { mv_f64x4 r0; mv_f64x4 r1; mv_f64x4 r2; mv_f64x4 r3; mv_f64x4 r4; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_arg_x4_r mathri_ell_arg_x4(mv_f64x4 x, mv_mx4 act) {
-  static const mv_u32x4 mv_u32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x4)) = {MV_K_u32x4(64)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u32x4)) = {MK_K_u32x4(64)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
-  static const mv_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x3ff0000000000000)), MV_K_u64x4(UINT64_C(0x8000000000000000))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x3ff0000000000000)), MK_K_u64x4(UINT64_C(0x8000000000000000))};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   (void)act;
   // phi = n*pi + j*r with r in [0, pi/2]: s = sin(r) and c = cos(r) in pairs, and j = 1 or
@@ -25,18 +25,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_arg_x4_r math
   const struct mathri_sin_nf_pair_x4_r res_1 = mathri_sin_nf_pair_x4(n, rh, rl, act);
   const mv_f64x4 Sh = res_1.r0;
   const mv_f64x4 Sl = res_1.r1;
-  const struct mathri_sin_nf_pair_x4_r res_2 = mathri_sin_nf_pair_x4(mv_add_u32x4(n, k_u32x4[0]), rh, rl, act);
+  const struct mathri_sin_nf_pair_x4_r res_2 = mathri_sin_nf_pair_x4(mv_add_u32x4(n, mv_k_u32x4(k_u32x4[0])), rh, rl, act);
   const mv_f64x4 Th = res_2.r0;
   const mv_f64x4 Tl = res_2.r1;
-  const mv_u64x4 u = mv_and_u64x4(mv_bits_f64x4(Sh), k_u64x4[1]);
-  const mv_u64x4 v = mv_and_u64x4(mv_bits_f64x4(Th), k_u64x4[1]);
+  const mv_u64x4 u = mv_and_u64x4(mv_bits_f64x4(Sh), mv_k_u64x4(k_u64x4[1]));
+  const mv_u64x4 v = mv_and_u64x4(mv_bits_f64x4(Th), mv_k_u64x4(k_u64x4[1]));
   const struct mathri_ell_fast2sum_x4_r res_3 = mathri_ell_fast2sum_x4(mv_ofbits_u64x4(mv_xor_u64x4(mv_bits_f64x4(Sh), u)), mv_ofbits_u64x4(mv_xor_u64x4(mv_bits_f64x4(Sl), u)), act);
   const mv_f64x4 sh = res_3.r0;
   const mv_f64x4 sl = res_3.r1;
   const struct mathri_ell_fast2sum_x4_r res_4 = mathri_ell_fast2sum_x4(mv_ofbits_u64x4(mv_xor_u64x4(mv_bits_f64x4(Th), v)), mv_ofbits_u64x4(mv_xor_u64x4(mv_bits_f64x4(Tl), v)), act);
   const mv_f64x4 ch = res_4.r0;
   const mv_f64x4 cl = res_4.r1;
-  return (struct mathri_ell_arg_x4_r){ sh, sl, ch, cl, mv_ofbits_u64x4(mv_or_u64x4(k_u64x4[0], mv_xor_u64x4(u, v))) };
+  return (struct mathri_ell_arg_x4_r){ sh, sl, ch, cl, mv_ofbits_u64x4(mv_or_u64x4(mv_k_u64x4(k_u64x4[0]), mv_xor_u64x4(u, v))) };
 }
 #endif
 

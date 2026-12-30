@@ -5,13 +5,13 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_digamma_pos_x4(mv_f64x4 s, mv_f64x4 l, mv_f64x4 a, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1p0), MV_K_f64x4(-0x1p0)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1p0), MK_K_f64x4(-0x1p0)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // s + l - 1/a: q = -1/a rounded, q + e*q to twice the precision.
-  const mv_f64x4 q = mv_div_f64x4(k_f64x4[1], a);
-  const mv_f64x4 e = mv_fma_f64x4(q, a, k_f64x4[0]);
+  const mv_f64x4 q = mv_div_f64x4(mv_k_f64x4(k_f64x4[1]), a);
+  const mv_f64x4 e = mv_fma_f64x4(q, a, mv_k_f64x4(k_f64x4[0]));
   const mv_f64x4 ql = mv_mul_f64x4(e, q);
   // The sum of the two pairs: S + E = s1 + s2 exactly (2Sum), the rest is small.
   const mv_f64x4 S = mv_add_f64x4(s, q);

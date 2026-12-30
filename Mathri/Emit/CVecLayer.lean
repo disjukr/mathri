@@ -352,6 +352,28 @@ def perReg (rty : String) (P : Nat) (f : Nat → String) : String :=
     let lines := (List.range P).map fun i => s!"r.p[{i}] = {f i}; "
     s!"{rty} r; {String.join lines}return r;"
 
+/-- The entry of a pool of constants of the type `mv_<ty>` (`Mathri.Emit.Vec.pool`): the type `mk_<ty>`, its
+initializer `MK_K_<ty>(x)`, and the vector `mv_k_<ty>(a)` of the entry `a`. Here the whole vector. -/
+def poolWhole (ty : String) : String :=
+  s!"typedef mv_{ty} mk_{ty};\n#define MK_K_{ty}(x) MV_K_{ty}(x)\n#define mv_k_{ty}(a) (a)\n"
+
+/-- The entry of a pool of vectors of `P` registers of `R` bytes: one register, which all `P` share
+(the pools are a quarter of the library's size with whole vectors); on AVX-512, whose operations take a
+scalar in memory and broadcast it, the scalar. -/
+def poolEntry (isa : Isa) (e : E) (L : Nat) : String :=
+  let (R, P) := rep isa e L
+  let ty := s!"{e.n}x{L}"
+  let n := R / e.sz
+  let splat (x : String) := "{" ++ ", ".intercalate (List.replicate n x) ++ "}"
+  let fill (x : String) := s!"mv_{ty} r; " ++
+    String.join ((List.range P).map fun i => s!"r.p[{i}] = {x}; ") ++ "return r;"
+  if isa.kmask then
+    s!"typedef {e.c} mk_{ty};\n#define MK_K_{ty}(x) x\n" ++
+      s!"{fn} mv_{ty} mv_k_{ty}(mk_{ty} a) \{ const {rt e R} s = {splat "a"}; {if P = 1 then "return s;" else fill "s"} }\n"
+  else if P = 1 then poolWhole ty
+  else s!"typedef {rt e R} mk_{ty};\n#define MK_K_{ty}(x) {splat "x"}\n" ++
+    s!"{fn} mv_{ty} mv_k_{ty}(mk_{ty} a) \{ {fill "a"} }\n"
+
 /-- The types, constants and operations of `L` lanes. -/
 def typeLevel (isa : Isa) (L : Nat) : String := Id.run do
   let mut o := ""
@@ -365,6 +387,7 @@ def typeLevel (isa : Isa) (L : Nat) : String := Id.run do
     else
       o := o ++ s!"typedef struct \{ {rt e R} p[{P}]; } {vt e L};\n"
       o := o ++ s!"#define MV_K_{e.n}x{L}(x) \{\{{", ".intercalate (List.replicate P one)}}}\n"
+    o := o ++ poolEntry isa e L
   let m := mt L
   if isa.kmask then o := o ++ s!"typedef uint32_t {m};\n"
   else o := o ++ s!"typedef {vt .u32 L} {m};\n"

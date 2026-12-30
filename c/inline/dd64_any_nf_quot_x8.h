@@ -6,8 +6,8 @@
 
 struct mathri_dd64_any_nf_quot_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_dd64_any_nf_quot_x8_r mathri_dd64_any_nf_quot_x8(mv_f64x8 h1, mv_f64x8 l1, mv_f64x8 h2, mv_f64x8 l2, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // (q, t) ~ (h1 + l1)/(h2 + l2) without FMA: N, D and their errors e1, e2; q = N/D through
@@ -16,7 +16,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_dd64_any_nf_quot_
   const mv_f64x8 D = mv_add_f64x8(h2, l2);
   const mv_f64x8 e1 = mv_sub_f64x8(l1, mv_sub_f64x8(N, h1));
   const mv_f64x8 e2 = mv_sub_f64x8(l2, mv_sub_f64x8(D, h2));
-  const mv_f64x8 ri = mv_div_f64x8(k_f64x8[0], D);
+  const mv_f64x8 ri = mv_div_f64x8(mv_k_f64x8(k_f64x8[0]), D);
   const mv_f64x8 q = mv_mul_f64x8(N, ri);
   const mv_f64x8 p = mv_mul_f64x8(q, D);
   const mv_f64x8 pe = mathri_two_prod_err_x8(q, D, p, act);

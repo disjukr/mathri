@@ -6,23 +6,23 @@
 
 struct mathri_exp10_any_nf_kernel_x2_r { mv_f64x2 r0; mv_f64x2 r1; mv_u64x2 r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp10_any_nf_kernel_x2_r mathri_exp10_any_nf_kernel_x2(mv_f64x2 x, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1.26bb1bbb55516p1), MV_K_f64x2(0x1.53524c73cea69p1), MV_K_f64x2(0x1.0470591de2ca4p1), MV_K_f64x2(0x1.2bd7609fd98c4p0), MV_K_f64x2(0x1.f79fef311f12bp-46), MV_K_f64x2(0x1.34413508p-14), MV_K_f64x2(0x1.8p52), MV_K_f64x2(0x1.a934f0979a371p13)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1.26bb1bbb55516p1), MK_K_f64x2(0x1.53524c73cea69p1), MK_K_f64x2(0x1.0470591de2ca4p1), MK_K_f64x2(0x1.2bd7609fd98c4p0), MK_K_f64x2(0x1.f79fef311f12bp-46), MK_K_f64x2(0x1.34413508p-14), MK_K_f64x2(0x1.8p52), MK_K_f64x2(0x1.a934f0979a371p13)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // Kernel for 10^x: s = 1.5*2^52 + k with k about x*4096*log2(10).
-  const mv_f64x2 s = mv_add_f64x2(mv_mul_f64x2(x, k_f64x2[7]), k_f64x2[6]);
-  const mv_f64x2 kd_ = mv_sub_f64x2(s, k_f64x2[6]);
+  const mv_f64x2 s = mv_add_f64x2(mv_mul_f64x2(x, mv_k_f64x2(k_f64x2[7])), mv_k_f64x2(k_f64x2[6]));
+  const mv_f64x2 kd_ = mv_sub_f64x2(s, mv_k_f64x2(k_f64x2[6]));
   // Cody-Waite reduction: z = x - k*log10(2)/4096.
-  const mv_f64x2 zh = mv_sub_f64x2(x, mv_mul_f64x2(kd_, k_f64x2[5]));
-  const mv_f64x2 z = mv_sub_f64x2(zh, mv_mul_f64x2(kd_, k_f64x2[4]));
+  const mv_f64x2 zh = mv_sub_f64x2(x, mv_mul_f64x2(kd_, mv_k_f64x2(k_f64x2[5])));
+  const mv_f64x2 z = mv_sub_f64x2(zh, mv_mul_f64x2(kd_, mv_k_f64x2(k_f64x2[4])));
   // T0[i0]*T1[i1] = th + tl is 2^(j/4096), the indices from the low bits of s.
   const mv_u64x2 sb = mv_bits_f64x2(s);
   const struct mathri_exp2_tab4096_nofma_x2_r res = mathri_exp2_tab4096_nofma_x2(sb, act);
   const mv_f64x2 th = res.r0;
   const mv_f64x2 tl = res.r1;
   // P is about (10^z - 1)/z.
-  const mv_f64x2 P = mv_add_f64x2(k_f64x2[0], mv_mul_f64x2(z, mv_add_f64x2(k_f64x2[1], mv_mul_f64x2(z, mv_add_f64x2(k_f64x2[2], mv_mul_f64x2(z, k_f64x2[3]))))));
+  const mv_f64x2 P = mv_add_f64x2(mv_k_f64x2(k_f64x2[0]), mv_mul_f64x2(z, mv_add_f64x2(mv_k_f64x2(k_f64x2[1]), mv_mul_f64x2(z, mv_add_f64x2(mv_k_f64x2(k_f64x2[2]), mv_mul_f64x2(z, mv_k_f64x2(k_f64x2[3])))))));
   const mv_f64x2 w = mv_mul_f64x2(z, P);
   // Return (th, fl, sb): th + fl is about the value before scaling by 2^ie.
   return (struct mathri_exp10_any_nf_kernel_x2_r){ th, mv_add_f64x2(mv_mul_f64x2(th, w), mv_add_f64x2(tl, mv_mul_f64x2(tl, w))), sb };

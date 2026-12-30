@@ -3,25 +3,25 @@
 #include "../inline/sin_p9_nfs_kernel_x16.h"
 
 MATHRI_HIDDEN mv_f64x16 mathri_sin_p9_nf_frame_x16(mv_f64x16 x, mv_mx16 act) {
-  static const mv_u64x16 mv_u64x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x16)) = {MV_K_u64x16(UINT64_C(0x3e50000000000000)), MV_K_u64x16(UINT64_C(0x250000000000000)), MV_K_u64x16(UINT64_C(0x7fffffffffffffff))};
-  const mv_u64x16 *k_u64x16 = mv_u64x16_k;
+  static const mk_u64x16 mv_u64x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x16)) = {MK_K_u64x16(UINT64_C(0x3e50000000000000)), MK_K_u64x16(UINT64_C(0x250000000000000)), MK_K_u64x16(UINT64_C(0x7fffffffffffffff))};
+  const mk_u64x16 *k_u64x16 = mv_u64x16_k;
   MATHRI_OPAQUE(k_u64x16);
-  static const mv_f64x16 mv_f64x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_f64x16)) = {MV_K_f64x16(0x1.921fb5444p-6), MV_K_f64x16(0x1.8p52), MV_K_f64x16(0x1.45f306dc9c883p5)};
-  const mv_f64x16 *k_f64x16 = mv_f64x16_k;
+  static const mk_f64x16 mv_f64x16_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_f64x16)) = {MK_K_f64x16(0x1.921fb5444p-6), MK_K_f64x16(0x1.8p52), MK_K_f64x16(0x1.45f306dc9c883p5)};
+  const mk_f64x16 *k_f64x16 = mv_f64x16_k;
   MATHRI_OPAQUE(k_f64x16);
   (void)act;
   // Without FMA: a short path for |x| up to 2^11, the whole program for any other x.
-  const mv_u64x16 ax = mv_and_u64x16(mv_bits_f64x16(x), k_u64x16[2]);
-  const mv_mdx16 v0 = mv_ult_u64x16(mv_sub_u64x16(ax, k_u64x16[0]), k_u64x16[1]);
+  const mv_u64x16 ax = mv_and_u64x16(mv_bits_f64x16(x), mv_k_u64x16(k_u64x16[2]));
+  const mv_mdx16 v0 = mv_ult_u64x16(mv_sub_u64x16(ax, mv_k_u64x16(k_u64x16[0])), mv_k_u64x16(k_u64x16[1]));
   const mv_mdx16 v1 = mv_and_mdx16(mv_widen_mx16(act), v0);
   const mv_mdx16 v2 = mv_andn_mdx16(mv_widen_mx16(act), v0);
   mv_f64x16 v5 = mv_zero_f64x16();
   if (mv_any_mdx16(v1)) {
     // kf = round(x*128/pi), its low bits in kf0; rh = x - kf*M1, exactly: pi/128 = M1 + M2 +
     // M3.
-    const mv_f64x16 kf0_ = mv_add_f64x16(mv_mul_f64x16(x, k_f64x16[2]), k_f64x16[1]);
-    const mv_f64x16 kf_ = mv_sub_f64x16(kf0_, k_f64x16[1]);
-    const mv_f64x16 rh = mv_sub_f64x16(x, mv_mul_f64x16(kf_, k_f64x16[0]));
+    const mv_f64x16 kf0_ = mv_add_f64x16(mv_mul_f64x16(x, mv_k_f64x16(k_f64x16[2])), mv_k_f64x16(k_f64x16[1]));
+    const mv_f64x16 kf_ = mv_sub_f64x16(kf0_, mv_k_f64x16(k_f64x16[1]));
+    const mv_f64x16 rh = mv_sub_f64x16(x, mv_mul_f64x16(kf_, mv_k_f64x16(k_f64x16[0])));
     const mv_f64x16 v3 = mathri_sin_p9_nfs_kernel_x16(mv_trunc_u64x16(mv_bits_f64x16(kf0_)), kf_, rh, mv_narrow_mdx16(v1));
     v5 = v3;
   }

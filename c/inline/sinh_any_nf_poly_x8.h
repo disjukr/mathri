@@ -5,8 +5,8 @@
 
 struct mathri_sinh_any_nf_poly_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sinh_any_nf_poly_x8_r mathri_sinh_any_nf_poly_x8(mv_f64x8 x, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.5555555555555p-21), MV_K_f64x8(0x1.5555555555555p-3), MV_K_f64x8(0x1.ae7f3e733b81fp-41), MV_K_f64x8(0x1.6124613a86d09p-33), MV_K_f64x8(0x1.ae64567f544e4p-26), MV_K_f64x8(0x1.71de3a556c734p-19), MV_K_f64x8(0x1.a01a01a01a01ap-13), MV_K_f64x8(0x1.1111111111111p-7), MV_K_f64x8(0x1.5555p-3)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[9] MATHRI_POOL_ALIGN(9 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.5555555555555p-21), MK_K_f64x8(0x1.5555555555555p-3), MK_K_f64x8(0x1.ae7f3e733b81fp-41), MK_K_f64x8(0x1.6124613a86d09p-33), MK_K_f64x8(0x1.ae64567f544e4p-26), MK_K_f64x8(0x1.71de3a556c734p-19), MK_K_f64x8(0x1.a01a01a01a01ap-13), MK_K_f64x8(0x1.1111111111111p-7), MK_K_f64x8(0x1.5555p-3)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // sinh a as h + l: a + a^3/6 + ... up to a^15/15!. ah: the upper 12 bits of a, so that p
@@ -16,11 +16,11 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sinh_any_nf_poly_
   const mv_f64x8 sh = mv_mul_f64x8(ah, ah);
   const mv_f64x8 y = mv_mul_f64x8(sh, ah);
   const mv_f64x8 al = mv_sub_f64x8(x, ah);
-  const mv_f64x8 p = mv_mul_f64x8(y, k_f64x8[8]);
+  const mv_f64x8 p = mv_mul_f64x8(y, mv_k_f64x8(k_f64x8[8]));
   // q: the Taylor terms from a^5 on
-  const mv_f64x8 q = mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, k_f64x8[2]), k_f64x8[3])), k_f64x8[4])), k_f64x8[5])), k_f64x8[6])), k_f64x8[7]);
+  const mv_f64x8 q = mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_add_f64x8(mv_mul_f64x8(s, mv_k_f64x8(k_f64x8[2])), mv_k_f64x8(k_f64x8[3]))), mv_k_f64x8(k_f64x8[4]))), mv_k_f64x8(k_f64x8[5]))), mv_k_f64x8(k_f64x8[6]))), mv_k_f64x8(k_f64x8[7]));
   // tail: y (1/6 - C6h), then a^3 - ah^3 = al (sh + a (a + ah)) over 6, then a^5 q
-  const mv_f64x8 tail = mv_add_f64x8(mv_add_f64x8(mv_mul_f64x8(y, k_f64x8[0]), mv_mul_f64x8(mv_mul_f64x8(al, mv_add_f64x8(sh, mv_mul_f64x8(x, mv_add_f64x8(x, ah)))), k_f64x8[1])), mv_mul_f64x8(mv_mul_f64x8(mv_mul_f64x8(x, s), s), q));
+  const mv_f64x8 tail = mv_add_f64x8(mv_add_f64x8(mv_mul_f64x8(y, mv_k_f64x8(k_f64x8[0])), mv_mul_f64x8(mv_mul_f64x8(al, mv_add_f64x8(sh, mv_mul_f64x8(x, mv_add_f64x8(x, ah)))), mv_k_f64x8(k_f64x8[1]))), mv_mul_f64x8(mv_mul_f64x8(mv_mul_f64x8(x, s), s), q));
   // h + l: Fast2Sum of a and p
   const mv_f64x8 h = mv_add_f64x8(x, p);
   const mv_f64x8 l = mv_add_f64x8(mv_sub_f64x8(p, mv_sub_f64x8(h, x)), tail);

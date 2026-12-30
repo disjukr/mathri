@@ -19,8 +19,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_side_nf_x2_r
 
 struct mathri_pi64_quot_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_quot_nf_x2_r mathri_pi64_quot_nf_x2(mv_f64x2 sh, mv_f64x2 sl, mv_f64x2 ch, mv_f64x2 cl, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p0)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1p0)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // (sh + sl)/(ch + cl) as q + r2*inv: both sums renormalized, inv = 1/cH, q = sH*inv, r
@@ -29,7 +29,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_quot_nf_x2_r
   const mv_f64x2 sL = mv_add_f64x2(mv_sub_f64x2(sh, sH), sl);
   const mv_f64x2 cH = mv_add_f64x2(ch, cl);
   const mv_f64x2 cL = mv_add_f64x2(mv_sub_f64x2(ch, cH), cl);
-  const mv_f64x2 inv = mv_div_f64x2(k_f64x2[0], cH);
+  const mv_f64x2 inv = mv_div_f64x2(mv_k_f64x2(k_f64x2[0]), cH);
   const mv_f64x2 q = mv_mul_f64x2(sH, inv);
   const mv_f64x2 v0 = mathri_two_prod_err_x2(q, cH, mv_mul_f64x2(q, cH), act);
   const mv_f64x2 r = mv_sub_f64x2(mv_sub_f64x2(sH, mv_mul_f64x2(q, cH)), v0);
@@ -39,22 +39,22 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_quot_nf_x2_r
 
 struct mathri_pi64_tan_nf_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_nf_x2_r mathri_pi64_tan_nf_x2(mv_u32x2 i, mv_f64x2 t, mv_mx2 act) {
-  static const mv_u32x2 mv_u32x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u32x2)) = {MV_K_u32x2(64)};
-  const mv_u32x2 *k_u32x2 = mv_u32x2_k;
+  static const mk_u32x2 mv_u32x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u32x2)) = {MK_K_u32x2(64)};
+  const mk_u32x2 *k_u32x2 = mv_u32x2_k;
   MATHRI_OPAQUE(k_u32x2);
-  static const mv_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1.86a8e4720db67p-3), MV_K_f64x2(0x1.9f9cb402bc46cp-1), MV_K_f64x2(-0x1.a51a6625307d3p0), MV_K_f64x2(-0x1.55d3694e4546ap0), MV_K_f64x2(0x1.03c1f081accd4p2), MV_K_f64x2(-0x1.3bd3cc9be45dep2)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_f64x2)) = {MK_K_f64x2(-0x1.86a8e4720db67p-3), MK_K_f64x2(0x1.9f9cb402bc46cp-1), MK_K_f64x2(-0x1.a51a6625307d3p0), MK_K_f64x2(-0x1.55d3694e4546ap0), MK_K_f64x2(0x1.03c1f081accd4p2), MK_K_f64x2(-0x1.3bd3cc9be45dep2)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // s = t^2; c and d: cos(pi*t) = 1 + s*c and sin(pi*t) = pi*t*(1 + s*d).
   const mv_f64x2 s = mv_mul_f64x2(t, t);
-  const mv_f64x2 c = mv_add_f64x2(mv_mul_f64x2(s, mv_add_f64x2(mv_mul_f64x2(s, k_f64x2[3]), k_f64x2[4])), k_f64x2[5]);
-  const mv_f64x2 d = mv_add_f64x2(mv_mul_f64x2(s, mv_add_f64x2(mv_mul_f64x2(s, k_f64x2[0]), k_f64x2[1])), k_f64x2[2]);
+  const mv_f64x2 c = mv_add_f64x2(mv_mul_f64x2(s, mv_add_f64x2(mv_mul_f64x2(s, mv_k_f64x2(k_f64x2[3])), mv_k_f64x2(k_f64x2[4]))), mv_k_f64x2(k_f64x2[5]));
+  const mv_f64x2 d = mv_add_f64x2(mv_mul_f64x2(s, mv_add_f64x2(mv_mul_f64x2(s, mv_k_f64x2(k_f64x2[0])), mv_k_f64x2(k_f64x2[1]))), mv_k_f64x2(k_f64x2[2]));
   const mv_f64x2 b = mv_ofbits_u64x2(mv_shl_u64x2(mv_shr_u64x2(mv_bits_f64x2(t), 26), 26));
 
   // The rows of i (sine) and i + 64 (cosine), and the quotient of the two sums.
   const mv_u32x2 j = mv_shl_u32x2(i, 2);
-  const mv_u32x2 jp = mv_shl_u32x2(mv_add_u32x2(i, k_u32x2[0]), 2);
+  const mv_u32x2 jp = mv_shl_u32x2(mv_add_u32x2(i, mv_k_u32x2(k_u32x2[0])), 2);
   const struct mathri_pi64_side_nf_x2_r res = mathri_pi64_side_nf_x2(mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows, j, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 1, j, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 2, j, 1020u)), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sinpi_rows + 3, j, 1020u)), t, b, s, c, d, act);
   const mv_f64x2 sh = res.r0;
   const mv_f64x2 sl = res.r1;

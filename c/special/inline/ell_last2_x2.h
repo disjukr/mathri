@@ -47,8 +47,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_c2_x2_r mathr
 #if MATHRI_FMA
 struct mathri_ell_last2_x2_r { mv_f64x2 r0; mv_f64x2 r1; mv_f64x2 r2; mv_f64x2 r3; mv_f64x2 r4; mv_f64x2 r5; mv_f64x2 r6; mv_f64x2 r7; mv_f64x2 r8; mv_f64x2 r9; mv_f64x2 r10; mv_f64x2 r11; mv_f64x2 r12; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_last2_x2_r mathri_ell_last2_x2(mv_f64x2 sh, mv_f64x2 sl, mv_f64x2 zh, mv_f64x2 zl, mv_f64x2 ah, mv_f64x2 al, mv_f64x2 bh, mv_f64x2 bl, mv_f64x2 Uh, mv_f64x2 Ul, mv_f64x2 Vh, mv_f64x2 Vl, mv_f64x2 Ch, mv_f64x2 Cl, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p-1)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1p-1)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)zl;
   (void)act;
@@ -77,7 +77,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_last2_x2_r ma
   const struct mathri_ell_half_x2_r res_7 = mathri_ell_half_x2(mh, ml, act);
   const mv_f64x2 hh = res_7.r0;
   const mv_f64x2 V1 = mv_sqrt_f64x2(mv_fma_f64x2(bh, zh, Dh));
-  const mv_f64x2 e = mv_div_f64x2(mv_mul_f64x2(k_f64x2[0], mv_mul_f64x2(mv_mul_f64x2(hh, hh), zh)), mv_add_f64x2(U1h, V1));
+  const mv_f64x2 e = mv_div_f64x2(mv_mul_f64x2(mv_k_f64x2(k_f64x2[0]), mv_mul_f64x2(mv_mul_f64x2(hh, hh), zh)), mv_add_f64x2(U1h, V1));
   const mv_f64x2 f = mathri_ell_half_diff_x2(A1h, A1l, b1h, b1l, act);
   const struct mathri_ell_mean_x2_r res_8 = mathri_ell_mean_x2(A1h, A1l, b1h, b1l, act);
   const mv_f64x2 A2h = res_8.r0;

@@ -6,8 +6,8 @@
 #if MATHRI_FMA
 struct mathri_digamma_row_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_digamma_row_x4_r mathri_digamma_row_x4(mv_f64x4 z, mv_u32x4 r, mv_mx4 act) {
-  static const mv_u32x4 mv_u32x4_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mv_u32x4)) = {MV_K_u32x4(11), MV_K_u32x4(10), MV_K_u32x4(9), MV_K_u32x4(8), MV_K_u32x4(7), MV_K_u32x4(6), MV_K_u32x4(5), MV_K_u32x4(4), MV_K_u32x4(3), MV_K_u32x4(2), MV_K_u32x4(1)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[11] MATHRI_POOL_ALIGN(11 * sizeof(mk_u32x4)) = {MK_K_u32x4(11), MK_K_u32x4(10), MK_K_u32x4(9), MK_K_u32x4(8), MK_K_u32x4(7), MK_K_u32x4(6), MK_K_u32x4(5), MK_K_u32x4(4), MK_K_u32x4(3), MK_K_u32x4(2), MK_K_u32x4(1)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   (void)act;
   // psi(c + z) for the row at r, c its center.
@@ -17,17 +17,17 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_digamma_row_x4_r 
   // The row: s + l = h0 + h1 + c1*zs + zs*z*(k0 + k1*z + ... + k7*z^7), c1 = c1h + c1l, the
   // polynomial by Estrin's scheme, the products with zs with their errors.
   const mv_f64x4 c1h = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, r, 1023u));
-  const mv_f64x4 c1l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[10]), 1023u));
-  const mv_f64x4 k0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[9]), 1023u));
-  const mv_f64x4 k1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[8]), 1023u));
-  const mv_f64x4 k2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[7]), 1023u));
-  const mv_f64x4 k3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[6]), 1023u));
-  const mv_f64x4 k4 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[5]), 1023u));
-  const mv_f64x4 k5 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[4]), 1023u));
-  const mv_f64x4 k6 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[3]), 1023u));
-  const mv_f64x4 k7 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, k_u32x4[2]), 1023u));
-  const mv_f64x4 h0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(rp, k_u32x4[1]), 1023u));
-  const mv_f64x4 h1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(rp, k_u32x4[0]), 1023u));
+  const mv_f64x4 c1l = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[10])), 1023u));
+  const mv_f64x4 k0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[9])), 1023u));
+  const mv_f64x4 k1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[8])), 1023u));
+  const mv_f64x4 k2 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[7])), 1023u));
+  const mv_f64x4 k3 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[6])), 1023u));
+  const mv_f64x4 k4 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[5])), 1023u));
+  const mv_f64x4 k5 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[4])), 1023u));
+  const mv_f64x4 k6 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[3])), 1023u));
+  const mv_f64x4 k7 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(r, mv_k_u32x4(k_u32x4[2])), 1023u));
+  const mv_f64x4 h0 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(rp, mv_k_u32x4(k_u32x4[1])), 1023u));
+  const mv_f64x4 h1 = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_digamma_rows, mv_add_u32x4(rp, mv_k_u32x4(k_u32x4[0])), 1023u));
   const mv_f64x4 z_1 = z1;
   const mv_f64x4 zs_1 = zs;
   const mv_f64x4 v0 = mv_mul_f64x4(z_1, z_1);

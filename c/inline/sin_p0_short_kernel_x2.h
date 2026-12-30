@@ -5,8 +5,8 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p0_short_kernel_x2(mv_u32x2 i, mv_f64x2 kf_, mv_f64x2 rh, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1.6c165cada5f64p-10), MV_K_f64x2(0x1.5555555549ad3p-5), MV_K_f64x2(-0x1p-1), MV_K_f64x2(0x1.1110b78cfdf2p-7), MV_K_f64x2(-0x1.5555555544373p-3), MV_K_f64x2(0x1.d747f23e32ed7p-89), MV_K_f64x2(0x1.1a62634p-60)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mk_f64x2)) = {MK_K_f64x2(-0x1.6c165cada5f64p-10), MK_K_f64x2(0x1.5555555549ad3p-5), MK_K_f64x2(-0x1p-1), MK_K_f64x2(0x1.1110b78cfdf2p-7), MK_K_f64x2(-0x1.5555555544373p-3), MK_K_f64x2(0x1.d747f23e32ed7p-89), MK_K_f64x2(0x1.1a62634p-60)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
@@ -16,12 +16,12 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p0_short_ke
   const mv_f64x2 c = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 2, j, 1020u));
   const mv_f64x2 cl = mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_sin_sincos + 3, j, 1020u));
   // r = RN(rh - kf*P2), kf*P2 exact; sn holds its rounding error, kf*P3 and sin r - r.
-  const mv_f64x2 p2 = mv_mul_f64x2(kf_, k_f64x2[6]);
+  const mv_f64x2 p2 = mv_mul_f64x2(kf_, mv_k_f64x2(k_f64x2[6]));
   const mv_f64x2 r = mv_sub_f64x2(rh, p2);
   const mv_f64x2 z = mv_mul_f64x2(r, r);
-  const mv_f64x2 sn = mv_fma_f64x2(mv_mul_f64x2(r, z), mv_fma_f64x2(z, k_f64x2[3], k_f64x2[4]), mv_fma_f64x2(kf_, k_f64x2[5], mv_sub_f64x2(mv_sub_f64x2(rh, r), p2)));
+  const mv_f64x2 sn = mv_fma_f64x2(mv_mul_f64x2(r, z), mv_fma_f64x2(z, mv_k_f64x2(k_f64x2[3]), mv_k_f64x2(k_f64x2[4])), mv_fma_f64x2(kf_, mv_k_f64x2(k_f64x2[5]), mv_sub_f64x2(mv_sub_f64x2(rh, r), p2)));
   // q ~ (cos r - 1)/r^2; the result is s + (c*r + small terms), two roundings at its size.
-  const mv_f64x2 q = mv_fma_f64x2(z, mv_fma_f64x2(z, k_f64x2[0], k_f64x2[1]), k_f64x2[2]);
+  const mv_f64x2 q = mv_fma_f64x2(z, mv_fma_f64x2(z, mv_k_f64x2(k_f64x2[0]), mv_k_f64x2(k_f64x2[1])), mv_k_f64x2(k_f64x2[2]));
   return mv_add_f64x2(s, mv_fma_f64x2(c, r, mv_fma_f64x2(c, sn, mv_fma_f64x2(mv_mul_f64x2(s, z), q, mv_fma_f64x2(cl, r, sl)))));
 }
 #endif

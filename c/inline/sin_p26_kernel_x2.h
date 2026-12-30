@@ -5,8 +5,8 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p26_kernel_x2(mv_u32x2 i, mv_f64x2 rh, mv_f64x2 rl, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1p-1), MV_K_f64x2(0x1p0), MV_K_f64x2(-0x1.5555555555555p-3)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_f64x2)) = {MK_K_f64x2(-0x1p-1), MK_K_f64x2(0x1p0), MK_K_f64x2(-0x1.5555555555555p-3)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), their high words, from the table entry i mod
@@ -19,7 +19,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p26_kernel_
   const mv_f64x2 q = mv_add_f64x2(rh, rl);
   const mv_f64x2 z = mv_mul_f64x2(q, q);
   // sin = sh*(1 - q^2/2) + ch*(q - q^3/6), within 2^26 ulps.
-  return mv_fma_f64x2(sh, mv_fma_f64x2(z, k_f64x2[0], k_f64x2[1]), mv_mul_f64x2(ch, mv_fma_f64x2(mv_mul_f64x2(q, z), k_f64x2[2], q)));
+  return mv_fma_f64x2(sh, mv_fma_f64x2(z, mv_k_f64x2(k_f64x2[0]), mv_k_f64x2(k_f64x2[1])), mv_mul_f64x2(ch, mv_fma_f64x2(mv_mul_f64x2(q, z), mv_k_f64x2(k_f64x2[2]), q)));
 }
 #endif
 

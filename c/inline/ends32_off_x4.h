@@ -5,15 +5,15 @@
 
 struct mathri_ends32_off_x4_r { mv_f32x4 r0; mv_f32x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ends32_off_x4_r mathri_ends32_off_x4(mv_f64x4 v, mv_mx4 act) {
-  static const mv_u32x4 mv_u32x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_u32x4)) = {MV_K_u32x4(0), MV_K_u32x4(1)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u32x4)) = {MK_K_u32x4(0), MK_K_u32x4(1)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   (void)act;
   // Ends around the double v, which is no float: c = v rounded to float; the ends are [c -
   // ulp, c] if v < c, else [c, c + ulp], by stepping its bits.
   const mv_f32x4 c = mv_rnd_f64x4(v);
   const mv_u32x4 wc = mv_bits_f32x4(c);
-  const mv_u32x4 d = mv_or_u32x4(mv_sub_u32x4(k_u32x4[0], mv_shr_u32x4(wc, 31)), k_u32x4[1]);
+  const mv_u32x4 d = mv_or_u32x4(mv_sub_u32x4(mv_k_u32x4(k_u32x4[0]), mv_shr_u32x4(wc, 31)), mv_k_u32x4(k_u32x4[1]));
   const mv_u32x4 lo = mv_sub_u32x4(wc, d);
   const mv_u32x4 hi = mv_add_u32x4(wc, d);
   const mv_mdx4 t = mv_lt_f64x4(v, mv_ext_f32x4(c));

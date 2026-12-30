@@ -6,15 +6,15 @@
 
 struct mathri_cosh_any_nf_exp_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cosh_any_nf_exp_x8_r mathri_cosh_any_nf_exp_x8(mv_f64x8 x, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p-1), MV_K_f64x8(0x1.5555555555555p-3), MV_K_f64x8(0x1.5555555555555p-5), MV_K_f64x8(0x1.1111111111111p-7), MV_K_f64x8(-0x1.62e42fef8p-1), MV_K_f64x8(-0x1.1cf79abc9e3b4p-36), MV_K_f64x8(0x1.8p43), MV_K_f64x8(0x1.71547652b82fep0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p-1), MK_K_f64x8(0x1.5555555555555p-3), MK_K_f64x8(0x1.5555555555555p-5), MK_K_f64x8(0x1.1111111111111p-7), MK_K_f64x8(-0x1.62e42fef8p-1), MK_K_f64x8(-0x1.1cf79abc9e3b4p-36), MK_K_f64x8(0x1.8p43), MK_K_f64x8(0x1.71547652b82fep0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // e^x is about t + t*q, for |x| < 690 in any rounding mode: s = 1.5*2^43 + n/512.
-  const mv_f64x8 s = mv_add_f64x8(mv_mul_f64x8(x, k_f64x8[7]), k_f64x8[6]);
-  const mv_f64x8 k = mv_sub_f64x8(s, k_f64x8[6]);
+  const mv_f64x8 s = mv_add_f64x8(mv_mul_f64x8(x, mv_k_f64x8(k_f64x8[7])), mv_k_f64x8(k_f64x8[6]));
+  const mv_f64x8 k = mv_sub_f64x8(s, mv_k_f64x8(k_f64x8[6]));
   // z = x - n*log(2)/512, with the constant in two parts.
-  const mv_f64x8 z = mv_add_f64x8(mv_add_f64x8(x, mv_mul_f64x8(k, k_f64x8[4])), mv_mul_f64x8(k, k_f64x8[5]));
+  const mv_f64x8 z = mv_add_f64x8(mv_add_f64x8(x, mv_mul_f64x8(k, mv_k_f64x8(k_f64x8[4]))), mv_mul_f64x8(k, mv_k_f64x8(k_f64x8[5])));
   // Table lookup: n is in the low bits of s; 2^(n/512) is about t*(1 + tr).
   const mv_u64x8 sb = mv_bits_f64x8(s);
   const mv_u64x8 v0 = sb;
@@ -23,7 +23,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cosh_any_nf_exp_x
   const mv_f64x8 tr = res.r1;
   // Polynomial: q is about e^z - 1 plus the table's tail tr.
   const mv_f64x8 z2 = mv_mul_f64x8(z, z);
-  const mv_f64x8 P = mv_add_f64x8(mv_add_f64x8(k_f64x8[0], mv_mul_f64x8(z, k_f64x8[1])), mv_mul_f64x8(z2, mv_add_f64x8(k_f64x8[2], mv_mul_f64x8(z, k_f64x8[3]))));
+  const mv_f64x8 P = mv_add_f64x8(mv_add_f64x8(mv_k_f64x8(k_f64x8[0]), mv_mul_f64x8(z, mv_k_f64x8(k_f64x8[1]))), mv_mul_f64x8(z2, mv_add_f64x8(mv_k_f64x8(k_f64x8[2]), mv_mul_f64x8(z, mv_k_f64x8(k_f64x8[3])))));
   const mv_f64x8 q = mv_add_f64x8(mv_add_f64x8(z, tr), mv_mul_f64x8(z2, P));
   return (struct mathri_cosh_any_nf_exp_x8_r){ t, q };
 }

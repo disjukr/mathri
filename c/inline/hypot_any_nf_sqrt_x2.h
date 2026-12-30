@@ -5,12 +5,12 @@
 
 struct mathri_hypot_any_nf_sqrt_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_hypot_any_nf_sqrt_x2_r mathri_hypot_any_nf_sqrt_x2(mv_f64x2 A, mv_f64x2 B, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x2)) = {MV_K_f64x2(0.0)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x2)) = {MK_K_f64x2(0.0)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // sqrt(A^2 + B^2), in any rounding mode.
-  return (struct mathri_hypot_any_nf_sqrt_x2_r){ mv_sqrt_f64x2(mv_add_f64x2(mv_mul_f64x2(A, A), mv_mul_f64x2(B, B))), k_f64x2[0] };
+  return (struct mathri_hypot_any_nf_sqrt_x2_r){ mv_sqrt_f64x2(mv_add_f64x2(mv_mul_f64x2(A, A), mv_mul_f64x2(B, B))), mv_k_f64x2(k_f64x2[0]) };
 }
 
 #endif

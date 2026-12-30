@@ -28,22 +28,22 @@ MATHRI_RM_DIRV(MATHRI_IMPL, mathri_f32x4, mathri_m32x4, mathri_impl_asecf_cr_x4,
 MATHRI_IMPL mathri_f32x4 mathri_impl_asecf_cr_x4(mathri_f32x4 x) {
   MATHRI_RM_ENTRY(mathri_impl_asecf_cr_x4, x);
   const mv_f32x4 xv = mv_in_f32x4(x);
-  static const mv_u32x4 mv_u32x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7f800000), MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x7fc00000), MV_K_u32x4(0xd638cc0b)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u32x4)) = {MK_K_u32x4(0x7f800000), MK_K_u32x4(0x7fffffff), MK_K_u32x4(0x7fc00000), MK_K_u32x4(0xd638cc0b)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   const mv_u32x4 v0 = mv_bits_f32x4(xv);
-  const mv_mx4 v1 = mv_ult_u32x4(k_u32x4[0], mv_and_u32x4(v0, k_u32x4[1]));
+  const mv_mx4 v1 = mv_ult_u32x4(mv_k_u32x4(k_u32x4[0]), mv_and_u32x4(v0, mv_k_u32x4(k_u32x4[1])));
   const mv_mx4 v3 = mv_not_mx4(v1);
   mv_f32x4 v9 = mv_zero_f32x4();
-  v9 = mv_ofbits_u32x4(k_u32x4[2]);
+  v9 = mv_ofbits_u32x4(mv_k_u32x4(k_u32x4[2]));
   if (mv_any_mx4(v3)) {
     // Exceptions (perfect hash): a listed input gives its double, rounded.
-    const mv_mx4 v4 = mv_eq_u32x4(mv_gather_u32x4(mathri_tab_288ca9db, mv_shr_u32x4(mv_mul_u32x4(v0, k_u32x4[3]), 27), 31u), v0);
+    const mv_mx4 v4 = mv_eq_u32x4(mv_gather_u32x4(mathri_tab_288ca9db, mv_shr_u32x4(mv_mul_u32x4(v0, mv_k_u32x4(k_u32x4[3])), 27), 31u), v0);
     const mv_mx4 v5 = mv_and_mx4(v3, v4);
     const mv_mx4 v6 = mv_andn_mx4(v3, v4);
     mv_f32x4 v8 = mv_zero_f32x4();
     if (mv_any_mx4(v5)) {
-      const mv_u64x4 z = mv_gather_u64x4(mathri_tab_e1fe2f36, mv_shr_u32x4(mv_mul_u32x4(v0, k_u32x4[3]), 27), 31u);
+      const mv_u64x4 z = mv_gather_u64x4(mathri_tab_e1fe2f36, mv_shr_u32x4(mv_mul_u32x4(v0, mv_k_u32x4(k_u32x4[3])), 27), 31u);
       v8 = mv_rnd_f64x4(mv_ofbits_u64x4(z));
     }
     if (mv_any_mx4(v6)) {
@@ -61,22 +61,22 @@ MATHRI_RM_DIRV(MATHRI_IMPL, mathri_f32x8, mathri_m32x8, mathri_impl_asecf_cr_x8,
 MATHRI_IMPL mathri_f32x8 mathri_impl_asecf_cr_x8(mathri_f32x8 x) {
   MATHRI_RM_ENTRY(mathri_impl_asecf_cr_x8, x);
   const mv_f32x8 xv = mv_in_f32x8(x);
-  static const mv_u32x8 mv_u32x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7f800000), MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x7fc00000), MV_K_u32x8(0xd638cc0b)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
+  static const mk_u32x8 mv_u32x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u32x8)) = {MK_K_u32x8(0x7f800000), MK_K_u32x8(0x7fffffff), MK_K_u32x8(0x7fc00000), MK_K_u32x8(0xd638cc0b)};
+  const mk_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
   const mv_u32x8 v0 = mv_bits_f32x8(xv);
-  const mv_mx8 v1 = mv_ult_u32x8(k_u32x8[0], mv_and_u32x8(v0, k_u32x8[1]));
+  const mv_mx8 v1 = mv_ult_u32x8(mv_k_u32x8(k_u32x8[0]), mv_and_u32x8(v0, mv_k_u32x8(k_u32x8[1])));
   const mv_mx8 v3 = mv_not_mx8(v1);
   mv_f32x8 v9 = mv_zero_f32x8();
-  v9 = mv_ofbits_u32x8(k_u32x8[2]);
+  v9 = mv_ofbits_u32x8(mv_k_u32x8(k_u32x8[2]));
   if (mv_any_mx8(v3)) {
     // Exceptions (perfect hash): a listed input gives its double, rounded.
-    const mv_mx8 v4 = mv_eq_u32x8(mv_gather_u32x8(mathri_tab_288ca9db, mv_shr_u32x8(mv_mul_u32x8(v0, k_u32x8[3]), 27), 31u), v0);
+    const mv_mx8 v4 = mv_eq_u32x8(mv_gather_u32x8(mathri_tab_288ca9db, mv_shr_u32x8(mv_mul_u32x8(v0, mv_k_u32x8(k_u32x8[3])), 27), 31u), v0);
     const mv_mx8 v5 = mv_and_mx8(v3, v4);
     const mv_mx8 v6 = mv_andn_mx8(v3, v4);
     mv_f32x8 v8 = mv_zero_f32x8();
     if (mv_any_mx8(v5)) {
-      const mv_u64x8 z = mv_gather_u64x8(mathri_tab_e1fe2f36, mv_shr_u32x8(mv_mul_u32x8(v0, k_u32x8[3]), 27), 31u);
+      const mv_u64x8 z = mv_gather_u64x8(mathri_tab_e1fe2f36, mv_shr_u32x8(mv_mul_u32x8(v0, mv_k_u32x8(k_u32x8[3])), 27), 31u);
       v8 = mv_rnd_f64x8(mv_ofbits_u64x8(z));
     }
     if (mv_any_mx8(v6)) {
@@ -95,22 +95,22 @@ MATHRI_RM_DIRV(MATHRI_IMPL, mathri_f32x16, mathri_m32x16, mathri_impl_asecf_cr_x
 MATHRI_IMPL mathri_f32x16 mathri_impl_asecf_cr_x16(mathri_f32x16 x) {
   MATHRI_RM_ENTRY(mathri_impl_asecf_cr_x16, x);
   const mv_f32x16 xv = mv_in_f32x16(x);
-  static const mv_u32x16 mv_u32x16_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7f800000), MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x7fc00000), MV_K_u32x16(0xd638cc0b)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
+  static const mk_u32x16 mv_u32x16_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u32x16)) = {MK_K_u32x16(0x7f800000), MK_K_u32x16(0x7fffffff), MK_K_u32x16(0x7fc00000), MK_K_u32x16(0xd638cc0b)};
+  const mk_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
   const mv_u32x16 v0 = mv_bits_f32x16(xv);
-  const mv_mx16 v1 = mv_ult_u32x16(k_u32x16[0], mv_and_u32x16(v0, k_u32x16[1]));
+  const mv_mx16 v1 = mv_ult_u32x16(mv_k_u32x16(k_u32x16[0]), mv_and_u32x16(v0, mv_k_u32x16(k_u32x16[1])));
   const mv_mx16 v3 = mv_not_mx16(v1);
   mv_f32x16 v9 = mv_zero_f32x16();
-  v9 = mv_ofbits_u32x16(k_u32x16[2]);
+  v9 = mv_ofbits_u32x16(mv_k_u32x16(k_u32x16[2]));
   if (mv_any_mx16(v3)) {
     // Exceptions (perfect hash): a listed input gives its double, rounded.
-    const mv_mx16 v4 = mv_eq_u32x16(mv_gather_u32x16(mathri_tab_288ca9db, mv_shr_u32x16(mv_mul_u32x16(v0, k_u32x16[3]), 27), 31u), v0);
+    const mv_mx16 v4 = mv_eq_u32x16(mv_gather_u32x16(mathri_tab_288ca9db, mv_shr_u32x16(mv_mul_u32x16(v0, mv_k_u32x16(k_u32x16[3])), 27), 31u), v0);
     const mv_mx16 v5 = mv_and_mx16(v3, v4);
     const mv_mx16 v6 = mv_andn_mx16(v3, v4);
     mv_f32x16 v8 = mv_zero_f32x16();
     if (mv_any_mx16(v5)) {
-      const mv_u64x16 z = mv_gather_u64x16(mathri_tab_e1fe2f36, mv_shr_u32x16(mv_mul_u32x16(v0, k_u32x16[3]), 27), 31u);
+      const mv_u64x16 z = mv_gather_u64x16(mathri_tab_e1fe2f36, mv_shr_u32x16(mv_mul_u32x16(v0, mv_k_u32x16(k_u32x16[3])), 27), 31u);
       v8 = mv_rnd_f64x16(mv_ofbits_u64x16(z));
     }
     if (mv_any_mx16(v6)) {

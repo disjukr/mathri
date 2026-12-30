@@ -6,15 +6,15 @@
 
 struct mathri_exp2_any_nf_kernel_x4_r { mv_f64x4 r0; mv_f64x4 r1; mv_u64x4 r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_any_nf_kernel_x4_r mathri_exp2_any_nf_kernel_x4(mv_f64x4 x, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1.62e42fefa39efp-1), MV_K_f64x4(0x1.ebfbdff82c58fp-3), MV_K_f64x4(0x1.c6b08d704a0cp-5), MV_K_f64x4(0x1.3b2ab6fba4e77p-7), MV_K_f64x4(0x1.8p40)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1.62e42fefa39efp-1), MK_K_f64x4(0x1.ebfbdff82c58fp-3), MK_K_f64x4(0x1.c6b08d704a0cp-5), MK_K_f64x4(0x1.3b2ab6fba4e77p-7), MK_K_f64x4(0x1.8p40)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // exp2 kernel without FMA: 2^x = 2^ie * (th + fl). SH = 1.5 * 2^40, so s - SH is x
   // rounded to a multiple of 2^-12
-  const mv_f64x4 s = mv_add_f64x4(x, k_f64x4[4]);
+  const mv_f64x4 s = mv_add_f64x4(x, mv_k_f64x4(k_f64x4[4]));
   // z = x - (s - SH), the rest, |z| <= 2^-13, exact
-  const mv_f64x4 z = mv_sub_f64x4(x, mv_sub_f64x4(s, k_f64x4[4]));
+  const mv_f64x4 z = mv_sub_f64x4(x, mv_sub_f64x4(s, mv_k_f64x4(k_f64x4[4])));
   const mv_u64x4 sb = mv_bits_f64x4(s);
 
   // Double-double table entries of 2^(j/64) and of 2^(j/4096), j from the low bits of s
@@ -23,7 +23,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_any_nf_kerne
   const mv_f64x4 tl = res.r1;
 
   // P ~ (2^z - 1) / z; the result is (th, th * z * P + tl, sb)
-  const mv_f64x4 P = mv_add_f64x4(k_f64x4[0], mv_add_f64x4(mv_mul_f64x4(z, k_f64x4[1]), mv_mul_f64x4(mv_mul_f64x4(z, z), mv_add_f64x4(k_f64x4[2], mv_mul_f64x4(z, k_f64x4[3])))));
+  const mv_f64x4 P = mv_add_f64x4(mv_k_f64x4(k_f64x4[0]), mv_add_f64x4(mv_mul_f64x4(z, mv_k_f64x4(k_f64x4[1])), mv_mul_f64x4(mv_mul_f64x4(z, z), mv_add_f64x4(mv_k_f64x4(k_f64x4[2]), mv_mul_f64x4(z, mv_k_f64x4(k_f64x4[3]))))));
   return (struct mathri_exp2_any_nf_kernel_x4_r){ th, mv_add_f64x4(mv_mul_f64x4(mv_mul_f64x4(th, z), P), tl), sb };
 }
 

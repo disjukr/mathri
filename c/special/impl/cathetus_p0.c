@@ -239,14 +239,14 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_cathetus_p0_x2(mathri_f64x2 x, mathri_f64x2
   MATHRI_RM_ENTRY(mathri_impl_cathetus_p0_x2, x, y);
   const mv_f64x2 xv = mv_in_f64x2(x);
   const mv_f64x2 yv = mv_in_f64x2(y);
-  static const mv_u64x2 mv_u64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x7fffffffffffffff)), MV_K_u64x2(UINT64_C(0x2d2fffffffffffff)), MV_K_u64x2(UINT64_C(0x52b0000000000000))};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  static const mk_u64x2 mv_u64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x2)) = {MK_K_u64x2(UINT64_C(0x7fffffffffffffff)), MK_K_u64x2(UINT64_C(0x2d2fffffffffffff)), MK_K_u64x2(UINT64_C(0x52b0000000000000))};
+  const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
   // wx, wy: the bits of |x|, |y|.
-  const mv_u64x2 wx = mv_and_u64x2(mv_bits_f64x2(xv), k_u64x2[0]);
-  const mv_u64x2 wy = mv_and_u64x2(mv_bits_f64x2(yv), k_u64x2[0]);
+  const mv_u64x2 wx = mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[0]));
+  const mv_u64x2 wy = mv_and_u64x2(mv_bits_f64x2(yv), mv_k_u64x2(k_u64x2[0]));
   // One test for |y| < |x| and |x| in [2^-300, 2^300): the sign bits of three differences.
-  const mv_mdx2 v0 = mv_ult_u64x2(k_u64x2[0], mv_and_u64x2(mv_and_u64x2(mv_sub_u64x2(wy, wx), mv_sub_u64x2(k_u64x2[1], wx)), mv_sub_u64x2(wx, k_u64x2[2])));
+  const mv_mdx2 v0 = mv_ult_u64x2(mv_k_u64x2(k_u64x2[0]), mv_and_u64x2(mv_and_u64x2(mv_sub_u64x2(wy, wx), mv_sub_u64x2(mv_k_u64x2(k_u64x2[1]), wx)), mv_sub_u64x2(wx, mv_k_u64x2(k_u64x2[2]))));
   const mv_mdx2 v1 = v0;
   const mv_mdx2 v2 = mv_not_mdx2(v0);
   mv_f64x2 v11 = mv_zero_f64x2();
@@ -280,14 +280,14 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_cathetus_p0_x2(mathri_f64x2 x, mathri_f64x2
   MATHRI_RM_ENTRY(mathri_impl_cathetus_p0_x2, x, y);
   const mv_f64x2 xv = mv_in_f64x2(x);
   const mv_f64x2 yv = mv_in_f64x2(y);
-  static const mv_u64x2 mv_u64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x2)) = {MV_K_u64x2(UINT64_C(0x7fffffffffffffff)), MV_K_u64x2(UINT64_C(0x2d2fffffffffffff)), MV_K_u64x2(UINT64_C(0x52b0000000000000))};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  static const mk_u64x2 mv_u64x2_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x2)) = {MK_K_u64x2(UINT64_C(0x7fffffffffffffff)), MK_K_u64x2(UINT64_C(0x2d2fffffffffffff)), MK_K_u64x2(UINT64_C(0x52b0000000000000))};
+  const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
   // wx, wy: the bits of |x|, |y|.
-  const mv_u64x2 wx = mv_and_u64x2(mv_bits_f64x2(xv), k_u64x2[0]);
-  const mv_u64x2 wy = mv_and_u64x2(mv_bits_f64x2(yv), k_u64x2[0]);
+  const mv_u64x2 wx = mv_and_u64x2(mv_bits_f64x2(xv), mv_k_u64x2(k_u64x2[0]));
+  const mv_u64x2 wy = mv_and_u64x2(mv_bits_f64x2(yv), mv_k_u64x2(k_u64x2[0]));
   // One test for |y| < |x| and |x| in [2^-300, 2^300): the sign bits of three differences.
-  const mv_mdx2 v0 = mv_ult_u64x2(k_u64x2[0], mv_and_u64x2(mv_and_u64x2(mv_sub_u64x2(wy, wx), mv_sub_u64x2(k_u64x2[1], wx)), mv_sub_u64x2(wx, k_u64x2[2])));
+  const mv_mdx2 v0 = mv_ult_u64x2(mv_k_u64x2(k_u64x2[0]), mv_and_u64x2(mv_and_u64x2(mv_sub_u64x2(wy, wx), mv_sub_u64x2(mv_k_u64x2(k_u64x2[1]), wx)), mv_sub_u64x2(wx, mv_k_u64x2(k_u64x2[2]))));
   const mv_mdx2 v1 = v0;
   const mv_mdx2 v2 = mv_not_mdx2(v0);
   mv_f64x2 v11 = mv_zero_f64x2();
@@ -325,14 +325,14 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_cathetus_p0_x4(mathri_f64x4 x, mathri_f64x4
   MATHRI_RM_ENTRY(mathri_impl_cathetus_p0_x4, x, y);
   const mv_f64x4 xv = mv_in_f64x4(x);
   const mv_f64x4 yv = mv_in_f64x4(y);
-  static const mv_u64x4 mv_u64x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x7fffffffffffffff)), MV_K_u64x4(UINT64_C(0x2d2fffffffffffff)), MV_K_u64x4(UINT64_C(0x52b0000000000000))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x7fffffffffffffff)), MK_K_u64x4(UINT64_C(0x2d2fffffffffffff)), MK_K_u64x4(UINT64_C(0x52b0000000000000))};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   // wx, wy: the bits of |x|, |y|.
-  const mv_u64x4 wx = mv_and_u64x4(mv_bits_f64x4(xv), k_u64x4[0]);
-  const mv_u64x4 wy = mv_and_u64x4(mv_bits_f64x4(yv), k_u64x4[0]);
+  const mv_u64x4 wx = mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0]));
+  const mv_u64x4 wy = mv_and_u64x4(mv_bits_f64x4(yv), mv_k_u64x4(k_u64x4[0]));
   // One test for |y| < |x| and |x| in [2^-300, 2^300): the sign bits of three differences.
-  const mv_mdx4 v0 = mv_ult_u64x4(k_u64x4[0], mv_and_u64x4(mv_and_u64x4(mv_sub_u64x4(wy, wx), mv_sub_u64x4(k_u64x4[1], wx)), mv_sub_u64x4(wx, k_u64x4[2])));
+  const mv_mdx4 v0 = mv_ult_u64x4(mv_k_u64x4(k_u64x4[0]), mv_and_u64x4(mv_and_u64x4(mv_sub_u64x4(wy, wx), mv_sub_u64x4(mv_k_u64x4(k_u64x4[1]), wx)), mv_sub_u64x4(wx, mv_k_u64x4(k_u64x4[2]))));
   const mv_mdx4 v1 = v0;
   const mv_mdx4 v2 = mv_not_mdx4(v0);
   mv_f64x4 v11 = mv_zero_f64x4();
@@ -366,14 +366,14 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_cathetus_p0_x4(mathri_f64x4 x, mathri_f64x4
   MATHRI_RM_ENTRY(mathri_impl_cathetus_p0_x4, x, y);
   const mv_f64x4 xv = mv_in_f64x4(x);
   const mv_f64x4 yv = mv_in_f64x4(y);
-  static const mv_u64x4 mv_u64x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x7fffffffffffffff)), MV_K_u64x4(UINT64_C(0x2d2fffffffffffff)), MV_K_u64x4(UINT64_C(0x52b0000000000000))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x7fffffffffffffff)), MK_K_u64x4(UINT64_C(0x2d2fffffffffffff)), MK_K_u64x4(UINT64_C(0x52b0000000000000))};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   // wx, wy: the bits of |x|, |y|.
-  const mv_u64x4 wx = mv_and_u64x4(mv_bits_f64x4(xv), k_u64x4[0]);
-  const mv_u64x4 wy = mv_and_u64x4(mv_bits_f64x4(yv), k_u64x4[0]);
+  const mv_u64x4 wx = mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0]));
+  const mv_u64x4 wy = mv_and_u64x4(mv_bits_f64x4(yv), mv_k_u64x4(k_u64x4[0]));
   // One test for |y| < |x| and |x| in [2^-300, 2^300): the sign bits of three differences.
-  const mv_mdx4 v0 = mv_ult_u64x4(k_u64x4[0], mv_and_u64x4(mv_and_u64x4(mv_sub_u64x4(wy, wx), mv_sub_u64x4(k_u64x4[1], wx)), mv_sub_u64x4(wx, k_u64x4[2])));
+  const mv_mdx4 v0 = mv_ult_u64x4(mv_k_u64x4(k_u64x4[0]), mv_and_u64x4(mv_and_u64x4(mv_sub_u64x4(wy, wx), mv_sub_u64x4(mv_k_u64x4(k_u64x4[1]), wx)), mv_sub_u64x4(wx, mv_k_u64x4(k_u64x4[2]))));
   const mv_mdx4 v1 = v0;
   const mv_mdx4 v2 = mv_not_mdx4(v0);
   mv_f64x4 v11 = mv_zero_f64x4();
@@ -412,14 +412,14 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_cathetus_p0_x8(mathri_f64x8 x, mathri_f64x8
   MATHRI_RM_ENTRY(mathri_impl_cathetus_p0_x8, x, y);
   const mv_f64x8 xv = mv_in_f64x8(x);
   const mv_f64x8 yv = mv_in_f64x8(y);
-  static const mv_u64x8 mv_u64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x7fffffffffffffff)), MV_K_u64x8(UINT64_C(0x2d2fffffffffffff)), MV_K_u64x8(UINT64_C(0x52b0000000000000))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0x7fffffffffffffff)), MK_K_u64x8(UINT64_C(0x2d2fffffffffffff)), MK_K_u64x8(UINT64_C(0x52b0000000000000))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   // wx, wy: the bits of |x|, |y|.
-  const mv_u64x8 wx = mv_and_u64x8(mv_bits_f64x8(xv), k_u64x8[0]);
-  const mv_u64x8 wy = mv_and_u64x8(mv_bits_f64x8(yv), k_u64x8[0]);
+  const mv_u64x8 wx = mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0]));
+  const mv_u64x8 wy = mv_and_u64x8(mv_bits_f64x8(yv), mv_k_u64x8(k_u64x8[0]));
   // One test for |y| < |x| and |x| in [2^-300, 2^300): the sign bits of three differences.
-  const mv_mdx8 v0 = mv_ult_u64x8(k_u64x8[0], mv_and_u64x8(mv_and_u64x8(mv_sub_u64x8(wy, wx), mv_sub_u64x8(k_u64x8[1], wx)), mv_sub_u64x8(wx, k_u64x8[2])));
+  const mv_mdx8 v0 = mv_ult_u64x8(mv_k_u64x8(k_u64x8[0]), mv_and_u64x8(mv_and_u64x8(mv_sub_u64x8(wy, wx), mv_sub_u64x8(mv_k_u64x8(k_u64x8[1]), wx)), mv_sub_u64x8(wx, mv_k_u64x8(k_u64x8[2]))));
   const mv_mdx8 v1 = v0;
   const mv_mdx8 v2 = mv_not_mdx8(v0);
   mv_f64x8 v11 = mv_zero_f64x8();
@@ -453,14 +453,14 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_cathetus_p0_x8(mathri_f64x8 x, mathri_f64x8
   MATHRI_RM_ENTRY(mathri_impl_cathetus_p0_x8, x, y);
   const mv_f64x8 xv = mv_in_f64x8(x);
   const mv_f64x8 yv = mv_in_f64x8(y);
-  static const mv_u64x8 mv_u64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mv_u64x8)) = {MV_K_u64x8(UINT64_C(0x7fffffffffffffff)), MV_K_u64x8(UINT64_C(0x2d2fffffffffffff)), MV_K_u64x8(UINT64_C(0x52b0000000000000))};
-  const mv_u64x8 *k_u64x8 = mv_u64x8_k;
+  static const mk_u64x8 mv_u64x8_k[3] MATHRI_POOL_ALIGN(3 * sizeof(mk_u64x8)) = {MK_K_u64x8(UINT64_C(0x7fffffffffffffff)), MK_K_u64x8(UINT64_C(0x2d2fffffffffffff)), MK_K_u64x8(UINT64_C(0x52b0000000000000))};
+  const mk_u64x8 *k_u64x8 = mv_u64x8_k;
   MATHRI_OPAQUE(k_u64x8);
   // wx, wy: the bits of |x|, |y|.
-  const mv_u64x8 wx = mv_and_u64x8(mv_bits_f64x8(xv), k_u64x8[0]);
-  const mv_u64x8 wy = mv_and_u64x8(mv_bits_f64x8(yv), k_u64x8[0]);
+  const mv_u64x8 wx = mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0]));
+  const mv_u64x8 wy = mv_and_u64x8(mv_bits_f64x8(yv), mv_k_u64x8(k_u64x8[0]));
   // One test for |y| < |x| and |x| in [2^-300, 2^300): the sign bits of three differences.
-  const mv_mdx8 v0 = mv_ult_u64x8(k_u64x8[0], mv_and_u64x8(mv_and_u64x8(mv_sub_u64x8(wy, wx), mv_sub_u64x8(k_u64x8[1], wx)), mv_sub_u64x8(wx, k_u64x8[2])));
+  const mv_mdx8 v0 = mv_ult_u64x8(mv_k_u64x8(k_u64x8[0]), mv_and_u64x8(mv_and_u64x8(mv_sub_u64x8(wy, wx), mv_sub_u64x8(mv_k_u64x8(k_u64x8[1]), wx)), mv_sub_u64x8(wx, mv_k_u64x8(k_u64x8[2]))));
   const mv_mdx8 v1 = v0;
   const mv_mdx8 v2 = mv_not_mdx8(v0);
   mv_f64x8 v11 = mv_zero_f64x8();

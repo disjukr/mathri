@@ -4,11 +4,11 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_ell_half_diff_x8(mv_f64x8 ph, mv_f64x8 pl, mv_f64x8 qh, mv_f64x8 ql, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p-1)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p-1)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
-  return mv_mul_f64x8(k_f64x8[0], mv_add_f64x8(mv_sub_f64x8(ph, qh), mv_sub_f64x8(pl, ql)));
+  return mv_mul_f64x8(mv_k_f64x8(k_f64x8[0]), mv_add_f64x8(mv_sub_f64x8(ph, qh), mv_sub_f64x8(pl, ql)));
 }
 
 #endif

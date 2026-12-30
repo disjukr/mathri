@@ -5,8 +5,8 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p2_kernel_x2(mv_u32x2 i, mv_f64x2 rh, mv_f64x2 rl, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x2)) = {MV_K_f64x2(-0x1.6c16c16c16c17p-10), MV_K_f64x2(0x1.5555555555555p-5), MV_K_f64x2(-0x1p-1), MV_K_f64x2(-0x1.a01a01a01a01ap-13), MV_K_f64x2(0x1.1111111111111p-7), MV_K_f64x2(-0x1.5555555555555p-3)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_f64x2)) = {MK_K_f64x2(-0x1.6c16c16c16c17p-10), MK_K_f64x2(0x1.5555555555555p-5), MK_K_f64x2(-0x1p-1), MK_K_f64x2(-0x1.a01a01a01a01ap-13), MK_K_f64x2(0x1.1111111111111p-7), MK_K_f64x2(-0x1.5555555555555p-3)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), each as two words (sh + sl, ch + cl), from the
@@ -19,8 +19,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_p2_kernel_x
 
   // Polynomials: ps = sin(rh) - rh and pc = cos(rh) - 1.
   const mv_f64x2 z = mv_mul_f64x2(rh, rh);
-  const mv_f64x2 ps = mv_mul_f64x2(mv_mul_f64x2(rh, z), mv_fma_f64x2(z, mv_fma_f64x2(z, k_f64x2[3], k_f64x2[4]), k_f64x2[5]));
-  const mv_f64x2 pc = mv_mul_f64x2(z, mv_fma_f64x2(z, mv_fma_f64x2(z, k_f64x2[0], k_f64x2[1]), k_f64x2[2]));
+  const mv_f64x2 ps = mv_mul_f64x2(mv_mul_f64x2(rh, z), mv_fma_f64x2(z, mv_fma_f64x2(z, mv_k_f64x2(k_f64x2[3]), mv_k_f64x2(k_f64x2[4])), mv_k_f64x2(k_f64x2[5])));
+  const mv_f64x2 pc = mv_mul_f64x2(z, mv_fma_f64x2(z, mv_fma_f64x2(z, mv_k_f64x2(k_f64x2[0]), mv_k_f64x2(k_f64x2[1])), mv_k_f64x2(k_f64x2[2])));
 
   // sin = sh + ch*rh + the corrections, within 4 ulps: ch*(rl + ps), cl*rh, sh*pc and sl.
   return mv_add_f64x2(sh, mv_fma_f64x2(ch, rh, mv_fma_f64x2(ch, mv_add_f64x2(rl, ps), mv_fma_f64x2(cl, rh, mv_fma_f64x2(sh, pc, sl)))));

@@ -7,11 +7,11 @@
 #if MATHRI_FMA
 struct mathri_ell_div_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_div_x8_r mathri_ell_div_x8(mv_f64x8 ph, mv_f64x8 pl, mv_f64x8 qh, mv_f64x8 ql, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
-  const mv_f64x8 i = mv_div_f64x8(k_f64x8[0], qh);
+  const mv_f64x8 i = mv_div_f64x8(mv_k_f64x8(k_f64x8[0]), qh);
   const mv_f64x8 Q = mv_mul_f64x8(ph, i);
   const mv_f64x8 v0 = mathri_ell_residual_x8(Q, qh, ph, act);
   return (struct mathri_ell_div_x8_r){ Q, mv_mul_f64x8(mv_add_f64x8(v0, mv_fma_f64x8(mv_neg_f64x8(Q), ql, pl)), i) };

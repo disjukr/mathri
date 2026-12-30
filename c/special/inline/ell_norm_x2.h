@@ -6,14 +6,14 @@
 
 struct mathri_ell_norm_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_ell_norm_x2_r mathri_ell_norm_x2(mv_f64x2 sh, mv_f64x2 sl, mv_f64x2 ch, mv_f64x2 cl, mv_mx2 act) {
-  static const mv_f64x2 mv_f64x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1p0), MV_K_f64x2(0x1p-1)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1p0), MK_K_f64x2(0x1p-1)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   const struct mathri_ell_add_x2_r res = mathri_ell_add_x2(sh, sl, ch, cl, act);
   const mv_f64x2 th = res.r0;
   const mv_f64x2 tl = res.r1;
-  return (struct mathri_ell_norm_x2_r){ k_f64x2[0], mv_mul_f64x2(mv_add_f64x2(mv_sub_f64x2(th, k_f64x2[0]), tl), k_f64x2[1]) };
+  return (struct mathri_ell_norm_x2_r){ mv_k_f64x2(k_f64x2[0]), mv_mul_f64x2(mv_add_f64x2(mv_sub_f64x2(th, mv_k_f64x2(k_f64x2[0])), tl), mv_k_f64x2(k_f64x2[1])) };
 }
 
 #endif

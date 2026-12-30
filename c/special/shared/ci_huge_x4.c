@@ -3,16 +3,16 @@
 #include "../../inline/two_prod_err_x4.h"
 
 MATHRI_HIDDEN mv_f64x4 mathri_ci_huge_x4(mv_f64x4 x, mv_u64x4 w, mv_mx4 act) {
-  static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(UINT64_C(0x58f0000000000000))};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x58f0000000000000))};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
-  static const mv_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1p-640)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1p-640)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)x;
   (void)act;
   const mv_f64x4 a = mv_ofbits_u64x4(w);
-  const mv_mdx4 v0 = mv_ult_u64x4(w, k_u64x4[0]);
+  const mv_mdx4 v0 = mv_ult_u64x4(w, mv_k_u64x4(k_u64x4[0]));
   const mv_mdx4 v1 = mv_and_mdx4(mv_widen_mx4(act), v0);
   const mv_mdx4 v2 = mv_andn_mdx4(mv_widen_mx4(act), v0);
   mv_f64x4 v6 = mv_zero_f64x4();
@@ -24,12 +24,12 @@ MATHRI_HIDDEN mv_f64x4 mathri_ci_huge_x4(mv_f64x4 x, mv_u64x4 w, mv_mx4 act) {
     v6 = mv_add_f64x4(q, mv_div_f64x4(mv_add_f64x4(mv_sub_f64x4(mv_sub_f64x4(res.r0, p), v3), res.r1), a));
   }
   if (mv_any_mdx4(v2)) {
-    const mv_f64x4 v4 = mv_mul_f64x4(a, k_f64x4[0]);
+    const mv_f64x4 v4 = mv_mul_f64x4(a, mv_k_f64x4(k_f64x4[0]));
     const struct mathri_sin_nf_abs_pair_x4_r res_1 = mathri_sin_nf_abs_pair_x4(a, mv_narrow_mdx4(v2));
     const mv_f64x4 q_1 = mv_div_f64x4(res_1.r0, v4);
     const mv_f64x4 p_1 = mv_mul_f64x4(q_1, v4);
     const mv_f64x4 v5 = mathri_two_prod_err_x4(q_1, v4, p_1, mv_narrow_mdx4(v2));
-    v6 = mv_seld_f64x4(v0, v6, mv_mul_f64x4(mv_add_f64x4(q_1, mv_div_f64x4(mv_add_f64x4(mv_sub_f64x4(mv_sub_f64x4(res_1.r0, p_1), v5), res_1.r1), v4)), k_f64x4[0]));
+    v6 = mv_seld_f64x4(v0, v6, mv_mul_f64x4(mv_add_f64x4(q_1, mv_div_f64x4(mv_add_f64x4(mv_sub_f64x4(mv_sub_f64x4(res_1.r0, p_1), v5), res_1.r1), v4)), mv_k_f64x4(k_f64x4[0])));
   }
   return v6;
 }

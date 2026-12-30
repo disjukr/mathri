@@ -4,19 +4,19 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_ell_poly_f_nf_x8(mv_f64x8 m, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.f02p-5), MV_K_f64x8(0x1.9p-4), MV_K_f64x8(0x1.324p-4), MV_K_f64x8(0x1p-2), MV_K_f64x8(0x1.2p-3)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[5] MATHRI_POOL_ALIGN(5 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.f02p-5), MK_K_f64x8(0x1.9p-4), MK_K_f64x8(0x1.324p-4), MK_K_f64x8(0x1p-2), MK_K_f64x8(0x1.2p-3)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   const mv_f64x8 v0 = mv_mul_f64x8(m, m);
   const mv_f64x8 v1 = mv_mul_f64x8(v0, v0);
-  const mv_f64x8 v2 = mv_mul_f64x8(m, k_f64x8[4]);
-  const mv_f64x8 v3 = mv_add_f64x8(v2, k_f64x8[3]);
-  const mv_f64x8 v4 = mv_mul_f64x8(m, k_f64x8[2]);
-  const mv_f64x8 v5 = mv_add_f64x8(v4, k_f64x8[1]);
+  const mv_f64x8 v2 = mv_mul_f64x8(m, mv_k_f64x8(k_f64x8[4]));
+  const mv_f64x8 v3 = mv_add_f64x8(v2, mv_k_f64x8(k_f64x8[3]));
+  const mv_f64x8 v4 = mv_mul_f64x8(m, mv_k_f64x8(k_f64x8[2]));
+  const mv_f64x8 v5 = mv_add_f64x8(v4, mv_k_f64x8(k_f64x8[1]));
   const mv_f64x8 v6 = mv_mul_f64x8(v0, v5);
   const mv_f64x8 v7 = mv_add_f64x8(v6, v3);
-  const mv_f64x8 v8 = mv_mul_f64x8(v1, k_f64x8[0]);
+  const mv_f64x8 v8 = mv_mul_f64x8(v1, mv_k_f64x8(k_f64x8[0]));
   const mv_f64x8 v9 = mv_add_f64x8(v8, v7);
   return v9;
 }

@@ -2,12 +2,12 @@
 #include "../internal.h"
 
 MATHRI_HIDDEN mv_f64x8 mathri_lgammaf_stirling_x8(mv_f64x8 y, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p-1), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1.acfe390c97d69p-2), MV_K_f64x8(0x1.5555555555555p-4), MV_K_f64x8(-0x1.6c16c16c16c17p-9), MV_K_f64x8(0x1.a01a01a01a01ap-11), MV_K_f64x8(-0x1.3813813813814p-11)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p-1), MK_K_f64x8(0x1p0), MK_K_f64x8(0x1.acfe390c97d69p-2), MK_K_f64x8(0x1.5555555555555p-4), MK_K_f64x8(-0x1.6c16c16c16c17p-9), MK_K_f64x8(0x1.a01a01a01a01ap-11), MK_K_f64x8(-0x1.3813813813814p-11)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // Stirling: log Gamma(y) = (y - 1/2) (log y - 1) + (log(2 pi) - 1)/2 + series in 1/y.
   const mv_f64x8 v0 = mathri_lgammaf_log_x8(y, act);
-  const mv_f64x8 iy = mv_div_f64x8(k_f64x8[1], y);
-  return mv_add_f64x8(mv_mul_f64x8(mv_sub_f64x8(y, k_f64x8[0]), mv_sub_f64x8(v0, k_f64x8[1])), mv_add_f64x8(k_f64x8[2], mv_mul_f64x8(iy, mv_add_f64x8(k_f64x8[3], mv_mul_f64x8(mv_mul_f64x8(iy, iy), mv_add_f64x8(k_f64x8[4], mv_mul_f64x8(mv_mul_f64x8(iy, iy), mv_add_f64x8(k_f64x8[5], mv_mul_f64x8(mv_mul_f64x8(iy, iy), k_f64x8[6])))))))));
+  const mv_f64x8 iy = mv_div_f64x8(mv_k_f64x8(k_f64x8[1]), y);
+  return mv_add_f64x8(mv_mul_f64x8(mv_sub_f64x8(y, mv_k_f64x8(k_f64x8[0])), mv_sub_f64x8(v0, mv_k_f64x8(k_f64x8[1]))), mv_add_f64x8(mv_k_f64x8(k_f64x8[2]), mv_mul_f64x8(iy, mv_add_f64x8(mv_k_f64x8(k_f64x8[3]), mv_mul_f64x8(mv_mul_f64x8(iy, iy), mv_add_f64x8(mv_k_f64x8(k_f64x8[4]), mv_mul_f64x8(mv_mul_f64x8(iy, iy), mv_add_f64x8(mv_k_f64x8(k_f64x8[5]), mv_mul_f64x8(mv_mul_f64x8(iy, iy), mv_k_f64x8(k_f64x8[6]))))))))));
 }

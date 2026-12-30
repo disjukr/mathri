@@ -5,8 +5,8 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_pi64_row_p25_x8(mv_u32x8 i, mv_f64x8 t, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x8)) = {MV_K_f64x8(-0x1.a51a6625307d3p0), MV_K_f64x8(-0x1.3bd3cc9be45dep2)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x8)) = {MK_K_f64x8(-0x1.a51a6625307d3p0), MK_K_f64x8(-0x1.3bd3cc9be45dep2)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // The row of i, high parts: sh = sin(i*pi/128) and ph = pi*cos(i*pi/128).
@@ -18,7 +18,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_pi64_row_p25_x8
   // cos(pi*t) = 1 + s*c, sin(pi*t) = pi*t*(1 + s*d).
   const mv_f64x8 s = mv_mul_f64x8(t, t);
   const mv_f64x8 u = mv_mul_f64x8(ph, t);
-  return mv_add_f64x8(sh, mv_fma_f64x8(s, mv_fma_f64x8(u, k_f64x8[0], mv_mul_f64x8(sh, k_f64x8[1])), u));
+  return mv_add_f64x8(sh, mv_fma_f64x8(s, mv_fma_f64x8(u, mv_k_f64x8(k_f64x8[0]), mv_mul_f64x8(sh, mv_k_f64x8(k_f64x8[1]))), u));
 }
 #endif
 

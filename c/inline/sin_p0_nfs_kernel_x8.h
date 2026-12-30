@@ -4,8 +4,8 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p0_nfs_kernel_x8(mv_u32x8 i, mv_f64x8 kf_, mv_f64x8 rh, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.8p52), MV_K_f64x8(-0x1.6c165cada5f64p-10), MV_K_f64x8(0x1.5555555549ad3p-5), MV_K_f64x8(-0x1p-1), MV_K_f64x8(0x1.1110b78cfdf2p-7), MV_K_f64x8(-0x1.5555555544373p-3), MV_K_f64x8(0x1.98a2e03707345p-83), MV_K_f64x8(0x1.68c234c4cp-45)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[8] MATHRI_POOL_ALIGN(8 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.8p52), MK_K_f64x8(-0x1.6c165cada5f64p-10), MK_K_f64x8(0x1.5555555549ad3p-5), MK_K_f64x8(-0x1p-1), MK_K_f64x8(0x1.1110b78cfdf2p-7), MK_K_f64x8(-0x1.5555555544373p-3), MK_K_f64x8(0x1.98a2e03707345p-83), MK_K_f64x8(0x1.68c234c4cp-45)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
@@ -15,15 +15,15 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_sin_p0_nfs_kern
   const mv_f64x8 c = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 2, j, 1020u));
   const mv_f64x8 cl = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
   // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
-  const mv_f64x8 w = mv_mul_f64x8(kf_, k_f64x8[7]);
+  const mv_f64x8 w = mv_mul_f64x8(kf_, mv_k_f64x8(k_f64x8[7]));
   const mv_f64x8 r = mv_sub_f64x8(rh, w);
   const mv_f64x8 z = mv_mul_f64x8(r, r);
-  const mv_f64x8 v = mv_add_f64x8(mv_mul_f64x8(mv_mul_f64x8(r, z), mv_add_f64x8(mv_mul_f64x8(z, k_f64x8[4]), k_f64x8[5])), mv_sub_f64x8(mv_sub_f64x8(mv_sub_f64x8(rh, r), w), mv_mul_f64x8(kf_, k_f64x8[6])));
+  const mv_f64x8 v = mv_add_f64x8(mv_mul_f64x8(mv_mul_f64x8(r, z), mv_add_f64x8(mv_mul_f64x8(z, mv_k_f64x8(k_f64x8[4])), mv_k_f64x8(k_f64x8[5]))), mv_sub_f64x8(mv_sub_f64x8(mv_sub_f64x8(rh, r), w), mv_mul_f64x8(kf_, mv_k_f64x8(k_f64x8[6]))));
   // q ~ (cos r - 1)/r^2.
-  const mv_f64x8 q = mv_add_f64x8(mv_mul_f64x8(z, mv_add_f64x8(mv_mul_f64x8(z, k_f64x8[1]), k_f64x8[2])), k_f64x8[3]);
+  const mv_f64x8 q = mv_add_f64x8(mv_mul_f64x8(z, mv_add_f64x8(mv_mul_f64x8(z, mv_k_f64x8(k_f64x8[1])), mv_k_f64x8(k_f64x8[2]))), mv_k_f64x8(k_f64x8[3]));
   // c0 is c to the nearest integer, 0 or +-1, so p = c0*r is exact; h + ((s - h) + p) = s +
   // p.
-  const mv_f64x8 c0 = mv_sub_f64x8(mv_add_f64x8(c, k_f64x8[0]), k_f64x8[0]);
+  const mv_f64x8 c0 = mv_sub_f64x8(mv_add_f64x8(c, mv_k_f64x8(k_f64x8[0])), mv_k_f64x8(k_f64x8[0]));
   const mv_f64x8 p = mv_mul_f64x8(c0, r);
   const mv_f64x8 h = mv_add_f64x8(s, p);
   // Only this last sum rounds at the size of the result.

@@ -35,24 +35,24 @@ MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f32x4_in, mathri_f32x4, mathri_impl_erfinvf
 MATHRI_IMPL mathri_f32x4_in mathri_impl_erfinvf_in_x4(mathri_f32x4 x) {
   MATHRI_RM_ENTRY(mathri_impl_erfinvf_in_x4, x);
   const mv_f32x4 xv = mv_in_f32x4(x);
-  static const mv_u32x4 mv_u32x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x4)) = {MV_K_u32x4(0x7fffffff), MV_K_u32x4(1), MV_K_u32x4(0x3f7fffff), MV_K_u32x4(0xa06d7025)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u32x4)) = {MK_K_u32x4(0x7fffffff), MK_K_u32x4(1), MK_K_u32x4(0x3f7fffff), MK_K_u32x4(0xa06d7025)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
   const mv_u32x4 v0 = mv_bits_f32x4(xv);
-  const mv_mx4 v1 = mv_ult_u32x4(mv_sub_u32x4(mv_and_u32x4(v0, k_u32x4[0]), k_u32x4[1]), k_u32x4[2]);
+  const mv_mx4 v1 = mv_ult_u32x4(mv_sub_u32x4(mv_and_u32x4(v0, mv_k_u32x4(k_u32x4[0])), mv_k_u32x4(k_u32x4[1])), mv_k_u32x4(k_u32x4[2]));
   const mv_mx4 v2 = v1;
   const mv_mx4 v3 = mv_not_mx4(v1);
   mv_f32x4 v12 = mv_zero_f32x4();
   mv_f32x4 v13 = mv_zero_f32x4();
   if (mv_any_mx4(v2)) {
     // Hard input: ends from its listed double; else from the kernel.
-    const mv_mx4 v4 = mv_eq_u32x4(mv_gather_u32x4(mathri_tab_2ea4e0dc, mv_shr_u32x4(mv_mul_u32x4(v0, k_u32x4[3]), 28), 15u), v0);
+    const mv_mx4 v4 = mv_eq_u32x4(mv_gather_u32x4(mathri_tab_2ea4e0dc, mv_shr_u32x4(mv_mul_u32x4(v0, mv_k_u32x4(k_u32x4[3])), 28), 15u), v0);
     const mv_mx4 v5 = mv_and_mx4(v2, v4);
     const mv_mx4 v6 = mv_andn_mx4(v2, v4);
     mv_f32x4 v8 = mv_zero_f32x4();
     mv_f32x4 v9 = mv_zero_f32x4();
     if (mv_any_mx4(v5)) {
-      const mv_f64x4 z = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_247b72e4, mv_shr_u32x4(mv_mul_u32x4(v0, k_u32x4[3]), 28), 15u));
+      const mv_f64x4 z = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_247b72e4, mv_shr_u32x4(mv_mul_u32x4(v0, mv_k_u32x4(k_u32x4[3])), 28), 15u));
       const struct mathri_ends32_off_x4_r res = mathri_ends32_off_x4(z, v5);
       v8 = res.r0;
       v9 = res.r1;
@@ -81,24 +81,24 @@ MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f32x8_in, mathri_f32x8, mathri_impl_erfinvf
 MATHRI_IMPL mathri_f32x8_in mathri_impl_erfinvf_in_x8(mathri_f32x8 x) {
   MATHRI_RM_ENTRY(mathri_impl_erfinvf_in_x8, x);
   const mv_f32x8 xv = mv_in_f32x8(x);
-  static const mv_u32x8 mv_u32x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x8)) = {MV_K_u32x8(0x7fffffff), MV_K_u32x8(1), MV_K_u32x8(0x3f7fffff), MV_K_u32x8(0xa06d7025)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
+  static const mk_u32x8 mv_u32x8_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u32x8)) = {MK_K_u32x8(0x7fffffff), MK_K_u32x8(1), MK_K_u32x8(0x3f7fffff), MK_K_u32x8(0xa06d7025)};
+  const mk_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
   const mv_u32x8 v0 = mv_bits_f32x8(xv);
-  const mv_mx8 v1 = mv_ult_u32x8(mv_sub_u32x8(mv_and_u32x8(v0, k_u32x8[0]), k_u32x8[1]), k_u32x8[2]);
+  const mv_mx8 v1 = mv_ult_u32x8(mv_sub_u32x8(mv_and_u32x8(v0, mv_k_u32x8(k_u32x8[0])), mv_k_u32x8(k_u32x8[1])), mv_k_u32x8(k_u32x8[2]));
   const mv_mx8 v2 = v1;
   const mv_mx8 v3 = mv_not_mx8(v1);
   mv_f32x8 v12 = mv_zero_f32x8();
   mv_f32x8 v13 = mv_zero_f32x8();
   if (mv_any_mx8(v2)) {
     // Hard input: ends from its listed double; else from the kernel.
-    const mv_mx8 v4 = mv_eq_u32x8(mv_gather_u32x8(mathri_tab_2ea4e0dc, mv_shr_u32x8(mv_mul_u32x8(v0, k_u32x8[3]), 28), 15u), v0);
+    const mv_mx8 v4 = mv_eq_u32x8(mv_gather_u32x8(mathri_tab_2ea4e0dc, mv_shr_u32x8(mv_mul_u32x8(v0, mv_k_u32x8(k_u32x8[3])), 28), 15u), v0);
     const mv_mx8 v5 = mv_and_mx8(v2, v4);
     const mv_mx8 v6 = mv_andn_mx8(v2, v4);
     mv_f32x8 v8 = mv_zero_f32x8();
     mv_f32x8 v9 = mv_zero_f32x8();
     if (mv_any_mx8(v5)) {
-      const mv_f64x8 z = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_247b72e4, mv_shr_u32x8(mv_mul_u32x8(v0, k_u32x8[3]), 28), 15u));
+      const mv_f64x8 z = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_247b72e4, mv_shr_u32x8(mv_mul_u32x8(v0, mv_k_u32x8(k_u32x8[3])), 28), 15u));
       const struct mathri_ends32_off_x8_r res = mathri_ends32_off_x8(z, v5);
       v8 = res.r0;
       v9 = res.r1;
@@ -128,24 +128,24 @@ MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f32x16_in, mathri_f32x16, mathri_impl_erfin
 MATHRI_IMPL mathri_f32x16_in mathri_impl_erfinvf_in_x16(mathri_f32x16 x) {
   MATHRI_RM_ENTRY(mathri_impl_erfinvf_in_x16, x);
   const mv_f32x16 xv = mv_in_f32x16(x);
-  static const mv_u32x16 mv_u32x16_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mv_u32x16)) = {MV_K_u32x16(0x7fffffff), MV_K_u32x16(1), MV_K_u32x16(0x3f7fffff), MV_K_u32x16(0xa06d7025)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
+  static const mk_u32x16 mv_u32x16_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u32x16)) = {MK_K_u32x16(0x7fffffff), MK_K_u32x16(1), MK_K_u32x16(0x3f7fffff), MK_K_u32x16(0xa06d7025)};
+  const mk_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
   const mv_u32x16 v0 = mv_bits_f32x16(xv);
-  const mv_mx16 v1 = mv_ult_u32x16(mv_sub_u32x16(mv_and_u32x16(v0, k_u32x16[0]), k_u32x16[1]), k_u32x16[2]);
+  const mv_mx16 v1 = mv_ult_u32x16(mv_sub_u32x16(mv_and_u32x16(v0, mv_k_u32x16(k_u32x16[0])), mv_k_u32x16(k_u32x16[1])), mv_k_u32x16(k_u32x16[2]));
   const mv_mx16 v2 = v1;
   const mv_mx16 v3 = mv_not_mx16(v1);
   mv_f32x16 v12 = mv_zero_f32x16();
   mv_f32x16 v13 = mv_zero_f32x16();
   if (mv_any_mx16(v2)) {
     // Hard input: ends from its listed double; else from the kernel.
-    const mv_mx16 v4 = mv_eq_u32x16(mv_gather_u32x16(mathri_tab_2ea4e0dc, mv_shr_u32x16(mv_mul_u32x16(v0, k_u32x16[3]), 28), 15u), v0);
+    const mv_mx16 v4 = mv_eq_u32x16(mv_gather_u32x16(mathri_tab_2ea4e0dc, mv_shr_u32x16(mv_mul_u32x16(v0, mv_k_u32x16(k_u32x16[3])), 28), 15u), v0);
     const mv_mx16 v5 = mv_and_mx16(v2, v4);
     const mv_mx16 v6 = mv_andn_mx16(v2, v4);
     mv_f32x16 v8 = mv_zero_f32x16();
     mv_f32x16 v9 = mv_zero_f32x16();
     if (mv_any_mx16(v5)) {
-      const mv_f64x16 z = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_247b72e4, mv_shr_u32x16(mv_mul_u32x16(v0, k_u32x16[3]), 28), 15u));
+      const mv_f64x16 z = mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_247b72e4, mv_shr_u32x16(mv_mul_u32x16(v0, mv_k_u32x16(k_u32x16[3])), 28), 15u));
       const struct mathri_ends32_off_x16_r res = mathri_ends32_off_x16(z, v5);
       v8 = res.r0;
       v9 = res.r1;

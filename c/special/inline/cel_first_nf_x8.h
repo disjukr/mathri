@@ -12,8 +12,8 @@
 
 struct mathri_cel_first_nf_x8_r { mv_f64x8 r0; mv_f64x8 r1; mv_f64x8 r2; mv_f64x8 r3; mv_f64x8 r4; mv_f64x8 r5; mv_f64x8 r6; mv_f64x8 r7; mv_f64x8 r8; mv_f64x8 r9; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cel_first_nf_x8_r mathri_cel_first_nf_x8(mv_mx8 f, mv_f64x8 k, mv_f64x8 ph, mv_f64x8 pl, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1p0), MV_K_f64x8(0.0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1p0), MK_K_f64x8(0.0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // The first step from a = 1, b = sqrt(1 - k^2), P = sqrt(p), with A and W times p: A = 0
@@ -27,10 +27,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cel_first_nf_x8_r
   const struct mathri_ell_sqrt_nf_x8_r res_2 = mathri_ell_sqrt_nf_x8(ph, pl, act);
   const mv_f64x8 Ph = res_2.r0;
   const mv_f64x8 Pl = res_2.r1;
-  const struct mathri_ell_add_x8_r res_3 = mathri_ell_add_x8(k_f64x8[0], k_f64x8[1], bh, bl, act);
+  const struct mathri_ell_add_x8_r res_3 = mathri_ell_add_x8(mv_k_f64x8(k_f64x8[0]), mv_k_f64x8(k_f64x8[1]), bh, bl, act);
   const mv_f64x8 dh = res_3.r0;
   const mv_f64x8 dl = res_3.r1;
-  const struct mathri_ell_add_x8_r res_4 = mathri_ell_add_x8(k_f64x8[0], k_f64x8[1], ph, pl, act);
+  const struct mathri_ell_add_x8_r res_4 = mathri_ell_add_x8(mv_k_f64x8(k_f64x8[0]), mv_k_f64x8(k_f64x8[1]), ph, pl, act);
   const mv_f64x8 eh = res_4.r0;
   const mv_f64x8 el = res_4.r1;
   const struct mathri_ell_mul_nf_x8_r res_5 = mathri_ell_mul_nf_x8(dh, dl, Ph, Pl, act);
@@ -48,7 +48,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cel_first_nf_x8_r
   const struct mathri_ell_mean_x8_r res_9 = mathri_ell_mean_x8(Ph, Pl, gh, gl, act);
   const mv_f64x8 zh = res_9.r0;
   const mv_f64x8 zl = res_9.r1;
-  const struct mathri_ell_half_x8_r res_10 = mathri_ell_half_x8(mv_sel_f64x8(f, k_f64x8[0], eh), mv_sel_f64x8(f, k_f64x8[1], el), act);
+  const struct mathri_ell_half_x8_r res_10 = mathri_ell_half_x8(mv_sel_f64x8(f, mv_k_f64x8(k_f64x8[0]), eh), mv_sel_f64x8(f, mv_k_f64x8(k_f64x8[1]), el), act);
   const mv_f64x8 uh = res_10.r0;
   const mv_f64x8 ul = res_10.r1;
   const struct mathri_ell_half_x8_r res_11 = mathri_ell_half_x8(mv_sel_f64x8(f, Ph, th), mv_sel_f64x8(f, Pl, tl), act);

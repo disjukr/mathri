@@ -5,20 +5,20 @@
 
 #if MATHRI_FMA
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x4 mathri_sin_p9_short_kernel_x4(mv_u32x4 i, mv_f64x4 kf_, mv_f64x4 rh, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1.5555555555555p-5), MV_K_f64x4(-0x1p-1), MV_K_f64x4(0x1p0), MV_K_f64x4(0x1.1111111111111p-7), MV_K_f64x4(-0x1.5555555555555p-3), MV_K_f64x4(0x1.f1976b7ed8fbcp-116), MV_K_f64x4(-0x1.1a62633145c07p-60)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1.5555555555555p-5), MK_K_f64x4(-0x1p-1), MK_K_f64x4(0x1p0), MK_K_f64x4(0x1.1111111111111p-7), MK_K_f64x4(-0x1.5555555555555p-3), MK_K_f64x4(0x1.f1976b7ed8fbcp-116), MK_K_f64x4(-0x1.1a62633145c07p-60)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // r = rh - kf*P2, one step before the last of the reduction, for the higher terms.
-  const mv_f64x4 r = mv_fma_f64x4(kf_, k_f64x4[6], rh);
+  const mv_f64x4 r = mv_fma_f64x4(kf_, mv_k_f64x4(k_f64x4[6]), rh);
   // Row i mod 256: s ~ sin a and c ~ cos a, a = i*pi/128.
   const mv_u32x4 j = mv_shl_u32x4(i, 2);
   const mv_f64x4 s = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos, j, 1020u));
   const mv_f64x4 c = mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_sincos + 2, j, 1020u));
   const mv_f64x4 z = mv_mul_f64x4(r, r);
   // sn ~ sin r and cs ~ cos r; the result is from s*cs + c*sn.
-  const mv_f64x4 sn = mv_fma_f64x4(mv_mul_f64x4(r, z), mv_fma_f64x4(z, k_f64x4[3], k_f64x4[4]), mv_fma_f64x4(kf_, k_f64x4[5], r));
-  const mv_f64x4 cs = mv_fma_f64x4(z, mv_fma_f64x4(z, k_f64x4[0], k_f64x4[1]), k_f64x4[2]);
+  const mv_f64x4 sn = mv_fma_f64x4(mv_mul_f64x4(r, z), mv_fma_f64x4(z, mv_k_f64x4(k_f64x4[3]), mv_k_f64x4(k_f64x4[4])), mv_fma_f64x4(kf_, mv_k_f64x4(k_f64x4[5]), r));
+  const mv_f64x4 cs = mv_fma_f64x4(z, mv_fma_f64x4(z, mv_k_f64x4(k_f64x4[0]), mv_k_f64x4(k_f64x4[1])), mv_k_f64x4(k_f64x4[2]));
   return mv_fma_f64x4(s, cs, mv_mul_f64x4(c, sn));
 }
 #endif

@@ -5,12 +5,12 @@
 
 struct mathri_exp2_tab512_x2_r { mv_f64x2 r0; mv_f64x2 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_exp2_tab512_x2_r mathri_exp2_tab512_x2(mv_u64x2 sb, mv_mx2 act) {
-  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(0x1ff)};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  static const mk_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x2)) = {MK_K_u64x2(0x1ff)};
+  const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
   (void)act;
   // 2^(n/512), n in the low bits of sb, is about t*(1 + tr); the table holds pairs.
-  const mv_u64x2 idx = mv_shl_u64x2(mv_and_u64x2(sb, k_u64x2[0]), 1);
+  const mv_u64x2 idx = mv_shl_u64x2(mv_and_u64x2(sb, mv_k_u64x2(k_u64x2[0])), 1);
   return (struct mathri_exp2_tab512_x2_r){ mv_ofbits_u64x2(mv_add_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow512_any, mv_trunc_u64x2(idx), 1022u), mv_shl_u64x2(mv_shr_u64x2(sb, 9), 52))), mv_ofbits_u64x2(mv_gather_u64x2(mathri_tab_exp2_pow512_any + 1, mv_trunc_u64x2(idx), 1022u)) };
 }
 

@@ -5,26 +5,26 @@
 
 struct mathri_mul128_mrr_x4_r { mv_u64x4 r0; mv_u64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_mul128_mrr_x4_r mathri_mul128_mrr_x4(mv_u64x4 M, mv_u64x4 R, mv_mx4 act) {
-  static const mv_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x4)) = {MV_K_u64x4(0xffffffff)};
-  const mv_u64x4 *k_u64x4 = mv_u64x4_k;
+  static const mk_u64x4 mv_u64x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x4)) = {MK_K_u64x4(0xffffffff)};
+  const mk_u64x4 *k_u64x4 = mv_u64x4_k;
   MATHRI_OPAQUE(k_u64x4);
   (void)act;
   // M*R*R mod 2^128 as (hi, lo), from the 64-bit halves of R*R.
   const mv_u64x4 r2lo = mv_mul_u64x4(R, R);
-  const mv_u64x4 v0 = mv_and_u64x4(M, k_u64x4[0]);
+  const mv_u64x4 v0 = mv_and_u64x4(M, mv_k_u64x4(k_u64x4[0]));
   const mv_u64x4 v1 = mv_shr_u64x4(M, 32);
-  const mv_u64x4 v2 = mv_and_u64x4(r2lo, k_u64x4[0]);
+  const mv_u64x4 v2 = mv_and_u64x4(r2lo, mv_k_u64x4(k_u64x4[0]));
   const mv_u64x4 v3 = mv_shr_u64x4(r2lo, 32);
   const mv_u64x4 v4 = mv_mulw_u64x4(v0, v3);
   const mv_u64x4 v5 = mv_mulw_u64x4(v1, v2);
-  const mv_u64x4 v6 = mv_add_u64x4(mv_add_u64x4(mv_shr_u64x4(mv_mulw_u64x4(v0, v2), 32), mv_and_u64x4(v4, k_u64x4[0])), mv_and_u64x4(v5, k_u64x4[0]));
-  const mv_u64x4 v7 = mv_and_u64x4(R, k_u64x4[0]);
+  const mv_u64x4 v6 = mv_add_u64x4(mv_add_u64x4(mv_shr_u64x4(mv_mulw_u64x4(v0, v2), 32), mv_and_u64x4(v4, mv_k_u64x4(k_u64x4[0]))), mv_and_u64x4(v5, mv_k_u64x4(k_u64x4[0])));
+  const mv_u64x4 v7 = mv_and_u64x4(R, mv_k_u64x4(k_u64x4[0]));
   const mv_u64x4 v8 = mv_shr_u64x4(R, 32);
-  const mv_u64x4 v9 = mv_and_u64x4(R, k_u64x4[0]);
+  const mv_u64x4 v9 = mv_and_u64x4(R, mv_k_u64x4(k_u64x4[0]));
   const mv_u64x4 v10 = mv_shr_u64x4(R, 32);
   const mv_u64x4 v11 = mv_mulw_u64x4(v7, v10);
   const mv_u64x4 v12 = mv_mulw_u64x4(v8, v9);
-  const mv_u64x4 v13 = mv_add_u64x4(mv_add_u64x4(mv_shr_u64x4(mv_mulw_u64x4(v7, v9), 32), mv_and_u64x4(v11, k_u64x4[0])), mv_and_u64x4(v12, k_u64x4[0]));
+  const mv_u64x4 v13 = mv_add_u64x4(mv_add_u64x4(mv_shr_u64x4(mv_mulw_u64x4(v7, v9), 32), mv_and_u64x4(v11, mv_k_u64x4(k_u64x4[0]))), mv_and_u64x4(v12, mv_k_u64x4(k_u64x4[0])));
   return (struct mathri_mul128_mrr_x4_r){ mv_add_u64x4(mv_add_u64x4(mv_add_u64x4(mv_add_u64x4(mv_mulw_u64x4(v1, v3), mv_shr_u64x4(v4, 32)), mv_shr_u64x4(v5, 32)), mv_shr_u64x4(v6, 32)), mv_mul_u64x4(M, mv_add_u64x4(mv_add_u64x4(mv_add_u64x4(mv_mulw_u64x4(v8, v10), mv_shr_u64x4(v11, 32)), mv_shr_u64x4(v12, 32)), mv_shr_u64x4(v13, 32)))), mv_mul_u64x4(M, r2lo) };
 }
 

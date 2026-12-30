@@ -6,8 +6,8 @@
 #if MATHRI_FMA
 struct mathri_pi64_tan_x8_r { mv_f64x8 r0; mv_f64x8 r1; mv_f64x8 r2; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_x8_r mathri_pi64_tan_x8(mv_u32x8 i, mv_f64x8 t, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x8)) = {MV_K_f64x8(0x1.9f04c5a0bb621p7), MV_K_f64x8(0x1.9f1372b92e91dp5), MV_K_f64x8(0x1.9f9cb402bc46cp3), MV_K_f64x8(0x1.a51a6625307d3p1), MV_K_f64x8(0x1p0), MV_K_f64x8(0x1.1a62633145c07p-53), MV_K_f64x8(0x1.921fb54442d18p1)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mk_f64x8)) = {MK_K_f64x8(0x1.9f04c5a0bb621p7), MK_K_f64x8(0x1.9f1372b92e91dp5), MK_K_f64x8(0x1.9f9cb402bc46cp3), MK_K_f64x8(0x1.a51a6625307d3p1), MK_K_f64x8(0x1p0), MK_K_f64x8(0x1.1a62633145c07p-53), MK_K_f64x8(0x1.921fb54442d18p1)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // The rows of i: s0 + s1 = sin(i*pi/128) and c0 + c1 = cos(i*pi/128).
@@ -18,22 +18,22 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_pi64_tan_x8_r mat
   const mv_f64x8 c1 = mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_sincos + 3, j, 1020u));
 
   // r = t*pi as rh + rl, and ra near tan(r).
-  const mv_f64x8 rh = mv_mul_f64x8(t, k_f64x8[6]);
-  const mv_f64x8 rl = mv_fma_f64x8(t, k_f64x8[5], mv_fma_f64x8(t, k_f64x8[6], mv_neg_f64x8(rh)));
+  const mv_f64x8 rh = mv_mul_f64x8(t, mv_k_f64x8(k_f64x8[6]));
+  const mv_f64x8 rl = mv_fma_f64x8(t, mv_k_f64x8(k_f64x8[5]), mv_fma_f64x8(t, mv_k_f64x8(k_f64x8[6]), mv_neg_f64x8(rh)));
   const mv_f64x8 s = mv_mul_f64x8(t, t);
   const mv_f64x8 w = mv_mul_f64x8(rh, s);
-  const mv_f64x8 ra = mv_fma_f64x8(w, mv_fma_f64x8(s, k_f64x8[2], k_f64x8[3]), rh);
+  const mv_f64x8 ra = mv_fma_f64x8(w, mv_fma_f64x8(s, mv_k_f64x8(k_f64x8[2]), mv_k_f64x8(k_f64x8[3])), rh);
 
   // tan = (s + c*tan(r))/(c - s*tan(r)): the quotient q0 of the leading parts, by the
   // reciprocal inv of the denominator cA.
   const mv_f64x8 ns0 = mv_neg_f64x8(s0);
   const mv_f64x8 cA = mv_fma_f64x8(ns0, ra, c0);
-  const mv_f64x8 inv = mv_div_f64x8(k_f64x8[4], cA);
+  const mv_f64x8 inv = mv_div_f64x8(mv_k_f64x8(k_f64x8[4]), cA);
   const mv_f64x8 q0 = mv_mul_f64x8(mv_fma_f64x8(c0, ra, s0), inv);
 
   // The correction rr*inv: rr is the numerator less q0 times the denominator, both as
   // double-doubles; rh + tl is tan(r).
-  const mv_f64x8 tl = mv_fma_f64x8(w, mv_fma_f64x8(s, mv_fma_f64x8(s, mv_fma_f64x8(s, k_f64x8[0], k_f64x8[1]), k_f64x8[2]), k_f64x8[3]), rl);
+  const mv_f64x8 tl = mv_fma_f64x8(w, mv_fma_f64x8(s, mv_fma_f64x8(s, mv_fma_f64x8(s, mv_k_f64x8(k_f64x8[0]), mv_k_f64x8(k_f64x8[1])), mv_k_f64x8(k_f64x8[2])), mv_k_f64x8(k_f64x8[3])), rl);
   const mv_f64x8 ns1 = mv_neg_f64x8(s1);
 
   // s + c*tan(r), then c - s*tan(r), as h + l: u + up and h + hp are the leading product

@@ -60,30 +60,30 @@ MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_erff_cr_x4(mathri_f32x4 x);
 MATHRI_IMPL mathri_f32x4 mathri_impl_erff_p2_x4(mathri_f32x4 x) {
   MATHRI_RM_ALT(mathri_impl_erff_cr_x4, x);
   const mv_f32x4 xv = mv_in_f32x4(x);
-  static const mv_u32x4 mv_u32x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x4)) = {MV_K_u32x4(125), MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x7f800001), MV_K_u32x4(0x80000000), MV_K_u32x4(0x3f800000), MV_K_u32x4(0x493fffc2)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_u32x4)) = {MK_K_u32x4(125), MK_K_u32x4(0x7fffffff), MK_K_u32x4(0x7f800001), MK_K_u32x4(0x80000000), MK_K_u32x4(0x3f800000), MK_K_u32x4(0x493fffc2)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
-  static const mv_f32x4 mv_f32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f32x4)) = {MV_K_f32x4(0x1.8p19f)};
-  const mv_f32x4 *k_f32x4 = mv_f32x4_k;
+  static const mk_f32x4 mv_f32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f32x4)) = {MK_K_f32x4(0x1.8p19f)};
+  const mk_f32x4 *k_f32x4 = mv_f32x4_k;
   MATHRI_OPAQUE(k_f32x4);
   // In binary32 arithmetic, for round-to-nearest. i = the cell whose center is nearest to
   // x: adding a constant 1.5*2^k leaves it, rounded, in the low bits of s.
-  const mv_f32x4 s = mv_add_f32x4(xv, k_f32x4[0]);
-  const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[5]);
+  const mv_f32x4 s = mv_add_f32x4(xv, mv_k_f32x4(k_f32x4[0]));
+  const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), mv_k_u32x4(k_u32x4[5]));
 
   // Inside the table: h = x - center (exact) and the polynomial of the row r of the cell.
-  const mv_mx4 v0 = mv_ult_u32x4(i, k_u32x4[0]);
+  const mv_mx4 v0 = mv_ult_u32x4(i, mv_k_u32x4(k_u32x4[0]));
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
   mv_f32x4 v6 = mv_zero_f32x4();
   if (mv_any_mx4(v1)) {
-    const mv_f32x4 h = mv_sub_f32x4(xv, mv_sub_f32x4(s, k_f32x4[0]));
+    const mv_f32x4 h = mv_sub_f32x4(xv, mv_sub_f32x4(s, mv_k_f32x4(k_f32x4[0])));
     const mv_u32x4 r = mv_shl_u32x4(i, 2);
     v6 = mv_fma_f32x4(h, mv_fma_f32x4(h, mv_fma_f32x4(h, mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row + 3, r, 508u)), mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row + 2, r, 508u))), mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row + 1, r, 508u))), mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row, r, 508u)));
   }
   if (mv_any_mx4(v2)) {
-    const mv_mx4 v3 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), k_u32x4[1]), k_u32x4[2]);
-    v6 = mv_sel_f32x4(v0, v6, mv_sel_f32x4(v3, mv_ofbits_u32x4(mv_or_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), k_u32x4[3]), k_u32x4[4])), xv));
+    const mv_mx4 v3 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[1])), mv_k_u32x4(k_u32x4[2]));
+    v6 = mv_sel_f32x4(v0, v6, mv_sel_f32x4(v3, mv_ofbits_u32x4(mv_or_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[3])), mv_k_u32x4(k_u32x4[4]))), xv));
   }
   return mv_out_f32x4(v6);
 }
@@ -92,30 +92,30 @@ MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_erff_cr_x4(mathri_f32x4 x);
 MATHRI_IMPL mathri_f32x4 mathri_impl_erff_p2_x4(mathri_f32x4 x) {
   MATHRI_RM_ALT(mathri_impl_erff_cr_x4, x);
   const mv_f32x4 xv = mv_in_f32x4(x);
-  static const mv_u32x4 mv_u32x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x4)) = {MV_K_u32x4(125), MV_K_u32x4(0x7fffffff), MV_K_u32x4(0x7f800001), MV_K_u32x4(0x80000000), MV_K_u32x4(0x3f800000), MV_K_u32x4(0x493fffc2)};
-  const mv_u32x4 *k_u32x4 = mv_u32x4_k;
+  static const mk_u32x4 mv_u32x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_u32x4)) = {MK_K_u32x4(125), MK_K_u32x4(0x7fffffff), MK_K_u32x4(0x7f800001), MK_K_u32x4(0x80000000), MK_K_u32x4(0x3f800000), MK_K_u32x4(0x493fffc2)};
+  const mk_u32x4 *k_u32x4 = mv_u32x4_k;
   MATHRI_OPAQUE(k_u32x4);
-  static const mv_f32x4 mv_f32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f32x4)) = {MV_K_f32x4(0x1.8p19f)};
-  const mv_f32x4 *k_f32x4 = mv_f32x4_k;
+  static const mk_f32x4 mv_f32x4_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f32x4)) = {MK_K_f32x4(0x1.8p19f)};
+  const mk_f32x4 *k_f32x4 = mv_f32x4_k;
   MATHRI_OPAQUE(k_f32x4);
   // In binary32 arithmetic, for round-to-nearest. i = the cell whose center is nearest to
   // x: adding a constant 1.5*2^k leaves it, rounded, in the low bits of s.
-  const mv_f32x4 s = mv_add_f32x4(xv, k_f32x4[0]);
-  const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), k_u32x4[5]);
+  const mv_f32x4 s = mv_add_f32x4(xv, mv_k_f32x4(k_f32x4[0]));
+  const mv_u32x4 i = mv_sub_u32x4(mv_bits_f32x4(s), mv_k_u32x4(k_u32x4[5]));
 
   // Inside the table: h = x - center (exact) and the polynomial of the row r of the cell.
-  const mv_mx4 v0 = mv_ult_u32x4(i, k_u32x4[0]);
+  const mv_mx4 v0 = mv_ult_u32x4(i, mv_k_u32x4(k_u32x4[0]));
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
   mv_f32x4 v6 = mv_zero_f32x4();
   if (mv_any_mx4(v1)) {
-    const mv_f32x4 h = mv_sub_f32x4(xv, mv_sub_f32x4(s, k_f32x4[0]));
+    const mv_f32x4 h = mv_sub_f32x4(xv, mv_sub_f32x4(s, mv_k_f32x4(k_f32x4[0])));
     const mv_u32x4 r = mv_shl_u32x4(i, 2);
     v6 = mv_add_f32x4(mv_mul_f32x4(h, mv_add_f32x4(mv_mul_f32x4(h, mv_add_f32x4(mv_mul_f32x4(h, mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row + 3, r, 508u))), mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row + 2, r, 508u)))), mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row + 1, r, 508u)))), mv_ofbits_u32x4(mv_gather_u32x4(mathri_tab_erff_pn_row, r, 508u)));
   }
   if (mv_any_mx4(v2)) {
-    const mv_mx4 v3 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), k_u32x4[1]), k_u32x4[2]);
-    v6 = mv_sel_f32x4(v0, v6, mv_sel_f32x4(v3, mv_ofbits_u32x4(mv_or_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), k_u32x4[3]), k_u32x4[4])), xv));
+    const mv_mx4 v3 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[1])), mv_k_u32x4(k_u32x4[2]));
+    v6 = mv_sel_f32x4(v0, v6, mv_sel_f32x4(v3, mv_ofbits_u32x4(mv_or_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[3])), mv_k_u32x4(k_u32x4[4]))), xv));
   }
   return mv_out_f32x4(v6);
 }
@@ -128,30 +128,30 @@ MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_erff_cr_x8(mathri_f32x8 x);
 MATHRI_IMPL mathri_f32x8 mathri_impl_erff_p2_x8(mathri_f32x8 x) {
   MATHRI_RM_ALT(mathri_impl_erff_cr_x8, x);
   const mv_f32x8 xv = mv_in_f32x8(x);
-  static const mv_u32x8 mv_u32x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x8)) = {MV_K_u32x8(125), MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x7f800001), MV_K_u32x8(0x80000000), MV_K_u32x8(0x3f800000), MV_K_u32x8(0x493fffc2)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
+  static const mk_u32x8 mv_u32x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_u32x8)) = {MK_K_u32x8(125), MK_K_u32x8(0x7fffffff), MK_K_u32x8(0x7f800001), MK_K_u32x8(0x80000000), MK_K_u32x8(0x3f800000), MK_K_u32x8(0x493fffc2)};
+  const mk_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
-  static const mv_f32x8 mv_f32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f32x8)) = {MV_K_f32x8(0x1.8p19f)};
-  const mv_f32x8 *k_f32x8 = mv_f32x8_k;
+  static const mk_f32x8 mv_f32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f32x8)) = {MK_K_f32x8(0x1.8p19f)};
+  const mk_f32x8 *k_f32x8 = mv_f32x8_k;
   MATHRI_OPAQUE(k_f32x8);
   // In binary32 arithmetic, for round-to-nearest. i = the cell whose center is nearest to
   // x: adding a constant 1.5*2^k leaves it, rounded, in the low bits of s.
-  const mv_f32x8 s = mv_add_f32x8(xv, k_f32x8[0]);
-  const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[5]);
+  const mv_f32x8 s = mv_add_f32x8(xv, mv_k_f32x8(k_f32x8[0]));
+  const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), mv_k_u32x8(k_u32x8[5]));
 
   // Inside the table: h = x - center (exact) and the polynomial of the row r of the cell.
-  const mv_mx8 v0 = mv_ult_u32x8(i, k_u32x8[0]);
+  const mv_mx8 v0 = mv_ult_u32x8(i, mv_k_u32x8(k_u32x8[0]));
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
   mv_f32x8 v6 = mv_zero_f32x8();
   if (mv_any_mx8(v1)) {
-    const mv_f32x8 h = mv_sub_f32x8(xv, mv_sub_f32x8(s, k_f32x8[0]));
+    const mv_f32x8 h = mv_sub_f32x8(xv, mv_sub_f32x8(s, mv_k_f32x8(k_f32x8[0])));
     const mv_u32x8 r = mv_shl_u32x8(i, 2);
     v6 = mv_fma_f32x8(h, mv_fma_f32x8(h, mv_fma_f32x8(h, mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row + 3, r, 508u)), mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row + 2, r, 508u))), mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row + 1, r, 508u))), mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row, r, 508u)));
   }
   if (mv_any_mx8(v2)) {
-    const mv_mx8 v3 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), k_u32x8[1]), k_u32x8[2]);
-    v6 = mv_sel_f32x8(v0, v6, mv_sel_f32x8(v3, mv_ofbits_u32x8(mv_or_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), k_u32x8[3]), k_u32x8[4])), xv));
+    const mv_mx8 v3 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[1])), mv_k_u32x8(k_u32x8[2]));
+    v6 = mv_sel_f32x8(v0, v6, mv_sel_f32x8(v3, mv_ofbits_u32x8(mv_or_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[3])), mv_k_u32x8(k_u32x8[4]))), xv));
   }
   return mv_out_f32x8(v6);
 }
@@ -160,30 +160,30 @@ MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_erff_cr_x8(mathri_f32x8 x);
 MATHRI_IMPL mathri_f32x8 mathri_impl_erff_p2_x8(mathri_f32x8 x) {
   MATHRI_RM_ALT(mathri_impl_erff_cr_x8, x);
   const mv_f32x8 xv = mv_in_f32x8(x);
-  static const mv_u32x8 mv_u32x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x8)) = {MV_K_u32x8(125), MV_K_u32x8(0x7fffffff), MV_K_u32x8(0x7f800001), MV_K_u32x8(0x80000000), MV_K_u32x8(0x3f800000), MV_K_u32x8(0x493fffc2)};
-  const mv_u32x8 *k_u32x8 = mv_u32x8_k;
+  static const mk_u32x8 mv_u32x8_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_u32x8)) = {MK_K_u32x8(125), MK_K_u32x8(0x7fffffff), MK_K_u32x8(0x7f800001), MK_K_u32x8(0x80000000), MK_K_u32x8(0x3f800000), MK_K_u32x8(0x493fffc2)};
+  const mk_u32x8 *k_u32x8 = mv_u32x8_k;
   MATHRI_OPAQUE(k_u32x8);
-  static const mv_f32x8 mv_f32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f32x8)) = {MV_K_f32x8(0x1.8p19f)};
-  const mv_f32x8 *k_f32x8 = mv_f32x8_k;
+  static const mk_f32x8 mv_f32x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f32x8)) = {MK_K_f32x8(0x1.8p19f)};
+  const mk_f32x8 *k_f32x8 = mv_f32x8_k;
   MATHRI_OPAQUE(k_f32x8);
   // In binary32 arithmetic, for round-to-nearest. i = the cell whose center is nearest to
   // x: adding a constant 1.5*2^k leaves it, rounded, in the low bits of s.
-  const mv_f32x8 s = mv_add_f32x8(xv, k_f32x8[0]);
-  const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), k_u32x8[5]);
+  const mv_f32x8 s = mv_add_f32x8(xv, mv_k_f32x8(k_f32x8[0]));
+  const mv_u32x8 i = mv_sub_u32x8(mv_bits_f32x8(s), mv_k_u32x8(k_u32x8[5]));
 
   // Inside the table: h = x - center (exact) and the polynomial of the row r of the cell.
-  const mv_mx8 v0 = mv_ult_u32x8(i, k_u32x8[0]);
+  const mv_mx8 v0 = mv_ult_u32x8(i, mv_k_u32x8(k_u32x8[0]));
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
   mv_f32x8 v6 = mv_zero_f32x8();
   if (mv_any_mx8(v1)) {
-    const mv_f32x8 h = mv_sub_f32x8(xv, mv_sub_f32x8(s, k_f32x8[0]));
+    const mv_f32x8 h = mv_sub_f32x8(xv, mv_sub_f32x8(s, mv_k_f32x8(k_f32x8[0])));
     const mv_u32x8 r = mv_shl_u32x8(i, 2);
     v6 = mv_add_f32x8(mv_mul_f32x8(h, mv_add_f32x8(mv_mul_f32x8(h, mv_add_f32x8(mv_mul_f32x8(h, mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row + 3, r, 508u))), mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row + 2, r, 508u)))), mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row + 1, r, 508u)))), mv_ofbits_u32x8(mv_gather_u32x8(mathri_tab_erff_pn_row, r, 508u)));
   }
   if (mv_any_mx8(v2)) {
-    const mv_mx8 v3 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), k_u32x8[1]), k_u32x8[2]);
-    v6 = mv_sel_f32x8(v0, v6, mv_sel_f32x8(v3, mv_ofbits_u32x8(mv_or_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), k_u32x8[3]), k_u32x8[4])), xv));
+    const mv_mx8 v3 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[1])), mv_k_u32x8(k_u32x8[2]));
+    v6 = mv_sel_f32x8(v0, v6, mv_sel_f32x8(v3, mv_ofbits_u32x8(mv_or_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[3])), mv_k_u32x8(k_u32x8[4]))), xv));
   }
   return mv_out_f32x8(v6);
 }
@@ -197,30 +197,30 @@ MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_erff_cr_x16(mathri_f32x16 x);
 MATHRI_IMPL mathri_f32x16 mathri_impl_erff_p2_x16(mathri_f32x16 x) {
   MATHRI_RM_ALT(mathri_impl_erff_cr_x16, x);
   const mv_f32x16 xv = mv_in_f32x16(x);
-  static const mv_u32x16 mv_u32x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x16)) = {MV_K_u32x16(125), MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x7f800001), MV_K_u32x16(0x80000000), MV_K_u32x16(0x3f800000), MV_K_u32x16(0x493fffc2)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
+  static const mk_u32x16 mv_u32x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_u32x16)) = {MK_K_u32x16(125), MK_K_u32x16(0x7fffffff), MK_K_u32x16(0x7f800001), MK_K_u32x16(0x80000000), MK_K_u32x16(0x3f800000), MK_K_u32x16(0x493fffc2)};
+  const mk_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
-  static const mv_f32x16 mv_f32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f32x16)) = {MV_K_f32x16(0x1.8p19f)};
-  const mv_f32x16 *k_f32x16 = mv_f32x16_k;
+  static const mk_f32x16 mv_f32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f32x16)) = {MK_K_f32x16(0x1.8p19f)};
+  const mk_f32x16 *k_f32x16 = mv_f32x16_k;
   MATHRI_OPAQUE(k_f32x16);
   // In binary32 arithmetic, for round-to-nearest. i = the cell whose center is nearest to
   // x: adding a constant 1.5*2^k leaves it, rounded, in the low bits of s.
-  const mv_f32x16 s = mv_add_f32x16(xv, k_f32x16[0]);
-  const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[5]);
+  const mv_f32x16 s = mv_add_f32x16(xv, mv_k_f32x16(k_f32x16[0]));
+  const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), mv_k_u32x16(k_u32x16[5]));
 
   // Inside the table: h = x - center (exact) and the polynomial of the row r of the cell.
-  const mv_mx16 v0 = mv_ult_u32x16(i, k_u32x16[0]);
+  const mv_mx16 v0 = mv_ult_u32x16(i, mv_k_u32x16(k_u32x16[0]));
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
   mv_f32x16 v6 = mv_zero_f32x16();
   if (mv_any_mx16(v1)) {
-    const mv_f32x16 h = mv_sub_f32x16(xv, mv_sub_f32x16(s, k_f32x16[0]));
+    const mv_f32x16 h = mv_sub_f32x16(xv, mv_sub_f32x16(s, mv_k_f32x16(k_f32x16[0])));
     const mv_u32x16 r = mv_shl_u32x16(i, 2);
     v6 = mv_fma_f32x16(h, mv_fma_f32x16(h, mv_fma_f32x16(h, mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row + 3, r, 508u)), mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row + 2, r, 508u))), mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row + 1, r, 508u))), mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row, r, 508u)));
   }
   if (mv_any_mx16(v2)) {
-    const mv_mx16 v3 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), k_u32x16[1]), k_u32x16[2]);
-    v6 = mv_sel_f32x16(v0, v6, mv_sel_f32x16(v3, mv_ofbits_u32x16(mv_or_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), k_u32x16[3]), k_u32x16[4])), xv));
+    const mv_mx16 v3 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[1])), mv_k_u32x16(k_u32x16[2]));
+    v6 = mv_sel_f32x16(v0, v6, mv_sel_f32x16(v3, mv_ofbits_u32x16(mv_or_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[3])), mv_k_u32x16(k_u32x16[4]))), xv));
   }
   return mv_out_f32x16(v6);
 }
@@ -229,30 +229,30 @@ MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_erff_cr_x16(mathri_f32x16 x);
 MATHRI_IMPL mathri_f32x16 mathri_impl_erff_p2_x16(mathri_f32x16 x) {
   MATHRI_RM_ALT(mathri_impl_erff_cr_x16, x);
   const mv_f32x16 xv = mv_in_f32x16(x);
-  static const mv_u32x16 mv_u32x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_u32x16)) = {MV_K_u32x16(125), MV_K_u32x16(0x7fffffff), MV_K_u32x16(0x7f800001), MV_K_u32x16(0x80000000), MV_K_u32x16(0x3f800000), MV_K_u32x16(0x493fffc2)};
-  const mv_u32x16 *k_u32x16 = mv_u32x16_k;
+  static const mk_u32x16 mv_u32x16_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_u32x16)) = {MK_K_u32x16(125), MK_K_u32x16(0x7fffffff), MK_K_u32x16(0x7f800001), MK_K_u32x16(0x80000000), MK_K_u32x16(0x3f800000), MK_K_u32x16(0x493fffc2)};
+  const mk_u32x16 *k_u32x16 = mv_u32x16_k;
   MATHRI_OPAQUE(k_u32x16);
-  static const mv_f32x16 mv_f32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f32x16)) = {MV_K_f32x16(0x1.8p19f)};
-  const mv_f32x16 *k_f32x16 = mv_f32x16_k;
+  static const mk_f32x16 mv_f32x16_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f32x16)) = {MK_K_f32x16(0x1.8p19f)};
+  const mk_f32x16 *k_f32x16 = mv_f32x16_k;
   MATHRI_OPAQUE(k_f32x16);
   // In binary32 arithmetic, for round-to-nearest. i = the cell whose center is nearest to
   // x: adding a constant 1.5*2^k leaves it, rounded, in the low bits of s.
-  const mv_f32x16 s = mv_add_f32x16(xv, k_f32x16[0]);
-  const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), k_u32x16[5]);
+  const mv_f32x16 s = mv_add_f32x16(xv, mv_k_f32x16(k_f32x16[0]));
+  const mv_u32x16 i = mv_sub_u32x16(mv_bits_f32x16(s), mv_k_u32x16(k_u32x16[5]));
 
   // Inside the table: h = x - center (exact) and the polynomial of the row r of the cell.
-  const mv_mx16 v0 = mv_ult_u32x16(i, k_u32x16[0]);
+  const mv_mx16 v0 = mv_ult_u32x16(i, mv_k_u32x16(k_u32x16[0]));
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
   mv_f32x16 v6 = mv_zero_f32x16();
   if (mv_any_mx16(v1)) {
-    const mv_f32x16 h = mv_sub_f32x16(xv, mv_sub_f32x16(s, k_f32x16[0]));
+    const mv_f32x16 h = mv_sub_f32x16(xv, mv_sub_f32x16(s, mv_k_f32x16(k_f32x16[0])));
     const mv_u32x16 r = mv_shl_u32x16(i, 2);
     v6 = mv_add_f32x16(mv_mul_f32x16(h, mv_add_f32x16(mv_mul_f32x16(h, mv_add_f32x16(mv_mul_f32x16(h, mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row + 3, r, 508u))), mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row + 2, r, 508u)))), mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row + 1, r, 508u)))), mv_ofbits_u32x16(mv_gather_u32x16(mathri_tab_erff_pn_row, r, 508u)));
   }
   if (mv_any_mx16(v2)) {
-    const mv_mx16 v3 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), k_u32x16[1]), k_u32x16[2]);
-    v6 = mv_sel_f32x16(v0, v6, mv_sel_f32x16(v3, mv_ofbits_u32x16(mv_or_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), k_u32x16[3]), k_u32x16[4])), xv));
+    const mv_mx16 v3 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[1])), mv_k_u32x16(k_u32x16[2]));
+    v6 = mv_sel_f32x16(v0, v6, mv_sel_f32x16(v3, mv_ofbits_u32x16(mv_or_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[3])), mv_k_u32x16(k_u32x16[4]))), xv));
   }
   return mv_out_f32x16(v6);
 }

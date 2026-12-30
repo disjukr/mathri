@@ -7,14 +7,14 @@
 
 struct mathri_cel_pole_nf_x8_r { mv_f64x8 r0; mv_f64x8 r1; mv_f64x8 r2; mv_f64x8 r3; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_cel_pole_nf_x8_r mathri_cel_pole_nf_x8(mv_f64x8 k, mv_f64x8 s, mv_f64x8 h, mv_mx8 act) {
-  static const mv_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_f64x8)) = {MV_K_f64x8(0.0)};
-  const mv_f64x8 *k_f64x8 = mv_f64x8_k;
+  static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0.0)};
+  const mk_f64x8 *k_f64x8 = mv_f64x8_k;
   MATHRI_OPAQUE(k_f64x8);
   (void)act;
   // m = k^2 and |n| - m sign(n), the latter scaled.
   const mv_f64x8 Q = mv_mul_f64x8(k, k);
   const mv_f64x8 m = mathri_two_prod_err_x8(k, k, Q, act);
-  const struct mathri_ell_add_x8_r res = mathri_ell_add_x8(h, k_f64x8[0], mv_neg_f64x8(mv_mul_f64x8(Q, s)), mv_neg_f64x8(mv_mul_f64x8(m, s)), act);
+  const struct mathri_ell_add_x8_r res = mathri_ell_add_x8(h, mv_k_f64x8(k_f64x8[0]), mv_neg_f64x8(mv_mul_f64x8(Q, s)), mv_neg_f64x8(mv_mul_f64x8(m, s)), act);
   const mv_f64x8 wh = res.r0;
   const mv_f64x8 wl = res.r1;
   return (struct mathri_cel_pole_nf_x8_r){ Q, m, wh, wl };

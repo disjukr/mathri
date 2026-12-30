@@ -2,10 +2,10 @@
 #include "../internal.h"
 
 MATHRI_HIDDEN mv_f64x4 mathri_lambertw_t_x4(mv_f64x4 x, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mv_f64x4)) = {MV_K_f64x4(0x1.5bf0a8b145769p1), MV_K_f64x4(0x1p0)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_f64x4)) = {MK_K_f64x4(0x1.5bf0a8b145769p1), MK_K_f64x4(0x1p0)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
-  const mv_f64x4 v0 = mv_add_f64x4(mv_mul_f64x4(k_f64x4[0], x), k_f64x4[1]);
+  const mv_f64x4 v0 = mv_add_f64x4(mv_mul_f64x4(mv_k_f64x4(k_f64x4[0]), x), mv_k_f64x4(k_f64x4[1]));
   return mv_sqrt_f64x4(mv_add_f64x4(v0, v0));
 }

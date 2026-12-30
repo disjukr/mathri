@@ -5,8 +5,8 @@
 
 struct mathri_sin_in_nf_hl_x4_r { mv_f64x4 r0; mv_f64x4 r1; };
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sin_in_nf_hl_x4_r mathri_sin_in_nf_hl_x4(mv_u32x4 i, mv_f64x4 rh, mv_f64x4 rl, mv_mx4 act) {
-  static const mv_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mv_f64x4)) = {MV_K_f64x4(-0x1.6c16c16c16c17p-10), MV_K_f64x4(0x1.5555555555555p-5), MV_K_f64x4(-0x1p-1), MV_K_f64x4(-0x1.a01a01a01a01ap-13), MV_K_f64x4(0x1.1111111111111p-7), MV_K_f64x4(-0x1.5555555555555p-3)};
-  const mv_f64x4 *k_f64x4 = mv_f64x4_k;
+  static const mk_f64x4 mv_f64x4_k[6] MATHRI_POOL_ALIGN(6 * sizeof(mk_f64x4)) = {MK_K_f64x4(-0x1.6c16c16c16c17p-10), MK_K_f64x4(0x1.5555555555555p-5), MK_K_f64x4(-0x1p-1), MK_K_f64x4(-0x1.a01a01a01a01ap-13), MK_K_f64x4(0x1.1111111111111p-7), MK_K_f64x4(-0x1.5555555555555p-3)};
+  const mk_f64x4 *k_f64x4 = mv_f64x4_k;
   MATHRI_OPAQUE(k_f64x4);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), each as two words (sh + sl, ch + cl), from the
@@ -19,8 +19,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED struct mathri_sin_in_nf_hl_x4_r
 
   // Polynomials: ps = sin(rh) - rh and pc = cos(rh) - 1, without FMA.
   const mv_f64x4 z = mv_mul_f64x4(rh, rh);
-  const mv_f64x4 ps = mv_mul_f64x4(mv_mul_f64x4(rh, z), mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, k_f64x4[3]), k_f64x4[4])), k_f64x4[5]));
-  const mv_f64x4 pc = mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, k_f64x4[0]), k_f64x4[1])), k_f64x4[2]));
+  const mv_f64x4 ps = mv_mul_f64x4(mv_mul_f64x4(rh, z), mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_k_f64x4(k_f64x4[3])), mv_k_f64x4(k_f64x4[4]))), mv_k_f64x4(k_f64x4[5])));
+  const mv_f64x4 pc = mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_add_f64x4(mv_mul_f64x4(z, mv_k_f64x4(k_f64x4[0])), mv_k_f64x4(k_f64x4[1]))), mv_k_f64x4(k_f64x4[2])));
 
   // sin = S*cos(rh + rl) + C*sin(rh + rl). Without FMA, split ch and rh so that the product
   // p = chh*rhh is exact, and pe is the rest of ch*rh.

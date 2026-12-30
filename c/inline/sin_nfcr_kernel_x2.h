@@ -4,11 +4,11 @@
 #include "../internal.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_nfcr_kernel_x2(mv_u32x2 i, mv_f64x2 rh, mv_f64x2 rl, mv_mx2 act) {
-  static const mv_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mv_u64x2)) = {MV_K_u64x2(0)};
-  const mv_u64x2 *k_u64x2 = mv_u64x2_k;
+  static const mk_u64x2 mv_u64x2_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_u64x2)) = {MK_K_u64x2(0)};
+  const mk_u64x2 *k_u64x2 = mv_u64x2_k;
   MATHRI_OPAQUE(k_u64x2);
-  static const mv_f64x2 mv_f64x2_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mv_f64x2)) = {MV_K_f64x2(0x1.8p-59), MV_K_f64x2(-0x1.6c16c16c16c17p-10), MV_K_f64x2(0x1.5555555555555p-5), MV_K_f64x2(-0x1p-1), MV_K_f64x2(-0x1.a01a01a01a01ap-13), MV_K_f64x2(0x1.1111111111111p-7), MV_K_f64x2(-0x1.5555555555555p-3)};
-  const mv_f64x2 *k_f64x2 = mv_f64x2_k;
+  static const mk_f64x2 mv_f64x2_k[7] MATHRI_POOL_ALIGN(7 * sizeof(mk_f64x2)) = {MK_K_f64x2(0x1.8p-59), MK_K_f64x2(-0x1.6c16c16c16c17p-10), MK_K_f64x2(0x1.5555555555555p-5), MK_K_f64x2(-0x1p-1), MK_K_f64x2(-0x1.a01a01a01a01ap-13), MK_K_f64x2(0x1.1111111111111p-7), MK_K_f64x2(-0x1.5555555555555p-3)};
+  const mk_f64x2 *k_f64x2 = mv_f64x2_k;
   MATHRI_OPAQUE(k_f64x2);
   (void)act;
   // S = sin(i*pi/128) and C = cos(i*pi/128), each as two words (sh + sl, ch + cl), from the
@@ -21,8 +21,8 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_nfcr_kernel
 
   // Polynomials: ps = sin(rh) - rh and pc = cos(rh) - 1, without FMA.
   const mv_f64x2 z = mv_mul_f64x2(rh, rh);
-  const mv_f64x2 ps = mv_mul_f64x2(mv_mul_f64x2(rh, z), mv_add_f64x2(mv_mul_f64x2(z, mv_add_f64x2(mv_mul_f64x2(z, k_f64x2[4]), k_f64x2[5])), k_f64x2[6]));
-  const mv_f64x2 pc = mv_mul_f64x2(z, mv_add_f64x2(mv_mul_f64x2(z, mv_add_f64x2(mv_mul_f64x2(z, k_f64x2[1]), k_f64x2[2])), k_f64x2[3]));
+  const mv_f64x2 ps = mv_mul_f64x2(mv_mul_f64x2(rh, z), mv_add_f64x2(mv_mul_f64x2(z, mv_add_f64x2(mv_mul_f64x2(z, mv_k_f64x2(k_f64x2[4])), mv_k_f64x2(k_f64x2[5]))), mv_k_f64x2(k_f64x2[6])));
+  const mv_f64x2 pc = mv_mul_f64x2(z, mv_add_f64x2(mv_mul_f64x2(z, mv_add_f64x2(mv_mul_f64x2(z, mv_k_f64x2(k_f64x2[1])), mv_k_f64x2(k_f64x2[2]))), mv_k_f64x2(k_f64x2[3])));
 
   // sin = S*cos(rh + rl) + C*sin(rh + rl). Without FMA, split ch and rh so that the product
   // p = chh*rhh is exact, and pe is the rest of ch*rh.
@@ -38,10 +38,10 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x2 mathri_sin_nfcr_kernel
 
   // Rounding test: if s0 + (t - e) and s0 + (t + e), e = s0*3*2^-60, round to the same
   // number, that is sin correctly rounded; else run the second, more accurate kernel.
-  const mv_f64x2 e = mv_mul_f64x2(s0, k_f64x2[0]);
+  const mv_f64x2 e = mv_mul_f64x2(s0, mv_k_f64x2(k_f64x2[0]));
   const mv_f64x2 lb = mv_add_f64x2(s0, mv_sub_f64x2(t, e));
   const mv_f64x2 ub = mv_add_f64x2(s0, mv_add_f64x2(t, e));
-  const mv_mdx2 v0 = mv_ult_u64x2(k_u64x2[0], mv_xor_u64x2(mv_bits_f64x2(lb), mv_bits_f64x2(ub)));
+  const mv_mdx2 v0 = mv_ult_u64x2(mv_k_u64x2(k_u64x2[0]), mv_xor_u64x2(mv_bits_f64x2(lb), mv_bits_f64x2(ub)));
   const mv_mdx2 v1 = mv_and_mdx2(mv_widen_mx2(act), v0);
   mv_f64x2 v11 = mv_zero_f64x2();
   if (mv_any_mdx2(v1)) {
