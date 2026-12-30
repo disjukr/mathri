@@ -28,7 +28,7 @@ Every value of type `t` becomes a vector of the layer, `mv_f32xL`, `mv_f64xL`, `
 | `zext`, `trunc`, `ext`, `rnd`, `cvt`, `cvt64` | `zext`, `trunc`, `ext`, `rnd`, `cvtf`, `cvtd` |
 | `table`           | `gather`: lane `j` reads entry `i[j] & (len - 1)` of the `static const` array, or entry `(r[j] & m) + k` where that is the index and in the table (`Lower.rows`) (a 64-bit table whose entries fit in 32 bits is stored as 32-bit words and zero-extended) |
 | `ite`             | both arms where needed, blended by the mask (`sel`)                    |
-| `call`            | a vector function `mathri_NAME_xL`; a `cold` one runs the scalar function per lane, through arrays of lanes (`store`, `load`) |
+| `call`            | a vector function `mathri_NAME_xL`; a `cold` one runs the scalar function per lane, through arrays of lanes (`store`, `load`), in a function `mathri_NAME_lanes_xL` from 4 lanes on |
 | `fail`            | only inside a `cold` function, whose scalar code runs on the lanes that take it alone |
 
 The layer is the reference one (`prelude`: GCC/Clang vector types and operators) or one of
@@ -204,6 +204,49 @@ def chain {Γ : List Ty} {t : Ty} : Exp Γ t → List (Exp Γ .bool × Exp Γ t)
 
 /-- The least number of levels of a chain that is flattened. -/
 def chainMin : Nat := 8
+
+/-- From this many lanes on, the loop of a `cold` call over the lanes is a cold function of its own
+(`laneLoop`): it is rarely run, and written in the program it took a quarter of the vector code and
+registers around it. On two lanes the loop is as short as the call. -/
+def outLanes : Nat := 4
+
+/-- The scalar function `cname`, of result `rty`, on the running lanes `act` one by one: the arguments
+`xs` are stored to arrays of lanes, the results, of types `ts`, are read from arrays of lanes (`0` where a
+lane does not run). -/
+def laneLoop (L : Nat) (cname : String) (isTup fails : Bool) (rty : String) (xs : List (Ty × String))
+    (ts : List Ty) (act : Option String) : M (Array String × List String) := do
+  let mut pre := #[]
+  let mut bufs := #[]
+  for (ty, x) in xs do
+    let b ← fresh
+    pre := pre.push s!"{← liftM (m := Except String) (laneC ty)} {b}[{L}];"
+    let st ← if ty matches .bool then pure s!"mv_store_{md (← wOf x)}x{L}" else op "store" L ty
+    pre := pre.push s!"{st}({b}, {x});"
+    bufs := bufs.push b
+  let k ← fresh
+  let lane (ty : Ty) (b : String) : String :=
+    if ty matches .bool then s!"({b}[{k}] != 0)" else s!"{b}[{k}]"
+  let call := s!"{cname}({", ".intercalate ((if fails then ["mathri_fn"] else []) ++
+    (xs.zip bufs.toList).map fun ((ty, _), b) => lane ty b)})"
+  let rbs ← ts.mapM fun _ => fresh
+  for (ty, rb) in ts.zip rbs do
+    pre := pre.push s!"{← liftM (m := Except String) (laneC ty)} {rb}[{L}] = \{0};"
+  let r ← fresh
+  let mut put := #[s!"const {rty} {r} = {call};"]
+  for (ty, rb, j) in ts.zip (rbs.zip (List.range rbs.length)) do
+    let x := if isTup then s!"{r}.r{j}" else r
+    put := put.push (if ty matches .bool then s!"{rb}[{k}] = -{x};" else s!"{rb}[{k}] = {x};")
+  let mut body := put
+  if let some m := act then
+    let ab ← fresh
+    pre := pre.push s!"int32_t {ab}[{L}];"
+    pre := pre.push s!"mv_store_{md (← wOf m)}x{L}({ab}, {m});"
+    body := #[s!"if ({ab}[{k}]) \{"] ++ indent put ++ #["}"]
+  let vs ← ts.mapM fun _ => fresh
+  let mut post := #[]
+  for (ty, v, rb) in ts.zip (vs.zip rbs) do
+    post := post.push s!"const {← vty L ty} {v} = {← op "load" L ty}({rb});"
+  return (pre ++ #["MV_UNROLL", s!"for (int {k} = 0; {k} < {L}; {k}++) \{"] ++ indent body ++ #["}"] ++ post, vs)
 
 /-- An expression on vectors of `L` lanes, while the lanes of the mask `act` run (`none`: all of
 them): the statements to run first and the C expressions of its scalar components. Every node is
@@ -530,43 +573,56 @@ partial def expr (L : Nat) (act : Option String) {Γ : List Ty} {t : Ty} :
     let (s1, xs0) ← expr L act args ns
     let pts := Ty.leavesL ps
     if hint == .cold then
-      -- the scalar function, on the running lanes one by one: the arguments are stored to arrays
-      -- of lanes, the results are read from arrays of lanes (`0` where a lane does not run)
+      -- the scalar function, on the running lanes one by one
       let (cname, isTup, fails) ← funDef ps t name hint body
         (fun m body ns' => Mathri.Emit.expr m body ns') params
-      let mut pre := s1
-      let mut bufs := #[]
+      let rs := t.leaves
+      if L < outLanes then
+        let (ls, vs) ← laneLoop L cname isTup fails (← if isTup then pure s!"struct {cname}_r" else tyM t)
+          (pts.zip xs0) rs act
+        return (s1 ++ ls, vs)
+      -- on more lanes the loop is a cold function of its own, given the mask of the running lanes
+      let vname := s!"{name}_lanes_x{L}"
+      let vcname := s!"mathri_{vname}"
+      let isTup' := rs.length != 1
+      let rty ← if isTup' then pure s!"struct {vcname}_r" else vty L t
+      let key := mixs [callKey ps t hint params body, hash L, 1]
+      let f ← match (← get).funs.find? (·.name == vname) with
+      | some g => if g.key != key then throw s!"two functions named '{vname}'" else pure g
+      | none => do
+        let st ← get
+        let some scalar := st.funs.find? (s!"mathri_{·.name}" == cname) | throw s!"no function {cname}"
+        set ({ funs := st.funs, tabs := st.tabs, taken := Std.HashSet.ofList ["act"] } : St)
+        callFun scalar
+        let pnames ← paramNames name params pts.length
+        let (ls, vs) ← laneLoop L cname isTup fails (← if isTup then pure s!"struct {cname}_r" else tyM t)
+          (pts.zip pnames) rs (some "act")
+        let ret := if isTup' then s!"return ({rty})\{ {", ".intercalate vs} };" else s!"return {vs.headD ""};"
+        let mut ps' := if fails then #["const char *mathri_fn"] else #[]
+        for (ty, p) in pts.zip pnames do ps' := ps'.push s!"{← vty L ty} {p}"
+        let mut fields := #[]
+        for (ty, j) in rs.zip (List.range rs.length) do fields := fields.push s!"{← vty L ty} r{j};"
+        let st' ← get
+        set { st with funs := st'.funs, tabs := st'.tabs }
+        let f : Fun := {
+          name := vname, hint := some .cold,
+          struct_ := if isTup' then s!"{rty} \{ {" ".intercalate fields.toList} };\n" else "",
+          proto := s!"{rty} {vcname}({", ".intercalate (ps'.push s!"mv_mx{L} act").toList})",
+          body := " {\n" ++ "\n".intercalate (indent (ls.push ret)).toList ++ "\n}\n",
+          fma := st'.fma, refs := st'.refs, fails, key }
+        addFun f
+        pure f
+      callFun f
+      let m ← match act with
+        | some m => mconv L m 32
+        | none => pure s!"mv_true_mx{L}()"
+      let mut xs1 := #[]
       for (ty, x) in pts.zip xs0 do
-        let b ← fresh
-        pre := pre.push s!"{← liftM (m := Except String) (laneC ty)} {b}[{L}];"
-        let st ← if ty matches .bool then pure s!"mv_store_{md (← wOf x)}x{L}" else op "store" L ty
-        pre := pre.push s!"{st}({b}, {x});"
-        bufs := bufs.push b
-      let k ← fresh
-      let lane (ty : Ty) (b : String) : String :=
-        if ty matches .bool then s!"({b}[{k}] != 0)" else s!"{b}[{k}]"
-      let call := s!"{cname}({", ".intercalate ((if fails then ["mathri_fn"] else []) ++
-        (pts.zip bufs.toList).map fun (ty, b) => lane ty b)})"
-      let rbs ← t.leaves.mapM fun _ => fresh
-      for (ty, rb) in t.leaves.zip rbs do
-        pre := pre.push s!"{← liftM (m := Except String) (laneC ty)} {rb}[{L}] = \{0};"
-      let r ← fresh
-      let rty ← if isTup then pure s!"struct {cname}_r" else tyM t
-      let mut put := #[s!"const {rty} {r} = {call};"]
-      for (ty, rb, j) in t.leaves.zip (rbs.zip (List.range rbs.length)) do
-        let x := if isTup then s!"{r}.r{j}" else r
-        put := put.push (if ty matches .bool then s!"{rb}[{k}] = -{x};" else s!"{rb}[{k}] = {x};")
-      let mut body' := put
-      if let some m := act then
-        let ab ← fresh
-        pre := pre.push s!"int32_t {ab}[{L}];"
-        pre := pre.push s!"mv_store_{md (← wOf m)}x{L}({ab}, {m});"
-        body' := #[s!"if ({ab}[{k}]) \{"] ++ indent put ++ #["}"]
-      let vs ← t.leaves.mapM fun _ => fresh
-      let mut post := #[]
-      for (ty, v, rb) in t.leaves.zip (vs.zip rbs) do
-        post := post.push s!"const {← vty L ty} {v} = {← op "load" L ty}({rb});"
-      return (pre ++ #["MV_UNROLL", s!"for (int {k} = 0; {k} < {L}; {k}++) \{"] ++ indent body' ++ #["}"] ++ post, vs)
+        xs1 := xs1.push (← if ty matches .bool then mconv L x 32 else pure x)
+      let v ← if isTup' then nameVar "res" else fresh
+      let c := s!"{vcname}({", ".intercalate ((if fails then ["mathri_fn"] else []) ++ xs1.toList ++ [m])})"
+      return (s1.push s!"const {rty} {v} = {c};",
+        if isTup' then (List.range rs.length).map (s!"{v}.r{·}") else [v])
     -- a vector function, given the mask of the running lanes
     if name.startsWith "mathri_" then throw s!"function name '{name}': the printer adds mathri_ itself"
     let vname := s!"{name}_x{L}"

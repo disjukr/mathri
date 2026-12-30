@@ -7,6 +7,25 @@
 #include "../inline/bessel_root_nf_x4.h"
 #include "../inline/bessel_prod_nf_x4.h"
 
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x4 mathri_bessel1_far_zero_nf_lanes_x4(mv_f64x4 x, mv_u32x4 off, mv_mx4 act) {
+  double v0[4];
+  mv_store_f64x4(v0, x);
+  uint32_t v1[4];
+  mv_store_u32x4(v1, off);
+  double v3[4] = {0};
+  int32_t v5[4];
+  mv_store_mx4(v5, act);
+  MV_UNROLL
+  for (int v2 = 0; v2 < 4; v2++) {
+    if (v5[v2]) {
+      const double v4 = mathri_bessel1_far_zero_nf(v0[v2], v1[v2]);
+      v3[v2] = v4;
+    }
+  }
+  const mv_f64x4 v6 = mv_load_f64x4(v3);
+  return v6;
+}
+
 MATHRI_HIDDEN mv_f64x4 mathri_bessel1_far_nf_x4(mv_f64x4 x, mv_u32x4 off, mv_mx4 act) {
   static const mk_u64x4 mv_u64x4_k[4] MATHRI_POOL_ALIGN(4 * sizeof(mk_u64x4)) = {MK_K_u64x4(UINT64_C(0x7fffffffffffffff)), MK_K_u64x4(UINT64_C(0x4040000000000000)), MK_K_u64x4(UINT64_C(0x3ff0000000000000)), MK_K_u64x4(UINT64_C(0x7fe0000000000000))};
   const mk_u64x4 *k_u64x4 = mv_u64x4_k;
@@ -25,8 +44,8 @@ MATHRI_HIDDEN mv_f64x4 mathri_bessel1_far_nf_x4(mv_f64x4 x, mv_u32x4 off, mv_mx4
   const mv_u64x4 K = mv_and_u64x4(mv_sub_u64x4(ux, mv_k_u64x4(k_u64x4[2])), mv_k_u64x4(k_u64x4[3]));
   const mv_f64x4 B = mv_ofbits_u64x4(mv_sub_u64x4(ux, K));
   const mv_f64x4 y = mv_div_f64x4(mv_k_f64x4(k_f64x4[17]), B);
-  const mv_f64x4 v12 = mathri_two_prod_err_x4(B, y, mv_mul_f64x4(B, y), act);
-  const mv_f64x4 e = mv_sub_f64x4(mv_sub_f64x4(mv_k_f64x4(k_f64x4[17]), mv_mul_f64x4(B, y)), v12);
+  const mv_f64x4 v6 = mathri_two_prod_err_x4(B, y, mv_mul_f64x4(B, y), act);
+  const mv_f64x4 e = mv_sub_f64x4(mv_sub_f64x4(mv_k_f64x4(k_f64x4[17]), mv_mul_f64x4(B, y)), v6);
   const mv_f64x4 Y = mv_mul_f64x4(y, mv_ofbits_u64x4(mv_sub_u64x4(mv_k_u64x4(k_u64x4[1]), K)));
   const mv_f64x4 T = mv_mul_f64x4(Y, Y);
   const mv_u64x4 ax = mv_and_u64x4(ux, mv_k_u64x4(k_u64x4[0]));
@@ -41,24 +60,10 @@ MATHRI_HIDDEN mv_f64x4 mathri_bessel1_far_nf_x4(mv_f64x4 x, mv_u32x4 off, mv_mx4
   const mv_mx4 v0 = mv_eq_u32x4(mv_and_u32x4(i, mv_k_u32x4(k_u32x4[0])), mv_k_u32x4(k_u32x4[1]));
   const mv_mx4 v1 = mv_and_mx4(act, v0);
   const mv_mx4 v2 = mv_andn_mx4(act, v0);
-  mv_f64x4 v11 = mv_zero_f64x4();
+  mv_f64x4 v5 = mv_zero_f64x4();
   if (mv_any_mx4(v1)) {
-    double v3[4];
-    mv_store_f64x4(v3, x);
-    uint32_t v4[4];
-    mv_store_u32x4(v4, off);
-    double v6[4] = {0};
-    int32_t v8[4];
-    mv_store_mx4(v8, v1);
-    MV_UNROLL
-    for (int v5 = 0; v5 < 4; v5++) {
-      if (v8[v5]) {
-        const double v7 = mathri_bessel1_far_zero_nf(v3[v5], v4[v5]);
-        v6[v5] = v7;
-      }
-    }
-    const mv_f64x4 v9 = mv_load_f64x4(v6);
-    v11 = v9;
+    const mv_f64x4 v3 = mathri_bessel1_far_zero_nf_lanes_x4(x, off, v1);
+    v5 = v3;
   }
   if (mv_any_mx4(v2)) {
     const mv_f64x4 e1 = e;
@@ -85,7 +90,7 @@ MATHRI_HIDDEN mv_f64x4 mathri_bessel1_far_nf_x4(mv_f64x4 x, mv_u32x4 off, mv_mx4
     const mv_f64x4 p = res_3.r0;
     const mv_f64x4 l = res_3.r1;
     const mv_f64x4 v = mathri_bessel_prod_nf_x4(p, l, s, t_1, v2);
-    v11 = mv_sel_f64x4(v0, v11, mv_ofbits_u64x4(mv_sub_u64x4(mv_bits_f64x4(v), mv_shr_u64x4(K, 1))));
+    v5 = mv_sel_f64x4(v0, v5, mv_ofbits_u64x4(mv_sub_u64x4(mv_bits_f64x4(v), mv_shr_u64x4(K, 1))));
   }
-  return v11;
+  return v5;
 }

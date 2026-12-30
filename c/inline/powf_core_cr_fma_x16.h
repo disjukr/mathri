@@ -49,15 +49,15 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_u32x16 mathri_powf_core_cr_f
   const mv_f64x16 t = mv_mul_f64x16(yd, L);
   // t < -151: the result underflows to zero.
   const mv_mdx16 v0 = mv_lt_f64x16(t, mv_k_f64x16(k_f64x16[0]));
-  const mv_mx16 v23 = mv_narrow_mdx16(v0);
+  const mv_mx16 v17 = mv_narrow_mdx16(v0);
   const mv_mdx16 v2 = mv_andn_mdx16(mv_widen_mx16(act), v0);
-  mv_u32x16 v24 = mv_zero_u32x16();
-  v24 = mv_k_u32x16(k_u32x16[0]);
+  mv_u32x16 v18 = mv_zero_u32x16();
+  v18 = mv_k_u32x16(k_u32x16[0]);
   if (mv_any_mdx16(v2)) {
     const mv_mdx16 v3 = mv_lt_f64x16(t, mv_k_f64x16(k_f64x16[1]));
-    const mv_mx16 v21 = mv_narrow_mdx16(v3);
+    const mv_mx16 v15 = mv_narrow_mdx16(v3);
     const mv_mdx16 v4 = mv_and_mdx16(v2, v3);
-    mv_u32x16 v22 = mv_zero_u32x16();
+    mv_u32x16 v16 = mv_zero_u32x16();
     if (mv_any_mdx16(v4)) {
       // s = t + shift rounds t for the exp2 core; r = t - (s - shift) remains.
       const mv_f64x16 s = mv_add_f64x16(t, mv_k_f64x16(k_f64x16[9]));
@@ -78,32 +78,18 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_u32x16 mathri_powf_core_cr_f
       // If both round alike that is the result; else take the accurate path.
       const mv_mx16 v9 = mv_eq_u32x16(hi, lo);
       const mv_mx16 v11 = mv_andn_mx16(mv_narrow_mdx16(v4), v9);
-      mv_u32x16 v19 = mv_zero_u32x16();
-      v19 = hi;
+      mv_u32x16 v13 = mv_zero_u32x16();
+      v13 = hi;
       if (mv_any_mx16(v11)) {
-        uint64_t v12[16];
-        mv_store_u64x16(v12, mv_bits_f64x16(v7));
-        uint64_t v13[16];
-        mv_store_u64x16(v13, mv_bits_f64x16(mv_ext_f32x16(mv_ofbits_u32x16(v6))));
-        uint32_t v15[16] = {0};
-        int32_t v17[16];
-        mv_store_mx16(v17, v11);
-        MV_UNROLL
-        for (int v14 = 0; v14 < 16; v14++) {
-          if (v17[v14]) {
-            const uint32_t v16 = mathri_powf_accurate(v12[v14], v13[v14]);
-            v15[v14] = v16;
-          }
-        }
-        const mv_u32x16 v18 = mv_load_u32x16(v15);
-        v19 = mv_sel_u32x16(v9, v19, v18);
+        const mv_u32x16 v12 = mathri_powf_accurate_lanes_x16(mv_bits_f64x16(v7), mv_bits_f64x16(mv_ext_f32x16(mv_ofbits_u32x16(v6))), v11);
+        v13 = mv_sel_u32x16(v9, v13, v12);
       }
-      v22 = v19;
+      v16 = v13;
     }
-    v22 = mv_sel_u32x16(v21, v22, mv_k_u32x16(k_u32x16[1]));
-    v24 = mv_sel_u32x16(v23, v24, v22);
+    v16 = mv_sel_u32x16(v15, v16, mv_k_u32x16(k_u32x16[1]));
+    v18 = mv_sel_u32x16(v17, v18, v16);
   }
-  return v24;
+  return v18;
 }
 #endif
 

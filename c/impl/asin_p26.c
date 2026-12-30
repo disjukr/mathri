@@ -560,7 +560,7 @@ MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_asin_p26_any_x4(mathri_f64x4 x) {
   const mv_mdx4 v0 = mv_ult_u64x4(mv_sub_u64x4(mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0])), mv_k_u64x4(k_u64x4[1])), mv_k_u64x4(k_u64x4[2]));
   const mv_mdx4 v1 = v0;
   const mv_mdx4 v2 = mv_not_mdx4(v0);
-  mv_f64x4 v26 = mv_zero_f64x4();
+  mv_f64x4 v21 = mv_zero_f64x4();
   if (mv_any_mdx4(v1)) {
     // The cell of x^2: j is the exponent and the 4 leading bits of u = 1 + x^2 (atan) or
     // 1 - x^2, modulo the number of rows.
@@ -592,32 +592,20 @@ MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_asin_p26_any_x4(mathri_f64x4 x) {
     const mv_f64x4 v13 = mv_mul_f64x4(v12, v11);
     const mv_f64x4 v14 = mv_mul_f64x4(x_1, c0);
     const mv_f64x4 v15 = mv_add_f64x4(v14, v13);
-    v26 = v15;
+    v21 = v15;
   }
   if (mv_any_mdx4(v2)) {
     const mv_mdx4 v16 = mv_ult_u64x4(mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0])), mv_k_u64x4(k_u64x4[1]));
     const mv_mdx4 v18 = mv_andn_mdx4(v2, v16);
-    mv_f64x4 v25 = mv_zero_f64x4();
-    v25 = xv;
+    mv_f64x4 v20 = mv_zero_f64x4();
+    v20 = xv;
     if (mv_any_mdx4(v18)) {
-      double v19[4];
-      mv_store_f64x4(v19, xv);
-      double v21[4] = {0};
-      int32_t v23[4];
-      mv_store_mdx4(v23, v18);
-      MV_UNROLL
-      for (int v20 = 0; v20 < 4; v20++) {
-        if (v23[v20]) {
-          const double v22 = mathri_asin_full_any_nf(v19[v20]);
-          v21[v20] = v22;
-        }
-      }
-      const mv_f64x4 v24 = mv_load_f64x4(v21);
-      v25 = mv_seld_f64x4(v16, v25, v24);
+      const mv_f64x4 v19 = mathri_asin_full_any_nf_lanes_x4(xv, mv_narrow_mdx4(v18));
+      v20 = mv_seld_f64x4(v16, v20, v19);
     }
-    v26 = mv_seld_f64x4(v0, v26, v25);
+    v21 = mv_seld_f64x4(v0, v21, v20);
   }
-  return mv_out_f64x4(v26);
+  return mv_out_f64x4(v21);
 }
 #endif
 #endif
@@ -740,7 +728,7 @@ MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_asin_p26_any_x8(mathri_f64x8 x) {
   const mv_mdx8 v0 = mv_ult_u64x8(mv_sub_u64x8(mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0])), mv_k_u64x8(k_u64x8[1])), mv_k_u64x8(k_u64x8[2]));
   const mv_mdx8 v1 = v0;
   const mv_mdx8 v2 = mv_not_mdx8(v0);
-  mv_f64x8 v26 = mv_zero_f64x8();
+  mv_f64x8 v21 = mv_zero_f64x8();
   if (mv_any_mdx8(v1)) {
     // The cell of x^2: j is the exponent and the 4 leading bits of u = 1 + x^2 (atan) or
     // 1 - x^2, modulo the number of rows.
@@ -772,32 +760,20 @@ MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_asin_p26_any_x8(mathri_f64x8 x) {
     const mv_f64x8 v13 = mv_mul_f64x8(v12, v11);
     const mv_f64x8 v14 = mv_mul_f64x8(x_1, c0);
     const mv_f64x8 v15 = mv_add_f64x8(v14, v13);
-    v26 = v15;
+    v21 = v15;
   }
   if (mv_any_mdx8(v2)) {
     const mv_mdx8 v16 = mv_ult_u64x8(mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0])), mv_k_u64x8(k_u64x8[1]));
     const mv_mdx8 v18 = mv_andn_mdx8(v2, v16);
-    mv_f64x8 v25 = mv_zero_f64x8();
-    v25 = xv;
+    mv_f64x8 v20 = mv_zero_f64x8();
+    v20 = xv;
     if (mv_any_mdx8(v18)) {
-      double v19[8];
-      mv_store_f64x8(v19, xv);
-      double v21[8] = {0};
-      int32_t v23[8];
-      mv_store_mdx8(v23, v18);
-      MV_UNROLL
-      for (int v20 = 0; v20 < 8; v20++) {
-        if (v23[v20]) {
-          const double v22 = mathri_asin_full_any_nf(v19[v20]);
-          v21[v20] = v22;
-        }
-      }
-      const mv_f64x8 v24 = mv_load_f64x8(v21);
-      v25 = mv_seld_f64x8(v16, v25, v24);
+      const mv_f64x8 v19 = mathri_asin_full_any_nf_lanes_x8(xv, mv_narrow_mdx8(v18));
+      v20 = mv_seld_f64x8(v16, v20, v19);
     }
-    v26 = mv_seld_f64x8(v0, v26, v25);
+    v21 = mv_seld_f64x8(v0, v21, v20);
   }
-  return mv_out_f64x8(v26);
+  return mv_out_f64x8(v21);
 }
 #endif
 #endif

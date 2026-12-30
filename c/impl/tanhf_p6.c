@@ -195,6 +195,114 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_tanhf_p6_nf_slow(f
   }
 }
 
+#if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x4 mathri_tanhf_p6_slow_lanes_x4(mv_f32x4 x, mv_mx4 act) {
+  float v0[4];
+  mv_store_f32x4(v0, x);
+  float v2[4] = {0};
+  int32_t v4[4];
+  mv_store_mx4(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 4; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_tanhf_p6_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x4 v5 = mv_load_f32x4(v2);
+  return v5;
+}
+#endif
+
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x4 mathri_tanhf_p6_nf_slow_lanes_x4(mv_f32x4 x, mv_mx4 act) {
+  float v0[4];
+  mv_store_f32x4(v0, x);
+  float v2[4] = {0};
+  int32_t v4[4];
+  mv_store_mx4(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 4; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_tanhf_p6_nf_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x4 v5 = mv_load_f32x4(v2);
+  return v5;
+}
+
+#if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x8 mathri_tanhf_p6_slow_lanes_x8(mv_f32x8 x, mv_mx8 act) {
+  float v0[8];
+  mv_store_f32x8(v0, x);
+  float v2[8] = {0};
+  int32_t v4[8];
+  mv_store_mx8(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 8; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_tanhf_p6_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x8 v5 = mv_load_f32x8(v2);
+  return v5;
+}
+#endif
+
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x8 mathri_tanhf_p6_nf_slow_lanes_x8(mv_f32x8 x, mv_mx8 act) {
+  float v0[8];
+  mv_store_f32x8(v0, x);
+  float v2[8] = {0};
+  int32_t v4[8];
+  mv_store_mx8(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 8; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_tanhf_p6_nf_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x8 v5 = mv_load_f32x8(v2);
+  return v5;
+}
+
+#if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x16 mathri_tanhf_p6_slow_lanes_x16(mv_f32x16 x, mv_mx16 act) {
+  float v0[16];
+  mv_store_f32x16(v0, x);
+  float v2[16] = {0};
+  int32_t v4[16];
+  mv_store_mx16(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 16; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_tanhf_p6_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x16 v5 = mv_load_f32x16(v2);
+  return v5;
+}
+#endif
+
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x16 mathri_tanhf_p6_nf_slow_lanes_x16(mv_f32x16 x, mv_mx16 act) {
+  float v0[16];
+  mv_store_f32x16(v0, x);
+  float v2[16] = {0};
+  int32_t v4[16];
+  mv_store_mx16(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 16; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_tanhf_p6_nf_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x16 v5 = mv_load_f32x16(v2);
+  return v5;
+}
+
 /* mathri_impl_tanhf_p6: mathri_tanhf_p6, within 2^6 ulp.
    Lean: Mathri.Sinh.F32.P6.GenTanh.tanhf_p6
    Without hardware FMA: an FMA-free program, Lean: Mathri.Sinh.F32.P6.NoFma.GenTanh.tanhf_p6
@@ -278,7 +386,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tanhf_p6_x4(mathri_f32x4 x) {
   const mv_mx4 v0 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[0])), mv_k_u32x4(k_u32x4[1]));
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
-  mv_f32x4 v15 = mv_zero_f32x4();
+  mv_f32x4 v10 = mv_zero_f32x4();
   if (mv_any_mx4(v1)) {
     // The result no longer changes beyond Xc: clamp the argument there.
     const mv_f32x4 a = mv_abs_f32x4(xv);
@@ -291,26 +399,14 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tanhf_p6_x4(mathri_f32x4 x) {
     // Give the result the sign of x.
     const mv_f32x4 ny = mv_neg_f32x4(y);
     const mv_mx4 v3 = mv_ult_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[2]));
-    v15 = mv_sel_f32x4(v3, y, ny);
+    v10 = mv_sel_f32x4(v3, y, ny);
   }
   if (mv_any_mx4(v2)) {
     // Infinity or NaN.
-    float v9[4];
-    mv_store_f32x4(v9, xv);
-    float v11[4] = {0};
-    int32_t v13[4];
-    mv_store_mx4(v13, v2);
-    MV_UNROLL
-    for (int v10 = 0; v10 < 4; v10++) {
-      if (v13[v10]) {
-        const float v12 = mathri_tanhf_p6_slow(v9[v10]);
-        v11[v10] = v12;
-      }
-    }
-    const mv_f32x4 v14 = mv_load_f32x4(v11);
-    v15 = mv_sel_f32x4(v0, v15, v14);
+    const mv_f32x4 v9 = mathri_tanhf_p6_slow_lanes_x4(xv, v2);
+    v10 = mv_sel_f32x4(v0, v10, v9);
   }
-  return mv_out_f32x4(v15);
+  return mv_out_f32x4(v10);
 }
 #else
 MATHRI_IMPL_ALT mathri_f32x4 mathri_impl_tanhf_cr_x4(mathri_f32x4 x);
@@ -327,7 +423,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tanhf_p6_x4(mathri_f32x4 x) {
   const mv_mx4 v0 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[0])), mv_k_u32x4(k_u32x4[1]));
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
-  mv_f32x4 v15 = mv_zero_f32x4();
+  mv_f32x4 v10 = mv_zero_f32x4();
   if (mv_any_mx4(v1)) {
     // The result no longer changes beyond Xc: clamp the argument there.
     const mv_f32x4 a = mv_abs_f32x4(xv);
@@ -340,26 +436,14 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_tanhf_p6_x4(mathri_f32x4 x) {
     // Give the result the sign of x.
     const mv_f32x4 ny = mv_neg_f32x4(y);
     const mv_mx4 v3 = mv_ult_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[2]));
-    v15 = mv_sel_f32x4(v3, y, ny);
+    v10 = mv_sel_f32x4(v3, y, ny);
   }
   if (mv_any_mx4(v2)) {
     // Infinity or NaN.
-    float v9[4];
-    mv_store_f32x4(v9, xv);
-    float v11[4] = {0};
-    int32_t v13[4];
-    mv_store_mx4(v13, v2);
-    MV_UNROLL
-    for (int v10 = 0; v10 < 4; v10++) {
-      if (v13[v10]) {
-        const float v12 = mathri_tanhf_p6_nf_slow(v9[v10]);
-        v11[v10] = v12;
-      }
-    }
-    const mv_f32x4 v14 = mv_load_f32x4(v11);
-    v15 = mv_sel_f32x4(v0, v15, v14);
+    const mv_f32x4 v9 = mathri_tanhf_p6_nf_slow_lanes_x4(xv, v2);
+    v10 = mv_sel_f32x4(v0, v10, v9);
   }
-  return mv_out_f32x4(v15);
+  return mv_out_f32x4(v10);
 }
 #endif
 
@@ -380,7 +464,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tanhf_p6_x8(mathri_f32x8 x) {
   const mv_mx8 v0 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[0])), mv_k_u32x8(k_u32x8[1]));
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
-  mv_f32x8 v15 = mv_zero_f32x8();
+  mv_f32x8 v10 = mv_zero_f32x8();
   if (mv_any_mx8(v1)) {
     // The result no longer changes beyond Xc: clamp the argument there.
     const mv_f32x8 a = mv_abs_f32x8(xv);
@@ -393,26 +477,14 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tanhf_p6_x8(mathri_f32x8 x) {
     // Give the result the sign of x.
     const mv_f32x8 ny = mv_neg_f32x8(y);
     const mv_mx8 v3 = mv_ult_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[2]));
-    v15 = mv_sel_f32x8(v3, y, ny);
+    v10 = mv_sel_f32x8(v3, y, ny);
   }
   if (mv_any_mx8(v2)) {
     // Infinity or NaN.
-    float v9[8];
-    mv_store_f32x8(v9, xv);
-    float v11[8] = {0};
-    int32_t v13[8];
-    mv_store_mx8(v13, v2);
-    MV_UNROLL
-    for (int v10 = 0; v10 < 8; v10++) {
-      if (v13[v10]) {
-        const float v12 = mathri_tanhf_p6_slow(v9[v10]);
-        v11[v10] = v12;
-      }
-    }
-    const mv_f32x8 v14 = mv_load_f32x8(v11);
-    v15 = mv_sel_f32x8(v0, v15, v14);
+    const mv_f32x8 v9 = mathri_tanhf_p6_slow_lanes_x8(xv, v2);
+    v10 = mv_sel_f32x8(v0, v10, v9);
   }
-  return mv_out_f32x8(v15);
+  return mv_out_f32x8(v10);
 }
 #else
 MATHRI_IMPL_ALT mathri_f32x8 mathri_impl_tanhf_cr_x8(mathri_f32x8 x);
@@ -429,7 +501,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tanhf_p6_x8(mathri_f32x8 x) {
   const mv_mx8 v0 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[0])), mv_k_u32x8(k_u32x8[1]));
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
-  mv_f32x8 v15 = mv_zero_f32x8();
+  mv_f32x8 v10 = mv_zero_f32x8();
   if (mv_any_mx8(v1)) {
     // The result no longer changes beyond Xc: clamp the argument there.
     const mv_f32x8 a = mv_abs_f32x8(xv);
@@ -442,26 +514,14 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_tanhf_p6_x8(mathri_f32x8 x) {
     // Give the result the sign of x.
     const mv_f32x8 ny = mv_neg_f32x8(y);
     const mv_mx8 v3 = mv_ult_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[2]));
-    v15 = mv_sel_f32x8(v3, y, ny);
+    v10 = mv_sel_f32x8(v3, y, ny);
   }
   if (mv_any_mx8(v2)) {
     // Infinity or NaN.
-    float v9[8];
-    mv_store_f32x8(v9, xv);
-    float v11[8] = {0};
-    int32_t v13[8];
-    mv_store_mx8(v13, v2);
-    MV_UNROLL
-    for (int v10 = 0; v10 < 8; v10++) {
-      if (v13[v10]) {
-        const float v12 = mathri_tanhf_p6_nf_slow(v9[v10]);
-        v11[v10] = v12;
-      }
-    }
-    const mv_f32x8 v14 = mv_load_f32x8(v11);
-    v15 = mv_sel_f32x8(v0, v15, v14);
+    const mv_f32x8 v9 = mathri_tanhf_p6_nf_slow_lanes_x8(xv, v2);
+    v10 = mv_sel_f32x8(v0, v10, v9);
   }
-  return mv_out_f32x8(v15);
+  return mv_out_f32x8(v10);
 }
 #endif
 #endif
@@ -483,7 +543,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanhf_p6_x16(mathri_f32x16 x) {
   const mv_mx16 v0 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[0])), mv_k_u32x16(k_u32x16[1]));
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
-  mv_f32x16 v15 = mv_zero_f32x16();
+  mv_f32x16 v10 = mv_zero_f32x16();
   if (mv_any_mx16(v1)) {
     // The result no longer changes beyond Xc: clamp the argument there.
     const mv_f32x16 a = mv_abs_f32x16(xv);
@@ -496,26 +556,14 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanhf_p6_x16(mathri_f32x16 x) {
     // Give the result the sign of x.
     const mv_f32x16 ny = mv_neg_f32x16(y);
     const mv_mx16 v3 = mv_ult_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[2]));
-    v15 = mv_sel_f32x16(v3, y, ny);
+    v10 = mv_sel_f32x16(v3, y, ny);
   }
   if (mv_any_mx16(v2)) {
     // Infinity or NaN.
-    float v9[16];
-    mv_store_f32x16(v9, xv);
-    float v11[16] = {0};
-    int32_t v13[16];
-    mv_store_mx16(v13, v2);
-    MV_UNROLL
-    for (int v10 = 0; v10 < 16; v10++) {
-      if (v13[v10]) {
-        const float v12 = mathri_tanhf_p6_slow(v9[v10]);
-        v11[v10] = v12;
-      }
-    }
-    const mv_f32x16 v14 = mv_load_f32x16(v11);
-    v15 = mv_sel_f32x16(v0, v15, v14);
+    const mv_f32x16 v9 = mathri_tanhf_p6_slow_lanes_x16(xv, v2);
+    v10 = mv_sel_f32x16(v0, v10, v9);
   }
-  return mv_out_f32x16(v15);
+  return mv_out_f32x16(v10);
 }
 #else
 MATHRI_IMPL_ALT mathri_f32x16 mathri_impl_tanhf_cr_x16(mathri_f32x16 x);
@@ -532,7 +580,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanhf_p6_x16(mathri_f32x16 x) {
   const mv_mx16 v0 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[0])), mv_k_u32x16(k_u32x16[1]));
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
-  mv_f32x16 v15 = mv_zero_f32x16();
+  mv_f32x16 v10 = mv_zero_f32x16();
   if (mv_any_mx16(v1)) {
     // The result no longer changes beyond Xc: clamp the argument there.
     const mv_f32x16 a = mv_abs_f32x16(xv);
@@ -545,26 +593,14 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_tanhf_p6_x16(mathri_f32x16 x) {
     // Give the result the sign of x.
     const mv_f32x16 ny = mv_neg_f32x16(y);
     const mv_mx16 v3 = mv_ult_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[2]));
-    v15 = mv_sel_f32x16(v3, y, ny);
+    v10 = mv_sel_f32x16(v3, y, ny);
   }
   if (mv_any_mx16(v2)) {
     // Infinity or NaN.
-    float v9[16];
-    mv_store_f32x16(v9, xv);
-    float v11[16] = {0};
-    int32_t v13[16];
-    mv_store_mx16(v13, v2);
-    MV_UNROLL
-    for (int v10 = 0; v10 < 16; v10++) {
-      if (v13[v10]) {
-        const float v12 = mathri_tanhf_p6_nf_slow(v9[v10]);
-        v11[v10] = v12;
-      }
-    }
-    const mv_f32x16 v14 = mv_load_f32x16(v11);
-    v15 = mv_sel_f32x16(v0, v15, v14);
+    const mv_f32x16 v9 = mathri_tanhf_p6_nf_slow_lanes_x16(xv, v2);
+    v10 = mv_sel_f32x16(v0, v10, v9);
   }
-  return mv_out_f32x16(v15);
+  return mv_out_f32x16(v10);
 }
 #endif
 #endif

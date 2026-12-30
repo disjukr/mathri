@@ -3,6 +3,31 @@
 #include "../inline/gam64_lndd_nofma_x8.h"
 #include "../inline/gam64_stir_nofma_x8.h"
 
+struct mathri_gam64_lg_big_nofma_lanes_x8_r { mv_f64x8 r0; mv_f64x8 r1; };
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_gam64_lg_big_nofma_lanes_x8_r mathri_gam64_lg_big_nofma_lanes_x8(mv_f64x8 x, mv_f64x8 lh, mv_f64x8 ll, mv_mx8 act) {
+  double v0[8];
+  mv_store_f64x8(v0, x);
+  double v1[8];
+  mv_store_f64x8(v1, lh);
+  double v2[8];
+  mv_store_f64x8(v2, ll);
+  double v4[8] = {0};
+  double v5[8] = {0};
+  int32_t v7[8];
+  mv_store_mx8(v7, act);
+  MV_UNROLL
+  for (int v3 = 0; v3 < 8; v3++) {
+    if (v7[v3]) {
+      const struct mathri_gam64_lg_big_nofma_r v6 = mathri_gam64_lg_big_nofma(v0[v3], v1[v3], v2[v3]);
+      v4[v3] = v6.r0;
+      v5[v3] = v6.r1;
+    }
+  }
+  const mv_f64x8 v8 = mv_load_f64x8(v4);
+  const mv_f64x8 v9 = mv_load_f64x8(v5);
+  return (struct mathri_gam64_lg_big_nofma_lanes_x8_r){ v8, v9 };
+}
+
 MATHRI_HIDDEN struct mathri_gam64_lg_stir_nofma_x8_r mathri_gam64_lg_stir_nofma_x8(mv_f64x8 x, mv_mx8 act) {
   static const mk_f64x8 mv_f64x8_k[1] MATHRI_POOL_ALIGN(1 * sizeof(mk_f64x8)) = {MK_K_f64x8(0.0)};
   const mk_f64x8 *k_f64x8 = mv_f64x8_k;
@@ -18,36 +43,17 @@ MATHRI_HIDDEN struct mathri_gam64_lg_stir_nofma_x8_r mathri_gam64_lg_stir_nofma_
   const mv_mdx8 v0 = mv_ult_u64x8(mv_bits_f64x8(x), mv_k_u64x8(k_u64x8[0]));
   const mv_mdx8 v1 = mv_and_mdx8(mv_widen_mx8(act), v0);
   const mv_mdx8 v2 = mv_andn_mdx8(mv_widen_mx8(act), v0);
-  mv_f64x8 v13 = mv_zero_f64x8();
-  mv_f64x8 v14 = mv_zero_f64x8();
+  mv_f64x8 v3 = mv_zero_f64x8();
+  mv_f64x8 v4 = mv_zero_f64x8();
   if (mv_any_mdx8(v1)) {
     const struct mathri_gam64_stir_nofma_x8_r res_1 = mathri_gam64_stir_nofma_x8(x, lh, ll, mv_narrow_mdx8(v1));
-    v13 = res_1.r0;
-    v14 = res_1.r1;
+    v3 = res_1.r0;
+    v4 = res_1.r1;
   }
   if (mv_any_mdx8(v2)) {
-    double v3[8];
-    mv_store_f64x8(v3, x);
-    double v4[8];
-    mv_store_f64x8(v4, lh);
-    double v5[8];
-    mv_store_f64x8(v5, ll);
-    double v7[8] = {0};
-    double v8[8] = {0};
-    int32_t v10[8];
-    mv_store_mdx8(v10, v2);
-    MV_UNROLL
-    for (int v6 = 0; v6 < 8; v6++) {
-      if (v10[v6]) {
-        const struct mathri_gam64_lg_big_nofma_r v9 = mathri_gam64_lg_big_nofma(v3[v6], v4[v6], v5[v6]);
-        v7[v6] = v9.r0;
-        v8[v6] = v9.r1;
-      }
-    }
-    const mv_f64x8 v11 = mv_load_f64x8(v7);
-    const mv_f64x8 v12 = mv_load_f64x8(v8);
-    v13 = mv_seld_f64x8(v0, v13, v11);
-    v14 = mv_seld_f64x8(v0, v14, v12);
+    const struct mathri_gam64_lg_big_nofma_lanes_x8_r res_2 = mathri_gam64_lg_big_nofma_lanes_x8(x, lh, ll, mv_narrow_mdx8(v2));
+    v3 = mv_seld_f64x8(v0, v3, res_2.r0);
+    v4 = mv_seld_f64x8(v0, v4, res_2.r1);
   }
-  return (struct mathri_gam64_lg_stir_nofma_x8_r){ v13, v14 };
+  return (struct mathri_gam64_lg_stir_nofma_x8_r){ v3, v4 };
 }

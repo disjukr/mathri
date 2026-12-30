@@ -70,8 +70,8 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_hypotf_p1_x4(mathri_f32x4 x, mathri_f32x4 y
   const mv_u32x4 l = mv_sel_u32x4(c, wx, wy);
 
   // h scaled into [1, 2) through the exponent, l with it; a tiny l is raised.
-  const mv_mx4 v11 = mv_ult_u32x4(mv_add_u32x4(l, mv_k_u32x4(k_u32x4[4])), h);
-  const mv_u32x4 m = mv_sel_u32x4(v11, mv_sub_u32x4(h, mv_k_u32x4(k_u32x4[4])), l);
+  const mv_mx4 v5 = mv_ult_u32x4(mv_add_u32x4(l, mv_k_u32x4(k_u32x4[4])), h);
+  const mv_u32x4 m = mv_sel_u32x4(v5, mv_sub_u32x4(h, mv_k_u32x4(k_u32x4[4])), l);
   const mv_u32x4 k = mv_sub_u32x4(mv_k_u32x4(k_u32x4[2]), mv_and_u32x4(h, mv_k_u32x4(k_u32x4[3])));
   const mv_f32x4 Z = mv_ofbits_u32x4(mv_add_u32x4(m, k));
   const mv_f32x4 X = mv_ofbits_u32x4(mv_add_u32x4(h, k));
@@ -79,27 +79,13 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_hypotf_p1_x4(mathri_f32x4 x, mathri_f32x4 y
   const mv_u32x4 o = mv_sub_u32x4(mv_bits_f32x4(mv_sqrt_f32x4(mv_add_f32x4(mv_mul_f32x4(X, X), mv_mul_f32x4(Z, Z)))), mv_add_u32x4(k, mv_k_u32x4(k_u32x4[1])));
   const mv_mx4 v0 = mv_ult_u32x4(mv_or_u32x4(mv_sub_u32x4(m, mv_k_u32x4(k_u32x4[0])), mv_add_u32x4(o, mv_k_u32x4(k_u32x4[0]))), mv_k_u32x4(k_u32x4[1]));
   const mv_mx4 v2 = mv_not_mx4(v0);
-  mv_f32x4 v10 = mv_zero_f32x4();
-  v10 = mv_ofbits_u32x4(o);
+  mv_f32x4 v4 = mv_zero_f32x4();
+  v4 = mv_ofbits_u32x4(o);
   if (mv_any_mx4(v2)) {
-    float v3[4];
-    mv_store_f32x4(v3, xv);
-    float v4[4];
-    mv_store_f32x4(v4, yv);
-    float v6[4] = {0};
-    int32_t v8[4];
-    mv_store_mx4(v8, v2);
-    MV_UNROLL
-    for (int v5 = 0; v5 < 4; v5++) {
-      if (v8[v5]) {
-        const float v7 = mathri_hypotf_cr_slow(v3[v5], v4[v5]);
-        v6[v5] = v7;
-      }
-    }
-    const mv_f32x4 v9 = mv_load_f32x4(v6);
-    v10 = mv_sel_f32x4(v0, v10, v9);
+    const mv_f32x4 v3 = mathri_hypotf_cr_slow_lanes_x4(xv, yv, v2);
+    v4 = mv_sel_f32x4(v0, v4, v3);
   }
-  return mv_out_f32x4(v10);
+  return mv_out_f32x4(v4);
 }
 MATHRI_IMPL_TRY mathri_f32x4 mathri_impl_hypotf_p1_any_x4(mathri_f32x4 x, mathri_f32x4 y) {
   const mv_f32x4 xv = mv_in_f32x4(x);
@@ -149,8 +135,8 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_hypotf_p1_x8(mathri_f32x8 x, mathri_f32x8 y
   const mv_u32x8 l = mv_sel_u32x8(c, wx, wy);
 
   // h scaled into [1, 2) through the exponent, l with it; a tiny l is raised.
-  const mv_mx8 v11 = mv_ult_u32x8(mv_add_u32x8(l, mv_k_u32x8(k_u32x8[4])), h);
-  const mv_u32x8 m = mv_sel_u32x8(v11, mv_sub_u32x8(h, mv_k_u32x8(k_u32x8[4])), l);
+  const mv_mx8 v5 = mv_ult_u32x8(mv_add_u32x8(l, mv_k_u32x8(k_u32x8[4])), h);
+  const mv_u32x8 m = mv_sel_u32x8(v5, mv_sub_u32x8(h, mv_k_u32x8(k_u32x8[4])), l);
   const mv_u32x8 k = mv_sub_u32x8(mv_k_u32x8(k_u32x8[2]), mv_and_u32x8(h, mv_k_u32x8(k_u32x8[3])));
   const mv_f32x8 Z = mv_ofbits_u32x8(mv_add_u32x8(m, k));
   const mv_f32x8 X = mv_ofbits_u32x8(mv_add_u32x8(h, k));
@@ -158,27 +144,13 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_hypotf_p1_x8(mathri_f32x8 x, mathri_f32x8 y
   const mv_u32x8 o = mv_sub_u32x8(mv_bits_f32x8(mv_sqrt_f32x8(mv_add_f32x8(mv_mul_f32x8(X, X), mv_mul_f32x8(Z, Z)))), mv_add_u32x8(k, mv_k_u32x8(k_u32x8[1])));
   const mv_mx8 v0 = mv_ult_u32x8(mv_or_u32x8(mv_sub_u32x8(m, mv_k_u32x8(k_u32x8[0])), mv_add_u32x8(o, mv_k_u32x8(k_u32x8[0]))), mv_k_u32x8(k_u32x8[1]));
   const mv_mx8 v2 = mv_not_mx8(v0);
-  mv_f32x8 v10 = mv_zero_f32x8();
-  v10 = mv_ofbits_u32x8(o);
+  mv_f32x8 v4 = mv_zero_f32x8();
+  v4 = mv_ofbits_u32x8(o);
   if (mv_any_mx8(v2)) {
-    float v3[8];
-    mv_store_f32x8(v3, xv);
-    float v4[8];
-    mv_store_f32x8(v4, yv);
-    float v6[8] = {0};
-    int32_t v8[8];
-    mv_store_mx8(v8, v2);
-    MV_UNROLL
-    for (int v5 = 0; v5 < 8; v5++) {
-      if (v8[v5]) {
-        const float v7 = mathri_hypotf_cr_slow(v3[v5], v4[v5]);
-        v6[v5] = v7;
-      }
-    }
-    const mv_f32x8 v9 = mv_load_f32x8(v6);
-    v10 = mv_sel_f32x8(v0, v10, v9);
+    const mv_f32x8 v3 = mathri_hypotf_cr_slow_lanes_x8(xv, yv, v2);
+    v4 = mv_sel_f32x8(v0, v4, v3);
   }
-  return mv_out_f32x8(v10);
+  return mv_out_f32x8(v4);
 }
 MATHRI_IMPL_TRY mathri_f32x8 mathri_impl_hypotf_p1_any_x8(mathri_f32x8 x, mathri_f32x8 y) {
   const mv_f32x8 xv = mv_in_f32x8(x);
@@ -229,8 +201,8 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_hypotf_p1_x16(mathri_f32x16 x, mathri_f32x
   const mv_u32x16 l = mv_sel_u32x16(c, wx, wy);
 
   // h scaled into [1, 2) through the exponent, l with it; a tiny l is raised.
-  const mv_mx16 v11 = mv_ult_u32x16(mv_add_u32x16(l, mv_k_u32x16(k_u32x16[4])), h);
-  const mv_u32x16 m = mv_sel_u32x16(v11, mv_sub_u32x16(h, mv_k_u32x16(k_u32x16[4])), l);
+  const mv_mx16 v5 = mv_ult_u32x16(mv_add_u32x16(l, mv_k_u32x16(k_u32x16[4])), h);
+  const mv_u32x16 m = mv_sel_u32x16(v5, mv_sub_u32x16(h, mv_k_u32x16(k_u32x16[4])), l);
   const mv_u32x16 k = mv_sub_u32x16(mv_k_u32x16(k_u32x16[2]), mv_and_u32x16(h, mv_k_u32x16(k_u32x16[3])));
   const mv_f32x16 Z = mv_ofbits_u32x16(mv_add_u32x16(m, k));
   const mv_f32x16 X = mv_ofbits_u32x16(mv_add_u32x16(h, k));
@@ -238,27 +210,13 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_hypotf_p1_x16(mathri_f32x16 x, mathri_f32x
   const mv_u32x16 o = mv_sub_u32x16(mv_bits_f32x16(mv_sqrt_f32x16(mv_add_f32x16(mv_mul_f32x16(X, X), mv_mul_f32x16(Z, Z)))), mv_add_u32x16(k, mv_k_u32x16(k_u32x16[1])));
   const mv_mx16 v0 = mv_ult_u32x16(mv_or_u32x16(mv_sub_u32x16(m, mv_k_u32x16(k_u32x16[0])), mv_add_u32x16(o, mv_k_u32x16(k_u32x16[0]))), mv_k_u32x16(k_u32x16[1]));
   const mv_mx16 v2 = mv_not_mx16(v0);
-  mv_f32x16 v10 = mv_zero_f32x16();
-  v10 = mv_ofbits_u32x16(o);
+  mv_f32x16 v4 = mv_zero_f32x16();
+  v4 = mv_ofbits_u32x16(o);
   if (mv_any_mx16(v2)) {
-    float v3[16];
-    mv_store_f32x16(v3, xv);
-    float v4[16];
-    mv_store_f32x16(v4, yv);
-    float v6[16] = {0};
-    int32_t v8[16];
-    mv_store_mx16(v8, v2);
-    MV_UNROLL
-    for (int v5 = 0; v5 < 16; v5++) {
-      if (v8[v5]) {
-        const float v7 = mathri_hypotf_cr_slow(v3[v5], v4[v5]);
-        v6[v5] = v7;
-      }
-    }
-    const mv_f32x16 v9 = mv_load_f32x16(v6);
-    v10 = mv_sel_f32x16(v0, v10, v9);
+    const mv_f32x16 v3 = mathri_hypotf_cr_slow_lanes_x16(xv, yv, v2);
+    v4 = mv_sel_f32x16(v0, v4, v3);
   }
-  return mv_out_f32x16(v10);
+  return mv_out_f32x16(v4);
 }
 MATHRI_IMPL_TRY mathri_f32x16 mathri_impl_hypotf_p1_any_x16(mathri_f32x16 x, mathri_f32x16 y) {
   const mv_f32x16 xv = mv_in_f32x16(x);

@@ -25,6 +25,63 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED float mathri_cospif_p11_slow(fl
 }
 #endif
 
+#if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x4 mathri_cospif_p11_slow_lanes_x4(mv_f32x4 x, mv_mx4 act) {
+  float v0[4];
+  mv_store_f32x4(v0, x);
+  float v2[4] = {0};
+  int32_t v4[4];
+  mv_store_mx4(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 4; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_cospif_p11_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x4 v5 = mv_load_f32x4(v2);
+  return v5;
+}
+#endif
+
+#if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x8 mathri_cospif_p11_slow_lanes_x8(mv_f32x8 x, mv_mx8 act) {
+  float v0[8];
+  mv_store_f32x8(v0, x);
+  float v2[8] = {0};
+  int32_t v4[8];
+  mv_store_mx8(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 8; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_cospif_p11_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x8 v5 = mv_load_f32x8(v2);
+  return v5;
+}
+#endif
+
+#if MATHRI_FMA
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f32x16 mathri_cospif_p11_slow_lanes_x16(mv_f32x16 x, mv_mx16 act) {
+  float v0[16];
+  mv_store_f32x16(v0, x);
+  float v2[16] = {0};
+  int32_t v4[16];
+  mv_store_mx16(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 16; v1++) {
+    if (v4[v1]) {
+      const float v3 = mathri_cospif_p11_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f32x16 v5 = mv_load_f32x16(v2);
+  return v5;
+}
+#endif
+
 /* mathri_impl_cospif_p11: mathri_cospif_p11, within 2^11 ulp.
    Lean: Mathri.Pi.F32.P11.Inst.cospif_p11
    Only with hardware FMA (MATHRI_FMA).
@@ -68,7 +125,7 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_cospif_p11_x4(mathri_f32x4 x) {
   const mv_mx4 v0 = mv_ult_u32x4(mv_and_u32x4(mv_bits_f32x4(xv), mv_k_u32x4(k_u32x4[0])), mv_k_u32x4(k_u32x4[1]));
   const mv_mx4 v1 = v0;
   const mv_mx4 v2 = mv_not_mx4(v0);
-  mv_f32x4 v9 = mv_zero_f32x4();
+  mv_f32x4 v4 = mv_zero_f32x4();
   if (mv_any_mx4(v1)) {
     // Reduction: x = K/N + r, exactly, with N rows to a unit; K is in the low bits of kf, and
     // the row is K mod 128.
@@ -77,25 +134,13 @@ MATHRI_IMPL mathri_f32x4 mathri_impl_cospif_p11_x4(mathri_f32x4 x) {
     const mv_f64x4 r = mv_ext_f32x4(rf);
     const mv_u32x4 j = mv_shl_u32x4(mv_and_u32x4(mv_bits_f32x4(kf_), mv_k_u32x4(k_u32x4[2])), 3);
     // A quadratic in r from the row: (c2*r + c1)*r + c0.
-    v9 = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, j, 1016u))));
+    v4 = mv_rnd_f64x4(mv_fma_f64x4(mv_fma_f64x4(mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x4(mv_gather_u64x4(mathri_tab_sin_row_coef, j, 1016u))));
   }
   if (mv_any_mx4(v2)) {
-    float v3[4];
-    mv_store_f32x4(v3, xv);
-    float v5[4] = {0};
-    int32_t v7[4];
-    mv_store_mx4(v7, v2);
-    MV_UNROLL
-    for (int v4 = 0; v4 < 4; v4++) {
-      if (v7[v4]) {
-        const float v6 = mathri_cospif_p11_slow(v3[v4]);
-        v5[v4] = v6;
-      }
-    }
-    const mv_f32x4 v8 = mv_load_f32x4(v5);
-    v9 = mv_sel_f32x4(v0, v9, v8);
+    const mv_f32x4 v3 = mathri_cospif_p11_slow_lanes_x4(xv, v2);
+    v4 = mv_sel_f32x4(v0, v4, v3);
   }
-  return mv_out_f32x4(v9);
+  return mv_out_f32x4(v4);
 }
 #endif
 
@@ -115,7 +160,7 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_cospif_p11_x8(mathri_f32x8 x) {
   const mv_mx8 v0 = mv_ult_u32x8(mv_and_u32x8(mv_bits_f32x8(xv), mv_k_u32x8(k_u32x8[0])), mv_k_u32x8(k_u32x8[1]));
   const mv_mx8 v1 = v0;
   const mv_mx8 v2 = mv_not_mx8(v0);
-  mv_f32x8 v9 = mv_zero_f32x8();
+  mv_f32x8 v4 = mv_zero_f32x8();
   if (mv_any_mx8(v1)) {
     // Reduction: x = K/N + r, exactly, with N rows to a unit; K is in the low bits of kf, and
     // the row is K mod 128.
@@ -124,25 +169,13 @@ MATHRI_IMPL mathri_f32x8 mathri_impl_cospif_p11_x8(mathri_f32x8 x) {
     const mv_f64x8 r = mv_ext_f32x8(rf);
     const mv_u32x8 j = mv_shl_u32x8(mv_and_u32x8(mv_bits_f32x8(kf_), mv_k_u32x8(k_u32x8[2])), 3);
     // A quadratic in r from the row: (c2*r + c1)*r + c0.
-    v9 = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, j, 1016u))));
+    v4 = mv_rnd_f64x8(mv_fma_f64x8(mv_fma_f64x8(mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x8(mv_gather_u64x8(mathri_tab_sin_row_coef, j, 1016u))));
   }
   if (mv_any_mx8(v2)) {
-    float v3[8];
-    mv_store_f32x8(v3, xv);
-    float v5[8] = {0};
-    int32_t v7[8];
-    mv_store_mx8(v7, v2);
-    MV_UNROLL
-    for (int v4 = 0; v4 < 8; v4++) {
-      if (v7[v4]) {
-        const float v6 = mathri_cospif_p11_slow(v3[v4]);
-        v5[v4] = v6;
-      }
-    }
-    const mv_f32x8 v8 = mv_load_f32x8(v5);
-    v9 = mv_sel_f32x8(v0, v9, v8);
+    const mv_f32x8 v3 = mathri_cospif_p11_slow_lanes_x8(xv, v2);
+    v4 = mv_sel_f32x8(v0, v4, v3);
   }
-  return mv_out_f32x8(v9);
+  return mv_out_f32x8(v4);
 }
 #endif
 #endif
@@ -163,7 +196,7 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_cospif_p11_x16(mathri_f32x16 x) {
   const mv_mx16 v0 = mv_ult_u32x16(mv_and_u32x16(mv_bits_f32x16(xv), mv_k_u32x16(k_u32x16[0])), mv_k_u32x16(k_u32x16[1]));
   const mv_mx16 v1 = v0;
   const mv_mx16 v2 = mv_not_mx16(v0);
-  mv_f32x16 v9 = mv_zero_f32x16();
+  mv_f32x16 v4 = mv_zero_f32x16();
   if (mv_any_mx16(v1)) {
     // Reduction: x = K/N + r, exactly, with N rows to a unit; K is in the low bits of kf, and
     // the row is K mod 128.
@@ -172,25 +205,13 @@ MATHRI_IMPL mathri_f32x16 mathri_impl_cospif_p11_x16(mathri_f32x16 x) {
     const mv_f64x16 r = mv_ext_f32x16(rf);
     const mv_u32x16 j = mv_shl_u32x16(mv_and_u32x16(mv_bits_f32x16(kf_), mv_k_u32x16(k_u32x16[2])), 3);
     // A quadratic in r from the row: (c2*r + c1)*r + c0.
-    v9 = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, j, 1016u))));
+    v4 = mv_rnd_f64x16(mv_fma_f64x16(mv_fma_f64x16(mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 2, j, 1016u)), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef + 1, j, 1016u))), r, mv_ofbits_u64x16(mv_gather_u64x16(mathri_tab_sin_row_coef, j, 1016u))));
   }
   if (mv_any_mx16(v2)) {
-    float v3[16];
-    mv_store_f32x16(v3, xv);
-    float v5[16] = {0};
-    int32_t v7[16];
-    mv_store_mx16(v7, v2);
-    MV_UNROLL
-    for (int v4 = 0; v4 < 16; v4++) {
-      if (v7[v4]) {
-        const float v6 = mathri_cospif_p11_slow(v3[v4]);
-        v5[v4] = v6;
-      }
-    }
-    const mv_f32x16 v8 = mv_load_f32x16(v5);
-    v9 = mv_sel_f32x16(v0, v9, v8);
+    const mv_f32x16 v3 = mathri_cospif_p11_slow_lanes_x16(xv, v2);
+    v4 = mv_sel_f32x16(v0, v4, v3);
   }
-  return mv_out_f32x16(v9);
+  return mv_out_f32x16(v4);
 }
 #endif
 #endif

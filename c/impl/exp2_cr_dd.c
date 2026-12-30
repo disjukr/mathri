@@ -162,7 +162,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp2_cr_dd_x4(mathri_f64x4 x) {
   const mv_mdx4 v0 = mv_ult_u64x4(mv_sub_u64x4(mv_and_u64x4(mv_bits_f64x4(xv), mv_k_u64x4(k_u64x4[0])), mv_k_u64x4(k_u64x4[1])), mv_k_u64x4(k_u64x4[2]));
   const mv_mdx4 v1 = v0;
   const mv_mdx4 v2 = mv_not_mdx4(v0);
-  mv_f64x4 v19 = mv_zero_f64x4();
+  mv_f64x4 v9 = mv_zero_f64x4();
   if (mv_any_mdx4(v1)) {
     // Kernel of 2^x as th + fl, already scaled by 2^floor(k/4096): s = x + big constant has k
     // = about 4096*x in its low bits; z = x - k/4096.
@@ -191,43 +191,19 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_exp2_cr_dd_x4(mathri_f64x4 x) {
     const mv_f64x4 ub = mv_add_f64x4(th, mv_add_f64x4(fl, e));
     const mv_mdx4 v3 = mv_lt_f64x4(lb, ub);
     const mv_mdx4 v4 = mv_and_mdx4(v1, v3);
-    mv_f64x4 v12 = mv_zero_f64x4();
+    mv_f64x4 v7 = mv_zero_f64x4();
     if (mv_any_mdx4(v4)) {
-      double v6[4];
-      mv_store_f64x4(v6, xv);
-      double v8[4] = {0};
-      int32_t v10[4];
-      mv_store_mdx4(v10, v4);
-      MV_UNROLL
-      for (int v7 = 0; v7 < 4; v7++) {
-        if (v10[v7]) {
-          const double v9 = mathri_exp2_cr_slow(v6[v7]);
-          v8[v7] = v9;
-        }
-      }
-      const mv_f64x4 v11 = mv_load_f64x4(v8);
-      v12 = v11;
+      const mv_f64x4 v6 = mathri_exp2_cr_slow_lanes_x4(xv, mv_narrow_mdx4(v4));
+      v7 = v6;
     }
-    v12 = mv_seld_f64x4(v3, v12, lb);
-    v19 = v12;
+    v7 = mv_seld_f64x4(v3, v7, lb);
+    v9 = v7;
   }
   if (mv_any_mdx4(v2)) {
-    double v13[4];
-    mv_store_f64x4(v13, xv);
-    double v15[4] = {0};
-    int32_t v17[4];
-    mv_store_mdx4(v17, v2);
-    MV_UNROLL
-    for (int v14 = 0; v14 < 4; v14++) {
-      if (v17[v14]) {
-        const double v16 = mathri_exp2_cr_slow(v13[v14]);
-        v15[v14] = v16;
-      }
-    }
-    const mv_f64x4 v18 = mv_load_f64x4(v15);
-    v19 = mv_seld_f64x4(v0, v19, v18);
+    const mv_f64x4 v8 = mathri_exp2_cr_slow_lanes_x4(xv, mv_narrow_mdx4(v2));
+    v9 = mv_seld_f64x4(v0, v9, v8);
   }
-  return mv_out_f64x4(v19);
+  return mv_out_f64x4(v9);
 }
 #endif
 #endif
@@ -250,7 +226,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp2_cr_dd_x8(mathri_f64x8 x) {
   const mv_mdx8 v0 = mv_ult_u64x8(mv_sub_u64x8(mv_and_u64x8(mv_bits_f64x8(xv), mv_k_u64x8(k_u64x8[0])), mv_k_u64x8(k_u64x8[1])), mv_k_u64x8(k_u64x8[2]));
   const mv_mdx8 v1 = v0;
   const mv_mdx8 v2 = mv_not_mdx8(v0);
-  mv_f64x8 v19 = mv_zero_f64x8();
+  mv_f64x8 v9 = mv_zero_f64x8();
   if (mv_any_mdx8(v1)) {
     // Kernel of 2^x as th + fl, already scaled by 2^floor(k/4096): s = x + big constant has k
     // = about 4096*x in its low bits; z = x - k/4096.
@@ -279,43 +255,19 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_exp2_cr_dd_x8(mathri_f64x8 x) {
     const mv_f64x8 ub = mv_add_f64x8(th, mv_add_f64x8(fl, e));
     const mv_mdx8 v3 = mv_lt_f64x8(lb, ub);
     const mv_mdx8 v4 = mv_and_mdx8(v1, v3);
-    mv_f64x8 v12 = mv_zero_f64x8();
+    mv_f64x8 v7 = mv_zero_f64x8();
     if (mv_any_mdx8(v4)) {
-      double v6[8];
-      mv_store_f64x8(v6, xv);
-      double v8[8] = {0};
-      int32_t v10[8];
-      mv_store_mdx8(v10, v4);
-      MV_UNROLL
-      for (int v7 = 0; v7 < 8; v7++) {
-        if (v10[v7]) {
-          const double v9 = mathri_exp2_cr_slow(v6[v7]);
-          v8[v7] = v9;
-        }
-      }
-      const mv_f64x8 v11 = mv_load_f64x8(v8);
-      v12 = v11;
+      const mv_f64x8 v6 = mathri_exp2_cr_slow_lanes_x8(xv, mv_narrow_mdx8(v4));
+      v7 = v6;
     }
-    v12 = mv_seld_f64x8(v3, v12, lb);
-    v19 = v12;
+    v7 = mv_seld_f64x8(v3, v7, lb);
+    v9 = v7;
   }
   if (mv_any_mdx8(v2)) {
-    double v13[8];
-    mv_store_f64x8(v13, xv);
-    double v15[8] = {0};
-    int32_t v17[8];
-    mv_store_mdx8(v17, v2);
-    MV_UNROLL
-    for (int v14 = 0; v14 < 8; v14++) {
-      if (v17[v14]) {
-        const double v16 = mathri_exp2_cr_slow(v13[v14]);
-        v15[v14] = v16;
-      }
-    }
-    const mv_f64x8 v18 = mv_load_f64x8(v15);
-    v19 = mv_seld_f64x8(v0, v19, v18);
+    const mv_f64x8 v8 = mathri_exp2_cr_slow_lanes_x8(xv, mv_narrow_mdx8(v2));
+    v9 = mv_seld_f64x8(v0, v9, v8);
   }
-  return mv_out_f64x8(v19);
+  return mv_out_f64x8(v9);
 }
 #endif
 #endif

@@ -53,6 +53,40 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_riemann_zeta_slow
   }
 }
 
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x4 mathri_riemann_zeta_slow_lanes_x4(mv_f64x4 x, mv_mx4 act) {
+  double v0[4];
+  mv_store_f64x4(v0, x);
+  double v2[4] = {0};
+  int32_t v4[4];
+  mv_store_mx4(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 4; v1++) {
+    if (v4[v1]) {
+      const double v3 = mathri_riemann_zeta_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f64x4 v5 = mv_load_f64x4(v2);
+  return v5;
+}
+
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x8 mathri_riemann_zeta_slow_lanes_x8(mv_f64x8 x, mv_mx8 act) {
+  double v0[8];
+  mv_store_f64x8(v0, x);
+  double v2[8] = {0};
+  int32_t v4[8];
+  mv_store_mx8(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 8; v1++) {
+    if (v4[v1]) {
+      const double v3 = mathri_riemann_zeta_slow(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f64x8 v5 = mv_load_f64x8(v2);
+  return v5;
+}
+
 /* mathri_impl_riemann_zeta_p0: mathri_riemann_zeta_p0, within 2^0 ulp.
    Lean: Mathri.Special.RiemannZeta.F64.P0.Gen.certified
    Without hardware FMA: an FMA-free program, Lean: Mathri.Special.RiemannZeta.F64.P0.NoFma.Gen.certified */
@@ -1110,7 +1144,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
   const mv_mdx4 v3 = mv_ult_u64x4(mv_sub_u64x4(ax, mv_k_u64x4(k_u64x4[0])), mv_seld_u64x4(v0, mv_k_u64x4(k_u64x4[2]), mv_k_u64x4(k_u64x4[3])));
   const mv_mdx4 v4 = v3;
   const mv_mdx4 v5 = mv_not_mdx4(v3);
-  mv_f64x4 v102 = mv_zero_f64x4();
+  mv_f64x4 v97 = mv_zero_f64x4();
   if (mv_any_mdx4(v4)) {
     // c, the even integer nearest x, k = c/2 and h = x - c, exact.
     const mv_f64x4 t = mv_add_f64x4(xv, mv_k_f64x4(k_f64x4[11]));
@@ -1320,26 +1354,14 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
       const mv_mdx4 v92 = mv_lt_f64x4(R, mv_k_f64x4(k_f64x4[10]));
       v95 = mv_sel_f64x4(v6, v95, mv_seld_f64x4(v92, rn, rp));
     }
-    v102 = v95;
+    v97 = v95;
   }
   if (mv_any_mdx4(v5)) {
     // Tiny and large x, infinities, NaN.
-    double v96[4];
-    mv_store_f64x4(v96, xv);
-    double v98[4] = {0};
-    int32_t v100[4];
-    mv_store_mdx4(v100, v5);
-    MV_UNROLL
-    for (int v97 = 0; v97 < 4; v97++) {
-      if (v100[v97]) {
-        const double v99 = mathri_riemann_zeta_slow(v96[v97]);
-        v98[v97] = v99;
-      }
-    }
-    const mv_f64x4 v101 = mv_load_f64x4(v98);
-    v102 = mv_seld_f64x4(v3, v102, v101);
+    const mv_f64x4 v96 = mathri_riemann_zeta_slow_lanes_x4(xv, mv_narrow_mdx4(v5));
+    v97 = mv_seld_f64x4(v3, v97, v96);
   }
-  return mv_out_f64x4(v102);
+  return mv_out_f64x4(v97);
 }
 #else
 MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x4, mathri_impl_riemann_zeta_p0_x4)
@@ -1362,7 +1384,7 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
   const mv_mdx4 v3 = mv_ult_u64x4(mv_sub_u64x4(ax, mv_k_u64x4(k_u64x4[0])), mv_seld_u64x4(v0, mv_k_u64x4(k_u64x4[2]), mv_k_u64x4(k_u64x4[3])));
   const mv_mdx4 v4 = v3;
   const mv_mdx4 v5 = mv_not_mdx4(v3);
-  mv_f64x4 v146 = mv_zero_f64x4();
+  mv_f64x4 v141 = mv_zero_f64x4();
   if (mv_any_mdx4(v4)) {
     // c, the even integer nearest x, k = c/2 and h = x - c, exact.
     const mv_f64x4 t = mv_add_f64x4(xv, mv_k_f64x4(k_f64x4[11]));
@@ -1609,26 +1631,14 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_riemann_zeta_p0_x4(mathri_f64x4 x) {
       const mv_mdx4 v136 = mv_lt_f64x4(R, mv_k_f64x4(k_f64x4[10]));
       v139 = mv_sel_f64x4(v6, v139, mv_seld_f64x4(v136, rn, rp));
     }
-    v146 = v139;
+    v141 = v139;
   }
   if (mv_any_mdx4(v5)) {
     // Tiny and large x, infinities, NaN.
-    double v140[4];
-    mv_store_f64x4(v140, xv);
-    double v142[4] = {0};
-    int32_t v144[4];
-    mv_store_mdx4(v144, v5);
-    MV_UNROLL
-    for (int v141 = 0; v141 < 4; v141++) {
-      if (v144[v141]) {
-        const double v143 = mathri_riemann_zeta_slow(v140[v141]);
-        v142[v141] = v143;
-      }
-    }
-    const mv_f64x4 v145 = mv_load_f64x4(v142);
-    v146 = mv_seld_f64x4(v3, v146, v145);
+    const mv_f64x4 v140 = mathri_riemann_zeta_slow_lanes_x4(xv, mv_narrow_mdx4(v5));
+    v141 = mv_seld_f64x4(v3, v141, v140);
   }
-  return mv_out_f64x4(v146);
+  return mv_out_f64x4(v141);
 }
 #endif
 #endif
@@ -1656,7 +1666,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
   const mv_mdx8 v3 = mv_ult_u64x8(mv_sub_u64x8(ax, mv_k_u64x8(k_u64x8[0])), mv_seld_u64x8(v0, mv_k_u64x8(k_u64x8[2]), mv_k_u64x8(k_u64x8[3])));
   const mv_mdx8 v4 = v3;
   const mv_mdx8 v5 = mv_not_mdx8(v3);
-  mv_f64x8 v102 = mv_zero_f64x8();
+  mv_f64x8 v97 = mv_zero_f64x8();
   if (mv_any_mdx8(v4)) {
     // c, the even integer nearest x, k = c/2 and h = x - c, exact.
     const mv_f64x8 t = mv_add_f64x8(xv, mv_k_f64x8(k_f64x8[11]));
@@ -1866,26 +1876,14 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
       const mv_mdx8 v92 = mv_lt_f64x8(R, mv_k_f64x8(k_f64x8[10]));
       v95 = mv_sel_f64x8(v6, v95, mv_seld_f64x8(v92, rn, rp));
     }
-    v102 = v95;
+    v97 = v95;
   }
   if (mv_any_mdx8(v5)) {
     // Tiny and large x, infinities, NaN.
-    double v96[8];
-    mv_store_f64x8(v96, xv);
-    double v98[8] = {0};
-    int32_t v100[8];
-    mv_store_mdx8(v100, v5);
-    MV_UNROLL
-    for (int v97 = 0; v97 < 8; v97++) {
-      if (v100[v97]) {
-        const double v99 = mathri_riemann_zeta_slow(v96[v97]);
-        v98[v97] = v99;
-      }
-    }
-    const mv_f64x8 v101 = mv_load_f64x8(v98);
-    v102 = mv_seld_f64x8(v3, v102, v101);
+    const mv_f64x8 v96 = mathri_riemann_zeta_slow_lanes_x8(xv, mv_narrow_mdx8(v5));
+    v97 = mv_seld_f64x8(v3, v97, v96);
   }
-  return mv_out_f64x8(v102);
+  return mv_out_f64x8(v97);
 }
 #else
 MATHRI_RM_RETRY(MATHRI_IMPL, mathri_f64x8, mathri_impl_riemann_zeta_p0_x8)
@@ -1908,7 +1906,7 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
   const mv_mdx8 v3 = mv_ult_u64x8(mv_sub_u64x8(ax, mv_k_u64x8(k_u64x8[0])), mv_seld_u64x8(v0, mv_k_u64x8(k_u64x8[2]), mv_k_u64x8(k_u64x8[3])));
   const mv_mdx8 v4 = v3;
   const mv_mdx8 v5 = mv_not_mdx8(v3);
-  mv_f64x8 v146 = mv_zero_f64x8();
+  mv_f64x8 v141 = mv_zero_f64x8();
   if (mv_any_mdx8(v4)) {
     // c, the even integer nearest x, k = c/2 and h = x - c, exact.
     const mv_f64x8 t = mv_add_f64x8(xv, mv_k_f64x8(k_f64x8[11]));
@@ -2155,26 +2153,14 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_riemann_zeta_p0_x8(mathri_f64x8 x) {
       const mv_mdx8 v136 = mv_lt_f64x8(R, mv_k_f64x8(k_f64x8[10]));
       v139 = mv_sel_f64x8(v6, v139, mv_seld_f64x8(v136, rn, rp));
     }
-    v146 = v139;
+    v141 = v139;
   }
   if (mv_any_mdx8(v5)) {
     // Tiny and large x, infinities, NaN.
-    double v140[8];
-    mv_store_f64x8(v140, xv);
-    double v142[8] = {0};
-    int32_t v144[8];
-    mv_store_mdx8(v144, v5);
-    MV_UNROLL
-    for (int v141 = 0; v141 < 8; v141++) {
-      if (v144[v141]) {
-        const double v143 = mathri_riemann_zeta_slow(v140[v141]);
-        v142[v141] = v143;
-      }
-    }
-    const mv_f64x8 v145 = mv_load_f64x8(v142);
-    v146 = mv_seld_f64x8(v3, v146, v145);
+    const mv_f64x8 v140 = mathri_riemann_zeta_slow_lanes_x8(xv, mv_narrow_mdx8(v5));
+    v141 = mv_seld_f64x8(v3, v141, v140);
   }
-  return mv_out_f64x8(v146);
+  return mv_out_f64x8(v141);
 }
 #endif
 #endif
