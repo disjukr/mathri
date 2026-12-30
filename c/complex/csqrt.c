@@ -121,7 +121,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_csqrt_special_any
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c64 mathri_impl_csqrt_pe2_any(double x, double y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c64 mathri_impl_csqrt_pe2_any(double x, double y) {
   MATHRI_FP_EXCEPT
   int v0;
   if (mathri_abits64(x) < UINT64_C(0x7ff0000000000000)) {

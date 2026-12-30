@@ -106,7 +106,7 @@ static MATHRI_UNUSED struct mathri_csinh_pe3_any_r mathri_csinh_pe3_any(double x
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c64 mathri_impl_csin_pe3_any(double x, double y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c64 mathri_impl_csin_pe3_any(double x, double y) {
   MATHRI_FP_EXCEPT
   // sin(x + iy) is sinh(y + ix) with the parts exchanged.
   const struct mathri_csinh_pe3_any_r res = mathri_csinh_pe3_any(y, x);
@@ -181,9 +181,11 @@ static MATHRI_UNUSED struct mathri_csinh_pe3_parts_r mathri_csinh_pe3_parts(doub
 MATHRI_RM_RETRYR2(static MATHRI_NOINLINE, struct mathri_c64, double, mathri_impl_csin_pe3)
 static MATHRI_NOINLINE struct mathri_c64 mathri_impl_csin_pe3(double x, double y) {
   MATHRI_FP_EXCEPT
+#if MATHRI_RM_GUARD
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) /* that mode's program, but in the band */
     return mathri_low64(mathri_bits64(y), 63) - 0x4086280000000001ULL < 0x11480000000000ULL
       ? mathri_impl_csin_pe3__rn(x, y) : mathri_impl_csin_pe3_any(x, y);
+#endif
   // sin(x + iy) is sinh(y + ix) with the parts exchanged.
   const struct mathri_csinh_pe3_parts_r res = mathri_csinh_pe3_parts(y, x);
   const double re = res.r0;

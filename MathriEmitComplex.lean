@@ -41,7 +41,7 @@ def Sg.sfx (s : Sg) : String := if s.int then "_n" else if s.ps.length = 4 then 
 `out`: the arguments on which they change it all the same.
 `tries`: `any` is partial, and they change the mode where a part of its result is NaN
 (`name__try`).
-`guard := false` prints such a program itself.
+`guard := false` prints such a program itself, which nothing calls with `-DMATHRI_RM_GUARD=0`.
 `funs`: the functions the file already holds, which are not printed again; returned with the new
 ones. -/
 def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
@@ -76,12 +76,14 @@ def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
       | none => s!"  MATHRI_RM_ALT({g}, {args});\n"
       | some o =>
         let t := if o.onY then s.ps.getD 1 "y" else s.ps.getD 0 "x"
+        "#if MATHRI_RM_GUARD\n" ++
         "  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) /* that mode's program, but in the band */\n" ++
         s!"    return mathri_low64(mathri_bits64({t}), 63) - {word o.lo} < {word (o.hi - o.lo)}\n" ++
-        s!"      ? {name}__rn({args}) : {g}({args});\n"
+        s!"      ? {name}__rn({args}) : {g}({args});\n#endif\n"
     | none => if guard then s!"  MATHRI_RM_ENTRY({name}, {args});\n" else ""
   let body := retry ++ wrap ++
-    s!"static MATHRI_NOINLINE struct {tag} {name}({decl}) \{\n  MATHRI_FP_EXCEPT\n" ++ entry ++
+    s!"static MATHRI_NOINLINE {if guard then "" else "MATHRI_UNUSED "}struct {tag} {name}({decl}) \{\n" ++
+    "  MATHRI_FP_EXCEPT\n" ++ entry ++
     "\n".intercalate (indent lines).toList ++ "\n}\n"
   return (newFuns st.funs funs.size ++ body, st.funs)
 

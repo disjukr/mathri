@@ -10,8 +10,9 @@ function gives (glibc follows C's Annex G), except where Annex G leaves the sign
 
 Usage: tools/check_complex.py [--n N] [--lib libmathri.a] [--cc CC] [--rm] [function...]
 Needs mpmath (in a virtual environment). --rm runs the functions in the other rounding modes, too.
+First compiles the C of the functions with -DMATHRI_RM_GUARD=0, which nothing else builds.
 """
-import argparse, math, os, random, re, struct, subprocess, sys, tempfile
+import argparse, concurrent.futures, math, os, random, re, struct, subprocess, sys, tempfile
 from mpmath import mp, mpf, mpc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -224,6 +225,17 @@ def close_cls(a, b, x, y):
     if a == b: return True
     return any(v != v for v in (x, y)) and 'nan' not in (a, b) and a[1:] == b[1:]
 
+def guard_off(cc, names):
+    """The C of the functions must compile without the rounding-mode guard, too."""
+    c = os.path.join(ROOT, 'c')
+    def one(f):
+        r = subprocess.run([cc, '-O1', '-std=c99', '-ffp-contract=off', '-Wall', '-Werror', '-Wno-psabi', '-DMATHRI_RM_GUARD=0',
+                            '-I', c, '-c', os.path.join(c, 'complex', f + '.c'), '-o', os.devnull], capture_output=True, text=True)
+        return r.returncode and f'{f}: does not compile with -DMATHRI_RM_GUARD=0\n{r.stderr[:600]}'
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex: bad = [r for r in ex.map(one, names) if r]
+    if bad: sys.exit('\n'.join(bad))
+    print(f'{len(names)} functions compile without the rounding-mode guard', flush=True)
+
 def main():
     global NEG
     ap = argparse.ArgumentParser(description=__doc__)
@@ -235,6 +247,7 @@ def main():
     ap.add_argument('names', nargs='*')
     a = ap.parse_args()
     hs = [h for h in header() if not a.names or h[0] in a.names]
+    guard_off(a.cc, [h[0] for h in hs])
     iso = {'cacos casin catan ccos csin ctan cacosh casinh catanh ccosh csinh ctanh cexp clog csqrt'.split()[i] for i in range(15)}
     calls = []
     for i, (f, is64, kind, p, k, sfx) in enumerate(hs):

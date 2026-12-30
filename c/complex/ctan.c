@@ -136,7 +136,7 @@ static MATHRI_UNUSED struct mathri_ctanh_pe4_any_r mathri_ctanh_pe4_any(double x
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c64 mathri_impl_ctan_pe4_any(double x, double y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c64 mathri_impl_ctan_pe4_any(double x, double y) {
   MATHRI_FP_EXCEPT
   // tan(x + iy) is tanh(y + ix) with the parts exchanged.
   const struct mathri_ctanh_pe4_any_r res = mathri_ctanh_pe4_any(y, x);
@@ -374,9 +374,11 @@ static MATHRI_UNUSED struct mathri_ctanh_pe4_parts_r mathri_ctanh_pe4_parts(doub
 MATHRI_RM_RETRYR2(static MATHRI_NOINLINE, struct mathri_c64, double, mathri_impl_ctan_pe4)
 static MATHRI_NOINLINE struct mathri_c64 mathri_impl_ctan_pe4(double x, double y) {
   MATHRI_FP_EXCEPT
+#if MATHRI_RM_GUARD
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) /* that mode's program, but in the band */
     return mathri_low64(mathri_bits64(x), 63) - 0x7fd0000000000000ULL < 0x20000000000000ULL
       ? mathri_impl_ctan_pe4__rn(x, y) : mathri_impl_ctan_pe4_any(x, y);
+#endif
   // tan(x + iy) is tanh(y + ix) with the parts exchanged.
   const struct mathri_ctanh_pe4_parts_r res = mathri_ctanh_pe4_parts(y, x);
   const double re = res.r0;

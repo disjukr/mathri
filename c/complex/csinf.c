@@ -133,7 +133,7 @@ static MATHRI_UNUSED struct mathri_csinhf_pe0_any_r mathri_csinhf_pe0_any(float 
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c32 mathri_impl_csinf_pe0_any(float x, float y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c32 mathri_impl_csinf_pe0_any(float x, float y) {
   MATHRI_FP_EXCEPT
   // sin(x + iy) is sinh(y + ix) with the parts exchanged.
   const struct mathri_csinhf_pe0_any_r res = mathri_csinhf_pe0_any(y, x);

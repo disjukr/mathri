@@ -69,7 +69,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_ccosh_special_any
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c64 mathri_impl_ccosh_pe3_any(double x, double y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c64 mathri_impl_ccosh_pe3_any(double x, double y) {
   MATHRI_FP_EXCEPT
   static const double k_f64_tab[2] MATHRI_POOL_ALIGN(2 * sizeof(double)) = {0x1.628p9, 0x1p1023};
   const double *k_f64 = k_f64_tab;
@@ -142,9 +142,11 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_ccosh_special_r m
 MATHRI_RM_RETRYR2(static MATHRI_NOINLINE, struct mathri_c64, double, mathri_impl_ccosh_pe3)
 static MATHRI_NOINLINE struct mathri_c64 mathri_impl_ccosh_pe3(double x, double y) {
   MATHRI_FP_EXCEPT
+#if MATHRI_RM_GUARD
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) /* that mode's program, but in the band */
     return mathri_low64(mathri_bits64(x), 63) - 0x4086280000000001ULL < 0x11480000000000ULL
       ? mathri_impl_ccosh_pe3__rn(x, y) : mathri_impl_ccosh_pe3_any(x, y);
+#endif
   static const double k_f64_tab[4] MATHRI_POOL_ALIGN(4 * sizeof(double)) = {0x1.5ep9, 0x1.77p10, 0x1.9p9, 0x1.9p8};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);

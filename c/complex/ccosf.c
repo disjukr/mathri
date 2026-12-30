@@ -139,7 +139,7 @@ static MATHRI_UNUSED struct mathri_ccoshf_pe0_any_r mathri_ccoshf_pe0_any(float 
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c32 mathri_impl_ccosf_pe0_any(float x, float y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c32 mathri_impl_ccosf_pe0_any(float x, float y) {
   MATHRI_FP_EXCEPT
   // cos(x + iy) is cosh(-y + ix).
   const struct mathri_ccoshf_pe0_any_r res = mathri_ccoshf_pe0_any(-y, x);

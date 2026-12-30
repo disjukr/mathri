@@ -98,7 +98,7 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_ccoshf_special_an
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c32 mathri_impl_ccoshf_pe0_any(float x, float y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c32 mathri_impl_ccoshf_pe0_any(float x, float y) {
   MATHRI_FP_EXCEPT
   static const double k_f64_tab[3] MATHRI_POOL_ALIGN(3 * sizeof(double)) = {0x1p-60, 0x1.9p7, -0x1.9p7};
   const double *k_f64 = k_f64_tab;

@@ -962,7 +962,7 @@ static MATHRI_UNUSED struct mathri_catanh_red_r mathri_catanh_red(double ax, dou
   }
 }
 
-static MATHRI_NOINLINE struct mathri_c64 mathri_impl_catanh_pe4_any(double x, double y) {
+static MATHRI_NOINLINE MATHRI_UNUSED struct mathri_c64 mathri_impl_catanh_pe4_any(double x, double y) {
   MATHRI_FP_EXCEPT
   // In the caller's rounding mode; NaN is undecided.
   const double ax = mathri_fabs(x);
