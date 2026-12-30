@@ -95,7 +95,7 @@ There are no vector versions.
 
 ## Building
 
-`MathriEmitComplex.lean` prints `c/mathri_complex.h` and `c/complex/` from `Mathri/Complex/Registry.lean`. It calls the real functions by name and does not look into their bodies; `mathri_tgamma_cr`'s, which the interpreter takes too long to build, is replaced by a trivial one at run time (`tgammaName` in `Mathri/Complex/Inst.lean`):
+`MathriEmitComplex.lean` prints `c/mathri_complex.h` and `c/complex/` from `Mathri/Complex/Registry.lean`. A table that the real library has too (`Mathri/Registry/Tables.lean`) is read from `c/table/`, so run `mathri-emit` first. It calls the real functions by name and does not look into their bodies; `mathri_tgamma_cr`'s, which the interpreter takes too long to build, is replaced by a trivial one at run time (`tgammaName` in `Mathri/Complex/Inst.lean`):
 
 ```sh
 lake build Mathri.Complex.Inst Mathri.Complex.Registry

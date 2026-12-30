@@ -183,7 +183,7 @@ tools/check_c.py                     # tests binary32 against MPFR (exhaustively
 tools/check_c64.py                   # tests binary64 on random and hard-to-round inputs against MPFR
 ```
 
-Complex and special functions have printers of their own. The special functions call functions and tables that `mathri-emit` prints, so print them again after it:
+Complex and special functions have printers of their own. Both read functions or tables that `mathri-emit` prints, so print them again after it:
 
 ```sh
 lake build Mathri.Complex.Inst Mathri.Complex.Registry

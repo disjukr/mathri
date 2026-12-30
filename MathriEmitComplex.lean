@@ -12,12 +12,14 @@ band of the arguments (`Mathri.Complex.Guard`) to the first one, which then chan
 
 A program calls the correctly rounded real functions by their public names (`Mathri.Emit.publicCR?`):
 its theorem holds whatever certified program runs behind them, so there is one C text for the targets
-with FMA and without. The real library itself is printed by `mathri-emit`.
+with FMA and without. The real library itself is printed by `mathri-emit`, before: a table that has a
+file there (`DIR/table`) is not printed again, the program reads that one.
 
 Usage: lake build Mathri.Complex.Inst Mathri.Complex.InstM Mathri.Complex.Registry, then
 lake env lean --run MathriEmitComplex.lean DIR
 -/
 import Mathri.Emit.C
+import Mathri.Registry.Tables
 import Mathri.Complex.Registry
 import Mathri.Complex.Inst
 import Mathri.Complex.InstM
@@ -26,6 +28,17 @@ open Mathri Mathri.IR Mathri.Emit Mathri.Complex
 
 /-- The largest `N` of the public names, as for the real functions (`Mathri.grid`). -/
 def gridTop (is64 : Bool) : Nat := if is64 then 51 else 22
+
+/-- The tables of the real library, by name (`tab_<name>`), as its files hold them. -/
+abbrev LibTabs := Std.HashMap String String
+
+/-- `funs[start:]` without the tables of the real library, which `internal.h` declares. -/
+def ownFuns (lib : LibTabs) (funs : Funs) (start : Nat) : Except String Funs :=
+  (funs.extract start funs.size).filterM fun f => do
+    let some text := lib[f.name]? | return true
+    if (text.splitOn (f.proto ++ f.body)).length = 1 then
+      throw s!"table {f.name}: other contents in the library. Run mathri-emit first."
+    return false
 
 structure Sg where
   is64 : Bool
@@ -44,7 +57,7 @@ def Sg.sfx (s : Sg) : String := if s.int then "_n" else if s.ps.length = 4 then 
 `guard := false` prints such a program itself, which nothing calls with `-DMATHRI_RM_GUARD=0`.
 `funs`: the functions the file already holds, which are not printed again; returned with the new
 ones. -/
-def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
+def defnC (tabs : TabNames) (lib : LibTabs) {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
     (any : Option String := none) (guard : Bool := true) (out : Option Guard := none)
     (tries : Bool := false) (funs : Funs := #[]) : Except String (String × Funs) := do
   let body := Lower.lower body
@@ -53,7 +66,7 @@ def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
   let T := if s.is64 then "double" else "float"
   let names := if s.int then s.ps.dropLast ++ ["n_u"] else s.ps
   let (lines, st) ← (bodyLines body (names.reverse.map ([·])) (some tag)).run
-    { funs, taken := Std.HashSet.ofList (s.ps ++ names) }
+    { funs, tabs, taken := Std.HashSet.ofList (s.ps ++ names) }
   let conv := if s.int then #["const uint64_t n_u = (uint64_t)n;"] else #[]
   let lines := tidy (skPool st.sk st.dk lines ++ conv ++ lines)
   let decl := ", ".intercalate <| s.ps.map fun p => s!"{if s.int && p == "n" then "int64_t" else T} {p}"
@@ -85,7 +98,7 @@ def defnC {Γ : List Ty} {t : Ty} (s : Sg) (name : String) (body : Exp Γ t)
     s!"static MATHRI_NOINLINE {if guard then "" else "MATHRI_UNUSED "}struct {tag} {name}({decl}) \{\n" ++
     "  MATHRI_FP_EXCEPT\n" ++ entry ++
     "\n".intercalate (indent lines).toList ++ "\n}\n"
-  return (newFuns st.funs funs.size ++ body, st.funs)
+  return (newFuns (← ownFuns lib st.funs funs.size) 0 ++ body, st.funs)
 
 def sgOf : {Fn : Type} → Shape Fn → Sg
   | _, .z32 => ⟨false, ["x", "y"], false⟩
@@ -103,22 +116,22 @@ def nameOf' : {Fn : Type} → Shape Fn → Fn → String
   | _, .zn32, f => f.name
   | _, .zn64, f => f.name
 
-def codeOf : {Fn : Type} → Shape Fn → Fn → String → Option String → Bool → Option Guard → Bool →
+def codeOf (tabs : TabNames) (lib : LibTabs) : {Fn : Type} → Shape Fn → Fn → String → Option String → Bool → Option Guard → Bool →
     Funs → Except String (String × Funs)
-  | _, .z32, f, n, a, g, o, t, u => defnC (sgOf .z32) n f.body a g o t u
-  | _, .z64, f, n, a, g, o, t, u => defnC (sgOf .z64) n f.body a g o t u
-  | _, .zz32, f, n, a, g, o, t, u => defnC (sgOf .zz32) n f.body a g o t u
-  | _, .zz64, f, n, a, g, o, t, u => defnC (sgOf .zz64) n f.body a g o t u
-  | _, .zn32, f, n, a, g, o, t, u => defnC (sgOf .zn32) n f.body a g o t u
-  | _, .zn64, f, n, a, g, o, t, u => defnC (sgOf .zn64) n f.body a g o t u
+  | _, .z32, f, n, a, g, o, t, u => defnC tabs lib (sgOf .z32) n f.body a g o t u
+  | _, .z64, f, n, a, g, o, t, u => defnC tabs lib (sgOf .z64) n f.body a g o t u
+  | _, .zz32, f, n, a, g, o, t, u => defnC tabs lib (sgOf .zz32) n f.body a g o t u
+  | _, .zz64, f, n, a, g, o, t, u => defnC tabs lib (sgOf .zz64) n f.body a g o t u
+  | _, .zn32, f, n, a, g, o, t, u => defnC tabs lib (sgOf .zn32) n f.body a g o t u
+  | _, .zn64, f, n, a, g, o, t, u => defnC tabs lib (sgOf .zn64) n f.body a g o t u
 
 /-- The program of the directed modes, as C before the program, and its name. -/
-def altCode (e : Entry) (impl : String) (alts : List AltEntry) :
+def altCode (tabs : TabNames) (lib : LibTabs) (e : Entry) (impl : String) (alts : List AltEntry) :
     Except String (String × Option String × Option Guard × Bool × Funs) := do
   let some a := alts.find? (·.F.name == e.F.name) | return ("", none, none, false, #[])
   unless a.p == e.impl.p do throw s!"{e.F.name}: the alternative program is at another accuracy"
   let name := impl ++ "_any"
-  let (code, funs) ← codeOf a.shape a.alt.fn name none false none false #[]
+  let (code, funs) ← codeOf tabs lib a.shape a.alt.fn name none false none false #[]
   return (s!"/* {name}: for the directed modes, in the caller's mode.\n   Lean: {a.alt.theorem_} */\n" ++
     code ++ "\n", some name, a.alt.out, a.alt.tries, funs)
 
@@ -166,12 +179,12 @@ def namesOf (e : Entry) (a : ErrKind) (what : String) (extra : String := "") : S
   String.join <| (e.F.name :: aliasesC e.F.name).map fun f =>
     s!"MATHRI_CGRID{bitsC s}_{a.sfx p}({what}{bitsC s}{s.sfx}, {f}{extra})\n"
 
-def oneFile (e : Entry) (alts : List AltEntry) : Except String String := do
+def oneFile (tabs : TabNames) (lib : LibTabs) (e : Entry) (alts : List AltEntry) : Except String String := do
   let p := e.impl.p.toNat
   let a ← kindOf e
   let impl := s!"mathri_impl_{e.F.name}_{a.sfx p}"
-  let (before, any, out, tries, funs) ← altCode e impl alts
-  let (code, _) ← codeOf e.shape e.impl.fn impl any true out tries funs
+  let (before, any, out, tries, funs) ← altCode tabs lib e impl alts
+  let (code, _) ← codeOf tabs lib e.shape e.impl.fn impl any true out tries funs
   return gen ++ "#include \"../complex_internal.h\"\n\n" ++ before ++
     s!"/* {impl}: {a.bound p}.\n   Lean: {e.impl.theorem_} */\n" ++ code ++ "\n" ++
     namesOf e a "MATHRI_CDEF" s!", {impl}"
@@ -219,6 +232,13 @@ def main (args : List String) : IO UInt32 := do
   let some dir := args.head? | IO.eprintln "usage: MathriEmitComplex.lean DIR"; return 2
   let dir := System.FilePath.mk dir
   let es := entries reals realsM
+  let tabs ← match TabNames.ofList Mathri.Registry.tables with
+    | .ok t => pure t
+    | .error m => IO.eprintln s!"Registry.tables: {m}"; return 1
+  let mut lib : LibTabs := {}
+  for (n, _) in Mathri.Registry.tables do
+    let f := dir / "table" / s!"{n}.c"
+    if ← f.pathExists then lib := lib.insert s!"tab_{n}" ((← IO.FS.readFile f).replace "\r\n" "\n")
   let sub := dir / "complex"
   if ← sub.pathExists then
     for f in ← sub.readDir do
@@ -228,7 +248,7 @@ def main (args : List String) : IO UInt32 := do
   for e in es do
     if seen.contains e.F.name then IO.eprintln s!"{e.F.name}: twice"; return 1
     seen := e.F.name :: seen
-    match oneFile e (alts realsM) with
+    match oneFile tabs lib e (alts realsM) with
     | .ok s => IO.FS.writeFile (sub / s!"{e.F.name}.c") s
     | .error m => IO.eprintln s!"{e.F.name}: {m}"; return 1
   match header es with
