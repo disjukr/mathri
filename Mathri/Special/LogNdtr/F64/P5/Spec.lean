@@ -343,10 +343,10 @@ theorem ln64F_fin {X E L1 L : Binary64 → Binary64} (hX : Erfcx.RelX X) (hE : E
 
 /-- **The program keeps its promise.** -/
 theorem ln64Fn_spec {X E L1 L : Fn1D} (hX : Erfcx.RelX X.run) (hE : Exp.ExpSpec64 E.run 0)
-    (hL1 : Mathri.Log1p.Log1pSpec64 L1.run 0) (hL : Mathri.Log.LogSpec64 L.run 1) (name : String) :
-    LogNdtrSpec64 (ln64Fn X E L1 L name).run 5 := by
-  have e : (ln64Fn X E L1 L name).run = ln64F X.run E.run L1.run L.run :=
-    funext fun x => ln64Fn_run X E L1 L name x
+    (hL1 : Mathri.Log1p.Log1pSpec64 L1.run 0) (hL : Mathri.Log.LogSpec64 L.run 1) (name : String)
+    (sfx : String := "") : LogNdtrSpec64 (ln64Fn X E L1 L name sfx).run 5 := by
+  have e : (ln64Fn X E L1 L name sfx).run = ln64F X.run E.run L1.run L.run :=
+    funext fun x => ln64Fn_run X E L1 L name sfx x
   rw [e]
   refine ⟨fun x hx => (ln64F_fin hX hE hL1 hL hx).1, fun x hx => (ln64F_fin hX hE hL1 hL hx).2,
     fun x hx => ?_, ?_, ?_⟩

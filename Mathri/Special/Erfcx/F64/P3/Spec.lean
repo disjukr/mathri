@@ -168,15 +168,15 @@ theorem ecF_ends (E C : Binary64 → Binary64) : ErfcxEnds64 (ecF E C) := by
 
 /-- **The program keeps its promise.** -/
 theorem ecFn_spec {E C : Fn1D} (hE : Exp.ExpSpec64 E.run 0) (hC : Erfc.ErfcSpec64 C.run 0)
-    (name : String) : ErfcxSpec64 (ecFn E C name).run 3 := by
-  have e : (ecFn E C name).run = ecF E.run C.run := funext fun x => ecFn_run E C name x
+    (name en cn : String) : ErfcxSpec64 (ecFn E C name en cn).run 3 := by
+  have e : (ecFn E C name en cn).run = ecF E.run C.run := funext fun x => ecFn_run E C name en cn x
   rw [e]
   exact ⟨fun x hx => (ecF_fin hE hC hx).1, fun x hx => (ecF_fin hE hC hx).2, ecF_ends _ _⟩
 
 /-- On `0 ≤ t ≤ 2^600` the program is within `2^-50·erfcx t`. -/
 theorem ecFn_rel {E C : Fn1D} (hE : Exp.ExpSpec64 E.run 0) (hC : Erfc.ErfcSpec64 C.run 0)
-    (name : String) : RelX (ecFn E C name).run := by
-  have e : (ecFn E C name).run = ecF E.run C.run := funext fun x => ecFn_run E C name x
+    (name en cn : String) : RelX (ecFn E C name en cn).run := by
+  have e : (ecFn E C name en cn).run = ecF E.run C.run := funext fun x => ecFn_run E C name en cn x
   rw [e]; exact ecF_rel hE hC
 
 end Mathri.Special.Erfcx

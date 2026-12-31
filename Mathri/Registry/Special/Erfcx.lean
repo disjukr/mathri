@@ -29,7 +29,7 @@ def erfcxfCRMode : CRMode32 :=
       rw [Erased.out_mk]; exact (Erfcx.F32.CR.Gen.spec m).1 x hx,
     "Mathri.Special.Erfcx.F32.CR.Gen.spec"⟩
 
-/-- `erfcx` within 8 ulp, with no FMA in either program. The FMA ladder's is proved in
+/-- `erfcx` within 8 ulp, with FMA and without. The FMA ladder's is proved in
 round-to-nearest and runs the FMA-free one in the other modes (`altModes64`); the FMA-free one is
 proved in every mode. -/
 def erfcxFam : Fam where

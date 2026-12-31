@@ -69,8 +69,8 @@ noncomputable def ecF (E C : Binary64 → Binary64) (x : Binary64) : Binary64 :=
 
 /-! ## The program -/
 
-/-- `mainM`, on `[x, …]`. -/
-def mainIR (E C : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+/-- `mainM`, on `[x, …]`. `en` and `cn` name the C functions of `E` and `C`. -/
+def mainIR (E C : Fn1D) (en cn : String) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- xh: [xh, x, …]
   .let_ "xh" (NoFma.hiIR (v# 0) 27) <|
   -- xl: [xl, xh, x, …]
@@ -79,49 +79,50 @@ def mainIR (E C : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .let_ "Xh" (.mul64 (v# 1) (v# 1)) <|
   -- Xl: [Xl, Xh, xl, xh, x, …]
   .let_ "Xl" (.add64 (.mul64 (.add64 (v# 2) (v# 2)) (v# 1)) (.mul64 (v# 1) (v# 1))) <|
-  .mul64 (call1 "exp_nf_frame" E (v# 1))
-    (.mul64 (.add64 (.f64 wOne) (.mul64 (v# 0) (hornerIR (v# 0) expQ))) (call1 "erfcx_erfc" C (v# 4)))
+  .mul64 (call1 en E (v# 1))
+    (.mul64 (.add64 (.f64 wOne) (.mul64 (v# 0) (hornerIR (v# 0) expQ))) (call1 cn C (v# 4)))
 
-theorem mainIR_evalM (E C : Fn1D) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
-    (mainIR E C (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) =
+theorem mainIR_evalM (E C : Fn1D) (en cn : String) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
+    (mainIR E C en cn (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) =
       mainM E.run C.run x := by
   unfold mainIR mainM c64Sq
   simp only [Exp.evalM, Env.get, hornerIR_evalM, call1_evalM]
   rfl
 
 /-- `smallM`, on `[x, …]`. -/
-def smallIR (E C : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
-  .mul64 (call1 "exp_nf_frame" E (.mul64 (v# 0) (v# 0))) (call1 "erfcx_erfc" C (v# 0))
+def smallIR (E C : Fn1D) (en cn : String) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+  .mul64 (call1 en E (.mul64 (v# 0) (v# 0))) (call1 cn C (v# 0))
 
-theorem smallIR_evalM (E C : Fn1D) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
-    (smallIR E C (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) =
+theorem smallIR_evalM (E C : Fn1D) (en cn : String) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
+    (smallIR E C en cn (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) =
       smallM E.run C.run x := by
   unfold smallIR smallM
   simp only [Exp.evalM, Env.get, call1_evalM]
 
 /-- The program. -/
-def ecIR (E C : Fn1D) : Exp [.f64] .f64 :=
+def ecIR (E C : Fn1D) (en cn : String) : Exp [.f64] .f64 :=
   -- [ux, x], then [ax, ux, x]
   .let_ "ux" (.bits64 (v# 0)) <|
   .let_ "ax" (.and (v# 0) (.word 0x7fffffffffffffff#64)) <|
   .ite (.ult (v# 0) (.word 0x7ff0000000000000#64))
     (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w54))) (.f64 wOne)
-      (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w716))) (.let_ "" (v# 2) (smallIR E C))
+      (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w716))) (.let_ "" (v# 2) (smallIR E C en cn))
         (.ite (.ult (v# 1) (.word 0x8000000000000000#64))
-          (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w26))) (.let_ "" (v# 2) (mainIR E C))
+          (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w26))) (.let_ "" (v# 2) (mainIR E C en cn))
             (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w230))) (.let_ "" (v# 2) asymIR)
               (.div64 (.f64 wISP) (v# 2))))
-          (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 wOver64))) (.let_ "" (v# 2) (mainIR E C))
+          (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 wOver64))) (.let_ "" (v# 2) (mainIR E C en cn))
             (.ofBits64 (.word 0x7ff0000000000000#64))))))
     (.ite (.eq (v# 0) (.word 0x7ff0000000000000#64))
       (.ite (.ult (v# 1) (.word 0x8000000000000000#64)) (.f64 0) (.ofBits64 (.word 0x7ff0000000000000#64)))
       (.ofBits64 (.word 0x7ff8000000000000#64)))
 
-def ecFn (E C : Fn1D) (name : String) : Fn1D := ⟨name, ecIR E C⟩
+def ecFn (E C : Fn1D) (name : String) (en := "exp_frame") (cn := "erfcx_erfc") : Fn1D :=
+  ⟨name, ecIR E C en cn⟩
 
 /-- **The program is the model.** -/
-theorem ecFn_run (E C : Fn1D) (name : String) (x : Binary64) :
-    (ecFn E C name).run x = ecF E.run C.run x := by
+theorem ecFn_run (E C : Fn1D) (name en cn : String) (x : Binary64) :
+    (ecFn E C name en cn).run x = ecF E.run C.run x := by
   rw [← Fn1D.runM_nearest]
   unfold ecFn Fn1D.runM ecIR ecF
   simp only [Exp.evalM, Env.get, mainIR_evalM, smallIR_evalM, asymIR_evalM,

@@ -2,7 +2,7 @@
 `mathri_geluf_in` (docs/geluf.md), the strict enclosure of `gelu x` in every rounding mode under the
 axiom of `mathri_geluf_cr`, `Mathri.TMD.geluf_cell`: its core and its exceptions
 (`Mathri.Special.Gelu.F32.CR.Gen`) in the interval shell `Mathri.Special.Silu.gateInFn`. The C runs it without the
-rounding-mode guard (`anyModesIn`). No FMA: it serves both kinds of targets.
+rounding-mode guard (`anyModesIn`). This is the program without FMA; `IN.Fma` is the one with it.
 -/
 module
 

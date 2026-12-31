@@ -307,11 +307,33 @@ theorem le_big {r : ℝ} (h : |r| ≤ 1024) : |r| ≤ 2 ^ (1023 : ℤ) := by
   have : (2 : ℝ) ^ (10 : ℤ) ≤ 2 ^ (1023 : ℤ) := zpow_le_zpow_right₀ (by norm_num) (by norm_num)
   refine le_trans ?_ this; norm_num
 
+/-- `P_i(t - C[i])` by the Horner scheme `HM`. -/
+def geluPG (HM : Mode → Binary64 → List Nat → Binary64) (m : Mode) (W : Mathri.Erfc.ErfcWords)
+    (t : Binary64) (i : BitVec 32) : Binary64 :=
+  HM m (sub64M m t (f64w (Mathri.Erf.erfTab W.C i))) (W.T.map fun T => Mathri.Erf.erfTab T i)
+
+/-- `K` with the Horner scheme `HM` and the exponential `Ex`. -/
+noncomputable def geluKG (HM : Mode → Binary64 → List Nat → Binary64)
+    (Ex : Mode → Binary64 → Binary64) (W : Mathri.Erfc.ErfcWords) (m : Mode) (za : Binary64) :
+    Binary64 :=
+  let E := Ex m (-(mul64M m (mul64M m za (f64w wHalf)) za))
+  let t := mul64M m za (f64w wRS2)
+  mul64M m (mul64M m E (geluPG HM m W t (cellIdx m t))) (f64w wHalf)
+
+/-- The core's model with `HM` and `Ex`. -/
+noncomputable def geluCG (HM : Mode → Binary64 → List Nat → Binary64)
+    (Ex : Mode → Binary64 → Binary64) (W : Mathri.Erfc.ErfcWords) (m : Mode) (p : Bool)
+    (ax : BitVec 32) : Binary64 :=
+  let K := geluKG HM Ex W m (extM m (ExecFloat.Binary.ofNatBits ax.toNat))
+  let R := sub64M m (f64w wOne) K
+  if p = true then R else K
+
 /-- **The polynomial**: for `0 < t < 163/16 - 2^-20`, within `17·2^-54·erfcx t` of `erfcx t ≥ 1/65`. -/
-theorem poly_spec (m : Mode) {t : Binary64} (ht : Fin64 t) (h0 : 0 < val t)
+theorem poly_specG {HM : Mode → Binary64 → List Nat → Binary64} (hHM : Mathri.Erf.HornerErr HM)
+    (m : Mode) {t : Binary64} (ht : Fin64 t) (h0 : 0 < val t)
     (h1 : val t < 163 / 16 - 1 / 2 ^ 20) :
-    Fin64 (geluP m words t (cellIdx m t)) ∧
-      |val (geluP m words t (cellIdx m t)) - erfcx (val t)| ≤ 17 / 2 ^ 54 * erfcx (val t) ∧
+    Fin64 (geluPG HM m words t (cellIdx m t)) ∧
+      |val (geluPG HM m words t (cellIdx m t)) - erfcx (val t)| ≤ 17 / 2 ^ 54 * erfcx (val t) ∧
       1 / 65 ≤ erfcx (val t) := by
   obtain ⟨-, -, ⟨sf, sv⟩, -⟩ := consts
   have hu : u = 1 / 2 ^ 53 := by norm_num [u]
@@ -335,7 +357,7 @@ theorem poly_spec (m : Mode) {t : Binary64} (ht : Fin64 t) (h0 : 0 < val t)
     exact_mod_cast this
   have hidx : cellIdx m t = BitVec.ofNat 32 i := hi
   obtain ⟨hws, hcw, hcq, hok⟩ := cell_at hi163
-  unfold geluP
+  unfold geluPG
   rw [hidx, hws, hcw]
   set e := cells.getD i ⟨0, [], 0, 0, 0, 0⟩ with hed
   obtain ⟨cf, cv⟩ := of_decodes (Erf.decodes_dq (cellOK_center hok))
@@ -405,7 +427,7 @@ theorem poly_spec (m : Mode) {t : Binary64} (ht : Fin64 t) (h0 : 0 < val t)
       rw [erfcx_zero, sub_zero, abs_of_pos h0] at hl
       have := (abs_le.1 hl).1
       linarith only [hd, this, hsm]
-  obtain ⟨rf, re, r64⟩ := cellOK_spec hok m hf (by
+  obtain ⟨rf, re, r64⟩ := cellOK_spec hHM hok m hf (by
     rw [hgr]
     have := abs_sub_abs_le_abs_sub (val h) (val t - (2 * i + 1) / 32)
     linarith only [this, he, hh, hη])
@@ -415,9 +437,17 @@ theorem poly_spec (m : Mode) {t : Binary64} (ht : Fin64 t) (h0 : 0 < val t)
   have hE := erfcx_pos (val t)
   obtain ⟨l1, l2⟩ := abs_le.1 hl
   refine ⟨rf, ?_, by linarith only [r64, l2, hE]⟩
-  have := abs_sub_le (val (Mathri.Exp10m1.hornerM m h e.ws)) (erfcx ((2 * i + 1) / 32 + val h))
+  have := abs_sub_le (val (HM m h e.ws)) (erfcx ((2 * i + 1) / 32 + val h))
     (erfcx (val t))
   linarith only [this, re, hl, l2, hE]
+
+/-- `poly_specG` without FMA. -/
+theorem poly_spec (m : Mode) {t : Binary64} (ht : Fin64 t) (h0 : 0 < val t)
+    (h1 : val t < 163 / 16 - 1 / 2 ^ 20) :
+    Fin64 (geluP m words t (cellIdx m t)) ∧
+      |val (geluP m words t (cellIdx m t)) - erfcx (val t)| ≤ 17 / 2 ^ 54 * erfcx (val t) ∧
+      1 / 65 ≤ erfcx (val t) :=
+  poly_specG Mathri.Erf.hornerM_HornerErr m ht h0 h1
 
 /-! ## The core -/
 
@@ -495,11 +525,15 @@ private theorem half_grid {x : Binary32} (hx : F32.Fin32 x) :
 
 set_option maxHeartbeats 1000000 in
 /-- **`K`**: within `35·2^-54·Φ(-a)` of `Φ(-a)`, for the binary64 `a = |x|`, `2^-26 ≤ a < 14.375`. -/
-private theorem geluK_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) {A : Binary64}
+private theorem geluK_spec {HM : Mode → Binary64 → List Nat → Binary64}
+    (hHM : Mathri.Erf.HornerErr HM) {Ex : Mode → Binary64 → Binary64}
+    (hEx : ∀ m x, Fin64 x → |val x| < 690 →
+      Fin64 (Ex m x) ∧ |val (Ex m x) - Real.exp (val x)| ≤ 5 / 2 ^ 54 * Real.exp (val x))
+    (m : Mode) {x : Binary32} (hx : F32.Fin32 x) {A : Binary64}
     (zf : Fin64 A) (zv : val A = |F32.val x|) (h0 : 1 / 2 ^ 26 ≤ |F32.val x|)
     (h1 : |F32.val x| < 115 / 8) :
-    Fin64 (geluK T512 words m A) ∧
-      |val (geluK T512 words m A) - ncdf (-|F32.val x|)| ≤ 35 / 2 ^ 54 * ncdf (-|F32.val x|) ∧
+    Fin64 (geluKG HM Ex words m A) ∧
+      |val (geluKG HM Ex words m A) - ncdf (-|F32.val x|)| ≤ 35 / 2 ^ 54 * ncdf (-|F32.val x|) ∧
       1 / 2 ^ 250 ≤ ncdf (-|F32.val x|) := by
   obtain ⟨-, ⟨hf, hv⟩, -, ⟨rf, rv⟩⟩ := consts
   obtain ⟨g1, g2⟩ := half_grid hx
@@ -520,7 +554,7 @@ private theorem geluK_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) {A : Bin
   have nf := neg_fin q2f
   have nv := val_neg q2f
   rw [q2v] at nv
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK m nf (by
+  obtain ⟨Ef, Ee⟩ := hEx m _ nf (by
     rw [nv, abs_neg, abs_of_nonneg haa0]; linarith only [haa])
   rw [nv] at Ee
   have hVl := exp_low haa.le
@@ -537,7 +571,7 @@ private theorem geluK_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) {A : Bin
   have hs14 : (1414 / 1000 : ℝ) < √2 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
   have hT1 : a / √2 ≤ a / (1414 / 1000) := div_le_div_of_nonneg_left ha0.le (by norm_num) hs14.le
   obtain ⟨t1, t2⟩ := abs_le.1 ht
-  obtain ⟨Pf, Pe, P64⟩ := poly_spec m tf (by linarith only [t1, hT0])
+  obtain ⟨Pf, Pe, P64⟩ := poly_specG hHM m tf (by linarith only [t1, hT0])
     (by linarith only [t2, hT1, h1])
   have hrel := erfcx_rel hT0 (by norm_num) (by norm_num) ht
   set X := erfcx (a / √2) with hX
@@ -550,8 +584,8 @@ private theorem geluK_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) {A : Bin
   have hXl : 1 / 100 ≤ X := by linarith only [r2, P64, hX0, hX1]
   -- the product
   set t := ExecFloat.Binary.mul A (f64w wRS2) m with htd
-  set P := geluP m words t (cellIdx m t) with hP
-  set E := Exp.expE T512 m (-(ExecFloat.Binary.mul (ExecFloat.Binary.mul A (f64w wHalf) m) A m))
+  set P := geluPG HM m words t (cellIdx m t) with hP
+  set E := Ex m (-(ExecFloat.Binary.mul (ExecFloat.Binary.mul A (f64w wHalf) m) A m))
     with hE
   have hEa : |val E| ≤ 2 := by
     have := abs_sub_abs_le_abs_sub (val E) V
@@ -591,7 +625,7 @@ private theorem geluK_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) {A : Bin
       linarith only [this, qe, hEP, hη])) (by rw [hv]; exact hqh)
   rw [hv] at kv
   have hr := k_real hVl hXl Ee Pe hrel' qe kv
-  have hdef : geluK T512 words m A = ExecFloat.Binary.mul q (f64w wHalf) m := rfl
+  have hdef : geluKG HM Ex words m A = ExecFloat.Binary.mul q (f64w wHalf) m := rfl
   rw [hdef, ← hVX]
   refine ⟨kf, hr, ?_⟩
   have h3 : 1 / 2 ^ 200 * (1 / 100) ≤ V * X := mul_le_mul hVl hXl (by norm_num) (by positivity)
@@ -612,14 +646,18 @@ private theorem one_sub_real {K k y : ℝ} (hk : k ≤ 1 / 2)
   constructor <;> linarith only [y1, y2, k1, k2, hk, hη]
 
 /-- **The core**, for `-14.375 < x < 6`. -/
-theorem geluC_err : CoreErr ncdf 6 (115 / 8) (geluC T512 words) := by
+theorem geluCG_err {HM : Mode → Binary64 → List Nat → Binary64} (hHM : Mathri.Erf.HornerErr HM)
+    {Ex : Mode → Binary64 → Binary64}
+    (hEx : ∀ m x, Fin64 x → |val x| < 690 →
+      Fin64 (Ex m x) ∧ |val (Ex m x) - Real.exp (val x)| ≤ 5 / 2 ^ 54 * Real.exp (val x)) :
+    CoreErr ncdf 6 (115 / 8) (geluCG HM Ex words) := by
   intro m x hx hlo hE hB p hp
   obtain ⟨zf, zv⟩ := Mathri.Special.Silu.ext_abs m hx
   have ha0 : 0 < |F32.val x| := lt_of_lt_of_le (by positivity) hlo
-  obtain ⟨kf, ke, kl⟩ := geluK_spec m hx zf zv hlo (abs_lt.2 ⟨hE, by linarith only [hB]⟩)
-  unfold geluC
+  obtain ⟨kf, ke, kl⟩ := geluK_spec hHM hEx m hx zf zv hlo (abs_lt.2 ⟨hE, by linarith only [hB]⟩)
+  unfold geluCG
   dsimp only
-  set K := geluK T512 words m (extM m (ExecFloat.Binary.ofNatBits
+  set K := geluKG HM Ex words m (extM m (ExecFloat.Binary.ofNatBits
     (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x % 2 ^ 31)).toNat))
   set k := ncdf (-|F32.val x|) with hk
   have hk0 : 0 < k := ncdf_pos _
@@ -651,5 +689,11 @@ theorem geluC_err : CoreErr ncdf 6 (115 / 8) (geluC T512 words) := by
     have hS : ncdf (F32.val x) = k := by rw [hk, abs_of_neg hxn, neg_neg]
     rw [hS]
     exact ⟨kf, ke.trans (mul_le_mul_of_nonneg_right (by norm_num) hk0.le), hpow.trans kl⟩
+
+/-- `geluCG_err` without FMA. -/
+theorem geluC_err : CoreErr ncdf 6 (115 / 8) (geluC T512 words) :=
+  geluCG_err Mathri.Erf.hornerM_HornerErr (Ex := Exp.expE T512) fun m _ hx h =>
+    have a := Exp.expE_spec tab512OK m hx h
+    ⟨a.1, a.2.1⟩
 
 end Mathri.Special.Gelu

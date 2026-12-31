@@ -23,7 +23,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## The program
 
-One program (`Mathri/Special/LogNdtr/F64/Fn.lean`), without FMA, serves every target. It is proved in round-to-nearest, which the C sets for the call. It calls the bodies of `mathri_erfcx_p3`, `mathri_exp_p0`, `mathri_log1p_p0` and `mathri_log_p1`, all without FMA. With `a = |x|` and `H = erfcx(C·a)/2`, `C ≈ 1/√2`:
+The program (`Mathri/Special/LogNdtr/F64/Fn.lean`) is proved in round-to-nearest, which the C sets for the call. It calls the bodies of `mathri_erfcx_p3`, `mathri_exp_p0`, `mathri_log1p_p0` and `mathri_log_p1`, with FMA or without; these bodies are the only difference between the two ladders (with FMA, `erfcx` runs on `exp_p0` and on the rows of `erfc_p0` with FMA). With `a = |x|` and `H = erfcx(C·a)/2`, `C ≈ 1/√2`:
 
     a < 2^-60:       y = -log 2
     0 < x < 7/8:     y = log1p(-exp(-(a·(a/2)))·H)

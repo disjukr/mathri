@@ -259,9 +259,9 @@ theorem lnF_special (E L1 L : Binary64 → Binary64) :
 
 /-- **`mathri_log_ndtrf_p0` keeps its promise**, from those of the three programs it calls. -/
 theorem lnFn_spec {E L1 L : Mathri.IR.Fn1D} (hE : Mathri.Erfc.ErfcSpec64 E.run 0)
-    (hL1 : Mathri.Log1p.Log1pSpec64 L1.run 0) (hL : Mathri.Log.LogSpec64 L.run 1) (name : String) :
-    LogNdtrSpec32 (lnFn E L1 L name).run 0 := by
-  rw [show (lnFn E L1 L name).run = lnF E.run L1.run L.run from funext (lnFn_run E L1 L name)]
+    (hL1 : Mathri.Log1p.Log1pSpec64 L1.run 0) (hL : Mathri.Log.LogSpec64 L.run 1) (name : String) (sfx : String := "") :
+    LogNdtrSpec32 (lnFn E L1 L name sfx).run 0 := by
+  rw [show (lnFn E L1 L name sfx).run = lnF E.run L1.run L.run from funext (lnFn_run E L1 L name sfx)]
   obtain ⟨s1, s2, s3⟩ := lnF_special E.run L1.run L.run
   refine ⟨fun x hx h => ?_, fun x hx h => (lnF_fin hE hL1 hL hx).2 h, s1, s2, s3⟩
   rw [zpow_zero, one_mul]

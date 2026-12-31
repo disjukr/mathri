@@ -36,11 +36,12 @@ rounding mode, and rounds once to binary32. With `a = |x|`:
     x ≤ -109:                   S = 2^-400
     return round(x·S)           or the binary64 of one of 175 exceptions, by a perfect hash on x's word
 
-One exponential, one division, no FMA: the same program serves targets with and without it, and it is
-correctly rounded in every mode without a guard.
+One exponential and one division. The two ladders differ only in the exponential: with FMA
+(`Mathri.Exp.expFE`, the core `Mathri/Special/Silu/F32/Fma.lean`) or without (`Mathri.Exp.expE`). Both are
+correctly rounded in every mode without a guard, on the same exceptions and axiom.
 
 **The core** is within `5·2^-51` of `S(x)`, relatively (`Mathri.Special.Silu.siluC_err`): `e^-a` within
-`5·2^-54` (`Mathri.Exp.expE_spec`), a sum and a quotient. With the last product, `x·S` is within
+`5·2^-54` (`Mathri.Exp.expE_spec`, `expFE_spec`), a sum and a quotient. With the last product, `x·S` is within
 `2^-48·|silu(x)|`.
 
 **The sides** need no search (`Mathri.Special.Silu.gate_side`): near `0`, `silu(x) = x/2 + x²/4 - …` lies just

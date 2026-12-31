@@ -145,10 +145,11 @@ def ICell.ok (e : ICell) : Bool :=
         1 / 2 ^ 50 * e.lo) && decide (1 / 64 ≤ e.lo)
 
 /-- **A cell of the program**, in any mode. -/
-theorem ICell.ok_spec {e : ICell} (hok : e.ok = true) {G : ℝ → ℝ}
+theorem ICell.ok_spec {HM : IR.Mode → Binary64 → List ℕ → Binary64}
+    (hHM : Mathri.Erf.HornerErr HM) {e : ICell} (hok : e.ok = true) {G : ℝ → ℝ}
     (hG : ∀ h : ℝ, |h| ≤ 1 / 32 → |pv e.F h - G h| ≤ 1 / 2 ^ 60) (m : IR.Mode) {h : Binary64}
     (hh : Fin64 h) (hr : |val h| ≤ 1 / 32) :
-    Fin64 (hornerM m h e.ws) ∧ |val (hornerM m h e.ws) - G (val h)| ≤ 1 / 2 ^ 50 * G (val h) ∧
+    Fin64 (HM m h e.ws) ∧ |val (HM m h e.ws) - G (val h)| ≤ 1 / 2 ^ 50 * G (val h) ∧
       1 / 64 ≤ G (val h) := by
   simp only [ICell.ok, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨⟨⟨hfin, hne⟩, h8⟩, hb⟩, h64⟩ := hok
@@ -156,7 +157,7 @@ theorem ICell.ok_spec {e : ICell} (hok : e.ok = true) {G : ℝ → ℝ}
     intro c hc; exact of_decide_eq_true (List.all_eq_true.1 h8 c hc)
   have hne' : e.ws.map dq ≠ [] := by simpa using hne
   have hr' : |val h| ≤ ((1 / 32 : ℚ) : ℝ) := by push_cast; exact hr
-  obtain ⟨hf, he⟩ := hornerM_err m (R := 1 / 32) (by norm_num) (by norm_num) hh hr'
+  obtain ⟨hf, he⟩ := hHM m (R := 1 / 32) (by norm_num) (by norm_num) hh hr'
     (forall₂_dq hfin) h8' hne'
   rw [hornerR_eq_pv] at he
   obtain ⟨r1, r2⟩ := abs_le.1 hr
@@ -178,7 +179,7 @@ theorem ICell.ok_spec {e : ICell} (hok : e.ok = true) {G : ℝ → ℝ}
   have h64' := (Rat.cast_le (K := ℝ)).2 h64
   push_cast at hb' h64' hp
   refine ⟨hf, ?_, by linarith only [h64', hlo]⟩
-  have t1 := abs_sub_le (val (hornerM m h e.ws)) (pv (e.ws.map dq) (val h)) (G (val h))
+  have t1 := abs_sub_le (val (HM m h e.ws)) (pv (e.ws.map dq) (val h)) (G (val h))
   have t2 := abs_sub_le (pv (e.ws.map dq) (val h)) (pv e.F (val h)) (G (val h))
   rw [show pv (e.ws.map dq) (val h) + -1 * pv e.F (val h) =
     pv (e.ws.map dq) (val h) - pv e.F (val h) by ring] at hp
@@ -200,11 +201,12 @@ def smallOK (ws : List ℕ) (M : ℕ) : Bool :=
 
 /-- The small path: Horner's scheme at a binary64 `|z| ≤ 49/256` against `Q(z)`, and `a·Q(a²)`
 against `erfi a`. -/
-theorem smallOK_split {ws : List ℕ} {M : ℕ} (hok : smallOK ws M = true) (m : IR.Mode)
+theorem smallOK_split {HM : IR.Mode → Binary64 → List ℕ → Binary64}
+    (hHM : Mathri.Erf.HornerErr HM) {ws : List ℕ} {M : ℕ} (hok : smallOK ws M = true) (m : IR.Mode)
     {z : Binary64} (hz : Fin64 z) (hzr : |val z| ≤ 49 / 256) {a : ℝ} (ha0 : 0 ≤ a)
     (ha : a ≤ 7 / 16) :
-    Fin64 (hornerM m z ws) ∧ |val (hornerM m z ws)| ≤ 100 ∧ ∃ E₁ E₂ : ℝ,
-      |val (hornerM m z ws) - pv (ws.map dq) (val z)| ≤ E₁ ∧
+    Fin64 (HM m z ws) ∧ |val (HM m z ws)| ≤ 100 ∧ ∃ E₁ E₂ : ℝ,
+      |val (HM m z ws) - pv (ws.map dq) (val z)| ≤ E₁ ∧
       |a * pv (ws.map dq) (a ^ 2) - erfi a| ≤ E₂ * a ∧ E₁ + E₂ ≤ 1 / 2 ^ 51 := by
   simp only [smallOK, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨⟨⟨⟨hfin, hne⟩, h8⟩, hM⟩, h100⟩, hb⟩ := hok
@@ -216,7 +218,7 @@ theorem smallOK_split {ws : List ℕ} {M : ℕ} (hok : smallOK ws M = true) (m :
     have := pow_le_pow_left₀ (abs_nonneg t) ht 2
     norm_num at this ⊢; exact this
   replace hzr : |val z| ≤ ((49 / 256 : ℚ) : ℝ) := by push_cast; exact hzr
-  obtain ⟨hf, he⟩ := hornerM_err m (R := 49 / 256) (by norm_num) (by norm_num) hz hzr
+  obtain ⟨hf, he⟩ := hHM m (R := 49 / 256) (by norm_num) (by norm_num) hz hzr
     (forall₂_dq hfin) h8' hne'
   rw [hornerR_eq_pv] at he
   set Q := ws.map dq with hQ
@@ -267,7 +269,7 @@ theorem smallOK_split {ws : List ℕ} {M : ℕ} (hok : smallOK ws M = true) (m :
   have hp := abs_pv_le hzr Q
   have h100' := (Rat.cast_le (K := ℝ)).2 h100
   push_cast at h100'
-  have t1 := abs_sub_abs_le_abs_sub (val (hornerM m z ws)) (pv Q (val z))
+  have t1 := abs_sub_abs_le_abs_sub (val (HM m z ws)) (pv Q (val z))
   linarith only [t1, he, hp, h100']
 
 /-- `a·Q(a²)` against `erfi a`: Horner's scheme `y` at a binary64 `z = a²`. -/
@@ -275,7 +277,7 @@ theorem smallOK_spec {ws : List ℕ} {M : ℕ} (hok : smallOK ws M = true) (m : 
     {z : Binary64} (hz : Fin64 z) {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 7 / 16) (hza : val z = a ^ 2) :
     Fin64 (hornerM m z ws) ∧ |a * val (hornerM m z ws) - erfi a| ≤ 1 / 2 ^ 51 * erfi a ∧
       |val (hornerM m z ws)| ≤ 100 := by
-  obtain ⟨hf, h100, E₁, E₂, he, hst, hb⟩ := smallOK_split hok m hz (by
+  obtain ⟨hf, h100, E₁, E₂, he, hst, hb⟩ := smallOK_split Mathri.Erf.hornerM_HornerErr hok m hz (by
     rw [hza, abs_of_nonneg (sq_nonneg a)]
     have := pow_le_pow_left₀ ha0 ha 2
     norm_num at this ⊢; exact this) ha0 ha

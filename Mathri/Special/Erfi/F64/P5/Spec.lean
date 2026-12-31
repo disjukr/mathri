@@ -113,7 +113,7 @@ private theorem chain60 {q : ℕ} (hq : q < 428) (h : ℝ) (hh : |h| ≤ 1 / 32)
 /-! ## Products and exponentials -/
 
 /-- A product of positive values in the mode `m`, far from the underflow and the overflow. -/
-private theorem mul_big (m : Mode) {a b : Binary64} {A B k1 k2 : ℝ} (fa : Fin64 a) (fb : Fin64 b)
+theorem mul_big (m : Mode) {a b : Binary64} {A B k1 k2 : ℝ} (fa : Fin64 a) (fb : Fin64 b)
     (hk1 : 0 ≤ k1) (hk1' : k1 ≤ 100) (hk2 : 0 ≤ k2) (hk2' : k2 ≤ 100) (hA : 0 < A) (hB : 0 < B)
     (h1 : |val a - A| ≤ k1 / 2 ^ 54 * A) (h2 : |val b - B| ≤ k2 / 2 ^ 54 * B)
     (hlo : 1 / 2 ^ 20 ≤ A * B) (hhi : A * B ≤ 2 ^ 1000) :
@@ -144,7 +144,7 @@ private theorem mul_big (m : Mode) {a b : Binary64} {A B k1 k2 : ℝ} (fa : Fin6
   have hη : 2 * η ≤ 1 / 2 ^ 60 * (1 / 2 ^ 20) := by norm_num [η]
   linarith only [hη, hlo]
 
-private theorem exp_near {q r e : ℝ} (he1 : e ≤ 1) (h : |q - r| ≤ e) :
+theorem exp_near {q r e : ℝ} (he1 : e ≤ 1) (h : |q - r| ≤ e) :
     |Real.exp q - Real.exp r| ≤ 2 * e * Real.exp r := by
   have e1 : Real.exp q - Real.exp r = Real.exp r * (Real.exp (q - r) - 1) := by
     rw [mul_sub, ← Real.exp_add, mul_one]; congr 2; ring
@@ -154,11 +154,11 @@ private theorem exp_near {q r e : ℝ} (he1 : e ≤ 1) (h : |q - r| ≤ e) :
     (Real.exp_pos r).le
   linarith only [this]
 
-private theorem half_spec : Fin64 (f64w Mathri.Erfc.wHalf) ∧ val (f64w Mathri.Erfc.wHalf) = 1 / 2 := by
+theorem half_spec : Fin64 (f64w Mathri.Erfc.wHalf) ∧ val (f64w Mathri.Erfc.wHalf) = 1 / 2 := by
   obtain ⟨f, v⟩ := of_decodes (w := 0x3fe0000000000000) (q := 1 / 2) (by decide +kernel)
   exact ⟨f, by unfold f64w Mathri.Erfc.wHalf; rw [v]; norm_num⟩
 
-private theorem le_big {r : ℝ} (h : |r| ≤ 1024) : |r| ≤ 2 ^ (1023 : ℤ) := by
+theorem le_big {r : ℝ} (h : |r| ≤ 1024) : |r| ≤ 2 ^ (1023 : ℤ) := by
   refine h.trans ?_
   have : (2 : ℝ) ^ (10 : ℤ) ≤ 2 ^ (1023 : ℤ) := zpow_le_zpow_right₀ (by norm_num) (by norm_num)
   refine le_trans ?_ this; norm_num
@@ -166,11 +166,11 @@ private theorem le_big {r : ℝ} (h : |r| ≤ 1024) : |r| ≤ 2 ^ (1023 : ℤ) :
 /-! ## The big path -/
 
 /-- **The polynomial of the cell**, on the word of `7/16 ≤ x < 26.75`. -/
-private theorem poly_spec (m : Mode) {x : Binary64} (hx : Fin64 x)
+theorem poly_spec (fm : Bool) (m : Mode) {x : Binary64} (hx : Fin64 x)
     (hlo : w716 ≤ ExecFloat.Binary.toNatBits x) (hhi : ExecFloat.Binary.toNatBits x < wTop64)
     (h1 : 7 / 16 ≤ val x) (h2 : val x < 107 / 4) :
     let ax := BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)
-    let P := hornerM m (sub64M m x (f64w (erfTab words.C (idx64 ax))))
+    let P := hornerC fm m (sub64M m x (f64w (erfTab words.C (idx64 ax))))
       (words.T.map fun T => erfTab T (idx64 ax))
     Fin64 P ∧ |val P - g (val x)| ≤ 16 / 2 ^ 54 * g (val x) ∧ 1 / 64 ≤ g (val x) := by
   intro ax P
@@ -198,7 +198,7 @@ private theorem poly_spec (m : Mode) {x : Binary64} (hx : Fin64 x)
     omega
   obtain ⟨hws, hcf, hcq, hok⟩ := cell_at (k := q - 7) (by omega)
   rw [Nat.sub_add_cancel hq7] at hws hcq hok
-  have hP : P = hornerM m (sub64M m x (f64w (erfTab words.C (BitVec.ofNat 32 (q - 7)))))
+  have hP : P = hornerC fm m (sub64M m x (f64w (erfTab words.C (BitVec.ofNat 32 (q - 7)))))
       (cells.getD q ⟨[], []⟩).ws := by rw [← hws, ← hidx]
   rw [hP]
   set wc := erfTab words.C (BitVec.ofNat 32 (q - 7)) with hwc
@@ -226,14 +226,14 @@ private theorem poly_spec (m : Mode) {x : Binary64} (hx : Fin64 x)
     (le_big (by rw [hcv]; exact hh.trans (by norm_num)))
     (by rw [hcv, hk]; exact onGrid_of_int _ _ hkb (by norm_num))
   rw [hcv] at hv
-  obtain ⟨Pf, Pe, P64⟩ := ICell.ok_spec hok (G := fun h => g (ctr q + h)) (chain60 hq428) m hf
+  obtain ⟨Pf, Pe, P64⟩ := ICell.ok_spec (hornerC_err fm) hok (G := fun h => g (ctr q + h)) (chain60 hq428) m hf
     (by rw [hv]; exact hh)
   have hca : (ctr q : ℝ) + (val x - (2 * q + 1) / 32) = val x := by unfold ctr; push_cast; ring
   simp only [hv, hca] at Pe P64
   refine ⟨Pf, Pe.trans (le_of_eq ?_), P64⟩
   congr 1; norm_num
 
-private theorem exp_hi {t : ℝ} (h : t ≤ 392) : Real.exp t ≤ 2 ^ 630 := by
+theorem exp_hi {t : ℝ} (h : t ≤ 392) : Real.exp t ≤ 2 ^ 630 := by
   have h1 := Real.exp_one_lt_d9
   have e : Real.exp 392 = Real.exp 1 ^ 392 := by rw [← Real.exp_nat_mul]; norm_num
   have h2 : Real.exp 1 ^ 392 ≤ (3 : ℝ) ^ 392 :=
@@ -243,33 +243,31 @@ private theorem exp_hi {t : ℝ} (h : t ≤ 392) : Real.exp t ≤ 2 ^ 630 := by
   exact h2.trans (by norm_num)
 
 set_option maxHeartbeats 1000000 in
-/-- **The big path**, for `7/16 ≤ x < 26.75`: within `46·2^-54` of `erfi x`, relatively, or `+∞` when
-a value that close to `erfi x` exceeds the largest finite one. -/
-private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
+/-- **The big path before its last product**, in the mode `m`: `bigK` is `p·E`, with `p` within
+`25·2^-54` and `E` within `5·2^-54`, relatively, of factors of `erfi x`. -/
+theorem bigK_pre (fm : Bool) (m : Mode) {x : Binary64} (hx : Fin64 x)
     (hlo : w716 ≤ ExecFloat.Binary.toNatBits x) (hhi : ExecFloat.Binary.toNatBits x < wTop64)
     (h1 : 7 / 16 ≤ val x) (h2 : val x < 107 / 4) :
-    (Fin64 (bigK T512 words .nearest (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x))) ∧
-      |val (bigK T512 words .nearest (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x))) -
-        erfi (val x)| ≤ 46 / 2 ^ 54 * erfi (val x) + 2 * η) ∨
-    (bigK T512 words .nearest (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)) =
-      ExecFloat.Binary.ofNatBits 0x7ff0000000000000 ∧
-      max64 < erfi (val x) + (46 / 2 ^ 54 * erfi (val x) + 2 * η)) := by
+    ∃ (p e : Binary64) (A V : ℝ),
+      bigK fm T512 words m (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)) = mul64M m p e ∧
+      Fin64 p ∧ Fin64 e ∧ 0 < A ∧ 0 < V ∧ A * V = erfi (val x) ∧
+      |val p - A| ≤ (16 + 6 + 9 / 2 + 5 + 9 / 2) / 2 ^ 54 * A ∧ |val e - V| ≤ 5 / 2 ^ 54 * V := by
   have hA : (ExecFloat.Binary.ofNatBits
       (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)).toNat : Binary64) = x := by
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (toNatBits_lt64 x), ExecFloat.Binary.ofNatBits_toNatBits]
-  obtain ⟨Pf, Pe, Pl⟩ := poly_spec .nearest hx hlo hhi h1 h2
+  obtain ⟨Pf, Pe, Pl⟩ := poly_spec fm m hx hlo hhi h1 h2
   have hp : 0 < val x := by linarith only [h1]
   have hPu := g_le hp.le
   unfold bigK
   dsimp only
   rw [hA]
-  set P := hornerM .nearest (sub64M .nearest x (f64w (erfTab words.C
+  set P := hornerC fm m (sub64M m x (f64w (erfTab words.C
     (idx64 (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x))))))
     (words.T.map fun T => erfTab T (idx64 (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)))) with hPd
   clear_value P
-  obtain ⟨hhf, hlf, hh0, hh1, -, hsum, hl⟩ := c64Sq_spec .nearest hx
+  obtain ⟨hhf, hlf, hh0, hh1, -, hsum, hl⟩ := c64Sq_spec m hx
     (by rw [abs_of_pos hp]; exact h1) (by rw [abs_of_pos hp]; linarith only [h2])
-  set XX := c64Sq .nearest x with hXX
+  set XX := c64Sq m x with hXX
   have hY : val x ^ 2 ≤ 716 := by
     have := pow_le_pow_left₀ hp.le h2.le 2
     linarith only [this]
@@ -278,7 +276,7 @@ private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
   obtain ⟨l1, l2⟩ := abs_le.1 hl
   -- `E`
   obtain ⟨cf, cv⟩ := half_spec
-  obtain ⟨yf, yv⟩ := mulM_exact (m := .nearest) hhf cf (le_big (by
+  obtain ⟨yf, yv⟩ := mulM_exact (m := m) hhf cf (le_big (by
     rw [cv, abs_of_pos (by linarith only [hh0])]; linarith only [hh1])) (by
       rw [cv]
       have := onGrid_half (onGrid_val hhf) (by
@@ -287,7 +285,7 @@ private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
         norm_num; linarith only [hh0])
       convert this using 1; ring)
   rw [cv] at yv
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK .nearest yf (by
+  obtain ⟨Ef, Ee, -⟩ := Exp.expC_spec fm tab512OK m yf (by
     rw [yv, abs_of_pos (by linarith only [hh0])]; linarith only [hh1])
   rw [yv] at Ee
   set V := Real.exp (val XX.1 * (1 / 2)) with hV
@@ -295,7 +293,7 @@ private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
   have hV2 : V ≤ 2 ^ 630 := exp_hi (by linarith only [hh1])
   have hV0 : 0 < V := by linarith only [hV1]
   -- `F`
-  obtain ⟨Ff, Fe, -⟩ := Exp.expE_spec tab512OK .nearest hlf (by
+  obtain ⟨Ff, Fe, -⟩ := Exp.expC_spec fm tab512OK m hlf (by
     rw [abs_lt]; constructor <;> linarith only [l1, l2, hY])
   set r := val x ^ 2 - val XX.1 with hr
   have hqr : |val XX.2 - r| ≤ 1 / 2 ^ 60 := by
@@ -310,8 +308,8 @@ private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
     linarith only [(abs_le.1 this).2, hrs]
   have hRl : 1 / 2 ≤ R := by
     have := Real.add_one_le_exp r; linarith only [this, (abs_le.1 hrs).1]
-  have Fe' : |val (Exp.expE T512 .nearest XX.2) - R| ≤ 6 / 2 ^ 54 * R := by
-    have h3 := abs_sub_le (val (Exp.expE T512 .nearest XX.2)) (Real.exp (val XX.2)) R
+  have Fe' : |val (Exp.expC fm T512 m XX.2) - R| ≤ 6 / 2 ^ 54 * R := by
+    have h3 := abs_sub_le (val (Exp.expC fm T512 m XX.2)) (Real.exp (val XX.2)) R
     linarith only [h3, (abs_le.1 hEF).2, hEF, Fe, hR0]
   -- the products
   set G := g (val x) with hG
@@ -327,25 +325,37 @@ private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
   have z2' : G * R * V ≤ 2 ^ 1000 := by
     have := mul_le_mul z1' hV2 hV0.le (by norm_num)
     refine this.trans (by norm_num)
-  obtain ⟨f1, e1⟩ := mul_big .nearest Pf Ff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨f1, e1⟩ := mul_big m Pf Ff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     hG0 hR0 Pe Fe' (by linarith only [z1]) (z1'.trans (by norm_num))
-  obtain ⟨f2, e2⟩ := mul_big .nearest f1 Ef (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨f2, e2⟩ := mul_big m f1 Ef (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     hGR hV0 e1 Ee (by linarith only [z2]) z2'
   have hval : G * R * V * V = erfi (val x) := by
     have e5 : R * V * V = Real.exp (val x ^ 2) := by
       rw [hR, hV, ← Real.exp_add, ← Real.exp_add, hr]; congr 1; ring
     rw [erfi_eq, ← e5]; ring
   have hGRV : 0 < G * R * V := mul_pos hGR hV0
-  have hF0 : 0 < erfi (val x) := by rw [← hval]; exact mul_pos hGRV hV0
-  set p := mul64M .nearest (mul64M .nearest P (Exp.expE T512 .nearest XX.2))
-    (Exp.expE T512 .nearest (mul64M .nearest XX.1 (f64w Mathri.Erfc.wHalf))) with hpd
-  set e := Exp.expE T512 .nearest (mul64M .nearest XX.1 (f64w Mathri.Erfc.wHalf)) with hed
+  exact ⟨_, _, G * R * V, V, rfl, f2, Ef, hGRV, hV0, hval, e2, Ee⟩
+
+/-- **The big path**, for `7/16 ≤ x < 26.75`: within `46·2^-54` of `erfi x`, relatively, or `+∞` when
+a value that close to `erfi x` exceeds the largest finite one. -/
+private theorem bigK_spec (fm : Bool) {x : Binary64} (hx : Fin64 x)
+    (hlo : w716 ≤ ExecFloat.Binary.toNatBits x) (hhi : ExecFloat.Binary.toNatBits x < wTop64)
+    (h1 : 7 / 16 ≤ val x) (h2 : val x < 107 / 4) :
+    (Fin64 (bigK fm T512 words .nearest (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x))) ∧
+      |val (bigK fm T512 words .nearest (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x))) -
+        erfi (val x)| ≤ 46 / 2 ^ 54 * erfi (val x) + 2 * η) ∨
+    (bigK fm T512 words .nearest (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x)) =
+      ExecFloat.Binary.ofNatBits 0x7ff0000000000000 ∧
+      max64 < erfi (val x) + (46 / 2 ^ 54 * erfi (val x) + 2 * η)) := by
+  obtain ⟨p, e, A, V, hk, f2, Ef, hA0, hV0, hval, e2, Ee⟩ := bigK_pre fm .nearest hx hlo hhi h1 h2
+  have hF0 : 0 < erfi (val x) := by rw [← hval]; exact mul_pos hA0 hV0
+  rw [hk]
   have fin : ∀ {y : ℝ}, |y - val p * val e| ≤ 2 * u * |val p * val e| + 2 * η →
       |y - erfi (val x)| ≤ 46 / 2 ^ 54 * erfi (val x) + 2 * η := by
     intro y hy
     have h := Mathri.Special.Gelu.F64.mul_real (k1 := 16 + 6 + 9 / 2 + 5 + 9 / 2) (k2 := 5)
-      (A := G * R * V) (B := V) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by rw [abs_of_pos hGRV]; exact e2) (by rw [abs_of_pos hV0]; exact Ee) hy
+      (A := A) (B := V) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by rw [abs_of_pos hA0]; exact e2) (by rw [abs_of_pos hV0]; exact Ee) hy
     rw [hval, abs_of_pos hF0] at h
     refine h.trans ?_
     have := mul_le_mul_of_nonneg_right (by norm_num :
@@ -353,7 +363,7 @@ private theorem bigK_spec {x : Binary64} (hx : Fin64 x)
     linarith only [this]
   have hpos : 0 < val p * val e := by
     refine mul_pos ?_ ?_
-    · linarith only [(abs_le.1 e2).1, hGRV]
+    · linarith only [(abs_le.1 e2).1, hA0]
     · linarith only [(abs_le.1 Ee).1, hV0]
   rcases mul_ovf f2 Ef hpos with ⟨yf, yv⟩ | ⟨yi, yb⟩
   · refine Or.inl ⟨yf, fin ?_⟩
@@ -381,10 +391,10 @@ theorem erfi_odd_abs (x : ℝ) : |erfi x| = erfi |x| := by
   · rw [abs_of_nonpos h, erfi_neg, abs_of_nonpos (erfi_zero ▸ erfi_mono.monotone h)]
 
 /-- **The small path**, for `0 < |x| < 7/16`. -/
-private theorem small_spec (m : Mode) {x : Binary64} (hx : Fin64 x) (h0 : val x ≠ 0)
+theorem small_spec (fm : Bool) (m : Mode) {x : Binary64} (hx : Fin64 x) (h0 : val x ≠ 0)
     (h1 : |val x| < 7 / 16) :
-    Fin64 (mul64M m x (hornerM m (mul64M m x x) smallQ)) ∧
-      |val (mul64M m x (hornerM m (mul64M m x x) smallQ)) - erfi (val x)| ≤
+    Fin64 (mul64M m x (hornerC fm m (mul64M m x x) smallQ)) ∧
+      |val (mul64M m x (hornerC fm m (mul64M m x x) smallQ)) - erfi (val x)| ≤
         62 / 2 ^ 54 * |erfi (val x)| + 2 * η := by
   have hu : u = 1 / 2 ^ 53 := by norm_num [u]
   have hη : 2 * η ≤ 1 / 2 ^ 70 := by norm_num [η]
@@ -407,7 +417,7 @@ private theorem small_spec (m : Mode) {x : Binary64} (hx : Fin64 x) (h0 : val x 
   obtain ⟨z1, z2⟩ := abs_le.1 ze
   have hzr : |val (ExecFloat.Binary.mul x x m)| ≤ 49 / 256 := by
     rw [abs_le]; exact ⟨by linarith only [z1, hv0, hvv, hη], hz1⟩
-  obtain ⟨hf, h100, E₁, E₂, he, hst, hE⟩ := smallOK_split F32.Cert.small m zf hzr ha0.le h1.le
+  obtain ⟨hf, h100, E₁, E₂, he, hst, hE⟩ := smallOK_split (hornerC_err fm) F32.Cert.small m zf hzr ha0.le h1.le
   have hlip := pv_lip (smallQ.map dq) (r := 49 / 256) (t := |v| ^ 2) (by push_cast; exact hzr) (by
     rw [abs_pow, abs_abs, sq, abs_mul_abs_self]; push_cast; exact hvv)
   have hL := (Rat.cast_le (K := ℝ)).2 small_lip
@@ -415,7 +425,7 @@ private theorem small_spec (m : Mode) {x : Binary64} (hx : Fin64 x) (h0 : val x 
   have hlip' := hlip.trans (mul_le_mul_of_nonneg_right hL (abs_nonneg _))
   rw [Rat.cast_one, one_mul] at hlip'
   rw [sq_abs, sq] at hst
-  set H := hornerM m (ExecFloat.Binary.mul x x m) smallQ with hH
+  set H := hornerC fm m (ExecFloat.Binary.mul x x m) smallQ with hH
   set p₁ := pv (smallQ.map dq) (val (ExecFloat.Binary.mul x x m))
   set p₂ := pv (smallQ.map dq) (v * v)
   have hle := le_erfi ha0.le
@@ -468,7 +478,7 @@ theorem erfi_top64 {x : ℝ} (hx : 107 / 4 ≤ x) : 2 ^ 1024 ≤ erfi x := by
   refine le_trans ?_ (erfi_mono.monotone hx)
   obtain ⟨-, -, -, hok⟩ := cell_at (k := 420) (by norm_num)
   obtain ⟨hf, hv⟩ := of_decodes (w := 0x3fa0000000000000) (q := 1 / 32) (by decide +kernel)
-  obtain ⟨-, -, h64⟩ := ICell.ok_spec hok (G := fun h => g (ctr 427 + h)) (chain60 (by norm_num))
+  obtain ⟨-, -, h64⟩ := ICell.ok_spec Mathri.Erf.hornerM_HornerErr hok (G := fun h => g (ctr 427 + h)) (chain60 (by norm_num))
     .nearest hf (by rw [hv]; norm_num)
   have e : ((ctr 427 : ℚ) : ℝ) + val (ExecFloat.Binary.ofNatBits 0x3fa0000000000000 : Binary64) =
       107 / 4 := by rw [hv]; unfold ctr; norm_num
@@ -483,7 +493,7 @@ theorem erfi_top64 {x : ℝ} (hx : 107 / 4 ≤ x) : 2 ^ 1024 ≤ erfi x := by
 
 /-! ## The shell -/
 
-private theorem close_inf {r : ℝ} (h : max64 < |r| + (62 / 2 ^ 54 * |r| + 2 * η)) :
+theorem close_inf {r : ℝ} (h : max64 < |r| + (62 / 2 ^ 54 * |r| + 2 * η)) :
     max64 < |r| + 2 ^ (5 : ℤ) * ulp r := by
   have h1 := ulp_ge r
   have h2 := ulp64_ge_min r
@@ -495,21 +505,21 @@ private theorem close_inf {r : ℝ} (h : max64 < |r| + (62 / 2 ^ 54 * |r| + 2 * 
   generalize (2 : ℝ) ^ (-1074 : ℤ) = t at h h2
   linarith only [h, h1, h2]
 
-private theorem infOf_pos {r : ℝ} (h : 0 < r) :
+theorem infOf_pos {r : ℝ} (h : 0 < r) :
     infOf64 r = ExecFloat.Binary.ofNatBits 0x7ff0000000000000 := by
   unfold infOf64; rw [ite_eq_right (not_lt.2 h.le)]
 
-private theorem infOf_neg {r : ℝ} (h : r < 0) :
+theorem infOf_neg {r : ℝ} (h : r < 0) :
     infOf64 r = ExecFloat.Binary.ofNatBits 0xfff0000000000000 := by
   unfold infOf64; rw [ite_eq_left h]
 
-private theorem neg_inf : -(ExecFloat.Binary.ofNatBits 0x7ff0000000000000 : Binary64) =
+theorem neg_inf : -(ExecFloat.Binary.ofNatBits 0x7ff0000000000000 : Binary64) =
     ExecFloat.Binary.ofNatBits 0xfff0000000000000 := by decide +kernel
 
 set_option maxHeartbeats 1000000 in
 /-- **Every finite nonzero input**. -/
-private theorem erfiD_fin {x : Binary64} (hx : Fin64 x) (h0 : val x ≠ 0) :
-    Close64 (erfiD T512 smallQ words .nearest x) (erfi (val x)) 5 := by
+private theorem erfiD_fin (fm : Bool) {x : Binary64} (hx : Fin64 x) (h0 : val x ≠ 0) :
+    Close64 (erfiD fm T512 smallQ words .nearest x) (erfi (val x)) 5 := by
   have hw := toNatBits_lt64 x
   have hlt := sp64_fin_lt hx
   have hax : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64).toNat =
@@ -551,17 +561,17 @@ private theorem erfiD_fin {x : Binary64} (hx : Fin64 x) (h0 : val x ≠ 0) :
   rw [hax, hux, k1, k2, k4, k5]
   by_cases h1 : ExecFloat.Binary.toNatBits x % 2 ^ 63 < w716
   · rw [ite_eq_left h1]
-    obtain ⟨f, e⟩ := small_spec .nearest hx h0 (c1.1 h1)
+    obtain ⟨f, e⟩ := small_spec fm .nearest hx h0 (c1.1 h1)
     exact Or.inl ⟨f, Mathri.Special.Gelu.F64.to_ulp e⟩
   rw [ite_eq_right h1]
   have g1 := ge_of c1.2.1 c1.2.2 (not_lt.1 h1)
   by_cases h2 : ExecFloat.Binary.toNatBits x % 2 ^ 63 < wTop64
   · rw [ite_eq_left h2, haw]
     have g2 := c2.1 h2
-    have hb := bigK_spec (abs_fin hx) (by rw [toNatBits_abs64]; exact not_lt.1 h1)
+    have hb := bigK_spec fm (abs_fin hx) (by rw [toNatBits_abs64]; exact not_lt.1 h1)
       (by rw [toNatBits_abs64]; exact h2) (by rw [val_abs hx]; exact g1) (by rw [val_abs hx]; exact g2)
     rw [val_abs hx, ← erfi_odd_abs] at hb
-    set K := bigK T512 words .nearest
+    set K := bigK fm T512 words .nearest
       (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (ExecFloat.Binary.abs x)))
     have h46 : 46 / 2 ^ 54 * |erfi (val x)| + 2 * η ≤ 62 / 2 ^ 54 * |erfi (val x)| + 2 * η := by
       have := mul_le_mul_of_nonneg_right (by norm_num : (46 / 2 ^ 54 : ℝ) ≤ 62 / 2 ^ 54)
@@ -599,22 +609,24 @@ private theorem erfiD_fin {x : Binary64} (hx : Fin64 x) (h0 : val x ≠ 0) :
 
 set_option maxRecDepth 100000 in
 /-- `±0` give `±0`. -/
-private theorem zeros :
-    mul64M .nearest (ExecFloat.Binary.ofNatBits 0) (hornerM .nearest (mul64M .nearest
+private theorem zeros (fm : Bool) :
+    mul64M .nearest (ExecFloat.Binary.ofNatBits 0) (hornerC fm .nearest (mul64M .nearest
       (ExecFloat.Binary.ofNatBits 0) (ExecFloat.Binary.ofNatBits 0)) smallQ) =
         ExecFloat.Binary.ofNatBits 0 ∧
-    mul64M .nearest (ExecFloat.Binary.ofNatBits 0x8000000000000000) (hornerM .nearest (mul64M .nearest
+    mul64M .nearest (ExecFloat.Binary.ofNatBits 0x8000000000000000) (hornerC fm .nearest (mul64M .nearest
       (ExecFloat.Binary.ofNatBits 0x8000000000000000)
       (ExecFloat.Binary.ofNatBits 0x8000000000000000)) smallQ) =
         ExecFloat.Binary.ofNatBits 0x8000000000000000 := by
-  constructor <;> float_decide [mul64M, add64M, f64w, hornerM, smallQ]
+  cases fm
+  · constructor <;> float_decide [mul64M, add64M, f64w, hornerC, hornerM, smallQ]
+  · constructor <;> float_decide [mul64M, add64M, f64w, hornerC, Mathri.Exp10m1.hornerFM, fma64M, smallQ]
 
 /-- **`mathri_erfi_p5`'s model** keeps the promise. -/
-theorem erfiD_spec : ErfiSpec64 (erfiD T512 smallQ words .nearest) 5 := by
+theorem erfiD_spec (fm : Bool) : ErfiSpec64 (erfiD fm T512 smallQ words .nearest) 5 := by
   have k1 : (BitVec.ofNat 64 w716).toNat = 0x3fdc000000000000 := by decide
   have k2 : (BitVec.ofNat 64 wTop64).toNat = 0x403ac00000000000 := by decide
   have k5 : (0x7ff0000000000000#64).toNat = 0x7ff0000000000000 := rfl
-  refine ⟨fun x hx h0 => erfiD_fin hx h0, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
+  refine ⟨fun x hx h0 => erfiD_fin fm hx h0, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
   · have hax : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64).toNat =
         ExecFloat.Binary.toNatBits x % 2 ^ 63 := sp64_absW x
     have hw := sp64_nan_word hx
@@ -622,8 +634,8 @@ theorem erfiD_spec : ErfiSpec64 (erfiD T512 smallQ words .nearest) 5 := by
     dsimp only
     rw [hax, k1, k2, k5, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
     decide
-  · unfold erfiD; simp +decide only
-  · unfold erfiD; simp +decide only
+  · unfold erfiD; cases fm <;> simp +decide only
+  · unfold erfiD; cases fm <;> simp +decide only
   · have hz := sp64_zero hx h0
     have hw := toNatBits_lt64 x
     have hax : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64).toNat =
@@ -634,7 +646,7 @@ theorem erfiD_spec : ErfiSpec64 (erfiD T512 smallQ words .nearest) 5 := by
     have : ExecFloat.Binary.toNatBits x = 0 ∨ ExecFloat.Binary.toNatBits x = 0x8000000000000000 := by
       omega
     rcases this with h | h
-    · rw [← ExecFloat.Binary.ofNatBits_toNatBits x, h]; exact zeros.1
-    · rw [← ExecFloat.Binary.ofNatBits_toNatBits x, h]; exact zeros.2
+    · rw [← ExecFloat.Binary.ofNatBits_toNatBits x, h]; exact (zeros fm).1
+    · rw [← ExecFloat.Binary.ofNatBits_toNatBits x, h]; exact (zeros fm).2
 
 end Mathri.Special.Erfi.F64

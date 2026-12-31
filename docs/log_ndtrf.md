@@ -33,7 +33,7 @@ On `a = |x|`, in binary64, rounded once to binary32 (`Mathri/Special/LogNdtr/F32
     x ≤ -30:              u = 1/(a·a),  q = (C'/a)·(1 - u·(1 - 3u))   C' ≈ 1/√(2π)
                           y = log q - (a·a)/2
 
-`erfc`, `log1p` and `log` are the bodies of `mathri_erfc_p0`, `mathri_log1p_p0` and `mathri_log_p1` in their FMA-free versions, called as functions; the proof uses only their promises. The program has no FMA: the same code serves both ladders. The last input in range, whose result rounds to the largest finite binary32, and the overflow have branches of their own.
+`erfc`, `log1p` and `log` are the bodies of `mathri_erfc_p0`, `mathri_log1p_p0` and `mathri_log_p1` (the last two with FMA or without), called as functions; the proof uses only their promises. These calls are the only difference between the two ladders. The last input in range, whose result rounds to the largest finite binary32, and the overflow have branches of their own.
 
 ## The proof
 

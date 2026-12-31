@@ -95,42 +95,42 @@ def tailIR (E : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .mul64 (call1 "log_ndtrf_erfc_frame" E (.mul64 (v# 0) (.f64 wC))) (.f64 wHalf)
 
 /-- `farM`, on `[za, …]`. -/
-def farIR (L : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+def farIR (L : Fn1D) (sfx : String) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- s: [s, za, …]
   .let_ "s" (.mul64 (v# 0) (v# 0)) <|
   -- v: [v, s, za, …]
   .let_ "v" (.div64 (.f64 wOne) (v# 0)) <|
   -- g: [g, v, s, za, …]
   .let_ "g" (.sub64 (.f64 wOne) (.mul64 (v# 0) (.sub64 (.f64 wOne) (.mul64 (v# 0) (.f64 wThree))))) <|
-  .sub64 (call1 "log_ndtrf_log_frame" L (.mul64 (.div64 (.f64 wC') (v# 3)) (v# 0)))
+  .sub64 (call1 ("log_ndtrf_log_frame" ++ sfx) L (.mul64 (.div64 (.f64 wC') (v# 3)) (v# 0)))
     (.mul64 (v# 2) (.f64 wHalf))
 
-/-- The binary64 value, in the context `[ux, …]`. -/
-def valIR (E L1 L : Fn1D) {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
+/-- The binary64 value, in the context `[ux, …]`; `sfx` ends the names of the C functions of `L1` and `L`. -/
+def valIR (E L1 L : Fn1D) (sfx : String) {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
   -- ax: [ax, ux, …]
   .let_ "ax" (.and (v# 0) (.word 0x7fffffff#32)) <|
   -- za: [za, ax, ux, …]
   .let_ "za" (.ext (.ofBits (v# 0))) <|
   .ite (.ult (v# 2) (.word 0x80000000#32))
     (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wTop)))
-      (call1 "log_ndtrf_log1p_frame" L1 (.neg64 (tailIR E))) (.opq64 (.f64 wNTiny)))
-    (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wFar))) (call1 "log_ndtrf_log_frame" L (tailIR E))
-      (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wEnd))) (farIR L)
+      (call1 ("log_ndtrf_log1p_frame" ++ sfx) L1 (.neg64 (tailIR E))) (.opq64 (.f64 wNTiny)))
+    (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wFar))) (call1 ("log_ndtrf_log_frame" ++ sfx) L (tailIR E))
+      (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wEnd))) (farIR L sfx)
         (.opq64 (.ite (.eq (v# 1) (.word (BitVec.ofNat 32 wEnd))) (.f64 wNMax) (.f64 wNBig)))))
 
 /-- The program. -/
-def lnFn (E L1 L : Fn1D) (name : String) : Fn1 := ⟨name,
+def lnFn (E L1 L : Fn1D) (name : String) (sfx : String := "") : Fn1 := ⟨name,
   .let_ "" (.bits (v# 0))
   (.ite (.ult (.and (v# 0) (.word 0x7fffffff#32)) (.word 0x7f800000#32))
-    (.rnd (valIR E L1 L))
+    (.rnd (valIR E L1 L sfx))
     (.ite (.eq (v# 0) (.word 0x7f800000#32))
       (.ofBits (.word 0x00000000#32))
       (.ite (.eq (v# 0) (.word 0xff800000#32)) (.ofBits (.word 0xff800000#32))
         (.ofBits (.word 0x7fc00000#32)))))⟩
 
 /-- **The program is the model.** -/
-theorem lnFn_run (E L1 L : Fn1D) (name : String) (x : Binary32) :
-    (lnFn E L1 L name).run x = lnF E.run L1.run L.run x := by
+theorem lnFn_run (E L1 L : Fn1D) (name sfx : String) (x : Binary32) :
+    (lnFn E L1 L name sfx).run x = lnF E.run L1.run L.run x := by
   rw [← Fn1.runM_nearest]
   unfold lnFn Fn1.runM lnF valF valIR
   simp only [Exp.evalM, Env.get, decide_eq_true_eq, call1_evalM, tailIR, farIR, tailM, farM, f64w]

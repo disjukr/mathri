@@ -266,10 +266,10 @@ private theorem cell_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h1 : 7 / 8 �
 
 set_option maxHeartbeats 1000000 in
 /-- **The big path**: `bigV ≈ 2s·Φ(-a)`, for `7/8 ≤ a < 38.5`. -/
-private theorem bigV_spec (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64 a)
+private theorem bigV_spec (fm : Bool) (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64 a)
     (h1 : 7 / 8 ≤ val a) (h2 : val a < 77 / 2) (hs1 : 1 / 4 ≤ |val s|) (hs2 : |val s| ≤ 20) :
-    Fin64 (bigV T512 Mathri.Erfc.F64.Data.words m s a) ∧
-      |val (bigV T512 Mathri.Erfc.F64.Data.words m s a) - 2 * val s * ncdf (-val a)| ≤
+    Fin64 (bigV fm T512 Mathri.Erfc.F64.Data.words m s a) ∧
+      |val (bigV fm T512 Mathri.Erfc.F64.Data.words m s a) - 2 * val s * ncdf (-val a)| ≤
         46 / 2 ^ 54 * |2 * val s * ncdf (-val a)| + 2 * η := by
   obtain ⟨-, ⟨hf, hv⟩, -, -⟩ := consts
   have ha0 : 0 < val a := by linarith only [h1]
@@ -299,7 +299,7 @@ private theorem bigV_spec (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64
   have hη : 2 * η ≤ 1 / 2 ^ 70 := by norm_num [η]
   -- `E`
   have hXhu : val XX.1 ≤ 372 := by linarith only [u2, l1, hy2, hy0]
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK m (neg_fin hhf) (by
+  obtain ⟨Ef, Ee, -⟩ := Exp.expC_spec fm tab512OK m (neg_fin hhf) (by
     rw [val_neg hhf, abs_neg, abs_of_pos (by linarith only [hh0])]; linarith only [hXhu])
   rw [val_neg hhf] at Ee
   have hE0 := Real.exp_pos (-val XX.1)
@@ -314,7 +314,7 @@ private theorem bigV_spec (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64
   have hqa : |val q| ≤ 2 := by
     have := abs_sub_abs_le_abs_sub (val q) (val XX.2 + val XX.2)
     linarith only [this, qe, hl1, hη]
-  obtain ⟨Ff, Fe, -⟩ := Exp.expE_spec tab512OK m (neg_fin qf) (by
+  obtain ⟨Ff, Fe, -⟩ := Exp.expC_spec fm tab512OK m (neg_fin qf) (by
     rw [val_neg qf, abs_neg]; linarith only [hqa])
   rw [val_neg qf] at Fe
   set r := 2 * Y - 2 * val XX.1 with hr
@@ -338,9 +338,9 @@ private theorem bigV_spec (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64
     linarith only [(abs_le.1 this).2, hrs]
   have hRl : 1 / 2 ≤ R := by
     have := Real.add_one_le_exp (-r); linarith only [this, rs2]
-  have Fe' : |val (Exp.expE T512 m (-q)) - R| ≤ 6 / 2 ^ 54 * |R| := by
+  have Fe' : |val (Exp.expC fm T512 m (-q)) - R| ≤ 6 / 2 ^ 54 * |R| := by
     rw [abs_of_pos hR0]
-    have h3 := abs_sub_le (val (Exp.expE T512 m (-q))) (Real.exp (-val q)) R
+    have h3 := abs_sub_le (val (Exp.expC fm T512 m (-q))) (Real.exp (-val q)) R
     have h4 := (abs_le.1 hEF).2
     linarith only [h3, h4, hEF, Fe, hR0]
   -- the cells
@@ -373,7 +373,7 @@ private theorem bigV_spec (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64
   obtain ⟨f2, e2⟩ := mul_step m f1 Ff (by norm_num) (by norm_num) (by norm_num) (by norm_num) e1 Fe'
     (by rw [abs_mul, hXa]; linarith only [z1']) (by rw [hRa]; exact hR2) (by
       rw [abs_mul, abs_mul, hXa, hRa]; exact le_trans (by norm_num) z2)
-  have Ee' : |val (Exp.expE T512 m (-XX.1)) - V| ≤ 5 / 2 ^ 54 * |V| := by rw [hVa]; exact Ee
+  have Ee' : |val (Exp.expC fm T512 m (-XX.1)) - V| ≤ 5 / 2 ^ 54 * |V| := by rw [hVa]; exact Ee
   obtain ⟨f3, e3⟩ := mul_step m f2 Ef (by norm_num) (by norm_num) (by norm_num) (by norm_num) e2 Ee'
     (by rw [abs_mul, abs_mul, hXa, hRa]; linarith only [z2'])
     (by rw [hVa]; linarith only [hE1]) (by
@@ -397,10 +397,10 @@ private theorem bigV_spec (m : Mode) {s a : Binary64} (fs : Fin64 s) (fa : Fin64
 
 set_option maxHeartbeats 1000000 in
 /-- **`geluf`'s kernel on a binary64** `2^-55 ≤ a < 7/8`. -/
-private theorem smallK_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ^ 55 ≤ val a)
+private theorem smallK_spec (fm : Bool) (m : Mode) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ^ 55 ≤ val a)
     (h1 : val a < 7 / 8) :
-    Fin64 (geluK T512 F32.Data.words m a) ∧
-      |val (geluK T512 F32.Data.words m a) - ncdf (-val a)| ≤ 44 / 2 ^ 54 * |ncdf (-val a)| := by
+    Fin64 (geluKC fm T512 F32.Data.words m a) ∧
+      |val (geluKC fm T512 F32.Data.words m a) - ncdf (-val a)| ≤ 44 / 2 ^ 54 * |ncdf (-val a)| := by
   obtain ⟨-, ⟨hf, hv⟩, -, ⟨rf, rv⟩⟩ := consts
   have ha0 : 0 < val a := lt_of_lt_of_le (by positivity) h0
   have hu : u = 1 / 2 ^ 53 := by norm_num [u]
@@ -423,7 +423,7 @@ private theorem smallK_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2
   set q := ExecFloat.Binary.mul (ExecFloat.Binary.mul a (f64w wHalf) m) a m with hq
   have hqr : |val q - val a * (1 / 2) * val a| ≤ 2 / 2 ^ 54 := by linarith only [qe, haa, hη]
   obtain ⟨q1, q2⟩ := abs_le.1 hqr
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK m (neg_fin qf) (by
+  obtain ⟨Ef, Ee, -⟩ := Exp.expC_spec fm tab512OK m (neg_fin qf) (by
     rw [val_neg qf, abs_neg, abs_lt]; constructor <;> linarith only [q1, q2, haa, haa0])
   rw [val_neg qf] at Ee
   have hEF := exp_near (by norm_num) hqr
@@ -433,9 +433,9 @@ private theorem smallK_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2
   have hVl : 1 / 2 ≤ V := by
     have := Real.add_one_le_exp (-(val a * (1 / 2) * val a)); linarith only [this, haa]
   have hVa : |V| = V := abs_of_pos hV0
-  have Ee' : |val (Exp.expE T512 m (-q)) - V| ≤ 10 / 2 ^ 54 * |V| := by
+  have Ee' : |val (Exp.expC fm T512 m (-q)) - V| ≤ 10 / 2 ^ 54 * |V| := by
     rw [hVa]
-    have h3 := abs_sub_le (val (Exp.expE T512 m (-q))) (Real.exp (-val q)) V
+    have h3 := abs_sub_le (val (Exp.expC fm T512 m (-q))) (Real.exp (-val q)) V
     linarith only [h3, (abs_le.1 hEF).2, hEF, Ee, hV0]
   -- the polynomial
   obtain ⟨tf, te⟩ := mulM_err (m := m) fa rf (le_big (by
@@ -447,7 +447,7 @@ private theorem smallK_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2
   have hs1 : (1 : ℝ) < √2 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
   have hT1 : val a / √2 ≤ val a := div_le_self ha0.le hs1.le
   obtain ⟨t1, t2⟩ := abs_le.1 ht
-  obtain ⟨Pf, Pe, -⟩ := poly_spec m tf (by linarith only [t1, hT0])
+  obtain ⟨Pf, Pe, -⟩ := poly_specG (hornerC_err fm) m tf (by linarith only [t1, hT0])
     (by linarith only [t2, hT1, h1])
   have hrel := erfcx_rel hT0 (by norm_num) (by norm_num) ht
   set X := erfcx (val a / √2) with hX
@@ -469,9 +469,9 @@ private theorem smallK_spec (m : Mode) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2
     (mul_le_mul_of_nonneg_right (by norm_num :
       (13 / 2 ^ 55 * (1 + 2 * (13 / 2 ^ 55)) : ℝ) ≤ 7 / 2 ^ 54) hX0.le)
   set t := ExecFloat.Binary.mul a (f64w wRS2) m with htd
-  have Pe' : |val (geluP m F32.Data.words t (cellIdx m t)) - X| ≤ 25 / 2 ^ 54 * |X| := by
+  have Pe' : |val (geluPG (hornerC fm) m F32.Data.words t (cellIdx m t)) - X| ≤ 25 / 2 ^ 54 * |X| := by
     rw [hXa]
-    have h3 := abs_sub_le (val (geluP m F32.Data.words t (cellIdx m t))) (erfcx (val t)) X
+    have h3 := abs_sub_le (val (geluPG (hornerC fm) m F32.Data.words t (cellIdx m t))) (erfcx (val t)) X
     linarith only [h3, Pe, hrel', (abs_le.1 hrel').2, hX0]
   have z1 : 1 / 2000 ≤ V * X := by
     have := mul_le_mul hVl hXl (by norm_num) hV0.le; linarith only [this]
@@ -584,9 +584,9 @@ private theorem abs_bits {x : Binary64} (hx : Fin64 x) :
 
 set_option maxHeartbeats 1000000 in
 /-- **Every finite input**: within `2^5` ulp of `gelu x`, in the mode `m`. -/
-theorem geluD_fin (m : Mode) {x : Binary64} (hx : Fin64 x) :
-    Fin64 (geluD T512 F32.Data.words Mathri.Erfc.F64.Data.words m x) ∧
-      |val (geluD T512 F32.Data.words Mathri.Erfc.F64.Data.words m x) - gelu (val x)| ≤
+theorem geluD_fin (fm : Bool) (m : Mode) {x : Binary64} (hx : Fin64 x) :
+    Fin64 (geluD fm T512 F32.Data.words Mathri.Erfc.F64.Data.words m x) ∧
+      |val (geluD fm T512 F32.Data.words Mathri.Erfc.F64.Data.words m x) - gelu (val x)| ≤
         2 ^ (5 : ℤ) * ulp (gelu (val x)) := by
   obtain ⟨-, ⟨hf, hv⟩, -, -⟩ := consts
   obtain ⟨af, av⟩ := abs_bits hx
@@ -634,7 +634,7 @@ theorem geluD_fin (m : Mode) {x : Binary64} (hx : Fin64 x) :
   by_cases h2 : ExecFloat.Binary.toNatBits x % 2 ^ 63 < wMid
   · rw [ite_eq_left h2]
     have g2 := c2.1 h2
-    obtain ⟨kf, ke⟩ := smallK_spec m af (by rw [av]; exact g1) (by rw [av]; exact g2)
+    obtain ⟨kf, ke⟩ := smallK_spec fm m af (by rw [av]; exact g1) (by rw [av]; exact g2)
     rw [av] at ke
     by_cases hs : ExecFloat.Binary.toNatBits x < 2 ^ 63
     · rw [ite_eq_left hs]
@@ -666,7 +666,7 @@ theorem geluD_fin (m : Mode) {x : Binary64} (hx : Fin64 x) :
     by_cases hs : ExecFloat.Binary.toNatBits x < 2 ^ 63
     · rw [ite_eq_left hs]
       have hp := hpos hs
-      obtain ⟨vf, ve⟩ := bigV_spec m hf af (by rw [av]; exact g2) (by rw [av]; exact g3)
+      obtain ⟨vf, ve⟩ := bigV_spec fm m hf af (by rw [av]; exact g2) (by rw [av]; exact g3)
         (by rw [hv]; norm_num) (by rw [hv]; norm_num)
       rw [av, hv, abs_of_pos hp, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul] at ve
       rw [abs_of_pos hp] at g3
@@ -685,7 +685,7 @@ theorem geluD_fin (m : Mode) {x : Binary64} (hx : Fin64 x) :
       rw [hv] at yv
       have hya : |val (ExecFloat.Binary.mul x (f64w wHalf) m)| = |val x| * (1 / 2) := by
         rw [yv, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      obtain ⟨vf, ve⟩ := bigV_spec m yf af (by rw [av]; exact g2) (by rw [av]; exact g3)
+      obtain ⟨vf, ve⟩ := bigV_spec fm m yf af (by rw [av]; exact g2) (by rw [av]; exact g3)
         (by rw [hya]; linarith only [g2]) (by rw [hya]; linarith only [g3])
       rw [av, yv, abs_of_neg hn, neg_neg, show 2 * (val x * (1 / 2)) = val x by ring] at ve
       refine ⟨vf, to_ulp (ve.trans ?_)⟩
@@ -739,13 +739,13 @@ private theorem zero_half :
   constructor <;> float_decide [mul64M, f64w, wHalf]
 
 /-- **`mathri_gelu_p5` keeps its promise.** -/
-theorem geluD_spec :
-    GeluSpec64 (geluD T512 F32.Data.words Mathri.Erfc.F64.Data.words .nearest) 5 := by
+theorem geluD_spec (fm : Bool) :
+    GeluSpec64 (geluD fm T512 F32.Data.words Mathri.Erfc.F64.Data.words .nearest) 5 := by
   have k1 : (BitVec.ofNat 64 wLo).toNat = 0x3c80000000000000 := by decide
   have k2 : (BitVec.ofNat 64 wMid).toNat = 0x3fec000000000000 := by decide
   have k3 : (BitVec.ofNat 64 wEnd).toNat = 0x4043400000000000 := by decide
   have k5 : (0x7ff0000000000000#64).toNat = 0x7ff0000000000000 := rfl
-  refine ⟨fun x hx => geluD_fin .nearest hx, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
+  refine ⟨fun x hx => geluD_fin fm .nearest hx, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
   · have hax : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64).toNat =
         ExecFloat.Binary.toNatBits x % 2 ^ 63 := sp64_absW x
     have hw := sp64_nan_word hx
@@ -754,8 +754,8 @@ theorem geluD_spec :
     rw [hax, k1, k2, k3, k5, ite_eq_right (by omega), ite_eq_right (by omega),
       ite_eq_right (by omega), ite_eq_left (by omega)]
     decide
-  · unfold geluD; simp +decide only
-  · unfold geluD; simp +decide only
+  · unfold geluD; cases fm <;> simp +decide only
+  · unfold geluD; cases fm <;> simp +decide only
   · have hz := sp64_zero hx h0
     have hw := toNatBits_lt64 x
     have hax : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64).toNat =

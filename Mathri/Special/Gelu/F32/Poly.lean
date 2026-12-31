@@ -4,11 +4,13 @@ The polynomials of the binary32 `gelu` kernel against `erfcx`: the cells of `erf
 cell's index comes from a rounded sum and the argument may lie just outside. `cellOK_spec`: on
 `|h| ≤ 1/32 + 2^-20`, in any mode, Horner's scheme is within `2^-50·erfcx(c + h)` of `erfcx(c + h)`,
 which is at least `1/64`, from `Mathri.Real.abs_sub_erfcx_le_cellErr` and
-`Mathri.Exp10m1.hornerM_err`.
+`Mathri.Exp10m1.hornerM_err`; with FMA or without, for any scheme with the promise
+`Mathri.Erf.HornerErr`.
 -/
 module
 
 public import Mathri.Erfc.F32.Poly
+public import Mathri.Erf.F32.Poly
 
 @[expose] public section
 
@@ -17,7 +19,8 @@ namespace Mathri.Special.Gelu
 open Mathri.Real Mathri.F64 FloatLib.Floats FloatLib.Numerics
 open Mathri.Erf (dq isFinW forall₂_dq hornerR_eq_pv)
 open Mathri.Erfc (XCell erfcxB erfcxB_pos)
-open Mathri.Exp10m1 (hornerM hornerR hornerE hornerM_err)
+open Mathri.Exp10m1 (hornerM hornerR hornerE)
+open Mathri.Erf (HornerErr)
 
 /-- The radius of the check. -/
 def gR : ℚ := 1 / 32 + 1 / 2 ^ 20
@@ -41,11 +44,11 @@ theorem cellOK_center {e : XCell} (hok : cellOK e = true) : isFinW e.c = true :=
   simp only [cellOK, Bool.and_eq_true] at hok
   exact hok.1.1.1.1.1.1.1.1.1
 
-/-- **A cell.** -/
-theorem cellOK_spec {e : XCell} (hok : cellOK e = true) (m : IR.Mode) {h : Binary64}
+/-- **A cell**, for any Horner scheme with the promise `HornerErr`. -/
+theorem cellOK_spec {HM : IR.Mode → Binary64 → List Nat → Binary64} (hHM : HornerErr HM) {e : XCell} (hok : cellOK e = true) (m : IR.Mode) {h : Binary64}
     (hh : Fin64 h) (hr' : |val h| ≤ (gR : ℝ)) :
-    Fin64 (hornerM m h e.ws) ∧
-      |val (hornerM m h e.ws) - erfcx (dq e.c + val h)| ≤ 1 / 2 ^ 50 * erfcx (dq e.c + val h) ∧
+    Fin64 (HM m h e.ws) ∧
+      |val (HM m h e.ws) - erfcx (dq e.c + val h)| ≤ 1 / 2 ^ 50 * erfcx (dq e.c + val h) ∧
       1 / 64 ≤ erfcx (dq e.c + val h) := by
   simp only [cellOK, Bool.and_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨_, hfin⟩, hne⟩, h8⟩, hM⟩, hm⟩, hU⟩, hV⟩, hb⟩, h64⟩ := hok
@@ -54,7 +57,7 @@ theorem cellOK_spec {e : XCell} (hok : cellOK e = true) (m : IR.Mode) {h : Binar
   have h8' : ∀ c ∈ e.ws.map dq, |c| ≤ 8 := by
     intro c hc; exact of_decide_eq_true (List.all_eq_true.1 h8 c hc)
   have hne' : e.ws.map dq ≠ [] := by simpa using hne
-  obtain ⟨hf, he⟩ := hornerM_err m (R := gR) hg0 (by unfold gR; norm_num) hh
+  obtain ⟨hf, he⟩ := hHM m (R := gR) hg0 (by unfold gR; norm_num) hh
     hr' (forall₂_dq hfin) h8' hne'
   have hc := abs_sub_erfcx_le_cellErr (c := dq e.c) (r := gR) (P := e.ws.map dq) (n := e.n)
     (K := e.K) hM hm hU hV (h := val h) hr'
@@ -88,7 +91,7 @@ theorem cellOK_spec {e : XCell} (hok : cellOK e = true) (m : IR.Mode) {h : Binar
   have hB' : (erfcxB : ℝ) = 1 / 2 ^ 50 := by unfold erfcxB; push_cast; ring
   refine ⟨hf, ?_, h64'.trans hlo⟩
   rw [← hB']
-  have h1 := abs_sub_le (val (hornerM m h e.ws)) (hornerR (val h) (e.ws.map dq))
+  have h1 := abs_sub_le (val (HM m h e.ws)) (hornerR (val h) (e.ws.map dq))
     (erfcx (dq e.c + val h))
   have h2 := mul_le_mul_of_nonneg_left hlo hB.le
   linarith only [he, hc, hb', h1, h2]

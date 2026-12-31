@@ -26,7 +26,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 ## The program
 
 `Mathri/Special/Silu/F64/P3/Fn.lean`, with `E(t) ≈ e^t` by `exp`'s table and polynomial of every mode
-(`Mathri.Exp.expE`, within `5·2^-54` relatively for `|t| < 690`):
+(`Mathri.Exp.expC`, within `5·2^-54` relatively for `|t| < 690`), with FMA or without:
 
     |x| ≤ 689:            x/(1 + E(-x))
     x > 689, ±0:          x
@@ -35,4 +35,9 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 In units of `2^-54`, of which an ulp is at least 2, the first path loses 5 in `e^-x` and at most 9 in
 the sum and the quotient; the tail loses 5 twice and 4 in the products. The underflow of the last
-operation adds at most an ulp. No FMA.
+operation adds at most an ulp. The two ladders differ only in the exponential.
+
+In RD, RU and RZ, `mathri_silu_p3` changes no rounding mode: it runs the FMA-free program in the caller's
+mode (`Mathri.Special.Silu.F64.AnyMode.try_spec`), but for `-760 ≤ x < -689`, where the bound above
+has no room for two products of a full ulp each, and for `±∞` and NaN. These run in
+round-to-nearest.

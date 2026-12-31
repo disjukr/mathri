@@ -288,7 +288,7 @@ theorem erfiK_spec (m : Mode) {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.va
       (by rw [zv, hcv, hk]; exact onGrid_of_int _ _ hkb (by norm_num))
     rw [zv, hcv] at hv
     have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
-    obtain ⟨Pf, Pe, P64⟩ := ICell.ok_spec hok (G := fun h => g (ctr q + h)) (fun h hh' =>
+    obtain ⟨Pf, Pe, P64⟩ := ICell.ok_spec Mathri.Erf.hornerM_HornerErr hok (G := fun h => g (ctr q + h)) (fun h hh' =>
       (chain F32.Cert.chainAll q hq153 h hh').trans (by
         have : (q : ℝ) ≤ 153 := by exact_mod_cast (by omega : q ≤ 153)
         linarith only [this])) m hf (by rw [hv]; exact hh)

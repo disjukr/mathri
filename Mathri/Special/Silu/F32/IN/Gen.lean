@@ -2,7 +2,7 @@
 `mathri_siluf_in` (docs/siluf.md), the strict enclosure of `silu x` in every rounding mode under the
 axiom of `mathri_siluf_cr`, `Mathri.TMD.siluf_cell`: its core and its exceptions
 (`Mathri.Special.Silu.F32.CR.Gen`) in the interval shell `Mathri.Special.Silu.gateInFn`. The C runs it without the
-rounding-mode guard (`anyModesIn`). No FMA: it serves both kinds of targets.
+rounding-mode guard (`anyModesIn`). This is the program without FMA; `IN.Fma` is the one with it.
 -/
 module
 

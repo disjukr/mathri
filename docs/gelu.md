@@ -26,7 +26,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 ## The program
 
 `Mathri/Special/Gelu/F64/P5/Fn.lean`, with `a = |x|`, `E(t) ≈ e^t` by `exp`'s table and polynomial of every
-mode (`Mathri.Exp.expE`):
+mode (`Mathri.Exp.expC`):
 
     a < 2^-55:            x/2
     2^-55 ≤ a < 7/8:      K = geluf's kernel, E(-a²/2)·P(a/√2)/2 ≈ Φ(-a)
@@ -43,3 +43,10 @@ rounded `a/√2` costs `erfcx` no more than its own relative error (`Mathri.Spec
 In units of `2^-54`, of which an ulp is at least 2, the big path loses 12 in `erfcx`, 6 and twice 5
 in the exponentials and 4.5 in each of the four products: 46. The complement and the last product
 add at most 9.5, and the underflow of the last product at most an ulp.
+
+With FMA, the two exponentials and the small path's polynomial use it; the cells of `erfc_p0` are the
+same in both ladders.
+
+In RD, RU and RZ, `mathri_gelu_p5` runs the FMA-free program in the caller's mode on every finite input,
+with no change of the rounding mode (`Mathri.Special.Gelu.F64.AnyMode.p5`); `±∞` and NaN run in
+round-to-nearest.

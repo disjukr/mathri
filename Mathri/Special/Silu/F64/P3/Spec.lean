@@ -32,7 +32,7 @@ open Mathri.Exp2.F64.AnyMode.Data (T512 tab512OK)
 
 set_option exponentiation.threshold 2000
 
-private theorem consts : (Fin64 (f64w wOne) ∧ val (f64w wOne) = 1) ∧
+theorem consts : (Fin64 (f64w wOne) ∧ val (f64w wOne) = 1) ∧
     (Fin64 (f64w wHalf) ∧ val (f64w wHalf) = 1 / 2) ∧
     (Fin64 (f64w w689) ∧ val (f64w w689) = 689) ∧
     (Fin64 (f64w wM689) ∧ val (f64w wM689) = -689) ∧
@@ -142,18 +142,18 @@ private theorem exp_up {t : ℝ} (h : t ≤ 689) : Real.exp t ≤ 2 ^ 1000 := by
   rw [e]
   exact h2.trans (by norm_num)
 
-private theorem main_spec (m : Mode) {x : Binary64} (hx : Fin64 x) (h : |val x| ≤ 689) :
-    Fin64 (div64M m x (add64M m (f64w wOne) (Exp.expE T512 m (-x)))) ∧
-      |val (div64M m x (add64M m (f64w wOne) (Exp.expE T512 m (-x)))) - silu (val x)| ≤
+theorem main_spec (fm : Bool) (m : Mode) {x : Binary64} (hx : Fin64 x) (h : |val x| ≤ 689) :
+    Fin64 (div64M m x (add64M m (f64w wOne) (Exp.expC fm T512 m (-x)))) ∧
+      |val (div64M m x (add64M m (f64w wOne) (Exp.expC fm T512 m (-x)))) - silu (val x)| ≤
         2 ^ (3 : ℤ) * ulp (silu (val x)) := by
   obtain ⟨⟨onf, onv⟩, -⟩ := consts
   have nf := neg_fin hx
   have nv := val_neg hx
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK m nf (by
+  obtain ⟨Ef, Ee, -⟩ := Exp.expC_spec fm tab512OK m nf (by
     rw [nv, abs_neg]; linarith only [h])
   rw [nv] at Ee
   set V := Real.exp (-val x) with hV
-  set E := Exp.expE T512 m (-x)
+  set E := Exp.expC fm T512 m (-x)
   have hV0 : 0 < V := Real.exp_pos _
   have hVu : V ≤ 2 ^ 1000 := exp_up (by have := (abs_le.1 h).1; linarith only [this])
   have hz : (2 : ℝ) ^ (1002 : ℤ) = 4 * 2 ^ 1000 := by norm_num
@@ -255,13 +255,13 @@ private theorem tail_real {x W E t y : ℝ} (hW : 1 / 2 ^ 600 ≤ W) (hW1 : W �
   rw [sub_add_sub_cancel] at d3
   linarith only [d1, d2, d3, c1, c2, hy, htE, hQ0, hη0, hP0]
 
-private theorem tail_spec {x : Binary64} (hx : Fin64 x) (h1 : -760 ≤ val x)
+private theorem tail_spec (fm : Bool) {x : Binary64} (hx : Fin64 x) (h1 : -760 ≤ val x)
     (h2 : val x < -689) :
-    Fin64 (mul64M .nearest (mul64M .nearest x (Exp.expE T512 .nearest (mul64M .nearest x (f64w wHalf))))
-        (Exp.expE T512 .nearest (mul64M .nearest x (f64w wHalf)))) ∧
+    Fin64 (mul64M .nearest (mul64M .nearest x (Exp.expC fm T512 .nearest (mul64M .nearest x (f64w wHalf))))
+        (Exp.expC fm T512 .nearest (mul64M .nearest x (f64w wHalf)))) ∧
       |val (mul64M .nearest (mul64M .nearest x
-          (Exp.expE T512 .nearest (mul64M .nearest x (f64w wHalf))))
-        (Exp.expE T512 .nearest (mul64M .nearest x (f64w wHalf)))) - silu (val x)| ≤
+          (Exp.expC fm T512 .nearest (mul64M .nearest x (f64w wHalf))))
+        (Exp.expC fm T512 .nearest (mul64M .nearest x (f64w wHalf)))) - silu (val x)| ≤
         2 ^ (3 : ℤ) * ulp (silu (val x)) := by
   obtain ⟨-, ⟨hf, hv⟩, -⟩ := consts
   have hxa : |val x| ≤ 760 := by rw [abs_le]; constructor <;> linarith only [h1, h2]
@@ -276,11 +276,11 @@ private theorem tail_spec {x : Binary64} (hx : Fin64 x) (h1 : -760 ≤ val x)
     (by rw [hv]; exact hgr)
   rw [hv] at sv
   set s := ExecFloat.Binary.mul x (f64w wHalf) .nearest with hs
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK .nearest sf (by
+  obtain ⟨Ef, Ee, -⟩ := Exp.expC_spec fm tab512OK .nearest sf (by
     rw [sv, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [hxa])
   rw [sv] at Ee
   set W := Real.exp (val x * (1 / 2)) with hW
-  set E := Exp.expE T512 .nearest s
+  set E := Exp.expC fm T512 .nearest s
   have hWW : W * W = Real.exp (val x) := by rw [hW, ← Real.exp_add]; congr 1; ring
   have hWl : (1 : ℝ) / 2 ^ 600 ≤ W := by
     have h3 := Real.exp_one_lt_d9
@@ -332,7 +332,7 @@ private theorem tail_spec {x : Binary64} (hx : Fin64 x) (h1 : -760 ≤ val x)
 /-! ## The ends -/
 
 /-- Beyond `689`, `x` itself. -/
-private theorem big_spec {x : ℝ} (h : 689 < x) : |x - silu x| ≤ 2 ^ (3 : ℤ) * ulp (silu x) := by
+theorem big_spec {x : ℝ} (h : 689 < x) : |x - silu x| ≤ 2 ^ (3 : ℤ) * ulp (silu x) := by
   refine to_ulp ?_
   have h1 : Real.exp (-x) ≤ 1 / 2 ^ 900 := by
     rw [Real.exp_neg, inv_eq_one_div]
@@ -347,7 +347,7 @@ private theorem big_spec {x : ℝ} (h : 689 < x) : |x - silu x| ≤ 2 ^ (3 : ℤ
   linarith only [h2, hη0]
 
 /-- Below `-760`, `|silu x| < 2^-1074`. -/
-private theorem small_spec {x : ℝ} (h : x < -760) : |0 - silu x| ≤ 2 ^ (3 : ℤ) * ulp (silu x) := by
+theorem small_spec {x : ℝ} (h : x < -760) : |0 - silu x| ≤ 2 ^ (3 : ℤ) * ulp (silu x) := by
   have h2 := ulp64_ge_min (silu x)
   have h4 : (2 : ℝ) ^ (3 : ℤ) = 8 := by norm_num
   have h0 := Real.exp_pos x
@@ -383,7 +383,7 @@ private theorem small_spec {x : ℝ} (h : x < -760) : |0 - silu x| ≤ 2 ^ (3 : 
   linarith only [h2, hs, h6, h8, h9]
 
 /-- **`mathri_silu_p3` keeps its promise.** -/
-theorem siluD_spec : SiluSpec64 (siluD T512 .nearest) 3 := by
+theorem siluD_spec (fm : Bool) : SiluSpec64 (siluD fm T512 .nearest) 3 := by
   have hinf : (0x7ff0000000000000#64).toNat = 2047 * 2 ^ 52 := rfl
   refine ⟨fun x hx => ?_, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
   · have hlt := sp64_fin_lt hx
@@ -418,10 +418,10 @@ theorem siluD_spec : SiluSpec64 (siluD T512 .nearest) 3 := by
         refine ⟨f, ?_⟩
         rw [v]; push_cast; exact small_spec h3
       · rw [ite_eq_right (fun h => h3 (by have := (lt_iff hx f5).1 h; rwa [v5] at this))]
-        exact tail_spec hx (not_lt.1 h3) h2
+        exact tail_spec fm hx (not_lt.1 h3) h2
     · rw [ite_eq_right (fun h => h2 (by have := (lt_iff hx f4).1 h; rwa [v4] at this))]
       push Not at h1 h2
-      exact main_spec .nearest hx (abs_le.2 ⟨h2, h1⟩)
+      exact main_spec fm .nearest hx (abs_le.2 ⟨h2, h1⟩)
   · unfold siluD
     dsimp only
     have hax : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64).toNat =
@@ -429,8 +429,8 @@ theorem siluD_spec : SiluSpec64 (siluD T512 .nearest) 3 := by
     have hw := sp64_nan_word hx
     rw [ite_eq_left (by rw [hinf, hax]; omega)]
     decide
-  · unfold siluD; simp +decide only
-  · unfold siluD; simp +decide only
+  · unfold siluD; cases fm <;> simp +decide only
+  · unfold siluD; cases fm <;> simp +decide only
   · have hz : BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64 = 0#64 := by
       apply BitVec.eq_of_toNat_eq
       have := sp64_absW x

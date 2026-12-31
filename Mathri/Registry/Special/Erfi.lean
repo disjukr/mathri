@@ -9,6 +9,7 @@ public import Mathri.Registry.Base
 public import Mathri.Special.Erfi.F32.CR.Gen
 public import Mathri.Special.Erfi.F32.IN.Gen
 public import Mathri.Special.Erfi.F64.P5.Gen
+public import Mathri.Special.Erfi.F64.AnyMode.NoFma
 
 @[expose] public section
 
@@ -29,11 +30,11 @@ def erfifModes : CRMode32 :=
       exact (Erfi.F32.CR.Gen.spec m).1 x hx fun h => hf (by rw [h, Erfi.erfi_zero]),
     "Mathri.Special.Erfi.F32.CR.Gen.spec"⟩
 
-/-- The binary64 `erfi`: one program, without FMA. -/
+/-- The binary64 `erfi`: one program, with FMA or without. -/
 def erfi : Fam where
   F := Erfi.erfi64
   ladder := [prog Erfi.ofErfi Erfi.F64.P5.Gen.p5]
-  ladderNoFma := [prog Erfi.ofErfi Erfi.F64.P5.Gen.p5]
+  ladderNoFma := [prog Erfi.ofErfi Erfi.F64.P5.Gen.p5NoFma]
   minP := 5
 
 def erfiEntries : Entries where
@@ -41,5 +42,8 @@ def erfiEntries : Entries where
   inFams := [⟨Erfi.erfifIn, Erfi.ofErfifIn Erfi.F32.IN.Gen.certified⟩]
   crModes32 := [erfifModes]
   anyModesIn := [Erfi.F32.IN.Gen.any]
+  -- what `mathri_erfi_p5` runs outside round-to-nearest
+  tryModes := [Erfi.F64.AnyMode.alt]
+  tryModesNoFma := [Erfi.F64.AnyMode.altNoFma]
 
 end Mathri.Registry

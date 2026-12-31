@@ -27,7 +27,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 ## The program
 
 `Mathri/Special/Erfi/F64/P5/Fn.lean`, with `a = |x|`, `E(t) ≈ e^t` by `exp`'s table and polynomial of every
-mode (`Mathri.Exp.expE`):
+mode (`Mathri.Exp.expC`):
 
     a < 7/16:             x·Q(x²)                          erfif's series
     7/16 ≤ a < 26.75:     a² = Xh + Xl, Xh exact           (Mathri.Erfc.c64Sq)
@@ -45,3 +45,10 @@ exponential in two halves keeps every product but the last away from the overflo
 
 In units of `2^-54`, of which an ulp is at least 2, the program loses 16 in `P_i`, 6 and twice 5 in
 the exponentials and 4.5 in each of the three products: 46.
+
+With FMA, the exponentials and both polynomials use it.
+
+In RD, RU and RZ, `mathri_erfi_p5` changes no rounding mode: it runs the FMA-free program in the caller's
+mode (`Mathri.Special.Erfi.F64.AnyMode.try_spec`), but for `26.5 ≤ |x| < 26.75`, where the last
+product could round down to the largest finite value, and for `±∞` and NaN. These run in
+round-to-nearest.

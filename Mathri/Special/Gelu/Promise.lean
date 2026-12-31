@@ -45,8 +45,8 @@ def gelufIn : InFamily IR.Fn1I where
    x = +-0, which gives [x, x]); +inf gives [+inf, +inf], -inf gives [-0, -0], NaN gives
    [NaN, NaN]."
 
-def ofGelufIn (c : CertifiedGelufIn) : InImpl gelufIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.geluf_cell", c.sound, none⟩
+def ofGelufIn (c n : CertifiedGelufIn) : InImpl gelufIn :=
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.geluf_cell", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-! ## binary64 -/
 

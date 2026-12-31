@@ -41,8 +41,9 @@ rounding mode, rounded once to binary32. With `a = |x|`:
 
 `P_i` is a polynomial of degree 8 for the scaled function `erfcx(t) = e^(t²)·erfc(t)` on the cell
 `[i/16, (i + 1)/16)`, `i = 0 … 162` (`tools/gen_geluf.py`, after `tools/gen_erfcf.py`), certified
-within `2^-50` relatively by the kernel (`Mathri.Special.Gelu.F32.Cert`). No FMA: the same program serves
-targets with and without it, correctly rounded in every mode without a guard.
+within `2^-50` relatively by the kernel (`Mathri.Special.Gelu.F32.Cert`). The two ladders differ in the
+exponential and in Horner's scheme of `P_i`, with FMA (`Mathri/Special/Gelu/F32/Fma.lean`) or without;
+both are correctly rounded in every mode without a guard, on the same exceptions and axiom.
 
 **The rounded argument.** `t` is within `6.5·2^-54` of `a/√2`, relatively. `erfcx(t)` decreases and
 `t·erfcx(t)` increases, so `erfcx` changes by no more than that (`Mathri.Special.Gelu.erfcx_rel`); the factor

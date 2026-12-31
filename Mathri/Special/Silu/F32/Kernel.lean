@@ -238,8 +238,17 @@ private theorem exp_low {a : ℝ} (ha : a < 109) : (1 : ℝ) / 2 ^ 218 ≤ Real.
   rw [e]
   exact h2.trans (by norm_num)
 
-/-- **The core**, for `-109 < x < 18`. -/
-theorem siluC_err : CoreErr siluS 18 109 (siluC T512) := by
+/-- The core with `Ex` for the exponential. -/
+noncomputable def siluCG (Ex : Mode → Binary64 → Binary64) (m : Mode) (p : Bool) (ax : BitVec 32) :
+    Binary64 :=
+  let E := Ex m (-(extM m (ExecFloat.Binary.ofNatBits ax.toNat)))
+  div64M m (if p = true then f64w wOne else E) (add64M m (f64w wOne) E)
+
+/-- **The core**, for `-109 < x < 18`, on any exponential with the promise of `Mathri.Exp.expE`. -/
+theorem siluCG_err {Ex : Mode → Binary64 → Binary64}
+    (hEx : ∀ m x, Fin64 x → |val x| < 690 →
+      Fin64 (Ex m x) ∧ |val (Ex m x) - Real.exp (val x)| ≤ 5 / 2 ^ 54 * Real.exp (val x)) :
+    CoreErr siluS 18 109 (siluCG Ex) := by
   intro m x hx hlo hE hB p hp
   obtain ⟨zf, zv⟩ := ext_abs m hx
   set A := extM m (ExecFloat.Binary.ofNatBits
@@ -248,14 +257,14 @@ theorem siluC_err : CoreErr siluS 18 109 (siluC T512) := by
   have ha0 : 0 < |F32.val x| := lt_of_lt_of_le (by positivity) hlo
   have nf := neg_fin zf
   have nv : val (-A) = -|F32.val x| := by rw [val_neg zf, zv]
-  obtain ⟨Ef, Ee, -⟩ := Exp.expE_spec tab512OK m nf (by
+  obtain ⟨Ef, Ee⟩ := hEx m _ nf (by
     rw [nv, abs_neg, abs_abs]; linarith only [ha109])
   rw [nv] at Ee
   set V := Real.exp (-|F32.val x|) with hV
   have hV0 : 0 < V := Real.exp_pos _
   have hV1 : V ≤ 1 := Real.exp_le_one_iff.2 (by linarith only [ha0])
   have hVl : (1 : ℝ) / 2 ^ 218 ≤ V := exp_low ha109
-  set E := Exp.expE T512 m (-A) with hEd
+  set E := Ex m (-A) with hEd
   obtain ⟨onf, onv⟩ := one64
   have hEa : |val E| ≤ 2 := by
     have := abs_sub_abs_le_abs_sub (val E) V
@@ -309,11 +318,17 @@ theorem siluC_err : CoreErr siluS 18 109 (siluC T512) := by
   obtain ⟨yf, ye⟩ := divM_err m Nf df hdpos.ne' hquot
   have hr := quot_real hN0 hD (by positivity) (by positivity) (by norm_num) (by norm_num) hNe hd
     (le_trans (by norm_num) hq) ye
-  have hval : siluC T512 m p (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x % 2 ^ 31)) =
+  have hval : siluCG Ex m p (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x % 2 ^ 31)) =
       ExecFloat.Binary.div N (ExecFloat.Binary.add (f64w wOne) E m) m := by
     rw [← hNdef]; rfl
   rw [hval, hS]
   refine ⟨yf, hr.trans ?_, hq⟩
   exact mul_le_mul_of_nonneg_right (by norm_num) (div_pos hN0 hD).le
+
+/-- **The core**, for `-109 < x < 18`. -/
+theorem siluC_err : CoreErr siluS 18 109 (siluC T512) :=
+  siluCG_err (Ex := Exp.expE T512) fun m _ hx h =>
+    have a := Exp.expE_spec tab512OK m hx h
+    ⟨a.1, a.2.1⟩
 
 end Mathri.Special.Silu

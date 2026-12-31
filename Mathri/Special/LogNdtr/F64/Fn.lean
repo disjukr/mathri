@@ -14,7 +14,8 @@ with `H = erfcx(C·a)/2`, `C ≈ 1/√2`:
     +∞ → +0, -∞ → -∞, NaN → NaN
 
 `erfcx`, `exp`, `log1p` and `log` are the bodies of proved binary64 programs, called as functions;
-the model takes any four functions `X`, `E`, `L1`, `L`. No FMA.
+the model takes any four functions `X`, `E`, `L1`, `L`. The program has no operation of its own on
+FMA: with or without it depends on the four bodies.
 -/
 module
 
@@ -79,17 +80,17 @@ noncomputable def ln64F (X E L1 L : Binary64 → Binary64) (x : Binary64) : Bina
 
 /-! ## The program -/
 
-/-- `halfM`, on `a`. -/
-def halfIR (X : Fn1D) {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f64 :=
-  .mul64 (call1 "log_ndtr_erfcx" X (.mul64 a (.f64 wC))) (.f64 wHalf)
+/-- `halfM`, on `a`; `sfx` ends the names of the C functions here and below. -/
+def halfIR (X : Fn1D) (sfx : String) {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f64 :=
+  .mul64 (call1 ("log_ndtr_erfcx" ++ sfx) X (.mul64 a (.f64 wC))) (.f64 wHalf)
 
 /-- `phiSM`, on `[a, …]`. -/
-def phiSIR (X E : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
-  .mul64 (call1 "log_ndtr_exp" E (.neg64 (.mul64 (v# 0) (.mul64 (v# 0) (.f64 wHalf)))))
-    (halfIR X (v# 0))
+def phiSIR (X E : Fn1D) (sfx : String) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+  .mul64 (call1 ("log_ndtr_exp" ++ sfx) E (.neg64 (.mul64 (v# 0) (.mul64 (v# 0) (.f64 wHalf)))))
+    (halfIR X sfx (v# 0))
 
 /-- `phiBM`, on `[a, …]`. -/
-def phiBIR (X E : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+def phiBIR (X E : Fn1D) (sfx : String) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- h: [h, a, …]
   .let_ "h" (.mul64 (v# 0) (.f64 wHalf)) <|
   -- xh: [xh, h, a, …]
@@ -102,34 +103,34 @@ def phiBIR (X E : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .let_ "Xl" (.add64 (.mul64 (.add64 (v# 2) (v# 2)) (v# 1)) (.mul64 (v# 1) (v# 1))) <|
   -- t: [t, Xl, Xh, xl, xh, h, a, …]
   .let_ "t" (.neg64 (.add64 (v# 0) (v# 0))) <|
-  .mul64 (call1 "log_ndtr_exp" E (.neg64 (.add64 (v# 2) (v# 2))))
-    (.mul64 (.add64 (.f64 Erfcx.wOne) (.mul64 (v# 0) (hornerIR (v# 0) expQ))) (halfIR X (v# 6)))
+  .mul64 (call1 ("log_ndtr_exp" ++ sfx) E (.neg64 (.add64 (v# 2) (v# 2))))
+    (.mul64 (.add64 (.f64 Erfcx.wOne) (.mul64 (v# 0) (hornerIR (v# 0) expQ))) (halfIR X sfx (v# 6)))
 
 /-- `negM`, on `[a, …]`. -/
-def negIR (X L : Fn1D) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
-  .sub64 (call1 "log_ndtr_log" L (halfIR X (v# 0))) (.mul64 (v# 0) (.mul64 (v# 0) (.f64 wHalf)))
+def negIR (X L : Fn1D) (sfx : String) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+  .sub64 (call1 ("log_ndtr_log" ++ sfx) L (halfIR X sfx (v# 0))) (.mul64 (v# 0) (.mul64 (v# 0) (.f64 wHalf)))
 
-theorem phiSIR_evalM (X E : Fn1D) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
-    (phiSIR X E (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
+theorem phiSIR_evalM (X E : Fn1D) (sfx : String) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
+    (phiSIR X E sfx (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
       phiSM X.run E.run a := by
   unfold phiSIR phiSM halfIR halfM
   simp only [Exp.evalM, Env.get, call1_evalM]
 
-theorem phiBIR_evalM (X E : Fn1D) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
-    (phiBIR X E (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
+theorem phiBIR_evalM (X E : Fn1D) (sfx : String) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
+    (phiBIR X E sfx (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
       phiBM X.run E.run a := by
   unfold phiBIR phiBM halfIR halfM c64Sq
   simp only [Exp.evalM, Env.get, hornerIR_evalM, call1_evalM]
   rfl
 
-theorem negIR_evalM (X L : Fn1D) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
-    (negIR X L (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
+theorem negIR_evalM (X L : Fn1D) (sfx : String) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
+    (negIR X L sfx (Γ := Γ)).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
       negM X.run L.run a := by
   unfold negIR negM halfIR halfM
   simp only [Exp.evalM, Env.get, call1_evalM]
 
 /-- The program. -/
-def ln64IR (X E L1 L : Fn1D) : Exp [.f64] .f64 :=
+def ln64IR (X E L1 L : Fn1D) (sfx : String) : Exp [.f64] .f64 :=
   -- [ux, x], then [ax, ux, x]
   .let_ "ux" (.bits64 (v# 0)) <|
   .let_ "ax" (.and (v# 0) (.word 0x7fffffffffffffff#64)) <|
@@ -137,22 +138,23 @@ def ln64IR (X E L1 L : Fn1D) : Exp [.f64] .f64 :=
     (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w60))) (.f64 wNLn2)
       (.ite (.ult (v# 1) (.word 0x8000000000000000#64))
         (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w78)))
-          (call1 "log_ndtr_log1p" L1 (.neg64 (.let_ "" (v# 2) (phiSIR X E))))
+          (call1 ("log_ndtr_log1p" ++ sfx) L1 (.neg64 (.let_ "" (v# 2) (phiSIR X E sfx))))
           (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 w39)))
-            (call1 "log_ndtr_log1p" L1 (.neg64 (.let_ "" (v# 2) (phiBIR X E))))
+            (call1 ("log_ndtr_log1p" ++ sfx) L1 (.neg64 (.let_ "" (v# 2) (phiBIR X E sfx))))
             (.ofBits64 (.word (BitVec.ofNat 64 wNZero)))))
-        (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 wEnd64))) (.let_ "" (.neg64 (v# 2)) (negIR X L))
+        (.ite (.ult (v# 0) (.word (BitVec.ofNat 64 wEnd64))) (.let_ "" (.neg64 (v# 2)) (negIR X L sfx))
           (.ite (.eq (v# 0) (.word (BitVec.ofNat 64 wEnd64))) (.f64 wNLast)
             (.ofBits64 (.word 0xfff0000000000000#64))))))
     (.ite (.eq (v# 0) (.word 0x7ff0000000000000#64))
       (.ite (.ult (v# 1) (.word 0x8000000000000000#64)) (.f64 0) (.ofBits64 (.word 0xfff0000000000000#64)))
       (.ofBits64 (.word 0x7ff8000000000000#64)))
 
-def ln64Fn (X E L1 L : Fn1D) (name : String) : Fn1D := ⟨name, ln64IR X E L1 L⟩
+def ln64Fn (X E L1 L : Fn1D) (name : String) (sfx : String := "") : Fn1D :=
+  ⟨name, ln64IR X E L1 L sfx⟩
 
 /-- **The program is the model.** -/
-theorem ln64Fn_run (X E L1 L : Fn1D) (name : String) (x : Binary64) :
-    (ln64Fn X E L1 L name).run x = ln64F X.run E.run L1.run L.run x := by
+theorem ln64Fn_run (X E L1 L : Fn1D) (name sfx : String) (x : Binary64) :
+    (ln64Fn X E L1 L name sfx).run x = ln64F X.run E.run L1.run L.run x := by
   rw [← Fn1D.runM_nearest]
   unfold ln64Fn Fn1D.runM ln64IR ln64F
   simp only [Exp.evalM, Env.get, phiSIR_evalM, phiBIR_evalM, negIR_evalM, call1_evalM,

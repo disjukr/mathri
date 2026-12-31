@@ -45,8 +45,8 @@ def silufIn : InFamily IR.Fn1I where
    x = +-0, which gives [x, x]); +inf gives [+inf, +inf], -inf gives [-0, -0], NaN gives
    [NaN, NaN]."
 
-def ofSilufIn (c : CertifiedSilufIn) : InImpl silufIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.siluf_cell", c.sound, none⟩
+def ofSilufIn (c n : CertifiedSilufIn) : InImpl silufIn :=
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.siluf_cell", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-! ## binary64 -/
 
