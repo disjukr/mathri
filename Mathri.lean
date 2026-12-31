@@ -5234,6 +5234,7 @@ public import Mathri.Promise.AltHot
 public import Mathri.Promise.Far
 public import Mathri.Promise.Try
 public import Mathri.Promise.TryIn
+public import Mathri.Promise.TrySplit
 public import Mathri.Rootn.F64.CR.Acc
 public import Mathri.Rootn.F64.CR.Acc4
 public import Mathri.Rootn.F64.CR.AccMid
