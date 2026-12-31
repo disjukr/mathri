@@ -1051,6 +1051,8 @@ public import Mathri.Atanpi.F64.AnyMode.NoFma.Pn.Mul
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Pn.Spec
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Small
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Spec
+public import Mathri.Atanpi.F64.AnyMode.NoFma.WordRound
+public import Mathri.Atanpi.F64.AnyMode.NoFma.WordTiny
 public import Mathri.Atanpi.F64.AnyMode.Spec
 public import Mathri.Atanpi.F64.AsinFn
 public import Mathri.Atanpi.F64.Atan2AccOut
