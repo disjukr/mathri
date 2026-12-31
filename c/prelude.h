@@ -834,16 +834,13 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 
 /* A vector of copies needs no switch to round-to-nearest. */
 #if MATHRI_RM_GUARD && MATHRI_M4
-#define MATHRI_RM_SMALL64(f, L, b, x, value) \
+#define MATHRI_RM_SMALL64(f, x, test, value) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) { \
-    int mathri_all = 1; \
-    for (int mathri_i = 0; mathri_i < (L); mathri_i++) \
-      mathri_all &= MATHRI_RM_ALT64_IN((x)[mathri_i], b); \
-    if (mathri_all) return (value); \
+    if (test) return (value); \
     return f##__rn(x); \
   }
 #else
-#define MATHRI_RM_SMALL64(f, L, b, x, value) MATHRI_RM_ENTRY(f, x)
+#define MATHRI_RM_SMALL64(f, x, test, value) MATHRI_RM_ENTRY(f, x)
 #endif
 
 /* Directed vector entries with a certified expression for small arguments.

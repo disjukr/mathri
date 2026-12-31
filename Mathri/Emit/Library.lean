@@ -1223,7 +1223,9 @@ def withSmallRn64 (p : Prog) : Except String Prog := do
     let val := match a.word with
       | none => "x"
       | some w => s!"mv_out_f64x{L}((mv_f64x{L})MV_K_f64x{L}(mathri_double({hex w})))"
-    let line := s!"  MATHRI_RM_SMALL64({f}, {L}, {hex a.cut}, x, {val});"
+    let test := " & ".intercalate ((List.range L).map fun i =>
+      s!"(mathri_abits64(x[{i}]) < {hex a.cut})")
+    let line := s!"  MATHRI_RM_SMALL64({f}, x, {test}, {val});"
     return ({ v with defn := v.defn.replace guard line }, fs')
   return { p with vcode }
 
