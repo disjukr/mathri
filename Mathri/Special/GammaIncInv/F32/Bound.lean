@@ -14,6 +14,7 @@ import Mathri.Special.GammaIncInv.F32.TailE
 import Mathri.Special.GammaIncInv.F32.BigE
 import Mathri.Special.GammaIncInv.Exist
 import Mathri.Special.GammaIncInv.Over
+import Mathri.Special.F32.PosWord
 import Mathri.F32.InTiny
 import Mathri.F32.Class
 import Mathri.F32.Sign
@@ -31,6 +32,7 @@ namespace Mathri.Special.GammaIncInv.F32
 
 open Mathri.F64 Mathri.Real FloatLib.Floats FloatLib.Numerics Data Mathri.Special.GammaInc
 open Mathri.Special.Beta (Pos32 Zero32 Neg32)
+open Mathri.Special.F32 (min_le pos_w word_pos zero_w one_w lt_one_w out_w)
 open Mathri.Erf (dq)
 
 /-! ## The kernel -/
@@ -138,11 +140,6 @@ end
 
 /-! ## The arguments -/
 
-private theorem min_le {x : Binary32} (h : Pos32 x) : 1 / 2 ^ 149 ≤ F32.val x := by
-  have := F32.min_le_abs_val h.1 h.2.ne'
-  rw [abs_of_pos h.2] at this
-  refine le_trans (le_of_eq ?_) this; norm_num
-
 private theorem sub_ge {x : Binary32} (h : Pos32 x) (h1 : F32.val x < 1) : 1 / 2 ^ 149 ≤ 1 - F32.val x := by
   obtain ⟨n, e, hv, -, he⟩ := F32.onGrid_val h.1
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, e = -149 + k := ⟨(e + 149).toNat, by omega⟩
@@ -200,37 +197,12 @@ theorem in_ok {K : Ker} (hK : KerOK K) (c : Bool) {a q : Binary32} (ha : Pos32 a
 
 private theorem wn (x : Binary32) : (F32.wordOf x).toNat = ExecFloat.Binary.toNatBits x := F32.wordOf_toNat x
 
-private theorem pos_w {x : Binary32} (h : Pos32 x) :
-    0 < ExecFloat.Binary.toNatBits x ∧ ExecFloat.Binary.toNatBits x < 0x7f800000 := by
-  obtain ⟨f, h0⟩ := h
-  obtain ⟨hs1, hs2, -, -⟩ := F32.val_word_sign x f
-  have h1 := F32.word_fin f
-  have h2 := F32.word_nonzero f h0.ne'
-  have h3 : ExecFloat.Binary.toNatBits x < 2 ^ 31 := by
-    by_contra hc
-    have := hs2 (by omega)
-    linarith only [this, h0]
-  omega
-
-private theorem zero_w {x : Binary32} (h : Zero32 x) :
-    ExecFloat.Binary.toNatBits x = 0 ∨ ExecFloat.Binary.toNatBits x = 0x80000000 := by
-  have h1 := F32.word_zero h.1 h.2
-  have h2 := F32.bits32_lt x
-  omega
-
 private theorem isNaN32 : ExecFloat.Binary.isNaN nan32 = true := by decide
 
 private theorem pos_iff (a : Binary32) : posW (F32.wordOf a) = true ↔ 0 < ExecFloat.Binary.toNatBits a ∧ ExecFloat.Binary.toNatBits a < 0x7f800000 := by
   have h2 := F32.bits32_lt a
   unfold posW
   rw [decide_eq_true_eq, BitVec.toNat_sub, wn, show (1#32).toNat = 1 from rfl, show (0x7f7fffff#32).toNat = 0x7f7fffff from rfl]
-  omega
-
-private theorem word_pos {a : Binary32} (h1 : 0 < ExecFloat.Binary.toNatBits a) (h2 : ExecFloat.Binary.toNatBits a < 0x7f800000) : Pos32 a := by
-  have f : F32.Fin32 a := F32.fin_of_magword (by omega)
-  obtain ⟨hs1, -, -, -⟩ := F32.val_word_sign a f
-  refine ⟨f, lt_of_le_of_ne (hs1 (by omega)) fun h => ?_⟩
-  have := F32.word_zero f h.symm
   omega
 
 private theorem good_iff (a x : Binary32) : goodW (F32.wordOf a) (F32.wordOf x) = true ↔ posW (F32.wordOf a) = true ∧
@@ -242,47 +214,14 @@ private theorem good_iff (a x : Binary32) : goodW (F32.wordOf a) (F32.wordOf x) 
     simp only [h, true_and]; omega
   · rw [ite_eq_right h]; simp [h]
 
-private theorem wa_one : F32.wordAbs32 0x3f800000 = 1 := by unfold F32.wordAbs32; norm_num
-
-private theorem one_w : ExecFloat.Binary.toNatBits one32 = 0x3f800000 := by decide
-
 /-- **Within an ulp**, and the ends. -/
 theorem fn_spec {K : Ker} (hK : KerOK K) (name cold : String) (n : Names) (c : Bool) : Spec32 c (fn name cold n K c).run 0 := by
   refine ⟨fun a q ha hq h1 => ?_, fun a q h => ?_, fun a q h => ?_, fun a q h h' => ?_, fun a q h h' => ?_⟩ <;> rw [fn_run] <;> unfold fnF
-  · have w := pos_w hq
-    have : ExecFloat.Binary.toNatBits q < 0x3f800000 := by
-      obtain ⟨-, c1, c2⟩ := F32.word_cmp32 hq.1 (c := 0x3f800000) (by norm_num)
-      rw [wa_one, abs_of_pos hq.2] at c1 c2
-      by_contra hc
-      rcases (not_lt.1 hc).eq_or_lt with k | k
-      · have := c1 (by omega); linarith only [this, h1]
-      · have := c2 (by omega); linarith only [this, h1]
-    rw [ite_eq_left ((good_iff a q).2 ⟨(pos_iff a).2 (pos_w ha), w.1, this⟩)]
+  · rw [ite_eq_left ((good_iff a q).2 ⟨(pos_iff a).2 (pos_w ha), (pos_w hq).1, lt_one_w hq h1⟩)]
     exact in_ok hK c ha hq h1
   · have np : ¬ posW (F32.wordOf a) = true := fun k => h (word_pos ((pos_iff a).1 k).1 ((pos_iff a).1 k).2)
     rw [ite_eq_right (fun g => np ((good_iff a q).1 g).1), coldF, ite_eq_right np]; exact isNaN32
-  · have w : 0x3f800000 < ExecFloat.Binary.toNatBits q ∧ ExecFloat.Binary.toNatBits q ≠ 0x80000000 := by
-      rcases h with h | (rfl | ⟨f, h⟩) | rfl | ⟨f, h⟩
-      · have h1 := F32.nan_ax h
-        rw [F32.ax_toNat, show (0x7f800001#32).toNat = 0x7f800001 from rfl] at h1
-        omega
-      · decide
-      · obtain ⟨hs1, -, -, -⟩ := F32.val_word_sign q f
-        have h1 := F32.word_nonzero f h.ne
-        have h3 : 2 ^ 31 ≤ ExecFloat.Binary.toNatBits q := by
-          by_contra hc
-          have := hs1 (by omega)
-          linarith only [this, h]
-        omega
-      · decide
-      · obtain ⟨c0, c1, -⟩ := F32.word_cmp32 f (c := 0x3f800000) (by norm_num)
-        have w := pos_w ⟨f, by linarith only [h]⟩
-        rw [wa_one, abs_of_pos (by linarith only [h])] at c0 c1
-        refine ⟨?_, by omega⟩
-        by_contra hc
-        rcases (not_lt.1 hc).eq_or_lt with k | k
-        · have := c1 (by omega); linarith only [this, h]
-        · have := c0 (by omega); linarith only [this, h]
+  · have w := out_w h
     rw [ite_eq_right (fun g => by have := ((good_iff a q).1 g).2.2; omega), coldF]
     by_cases k : posW (F32.wordOf a) = true
     · rw [ite_eq_left k, ite_eq_right, ite_eq_right]
