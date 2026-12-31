@@ -28,7 +28,17 @@ for odd `v`; NaN for `I_v(±∞)` and `K_(±∞)(x)`; `K_NaN(0) = ∞`; and 0, �
 
 ## Timings
 
-Not measured yet.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ivf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ivf.ryzen-9700x.svg" alt="ivf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ivf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ivf.apple-m4.svg" alt="ivf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#kvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/kvf.ryzen-9700x.svg" alt="kvf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#kvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/kvf.apple-m4.svg" alt="kvf on Apple M4" width="49%"></a>
+</p>
 
 ## What they promise
 

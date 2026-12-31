@@ -9,18 +9,12 @@ pairs of inputs, which nobody has run.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_xlogyf_p0` | [-π/2, π/2] × (0, π/2] | 58.9 / 56.1<br>(68.7 / 68.7) | 160 / 161<br>(174 / 175) | 160 / 161<br>(174 / 175) | 160 / 161<br>(174 / 175) |
-| | All (log-uniform) | 58.9 / 56.1<br>(68.8 / 68.8) | 160 / 161<br>(174 / 175) | 160 / 161<br>(174 / 175) | 160 / 161<br>(174 / 175) |
-| `mathri_xlogyf_p0_x4` | [-π/2, π/2] × (0, π/2] | 47.8 / 10.6<br>(62.0 / 14.0) | 180 / 44.8<br>(186 / 47.2) | 178 / 44.8<br>(186 / 47.3) | 179 / 45.0<br>(186 / 47.3) |
-| | All (log-uniform) | 47.8 / 10.6<br>(62.0 / 13.6) | 177 / 44.9<br>(186 / 47.4) | 178 / 44.8<br>(186 / 47.2) | 179 / 45.0<br>(186 / 47.2) |
-| `mathri_xlogyf_p0_x8` | [-π/2, π/2] × (0, π/2] | 89.3 / 10.0<br>(110 / 12.3) | 226 / 27.4<br>(234 / 27.8) | 226 / 27.4<br>(234 / 27.7) | 225 / 27.4<br>(234 / 27.8) |
-| | All (log-uniform) | 89.3 / 10.0<br>(111 / 12.3) | 227 / 27.4<br>(233 / 27.8) | 226 / 27.4<br>(234 / 27.8) | 226 / 27.4<br>(234 / 27.8) |
-| `mathri_xlogyf_p0_x16` | [-π/2, π/2] × (0, π/2] | 159 / 9.6<br>(198 / 12.0) | 290 / 17.8<br>(323 / 19.7) | 289 / 17.8<br>(323 / 19.7) | 290 / 17.8<br>(324 / 19.7) |
-| | All (log-uniform) | 159 / 9.6<br>(198 / 11.9) | 290 / 17.8<br>(324 / 19.8) | 290 / 17.8<br>(324 / 19.7) | 290 / 17.8<br>(324 / 19.8) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#xlogyf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/xlogyf.ryzen-9700x.svg" alt="xlogyf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#xlogyf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/xlogyf.apple-m4.svg" alt="xlogyf on Apple M4" width="49%"></a>
+</p>
 
 ## `mathri_xlogyf_p0`
 

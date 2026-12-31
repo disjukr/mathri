@@ -4,64 +4,14 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| LLVM-libc `acospif` | [-1, 1] | 63.3 / 25.7 | 62.7 / 26.1 | 62.7 / 26.1 | 62.7 / 26.1 |
-| | All (log-uniform) | 39.3 / 10.8 | 39.3 / 11.3 | 39.3 / 11.3 | 39.3 / 11.3 |
-| CORE-MATH `acospif` | [-1, 1] | 40.6 / 7.8 | 40.6 / 7.9 | 40.6 / 7.9 | 40.6 / 7.9 |
-| | All (log-uniform) | 37.8 / 6.0 | 38.2 / 6.8 | 38.2 / 6.8 | 38.3 / 6.8 |
-| Metallic `acospif` | [-1, 1] | 41.9 / 8.5 | 42.0 / 8.5 | 42.0 / 8.5 | 42.0 / 8.5 |
-| | All (log-uniform) | 38.1 / 6.8 | 38.2 / 6.8 | 38.1 / 6.8 | 38.0 / 6.8 |
-| pxfm `f_acospif` | [-1, 1] | 44.6 / 8.0 | 44.6 / 8.0 | 44.6 / 8.0 | 44.6 / 8.0 |
-| | All (log-uniform) | 39.6 / 9.7 | 39.6 / 9.7 | 39.6 / 9.6 | 39.6 / 9.7 |
-| `mathri_acospif_cr` | [-1, 1] | 45.5 / 6.8<br>(105 / 11.4) | 105 / 11.7<br>(105 / 11.3) | 105 / 11.7<br>(105 / 11.3) | 105 / 11.7<br>(105 / 11.3) |
-| | All (log-uniform) | 37.3 / 12.4<br>(41.7 / 12.7) | 40.3 / 15.2<br>(41.7 / 12.6) | 40.2 / 15.2<br>(41.6 / 12.6) | 40.2 / 15.2<br>(41.7 / 12.6) |
-| `mathri_acospif_cr_x4` | [-1, 1] | 126 / 9.4<br>(126 / 9.4) | 126 / 9.4<br>(126 / 9.4) | 126 / 9.4<br>(126 / 9.4) | 126 / 9.4<br>(126 / 9.4) |
-| | All (log-uniform) | 100 / 10.1<br>(100 / 10.1) | 99.9 / 10.1<br>(99.9 / 10.1) | 100 / 10.1<br>(99.9 / 10.1) | 100 / 10.1<br>(100 / 10.1) |
-| `mathri_acospif_cr_x8` | [-1, 1] | 152 / 9.0<br>(152 / 9.0) | 153 / 8.9<br>(152 / 8.9) | 153 / 9.0<br>(152 / 8.9) | 153 / 8.9<br>(152 / 8.9) |
-| | All (log-uniform) | 143 / 9.3<br>(143 / 9.3) | 144 / 9.3<br>(143 / 9.3) | 144 / 9.3<br>(143 / 9.2) | 144 / 9.3<br>(143 / 9.3) |
-| `mathri_acospif_cr_x16` | [-1, 1] | 178 / 8.4<br>(179 / 8.4) | 179 / 8.5<br>(179 / 8.4) | 179 / 8.4<br>(179 / 8.5) | 179 / 8.4<br>(179 / 8.4) |
-| | All (log-uniform) | 185 / 9.4<br>(185 / 9.4) | 185 / 9.4<br>(185 / 9.4) | 185 / 9.4<br>(185 / 9.4) | 185 / 9.3<br>(185 / 9.3) |
-| `mathri_acospif_p0` | [-1, 1] | 53.4 / 9.7<br>(59.1 / 12.5) | 105 / 13.0<br>(105 / 11.7) | 105 / 13.0<br>(105 / 11.7) | 105 / 13.0<br>(105 / 11.7) |
-| | All (log-uniform) | 28.0 / 17.9<br>(24.0 / 6.9) | 39.7 / 17.0<br>(40.8 / 14.1) | 39.7 / 17.0<br>(40.8 / 14.1) | 39.7 / 17.0<br>(40.8 / 14.1) |
-| `mathri_acospif_p0_x4` | [-1, 1] | 50.7 / 4.7<br>(68.9 / 7.9) | 126 / 9.4<br>(126 / 9.4) | 126 / 9.4<br>(126 / 9.4) | 126 / 9.4<br>(126 / 9.4) |
-| | All (log-uniform) | 53.0 / 6.2<br>(50.2 / 5.8) | 99.8 / 10.2<br>(99.8 / 10.2) | 99.8 / 10.2<br>(100 / 10.2) | 100 / 10.2<br>(99.9 / 10.2) |
-| `mathri_acospif_p0_x8` | [-1, 1] | 81.5 / 4.4<br>(119 / 7.9) | 169 / 9.5<br>(169 / 9.5) | 168 / 9.5<br>(169 / 9.5) | 169 / 9.5<br>(169 / 9.5) |
-| | All (log-uniform) | 81.4 / 5.1<br>(103 / 7.2) | 161 / 9.8<br>(160 / 9.8) | 160 / 9.8<br>(160 / 9.8) | 160 / 9.8<br>(160 / 9.8) |
-| `mathri_acospif_p0_x16` | [-1, 1] | 109 / 5.4<br>(167 / 8.7) | 195 / 8.7<br>(194 / 8.7) | 194 / 8.7<br>(193 / 8.7) | 192 / 8.7<br>(192 / 8.7) |
-| | All (log-uniform) | 125 / 6.3<br>(152 / 7.8) | 200 / 9.5<br>(200 / 9.5) | 199 / 9.5<br>(200 / 9.5) | 200 / 9.5<br>(199 / 9.5) |
-| `mathri_acospif_p0_v_x4` | [-1, 1] | —<br>(66.2 / 6.6) | —<br>(126 / 9.4) | —<br>(126 / 9.4) | —<br>(126 / 9.4) |
-| | All (log-uniform) | —<br>(64.6 / 7.2) | —<br>(99.8 / 10.2) | —<br>(99.9 / 10.2) | —<br>(99.8 / 10.2) |
-| `mathri_acospif_p0_v_x8` | [-1, 1] | —<br>(101 / 6.8) | —<br>(169 / 9.5) | —<br>(169 / 9.5) | —<br>(169 / 9.5) |
-| | All (log-uniform) | —<br>(100 / 6.8) | —<br>(160 / 9.8) | —<br>(160 / 9.8) | —<br>(160 / 9.8) |
-| `mathri_acospif_p0_v_x16` | [-1, 1] | —<br>(142 / 7.5) | —<br>(194 / 8.7) | —<br>(192 / 8.7) | —<br>(195 / 8.7) |
-| | All (log-uniform) | —<br>(142 / 7.5) | —<br>(200 / 9.5) | —<br>(200 / 9.5) | —<br>(200 / 9.5) |
-| `mathri_acospif_p3` | [-1, 1] | 33.1 / 6.6<br>(56.9 / 11.2) | 105 / 13.1<br>(105 / 11.7) | 105 / 13.1<br>(105 / 11.7) | 105 / 13.1<br>(105 / 11.7) |
-| | All (log-uniform) | 10.9 / 9.3<br>(12.9 / 10.1) | 39.8 / 17.0<br>(40.8 / 14.2) | 39.7 / 17.0<br>(40.8 / 14.2) | 39.7 / 17.0<br>(40.8 / 14.2) |
-| `mathri_acospif_p3_x4` | [-1, 1] | 33.2 / 2.0<br>(66.2 / 6.0) | 126 / 9.4<br>(127 / 9.5) | 126 / 9.4<br>(127 / 9.5) | 126 / 9.4<br>(127 / 9.5) |
-| | All (log-uniform) | 41.5 / 5.4<br>(52.3 / 6.3) | 99.9 / 10.2<br>(100 / 10.2) | 99.8 / 10.2<br>(100 / 10.2) | 100 / 10.2<br>(100 / 10.2) |
-| `mathri_acospif_p3_x8` | [-1, 1] | 53.6 / 1.9<br>(96.2 / 5.7) | 168 / 9.4<br>(169 / 9.5) | 168 / 9.4<br>(169 / 9.6) | 168 / 9.4<br>(169 / 9.5) |
-| | All (log-uniform) | 61.7 / 2.9<br>(90.0 / 5.8) | 159 / 9.7<br>(160 / 9.8) | 159 / 9.7<br>(161 / 9.8) | 160 / 9.7<br>(160 / 9.8) |
-| `mathri_acospif_p3_x16` | [-1, 1] | 57.0 / 1.8<br>(132 / 5.8) | 192 / 8.7<br>(195 / 8.7) | 194 / 8.7<br>(194 / 8.7) | 193 / 8.7<br>(193 / 8.7) |
-| | All (log-uniform) | 64.2 / 2.1<br>(131 / 5.9) | 200 / 9.5<br>(200 / 9.5) | 199 / 9.5<br>(200 / 9.5) | 200 / 9.5<br>(200 / 9.5) |
-| `mathri_acospif_p3_v_x4` | [-1, 1] | 35.2 / 1.9<br>(—) | 126 / 9.4<br>(—) | 126 / 9.4<br>(—) | 126 / 9.4<br>(—) |
-| | All (log-uniform) | 35.2 / 1.9<br>(—) | 99.9 / 10.2<br>(—) | 99.8 / 10.2<br>(—) | 99.8 / 10.2<br>(—) |
-| `mathri_acospif_p3_v_x8` | [-1, 1] | 57.3 / 1.9<br>(—) | 168 / 9.4<br>(—) | 168 / 9.4<br>(—) | 168 / 9.4<br>(—) |
-| | All (log-uniform) | 57.3 / 1.9<br>(—) | 160 / 9.7<br>(—) | 160 / 9.7<br>(—) | 160 / 9.7<br>(—) |
-| `mathri_acospif_p3_v_x16` | [-1, 1] | 65.2 / 1.8<br>(—) | 194 / 8.7<br>(—) | 193 / 8.7<br>(—) | 193 / 8.7<br>(—) |
-| | All (log-uniform) | 65.4 / 1.8<br>(—) | 200 / 9.5<br>(—) | 199 / 9.5<br>(—) | 200 / 9.5<br>(—) |
-| `mathri_acospif_in` | [-1, 1] | 59.2 / 10.4<br>(73.4 / 18.4) | 122 / 15.8<br>(122 / 15.8) | 122 / 15.8<br>(122 / 15.9) | 122 / 15.8<br>(122 / 15.9) |
-| | All (log-uniform) | 29.6 / 10.8<br>(34.0 / 11.7) | 56.4 / 18.9<br>(56.5 / 18.1) | 56.2 / 18.9<br>(56.5 / 18.1) | 56.4 / 18.9<br>(56.5 / 18.1) |
-| `mathri_acospif_in_x4` | [-1, 1] | 82.0 / 10.7<br>(79.8 / 11.8) | 152 / 15.3<br>(153 / 15.4) | 152 / 15.3<br>(153 / 15.4) | 152 / 15.3<br>(153 / 15.4) |
-| | All (log-uniform) | 58.9 / 9.3<br>(66.9 / 10.7) | 125 / 17.5<br>(126 / 16.3) | 125 / 17.5<br>(126 / 16.3) | 126 / 17.6<br>(126 / 16.3) |
-| `mathri_acospif_in_x8` | [-1, 1] | 122 / 10.4<br>(128 / 11.7) | 189 / 15.7<br>(189 / 15.6) | 189 / 15.7<br>(190 / 15.6) | 189 / 15.7<br>(190 / 15.6) |
-| | All (log-uniform) | 97.7 / 8.3<br>(122 / 11.5) | 177 / 17.4<br>(177 / 16.4) | 177 / 17.4<br>(177 / 16.6) | 176 / 17.4<br>(177 / 16.5) |
-| `mathri_acospif_in_x16` | [-1, 1] | 188 / 10.1<br>(203 / 12.2) | 252 / 15.6<br>(254 / 15.6) | 252 / 15.5<br>(254 / 15.6) | 252 / 15.5<br>(254 / 15.7) |
-| | All (log-uniform) | 167 / 9.0<br>(213 / 12.2) | 283 / 17.4<br>(270 / 16.6) | 284 / 17.3<br>(271 / 16.5) | 284 / 17.4<br>(270 / 16.5) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#acospif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/acospif.ryzen-9700x.svg" alt="acospif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#acospif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/acospif.apple-m4.svg" alt="acospif on Apple M4" width="49%"></a>
+</p>
 
-The M4 rows of `_cr` with FMA in round-to-nearest are of the present program ([Rows](#rows)); the SPMD versions, the other rounding modes and the build without FMA still run the former one. Both were also measured on a cloud x86 machine (an Intel Xeon virtual machine at 2.1 GHz, clang 18, `-O3 -march=x86-64-v3`, by [`tests/proto/atrig32_bench.c`](../tests/proto/atrig32_bench.c) on the C printed from Lean; time-stamp counter ticks, as the machine gives no cycle counter; the minimum of 10 runs, whose medians are 10–30% higher on this shared machine), latency / throughput:
+The M4 timings of `_cr` with FMA in round-to-nearest are of the present program ([Rows](#rows)); the SPMD versions, the other rounding modes and the build without FMA still run the former one. Both were also measured on a cloud x86 machine (an Intel Xeon virtual machine at 2.1 GHz, clang 18, `-O3 -march=x86-64-v3`, by [`tests/proto/atrig32_bench.c`](../tests/proto/atrig32_bench.c) on the C printed from Lean; time-stamp counter ticks, as the machine gives no cycle counter; the minimum of 10 runs, whose medians are 10–30% higher on this shared machine), latency / throughput:
 
 | Function | new | former `_cr` | CORE-MATH |
 |---|---|---|---|
@@ -88,6 +38,12 @@ The programs without FMA beside those before them, on the same machine, `-march=
 | `_p0` | 16.4 / 5.19 | 20.3 / 2.92 |
 | `_in`, before | 35.0 / 10.21 | 42.5 / 5.75 |
 | `_in` | 20.0 / 9.23 | 26.9 / 5.04 |
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `acospif`: [`acospif_cell`](../Mathri/Atanpi/F32/CR/AcosTMD.lean#L127); proved by [`MathriTMD`](../MathriTMD.lean)
 
 ## The program
 

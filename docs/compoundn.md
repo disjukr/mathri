@@ -7,94 +7,19 @@ may fail on some inputs ([binary64 `_cr` and `_in`](#binary64-_cr-and-_in)).
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md) with the latency chained through `x`, latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md) with the latency chained through `x`. Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_compoundn_cr` | (0, π/2] × {-4, …, 4} | 62.8 / 21.9<br>(91.1 / 33.5) | 85.8 / 31.7<br>(102 / 47.4) | 85.7 / 31.6<br>(102 / 47.3) | 85.8 / 31.7<br>(102 / 47.3) |
-| | All (log-uniform) | 35.6 / 31.6<br>(40.3 / 35.6) | 182 / 179<br>(53.3 / 34.4) | 182 / 179<br>(53.3 / 34.4) | 183 / 179<br>(53.3 / 34.4) |
-| `mathri_compoundn_cr_x2` | (0, π/2] × {-4, …, 4} | 112 / 30.2<br>(129 / 39.8) | 124 / 29.9<br>(143 / 44.4) | 124 / 29.7<br>(143 / 44.4) | 124 / 29.8<br>(143 / 44.3) |
-| | All (log-uniform) | 108 / 45.0<br>(116 / 49.0) | 265 / 130<br>(123 / 43.8) | 266 / 129<br>(123 / 43.7) | 262 / 129<br>(123 / 43.7) |
-| `mathri_compoundn_cr_x4` | (0, π/2] × {-4, …, 4} | 146 / 26.8<br>(180 / 34.9) | 166 / 28.1<br>(207 / 41.8) | 166 / 28.0<br>(207 / 41.8) | 166 / 28.0<br>(207 / 41.8) |
-| | All (log-uniform) | 187 / 40.1<br>(204 / 44.6) | 396 / 94.2<br>(207 / 43.0) | 397 / 94.4<br>(208 / 43.0) | 404 / 94.0<br>(207 / 43.0) |
-| `mathri_compoundn_cr_x8` | (0, π/2] × {-4, …, 4} | 188 / 21.0<br>(262 / 29.0) | 216 / 24.7<br>(327 / 39.4) | 216 / 24.7<br>(328 / 39.4) | 216 / 24.7<br>(327 / 39.4) |
-| | All (log-uniform) | 312 / 37.3<br>(361 / 43.4) | 616 / 74.7<br>(356 / 42.2) | 615 / 74.8<br>(356 / 42.1) | 621 / 75.3<br>(355 / 42.2) |
-| `mathri_compoundn_p0` | (0, π/2] × {-4, …, 4} | 49.8 / 17.2<br>(80.4 / 28.2) | 87.8 / 19.7<br>(101 / 30.0) | 87.7 / 19.7<br>(101 / 30.0) | 87.8 / 19.7<br>(101 / 30.0) |
-| | All (log-uniform) | 32.6 / 28.5<br>(36.6 / 31.7) | 142 / 140<br>(32.0 / 27.8) | 142 / 140<br>(32.0 / 27.6) | 142 / 140<br>(32.0 / 27.7) |
-| `mathri_compoundn_p0_x2` | (0, π/2] × {-4, …, 4} | 87.5 / 19.3<br>(104 / 26.3) | 116 / 23.7<br>(128 / 32.6) | 116 / 23.6<br>(128 / 32.6) | 116 / 23.6<br>(128 / 32.5) |
-| | All (log-uniform) | 99.7 / 39.6<br>(107 / 43.4) | 246 / 121<br>(107 / 37.3) | 246 / 121<br>(107 / 37.2) | 246 / 121<br>(107 / 37.3) |
-| `mathri_compoundn_p0_x4` | (0, π/2] × {-4, …, 4} | 115 / 17.5<br>(140 / 23.4) | 149 / 21.2<br>(174 / 30.5) | 149 / 21.2<br>(174 / 30.5) | 149 / 21.2<br>(174 / 30.5) |
-| | All (log-uniform) | 172 / 35.8<br>(187 / 39.3) | 364 / 85.5<br>(179 / 36.4) | 364 / 85.5<br>(179 / 36.3) | 364 / 85.4<br>(179 / 36.4) |
-| `mathri_compoundn_p0_x8` | (0, π/2] × {-4, …, 4} | 156 / 16.0<br>(206 / 21.6) | 181 / 18.7<br>(243 / 27.8) | 180 / 18.8<br>(243 / 27.8) | 181 / 18.8<br>(243 / 27.8) |
-| | All (log-uniform) | 275 / 32.4<br>(314 / 37.3) | 531 / 64.1<br>(298 / 35.2) | 531 / 64.0<br>(297 / 35.1) | 531 / 64.1<br>(297 / 35.1) |
-| `mathri_compoundn_p12` | (0, π/2] × {-4, …, 4} | 44.7 / 13.9<br>(59.6 / 16.5) | 87.8 / 19.8<br>(101 / 30.1) | 87.8 / 19.7<br>(101 / 30.1) | 87.8 / 19.7<br>(101 / 30.1) |
-| | All (log-uniform) | 30.5 / 25.1<br>(33.9 / 28.1) | 140 / 138<br>(31.9 / 27.7) | 141 / 138<br>(31.9 / 27.6) | 141 / 138<br>(31.9 / 27.7) |
-| `mathri_compoundn_p12_x2` | (0, π/2] × {-4, …, 4} | 88.2 / 14.6<br>(98.6 / 17.2) | 117 / 23.4<br>(127 / 32.6) | 117 / 23.3<br>(127 / 32.6) | 118 / 23.4<br>(127 / 32.6) |
-| | All (log-uniform) | 88.6 / 32.9<br>(94.0 / 35.0) | 232 / 116<br>(107 / 37.0) | 232 / 116<br>(107 / 36.9) | 232 / 116<br>(107 / 37.0) |
-| `mathri_compoundn_p12_x4` | (0, π/2] × {-4, …, 4} | 113 / 14.1<br>(127 / 16.5) | 150 / 21.4<br>(173 / 30.4) | 150 / 21.4<br>(173 / 30.4) | 150 / 21.4<br>(173 / 30.4) |
-| | All (log-uniform) | 141 / 26.8<br>(150 / 28.1) | 336 / 78.9<br>(177 / 35.8) | 336 / 78.9<br>(177 / 35.8) | 336 / 78.9<br>(177 / 35.9) |
-| `mathri_compoundn_p12_x8` | (0, π/2] × {-4, …, 4} | 144 / 13.3<br>(161 / 15.6) | 180 / 18.8<br>(243 / 27.7) | 180 / 18.8<br>(244 / 27.7) | 180 / 18.8<br>(244 / 27.7) |
-| | All (log-uniform) | 201 / 22.5<br>(215 / 24.2) | 454 / 54.9<br>(297 / 34.8) | 454 / 54.8<br>(296 / 34.9) | 454 / 54.8<br>(296 / 34.9) |
-| `mathri_compoundn_p25` | (0, π/2] × {-4, …, 4} | 36.9 / 11.7<br>(49.7 / 13.0) | 87.8 / 19.7<br>(101 / 30.0) | 87.8 / 19.7<br>(101 / 30.0) | 87.8 / 19.7<br>(101 / 30.0) |
-| | All (log-uniform) | 29.0 / 24.3<br>(32.7 / 26.9) | 138 / 136<br>(31.8 / 27.6) | 138 / 136<br>(31.9 / 27.6) | 138 / 136<br>(31.9 / 27.6) |
-| `mathri_compoundn_p25_x2` | (0, π/2] × {-4, …, 4} | 81.1 / 12.0<br>(91.6 / 14.3) | 118 / 23.3<br>(127 / 32.4) | 117 / 23.4<br>(127 / 32.4) | 118 / 23.4<br>(127 / 32.3) |
-| | All (log-uniform) | 84.8 / 31.5<br>(89.2 / 33.0) | 228 / 113<br>(107 / 36.8) | 228 / 113<br>(106 / 36.8) | 228 / 113<br>(106 / 36.9) |
-| `mathri_compoundn_p25_x4` | (0, π/2] × {-4, …, 4} | 106 / 11.6<br>(117 / 13.6) | 149 / 21.2<br>(173 / 30.4) | 149 / 21.2<br>(173 / 30.4) | 149 / 21.3<br>(173 / 30.3) |
-| | All (log-uniform) | 135 / 24.7<br>(143 / 26.1) | 330 / 76.3<br>(176 / 35.9) | 330 / 76.3<br>(176 / 35.8) | 330 / 76.3<br>(176 / 35.8) |
-| `mathri_compoundn_p25_x8` | (0, π/2] × {-4, …, 4} | 128 / 10.6<br>(146 / 12.4) | 180 / 18.8<br>(243 / 27.7) | 180 / 18.8<br>(243 / 27.8) | 180 / 18.9<br>(243 / 27.8) |
-| | All (log-uniform) | 183 / 19.9<br>(194 / 21.5) | 436 / 52.8<br>(295 / 34.9) | 436 / 52.9<br>(296 / 34.8) | 437 / 52.9<br>(296 / 34.8) |
-| `mathri_compoundn_in` | (0, π/2] × {-4, …, 4} | 71.8 / 23.8<br>(96.8 / 36.0) | 166 / 168<br>(117 / 48.6) | 166 / 167<br>(117 / 48.6) | 166 / 168<br>(117 / 48.6) |
-| | All (log-uniform) | 40.4 / 33.3<br>(44.7 / 37.7) | 136 / 136<br>(49.7 / 34.2) | 137 / 136<br>(49.7 / 34.3) | 137 / 136<br>(49.6 / 34.1) |
-| `mathri_compoundn_in_x2` | (0, π/2] × {-4, …, 4} | 115 / 32.6<br>(132 / 42.0) | 216 / 109<br>(153 / 49.2) | 216 / 109<br>(154 / 49.2) | 216 / 109<br>(154 / 49.2) |
-| | All (log-uniform) | 110 / 46.7<br>(117 / 50.2) | 201 / 101<br>(110 / 43.1) | 201 / 101<br>(110 / 43.1) | 201 / 101<br>(110 / 43.1) |
-| `mathri_compoundn_in_x4` | (0, π/2] × {-4, …, 4} | 156 / 28.9<br>(191 / 37.5) | 249 / 62.8<br>(217 / 46.3) | 250 / 62.8<br>(217 / 46.3) | 250 / 62.9<br>(217 / 46.4) |
-| | All (log-uniform) | 195 / 41.8<br>(213 / 46.8) | 283 / 71.2<br>(187 / 42.5) | 282 / 71.1<br>(187 / 42.6) | 283 / 71.1<br>(187 / 42.4) |
-| `mathri_compoundn_in_x8` | (0, π/2] × {-4, …, 4} | 218 / 24.7<br>(283 / 32.3) | 328 / 41.0<br>(367 / 45.0) | 328 / 41.0<br>(367 / 45.1) | 328 / 41.1<br>(367 / 45.2) |
-| | All (log-uniform) | 340 / 41.0<br>(381 / 46.6) | 447 / 56.5<br>(342 / 42.0) | 446 / 56.4<br>(342 / 42.0) | 447 / 56.5<br>(342 / 42.0) |
-| `mathri_compoundnf_cr` | (0, π/2] × {-4, …, 4} | 37.8 / 16.3<br>(47.8 / 17.4) | 69.0 / 22.5<br>(197 / 198) | 69.0 / 22.5<br>(198 / 199) | 69.0 / 22.5<br>(197 / 199) |
-| | All (log-uniform) | 75.7 / 50.0<br>(92.6 / 60.7) | 73.5 / 58.5<br>(214 / 215) | 73.6 / 58.5<br>(214 / 216) | 73.4 / 58.4<br>(214 / 217) |
-| `mathri_compoundnf_cr_x4` | (0, π/2] × {-4, …, 4} | 117 / 16.0<br>(129 / 18.7) | 147 / 25.6<br>(241 / 61.4) | 147 / 25.6<br>(243 / 61.6) | 147 / 25.6<br>(244 / 61.6) |
-| | All (log-uniform) | 109 / 21.1<br>(122 / 24.0) | 145 / 26.1<br>(229 / 57.9) | 145 / 26.2<br>(229 / 58.0) | 145 / 26.2<br>(231 / 58.1) |
-| `mathri_compoundnf_cr_x8` | (0, π/2] × {-4, …, 4} | 139 / 12.4<br>(156 / 14.9) | 212 / 23.2<br>(284 / 33.9) | 213 / 23.1<br>(284 / 34.0) | 213 / 23.1<br>(293 / 35.1) |
-| | All (log-uniform) | 155 / 15.4<br>(168 / 17.4) | 193 / 19.3<br>(288 / 34.6) | 193 / 19.2<br>(289 / 34.7) | 193 / 19.3<br>(297 / 35.6) |
-| `mathri_compoundnf_cr_x16` | (0, π/2] × {-4, …, 4} | 185 / 10.6<br>(219 / 12.7) | 330 / 19.9<br>(402 / 24.8) | 330 / 19.9<br>(402 / 24.9) | 330 / 19.9<br>(409 / 25.3) |
-| | All (log-uniform) | 228 / 13.3<br>(261 / 15.4) | 294 / 17.5<br>(435 / 26.8) | 294 / 17.5<br>(437 / 26.9) | 294 / 17.5<br>(445 / 27.4) |
-| `mathri_compoundnf_p0` | (0, π/2] × {-4, …, 4} | 38.3 / 11.3<br>(47.5 / 12.1) | 60.7 / 15.6<br>(70.5 / 18.3) | 60.7 / 15.6<br>(70.7 / 18.3) | 60.6 / 15.6<br>(70.5 / 18.3) |
-| | All (log-uniform) | 80.2 / 42.3<br>(92.6 / 50.1) | 79.3 / 38.4<br>(83.0 / 42.1) | 79.3 / 38.3<br>(83.1 / 42.1) | 79.3 / 38.5<br>(82.9 / 41.9) |
-| `mathri_compoundnf_p0_x4` | (0, π/2] × {-4, …, 4} | 93.3 / 9.5<br>(108 / 11.6) | 130 / 20.3<br>(150 / 23.8) | 131 / 20.3<br>(151 / 23.8) | 131 / 20.3<br>(150 / 23.8) |
-| | All (log-uniform) | 97.0 / 12.3<br>(112 / 14.9) | 129 / 18.8<br>(150 / 22.6) | 130 / 18.8<br>(150 / 22.6) | 130 / 18.8<br>(150 / 22.6) |
-| `mathri_compoundnf_p0_x8` | (0, π/2] × {-4, …, 4} | 121 / 8.8<br>(140 / 10.6) | 181 / 17.7<br>(202 / 20.8) | 181 / 17.7<br>(202 / 20.8) | 181 / 17.8<br>(202 / 20.8) |
-| | All (log-uniform) | 122 / 9.8<br>(142 / 11.7) | 182 / 15.9<br>(200 / 19.0) | 182 / 16.0<br>(200 / 19.0) | 182 / 16.0<br>(200 / 19.1) |
-| `mathri_compoundnf_p0_x16` | (0, π/2] × {-4, …, 4} | 159 / 8.2<br>(191 / 10.1) | 244 / 14.5<br>(288 / 17.5) | 243 / 14.6<br>(288 / 17.6) | 244 / 14.6<br>(288 / 17.5) |
-| | All (log-uniform) | 167 / 9.0<br>(196 / 10.5) | 233 / 13.7<br>(277 / 16.9) | 234 / 13.6<br>(277 / 16.9) | 234 / 13.6<br>(277 / 16.9) |
-| `mathri_compoundnf_p7` | (0, π/2] × {-4, …, 4} | 36.4 / 10.4<br>(44.5 / 11.5) | 60.7 / 15.7<br>(70.5 / 18.3) | 60.6 / 15.6<br>(70.6 / 18.3) | 60.7 / 15.7<br>(70.6 / 18.3) |
-| | All (log-uniform) | 76.5 / 40.8<br>(88.6 / 48.4) | 79.0 / 38.5<br>(83.0 / 42.2) | 79.3 / 38.5<br>(82.9 / 42.2) | 79.3 / 38.5<br>(82.8 / 42.2) |
-| `mathri_compoundnf_p7_x4` | (0, π/2] × {-4, …, 4} | 90.7 / 9.0<br>(104 / 10.8) | 130 / 20.2<br>(148 / 23.1) | 130 / 20.2<br>(148 / 23.2) | 130 / 20.2<br>(149 / 23.2) |
-| | All (log-uniform) | 93.7 / 11.7<br>(107 / 13.7) | 129 / 18.8<br>(147 / 22.0) | 129 / 18.8<br>(148 / 22.0) | 129 / 18.8<br>(148 / 22.0) |
-| `mathri_compoundnf_p7_x8` | (0, π/2] × {-4, …, 4} | 118 / 8.5<br>(131 / 9.9) | 181 / 17.7<br>(198 / 20.3) | 181 / 17.7<br>(198 / 20.3) | 181 / 17.6<br>(198 / 20.3) |
-| | All (log-uniform) | 118 / 9.3<br>(133 / 10.9) | 182 / 15.9<br>(199 / 18.7) | 182 / 15.9<br>(199 / 18.7) | 182 / 15.9<br>(199 / 18.7) |
-| `mathri_compoundnf_p7_x16` | (0, π/2] × {-4, …, 4} | 151 / 8.1<br>(173 / 9.3) | 245 / 14.4<br>(289 / 17.4) | 245 / 14.5<br>(288 / 17.4) | 245 / 14.4<br>(288 / 17.4) |
-| | All (log-uniform) | 160 / 8.7<br>(184 / 9.9) | 232 / 13.7<br>(278 / 16.6) | 232 / 13.5<br>(278 / 16.7) | 232 / 13.6<br>(278 / 16.7) |
-| `mathri_compoundnf_p14` | (0, π/2] × {-4, …, 4} | 45.3 / 11.1<br>(56.6 / 12.7) | 60.7 / 15.7<br>(70.7 / 18.3) | 60.7 / 15.7<br>(70.6 / 18.3) | 60.8 / 15.7<br>(70.6 / 18.3) |
-| | All (log-uniform) | 87.4 / 51.5<br>(92.5 / 44.1) | 79.5 / 38.3<br>(82.7 / 42.1) | 79.7 / 38.4<br>(82.8 / 42.1) | 79.6 / 38.4<br>(83.0 / 42.1) |
-| `mathri_compoundnf_p14_x4` | (0, π/2] × {-4, …, 4} | 76.0 / 7.5<br>(99.5 / 9.1) | 130 / 20.4<br>(147 / 23.3) | 130 / 20.4<br>(147 / 23.3) | 130 / 20.4<br>(147 / 23.3) |
-| | All (log-uniform) | 301 / 63.0<br>(163 / 27.1) | 129 / 18.8<br>(147 / 22.3) | 129 / 18.9<br>(147 / 22.3) | 129 / 18.8<br>(147 / 22.3) |
-| `mathri_compoundnf_p14_x8` | (0, π/2] × {-4, …, 4} | 103 / 6.8<br>(129 / 8.3) | 181 / 17.7<br>(203 / 21.1) | 181 / 17.7<br>(203 / 21.1) | 181 / 17.7<br>(203 / 21.1) |
-| | All (log-uniform) | 549 / 62.6<br>(204 / 20.6) | 182 / 16.0<br>(202 / 19.2) | 181 / 16.0<br>(202 / 19.2) | 181 / 15.9<br>(202 / 19.2) |
-| `mathri_compoundnf_p14_x16` | (0, π/2] × {-4, …, 4} | 131 / 6.3<br>(160 / 7.5) | 244 / 14.4<br>(287 / 17.4) | 245 / 14.5<br>(288 / 17.5) | 245 / 14.4<br>(288 / 17.6) |
-| | All (log-uniform) | 1005 / 61.9<br>(325 / 18.3) | 234 / 13.6<br>(277 / 16.7) | 234 / 13.6<br>(278 / 16.8) | 234 / 13.7<br>(278 / 16.8) |
-| `mathri_compoundnf_p14_f64` | (0, π/2] × {-4, …, 4} | 36.1 / 10.4<br>(42.8 / 11.4) | 60.6 / 15.6<br>(70.7 / 18.3) | 60.5 / 15.6<br>(70.7 / 18.3) | 60.6 / 15.6<br>(70.7 / 18.3) |
-| | All (log-uniform) | 76.3 / 40.5<br>(87.0 / 46.4) | 79.5 / 38.2<br>(82.9 / 42.1) | 79.5 / 38.3<br>(83.0 / 42.1) | 79.4 / 38.3<br>(82.9 / 42.1) |
-| `mathri_compoundnf_in` | (0, π/2] × {-4, …, 4} | 45.8 / 17.5<br>(56.3 / 19.2) | 159 / 160<br>(173 / 173) | 159 / 160<br>(173 / 173) | 159 / 159<br>(173 / 173) |
-| | All (log-uniform) | 84.4 / 55.4<br>(99.8 / 67.8) | 162 / 164<br>(176 / 178) | 162 / 164<br>(176 / 178) | 162 / 164<br>(176 / 178) |
-| `mathri_compoundnf_in_x4` | (0, π/2] × {-4, …, 4} | 117 / 18.4<br>(135 / 20.8) | 223 / 56.2<br>(238 / 60.2) | 223 / 56.2<br>(238 / 60.2) | 223 / 56.2<br>(238 / 60.2) |
-| | All (log-uniform) | 109 / 20.2<br>(125 / 23.6) | 208 / 51.9<br>(228 / 57.1) | 208 / 51.7<br>(228 / 57.0) | 207 / 51.9<br>(228 / 57.0) |
-| `mathri_compoundnf_in_x8` | (0, π/2] × {-4, …, 4} | 158 / 14.8<br>(166 / 16.7) | 245 / 30.7<br>(263 / 32.8) | 245 / 30.7<br>(262 / 32.7) | 244 / 30.6<br>(262 / 32.7) |
-| | All (log-uniform) | 151 / 15.7<br>(168 / 17.5) | 251 / 31.3<br>(262 / 32.8) | 250 / 31.2<br>(262 / 32.7) | 251 / 31.3<br>(262 / 32.8) |
-| `mathri_compoundnf_in_x16` | (0, π/2] × {-4, …, 4} | 216 / 12.5<br>(239 / 14.2) | 354 / 22.2<br>(390 / 24.4) | 354 / 22.2<br>(390 / 24.4) | 354 / 22.2<br>(390 / 24.4) |
-| | All (log-uniform) | 240 / 14.5<br>(271 / 16.5) | 386 / 24.3<br>(426 / 26.5) | 386 / 24.2<br>(426 / 26.6) | 386 / 24.3<br>(426 / 26.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#compoundn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/compoundn.ryzen-9700x.svg" alt="compoundn on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#compoundn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/compoundn.apple-m4.svg" alt="compoundn on Apple M4" width="49%"></a>
+</p>
 
-On a cloud x86-64 machine (an Intel Xeon virtual machine at 2.1 GHz nominal, no cycle counter), **not the M4 of the table above**, what each public name ran before the programs of [Programs on the powers' kernels](#programs-on-the-powers-kernels) and what it runs now: the C of the emitter, clang 18 `-O3 -march=x86-64-v3`, the inputs and loops of `tests/bench_table.c`, round-to-nearest, latency / throughput in ns, both programs in one binary, the minimum of three runs. The clock drifted by up to 25% between runs, so compare within a row.
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#compoundnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/compoundnf.ryzen-9700x.svg" alt="compoundnf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#compoundnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/compoundnf.apple-m4.svg" alt="compoundnf on Apple M4" width="49%"></a>
+</p>
+
+On a cloud x86-64 machine (an Intel Xeon virtual machine at 2.1 GHz nominal, no cycle counter), **not the M4 of the graphs above**, what each public name ran before the programs of [Programs on the powers' kernels](#programs-on-the-powers-kernels) and what it runs now: the C of the emitter, clang 18 `-O3 -march=x86-64-v3`, the inputs and loops of `tests/bench_table.c`, round-to-nearest, latency / throughput in ns, both programs in one binary, the minimum of three runs. The clock drifted by up to 25% between runs, so compare within a row.
 
 | Function | before | now | `_x4` before | `_x4` now |
 |---|---|---|---|---|
@@ -111,6 +36,13 @@ On a cloud x86-64 machine (an Intel Xeon virtual machine at 2.1 GHz nominal, no 
 | `mathri_compoundnf_p0` | 23.7 / 8.82 | 14.9 / 5.06 | 58.8 / 6.05 | 38.9 / 3.88 |
 | `mathri_compoundnf_cr` | 26.8 / 13.6 | 14.9 / 6.60 | 70.3 / 8.20 | 45.2 / 5.40 |
 | `mathri_compoundnf_in` | 29.6 / 22.6 | 17.1 / 8.19 | 93.2 / 10.3 | 50.4 / 6.05 |
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `compoundn`: [`pow_tmd`](../Mathri/Pow/F64/CR/TMD.lean#L84), [`pow_in_tmd`](../Mathri/Pow/F64/IN/TMD.lean#L49), [`compoundn_over_tmd`](../Mathri/Compoundn/F64/CR/TMD.lean#L33) (`1 + x` exact, `n` in [-180,13113])
+* `compoundnf`: none
 
 ## What is proved
 

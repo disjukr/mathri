@@ -37,104 +37,34 @@ When `MATHRI_IMPLS` is set to 1 (typically for tests), `mathri.h` also declares 
 
 ## Functions
 
-`mathri.h` declares the functions in this table. The [special](#special-functions) and [complex functions](#complex-functions) have headers of their own.
+`mathri.h` declares the functions in this table, which links to the page of each. The [special](#special-functions) and [complex functions](#complex-functions) have headers of their own.
 
-| Function | Best libm | `_cr` | `_p0` | `_in` | Assumptions for `_cr` |
-|----------|-------------|-------|-------|-------|-----------------------|
-| **[`acos`](docs/atan.md)** | 58.0ᵖ / 14.8ᵖ | 48.3 / 15.1 | 44.0 / 9.7 | 92.7 / 35.8 | [`acos_tmd`](Mathri/Atan/F64/CR/TMD.lean#L48) |
-| **[`acosf`](docs/atanf.md)** | 41.6ᶜ / 16.9ᶜ | 45.0 / 7.0 | 40.8 / 6.1 | 59.2 / 9.7 | ([`acosf_cell`](Mathri/Atan/F32/CR/CellPoly/TMD.lean#L169)) |
-| **[`acosh`](docs/asinh.md)** | 68.3ᵖ / 14.3ᵖ | 64.5 / 15.3 | 63.1 / 12.4 | 68.4 / 16.0 | [`acosh_tmd`](Mathri/Asinh/F64/CR/AcoshTMD.lean#L39) |
-| **[`acoshf`](docs/asinhf.md)** | 43.7ᵃ / 6.2ᵃ | 36.2 / 5.0 | 36.2 / 5.0 | 51.0 / 7.5 | ([`acoshf_cell`](Mathri/Asinh/F32/CR/CellPoly/TMD.lean#L384)) |
-| **[`acospi`](docs/acospi.md)** | 62.0ᵖ / 16.2ᵖ | 56.4 / 21.9 | 64.0 / 16.2 | 61.2 / 22.5 | [`acospi_tmd`](Mathri/Atanpi/F64/CR/TMD.lean#L78), [`acospi_in_tmd`](Mathri/Atanpi/F64/IN/TMD.lean#L68) |
-| **[`acospif`](docs/acospif.md)** | 40.6ᶜ / 7.8ᶜ | 45.5 / 6.8 | 45.5 / 6.8 | 59.2 / 10.4 | ([`acospif_cell`](Mathri/Atanpi/F32/CR/AcosTMD.lean#L127)) |
-| **[`asin`](docs/atan.md)** | 61.7ᵖ / 12.9ᵖ | 50.3 / 16.5 | 44.5 / 9.6 | 93.3 / 34.2 | [`asin_tmd`](Mathri/Atan/F64/CR/TMD.lean#L45) |
-| **[`asinf`](docs/atanf.md)** | 40.9ᶜ / 16.4ᶜ | 45.9 / 6.6 | 38.8 / 5.1 | 60.3 / 9.5 | ([`asinf_cell`](Mathri/Atan/F32/CR/CellPoly/TMD.lean#L111)) |
-| **[`asinh`](docs/asinh.md)** | 69.3ᵖ / 16.9ᵖ | 66.2 / 14.6 | 63.9 / 11.3 | 68.3 / 15.9 | [`asinh_tmd`](Mathri/Asinh/F64/CR/TMD.lean#L40) |
-| **[`asinhf`](docs/asinhf.md)** | 48.2ᵃ / 11.0ᵃ | 41.5 / 7.1 | 64.4 / 7.1 | 54.5 / 9.1 | ([`asinhf_cell`](Mathri/Asinh/F32/CR/CellPoly/TMD.lean#L222)) |
-| **[`asinpi`](docs/asinpi.md)** | 64.8ᵖ / 15.6ᵖ | 57.6 / 20.7 | 64.1 / 13.8 | 61.7 / 21.6 | [`asinpi_tmd`](Mathri/Atanpi/F64/CR/TMD.lean#L75), [`asinpi_in_tmd`](Mathri/Atanpi/F64/IN/TMD.lean#L63) |
-| **[`asinpif`](docs/asinpif.md)** | 40.5ᶜ / 7.8ᶜ | 46.7 / 6.6 | 46.7 / 6.6 | 60.0 / 9.4 | ([`asinpif_cell`](Mathri/Atanpi/F32/CR/AsinTMD.lean#L282)) |
-| **[`atan`](docs/atan.md)** | 60.4ᵖ / 10.3ᵖ | 55.5 / 9.2 | 44.1 / 9.6 | 61.8 / 15.0 | [`atan_tmd`](Mathri/Atan/F64/CR/TMD.lean#L42) |
-| **[`atan2`](docs/atan2.md)** | 68.7ᵖ / 17.1ᵖ | 70.5 / 18.8 | 67.4 / 10.5 | 77.1 / 25.2 | [`atan2_tmd`](Mathri/Atan2/F64/CR/TMD.lean#L43) |
-| **[`atan2f`](docs/atan2f.md)** | 58.2ᴹ / 8.7ᵖ | 53.8 / 8.0 | 49.1 / 8.0 | 69.4 / 11.7 | [`atan2f_tmd`](Mathri/Atan2/F32/CR/TMD.lean#L40) |
-| **[`atan2pi`](docs/atan2pi.md)** | 71.9ᵖ / 18.7ᵖ | 73.0 / 20.8 | 69.4 / 10.8 | 78.9 / 26.3 | [`atan2pi_tmd`](Mathri/Atanpi/F64/CR/TMD.lean#L82), [`atan2pi_in_tmd`](Mathri/Atanpi/F64/IN/TMD.lean#L73) |
-| **[`atan2pif`](docs/atan2pif.md)** | 57.5ᴹ / 8.8ᵖ | 53.8 / 8.1 | 49.1 / 7.3 | 82.1 / 25.4 | ([`atan2pif_tmd`](Mathri/Atanpi/F32/CR/Atan2TMD.lean#L47)) |
-| **[`atanf`](docs/atanf.md)** | 48.1ᵃ / 6.0ᵖ | 50.1 / 6.8 | 38.7 / 5.5 | 84.1 / 8.7 | ([`atanf_cell`](Mathri/Atan/F32/CR/CellPoly/TMD.lean#L76)) |
-| **[`atanh`](docs/asinh.md)** | 69.3ᵖ / 17.6ᵖ | 54.7 / 13.5 | 53.5 / 10.5 | 58.9 / 14.3 | [`atanh_tmd`](Mathri/Asinh/F64/CR/AtanhTMD.lean#L44) |
-| **[`atanhf`](docs/asinhf.md)** | 47.1ᶜ / 9.1ᵖ | 50.5 / 6.6 | 50.5 / 6.6 | 66.9 / 9.8 | ([`atanhf_cell`](Mathri/Asinh/F32/CR/CellPoly/TMD.lean#L415)) |
-| **[`atanpi`](docs/atanpi.md)** | 64.4ᵖ / 11.6ᵖ | 55.9 / 10.3 | 54.1 / 7.1 | 61.3 / 14.8 | [`atanpi_tmd`](Mathri/Atanpi/F64/CR/TMD.lean#L72), [`atanpi_in_tmd`](Mathri/Atanpi/F64/IN/TMD.lean#L58) |
-| **[`atanpif`](docs/atanpif.md)** | 49.7ᵖ / 6.0ᵖ | 50.2 / 6.8 | 50.2 / 6.8 | 69.1 / 9.9 | ([`atanpif_cell`](Mathri/Atanpi/F32/CR/TMD.lean#L193)) |
-| **[`cbrt`](docs/cbrt.md)** | 49.6ᵃ / 6.1ᵃ | 42.3 / 8.3 | 40.0 / 6.4 | 44.8 / 11.3 | — |
-| **[`cbrtf`](docs/cbrtf.md)** | 40.7ᶜ / 6.1ᵐ | 41.0 / 6.0 | 41.0 / 6.0 | 43.8 / 8.1 | — |
-| **[`compoundn`](docs/compoundn.md)** | — | 62.8 / 21.9 | 49.8 / 17.2 | 71.8 / 23.8 | [`pow_tmd`](Mathri/Pow/F64/CR/TMD.lean#L84), [`pow_in_tmd`](Mathri/Pow/F64/IN/TMD.lean#L49),<br>[`compoundn_over_tmd`](Mathri/Compoundn/F64/CR/TMD.lean#L33)<br>(`1 + x` exact, `n` in [-180,13113]) |
-| **[`compoundnf`](docs/compoundn.md)** | — | 37.8 / 16.3 | 38.3 / 11.3 | 45.8 / 17.5 | — |
-| **[`cos`](docs/cos.md)** | 61.0ᶜᵖ / 13.0ᶜ | 47.3 / 10.0 | 39.0 / 6.2 | 63.6 / 11.6 | [`cos_tmd`](Mathri/Cos/F64/CR/TMD.lean#L43) |
-| **[`cosf`](docs/cosf.md)** | 42.2ᶜ / 10.0ᶜ | 36.5 / 5.5 | 34.5 / 4.0 | 68.1 / 10.5 | ([`cosf_tmd`](Mathri/Cos/F32/CR/TMD.lean#L98), [`cosf_cell`](Mathri/Cos/F32/CR/CellPoly/TMD.lean#L343)) |
-| **[`cosh`](docs/sinh.md)** | 54.4ᵖ / 14.5ᵃ | 40.7 / 8.7 | 47.3 / 7.0 | 52.0 / 11.9 | [`cosh_tmd`](Mathri/Sinh/F64/CR/TMD.lean#L40) |
-| **[`coshf`](docs/sinhf.md)** | 37.5ᵃ / 7.5ᵃ | 33.1 / 5.2 | 31.1 / 4.2 | 61.5 / 8.4 | ([`coshf_tmd`](Mathri/Sinh/F32/CR/TMD.lean#L96), [`coshf_cell`](Mathri/Sinh/F32/CR/CellPoly/TMD.lean#L115)) |
-| **[`cospi`](docs/pi.md)** | 47.0ᵃ / 10.9ᵖ | 43.2 / 8.3 | 42.3 / 6.5 | 50.1 / 13.2 | [`sinpi_tmd`](Mathri/Pi/F64/CR/TMD.lean#L59), [`cospi_tmd`](Mathri/Pi/F64/CR/TMD.lean#L62), [`pix_tmd`](Mathri/Pi/F64/CR/TMD.lean#L74) |
-| **[`cospif`](docs/pif.md)** | 41.1ᶜ / 6.1ᶜ | 35.0 / 5.0 | 30.8 / 4.0 | 67.2 / 9.6 | ([`cospif_tmd`](Mathri/Pi/F32/CR/TMD.lean#L120), [`cospif_cell`](Mathri/Pi/F32/CR/CellPoly/TMD.lean#L596)) |
-| **[`erf`](docs/erf.md)** | 71.2ᵍ / 18.4ᶜ | 46.6 / 11.8 | 44.1 / 7.3 | 52.4 / 14.3 | [`erf_tmd`](Mathri/Erf/F64/CR/TMD.lean#L47) |
-| **[`erfc`](docs/erfc.md)** | 72.8ᵍ / 31.4ᵖ | 45.4 / 13.5 | 41.7 / 8.0 | 52.2 / 17.6 | [`erfc_tmd`](Mathri/Erfc/F64/CR/TMD.lean#L52) |
-| **[`erfcf`](docs/erfcf.md)** | 63.7ᴹ / 12.8ᵖ | 36.2 / 5.0 | 36.2 / 5.0 | 50.3 / 7.0 | ([`erfcf_cell`](Mathri/Erfc/F32/CR/TMD.lean#L85)) |
-| **[`erff`](docs/erff.md)** | 49.0ᵖ / 5.0ᵖ | 36.2 / 5.0 | 36.2 / 5.0 | 51.2 / 7.0 | ([`erff_cell`](Mathri/Erf/F32/CR/TMD.lean#L52)) |
-| **[`exp`](docs/exp.md)** | 35.1ᵍ / 5.5ᵍ | 31.0 / 7.0 | 29.1 / 5.0 | 48.4 / 9.7 | [`exp_tmd`](Mathri/Exp/F64/CR/TMD.lean#L42) |
-| **[`exp10`](docs/exp10.md)** | 36.1ᵍ / 5.3ᵍ | 32.6 / 7.3 | 32.9 / 5.0 | 48.8 / 10.0 | [`exp10_tmd`](Mathri/Exp10/F64/CR/TMD.lean#L46) |
-| **[`exp10f`](docs/exp10f.md)** | 37.7ᵍ / 4.0ᵃ | 33.6 / 5.1 | 36.5 / 5.0 | 55.1 / 7.3 | [`exp10f_cell`](Mathri/Exp10/F32/CR/TMD.lean#L103) |
-| **[`exp10m1`](docs/exp10m1.md)** | 53.7ᵖ / 10.8ᵖ | 46.8 / 11.0 | 41.4 / 6.4 | 53.6 / 12.6 | [`exp10m1_tmd`](Mathri/Exp10m1/F64/CR/TMD.lean#L45) |
-| **[`exp10m1f`](docs/exp10m1f.md)** | 39.4ᴹᵖ / 8.1ᴹ | 35.8 / 5.6 | 38.5 / 5.0 | 53.4 / 7.3 | [`exp10m1f_cell`](Mathri/Exp10m1/F32/CR/TMD.lean#L78) |
-| **[`exp2`](docs/exp2.md)** | 31.8ᵐ / 5.0ᵍᵐ | 29.2 / 6.8 | 28.3 / 5.0 | 35.2 / 8.5 | [`exp2_tmd`](Mathri/Exp2/F64/CR/TMD.lean#L42) |
-| **[`exp2f`](docs/exp2f.md)** | 30.5ᶜ / 4.0ᵃᵍᵐ | 33.4 / 5.1 | 34.2 / 5.0 | 50.6 / 9.0 | ([`exp2f_cell`](Mathri/Exp2/F32/CR/TMD.lean#L87)) |
-| **[`exp2m1`](docs/exp2m1.md)** | 55.5ᵖ / 11.8ᵖ | 49.6 / 14.2 | 41.1 / 6.4 | 57.1 / 15.6 | [`exp2m1_tmd`](Mathri/Exp2m1/F64/CR/TMD.lean#L46) |
-| **[`exp2m1f`](docs/exp2m1f.md)** | 36.2ᵖ / 6.5ᵖ | 34.6 / 5.2 | 37.8 / 5.0 | 52.4 / 7.3 | [`exp2m1f_cell`](Mathri/Exp2m1/F32/CR/TMD.lean#L223) |
-| **[`expf`](docs/expf.md)** | 34.7ᵃ / 4.0ᵃ | 34.5 / 5.0 | 36.5 / 5.0 | 55.4 / 9.0 | ([`expf_cell`](Mathri/Exp/F32/CR/TMD.lean#L127)) |
-| **[`expm1`](docs/expm1.md)** | 51.8ˢ / 13.7ᵖ | 34.8 / 8.0 | 41.8 / 6.2 | 55.3 / 14.3 | [`expm1_tmd`](Mathri/Expm1/F64/CR/TMD.lean#L45) |
-| **[`expm1f`](docs/expm1f.md)** | 39.8ᴹ / 8.0ᵖ | 35.1 / 5.1 | 38.6 / 5.0 | 53.3 / 7.3 | [`expm1f_cell`](Mathri/Expm1/F32/CR/TMD.lean#L145) |
-| **[`hypot`](docs/hypot.md)** | 43.3ᵃ / 4.7ᵃ | 36.0 / 8.1 | 30.8 / 5.1 | 42.4 / 9.8 | — |
-| **[`hypotf`](docs/hypotf.md)** | 28.0ᵍ / 3.0ᵃ | 28.0 / 4.0 | 28.0 / 4.0 | 50.7 / 8.0 | — |
-| **[`lgamma`](docs/lgamma.md)** | 126ᵍ / 52.5ᶜ | 84.2 / 32.2 | 78.8 / 28.2 | 86.8 / 35.6 | [`lgamma_tmd`](Mathri/Lgamma/F64/CR/TMD.lean#L57) |
-| **[`lgammaf`](docs/lgamma.md)** | 81.2ᴹ / 32.9ᴹ | 56.1 / 11.1 | 56.1 / 11.1 | 70.5 / 14.9 | ([`lgammaf_cell`](Mathri/Lgamma/F32/CR/TMD.lean#L1057)) |
-| **[`log`](docs/log.md)** | 41.9ᵖ / 7.6ᵖ | 40.3 / 8.2 | 39.8 / 6.5 | 47.4 / 9.7 | [`log_tmd`](Mathri/Log/F64/CR/TMD.lean#L39) |
-| **[`log10`](docs/log10.md)** | 45.7ᵖ / 8.7ᵖ | 42.7 / 8.7 | 41.7 / 7.0 | 48.9 / 10.3 | [`log10_tmd`](Mathri/Log10/F64/CR/TMD.lean#L51) |
-| **[`log10f`](docs/log10f.md)** | 36.0ᶜ / 5.0ᵃ | 33.4 / 5.1 | 33.4 / 5.1 | 53.5 / 7.6 | [`log10f_cell`](Mathri/Log10/F32/CR/TMD.lean#L146) |
-| **[`log10p1`](docs/log10p1.md)** | 60.2ᵖ / 17.6ᵖ | 49.0 / 11.8 | 48.0 / 9.2 | 52.5 / 13.2 | [`log10p1_tmd`](Mathri/Log10p1/F64/CR/TMD.lean#L55) |
-| **[`log10p1f`](docs/log10p1f.md)** | 40.5ᶜ / 7.2ᵖ | 40.5 / 5.5 | 40.5 / 5.5 | 59.1 / 8.3 | [`log10p1f_cell`](Mathri/Log10p1/F32/CR/TMD.lean#L461) |
-| **[`log1p`/`logp1`](docs/log1p.md)** | 52.8ˢ / 13.3ᶜ | 43.4 / 10.7 | 43.1 / 8.5 | 50.9 / 12.3 | [`log1p_tmd`](Mathri/Log1p/F64/CR/TMD.lean#L46), [`log1p_tmd_small`](Mathri/Log1p/F64/CR/TMD.lean#L59) |
-| **[`log1pf`/`logp1f`](docs/log1pf.md)** | 40.9ᵃ / 7.0ᵃ | 40.3 / 5.4 | 40.3 / 5.4 | 59.5 / 9.3 | [`log1pf_cell`](Mathri/Log1p/F32/CR/TMD.lean#L253) |
-| **[`log2`](docs/log2.md)** | 43.6ᵖ / 7.3ᵖ | 42.8 / 8.7 | 41.8 / 7.0 | 49.0 / 10.2 | [`log2_tmd`](Mathri/Log2/F64/CR/TMD.lean#L40) |
-| **[`log2f`](docs/log2f.md)** | 34.7ᶜ / 5.0ᵃᵐᵖ | 33.8 / 5.0 | 33.8 / 5.0 | 53.2 / 7.3 | ([`log2f_cell`](Mathri/Log2/F32/CR/CellPoly/TMD.lean#L255)) |
-| **[`log2p1`](docs/log2p1.md)** | 59.8ᵖ / 18.6ᵖ | 49.2 / 11.8 | 48.1 / 9.1 | 52.1 / 12.9 | [`log2p1_tmd`](Mathri/Log2p1/F64/CR/TMD.lean#L44) |
-| **[`log2p1f`](docs/log2p1f.md)** | 40.4ᶜ / 7.2ᵖ | 40.2 / 5.2 | 40.2 / 5.2 | 59.4 / 7.9 | [`log2p1f_cell`](Mathri/Log2p1/F32/CR/TMD.lean#L687) |
-| **[`logf`](docs/logf.md)** | 34.8ᵃ / 5.0ᵐ | 33.8 / 5.0 | 33.8 / 5.0 | 53.5 / 7.4 | ([`logf_cell`](Mathri/Log/F32/CR/CellPoly/TMD.lean#L144)) |
-| **[`pow`](docs/pow.md)** | 79.8ᵍ / 14.8ᵍ | 63.9 / 15.3 | 66.5 / 13.7 | 70.8 / 18.5 | [`pow_tmd`](Mathri/Pow/F64/CR/TMD.lean#L84) (`y` in [-180,13113] ∩ ℤ),<br>[`pown_tmd`](Mathri/Pow/F64/CR/TMD.lean#L90) (\|`y`\| > 2^53) |
-| **[`powf`](docs/powf.md)** | 65.5ᵍ / 8.9ᵃ | 71.8 / 11.1 | 73.9 / 9.4 | 75.3 / 12.3 | [`powf_tmd`](Mathri/Pow/F32/CR/TMD.lean#L73) |
-| **[`pown`](docs/pow.md)** | 23.8ˢ / 27.2ˢ | 42.6 / 16.5 | 66.6 / 13.6 | 57.4 / 19.8 | [`pow_tmd`](Mathri/Pow/F64/CR/TMD.lean#L84) (`n` in [-180,13113]),<br>[`pown_tmd`](Mathri/Pow/F64/CR/TMD.lean#L90) (\|`n`\| > 2^53) |
-| **[`powr`](docs/pow.md)** | — | 63.9 / 15.2 | 66.5 / 13.6 | 70.8 / 18.5 | [`pow_tmd`](Mathri/Pow/F64/CR/TMD.lean#L84) (`y` in [-180,13113] ∩ ℤ),<br>[`pown_tmd`](Mathri/Pow/F64/CR/TMD.lean#L90) (\|`y`\| > 2^53) |
-| **[`pownf`](docs/powf.md)** | 63.6ᵏ / 30.8ᵏ | 73.2 / 10.6 | 72.7 / 9.1 | 47.8 / 14.3 | [`powf_tmd`](Mathri/Pow/F32/CR/TMD.lean#L73), [`pownf_tmd`](Mathri/Pow/F32/CR/TMD.lean#L84) |
-| **[`powrf`](docs/powf.md)** | — | 70.3 / 10.4 | 70.2 / 8.6 | 75.3 / 12.2 | [`powf_tmd`](Mathri/Pow/F32/CR/TMD.lean#L73) |
-| **[`rootn`](docs/rootn.md)** | — | 68.9 / 17.1 | 66.9 / 13.1 | 72.0 / 20.8 | — (`n` in [-4,4]) |
-| **[`rootnf`](docs/rootn.md)** | — | 65.1 / 11.1 | 64.8 / 9.0 | 66.9 / 14.3 | [`rootnf_tmd`](Mathri/Rootn/F32/CR/TMD.lean#L43), [`rootnf_in_tmd`](Mathri/Rootn/F32/IN/TMD.lean#L41) |
-| **[`rsqrt`](docs/rsqrt.md)** | 38.0ᶜ / 5.1ᶜ | 32.5 / 4.8 | 32.5 / 4.8 | 61.0 / 7.6 | — |
-| **[`rsqrtf`](docs/rsqrtf.md)** | 29.0ᴹ / 4.0ᴸ | 29.0 / 4.0 | 29.0 / 4.0 | 31.4 / 6.0 | — |
-| **[`sin`](docs/sin.md)** | 60.9ᶜ / 12.8ᶜ | 44.0 / 9.9 | 38.1 / 6.0 | 60.5 / 11.3 | [`sin_tmd`](Mathri/Sin/F64/CR/TMD.lean#L43) |
-| **[`sinf`](docs/sinf.md)** | 42.4ᶜ / 7.4ᶜ | 36.5 / 5.5 | 34.6 / 4.0 | 66.9 / 10.3 | ([`sinf_tmd`](Mathri/Sin/F32/CR/TMD.lean#L95), [`sinf_cell`](Mathri/Sin/F32/CR/CellPoly/TMD.lean#L320)) |
-| **[`sinh`](docs/sinh.md)** | 57.9ᵃᵖ / 14.8ᵃ | 43.8 / 11.1 | 47.8 / 8.4 | 59.7 / 18.4 | [`sinh_tmd`](Mathri/Sinh/F64/CR/SinhTMD.lean#L40) |
-| **[`sinhf`](docs/sinhf.md)** | 40.7ᵃ / 9.3ᴸ | 33.1 / 5.2 | 33.1 / 5.2 | 61.3 / 8.3 | ([`sinhf_tmd`](Mathri/Sinh/F32/CR/TMD.lean#L91), [`sinhf_cell`](Mathri/Sinh/F32/CR/CellPoly/TMD.lean#L78)) |
-| **[`sinpi`](docs/pi.md)** | 46.3ᵃ / 11.0ᵖ | 40.1 / 8.1 | 38.8 / 6.2 | 47.2 / 13.6 | [`sinpi_tmd`](Mathri/Pi/F64/CR/TMD.lean#L59), [`cospi_tmd`](Mathri/Pi/F64/CR/TMD.lean#L62), [`pix_tmd`](Mathri/Pi/F64/CR/TMD.lean#L74) |
-| **[`sinpif`](docs/pif.md)** | 42.0ᵖ / 7.0ᵖ | 34.8 / 5.0 | 30.7 / 4.0 | 52.9 / 8.3 | ([`sinpif_tmd`](Mathri/Pi/F32/CR/TMD.lean#L115), [`sinpif_cell`](Mathri/Pi/F32/CR/CellPoly/TMD.lean#L592)) |
-| **[`tan`](docs/tan.md)** | 66.6ᵖ / 13.4ᵖ | 54.9 / 17.5 | 53.8 / 14.0 | 61.3 / 17.6 | [`tan_tmd`](Mathri/Tan/F64/CR/TMD.lean#L55) |
-| **[`tanf`](docs/tanf.md)** | 48.1ᵖ / 7.0ᵖ | 44.3 / 5.5 | 44.3 / 5.5 | 78.8 / 12.7 | ([`tanf_tmd`](Mathri/Tan/F32/CR/TMD.lean#L128), [`tanf_cell`](Mathri/Tan/F32/CR/CellPoly/TMD.lean#L473)) |
-| **[`tanh`](docs/sinh.md)** | 55.8ᵃ / 12.6ᵃ | 60.6 / 11.7 | 58.3 / 7.6 | 73.4 / 15.8 | [`tanh_tmd`](Mathri/Sinh/F64/CR/TanhTMD.lean#L44) |
-| **[`tanhf`](docs/sinhf.md)** | 40.7ᶜ / 6.2ᵖ | 40.2 / 5.7 | 40.2 / 5.7 | 95.2 / 13.6 | ([`tanhf_tmd`](Mathri/Sinh/F32/CR/TMD.lean#L101), [`tanhf_cell`](Mathri/Sinh/F32/CR/CellPoly/TMD.lean#L148)) |
-| **[`tanpi`](docs/pi.md)** | 55.3ᵃ / 13.2ᵖ | 50.7 / 14.6 | 49.2 / 12.1 | 63.6 / 20.9 | [`tanpi_tmd`](Mathri/Pi/F64/CR/TMD.lean#L65), [`pix_tmd`](Mathri/Pi/F64/CR/TMD.lean#L74) |
-| **[`tanpif`](docs/pif.md)** | 42.9ᶜ / 8.0ᵖ | 42.3 / 5.1 | 39.7 / 5.0 | 60.9 / 9.2 | ([`tanpif_tmd`](Mathri/Pi/F32/CR/TMD.lean#L125), [`tanpif_cell`](Mathri/Pi/F32/CR/CellPoly/TMD.lean#L600)) |
-| **[`tgamma`](docs/tgamma.md)** | 74.5ᵏ / 46.2ᵖ | 69.8 / 19.9 | 63.6 / 15.2 | 72.0 / 21.8 | [`tgamma_tmd`](Mathri/Tgamma/F64/CR/TMD.lean#L56) |
-| **[`tgammaf`](docs/tgamma.md)** | 62.7ᶜ / 32.3ᵖ | 43.6 / 8.8 | 43.6 / 8.8 | 135 / 48.2 | ([`tgammaf_cell`](Mathri/Tgamma/F32/CR/TMD.lean#L191)) |
+| Functions | binary64, binary32 |
+|---|---|
+| Trigonometric | [`sin`](docs/sin.md) [`cos`](docs/cos.md) [`tan`](docs/tan.md) [`sinpi`](docs/pi.md) [`cospi`](docs/pi.md) [`tanpi`](docs/pi.md)<br>[`sinf`](docs/sinf.md) [`cosf`](docs/cosf.md) [`tanf`](docs/tanf.md) [`sinpif`](docs/pif.md) [`cospif`](docs/pif.md) [`tanpif`](docs/pif.md) |
+| Inverse trigonometric | [`asin`](docs/atan.md) [`acos`](docs/atan.md) [`atan`](docs/atan.md) [`atan2`](docs/atan2.md) [`asinpi`](docs/asinpi.md) [`acospi`](docs/acospi.md) [`atanpi`](docs/atanpi.md) [`atan2pi`](docs/atan2pi.md)<br>[`asinf`](docs/atanf.md) [`acosf`](docs/atanf.md) [`atanf`](docs/atanf.md) [`atan2f`](docs/atan2f.md) [`asinpif`](docs/asinpif.md) [`acospif`](docs/acospif.md) [`atanpif`](docs/atanpif.md) [`atan2pif`](docs/atan2pif.md) |
+| Hyperbolic | [`sinh`](docs/sinh.md) [`cosh`](docs/sinh.md) [`tanh`](docs/sinh.md) [`asinh`](docs/asinh.md) [`acosh`](docs/asinh.md) [`atanh`](docs/asinh.md)<br>[`sinhf`](docs/sinhf.md) [`coshf`](docs/sinhf.md) [`tanhf`](docs/sinhf.md) [`asinhf`](docs/asinhf.md) [`acoshf`](docs/asinhf.md) [`atanhf`](docs/asinhf.md) |
+| Exponential | [`exp`](docs/exp.md) [`exp2`](docs/exp2.md) [`exp10`](docs/exp10.md) [`expm1`](docs/expm1.md) [`exp2m1`](docs/exp2m1.md) [`exp10m1`](docs/exp10m1.md)<br>[`expf`](docs/expf.md) [`exp2f`](docs/exp2f.md) [`exp10f`](docs/exp10f.md) [`expm1f`](docs/expm1f.md) [`exp2m1f`](docs/exp2m1f.md) [`exp10m1f`](docs/exp10m1f.md) |
+| Logarithmic | [`log`](docs/log.md) [`log2`](docs/log2.md) [`log10`](docs/log10.md) [`log1p`](docs/log1p.md)/[`logp1`](docs/log1p.md) [`log2p1`](docs/log2p1.md) [`log10p1`](docs/log10p1.md)<br>[`logf`](docs/logf.md) [`log2f`](docs/log2f.md) [`log10f`](docs/log10f.md) [`log1pf`](docs/log1pf.md)/[`logp1f`](docs/log1pf.md) [`log2p1f`](docs/log2p1f.md) [`log10p1f`](docs/log10p1f.md) |
+| Powers and roots | [`pow`](docs/pow.md) [`pown`](docs/pow.md) [`powr`](docs/pow.md) [`compoundn`](docs/compoundn.md) [`rootn`](docs/rootn.md) [`cbrt`](docs/cbrt.md) [`rsqrt`](docs/rsqrt.md) [`hypot`](docs/hypot.md)<br>[`powf`](docs/powf.md) [`pownf`](docs/powf.md) [`powrf`](docs/powf.md) [`compoundnf`](docs/compoundn.md) [`rootnf`](docs/rootn.md) [`cbrtf`](docs/cbrtf.md) [`rsqrtf`](docs/rsqrtf.md) [`hypotf`](docs/hypotf.md) |
+| Error and gamma | [`erf`](docs/erf.md) [`erfc`](docs/erfc.md) [`tgamma`](docs/tgamma.md) [`lgamma`](docs/lgamma.md)<br>[`erff`](docs/erff.md) [`erfcf`](docs/erfcf.md) [`tgammaf`](docs/tgamma.md) [`lgammaf`](docs/lgamma.md) |
 
-(More detailed timing informations are available from a separate website: <https://lifthrasiir.github.io/mathri/speed/>)
+Each function's page tells how its programs work and what their proofs assume.
 
-Here each timing reads **latency / (reciprocal) throughput** in core cycles of an Apple M4: latency per call with each input depending on the previous result, throughput per element. The inputs are typical ones (e.g. `|y| ≤ 4` for the powers); [docs/timings.md](docs/timings.md) says how and on what they were measured, with the versions of the libraries. **Best libm** is the best of nine libraries, for latency and for throughput separately, each marked by the library it comes from: ᵃ Apple's libm (macOS), ᶜ [CORE-MATH](https://core-math.gitlabpages.inria.fr/), ᵍ glibc, ᴸ [LLVM-libc](https://libc.llvm.org/), ᵐ [musl](https://musl.libc.org/), ˢ [GSL](https://www.gnu.org/software/gsl/), ᵏ [Cephes](https://www.netlib.org/cephes/), ᴹ [Metallic](https://github.com/jdh8/metallic-rs) and ᵖ [pxfm](https://github.com/awxkee/pxfm), several marks when they tie to the digits shown. Every library's own timings, in every rounding mode and also on inputs of every magnitude, and more timings and detailed notes are on the page linked from the function's name; [docs/timings/](docs/timings.md#the-files) has all of them in files.
+### Performance
 
-Each program comes with a Lean theorem (named in `mathri.h`) stating its error bound in ulps of the exact result. Normally Lean's standard three axioms (`propext`, `Classical.choice`, `Quot.sound`) are enough, but `_cr` functions are prone to the [table-maker's dilemma](https://en.wikipedia.org/wiki/Rounding#Table-maker's_dilemma) (TMD) so they require additional TMD axioms, mostly adopted from CORE-MATH's lists of hard-to-round inputs. In order to save the checking time, binary32 functions also require TMD "axioms" which are separately proven from the optional target `MathriTMD` ([`MathriTMD.lean`](MathriTMD.lean)); they are denoted in parentheses. Where no search of hard-to-round inputs exists, there is no axiom either: a `_cr` function may then find that it cannot round its result, and reports the call on stderr and exits instead of returning (no input is known to do so). The theorem says that a run that returns is correctly rounded, and that no run fails where the axiom applies, which the table gives after its name.
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/overview.ryzen-9700x.svg" alt="Mathri against the best libm on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/overview.apple-m4.svg" alt="Mathri against the best libm on Apple M4" width="49%"></a>
+</p>
+
+Each dot is a function above, by its **latency** and (reciprocal) **throughput** in core cycles relative to the best of nine libraries: latency per call with each input depending on the previous result, throughput per element. Below 1× Mathri is faster. The best library is chosen for latency and for throughput separately, and by speed alone, whatever its accuracy: Apple's libm (macOS only), [CORE-MATH](https://core-math.gitlabpages.inria.fr/), glibc, [LLVM-libc](https://libc.llvm.org/), [musl](https://musl.libc.org/), [GSL](https://www.gnu.org/software/gsl/), [Cephes](https://www.netlib.org/cephes/), [Metallic](https://github.com/jdh8/metallic-rs) and [pxfm](https://github.com/awxkee/pxfm).
+
+The graphs show the most usual case: scalar functions with FMA, in round-to-nearest, on typical inputs (e.g. `|y| ≤ 4` for the powers). In the directed rounding modes, and on inputs of every magnitude, most `_cr` functions are slower than the best library ([docs/timings.md](docs/timings.md#beyond-the-usual-case)). The [speed page](https://lifthrasiir.github.io/mathri/speed/) has the timings of every function in every case, the page of a function its graphs, and [docs/timings.md](docs/timings.md) says how and on what they were measured.
+
+### Axioms
+
+Each program comes with a Lean theorem (named in `mathri.h`) stating its error bound in ulps of the exact result. Normally Lean's standard three axioms (`propext`, `Classical.choice`, `Quot.sound`) are enough, but `_cr` functions are prone to the [table-maker's dilemma](https://en.wikipedia.org/wiki/Rounding#Table-maker's_dilemma) (TMD) so they require additional TMD axioms, mostly adopted from CORE-MATH's lists of hard-to-round inputs. In order to save the checking time, binary32 functions also require TMD "axioms" which are separately proven from the optional target `MathriTMD` ([`MathriTMD.lean`](MathriTMD.lean)); the pages of the functions, which list the axioms, tell which are. Where no search of hard-to-round inputs exists, there is no axiom either: a `_cr` function may then find that it cannot round its result, and reports the call on stderr and exits instead of returning (no input is known to do so). The theorem says that a run that returns is correctly rounded, and that no run fails where the axiom applies, which the page gives after its name.
 
 ### Complex functions
 
@@ -149,7 +79,7 @@ Each program comes with a Lean theorem (named in `mathri.h`) stating its error b
 The validity of Mathri rests on the following:
 
 1. **Specification.** Each program has a Lean theorem that states its accuracy against the exact real or complex function, as defined in Mathlib, FloatLib or Mathri itself: a maximum error in ulps (`_pN` and the complex functions), correct rounding (`_cr`) or a tight enclosure (`_in`). You have to trust that these statements say what you expect.
-2. **Proof.** Lean checks that the program, written in an internal representation (IR) over FloatLib's model of IEEE 754 arithmetic, satisfies its theorem. This assumes nothing but Lean's three standard axioms and, for many `_cr` and `_in` functions, the TMD axioms [above](#functions). Exception flags are not covered, as FloatLib does not model them yet.
+2. **Proof.** Lean checks that the program, written in an internal representation (IR) over FloatLib's model of IEEE 754 arithmetic, satisfies its theorem. This assumes nothing but Lean's three standard axioms and, for many `_cr` and `_in` functions, the TMD axioms [above](#axioms). Exception flags are not covered, as FloatLib does not model them yet.
 3. **Translation to C.** The printer from the IR to C, the handwritten C beneath it (e.g. `c/prelude.h`), the C compiler and the hardware are trusted, not formally verified.
 4. **Tests.** The generated C is therefore also tested, mainly against MPFR (or reference tables made with it) and CORE-MATH, and mpmath for the complex functions. Univariate binary32 functions in `mathri.h` are tested on all 2<sup>32</sup> inputs, and the others on random and targeted inputs. The exception flags of the scalar `_cr` functions in `mathri.h`, except inexact, are only checked this way.
 
@@ -175,7 +105,7 @@ To check the proofs and generate the C again, you need Lean (the version in `lea
 
 ```sh
 tools/buildpar.py                    # checks every proof within a memory budget (a plain `lake build` may run out)
-tools/buildpar.py --root MathriTMD   # optional: proves the axioms in parentheses above (~10 minutes each)
+tools/buildpar.py --root MathriTMD   # optional: proves the axioms of binary32 functions marked so (~10 minutes each)
 lake build mathri-emit               # the C printer
 .lake/build/bin/mathri-emit c        # writes c/
 tools/reftab.py                      # downloads the reference tables for the exhaustive tests

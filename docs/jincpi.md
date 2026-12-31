@@ -7,30 +7,17 @@ even, at most 1 in magnitude, and has its first zero at `x ≈ 1.2197`.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_jincpif` | [-π/2, π/2] | 52.1 / 14.3 | 52.2 / 14.3 | 52.1 / 14.3 | 52.2 / 14.3 |
-| | All (log-uniform) | 39.8 / 24.7 | 39.6 / 24.7 | 39.5 / 24.7 | 39.4 / 24.7 |
-| `mathri_jincpif_p0` | [-π/2, π/2] | 71.5 / 11.9<br>(77.5 / 13.6) | 150 / 151<br>(160 / 161) | 150 / 151<br>(160 / 161) | 150 / 151<br>(160 / 161) |
-| | All (log-uniform) | 87.6 / 21.5<br>(92.2 / 23.0) | 165 / 163<br>(171 / 170) | 165 / 163<br>(170 / 170) | 165 / 163<br>(171 / 170) |
-| `mathri_jincpif_p0_x4` | [-π/2, π/2] | 100 / 12.2<br>(105 / 13.6) | 180 / 46.8<br>(184 / 47.5) | 180 / 46.2<br>(184 / 47.5) | 180 / 46.6<br>(185 / 47.6) |
-| | All (log-uniform) | 112 / 17.4<br>(127 / 21.0) | 206 / 53.7<br>(220 / 56.7) | 206 / 53.8<br>(220 / 56.8) | 207 / 54.0<br>(220 / 56.8) |
-| `mathri_jincpif_p0_x8` | [-π/2, π/2] | 147 / 12.8<br>(161 / 13.8) | 249 / 29.7<br>(253 / 30.1) | 248 / 29.7<br>(252 / 30.0) | 249 / 29.6<br>(252 / 30.0) |
-| | All (log-uniform) | 190 / 16.7<br>(214 / 20.5) | 287 / 35.0<br>(318 / 38.9) | 287 / 35.0<br>(317 / 38.9) | 287 / 35.1<br>(318 / 39.0) |
-| `mathri_jincpif_p0_x16` | [-π/2, π/2] | 222 / 11.8<br>(237 / 13.0) | 333 / 20.3<br>(336 / 20.4) | 333 / 20.4<br>(336 / 20.4) | 333 / 20.3<br>(337 / 20.4) |
-| | All (log-uniform) | 300 / 16.5<br>(357 / 21.5) | 411 / 25.1<br>(470 / 28.8) | 410 / 25.2<br>(470 / 28.8) | 411 / 25.2<br>(470 / 28.8) |
-| pxfm `f_jincpi` | [-π/2, π/2] | 117 / 47.9 | 118 / 48.0 | 117 / 48.0 | 117 / 47.8 |
-| | All (log-uniform) | 46.9 / 28.3 | 47.0 / 28.5 | 47.1 / 28.6 | 46.8 / 28.7 |
-| `mathri_jincpi_p0` | [-π/2, π/2] | 64.9 / 13.1<br>(88.4 / 26.7) | 151 / 150<br>(171 / 172) | 151 / 151<br>(171 / 172) | 151 / 151<br>(171 / 172) |
-| | All (log-uniform) | 96.6 / 29.1<br>(117 / 48.8) | 180 / 180<br>(200 / 201) | 184 / 183<br>(203 / 204) | 180 / 180<br>(200 / 201) |
-| `mathri_jincpi_p0_x2` | [-π/2, π/2] | 79.5 / 11.7<br>(93.1 / 19.6) | 162 / 81.9<br>(175 / 90.2) | 162 / 81.7<br>(175 / 90.3) | 162 / 81.6<br>(176 / 90.2) |
-| | All (log-uniform) | 111 / 29.7<br>(137 / 46.5) | 199 / 102<br>(226 / 115) | 199 / 102<br>(226 / 115) | 198 / 102<br>(226 / 115) |
-| `mathri_jincpi_p0_x4` | [-π/2, π/2] | 113 / 15.1<br>(137 / 18.1) | 199 / 47.2<br>(225 / 54.2) | 202 / 46.8<br>(224 / 54.3) | 199 / 46.9<br>(225 / 54.3) |
-| | All (log-uniform) | 183 / 30.4<br>(257 / 49.4) | 274 / 66.3<br>(352 / 85.7) | 275 / 66.2<br>(352 / 85.7) | 275 / 66.2<br>(351 / 85.6) |
-| `mathri_jincpi_p0_x8` | [-π/2, π/2] | 143 / 11.8<br>(182 / 17.1) | 251 / 30.2<br>(292 / 35.2) | 251 / 30.2<br>(293 / 35.2) | 251 / 30.1<br>(292 / 35.2) |
-| | All (log-uniform) | 291 / 30.6<br>(437 / 49.0) | 401 / 49.1<br>(557 / 68.6) | 401 / 49.0<br>(557 / 68.7) | 402 / 49.0<br>(557 / 68.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#jincpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jincpif.ryzen-9700x.svg" alt="jincpif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#jincpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jincpif.apple-m4.svg" alt="jincpif on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#jincpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jincpi.ryzen-9700x.svg" alt="jincpi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#jincpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jincpi.apple-m4.svg" alt="jincpi on Apple M4" width="49%"></a>
+</p>
 
 ## What it promises
 

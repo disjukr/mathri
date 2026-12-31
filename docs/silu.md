@@ -10,18 +10,12 @@ There is no more accurate program: `mathri_silu_p0` … `p2` need `e^-x` beyond 
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_silu_p3` | [-π/2, π/2] | 55.8 / 7.5<br>(55.8 / 7.5) | 135 / 136<br>(135 / 136) | 135 / 136<br>(135 / 136) | 135 / 136<br>(135 / 136) |
-| | All (log-uniform) | 46.7 / 18.1<br>(46.5 / 18.4) | 126 / 125<br>(126 / 125) | 126 / 125<br>(126 / 125) | 126 / 125<br>(126 / 125) |
-| `mathri_silu_p3_x2` | [-π/2, π/2] | 63.4 / 7.5<br>(63.5 / 7.5) | 153 / 76.6<br>(152 / 76.1) | 153 / 76.6<br>(152 / 76.1) | 152 / 76.6<br>(152 / 76.6) |
-| | All (log-uniform) | 79.2 / 17.1<br>(78.9 / 17.2) | 161 / 80.9<br>(161 / 81.0) | 161 / 81.1<br>(161 / 81.2) | 160 / 80.5<br>(161 / 81.2) |
-| `mathri_silu_p3_x4` | [-π/2, π/2] | 89.2 / 7.4<br>(89.3 / 7.4) | 180 / 41.8<br>(180 / 41.8) | 180 / 41.8<br>(180 / 41.8) | 180 / 41.9<br>(180 / 41.8) |
-| | All (log-uniform) | 105 / 11.3<br>(105 / 11.3) | 196 / 46.6<br>(196 / 46.6) | 196 / 46.6<br>(196 / 46.5) | 195 / 46.5<br>(196 / 46.5) |
-| `mathri_silu_p3_x8` | [-π/2, π/2] | 96.4 / 7.3<br>(96.5 / 7.3) | 211 / 25.8<br>(212 / 25.7) | 212 / 25.8<br>(213 / 25.8) | 212 / 25.8<br>(213 / 25.8) |
-| | All (log-uniform) | 107 / 8.2<br>(107 / 8.2) | 217 / 26.7<br>(218 / 26.6) | 217 / 26.7<br>(218 / 26.7) | 217 / 26.7<br>(217 / 26.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#silu"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/silu.ryzen-9700x.svg" alt="silu on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#silu"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/silu.apple-m4.svg" alt="silu on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

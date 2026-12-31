@@ -11,18 +11,12 @@ to round.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_erfi_p5` | [-π/2, π/2] | 86.8 / 22.7<br>(86.8 / 22.7) | 169 / 171<br>(167 / 168) | 169 / 171<br>(167 / 168) | 169 / 171<br>(167 / 168) |
-| | All (log-uniform) | 60.9 / 18.4<br>(60.8 / 18.4) | 140 / 140<br>(140 / 140) | 140 / 140<br>(140 / 140) | 140 / 140<br>(140 / 140) |
-| `mathri_erfi_p5_x2` | [-π/2, π/2] | 118 / 25.4<br>(118 / 25.4) | 208 / 106<br>(208 / 105) | 208 / 106<br>(208 / 105) | 208 / 106<br>(208 / 105) |
-| | All (log-uniform) | 71.4 / 12.0<br>(71.2 / 12.0) | 153 / 78.4<br>(153 / 78.5) | 153 / 78.5<br>(153 / 78.4) | 153 / 78.5<br>(153 / 78.4) |
-| `mathri_erfi_p5_x4` | [-π/2, π/2] | 173 / 25.5<br>(174 / 25.8) | 266 / 63.5<br>(260 / 62.2) | 265 / 63.5<br>(260 / 62.2) | 266 / 63.4<br>(260 / 62.2) |
-| | All (log-uniform) | 102 / 8.6<br>(102 / 8.6) | 194 / 46.5<br>(193 / 46.1) | 194 / 46.6<br>(193 / 46.2) | 194 / 46.5<br>(193 / 46.2) |
-| `mathri_erfi_p5_x8` | [-π/2, π/2] | 230 / 22.6<br>(229 / 22.9) | 344 / 41.7<br>(335 / 41.2) | 346 / 41.8<br>(334 / 41.3) | 344 / 41.6<br>(337 / 41.4) |
-| | All (log-uniform) | 117 / 7.2<br>(116 / 7.2) | 214 / 25.3<br>(214 / 25.4) | 214 / 25.2<br>(214 / 25.4) | 212 / 25.3<br>(214 / 25.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#erfi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfi.ryzen-9700x.svg" alt="erfi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#erfi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfi.apple-m4.svg" alt="erfi on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

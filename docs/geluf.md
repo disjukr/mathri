@@ -11,18 +11,12 @@ versions.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_geluf_cr` | [-π/2, π/2] | 90.6 / 17.1<br>(90.5 / 17.1) | 90.2 / 17.3<br>(90.2 / 17.1) | 90.2 / 17.3<br>(90.1 / 17.1) | 90.2 / 17.3<br>(90.2 / 17.1) |
-| | All (log-uniform) | 37.2 / 9.7<br>(37.4 / 9.7) | 37.5 / 9.7<br>(37.5 / 9.9) | 37.5 / 9.8<br>(37.5 / 9.9) | 37.4 / 9.7<br>(37.5 / 9.9) |
-| `mathri_geluf_cr_x4` | [-π/2, π/2] | 115 / 14.8<br>(115 / 14.8) | 115 / 14.8<br>(116 / 14.8) | 115 / 14.8<br>(116 / 14.8) | 115 / 14.8<br>(116 / 14.8) |
-| | All (log-uniform) | 91.0 / 14.2<br>(91.2 / 14.1) | 91.6 / 14.2<br>(91.4 / 14.2) | 91.4 / 14.1<br>(91.2 / 14.1) | 91.4 / 14.2<br>(91.6 / 14.1) |
-| `mathri_geluf_cr_x8` | [-π/2, π/2] | 162 / 14.3<br>(162 / 14.3) | 162 / 14.3<br>(162 / 14.4) | 162 / 14.3<br>(162 / 14.3) | 162 / 14.3<br>(162 / 14.7) |
-| | All (log-uniform) | 154 / 13.9<br>(154 / 13.9) | 153 / 13.9<br>(153 / 13.8) | 154 / 13.8<br>(153 / 13.9) | 153 / 13.9<br>(153 / 13.9) |
-| `mathri_geluf_cr_x16` | [-π/2, π/2] | 231 / 12.9<br>(228 / 12.7) | 229 / 12.8<br>(229 / 12.7) | 229 / 12.8<br>(229 / 12.7) | 229 / 12.8<br>(229 / 12.7) |
-| | All (log-uniform) | 241 / 13.2<br>(239 / 13.1) | 240 / 13.2<br>(239 / 13.1) | 240 / 13.2<br>(238 / 13.1) | 240 / 13.2<br>(239 / 13.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#geluf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/geluf.ryzen-9700x.svg" alt="geluf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#geluf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/geluf.apple-m4.svg" alt="geluf on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

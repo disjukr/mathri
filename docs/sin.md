@@ -2,76 +2,18 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `sin` | [-π/2, π/2] | 68.6 / 20.0 | 68.5 / 20.0 | 68.5 / 20.0 | 68.4 / 20.0 |
-| | All (log-uniform) | 79.6 / 31.5 | 79.8 / 31.5 | 79.5 / 31.5 | 79.5 / 31.5 |
-| glibc `sin` | [-π/2, π/2] | 62.2 / 23.6 | 128 / 127 | 128 / 127 | 128 / 127 |
-| | All (log-uniform) | 140 / 107 | 206 / 206 | 206 / 206 | 206 / 205 |
-| musl `sin` | [-π/2, π/2] | 70.8 / 31.0 | 71.1 / 30.6 | 71.1 / 30.6 | 71.2 / 30.6 |
-| | All (log-uniform) | 230 / 167 | 235 / 171 | 230 / 167 | 229 / 167 |
-| LLVM-libc `sin` | [-π/2, π/2] | 63.9 / 16.9 | 62.8 / 17.0 | 62.7 / 17.0 | 62.8 / 17.0 |
-| | All (log-uniform) | 61.3 / 25.0 | 62.6 / 24.6 | 62.4 / 24.7 | 62.5 / 24.6 |
-| CORE-MATH `sin` | [-π/2, π/2] | 60.9 / 12.8 | 60.9 / 12.8 | 60.9 / 12.8 | 60.9 / 12.8 |
-| | All (log-uniform) | 53.7 / 24.4 | 53.7 / 24.6 | 53.7 / 24.2 | 53.7 / 24.6 |
-| GSL `gsl_sf_sin` | [-π/2, π/2] | 69.4 / 23.1 | 69.3 / 23.3 | 69.6 / 23.2 | 69.6 / 23.2 |
-| | All (log-uniform) | 79.9 / 34.1 | 80.1 / 34.2 | 80.0 / 34.2 | 80.0 / 34.1 |
-| Cephes `sin` | [-π/2, π/2] | 116 / 65.2 | 116 / 66.2 | 116 / 63.1 | 116 / 65.5 |
-| | All (log-uniform) | 59.5 / 40.8 | 59.3 / 38.9 | 59.3 / 39.6 | 58.9 / 39.0 |
-| Metallic `sin` | [-π/2, π/2] | 132 / 75.1 | 125 / 47.7 | 119 / 45.6 | 126 / 47.8 |
-| | All (log-uniform) | 97.3 / 52.9 | 97.0 / 53.4 | 96.8 / 53.4 | 97.0 / 53.2 |
-| pxfm `f_sin` | [-π/2, π/2] | 61.4 / 15.8 | 61.5 / 15.8 | 61.5 / 15.8 | 61.5 / 15.8 |
-| | All (log-uniform) | 59.0 / 22.6 | 58.9 / 22.6 | 59.0 / 22.6 | 58.9 / 22.6 |
-| `mathri_sin_cr` | [-π/2, π/2] | 44.0 / 9.9<br>(62.2 / 20.9) | 66.1 / 14.3<br>(92.5 / 27.9) | 66.0 / 14.3<br>(92.5 / 27.9) | 66.1 / 14.4<br>(92.7 / 28.4) |
-| | All (log-uniform) | 62.9 / 26.6<br>(75.0 / 28.4) | 187 / 185<br>(88.8 / 33.1) | 186 / 186<br>(88.9 / 33.0) | 195 / 195<br>(89.3 / 33.9) |
-| `mathri_sin_cr_x2` | [-π/2, π/2] | 54.1 / 9.2<br>(80.1 / 18.7) | 72.5 / 12.3<br>(97.5 / 23.4) | 72.6 / 12.4<br>(97.5 / 23.4) | 72.8 / 12.5<br>(97.8 / 23.9) |
-| | All (log-uniform) | 114 / 30.4<br>(133 / 36.7) | 319 / 158<br>(152 / 44.2) | 319 / 159<br>(152 / 44.2) | 320 / 160<br>(153 / 45.1) |
-| `mathri_sin_cr_x4` | [-π/2, π/2] | 81.7 / 9.2<br>(121 / 18.3) | 115 / 13.6<br>(153 / 24.1) | 115 / 13.7<br>(153 / 24.1) | 116 / 13.7<br>(153 / 24.6) |
-| | All (log-uniform) | 185 / 33.8<br>(212 / 39.0) | 454 / 109<br>(245 / 48.4) | 455 / 109<br>(245 / 48.4) | 464 / 109<br>(246 / 49.2) |
-| `mathri_sin_cr_x8` | [-π/2, π/2] | 91.0 / 7.9<br>(169 / 17.7) | 135 / 11.3<br>(214 / 21.5) | 134 / 11.3<br>(214 / 21.6) | 136 / 11.3<br>(216 / 21.9) |
-| | All (log-uniform) | 298 / 33.7<br>(328 / 36.0) | 622 / 76.9<br>(375 / 42.9) | 624 / 77.2<br>(376 / 42.8) | 633 / 76.2<br>(381 / 43.8) |
-| `mathri_sin_p0` | [-π/2, π/2] | 38.1 / 6.0<br>(46.9 / 10.8) | 68.8 / 10.9<br>(77.5 / 16.9) | 68.8 / 10.9<br>(77.5 / 16.9) | 68.8 / 10.9<br>(77.5 / 17.0) |
-| | All (log-uniform) | 54.0 / 22.5<br>(68.7 / 23.9) | 97.6 / 96.0<br>(74.5 / 25.6) | 97.7 / 96.1<br>(74.4 / 25.6) | 97.8 / 96.0<br>(74.4 / 25.5) |
-| `mathri_sin_p0_x2` | [-π/2, π/2] | 44.4 / 4.9<br>(53.5 / 7.3) | 67.7 / 8.3<br>(74.5 / 12.0) | 67.8 / 8.3<br>(74.4 / 12.0) | 67.7 / 8.3<br>(74.4 / 12.0) |
-| | All (log-uniform) | 114 / 29.6<br>(123 / 32.2) | 225 / 106<br>(131 / 33.5) | 225 / 106<br>(131 / 33.4) | 225 / 106<br>(131 / 33.5) |
-| `mathri_sin_p0_x4` | [-π/2, π/2] | 73.4 / 5.5<br>(80.7 / 7.4) | 106 / 9.8<br>(115 / 13.1) | 106 / 9.9<br>(115 / 13.1) | 106 / 9.9<br>(115 / 13.1) |
-| | All (log-uniform) | 183 / 31.1<br>(192 / 33.6) | 358 / 87.0<br>(206 / 36.4) | 360 / 87.5<br>(206 / 36.4) | 360 / 87.4<br>(206 / 36.4) |
-| `mathri_sin_p0_x8` | [-π/2, π/2] | 79.2 / 4.8<br>(94.4 / 6.7) | 118 / 8.1<br>(139 / 11.5) | 118 / 8.1<br>(139 / 11.6) | 118 / 8.1<br>(139 / 11.6) |
-| | All (log-uniform) | 276 / 28.9<br>(296 / 31.2) | 508 / 60.9<br>(305 / 32.3) | 509 / 60.7<br>(305 / 32.3) | 508 / 60.9<br>(305 / 32.4) |
-| `mathri_sin_p2` | [-π/2, π/2] | 35.3 / 5.5<br>(44.4 / 7.2) | 68.7 / 10.9<br>(77.5 / 16.9) | 68.8 / 10.9<br>(77.5 / 16.9) | 68.7 / 10.9<br>(77.5 / 16.9) |
-| | All (log-uniform) | 55.6 / 21.8<br>(68.3 / 22.9) | 100 / 98.2<br>(74.5 / 25.6) | 100 / 98.2<br>(74.4 / 25.7) | 100 / 98.3<br>(74.5 / 25.6) |
-| `mathri_sin_p2_x2` | [-π/2, π/2] | 39.9 / 4.2<br>(45.1 / 5.5) | 67.7 / 8.3<br>(74.2 / 11.9) | 67.8 / 8.3<br>(74.2 / 11.9) | 67.8 / 8.3<br>(74.2 / 11.9) |
-| | All (log-uniform) | 114 / 28.5<br>(125 / 31.2) | 224 / 105<br>(131 / 33.3) | 224 / 105<br>(131 / 33.3) | 224 / 105<br>(131 / 33.3) |
-| `mathri_sin_p2_x4` | [-π/2, π/2] | 66.5 / 4.6<br>(74.5 / 5.6) | 106 / 9.9<br>(115 / 13.1) | 106 / 9.9<br>(115 / 13.1) | 106 / 9.9<br>(115 / 13.1) |
-| | All (log-uniform) | 178 / 29.8<br>(192 / 32.9) | 356 / 85.5<br>(206 / 36.4) | 356 / 85.7<br>(207 / 36.4) | 356 / 85.6<br>(207 / 36.4) |
-| `mathri_sin_p2_x8` | [-π/2, π/2] | 72.1 / 4.0<br>(85.8 / 5.4) | 118 / 8.1<br>(143 / 11.8) | 118 / 8.1<br>(144 / 11.8) | 118 / 8.1<br>(144 / 11.8) |
-| | All (log-uniform) | 268 / 27.7<br>(297 / 33.5) | 497 / 59.3<br>(309 / 32.9) | 497 / 59.5<br>(309 / 32.8) | 497 / 59.4<br>(309 / 32.7) |
-| `mathri_sin_p9` | [-π/2, π/2] | 33.6 / 5.0<br>(41.4 / 6.5) | 68.7 / 10.9<br>(77.8 / 16.9) | 68.7 / 10.9<br>(77.8 / 16.9) | 68.7 / 10.9<br>(77.7 / 16.9) |
-| | All (log-uniform) | 55.2 / 21.7<br>(64.5 / 22.5) | 99.5 / 97.1<br>(75.0 / 26.0) | 99.6 / 97.3<br>(75.0 / 26.0) | 99.6 / 97.2<br>(75.0 / 26.1) |
-| `mathri_sin_p9_x2` | [-π/2, π/2] | 36.0 / 3.7<br>(41.8 / 4.7) | 67.7 / 8.3<br>(74.5 / 11.9) | 67.7 / 8.3<br>(74.5 / 11.9) | 67.7 / 8.3<br>(74.6 / 12.0) |
-| | All (log-uniform) | 113 / 27.6<br>(119 / 29.3) | 225 / 106<br>(131 / 33.3) | 225 / 107<br>(131 / 33.3) | 225 / 106<br>(131 / 33.2) |
-| `mathri_sin_p9_x4` | [-π/2, π/2] | 61.9 / 4.3<br>(68.2 / 5.0) | 107 / 9.9<br>(115 / 13.1) | 107 / 9.9<br>(115 / 13.1) | 107 / 9.9<br>(115 / 13.1) |
-| | All (log-uniform) | 175 / 28.6<br>(192 / 31.4) | 351 / 84.0<br>(206 / 36.3) | 352 / 84.0<br>(206 / 36.4) | 352 / 84.2<br>(206 / 36.3) |
-| `mathri_sin_p9_x8` | [-π/2, π/2] | 66.9 / 3.5<br>(74.3 / 4.4) | 118 / 8.1<br>(140 / 11.6) | 118 / 8.1<br>(140 / 11.6) | 118 / 8.2<br>(140 / 11.6) |
-| | All (log-uniform) | 261 / 27.0<br>(270 / 28.0) | 491 / 58.5<br>(305 / 32.5) | 492 / 58.8<br>(305 / 32.4) | 492 / 58.6<br>(305 / 32.5) |
-| `mathri_sin_p26` | [-π/2, π/2] | 29.7 / 5.0<br>(37.7 / 5.5) | 68.8 / 10.9<br>(77.9 / 17.0) | 68.8 / 10.9<br>(77.8 / 17.0) | 68.8 / 10.9<br>(77.8 / 17.0) |
-| | All (log-uniform) | 56.3 / 21.6<br>(65.1 / 21.9) | 102 / 99.2<br>(74.6 / 25.7) | 102 / 99.2<br>(74.5 / 25.8) | 102 / 99.1<br>(74.6 / 25.7) |
-| `mathri_sin_p26_x2` | [-π/2, π/2] | 34.7 / 3.5<br>(38.8 / 4.2) | 67.7 / 8.3<br>(74.2 / 11.9) | 67.7 / 8.3<br>(74.2 / 11.9) | 67.8 / 8.3<br>(74.2 / 11.9) |
-| | All (log-uniform) | 116 / 27.5<br>(120 / 28.6) | 226 / 107<br>(131 / 33.3) | 227 / 107<br>(131 / 33.3) | 227 / 108<br>(131 / 33.4) |
-| `mathri_sin_p26_x4` | [-π/2, π/2] | 61.8 / 4.0<br>(66.5 / 4.5) | 107 / 9.9<br>(115 / 13.1) | 107 / 9.9<br>(115 / 13.1) | 107 / 9.9<br>(115 / 13.1) |
-| | All (log-uniform) | 179 / 28.0<br>(183 / 29.8) | 356 / 85.4<br>(206 / 36.4) | 356 / 85.6<br>(206 / 36.4) | 356 / 85.6<br>(206 / 36.4) |
-| `mathri_sin_p26_x8` | [-π/2, π/2] | 70.0 / 3.8<br>(72.9 / 4.1) | 124 / 8.3<br>(139 / 11.6) | 124 / 8.3<br>(139 / 11.6) | 124 / 8.3<br>(139 / 11.6) |
-| | All (log-uniform) | 274 / 26.7<br>(267 / 27.5) | 509 / 59.8<br>(305 / 32.4) | 511 / 60.0<br>(305 / 32.4) | 510 / 59.9<br>(305 / 32.5) |
-| `mathri_sin_in` | [-π/2, π/2] | 60.5 / 11.3<br>(79.5 / 24.3) | 152 / 151<br>(99.2 / 27.4) | 152 / 151<br>(99.2 / 27.4) | 152 / 151<br>(99.2 / 27.4) |
-| | All (log-uniform) | 86.9 / 29.9<br>(90.4 / 32.4) | 171 / 172<br>(93.9 / 33.2) | 171 / 172<br>(93.8 / 33.2) | 171 / 172<br>(93.8 / 33.3) |
-| `mathri_sin_in_x2` | [-π/2, π/2] | 63.1 / 12.1<br>(86.1 / 22.3) | 168 / 84.9<br>(101 / 25.2) | 168 / 85.0<br>(101 / 25.2) | 168 / 85.0<br>(101 / 25.2) |
-| | All (log-uniform) | 152 / 43.5<br>(142 / 43.6) | 242 / 122<br>(152 / 45.3) | 242 / 122<br>(153 / 45.5) | 242 / 122<br>(152 / 45.5) |
-| `mathri_sin_in_x4` | [-π/2, π/2] | 92.0 / 11.3<br>(137 / 22.3) | 190 / 47.2<br>(157 / 24.5) | 190 / 47.3<br>(157 / 24.5) | 190 / 47.2<br>(157 / 24.5) |
-| | All (log-uniform) | 234 / 43.4<br>(222 / 43.6) | 315 / 77.9<br>(239 / 45.9) | 315 / 78.2<br>(240 / 46.0) | 316 / 78.2<br>(240 / 46.1) |
-| `mathri_sin_in_x8` | [-π/2, π/2] | 108 / 10.0<br>(200 / 21.5) | 215 / 27.4<br>(220 / 22.9) | 215 / 27.4<br>(220 / 22.9) | 215 / 27.4<br>(220 / 22.9) |
-| | All (log-uniform) | 371 / 42.1<br>(358 / 41.7) | 462 / 57.8<br>(380 / 43.0) | 463 / 57.9<br>(380 / 43.1) | 462 / 57.8<br>(380 / 43.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sin"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sin.ryzen-9700x.svg" alt="sin on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sin"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sin.apple-m4.svg" alt="sin on Apple M4" width="49%"></a>
+</p>
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `sin`: [`sin_tmd`](../Mathri/Sin/F64/CR/TMD.lean#L43)
 
 ## Programs
 
@@ -148,7 +90,7 @@ The errors are against MPFR, on 1.12 million inputs in each of nine classes. `p9
 
 Every other input goes to the former program of the same tier (`mathri_sin_p0_full` and so on, theorems `Mathri.Sin.F64.P0.GenFull.certified` …). The call is not cold, so a vector runs that program once, on its lanes there.
 
-The times below are on a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O3 -march=native`), in ticks of the time stamp counter, latency / throughput per element, before and now, the two alternating in one process, the minimum of their runs (not comparable with the M4 cells above, which are those of the former programs for `pN` and `in` with FMA). For `|x| ≤ π/2`:
+The times below are on a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O3 -march=native`), in ticks of the time stamp counter, latency / throughput per element, before and now, the two alternating in one process, the minimum of their runs (not comparable with the M4 timings above, which are those of the former programs for `pN` and `in` with FMA). For `|x| ≤ π/2`:
 
 | Function | scalar | x2 | x4 | x8 |
 |---|---|---|---|---|
@@ -205,13 +147,13 @@ Without FMA, outside round-to-nearest, `sin` runs programs of its own in the cal
 
 * `mathri_sin_p0`, `p2`, `p9` and `p26` run [short programs](#pn-without-fma) below 2<sup>11</sup>. Any other input goes to whole programs, which reduce by Cody–Waite without FMA below 64 and by Payne–Hanek above.
 * `mathri_sin_cr` takes the reductions of the latter (`nfCRFastC`) and a kernel with a wider Ziv test (`3·2^-60`), which fails on 3.5% of the inputs. There a second kernel runs, out of line (`sin_nf_retry`, `Mathri.NoFma.nfRetry`, in [`Mathri/Sin/F64/CR/NoFma/Retry.lean`](../Mathri/Sin/F64/CR/NoFma/Retry.lean)): the more accurate pair kernel of `tan` without FMA, within `51·2^-69`, with a test `11·2^-66` wide. About 0.2% of the inputs reach the integer accurate path, instead of 3.5%; that path took half of the time. `cos`, `sinpi` and `cospi` without FMA share both kernels. It is correctly rounded under the same axiom. On the cloud machine of [the first stage's timings](#the-first-stage-of-cr), before and now (the two alternating in one process, the minimum of four runs): `sin` 57.7 / 43.5 and 32.1 / 17.7, `cos` 58.8 / 44.9 and 31.9 / 18.0, `sinpi` 61.5 / 46.4 and 35.5 / 19.7, `cospi` 63.9 / 48.5 and 35.7 / 20.1.
-* `mathri_sin_in` runs, for `2^-26 ≤ |x|`, one signed reduction (`nfRed`, [`Mathri/Sin/F64/NoFma/Red.lean`](../Mathri/Sin/F64/NoFma/Red.lean): the same two, the index and the remainder of Payne–Hanek negated for a negative `x`), the first kernel of `cr` up to its two parts, within 41·2<sup>-64</sup>·|sin x|, and [the neighbour test](#the-first-stage-of-in), a comparison of words that needs no FMA ([`Mathri/Sin/F64/IN/NoFma/`](../Mathri/Sin/F64/IN/NoFma/)). The 4% of the inputs that fail it run a whole program on the second kernel of `cr`, with the test of `sin_in` at `e = 11·2^-66`, which leaves about 0.2% to the accurate path. `mathri_cos_in` and `mathri_tan_in` have the same stages. Before, Payne–Hanek and the first kernel ran on every input, and 3.5% of them reached the accurate path. In the setting of [the `pN`](#the-pn-programs), before and now (the M4 cells above are those of the former program):
+* `mathri_sin_in` runs, for `2^-26 ≤ |x|`, one signed reduction (`nfRed`, [`Mathri/Sin/F64/NoFma/Red.lean`](../Mathri/Sin/F64/NoFma/Red.lean): the same two, the index and the remainder of Payne–Hanek negated for a negative `x`), the first kernel of `cr` up to its two parts, within 41·2<sup>-64</sup>·|sin x|, and [the neighbour test](#the-first-stage-of-in), a comparison of words that needs no FMA ([`Mathri/Sin/F64/IN/NoFma/`](../Mathri/Sin/F64/IN/NoFma/)). The 4% of the inputs that fail it run a whole program on the second kernel of `cr`, with the test of `sin_in` at `e = 11·2^-66`, which leaves about 0.2% to the accurate path. `mathri_cos_in` and `mathri_tan_in` have the same stages. Before, Payne–Hanek and the first kernel ran on every input, and 3.5% of them reached the accurate path. In the setting of [the `pN`](#the-pn-programs), before and now (the M4 timings above are those of the former program):
 
 | Function | scalar | x2 | x4 | x8 |
 |---|---|---|---|---|
 | `mathri_sin_in` | 117.0 / 83.21 → 46.7 / 25.28 | 162.4 / 68.16 → 58.3 / 19.85 | 247.8 / 54.69 → 82.6 / 14.55 | 452.6 / 52.80 → 147.0 / 14.68 |
 
-The code is in [`Mathri/Sin/F64/NoFma/`](../Mathri/Sin/F64/NoFma/) and [`Mathri/Sin/F64/CR/NoFma/`](../Mathri/Sin/F64/CR/NoFma/). Their timings are in parentheses in the table of [Timings](#timings).
+The code is in [`Mathri/Sin/F64/NoFma/`](../Mathri/Sin/F64/NoFma/) and [`Mathri/Sin/F64/CR/NoFma/`](../Mathri/Sin/F64/CR/NoFma/). The graphs of [Timings](#timings) link to their timings.
 
 ### `pN` without FMA
 
@@ -233,7 +175,7 @@ The kernels take the higher terms from `r`, and add `k·M3` to the linear term a
 
 `p0` must add `sin a + cos a·r` without FMA, `a = kπ/128`, and round only once at the size of the result ([`P0/NoFma/Short.lean`](../Mathri/Sin/F64/P0/NoFma/Short.lean)). It does not split a product: `c0`, the table's `c` rounded to an integer by adding and subtracting 1.5·2<sup>52</sup>, is 0 or ±1, so that `c0·r` is exact, and `h = s + c0·r` has an exact error. The rest, `(c - c0)·r`, is small against the result: `|c - c0|` is at most 1/2, and at most about `s^2` where `s` is small. The sum is within 4.8·10<sup>-17</sup>·|sin x| before its last rounding, below half an ulp. The errors in proportion to `k` are bounded by `|k| ≤ 2^78·|sin x·cos x|`, from the distance of `2x` to the multiples of π. No axiom is used.
 
-In the setting of [the `pN` with FMA](#the-pn-programs), built with `-DMATHRI_NO_FMA`, before and now, for `|x| ≤ π/2` (the M4 cells above are those of the former programs):
+In the setting of [the `pN` with FMA](#the-pn-programs), built with `-DMATHRI_NO_FMA`, before and now, for `|x| ≤ π/2` (the M4 timings above are those of the former programs):
 
 | Function | scalar | x2 | x4 | x8 |
 |---|---|---|---|---|

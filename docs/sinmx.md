@@ -6,30 +6,17 @@ every other result, and so does an `x` whose value rounds to zero; `±∞` give 
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_sinmxf` | [-π/2, π/2] | 49.7 / 8.9 | 49.7 / 8.9 | 49.7 / 8.9 | 49.7 / 8.9 |
-| | All (log-uniform) | 66.2 / 24.9 | 66.2 / 25.0 | 66.3 / 25.0 | 66.3 / 24.9 |
-| `mathri_sinmxf_p0` | [-π/2, π/2] | 37.9 / 5.2<br>(49.0 / 7.1) | 121 / 123<br>(133 / 134) | 120 / 123<br>(133 / 134) | 120 / 123<br>(133 / 134) |
-| | All (log-uniform) | 37.9 / 5.2<br>(49.0 / 7.1) | 121 / 123<br>(133 / 134) | 120 / 123<br>(133 / 134) | 120 / 122<br>(133 / 134) |
-| `mathri_sinmxf_p0_x4` | [-π/2, π/2] | 41.0 / 2.5<br>(54.2 / 3.7) | 127 / 31.8<br>(136 / 33.8) | 127 / 31.7<br>(136 / 33.8) | 127 / 31.8<br>(136 / 33.8) |
-| | All (log-uniform) | 40.9 / 2.5<br>(54.2 / 3.7) | 127 / 31.8<br>(136 / 33.8) | 127 / 31.7<br>(136 / 33.8) | 127 / 31.8<br>(136 / 33.8) |
-| `mathri_sinmxf_p0_x8` | [-π/2, π/2] | 64.3 / 2.5<br>(81.9 / 3.5) | 162 / 18.4<br>(199 / 23.5) | 161 / 18.4<br>(199 / 23.5) | 162 / 18.4<br>(199 / 23.5) |
-| | All (log-uniform) | 64.3 / 2.5<br>(81.9 / 3.6) | 162 / 18.5<br>(199 / 23.5) | 162 / 18.5<br>(199 / 23.5) | 162 / 18.3<br>(199 / 23.5) |
-| `mathri_sinmxf_p0_x16` | [-π/2, π/2] | 68.0 / 2.5<br>(85.8 / 3.4) | 183 / 10.7<br>(197 / 11.7) | 183 / 10.7<br>(196 / 11.8) | 183 / 10.7<br>(198 / 11.8) |
-| | All (log-uniform) | 68.3 / 2.5<br>(85.8 / 3.4) | 182 / 10.7<br>(198 / 12.3) | 182 / 10.7<br>(198 / 12.4) | 182 / 10.7<br>(198 / 11.9) |
-| pxfm `f_sinmx` | [-π/2, π/2] | 78.5 / 21.1 | 78.5 / 21.1 | 78.5 / 21.1 | 78.6 / 21.1 |
-| | All (log-uniform) | 71.3 / 23.6 | 71.3 / 23.6 | 71.3 / 23.6 | 71.3 / 23.6 |
-| `mathri_sinmx_p0` | [-π/2, π/2] | 34.1 / 6.1<br>(44.5 / 11.4) | 114 / 117<br>(128 / 129) | 114 / 117<br>(128 / 129) | 114 / 115<br>(128 / 129) |
-| | All (log-uniform) | 28.0 / 10.6<br>(30.6 / 11.1) | 108 / 110<br>(111 / 112) | 108 / 110<br>(111 / 112) | 109 / 110<br>(111 / 112) |
-| `mathri_sinmx_p0_x2` | [-π/2, π/2] | 35.4 / 4.3<br>(45.0 / 6.9) | 115 / 59.0<br>(127 / 66.6) | 115 / 59.0<br>(127 / 66.5) | 115 / 59.0<br>(126 / 66.6) |
-| | All (log-uniform) | 46.7 / 13.0<br>(51.7 / 13.6) | 128 / 65.1<br>(132 / 67.3) | 128 / 65.2<br>(132 / 67.2) | 128 / 65.2<br>(132 / 67.2) |
-| `mathri_sinmx_p0_x4` | [-π/2, π/2] | 57.9 / 4.5<br>(71.8 / 6.7) | 149 / 34.1<br>(161 / 38.1) | 149 / 34.1<br>(161 / 38.0) | 149 / 34.1<br>(161 / 38.0) |
-| | All (log-uniform) | 95.3 / 13.8<br>(103 / 15.2) | 182 / 42.5<br>(192 / 45.3) | 182 / 42.4<br>(192 / 45.3) | 182 / 42.5<br>(192 / 45.3) |
-| `mathri_sinmx_p0_x8` | [-π/2, π/2] | 69.1 / 4.1<br>(87.6 / 6.7) | 167 / 19.6<br>(184 / 22.0) | 167 / 19.5<br>(184 / 21.9) | 167 / 19.4<br>(184 / 21.9) |
-| | All (log-uniform) | 135 / 13.2<br>(160 / 16.7) | 234 / 27.9<br>(264 / 32.1) | 234 / 28.0<br>(264 / 32.0) | 234 / 27.9<br>(264 / 32.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sinmxf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinmxf.ryzen-9700x.svg" alt="sinmxf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sinmxf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinmxf.apple-m4.svg" alt="sinmxf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sinmx"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinmx.ryzen-9700x.svg" alt="sinmx on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sinmx"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinmx.apple-m4.svg" alt="sinmx on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

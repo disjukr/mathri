@@ -20,50 +20,17 @@ integer with an integer `s`.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_hzeta` | (1, 1+π/2] × (0, π/2] | 342 / 337 | 342 / 337 | 342 / 337 | 342 / 337 |
-| | All (log-uniform) | 66.8 / 66.7 | 66.9 / 66.7 | 66.8 / 66.7 | 66.9 / 66.6 |
-| Cephes `zetaf` | (1, 1+π/2] × (0, π/2] | 2279 / 2171 | 2276 / 2172 | 2278 / 2170 | 2282 / 2172 |
-| | All (log-uniform) | 616 / 510 | 648 / 538 | 601 / 529 | 642 / 528 |
-| `mathri_zetaf_p0` | (1, 1+π/2] × (0, π/2] | 82.3 / 67.7<br>(—) | 224 / 230<br>(—) | 224 / 230<br>(—) | 224 / 230<br>(—) |
-| | All (log-uniform) | 83.0 / 68.4<br>(—) | 225 / 230<br>(—) | 225 / 230<br>(—) | 225 / 229<br>(—) |
-| `mathri_zetaf_p0_x4` | (1, 1+π/2] × (0, π/2] | 222 / 53.1<br>(—) | 354 / 88.3<br>(—) | 354 / 88.3<br>(—) | 354 / 88.4<br>(—) |
-| | All (log-uniform) | 224 / 53.5<br>(—) | 355 / 88.7<br>(—) | 356 / 88.7<br>(—) | 356 / 88.8<br>(—) |
-| `mathri_zetaf_p0_x8` | (1, 1+π/2] × (0, π/2] | 408 / 49.9<br>(—) | 543 / 66.3<br>(—) | 544 / 66.3<br>(—) | 544 / 66.4<br>(—) |
-| | All (log-uniform) | 410 / 50.1<br>(—) | 545 / 66.5<br>(—) | 545 / 66.5<br>(—) | 546 / 66.6<br>(—) |
-| `mathri_zetaf_p0_x16` | (1, 1+π/2] × (0, π/2] | 788 / 49.0<br>(—) | 916 / 56.9<br>(—) | 915 / 56.9<br>(—) | 915 / 56.9<br>(—) |
-| | All (log-uniform) | 788 / 49.0<br>(—) | 915 / 56.9<br>(—) | 916 / 56.9<br>(—) | 916 / 56.9<br>(—) |
-| `mathri_zetaf_p0_nofma` | (1, 1+π/2] × (0, π/2] | —<br>(125 / 120) | —<br>(272 / 274) | —<br>(272 / 274) | —<br>(272 / 274) |
-| | All (log-uniform) | —<br>(126 / 121) | —<br>(272 / 275) | —<br>(273 / 275) | —<br>(273 / 274) |
-| `mathri_zetaf_p0_nofma_x4` | (1, 1+π/2] × (0, π/2] | —<br>(320 / 78.9) | —<br>(453 / 113) | —<br>(452 / 113) | —<br>(453 / 113) |
-| | All (log-uniform) | —<br>(322 / 79.4) | —<br>(454 / 113) | —<br>(454 / 113) | —<br>(455 / 114) |
-| `mathri_zetaf_p0_nofma_x8` | (1, 1+π/2] × (0, π/2] | —<br>(525 / 64.7) | —<br>(675 / 82.7) | —<br>(675 / 82.8) | —<br>(674 / 82.7) |
-| | All (log-uniform) | —<br>(526 / 64.8) | —<br>(676 / 82.7) | —<br>(676 / 82.9) | —<br>(676 / 82.8) |
-| `mathri_zetaf_p0_nofma_x16` | (1, 1+π/2] × (0, π/2] | —<br>(1015 / 62.9) | —<br>(1150 / 71.2) | —<br>(1150 / 71.2) | —<br>(1151 / 71.2) |
-| | All (log-uniform) | —<br>(1016 / 62.9) | —<br>(1151 / 71.2) | —<br>(1150 / 71.2) | —<br>(1151 / 71.2) |
-| GSL `gsl_sf_hzeta` | (1, 1+π/2] × (0, π/2] | 339 / 335 | 339 / 335 | 339 / 335 | 340 / 335 |
-| | All (log-uniform) | 53.2 / 53.8 | 53.0 / 53.7 | 53.1 / 53.8 | 53.5 / 54.2 |
-| Cephes `zeta` | (1, 1+π/2] × (0, π/2] | 3199 / 3084 | 3186 / 3089 | 3222 / 3120 | 3204 / 3085 |
-| | All (log-uniform) | 1316 / 1235 | 1282 / 1193 | 1394 / 1319 | 1301 / 1194 |
-| `mathri_zeta_p0` | (1, 1+π/2] × (0, π/2] | 141 / 134<br>(—) | 274 / 277<br>(—) | 272 / 276<br>(—) | 272 / 275<br>(—) |
-| | All (log-uniform) | 28.3 / 27.7<br>(—) | 114 / 113<br>(—) | 112 / 111<br>(—) | 112 / 111<br>(—) |
-| `mathri_zeta_p0_x2` | (1, 1+π/2] × (0, π/2] | 221 / 106<br>(—) | 368 / 185<br>(—) | 367 / 184<br>(—) | 367 / 183<br>(—) |
-| | All (log-uniform) | 67.2 / 29.9<br>(—) | 165 / 82.6<br>(—) | 163 / 81.3<br>(—) | 162 / 80.9<br>(—) |
-| `mathri_zeta_p0_x4` | (1, 1+π/2] × (0, π/2] | 418 / 99.1<br>(—) | 549 / 135<br>(—) | 549 / 134<br>(—) | 549 / 134<br>(—) |
-| | All (log-uniform) | 142 / 32.5<br>(—) | 246 / 59.1<br>(—) | 246 / 58.4<br>(—) | 245 / 58.0<br>(—) |
-| `mathri_zeta_p0_x8` | (1, 1+π/2] × (0, π/2] | 774 / 94.9<br>(—) | 886 / 110<br>(—) | 886 / 110<br>(—) | 886 / 110<br>(—) |
-| | All (log-uniform) | 279 / 34.2<br>(—) | 403 / 49.9<br>(—) | 403 / 49.7<br>(—) | 402 / 49.5<br>(—) |
-| `mathri_zeta_p0_nofma` | (1, 1+π/2] × (0, π/2] | —<br>(256 / 249) | —<br>(387 / 390) | —<br>(388 / 390) | —<br>(387 / 389) |
-| | All (log-uniform) | —<br>(29.2 / 28.6) | —<br>(113 / 112) | —<br>(113 / 112) | —<br>(113 / 112) |
-| `mathri_zeta_p0_nofma_x2` | (1, 1+π/2] × (0, π/2] | —<br>(355 / 170) | —<br>(502 / 251) | —<br>(501 / 250) | —<br>(501 / 252) |
-| | All (log-uniform) | —<br>(74.2 / 33.9) | —<br>(181 / 88.5) | —<br>(181 / 89.4) | —<br>(180 / 88.9) |
-| `mathri_zeta_p0_nofma_x4` | (1, 1+π/2] × (0, π/2] | —<br>(624 / 152) | —<br>(769 / 190) | —<br>(770 / 190) | —<br>(769 / 190) |
-| | All (log-uniform) | —<br>(148 / 34.1) | —<br>(253 / 60.9) | —<br>(253 / 60.8) | —<br>(253 / 60.9) |
-| `mathri_zeta_p0_nofma_x8` | (1, 1+π/2] × (0, π/2] | —<br>(1203 / 148) | —<br>(1315 / 163) | —<br>(1315 / 163) | —<br>(1315 / 163) |
-| | All (log-uniform) | —<br>(289 / 35.7) | —<br>(413 / 50.9) | —<br>(413 / 51.0) | —<br>(413 / 50.8) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#zetaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/zetaf.ryzen-9700x.svg" alt="zetaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#zetaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/zetaf.apple-m4.svg" alt="zetaf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#zeta"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/zeta.ryzen-9700x.svg" alt="zeta on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#zeta"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/zeta.apple-m4.svg" alt="zeta on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

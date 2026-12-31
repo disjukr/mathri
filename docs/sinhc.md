@@ -7,34 +7,17 @@ below gives at most `2^128·(1 - 2^-19)`, so that no result lies between the ove
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_sinhc_p0` | [-π/2, π/2] | 100 / 25.7<br>(100 / 25.7) | 184 / 186<br>(184 / 186) | 184 / 186<br>(183 / 186) | 184 / 186<br>(184 / 186) |
-| | All (log-uniform) | 21.2 / 19.0<br>(21.3 / 19.0) | 105 / 104<br>(105 / 104) | 105 / 104<br>(105 / 104) | 105 / 104<br>(105 / 104) |
-| `mathri_sinhc_p0_x2` | [-π/2, π/2] | 114 / 23.8<br>(113 / 23.7) | 199 / 102<br>(198 / 102) | 199 / 102<br>(198 / 102) | 197 / 102<br>(198 / 102) |
-| | All (log-uniform) | 26.7 / 9.0<br>(26.9 / 9.1) | 112 / 56.2<br>(112 / 56.2) | 112 / 56.2<br>(112 / 56.2) | 110 / 55.2<br>(112 / 56.2) |
-| `mathri_sinhc_p0_x4` | [-π/2, π/2] | 159 / 22.6<br>(159 / 22.6) | 251 / 61.1<br>(251 / 61.2) | 250 / 61.1<br>(251 / 61.2) | 250 / 61.2<br>(251 / 61.2) |
-| | All (log-uniform) | 58.1 / 6.4<br>(58.0 / 6.4) | 147 / 33.5<br>(147 / 33.5) | 147 / 33.5<br>(147 / 33.5) | 147 / 33.5<br>(147 / 33.5) |
-| `mathri_sinhc_p0_x8` | [-π/2, π/2] | 223 / 22.2<br>(223 / 22.1) | 321 / 39.5<br>(324 / 39.5) | 322 / 39.5<br>(323 / 39.5) | 321 / 39.6<br>(324 / 39.6) |
-| | All (log-uniform) | 73.6 / 6.5<br>(73.6 / 6.5) | 170 / 20.1<br>(170 / 20.1) | 170 / 20.0<br>(170 / 20.0) | 170 / 20.2<br>(170 / 20.1) |
-| `mathri_sinhcf_cr` | [-π/2, π/2] | 111 / 28.5<br>(112 / 28.7) | 237 / 239<br>(238 / 241) | 238 / 241<br>(239 / 244) | 238 / 242<br>(240 / 247) |
-| | All (log-uniform) | 34.9 / 19.2<br>(35.0 / 19.2) | 140 / 145<br>(141 / 145) | 142 / 144<br>(143 / 145) | 149 / 148<br>(149 / 148) |
-| `mathri_sinhcf_cr_x4` | [-π/2, π/2] | 159 / 25.5<br>(158 / 25.5) | 267 / 67.7<br>(266 / 67.6) | 266 / 67.6<br>(266 / 67.6) | 268 / 67.6<br>(268 / 67.6) |
-| | All (log-uniform) | 67.7 / 9.9<br>(67.7 / 9.8) | 155 / 38.8<br>(155 / 38.9) | 155 / 38.8<br>(154 / 38.8) | 155 / 38.8<br>(156 / 38.8) |
-| `mathri_sinhcf_cr_x8` | [-π/2, π/2] | 253 / 24.7<br>(254 / 24.6) | 374 / 46.0<br>(374 / 46.2) | 374 / 46.0<br>(375 / 46.1) | 385 / 47.2<br>(386 / 47.6) |
-| | All (log-uniform) | 141 / 11.8<br>(142 / 12.1) | 245 / 29.3<br>(245 / 29.4) | 246 / 29.4<br>(247 / 29.4) | 255 / 30.8<br>(257 / 30.9) |
-| `mathri_sinhcf_cr_x16` | [-π/2, π/2] | 432 / 25.5<br>(430 / 25.6) | 594 / 36.5<br>(592 / 36.3) | 594 / 36.4<br>(593 / 36.3) | 607 / 37.0<br>(605 / 36.9) |
-| | All (log-uniform) | 283 / 16.3<br>(281 / 16.1) | 433 / 26.5<br>(431 / 26.4) | 433 / 26.5<br>(432 / 26.3) | 443 / 26.9<br>(441 / 26.8) |
-| `mathri_sinhcf_p0` | [-π/2, π/2] | 68.1 / 11.1<br>(68.1 / 11.1) | 151 / 152<br>(151 / 153) | 151 / 152<br>(151 / 153) | 151 / 152<br>(151 / 153) |
-| | All (log-uniform) | 22.1 / 17.6<br>(22.0 / 17.6) | 107 / 106<br>(107 / 106) | 107 / 106<br>(107 / 106) | 107 / 106<br>(107 / 106) |
-| `mathri_sinhcf_p0_x4` | [-π/2, π/2] | 77.8 / 6.7<br>(77.8 / 6.7) | 166 / 42.6<br>(166 / 43.0) | 166 / 42.9<br>(166 / 42.9) | 166 / 43.0<br>(166 / 42.9) |
-| | All (log-uniform) | 46.8 / 5.6<br>(46.8 / 5.6) | 129 / 32.5<br>(129 / 32.5) | 129 / 32.3<br>(129 / 32.3) | 129 / 32.3<br>(129 / 32.4) |
-| `mathri_sinhcf_p0_x8` | [-π/2, π/2] | 108 / 6.2<br>(108 / 6.2) | 195 / 23.8<br>(195 / 23.8) | 195 / 24.0<br>(198 / 24.1) | 195 / 23.7<br>(198 / 24.1) |
-| | All (log-uniform) | 87.3 / 6.0<br>(87.8 / 6.1) | 182 / 21.2<br>(182 / 21.3) | 182 / 21.2<br>(182 / 21.3) | 182 / 21.2<br>(182 / 21.3) |
-| `mathri_sinhcf_p0_x16` | [-π/2, π/2] | 137 / 6.2<br>(137 / 6.2) | 234 / 14.2<br>(234 / 14.1) | 234 / 14.2<br>(234 / 14.2) | 234 / 14.2<br>(234 / 14.2) |
-| | All (log-uniform) | 126 / 5.9<br>(126 / 5.9) | 225 / 13.7<br>(224 / 13.7) | 225 / 13.7<br>(226 / 13.7) | 225 / 13.7<br>(226 / 13.7) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sinhc"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinhc.ryzen-9700x.svg" alt="sinhc on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sinhc"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinhc.apple-m4.svg" alt="sinhc on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sinhcf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinhcf.ryzen-9700x.svg" alt="sinhcf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sinhcf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinhcf.apple-m4.svg" alt="sinhcf on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

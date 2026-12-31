@@ -5,34 +5,17 @@ vanishes at `0.52382257…` and is about `e^x/(2x)` for large `x`.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_Chi` | (0, π/2] | 299 / 178 | 298 / 178 | 297 / 178 | 297 / 178 |
-| | All (log-uniform) | 167 / 110 | 168 / 109 | 169 / 109 | 168 / 109 |
-| Cephes `shichif` | (0, π/2] | 191 / 116 | 192 / 114 | 191 / 114 | 192 / 114 |
-| | All (log-uniform) | 80.0 / 40.6 | 80.5 / 40.0 | 80.0 / 40.0 | 80.4 / 39.9 |
-| `mathri_chif_p0` | (0, π/2] | 58.6 / 16.0<br>(73.7 / 20.3) | 138 / 140<br>(153 / 156) | 138 / 140<br>(153 / 156) | 138 / 140<br>(153 / 156) |
-| | All (log-uniform) | 50.9 / 27.0<br>(61.3 / 32.3) | 138 / 140<br>(150 / 151) | 138 / 140<br>(150 / 151) | 138 / 140<br>(150 / 151) |
-| `mathri_chif_p0_x4` | (0, π/2] | 119 / 20.7<br>(139 / 26.5) | 201 / 52.1<br>(225 / 57.8) | 202 / 52.3<br>(225 / 57.8) | 202 / 52.4<br>(224 / 57.8) |
-| | All (log-uniform) | 142 / 32.4<br>(167 / 38.8) | 229 / 57.6<br>(257 / 64.4) | 229 / 57.6<br>(257 / 64.5) | 229 / 57.6<br>(257 / 64.4) |
-| `mathri_chif_p0_x8` | (0, π/2] | 213 / 21.8<br>(264 / 28.4) | 309 / 37.6<br>(355 / 43.6) | 309 / 37.6<br>(354 / 43.7) | 310 / 37.6<br>(355 / 43.5) |
-| | All (log-uniform) | 320 / 37.8<br>(385 / 45.1) | 417 / 50.7<br>(481 / 58.9) | 418 / 50.8<br>(480 / 58.8) | 417 / 50.8<br>(482 / 59.0) |
-| `mathri_chif_p0_x16` | (0, π/2] | 423 / 23.4<br>(652 / 38.8) | 536 / 32.9<br>(758 / 46.6) | 536 / 32.9<br>(758 / 46.5) | 537 / 32.8<br>(756 / 46.6) |
-| | All (log-uniform) | 705 / 42.7<br>(926 / 56.2) | 818 / 50.5<br>(1029 / 63.6) | 815 / 50.4<br>(1032 / 63.9) | 817 / 50.3<br>(1031 / 63.7) |
-| GSL `gsl_sf_Chi` | (0, π/2] | 293 / 174 | 292 / 174 | 292 / 174 | 292 / 174 |
-| | All (log-uniform) | 147 / 98.2 | 147 / 97.8 | 147 / 98.0 | 146 / 98.0 |
-| Cephes `shichi` | (0, π/2] | 254 / 195 | 254 / 195 | 254 / 196 | 254 / 195 |
-| | All (log-uniform) | 62.8 / 42.7 | 62.8 / 41.6 | 62.4 / 41.7 | 62.4 / 41.7 |
-| `mathri_chi_p0` | (0, π/2] | 52.0 / 14.0<br>(67.6 / 19.3) | 135 / 135<br>(149 / 152) | 135 / 135<br>(149 / 152) | 135 / 135<br>(149 / 152) |
-| | All (log-uniform) | 43.1 / 23.7<br>(53.5 / 28.4) | 134 / 133<br>(147 / 146) | 134 / 133<br>(147 / 146) | 134 / 133<br>(147 / 146) |
-| `mathri_chi_p0_x2` | (0, π/2] | 79.6 / 18.9<br>(89.0 / 23.6) | 164 / 83.9<br>(177 / 90.3) | 164 / 83.8<br>(176 / 90.3) | 164 / 83.8<br>(177 / 90.3) |
-| | All (log-uniform) | 86.2 / 24.1<br>(93.7 / 29.5) | 171 / 86.8<br>(180 / 91.8) | 171 / 86.9<br>(180 / 91.6) | 171 / 86.8<br>(180 / 91.7) |
-| `mathri_chi_p0_x4` | (0, π/2] | 132 / 21.5<br>(156 / 27.4) | 226 / 54.0<br>(253 / 60.4) | 226 / 53.9<br>(253 / 60.7) | 226 / 53.9<br>(252 / 60.5) |
-| | All (log-uniform) | 139 / 29.1<br>(167 / 36.6) | 235 / 55.8<br>(261 / 62.8) | 235 / 55.8<br>(261 / 62.8) | 235 / 55.5<br>(261 / 62.6) |
-| `mathri_chi_p0_x8` | (0, π/2] | 205 / 21.4<br>(257 / 28.3) | 305 / 37.3<br>(357 / 43.4) | 305 / 37.1<br>(357 / 43.4) | 304 / 37.3<br>(357 / 43.4) |
-| | All (log-uniform) | 269 / 31.8<br>(322 / 38.7) | 377 / 46.0<br>(435 / 53.3) | 377 / 46.0<br>(435 / 53.3) | 377 / 45.9<br>(435 / 53.3) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#chif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/chif.ryzen-9700x.svg" alt="chif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#chif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/chif.apple-m4.svg" alt="chif on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#chi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/chi.ryzen-9700x.svg" alt="chi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#chi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/chi.apple-m4.svg" alt="chi on Apple M4" width="49%"></a>
+</p>
 
 ## What they promise
 

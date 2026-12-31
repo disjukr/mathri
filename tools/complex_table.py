@@ -2,8 +2,8 @@
 """The table of the functions of c/mathri_complex.h in docs/complex.md, between its marks, and the page of
 their timings, docs/complex-timings.md.
 
-tools/doc_tables.py writes the first with the other tables. Run as a script, this one writes the second
-anew, with a table for every function of the header; run tools/doc_tables.py after it for the timings.
+tools/doc_tables.py writes the first. Run as a script, this one writes the second anew, with the graphs of
+every function of the header.
 """
 import re
 from pathlib import Path
@@ -22,16 +22,17 @@ def functions():
     return dict(sorted(fs.items()))
 
 
-def rewrite(lines, d):
-    """The lines of docs/complex.md with the table written again, d the timings (doc_tables.Data)."""
-    rows = ['| Function | Best libm (`f`) | binary32 (`f`) | Best libm | binary64 |', '|---|---|---|---|---|']
+def second_names():
+    """Those of NAMES, in both formats."""
+    return [f + suffix for f in NAMES for suffix in ('', 'f')]
+
+
+def rewrite(lines):
+    """The lines of docs/complex.md with the table written again."""
+    rows = ['| Function | binary32 (`f`) | binary64 |', '|---|---|---|']
     for f, by in functions().items():
         note = f' (= `{NAMES[f]}`)' if f in NAMES else ''
-        cells = [f'`{f}`{note}']
-        for b in '32', '64':
-            name, acc = by[b]
-            cells += [d.best(NAMES.get(f, f) + name[len(f):]) or '—', f'`_{acc}`: {d.public(name, acc) or "—"}']
-        rows.append('| ' + ' | '.join(cells) + ' |')
+        rows.append(f'| `{f}`{note} | `_{by["32"][1]}` | `_{by["64"][1]}` |')
     return lines[:lines.index(BEGIN) + 1] + rows + lines[lines.index(END):]
 
 
@@ -41,17 +42,17 @@ The functions are those of [complex.md](complex.md).
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant, each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ). The programs compute in round-to-nearest, and switch to it and back in the other modes. `clogp1` is `clog1p` under another name, with the same timings.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracy, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, and on inputs of every magnitude. Some programs compute in round-to-nearest, and switch to it and back in the other modes. `clogp1` is `clog1p` under another name, with the same timings.
 '''
 
 
 def main():
+    from site_speed import CPUS
+    from speed_svg import html
     page = PAGE
     for f, by in functions().items():
-        if f in NAMES:
-            continue
-        page += f'\n### `{f}`\n\n| Function | Domain | RN | RD | RU | RZ |\n|---|---|---|---|---|---|\n'
-        page += ''.join(f'| `mathri_{name}_{acc}` | | | | | |\n' for name, acc in (by['32'], by['64']))
+        if f not in NAMES:
+            page += f'\n### `{f}`\n\n' + '\n\n'.join(html(by[b][0], CPUS) for b in ('64', '32')) + '\n'
     (ROOT / 'docs' / 'complex-timings.md').write_text(page)
 
 

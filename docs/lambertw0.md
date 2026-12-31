@@ -10,20 +10,12 @@ There is no `_cr` and no `_in`, as no search has decided the hard cases.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_lambert_W0` | [-1/e, π/2] | 580 / 405 | 580 / 406 | 580 / 407 | 580 / 407 |
-| | All (log-uniform) | 142 / 64.3 | 142 / 63.8 | 142 / 63.9 | 141 / 64.2 |
-| `mathri_lambertw0_p0` | [-1/e, π/2] | 86.9 / 25.2<br>(107 / 35.5) | 168 / 170<br>(187 / 190) | 168 / 170<br>(187 / 190) | 168 / 170<br>(187 / 190) |
-| | All (log-uniform) | 33.8 / 18.2<br>(39.2 / 20.7) | 119 / 119<br>(125 / 124) | 119 / 119<br>(125 / 124) | 119 / 119<br>(125 / 124) |
-| `mathri_lambertw0_p0_x2` | [-1/e, π/2] | 125 / 34.8<br>(135 / 41.3) | 210 / 107<br>(222 / 114) | 209 / 107<br>(221 / 114) | 210 / 107<br>(221 / 114) |
-| | All (log-uniform) | 98.2 / 30.2<br>(101 / 32.6) | 181 / 90.8<br>(184 / 93.3) | 181 / 90.7<br>(184 / 93.3) | 181 / 90.7<br>(184 / 93.8) |
-| `mathri_lambertw0_p0_x4` | [-1/e, π/2] | 201 / 38.0<br>(229 / 46.1) | 294 / 70.5<br>(325 / 78.5) | 293 / 70.5<br>(324 / 78.7) | 293 / 70.4<br>(324 / 78.7) |
-| | All (log-uniform) | 171 / 35.9<br>(189 / 41.2) | 266 / 63.4<br>(285 / 68.7) | 266 / 63.4<br>(284 / 68.6) | 264 / 63.3<br>(286 / 68.7) |
-| `mathri_lambertw0_p0_x8` | [-1/e, π/2] | 350 / 40.4<br>(412 / 48.1) | 451 / 55.1<br>(514 / 63.1) | 452 / 55.2<br>(515 / 63.4) | 452 / 55.2<br>(517 / 63.5) |
-| | All (log-uniform) | 323 / 38.1<br>(368 / 43.6) | 422 / 51.3<br>(476 / 58.4) | 420 / 51.5<br>(475 / 58.3) | 421 / 51.5<br>(475 / 58.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#lambertw0"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/lambertw0.ryzen-9700x.svg" alt="lambertw0 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#lambertw0"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/lambertw0.apple-m4.svg" alt="lambertw0 on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

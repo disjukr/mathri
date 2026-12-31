@@ -4,24 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_beta` | (0, π/2]² | 327 / 194 | 322 / 192 | 329 / 196 | 322 / 194 |
-| | All (log-uniform) | 228 / 134 | 203 / 118 | 238 / 162 | 228 / 133 |
-| Cephes `beta` | (0, π/2]² | 147 / 135 | 145 / 131 | 145 / 131 | 145 / 131 |
-| | All (log-uniform) | 220 / 162 | 218 / 161 | 193 / 163 | 177 / 148 |
-| pxfm `f_beta` | (0, π/2]² | 236 / 120 | 236 / 120 | 236 / 120 | 236 / 120 |
-| | All (log-uniform) | 302 / 171 | 302 / 172 | 302 / 171 | 302 / 171 |
-| `mathri_beta_p0` | (0, π/2]² | 145 / 67.9<br>(205 / 105) | 240 / 243<br>(304 / 308) | 239 / 242<br>(304 / 308) | 238 / 241<br>(304 / 308) |
-| | All (log-uniform) | 55.8 / 21.6<br>(69.3 / 27.1) | 137 / 136<br>(153 / 153) | 135 / 135<br>(152 / 153) | 134 / 134<br>(152 / 153) |
-| `mathri_beta_p0_x2` | (0, π/2]² | 221 / 68.9<br>(268 / 90.8) | 314 / 158<br>(360 / 182) | 310 / 157<br>(359 / 182) | 310 / 156<br>(359 / 182) |
-| | All (log-uniform) | 92.2 / 26.8<br>(110 / 33.2) | 180 / 90.6<br>(198 / 101) | 177 / 89.5<br>(199 / 101) | 176 / 89.4<br>(200 / 102) |
-| `mathri_beta_p0_x4` | (0, π/2]² | 302 / 58.5<br>(383 / 78.5) | 399 / 97.5<br>(483 / 118) | 399 / 97.0<br>(483 / 118) | 400 / 97.0<br>(484 / 118) |
-| | All (log-uniform) | 175 / 30.3<br>(206 / 36.1) | 265 / 63.9<br>(300 / 72.4) | 265 / 63.6<br>(299 / 72.4) | 265 / 63.7<br>(300 / 72.4) |
-| `mathri_beta_p0_x8` | (0, π/2]² | 488 / 55.2<br>(613 / 70.1) | 602 / 74.5<br>(728 / 90.2) | 600 / 74.2<br>(727 / 90.0) | 600 / 74.0<br>(728 / 90.2) |
-| | All (log-uniform) | 313 / 36.0<br>(377 / 44.6) | 430 / 53.5<br>(503 / 62.5) | 430 / 53.1<br>(505 / 62.3) | 430 / 53.0<br>(504 / 62.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#beta"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/beta.ryzen-9700x.svg" alt="beta on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#beta"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/beta.apple-m4.svg" alt="beta on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

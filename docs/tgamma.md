@@ -2,49 +2,21 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `tgammaf` | [-π/2, π/2] | 154 / 56.5 | 154 / 56.6 | 154 / 56.4 | 154 / 56.5 |
-| | All (log-uniform) | 80.0 / 40.7 | 80.0 / 40.7 | 80.1 / 40.8 | 79.9 / 40.7 |
-| glibc `tgammaf` | [-π/2, π/2] | 165 / 81.0 | 248 / 240 | 249 / 239 | 249 / 241 |
-| | All (log-uniform) | 76.2 / 53.2 | 120 / 114 | 124 / 115 | 120 / 115 |
-| musl `tgammaf` | [-π/2, π/2] | 152 / 85.7 | 152 / 85.7 | 152 / 86.3 | 152 / 85.7 |
-| | All (log-uniform) | 77.0 / 48.4 | 76.7 / 47.5 | 76.6 / 47.6 | 76.8 / 47.7 |
-| CORE-MATH `tgammaf` | [-π/2, π/2] | 62.7 / 36.0 | 62.7 / 36.1 | 62.6 / 36.0 | 62.6 / 36.0 |
-| | All (log-uniform) | 41.9 / 31.0 | 41.8 / 30.9 | 41.7 / 31.0 | 41.6 / 31.1 |
-| Cephes `gammaf` | [-π/2, π/2] | 106 / 64.4 | 106 / 63.6 | 106 / 64.0 | 106 / 63.7 |
-| Metallic `tgammaf` | [-π/2, π/2] | 106 / 51.6 | 106 / 52.2 | 106 / 52.2 | 106 / 52.2 |
-| | All (log-uniform) | 61.2 / 48.8 | 61.6 / 49.0 | 61.4 / 48.8 | 58.4 / 44.0 |
-| pxfm `f_tgammaf` | [-π/2, π/2] | 98.0 / 32.3 | 97.8 / 32.4 | 97.7 / 32.6 | 97.9 / 32.4 |
-| | All (log-uniform) | 64.3 / 30.4 | 63.9 / 30.5 | 64.3 / 30.4 | 64.3 / 30.4 |
-| `mathri_tgammaf_cr` | [-π/2, π/2] | 43.6 / 8.8<br>(156 / 48.4) | 105 / 42.3<br>(144 / 42.9) | 105 / 42.2<br>(144 / 42.7) | 105 / 42.2<br>(144 / 42.9) |
-| | All (log-uniform) | 50.7 / 40.8<br>(52.4 / 35.2) | 48.8 / 35.5<br>(51.9 / 35.1) | 48.8 / 35.4<br>(51.9 / 35.0) | 48.9 / 35.5<br>(51.9 / 35.1) |
-| `mathri_tgammaf_cr_x4` | [-π/2, π/2] | 124 / 18.4<br>(158 / 23.7) | 124 / 18.5<br>(158 / 23.7) | 124 / 18.5<br>(158 / 23.7) | 124 / 18.5<br>(158 / 23.7) |
-| | All (log-uniform) | 131 / 25.7<br>(141 / 26.6) | 131 / 25.9<br>(141 / 26.5) | 131 / 25.8<br>(141 / 26.6) | 131 / 26.0<br>(141 / 26.5) |
-| `mathri_tgammaf_cr_x8` | [-π/2, π/2] | 190 / 16.4<br>(219 / 19.4) | 185 / 16.3<br>(219 / 19.4) | 185 / 16.3<br>(219 / 19.3) | 181 / 16.3<br>(219 / 19.4) |
-| | All (log-uniform) | 202 / 20.0<br>(213 / 21.2) | 200 / 20.0<br>(214 / 21.1) | 200 / 20.0<br>(213 / 21.2) | 200 / 20.0<br>(213 / 21.2) |
-| `mathri_tgammaf_cr_x16` | [-π/2, π/2] | 296 / 16.0<br>(329 / 18.3) | 297 / 16.1<br>(329 / 18.4) | 297 / 16.1<br>(330 / 18.3) | 297 / 16.1<br>(329 / 18.3) |
-| | All (log-uniform) | 374 / 21.6<br>(403 / 23.4) | 376 / 21.6<br>(407 / 23.4) | 374 / 21.6<br>(403 / 23.3) | 377 / 21.6<br>(407 / 23.2) |
-| `mathri_tgammaf_p0` | [-π/2, π/2] | 91.8 / 45.7<br>(110 / 46.2) | 96.8 / 41.2<br>(112 / 41.8) | 96.9 / 41.3<br>(112 / 42.0) | 96.7 / 41.2<br>(112 / 41.8) |
-| | All (log-uniform) | 46.9 / 34.2<br>(48.2 / 34.2) | 52.5 / 34.5<br>(53.9 / 34.5) | 52.7 / 34.5<br>(53.8 / 34.5) | 52.8 / 34.6<br>(53.8 / 34.5) |
-| `mathri_tgammaf_p0_x4` | [-π/2, π/2] | 101 / 15.9<br>(120 / 17.4) | 115 / 18.2<br>(135 / 20.0) | 115 / 18.2<br>(135 / 20.0) | 115 / 18.2<br>(135 / 20.0) |
-| | All (log-uniform) | 112 / 22.1<br>(117 / 22.4) | 123 / 23.9<br>(128 / 23.9) | 123 / 23.8<br>(128 / 24.0) | 124 / 23.7<br>(128 / 24.1) |
-| `mathri_tgammaf_p0_x8` | [-π/2, π/2] | 158 / 14.5<br>(165 / 15.4) | 178 / 16.8<br>(184 / 17.7) | 178 / 16.8<br>(184 / 17.7) | 178 / 16.7<br>(184 / 17.7) |
-| | All (log-uniform) | 190 / 19.1<br>(190 / 19.3) | 206 / 20.9<br>(208 / 21.3) | 206 / 20.9<br>(209 / 21.2) | 206 / 20.9<br>(209 / 21.4) |
-| `mathri_tgammaf_p0_x16` | [-π/2, π/2] | 266 / 14.5<br>(270 / 15.0) | 306 / 16.8<br>(315 / 17.3) | 306 / 16.9<br>(316 / 17.3) | 306 / 16.8<br>(315 / 17.3) |
-| | All (log-uniform) | 370 / 20.9<br>(366 / 21.1) | 406 / 23.0<br>(402 / 23.3) | 406 / 23.0<br>(402 / 23.4) | 406 / 23.0<br>(404 / 23.2) |
-| `mathri_tgammaf_in` | [-π/2, π/2] | 135 / 48.2<br>(172 / 49.8) | 123 / 42.3<br>(160 / 44.0) | 123 / 42.7<br>(160 / 43.9) | 123 / 42.3<br>(160 / 44.0) |
-| | All (log-uniform) | 61.1 / 36.0<br>(63.8 / 36.5) | 60.6 / 35.6<br>(63.4 / 36.0) | 60.7 / 35.7<br>(63.3 / 35.8) | 60.7 / 35.7<br>(63.4 / 35.9) |
-| `mathri_tgammaf_in_x4` | [-π/2, π/2] | 133 / 19.9<br>(168 / 25.4) | 133 / 19.9<br>(168 / 25.4) | 133 / 19.9<br>(167 / 25.4) | 133 / 19.9<br>(168 / 25.5) |
-| | All (log-uniform) | 141 / 26.8<br>(151 / 27.5) | 141 / 26.8<br>(151 / 27.3) | 141 / 26.8<br>(150 / 27.4) | 141 / 26.7<br>(151 / 27.3) |
-| `mathri_tgammaf_in_x8` | [-π/2, π/2] | 185 / 17.4<br>(226 / 20.6) | 185 / 17.4<br>(226 / 20.6) | 185 / 17.4<br>(226 / 20.6) | 185 / 17.4<br>(226 / 20.6) |
-| | All (log-uniform) | 202 / 20.9<br>(220 / 22.6) | 202 / 20.9<br>(220 / 22.6) | 204 / 21.0<br>(218 / 22.6) | 202 / 21.0<br>(219 / 22.6) |
-| `mathri_tgammaf_in_x16` | [-π/2, π/2] | 304 / 17.3<br>(341 / 19.5) | 299 / 17.1<br>(340 / 19.4) | 299 / 17.1<br>(340 / 19.4) | 299 / 17.1<br>(340 / 19.4) |
-| | All (log-uniform) | 389 / 22.7<br>(417 / 24.4) | 386 / 22.5<br>(418 / 24.5) | 384 / 22.5<br>(417 / 24.6) | 383 / 22.6<br>(418 / 24.5) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#tgammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tgammaf.ryzen-9700x.svg" alt="tgammaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#tgammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tgammaf.apple-m4.svg" alt="tgammaf on Apple M4" width="49%"></a>
+</p>
 
-`mathri_tgammaf_cr` runs this program (`p0` to `p22` run the shorter one of [The `p0` program](#the-p0-program)) in the table above.
+`mathri_tgammaf_cr` runs this program (`p0` to `p22` run the shorter one of [The `p0` program](#the-p0-program)).
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `tgamma`: [`tgamma_tmd`](../Mathri/Tgamma/F64/CR/TMD.lean#L56)
+* `tgammaf`: [`tgammaf_cell`](../Mathri/Tgamma/F32/CR/TMD.lean#L191); proved by [`MathriTMD`](../MathriTMD.lean)
 
 ## Programs
 
@@ -121,58 +93,12 @@ The axiom comes from [`tools/tmd_tgammaf_cell.c`](../tools/tmd_tgammaf_cell.c) `
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing. Outside round-to-nearest the `p0` programs run behind the rounding-mode guard, without FMA only where [the quick kernel](#the-quick-kernel) does not decide, and `_cr` takes the ends of `_in`.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude. Outside round-to-nearest the `p0` programs run behind the rounding-mode guard, without FMA only where [the quick kernel](#the-quick-kernel) does not decide, and `_cr` takes the ends of `_in`.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `tgamma` | [-π/2, π/2] | 153 / 58.2 | 153 / 58.0 | 153 / 58.1 | 153 / 58.1 |
-| | All (log-uniform) | 33.2 / 22.2 | 33.2 / 22.1 | 33.2 / 22.2 | 33.2 / 22.2 |
-| glibc `tgamma` | [-π/2, π/2] | 185 / 88.1 | 268 / 260 | 268 / 260 | 268 / 260 |
-| | All (log-uniform) | 59.6 / 48.1 | 101 / 96.3 | 104 / 98.9 | 101 / 96.2 |
-| musl `tgamma` | [-π/2, π/2] | 145 / 84.5 | 145 / 84.5 | 145 / 84.5 | 146 / 83.7 |
-| | All (log-uniform) | 39.4 / 28.9 | 39.1 / 28.1 | 39.1 / 28.0 | 39.1 / 28.0 |
-| CORE-MATH `tgamma` | [-π/2, π/2] | 131 / 70.2 | 130 / 70.1 | 130 / 70.2 | 130 / 70.0 |
-| | All (log-uniform) | 39.4 / 29.3 | 39.0 / 28.8 | 39.2 / 28.9 | 39.1 / 28.7 |
-| GSL `gsl_sf_gamma` | [-π/2, π/2] | 193 / 67.4 | 195 / 67.2 | 193 / 67.2 | 195 / 67.5 |
-| | All (log-uniform) | 86.8 / 42.5 | 113 / 47.7 | 86.8 / 42.2 | 113 / 47.5 |
-| Cephes `gamma` | [-π/2, π/2] | 74.5 / 51.4 | 74.7 / 51.8 | 74.7 / 51.8 | 74.2 / 51.7 |
-| | All (log-uniform) | 133 / 97.6 | 132 / 94.7 | 133 / 97.2 | 131 / 94.9 |
-| Metallic `tgamma` | [-π/2, π/2] | 168 / 99.5 | — | — | — |
-| | All (log-uniform) | 100 / 66.7 | — | — | — |
-| pxfm `f_tgamma` | [-π/2, π/2] | 130 / 46.2 | 130 / 45.9 | 131 / 46.2 | 130 / 46.1 |
-| | All (log-uniform) | 44.0 / 35.2 | 43.9 / 35.0 | 43.9 / 35.2 | 44.1 / 35.1 |
-| `mathri_tgamma_cr` | [-π/2, π/2] | 69.8 / 19.9<br>(84.5 / 30.3) | 179 / 180<br>(107 / 53.0) | 180 / 180<br>(107 / 53.2) | 186 / 185<br>(107 / 53.5) |
-| | All (log-uniform) | 51.8 / 31.9<br>(53.3 / 32.7) | 167 / 163<br>(74.5 / 67.5) | 167 / 164<br>(75.0 / 67.7) | 167 / 168<br>(74.8 / 68.3) |
-| `mathri_tgamma_cr_x2` | [-π/2, π/2] | 97.1 / 22.6<br>(105 / 29.4) | 210 / 107<br>(159 / 54.5) | 210 / 108<br>(159 / 54.4) | 212 / 108<br>(160 / 54.9) |
-| | All (log-uniform) | 90.8 / 32.4<br>(92.6 / 33.4) | 186 / 95.2<br>(144 / 69.2) | 186 / 95.3<br>(144 / 69.4) | 187 / 95.3<br>(143 / 69.4) |
-| `mathri_tgamma_cr_x4` | [-π/2, π/2] | 147 / 22.8<br>(163 / 28.0) | 279 / 67.0<br>(260 / 53.8) | 280 / 67.1<br>(261 / 54.1) | 290 / 69.6<br>(262 / 54.4) |
-| | All (log-uniform) | 158 / 29.1<br>(165 / 30.6) | 263 / 63.3<br>(275 / 64.1) | 263 / 63.4<br>(275 / 64.2) | 274 / 66.0<br>(280 / 64.6) |
-| `mathri_tgamma_cr_x8` | [-π/2, π/2] | 201 / 20.8<br>(245 / 26.4) | 352 / 44.3<br>(423 / 50.0) | 352 / 44.2<br>(424 / 49.9) | 365 / 45.3<br>(426 / 50.4) |
-| | All (log-uniform) | 271 / 29.9<br>(296 / 32.7) | 408 / 50.4<br>(500 / 61.2) | 409 / 50.4<br>(503 / 61.3) | 421 / 51.6<br>(508 / 61.3) |
-| `mathri_tgamma_p0` | [-π/2, π/2] | 63.6 / 15.2<br>(76.8 / 23.7) | 145 / 145<br>(94.4 / 27.8) | 145 / 145<br>(94.4 / 27.8) | 145 / 145<br>(94.4 / 27.8) |
-| | All (log-uniform) | 35.0 / 29.2<br>(36.9 / 29.9) | 127 / 124<br>(67.7 / 59.1) | 126 / 124<br>(67.8 / 59.2) | 127 / 124<br>(67.8 / 59.1) |
-| `mathri_tgamma_p0_x2` | [-π/2, π/2] | 83.4 / 14.4<br>(92.0 / 22.1) | 160 / 82.2<br>(120 / 30.1) | 161 / 82.2<br>(120 / 30.1) | 160 / 82.3<br>(120 / 30.1) |
-| | All (log-uniform) | 86.1 / 33.0<br>(86.8 / 33.4) | 163 / 82.3<br>(129 / 61.6) | 163 / 82.1<br>(129 / 61.9) | 163 / 82.3<br>(129 / 61.7) |
-| `mathri_tgamma_p0_x4` | [-π/2, π/2] | 123 / 14.9<br>(138 / 20.3) | 211 / 50.6<br>(176 / 28.2) | 211 / 50.7<br>(176 / 28.2) | 211 / 50.7<br>(177 / 28.2) |
-| | All (log-uniform) | 120 / 22.8<br>(125 / 23.9) | 205 / 48.1<br>(233 / 52.8) | 205 / 48.1<br>(233 / 52.8) | 204 / 48.0<br>(233 / 52.8) |
-| `mathri_tgamma_p0_x8` | [-π/2, π/2] | 157 / 14.4<br>(194 / 19.7) | 254 / 30.7<br>(294 / 36.2) | 254 / 30.7<br>(293 / 36.1) | 254 / 30.7<br>(293 / 36.0) |
-| | All (log-uniform) | 172 / 18.8<br>(181 / 20.0) | 276 / 33.1<br>(285 / 34.9) | 276 / 33.1<br>(286 / 34.9) | 276 / 33.2<br>(286 / 34.9) |
-| `mathri_tgamma_p3` | [-π/2, π/2] | 60.3 / 13.6<br>(66.5 / 13.6) | 138 / 139<br>(94.4 / 27.8) | 138 / 139<br>(94.4 / 27.8) | 138 / 139<br>(94.4 / 27.8) |
-| | All (log-uniform) | 34.7 / 28.9<br>(36.5 / 29.7) | 126 / 124<br>(67.9 / 59.2) | 126 / 124<br>(67.8 / 59.4) | 126 / 124<br>(67.8 / 59.3) |
-| `mathri_tgamma_p3_x2` | [-π/2, π/2] | 82.2 / 11.1<br>(89.3 / 12.5) | 156 / 78.9<br>(120 / 29.7) | 156 / 78.8<br>(120 / 29.8) | 155 / 78.9<br>(120 / 29.8) |
-| | All (log-uniform) | 85.6 / 33.0<br>(86.5 / 33.1) | 163 / 82.1<br>(129 / 61.5) | 163 / 82.1<br>(128 / 61.7) | 163 / 82.1<br>(129 / 61.5) |
-| `mathri_tgamma_p3_x4` | [-π/2, π/2] | 115 / 11.3<br>(124 / 13.0) | 203 / 48.6<br>(181 / 28.6) | 204 / 48.6<br>(183 / 28.4) | 203 / 48.5<br>(182 / 28.6) |
-| | All (log-uniform) | 119 / 22.4<br>(121 / 22.9) | 204 / 47.8<br>(232 / 52.8) | 204 / 47.8<br>(233 / 52.8) | 204 / 47.7<br>(232 / 53.0) |
-| `mathri_tgamma_p3_x8` | [-π/2, π/2] | 138 / 11.6<br>(144 / 12.3) | 230 / 27.8<br>(236 / 28.6) | 230 / 27.7<br>(235 / 28.6) | 230 / 27.8<br>(235 / 28.6) |
-| | All (log-uniform) | 161 / 17.6<br>(165 / 18.1) | 266 / 32.4<br>(270 / 32.8) | 265 / 32.4<br>(269 / 32.8) | 266 / 32.3<br>(271 / 32.8) |
-| `mathri_tgamma_in` | [-π/2, π/2] | 72.0 / 21.8<br>(86.8 / 32.0) | 161 / 162<br>(128 / 56.8) | 161 / 162<br>(128 / 56.8) | 161 / 162<br>(128 / 56.7) |
-| | All (log-uniform) | 51.3 / 31.5<br>(52.9 / 32.2) | 143 / 142<br>(75.4 / 65.6) | 143 / 141<br>(77.7 / 65.8) | 143 / 142<br>(136 / 131) |
-| `mathri_tgamma_in_x2` | [-π/2, π/2] | 101 / 25.9<br>(109 / 32.3) | 208 / 107<br>(173 / 60.9) | 208 / 107<br>(173 / 61.0) | 208 / 106<br>(173 / 60.9) |
-| | All (log-uniform) | 92.6 / 33.3<br>(94.0 / 34.3) | 184 / 95.0<br>(143 / 69.0) | 184 / 94.9<br>(145 / 69.5) | 184 / 94.9<br>(227 / 115) |
-| `mathri_tgamma_in_x4` | [-π/2, π/2] | 154 / 25.5<br>(170 / 30.9) | 258 / 64.4<br>(255 / 55.6) | 258 / 64.3<br>(255 / 55.9) | 258 / 64.2<br>(255 / 55.7) |
-| | All (log-uniform) | 164 / 30.6<br>(169 / 32.2) | 242 / 60.3<br>(264 / 63.1) | 242 / 60.4<br>(266 / 63.8) | 242 / 60.3<br>(359 / 87.1) |
-| `mathri_tgamma_in_x8` | [-π/2, π/2] | 217 / 23.8<br>(257 / 29.1) | 335 / 43.1<br>(426 / 52.1) | 334 / 43.0<br>(426 / 52.2) | 334 / 43.0<br>(425 / 52.1) |
-| | All (log-uniform) | 286 / 32.3<br>(306 / 35.3) | 383 / 47.8<br>(504 / 62.8) | 384 / 47.6<br>(512 / 63.5) | 384 / 47.7<br>(623 / 77.3) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#tgamma"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tgamma.ryzen-9700x.svg" alt="tgamma on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#tgamma"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tgamma.apple-m4.svg" alt="tgamma on Apple M4" width="49%"></a>
+</p>
 
 `mathri_tgamma_cr` is [correctly rounded](#correct-rounding-binary64) and `mathri_tgamma_in` a [strict enclosure](#interval-version-binary64), both on the axiom `Mathri.TMD.tgamma_tmd`.
 

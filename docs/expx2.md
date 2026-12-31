@@ -2,30 +2,17 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Cephes `expx2` | [-π/2, π/2] | 216 / 105 | 217 / 101 | 217 / 103 | 217 / 106 |
-| | All (log-uniform) | 97.3 / 58.8 | 96.2 / 54.8 | 96.8 / 58.3 | 96.9 / 55.9 |
-| `mathri_expx2_p0` | [-π/2, π/2] | 72.8 / 12.8<br>(72.8 / 12.8) | 151 / 151<br>(151 / 153) | 151 / 153<br>(151 / 153) | 151 / 153<br>(151 / 153) |
-| | All (log-uniform) | 22.5 / 17.4<br>(22.5 / 17.3) | 108 / 107<br>(108 / 107) | 108 / 107<br>(108 / 107) | 108 / 107<br>(108 / 107) |
-| `mathri_expx2_p0_x2` | [-π/2, π/2] | 77.5 / 10.7<br>(77.5 / 10.7) | 159 / 81.2<br>(159 / 81.2) | 159 / 82.0<br>(159 / 82.0) | 160 / 81.2<br>(159 / 81.9) |
-| | All (log-uniform) | 30.0 / 10.9<br>(29.9 / 11.0) | 112 / 56.2<br>(112 / 56.2) | 112 / 56.2<br>(112 / 56.1) | 112 / 56.2<br>(112 / 56.2) |
-| `mathri_expx2_p0_x4` | [-π/2, π/2] | 104 / 10.5<br>(104 / 10.5) | 195 / 47.2<br>(195 / 47.2) | 195 / 47.2<br>(195 / 47.3) | 195 / 47.2<br>(195 / 47.1) |
-| | All (log-uniform) | 48.8 / 4.9<br>(48.9 / 4.9) | 142 / 32.3<br>(142 / 32.3) | 142 / 32.4<br>(142 / 32.3) | 142 / 32.4<br>(142 / 32.3) |
-| `mathri_expx2_p0_x8` | [-π/2, π/2] | 121 / 9.4<br>(121 / 9.4) | 217 / 26.3<br>(217 / 26.3) | 217 / 26.3<br>(217 / 26.3) | 217 / 26.4<br>(217 / 26.4) |
-| | All (log-uniform) | 63.5 / 4.3<br>(63.4 / 4.3) | 160 / 18.4<br>(160 / 18.5) | 160 / 18.4<br>(160 / 18.6) | 160 / 18.4<br>(159 / 18.4) |
-| Cephes `expx2f` | [-π/2, π/2] | 204 / 77.2 | 202 / 76.3 | 202 / 77.0 | 202 / 77.5 |
-| | All (log-uniform) | 88.3 / 43.8 | 85.0 / 41.3 | 88.5 / 42.5 | 85.4 / 41.5 |
-| `mathri_expx2f_cr` | [-π/2, π/2] | 52.9 / 8.0<br>(52.9 / 8.0) | 52.9 / 7.1<br>(52.9 / 7.1) | 52.9 / 7.1<br>(52.9 / 7.1) | 52.9 / 7.1<br>(52.9 / 7.1) |
-| | All (log-uniform) | 25.0 / 19.1<br>(25.1 / 19.1) | 24.7 / 18.7<br>(24.9 / 18.5) | 24.5 / 18.5<br>(24.5 / 18.5) | 24.5 / 18.6<br>(24.7 / 18.5) |
-| `mathri_expx2f_cr_x4` | [-π/2, π/2] | 68.6 / 7.9<br>(68.5 / 7.9) | 68.5 / 7.9<br>(68.5 / 7.9) | 68.5 / 7.9<br>(68.6 / 7.9) | 68.5 / 7.9<br>(68.6 / 7.9) |
-| | All (log-uniform) | 63.0 / 10.0<br>(62.3 / 9.9) | 62.6 / 9.9<br>(62.5 / 10.0) | 62.8 / 9.9<br>(62.6 / 10.0) | 62.6 / 9.9<br>(62.5 / 9.9) |
-| `mathri_expx2f_cr_x8` | [-π/2, π/2] | 107 / 7.6<br>(107 / 7.5) | 108 / 7.5<br>(107 / 7.6) | 108 / 7.5<br>(107 / 7.6) | 108 / 7.5<br>(107 / 7.6) |
-| | All (log-uniform) | 106 / 8.4<br>(105 / 8.5) | 106 / 8.5<br>(106 / 8.6) | 106 / 8.5<br>(106 / 8.6) | 106 / 8.6<br>(106 / 8.6) |
-| `mathri_expx2f_cr_x16` | [-π/2, π/2] | 146 / 7.3<br>(146 / 7.4) | 146 / 7.4<br>(146 / 7.3) | 146 / 7.3<br>(146 / 7.4) | 146 / 7.4<br>(146 / 7.3) |
-| | All (log-uniform) | 154 / 8.0<br>(155 / 7.6) | 154 / 7.8<br>(155 / 7.7) | 154 / 7.7<br>(155 / 7.7) | 154 / 8.0<br>(154 / 7.7) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#expx2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/expx2.ryzen-9700x.svg" alt="expx2 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#expx2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/expx2.apple-m4.svg" alt="expx2 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#expx2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/expx2f.ryzen-9700x.svg" alt="expx2f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#expx2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/expx2f.apple-m4.svg" alt="expx2f on Apple M4" width="49%"></a>
+</p>
 
 ## Accuracy
 

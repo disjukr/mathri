@@ -2,86 +2,18 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `cosf` | [-π/2, π/2] | 45.9 / 18.4 | 45.9 / 18.4 | 45.9 / 18.4 | 45.9 / 18.4 |
-| | All (log-uniform) | 47.3 / 23.5 | 47.3 / 23.5 | 47.4 / 23.6 | 47.6 / 23.6 |
-| glibc `cosf` | [-π/2, π/2] | 47.4 / 17.6 | 47.3 / 17.6 | 47.5 / 17.6 | 47.5 / 17.6 |
-| | All (log-uniform) | 41.2 / 28.0 | 40.8 / 28.2 | 40.8 / 28.1 | 40.8 / 28.3 |
-| musl `cosf` | [-π/2, π/2] | 47.8 / 25.1 | 47.7 / 24.7 | 47.7 / 24.8 | 47.7 / 24.7 |
-| | All (log-uniform) | 135 / 109 | 139 / 111 | 138 / 111 | 137 / 111 |
-| LLVM-libc `cosf` | [-π/2, π/2] | 58.7 / 12.0 | 58.9 / 11.7 | 58.9 / 11.7 | 58.9 / 11.7 |
-| | All (log-uniform) | 67.3 / 31.6 | 68.0 / 30.9 | 67.9 / 31.1 | 67.8 / 31.1 |
-| CORE-MATH `cosf` | [-π/2, π/2] | 42.2 / 10.0 | 42.3 / 10.0 | 42.3 / 10.0 | 42.3 / 10.0 |
-| | All (log-uniform) | 49.7 / 25.8 | 50.1 / 26.1 | 50.1 / 26.2 | 50.1 / 26.0 |
-| Cephes `cosf` | [-π/2, π/2] | 88.8 / 13.6 | 88.8 / 13.5 | 88.7 / 13.5 | 88.8 / 13.5 |
-| | All (log-uniform) | 67.2 / 23.9 | 66.4 / 23.1 | 67.3 / 23.3 | 66.8 / 23.3 |
-| Metallic `cosf` | [-π/2, π/2] | 60.2 / 18.0 | 60.2 / 17.0 | 60.2 / 17.0 | 60.2 / 17.0 |
-| | All (log-uniform) | 53.6 / 30.9 | 53.2 / 30.4 | 53.1 / 30.3 | 53.1 / 29.8 |
-| pxfm `f_cosf` | [-π/2, π/2] | 46.0 / 10.1 | 45.9 / 10.1 | 46.0 / 10.1 | 45.9 / 10.1 |
-| | All (log-uniform) | 40.1 / 21.2 | 39.9 / 21.3 | 40.1 / 21.1 | 40.0 / 21.2 |
-| `mathri_cosf_cr` | [-π/2, π/2] | 36.5 / 5.5<br>(46.4 / 8.0) | 70.8 / 13.0<br>(71.5 / 10.1) | 70.8 / 13.0<br>(71.4 / 10.1) | 70.8 / 13.0<br>(71.4 / 10.2) |
-| | All (log-uniform) | 44.9 / 24.1<br>(48.6 / 22.7) | 56.2 / 24.5<br>(55.9 / 22.2) | 55.8 / 24.5<br>(55.6 / 22.1) | 55.3 / 24.4<br>(56.4 / 22.1) |
-| `mathri_cosf_cr_x4` | [-π/2, π/2] | 63.4 / 5.4<br>(64.0 / 5.4) | 79.8 / 8.5<br>(79.9 / 8.5) | 79.8 / 8.5<br>(79.8 / 8.4) | 79.9 / 8.5<br>(79.8 / 8.5) |
-| | All (log-uniform) | 115 / 15.3<br>(115 / 15.3) | 141 / 20.5<br>(141 / 20.5) | 140 / 20.4<br>(141 / 20.5) | 140 / 20.5<br>(141 / 20.5) |
-| `mathri_cosf_cr_x8` | [-π/2, π/2] | 89.1 / 5.0<br>(89.0 / 5.0) | 126 / 8.1<br>(126 / 8.2) | 126 / 8.2<br>(126 / 8.1) | 126 / 8.1<br>(126 / 8.2) |
-| | All (log-uniform) | 162 / 13.6<br>(161 / 13.6) | 202 / 19.1<br>(203 / 19.1) | 203 / 19.1<br>(203 / 19.1) | 203 / 19.2<br>(202 / 19.1) |
-| `mathri_cosf_cr_x16` | [-π/2, π/2] | 111 / 4.9<br>(111 / 4.9) | 159 / 8.3<br>(158 / 8.1) | 159 / 8.3<br>(158 / 8.0) | 159 / 8.3<br>(158 / 8.0) |
-| | All (log-uniform) | 234 / 12.4<br>(230 / 12.3) | 325 / 18.6<br>(324 / 18.6) | 325 / 18.6<br>(324 / 18.6) | 325 / 18.6<br>(324 / 18.5) |
-| `mathri_cosf_p0` | [-π/2, π/2] | 42.6 / 9.1<br>(75.2 / 11.0) | 64.8 / 11.0<br>(77.8 / 12.0) | 64.8 / 11.0<br>(77.8 / 12.0) | 64.8 / 11.0<br>(77.8 / 12.0) |
-| | All (log-uniform) | 70.3 / 20.1<br>(59.6 / 23.7) | 54.3 / 24.4<br>(60.1 / 24.7) | 53.2 / 24.6<br>(59.4 / 24.7) | 53.2 / 24.7<br>(59.1 / 24.7) |
-| `mathri_cosf_p0_x4` | [-π/2, π/2] | 45.9 / 3.1<br>(79.1 / 8.5) | 81.9 / 8.5<br>(92.4 / 11.0) | 81.8 / 8.5<br>(92.3 / 11.1) | 81.9 / 8.5<br>(92.5 / 11.1) |
-| | All (log-uniform) | 117 / 12.9<br>(125 / 18.0) | 129 / 18.6<br>(138 / 20.5) | 130 / 18.6<br>(138 / 20.5) | 129 / 18.6<br>(138 / 20.5) |
-| `mathri_cosf_p0_x8` | [-π/2, π/2] | 70.6 / 3.1<br>(111 / 7.7) | 123 / 8.5<br>(129 / 10.0) | 123 / 8.5<br>(128 / 9.9) | 123 / 8.5<br>(128 / 9.9) |
-| | All (log-uniform) | 162 / 12.5<br>(184 / 17.4) | 204 / 18.3<br>(202 / 19.5) | 204 / 18.2<br>(202 / 19.6) | 204 / 18.2<br>(202 / 19.7) |
-| `mathri_cosf_p0_x16` | [-π/2, π/2] | 80.7 / 3.0<br>(146 / 7.2) | 161 / 7.6<br>(182 / 9.3) | 160 / 7.6<br>(182 / 9.2) | 160 / 7.6<br>(182 / 9.2) |
-| | All (log-uniform) | 218 / 10.8<br>(290 / 16.3) | 321 / 17.3<br>(329 / 18.4) | 321 / 17.3<br>(329 / 18.4) | 321 / 17.3<br>(328 / 18.4) |
-| `mathri_cosf_p0_row` | [-π/2, π/2] | —<br>(39.8 / 5.1) | —<br>(69.0 / 12.0) | —<br>(69.1 / 12.0) | —<br>(69.0 / 12.0) |
-| | All (log-uniform) | —<br>(42.0 / 22.6) | —<br>(56.8 / 25.1) | —<br>(54.6 / 25.1) | —<br>(56.7 / 25.0) |
-| `mathri_cosf_p0_scalar` | [-π/2, π/2] | 34.5 / 4.0<br>(46.5 / 8.0) | 64.8 / 11.0<br>(69.0 / 12.0) | 64.8 / 11.0<br>(69.0 / 12.0) | 64.8 / 11.0<br>(69.0 / 12.0) |
-| | All (log-uniform) | 41.9 / 22.7<br>(48.4 / 22.5) | 53.4 / 24.5<br>(55.1 / 25.0) | 54.4 / 24.5<br>(54.9 / 25.3) | 53.7 / 24.4<br>(55.5 / 24.9) |
-| `mathri_cosf_p0_scalar_x4` | [-π/2, π/2] | 50.3 / 3.0<br>(60.9 / 4.9) | 81.7 / 8.5<br>(83.2 / 9.3) | 81.8 / 8.5<br>(83.2 / 9.3) | 81.8 / 8.5<br>(83.2 / 9.3) |
-| | All (log-uniform) | 113 / 14.3<br>(112 / 14.6) | 129 / 18.5<br>(133 / 19.4) | 130 / 18.6<br>(133 / 19.4) | 129 / 18.6<br>(133 / 19.4) |
-| `mathri_cosf_p0_scalar_x8` | [-π/2, π/2] | 76.2 / 3.6<br>(86.5 / 4.7) | 124 / 8.6<br>(129 / 9.1) | 124 / 8.7<br>(129 / 9.1) | 123 / 8.6<br>(128 / 9.1) |
-| | All (log-uniform) | 162 / 12.8<br>(158 / 13.1) | 203 / 18.4<br>(209 / 19.3) | 203 / 18.5<br>(209 / 19.3) | 204 / 18.6<br>(209 / 19.3) |
-| `mathri_cosf_p0_scalar_x16` | [-π/2, π/2] | 83.8 / 4.4<br>(104 / 4.7) | 161 / 7.7<br>(170 / 8.4) | 160 / 7.6<br>(171 / 8.3) | 161 / 7.7<br>(171 / 8.4) |
-| | All (log-uniform) | 229 / 12.2<br>(225 / 12.3) | 321 / 17.3<br>(338 / 18.2) | 321 / 17.3<br>(337 / 18.2) | 322 / 17.3<br>(338 / 18.2) |
-| `mathri_cosf_p3` | [-π/2, π/2] | 42.3 / 5.0<br>(—) | 64.8 / 11.0<br>(—) | 65.5 / 11.0<br>(—) | 64.8 / 11.0<br>(—) |
-| | All (log-uniform) | 63.6 / 16.5<br>(—) | 54.4 / 24.6<br>(—) | 53.3 / 24.4<br>(—) | 54.2 / 24.7<br>(—) |
-| `mathri_cosf_p3_x4` | [-π/2, π/2] | 43.2 / 1.6<br>(—) | 84.1 / 8.6<br>(—) | 83.9 / 8.6<br>(—) | 84.0 / 8.6<br>(—) |
-| | All (log-uniform) | 105 / 7.3<br>(—) | 130 / 18.7<br>(—) | 131 / 18.8<br>(—) | 131 / 18.7<br>(—) |
-| `mathri_cosf_p3_x8` | [-π/2, π/2] | 66.5 / 1.6<br>(—) | 124 / 8.4<br>(—) | 124 / 8.4<br>(—) | 124 / 8.4<br>(—) |
-| | All (log-uniform) | 119 / 6.5<br>(—) | 203 / 18.3<br>(—) | 204 / 18.2<br>(—) | 203 / 18.5<br>(—) |
-| `mathri_cosf_p3_x16` | [-π/2, π/2] | 72.0 / 1.7<br>(—) | 160 / 7.5<br>(—) | 160 / 7.6<br>(—) | 160 / 7.6<br>(—) |
-| | All (log-uniform) | 142 / 5.8<br>(—) | 321 / 17.3<br>(—) | 321 / 17.3<br>(—) | 321 / 17.2<br>(—) |
-| `mathri_cosf_p3_scalar` | [-π/2, π/2] | 34.4 / 4.0<br>(—) | 64.8 / 11.0<br>(—) | 65.5 / 11.0<br>(—) | 64.8 / 11.0<br>(—) |
-| | All (log-uniform) | 58.5 / 16.2<br>(—) | 54.2 / 24.5<br>(—) | 53.3 / 24.5<br>(—) | 53.7 / 24.7<br>(—) |
-| `mathri_cosf_p4` | [-π/2, π/2] | —<br>(55.4 / 7.2) | —<br>(69.0 / 12.0) | —<br>(69.1 / 12.0) | —<br>(69.0 / 12.0) |
-| | All (log-uniform) | —<br>(79.6 / 21.5) | —<br>(55.6 / 24.9) | —<br>(56.5 / 25.0) | —<br>(56.5 / 25.1) |
-| `mathri_cosf_p4_x4` | [-π/2, π/2] | —<br>(56.2 / 2.3) | —<br>(85.2 / 9.4) | —<br>(85.1 / 9.4) | —<br>(85.4 / 9.4) |
-| | All (log-uniform) | —<br>(106 / 14.7) | —<br>(135 / 19.6) | —<br>(135 / 19.6) | —<br>(135 / 19.5) |
-| `mathri_cosf_p4_x8` | [-π/2, π/2] | —<br>(80.7 / 2.5) | —<br>(129 / 9.1) | —<br>(129 / 9.1) | —<br>(129 / 9.1) |
-| | All (log-uniform) | —<br>(159 / 13.7) | —<br>(209 / 19.3) | —<br>(209 / 19.3) | —<br>(209 / 19.4) |
-| `mathri_cosf_p4_x16` | [-π/2, π/2] | —<br>(87.2 / 2.2) | —<br>(170 / 8.6) | —<br>(171 / 8.6) | —<br>(171 / 8.6) |
-| | All (log-uniform) | —<br>(257 / 13.9) | —<br>(337 / 18.2) | —<br>(338 / 18.2) | —<br>(337 / 18.2) |
-| `mathri_cosf_p12_x4` | [-π/2, π/2] | 37.7 / 1.4<br>(—) | 83.9 / 8.6<br>(—) | 84.0 / 8.6<br>(—) | 84.0 / 8.6<br>(—) |
-| | All (log-uniform) | 93.9 / 6.7<br>(—) | 131 / 18.7<br>(—) | 131 / 18.8<br>(—) | 130 / 18.7<br>(—) |
-| `mathri_cosf_p12_x8` | [-π/2, π/2] | 60.7 / 1.4<br>(—) | 124 / 8.4<br>(—) | 124 / 8.4<br>(—) | 124 / 8.4<br>(—) |
-| | All (log-uniform) | 112 / 6.0<br>(—) | 203 / 18.3<br>(—) | 203 / 18.2<br>(—) | 203 / 18.3<br>(—) |
-| `mathri_cosf_p12_x16` | [-π/2, π/2] | 63.5 / 1.4<br>(—) | 160 / 7.6<br>(—) | 160 / 7.6<br>(—) | 160 / 7.6<br>(—) |
-| | All (log-uniform) | 134 / 5.4<br>(—) | 321 / 17.3<br>(—) | 321 / 17.3<br>(—) | 321 / 17.3<br>(—) |
-| `mathri_cosf_p12_scalar` | [-π/2, π/2] | 33.4 / 4.0<br>(—) | 64.8 / 11.0<br>(—) | 64.8 / 11.0<br>(—) | 64.8 / 11.0<br>(—) |
-| | All (log-uniform) | 54.7 / 16.3<br>(—) | 53.9 / 24.6<br>(—) | 53.3 / 24.5<br>(—) | 53.7 / 24.4<br>(—) |
-| `mathri_cosf_in` | [-π/2, π/2] | 68.1 / 10.5<br>(68.1 / 10.5) | 86.1 / 11.9<br>(86.4 / 11.9) | 86.1 / 11.9<br>(86.4 / 12.0) | 86.1 / 11.9<br>(86.4 / 11.9) |
-| | All (log-uniform) | 66.4 / 23.6<br>(66.4 / 23.5) | 72.7 / 23.1<br>(73.1 / 23.1) | 72.8 / 23.1<br>(73.0 / 23.0) | 72.8 / 23.1<br>(73.0 / 23.0) |
-| `mathri_cosf_in_x4` | [-π/2, π/2] | 80.3 / 9.1<br>(80.3 / 9.1) | 89.1 / 10.1<br>(90.5 / 10.3) | 89.1 / 10.1<br>(90.5 / 10.3) | 89.2 / 10.1<br>(90.5 / 10.3) |
-| | All (log-uniform) | 131 / 18.9<br>(131 / 18.8) | 150 / 21.8<br>(152 / 22.1) | 150 / 21.8<br>(152 / 22.1) | 149 / 21.9<br>(152 / 22.1) |
-| `mathri_cosf_in_x8` | [-π/2, π/2] | 112 / 8.5<br>(112 / 8.5) | 139 / 9.5<br>(139 / 9.5) | 139 / 9.5<br>(139 / 9.5) | 139 / 9.5<br>(139 / 9.5) |
-| | All (log-uniform) | 184 / 17.5<br>(184 / 17.6) | 213 / 20.0<br>(213 / 20.1) | 213 / 20.0<br>(213 / 20.0) | 213 / 20.0<br>(213 / 20.0) |
-| `mathri_cosf_in_x16` | [-π/2, π/2] | 157 / 8.1<br>(157 / 8.1) | 175 / 9.2<br>(176 / 9.2) | 176 / 9.2<br>(176 / 9.2) | 176 / 9.2<br>(176 / 9.2) |
-| | All (log-uniform) | 279 / 15.8<br>(278 / 15.7) | 343 / 19.9<br>(343 / 19.9) | 343 / 19.9<br>(342 / 19.9) | 342 / 19.8<br>(344 / 19.9) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cosf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cosf.ryzen-9700x.svg" alt="cosf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cosf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cosf.apple-m4.svg" alt="cosf on Apple M4" width="49%"></a>
+</p>
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `cosf`: [`cosf_tmd`](../Mathri/Cos/F32/CR/TMD.lean#L98), [`cosf_cell`](../Mathri/Cos/F32/CR/CellPoly/TMD.lean#L343); proved by [`MathriTMD`](../MathriTMD.lean)
 
 ## Programs
 
@@ -120,9 +52,9 @@ With FMA, the scalar `mathri_cosf_p0`, `p3` and `p12` run the programs of [`math
 
 ## Without FMA
 
-The former program of `mathri_cosf_cr` uses no FMA. Without its exception it is faithful with no axiom, because every binary32 value is at least 2<sup>-30</sup> from the odd multiples of π/2 (the binade rows of `mathri_cosf_p0`; `Mathri/Cos/F32/CR/Faithful.lean`). Without FMA, `mathri_cosf_cr` keeps its own program, and the scalar `p0` and `p3` run that program without its exception (`mathri_cosf_p0_scalar`, `Mathri.NoFma.cosfP0` in `Mathri/Cos/F32/NoFma.lean`), faithful with no axiom and as fast there: the `p0` rung of the FMA-free ladder runs it in scalar code and the program below in the x4, x8 and x16 versions (`rungAt` in `Mathri.Registry.cosf`). The timings without FMA in parentheses in the table of [Timings](#timings) are those of the scalar program.
+The former program of `mathri_cosf_cr` uses no FMA. Without its exception it is faithful with no axiom, because every binary32 value is at least 2<sup>-30</sup> from the odd multiples of π/2 (the binade rows of `mathri_cosf_p0`; `Mathri/Cos/F32/CR/Faithful.lean`). Without FMA, `mathri_cosf_cr` keeps its own program, and the scalar `p0` and `p3` run that program without its exception (`mathri_cosf_p0_scalar`, `Mathri.NoFma.cosfP0` in `Mathri/Cos/F32/NoFma.lean`), faithful with no axiom and as fast there: the `p0` rung of the FMA-free ladder runs it in scalar code and the program below in the x4, x8 and x16 versions (`rungAt` in `Mathri.Registry.cosf`). The timings without FMA that the graphs of [Timings](#timings) link to are those of the scalar program.
 
-Below 2<sup>20</sup>, from 2<sup>-12</sup> up, the scalar `p0` and `p4` now run the cubic of the rows in products and sums instead (`mathri_cosf_p0_row`, [`Mathri/Cos/F32/P0/GenRow.lean`](../Mathri/Cos/F32/P0/GenRow.lean)), as [`sinf` does](sinf.md#without-fma), at most 0.857 ulp over all inputs. Before and now: 29.6 / 7.79 → 27.8 / 5.84 for `|x| ≤ π/2` (the same up to 2<sup>20</sup>) and 29.5 / 17.58 → 27.6 / 16.99 on uniform exponents. The SPMD versions of `p0` keep the former program, as do the M4 cells in parentheses above.
+Below 2<sup>20</sup>, from 2<sup>-12</sup> up, the scalar `p0` and `p4` now run the cubic of the rows in products and sums instead (`mathri_cosf_p0_row`, [`Mathri/Cos/F32/P0/GenRow.lean`](../Mathri/Cos/F32/P0/GenRow.lean)), as [`sinf` does](sinf.md#without-fma), at most 0.857 ulp over all inputs. Before and now: 29.6 / 7.79 → 27.8 / 5.84 for `|x| ≤ π/2` (the same up to 2<sup>20</sup>) and 29.5 / 17.58 → 27.6 / 16.99 on uniform exponents. The SPMD versions of `p0` keep the former program, as do the M4 timings without FMA.
 
 ### SPMD without tables
 

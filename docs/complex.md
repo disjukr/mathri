@@ -2,50 +2,50 @@
 
 `mathri_complex.h` declares the complex versions of the real functions under their ISO C names: those of `<complex.h>`, and the names C23 reserves for it (7.33.1). A value is a `float _Complex` or a `double _Complex`; the header is C99, not C++.
 
-The least `N` each has (every larger one exists as well), with its timing as in the README, latency / throughput in core cycles of an Apple M4 on typical inputs, beside the best of the libraries, each marked by the library it comes from: ᵃ Apple's libm, ᵍ glibc, ᵐ musl, ˢ GSL (binary64 only) and ᵏ Cephes. [timings.md](timings.md) says how they were measured, and [complex-timings.md](complex-timings.md) has all of them.
+The least `N` each has (every larger one exists as well); [complex-timings.md](complex-timings.md) has the timings:
 
 <!-- table: tools/complex_table.py -->
-| Function | Best libm (`f`) | binary32 (`f`) | Best libm | binary64 |
-|---|---|---|---|---|
-| `cacos` | 111ᵃ / 45.3ᵃ | `_pe0`: 163 / 78.0 | 186ˢ / 128ˢ | `_pe4`: 157 / 74.8 |
-| `cacosh` | 112ᵃ / 36.4ᵃ | `_pe0`: 163 / 78.0 | 203ᵃ / 144ˢ | `_pe4`: 156 / 74.6 |
-| `cacospi` | — | `_pe0`: 168 / 79.5 | — | `_pe4`: 161 / 75.6 |
-| `casin` | 123ᵃ / 56.7ᵃ | `_pe0`: 171 / 81.4 | 177ˢ / 117ˢ | `_pe4`: 161 / 75.6 |
-| `casinh` | 120ᵃ / 58.5ᵃ | `_pe0`: 170 / 80.9 | 200ˢ / 138ˢ | `_pe4`: 161 / 75.3 |
-| `casinpi` | — | `_pe0`: 174 / 82.1 | — | `_pe4`: 163 / 76.3 |
-| `catan` | 105ᵃ / 52.8ᵃ | `_pe0`: 88.7 / 38.3 | 137ᵐ / 79.8ᵐ | `_pe4`: 96.9 / 52.5 |
-| `catanh` | 99.1ᵃ / 45.3ᵃ | `_pe0`: 90.5 / 38.5 | 136ᵐ / 78.1ᵐ | `_pe4`: 86.5 / 41.2 |
-| `catanpi` | — | `_pe0`: 91.7 / 37.8 | — | `_pe4`: 100 / 53.0 |
-| `ccompoundn` | — | `_pn0k`: 145 / 90.8 | — | `_pn5k`: 141 / 91.7 |
-| `ccos` | 116ᵃ / 43.3ᵃ | `_pe0`: 69.1 / 44.0 | 89.4ˢ / 44.4ᵃ | `_pe3`: 62.6 / 43.2 |
-| `ccosh` | 115ᵃ / 44.1ᵃ | `_pe0`: 68.8 / 43.5 | 88.9ˢ / 44.4ᵃ | `_pe3`: 62.4 / 43.1 |
-| `ccospi` | — | `_pe0`: 94.9 / 59.0 | — | `_pe4`: 91.9 / 62.4 |
-| `cexp` | 59.1ᵐ / 31.8ᵍ | `_pe0`: 60.1 / 29.9 | 85.2ᵐ / 44.0ᵍ | `_pe3`: 53.8 / 29.1 |
-| `cexp10` | — | `_pe0`: 108 / 43.2 | — | `_pe3`: 107 / 43.1 |
-| `cexp10m1` | — | `_pn0`: 127 / 78.9 | — | `_pn4`: 122 / 77.8 |
-| `cexp2` | — | `_pe0`: 107 / 42.0 | — | `_pe3`: 107 / 42.2 |
-| `cexp2m1` | — | `_pn0`: 117 / 58.5 | — | `_pn4`: 111 / 57.1 |
-| `cexpm1` | — | `_pn0`: 65.1 / 40.2 | — | `_pn3`: 58.9 / 40.1 |
-| `clog` | 106ᵃ / 53.3ᵃ | `_pe0`: 82.5 / 41.0 | 138ᵐ / 98.7ᵐ | `_pe3`: 102 / 62.5 |
-| `clog10` | 145ᵍ / 112ᵍ | `_pe0`: 85.8 / 42.3 | 146ˢ / 109ˢ | `_pe3`: 106 / 61.9 |
-| `clog10p1` | — | `_pe0`: 86.9 / 43.4 | — | `_pe3`: 106 / 61.1 |
-| `clog1p` | — | `_pe0`: 83.2 / 41.4 | — | `_pe3`: 110 / 58.9 |
-| `clog2` | — | `_pe0`: 85.7 / 41.8 | — | `_pe3`: 106 / 61.0 |
-| `clog2p1` | — | `_pe0`: 86.9 / 42.4 | — | `_pe3`: 106 / 61.2 |
-| `clogp1` (= `clog1p`) | — | `_pe0`: 82.9 / 42.3 | — | `_pe3`: 110 / 59.5 |
-| `cpow` | 201ᵐ / 149ᵃᵍ | `_pn0k`: 168 / 105 | 233ˢ / 195ˢ | `_pn5k`: 163 / 104 |
-| `cpown` | — | `_pn0k`: 129 / 85.2 | — | `_pn5k`: 126 / 86.4 |
-| `cpowr` | — | `_pn0k`: 169 / 106 | — | `_pn5k`: 164 / 105 |
-| `crootn` | — | `_pe0`: 104 / 53.9 | — | `_pe4`: 153 / 113 |
-| `crsqrt` | — | `_pe0`: 105 / 18.4 | — | `_pe3`: 119 / 35.1 |
-| `csin` | 119ᵃ / 42.6ᵃ | `_pe0`: 69.9 / 44.0 | 88.6ˢ / 43.8ᵃ | `_pe3`: 62.8 / 42.9 |
-| `csinh` | 114ᵃ / 42.7ᵃ | `_pe0`: 70.0 / 44.0 | 87.6ˢ / 43.5ᵃ | `_pe3`: 62.7 / 43.2 |
-| `csinpi` | — | `_pe0`: 88.0 / 59.4 | — | `_pe4`: 90.0 / 62.3 |
-| `csqrt` | 48.1ᵃ / 8.2ᵃ | `_pe0`: 86.7 / 15.1 | 56.1ᵃ / 7.3ᵃ | `_pe2`: 64.2 / 8.6 |
-| `ctan` | 124ᵃ / 37.7ᵃ | `_pe0`: 81.6 / 46.3 | 123ᵃ / 39.6ᵃ | `_pe4`: 71.6 / 37.1 |
-| `ctanh` | 119ᵃ / 36.6ᵃ | `_pe0`: 81.5 / 46.5 | 118ᵃ / 37.8ᵃ | `_pe4`: 71.9 / 36.8 |
-| `ctanpi` | — | `_pe0`: 98.2 / 57.5 | — | `_pe5`: 101 / 64.3 |
-| `ctgamma` | 726ᵏ / 650ᵏ | `_pn0k`: 280 / 186 | 1042ᵏ / 991ᵏ | `_pn8k`: 277 / 184 |
+| Function | binary32 (`f`) | binary64 |
+|---|---|---|
+| `cacos` | `_pe0` | `_pe4` |
+| `cacosh` | `_pe0` | `_pe4` |
+| `cacospi` | `_pe0` | `_pe4` |
+| `casin` | `_pe0` | `_pe4` |
+| `casinh` | `_pe0` | `_pe4` |
+| `casinpi` | `_pe0` | `_pe4` |
+| `catan` | `_pe0` | `_pe4` |
+| `catanh` | `_pe0` | `_pe4` |
+| `catanpi` | `_pe0` | `_pe4` |
+| `ccompoundn` | `_pn0k` | `_pn5k` |
+| `ccos` | `_pe0` | `_pe3` |
+| `ccosh` | `_pe0` | `_pe3` |
+| `ccospi` | `_pe0` | `_pe4` |
+| `cexp` | `_pe0` | `_pe3` |
+| `cexp10` | `_pe0` | `_pe3` |
+| `cexp10m1` | `_pn0` | `_pn4` |
+| `cexp2` | `_pe0` | `_pe3` |
+| `cexp2m1` | `_pn0` | `_pn4` |
+| `cexpm1` | `_pn0` | `_pn3` |
+| `clog` | `_pe0` | `_pe3` |
+| `clog10` | `_pe0` | `_pe3` |
+| `clog10p1` | `_pe0` | `_pe3` |
+| `clog1p` | `_pe0` | `_pe3` |
+| `clog2` | `_pe0` | `_pe3` |
+| `clog2p1` | `_pe0` | `_pe3` |
+| `clogp1` (= `clog1p`) | `_pe0` | `_pe3` |
+| `cpow` | `_pn0k` | `_pn5k` |
+| `cpown` | `_pn0k` | `_pn5k` |
+| `cpowr` | `_pn0k` | `_pn5k` |
+| `crootn` | `_pe0` | `_pe4` |
+| `crsqrt` | `_pe0` | `_pe3` |
+| `csin` | `_pe0` | `_pe3` |
+| `csinh` | `_pe0` | `_pe3` |
+| `csinpi` | `_pe0` | `_pe4` |
+| `csqrt` | `_pe0` | `_pe2` |
+| `ctan` | `_pe0` | `_pe4` |
+| `ctanh` | `_pe0` | `_pe4` |
+| `ctanpi` | `_pe0` | `_pe5` |
+| `ctgamma` | `_pn0k` | `_pn8k` |
 <!-- end -->
 
 `crootn(z, n)` takes an `int64_t n`, as `rootn` does.
@@ -102,7 +102,7 @@ There are no vector versions.
 ```sh
 lake build Mathri.Complex.Inst Mathri.Complex.Registry
 lake env lean --run MathriEmitComplex.lean c
-tools/complex_table.py               # the page of the timings, without them
-tools/doc_tables.py                  # its timings and the table above
+tools/complex_table.py               # the page of the timings
+tools/doc_tables.py                  # the table above
 tools/check_complex.py --rm          # against mpmath (accuracy) and libm (special values)
 ```

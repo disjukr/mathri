@@ -6,20 +6,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_expint_Ei` | [-π/2, π/2] | 219 / 88.9 | 219 / 88.3 | 219 / 88.4 | 220 / 88.6 |
-| | All (log-uniform) | 122 / 56.3 | 123 / 55.4 | 123 / 55.4 | 123 / 55.4 |
-| `mathri_expint_p0` | [-π/2, π/2] | 62.3 / 18.9<br>(73.7 / 21.1) | 140 / 142<br>(152 / 153) | 140 / 142<br>(152 / 153) | 140 / 142<br>(152 / 153) |
-| | All (log-uniform) | 54.9 / 31.5<br>(65.3 / 37.5) | 140 / 141<br>(152 / 153) | 140 / 141<br>(151 / 153) | 140 / 141<br>(152 / 153) |
-| `mathri_expint_p0_x2` | [-π/2, π/2] | 85.8 / 20.2<br>(95.6 / 25.1) | 170 / 86.9<br>(179 / 93.1) | 170 / 86.5<br>(179 / 93.1) | 168 / 86.2<br>(179 / 93.3) |
-| | All (log-uniform) | 93.2 / 31.6<br>(101 / 36.3) | 183 / 92.5<br>(190 / 96.5) | 183 / 92.1<br>(190 / 96.4) | 182 / 91.7<br>(190 / 96.5) |
-| `mathri_expint_p0_x4` | [-π/2, π/2] | 138 / 22.1<br>(160 / 28.2) | 228 / 54.7<br>(253 / 61.3) | 229 / 54.7<br>(252 / 61.1) | 229 / 54.7<br>(253 / 61.3) |
-| | All (log-uniform) | 155 / 33.5<br>(184 / 41.8) | 252 / 59.5<br>(281 / 67.7) | 252 / 59.9<br>(282 / 68.0) | 252 / 59.6<br>(281 / 67.8) |
-| `mathri_expint_p0_x8` | [-π/2, π/2] | 217 / 22.8<br>(272 / 30.3) | 317 / 38.7<br>(378 / 46.3) | 318 / 38.8<br>(377 / 46.2) | 317 / 38.6<br>(377 / 46.2) |
-| | All (log-uniform) | 315 / 37.9<br>(374 / 45.7) | 420 / 51.6<br>(483 / 59.4) | 420 / 51.6<br>(483 / 59.5) | 420 / 51.6<br>(482 / 59.5) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#expint"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/expint.ryzen-9700x.svg" alt="expint on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#expint"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/expint.apple-m4.svg" alt="expint on Apple M4" width="49%"></a>
+</p>
 
 ## What it promises
 

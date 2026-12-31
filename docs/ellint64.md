@@ -11,34 +11,17 @@ There is no `_cr` and no `_in`, as no search has decided the hard cases.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_ellint_F` | (-1, 1) × [-π/2, π/2] | 275 / 223 | 277 / 224 | 277 / 225 | 277 / 226 |
-| | All (log-uniform) | 279 / 214 | 278 / 214 | 278 / 214 | 278 / 215 |
-| Cephes `ellik` | (-1, 1) × [-π/2, π/2] | 456 / 455 | 463 / 457 | 462 / 456 | 464 / 459 |
-| | All (log-uniform) | 98.9 / 82.2 | 98.6 / 80.5 | 120 / 117 | 99.9 / 82.4 |
-| `mathri_ellint_1_p0` | (-1, 1) × [-π/2, π/2] | 414 / 262<br>(632 / 476) | 541 / 544<br>(771 / 771) | 541 / 542<br>(768 / 769) | 541 / 541<br>(769 / 770) |
-| | All (log-uniform) | 156 / 128<br>(232 / 205) | 327 / 325<br>(406 / 406) | 325 / 324<br>(407 / 406) | 322 / 324<br>(409 / 405) |
-| `mathri_ellint_1_p0_x2` | (-1, 1) × [-π/2, π/2] | 534 / 215<br>(798 / 354) | 668 / 334<br>(931 / 466) | 667 / 333<br>(931 / 465) | 666 / 333<br>(931 / 466) |
-| | All (log-uniform) | 313 / 121<br>(371 / 168) | 468 / 235<br>(522 / 261) | 467 / 234<br>(521 / 261) | 467 / 234<br>(522 / 260) |
-| `mathri_ellint_1_p0_x4` | (-1, 1) × [-π/2, π/2] | 868 / 205<br>(1314 / 320) | 1002 / 249<br>(1443 / 358) | 1002 / 248<br>(1442 / 358) | 1003 / 248<br>(1443 / 357) |
-| | All (log-uniform) | 516 / 123<br>(592 / 145) | 655 / 162<br>(729 / 180) | 655 / 161<br>(729 / 180) | 654 / 161<br>(730 / 180) |
-| `mathri_ellint_1_p0_x8` | (-1, 1) × [-π/2, π/2] | 1582 / 195<br>(2764 / 341) | 1697 / 212<br>(2902 / 362) | 1697 / 211<br>(2901 / 362) | 1698 / 211<br>(2901 / 362) |
-| | All (log-uniform) | 941 / 116<br>(1411 / 174) | 1066 / 133<br>(1560 / 194) | 1066 / 133<br>(1560 / 194) | 1065 / 132<br>(1560 / 195) |
-| GSL `gsl_sf_ellint_E` | (-1, 1) × [-π/2, π/2] | 435 / 360 | 435 / 360 | 435 / 359 | 435 / 360 |
-| | All (log-uniform) | 425 / 384 | 434 / 393 | 433 / 394 | 433 / 393 |
-| Cephes `ellie` | (-1, 1) × [-π/2, π/2] | 979 / 967 | 989 / 968 | 981 / 962 | 984 / 962 |
-| | All (log-uniform) | 144 / 128 | 141 / 124 | 211 / 211 | 143 / 129 |
-| `mathri_ellint_2_p0` | (-1, 1) × [-π/2, π/2] | 467 / 332<br>(734 / 643) | 604 / 604<br>(867 / 872) | 598 / 600<br>(866 / 871) | 597 / 599<br>(867 / 871) |
-| | All (log-uniform) | 171 / 151<br>(259 / 255) | 340 / 342<br>(404 / 408) | 333 / 335<br>(414 / 413) | 341 / 342<br>(407 / 408) |
-| `mathri_ellint_2_p0_x2` | (-1, 1) × [-π/2, π/2] | 641 / 278<br>(1045 / 504) | 767 / 383<br>(1172 / 586) | 765 / 383<br>(1172 / 586) | 765 / 382<br>(1174 / 587) |
-| | All (log-uniform) | 324 / 145<br>(421 / 202) | 478 / 239<br>(541 / 270) | 476 / 238<br>(541 / 270) | 475 / 237<br>(541 / 270) |
-| `mathri_ellint_2_p0_x4` | (-1, 1) × [-π/2, π/2] | 1108 / 271<br>(2083 / 505) | 1212 / 301<br>(2201 / 548) | 1212 / 300<br>(2200 / 547) | 1212 / 300<br>(2201 / 548) |
-| | All (log-uniform) | 564 / 138<br>(896 / 221) | 679 / 168<br>(1049 / 260) | 678 / 167<br>(1049 / 260) | 677 / 167<br>(1050 / 260) |
-| `mathri_ellint_2_p0_x8` | (-1, 1) × [-π/2, π/2] | 2050 / 252<br>(4088 / 505) | 2161 / 270<br>(4225 / 528) | 2161 / 269<br>(4225 / 528) | 2160 / 269<br>(4224 / 527) |
-| | All (log-uniform) | 1052 / 129<br>(1849 / 229) | 1183 / 147<br>(2001 / 249) | 1183 / 147<br>(2001 / 249) | 1183 / 147<br>(2001 / 250) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ellint_1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_1.ryzen-9700x.svg" alt="ellint_1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ellint_1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_1.apple-m4.svg" alt="ellint_1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ellint_2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_2.ryzen-9700x.svg" alt="ellint_2 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ellint_2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_2.apple-m4.svg" alt="ellint_2 on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

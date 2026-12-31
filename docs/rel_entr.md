@@ -8,26 +8,17 @@ As with its formula, `x = +∞` gives `+∞`, `x > 0` with `y = +∞` gives `-�
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_rel_entrf_p0` | (0, π/2]² | 52.1 / 9.5<br>(57.7 / 10.1) | 135 / 134<br>(137 / 138) | 135 / 134<br>(137 / 138) | 135 / 134<br>(137 / 138) |
-| | All (log-uniform) | 49.5 / 7.0<br>(54.7 / 7.4) | 134 / 133<br>(136 / 137) | 134 / 133<br>(136 / 137) | 134 / 133<br>(136 / 137) |
-| `mathri_rel_entrf_p0_x4` | (0, π/2]² | 67.7 / 8.0<br>(74.6 / 8.6) | 151 / 39.0<br>(159 / 40.4) | 152 / 39.3<br>(159 / 40.5) | 152 / 38.8<br>(158 / 40.4) |
-| | All (log-uniform) | 61.8 / 5.7<br>(69.0 / 6.4) | 146 / 36.9<br>(153 / 38.9) | 146 / 37.1<br>(153 / 38.9) | 145 / 37.5<br>(153 / 39.0) |
-| `mathri_rel_entrf_p0_x8` | (0, π/2]² | 98.4 / 7.9<br>(112 / 9.6) | 196 / 23.0<br>(208 / 24.5) | 196 / 23.1<br>(207 / 24.6) | 196 / 23.1<br>(208 / 24.5) |
-| | All (log-uniform) | 87.6 / 5.6<br>(93.5 / 6.3) | 184 / 21.5<br>(186 / 21.6) | 184 / 21.5<br>(185 / 21.7) | 182 / 21.5<br>(186 / 21.7) |
-| `mathri_rel_entrf_p0_x16` | (0, π/2]² | 147 / 8.1<br>(157 / 9.0) | 258 / 15.6<br>(278 / 17.0) | 258 / 15.6<br>(279 / 16.9) | 257 / 15.5<br>(279 / 17.0) |
-| | All (log-uniform) | 113 / 5.9<br>(121 / 6.4) | 224 / 13.5<br>(234 / 14.1) | 223 / 13.5<br>(234 / 14.1) | 224 / 13.4<br>(234 / 14.1) |
-| `mathri_rel_entr_p0` | (0, π/2]² | 78.8 / 17.4<br>(101 / 34.4) | 166 / 167<br>(185 / 186) | 164 / 166<br>(184 / 187) | 163 / 166<br>(184 / 186) |
-| | All (log-uniform) | 127 / 53.1<br>(146 / 66.0) | 211 / 210<br>(229 / 229) | 209 / 209<br>(229 / 229) | 209 / 208<br>(229 / 229) |
-| `mathri_rel_entr_p0_x2` | (0, π/2]² | 87.7 / 14.9<br>(101 / 23.6) | 179 / 90.6<br>(184 / 94.5) | 176 / 89.0<br>(183 / 94.4) | 175 / 88.8<br>(184 / 94.4) |
-| | All (log-uniform) | 193 / 60.4<br>(227 / 75.2) | 283 / 144<br>(317 / 162) | 281 / 143<br>(316 / 162) | 280 / 142<br>(316 / 162) |
-| `mathri_rel_entr_p0_x4` | (0, π/2]² | 115 / 14.9<br>(139 / 23.2) | 208 / 51.3<br>(233 / 56.2) | 208 / 50.5<br>(233 / 56.1) | 207 / 50.0<br>(233 / 56.1) |
-| | All (log-uniform) | 335 / 64.6<br>(404 / 80.8) | 428 / 106<br>(501 / 123) | 429 / 105<br>(504 / 122) | 429 / 105<br>(504 / 122) |
-| `mathri_rel_entr_p0_x8` | (0, π/2]² | 142 / 13.9<br>(208 / 22.6) | 249 / 30.9<br>(316 / 38.7) | 249 / 30.4<br>(316 / 38.7) | 249 / 30.3<br>(317 / 38.7) |
-| | All (log-uniform) | 593 / 68.8<br>(728 / 84.8) | 716 / 89.2<br>(852 / 106) | 716 / 88.9<br>(851 / 106) | 716 / 88.7<br>(852 / 106) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rel_entrf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rel_entrf.ryzen-9700x.svg" alt="rel_entrf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rel_entrf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rel_entrf.apple-m4.svg" alt="rel_entrf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rel_entr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rel_entr.ryzen-9700x.svg" alt="rel_entr on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rel_entr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rel_entr.apple-m4.svg" alt="rel_entr on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

@@ -27,7 +27,27 @@ glibc gives the same at 0. At `+∞`, `ynf(-1, x)` is -0 there but `ynf(-3, x)` 
 
 ## Timings
 
-Not measured yet.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#jn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jn.ryzen-9700x.svg" alt="jn on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#jn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jn.apple-m4.svg" alt="jn on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#yn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/yn.ryzen-9700x.svg" alt="yn on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#yn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/yn.apple-m4.svg" alt="yn on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#jnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jnf.ryzen-9700x.svg" alt="jnf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#jnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jnf.apple-m4.svg" alt="jnf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ynf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ynf.ryzen-9700x.svg" alt="ynf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ynf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ynf.apple-m4.svg" alt="ynf on Apple M4" width="49%"></a>
+</p>
 
 ## What they promise
 

@@ -2,88 +2,16 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md) with the latency chained through `y`, latency / throughput in core cycles. The division `a / b` is on that chain, and the core is the binary64 one of `atanf`. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md) with the latency chained through `y`. Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude. The division `a / b` is on that chain, and the core is the binary64 one of `atanf`.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `atan2f` | [-1, 1]² | 74.3 / 34.4 | 74.3 / 33.8 | 74.2 / 34.4 | 74.1 / 34.3 |
-| | All (log-uniform) | 66.6 / 36.4 | 66.6 / 36.4 | 66.7 / 36.4 | 66.6 / 36.3 |
-| glibc `atan2f` | [-1, 1]² | 92.2 / 61.9 | 92.1 / 61.9 | 92.6 / 61.7 | 92.7 / 62.1 |
-| | All (log-uniform) | 56.5 / 52.7 | 57.6 / 52.5 | 60.1 / 52.4 | 60.5 / 52.9 |
-| musl `atan2f` | [-1, 1]² | 86.1 / 70.0 | 86.1 / 69.5 | 86.2 / 69.8 | 86.2 / 69.8 |
-| | All (log-uniform) | 49.7 / 45.8 | 49.8 / 45.7 | 49.8 / 45.6 | 49.6 / 45.6 |
-| LLVM-libc `atan2f` | [-1, 1]² | 77.3 / 11.1 | 76.9 / 11.3 | 77.0 / 11.3 | 77.0 / 11.3 |
-| | All (log-uniform) | 77.2 / 11.3 | 76.8 / 11.4 | 76.8 / 11.4 | 76.8 / 11.4 |
-| CORE-MATH `atan2f` | [-1, 1]² | 68.6 / 13.5 | 68.5 / 14.0 | 68.5 / 14.0 | 68.4 / 14.0 |
-| | All (log-uniform) | 52.9 / 14.1 | 52.7 / 13.9 | 52.6 / 14.0 | 52.7 / 14.0 |
-| Cephes `atan2f` | [-1, 1]² | 97.0 / 42.1 | 96.9 / 42.0 | 97.1 / 42.3 | 97.1 / 41.9 |
-| | All (log-uniform) | 86.9 / 46.0 | 87.0 / 45.7 | 86.9 / 45.9 | 88.1 / 45.8 |
-| Metallic `atan2f` | [-1, 1]² | 58.2 / 20.3 | 58.2 / 20.3 | 58.2 / 20.3 | 58.2 / 19.3 |
-| | All (log-uniform) | 58.1 / 19.3 | 58.2 / 20.3 | 58.2 / 19.2 | 58.2 / 19.3 |
-| pxfm `f_atan2f` | [-1, 1]² | 69.6 / 8.7 | 69.4 / 8.7 | 69.5 / 8.7 | 69.5 / 8.7 |
-| | All (log-uniform) | 69.6 / 20.8 | 69.8 / 20.8 | 69.6 / 20.7 | 69.6 / 20.7 |
-| `mathri_atan2f_cr` | [-1, 1]² | 53.8 / 8.0<br>(61.4 / 8.7) | 95.3 / 15.9<br>(105 / 17.8) | 95.2 / 15.9<br>(105 / 17.8) | 95.1 / 15.9<br>(105 / 17.7) |
-| | All (log-uniform) | 94.5 / 38.4<br>(95.8 / 38.8) | 94.9 / 25.8<br>(102 / 26.8) | 94.8 / 25.8<br>(102 / 26.8) | 94.8 / 25.8<br>(102 / 26.8) |
-| `mathri_atan2f_cr_x4` | [-1, 1]² | 110 / 12.8<br>(110 / 12.8) | 105 / 12.7<br>(117 / 14.1) | 105 / 12.7<br>(117 / 14.1) | 105 / 12.7<br>(117 / 14.1) |
-| | All (log-uniform) | 110 / 12.8<br>(110 / 12.8) | 105 / 12.7<br>(117 / 14.1) | 105 / 12.7<br>(117 / 14.1) | 105 / 12.7<br>(117 / 14.1) |
-| `mathri_atan2f_cr_x8` | [-1, 1]² | 144 / 11.9<br>(144 / 11.9) | 140 / 10.9<br>(153 / 12.0) | 140 / 10.9<br>(153 / 12.0) | 140 / 10.9<br>(153 / 12.0) |
-| | All (log-uniform) | 144 / 11.9<br>(144 / 11.9) | 140 / 10.8<br>(153 / 12.0) | 140 / 11.0<br>(153 / 12.0) | 140 / 10.8<br>(153 / 12.0) |
-| `mathri_atan2f_cr_x16` | [-1, 1]² | 195 / 10.9<br>(195 / 10.9) | 189 / 10.5<br>(204 / 11.5) | 190 / 10.4<br>(204 / 11.5) | 189 / 10.4<br>(204 / 11.5) |
-| | All (log-uniform) | 195 / 10.9<br>(195 / 10.9) | 189 / 10.4<br>(204 / 11.5) | 187 / 10.5<br>(204 / 11.5) | 189 / 10.4<br>(204 / 11.5) |
-| `mathri_atan2f_p0` | [-1, 1]² | 49.1 / 8.0<br>(54.7 / 8.1) | 93.2 / 32.9<br>(111 / 14.7) | 93.4 / 33.1<br>(111 / 14.8) | 93.2 / 32.9<br>(111 / 14.7) |
-| | All (log-uniform) | 50.1 / 8.5<br>(55.6 / 8.5) | 91.2 / 39.0<br>(110 / 28.4) | 91.3 / 39.0<br>(110 / 28.4) | 91.3 / 39.0<br>(110 / 28.4) |
-| `mathri_atan2f_p0_x4` | [-1, 1]² | 72.4 / 5.5<br>(81.7 / 8.8) | 109 / 14.3<br>(115 / 15.2) | 110 / 14.3<br>(115 / 15.2) | 110 / 14.3<br>(115 / 15.2) |
-| | All (log-uniform) | 76.4 / 6.5<br>(81.7 / 8.9) | 143 / 23.1<br>(127 / 20.0) | 143 / 23.2<br>(127 / 20.0) | 143 / 23.1<br>(127 / 19.9) |
-| `mathri_atan2f_p0_x8` | [-1, 1]² | 98.9 / 5.7<br>(117 / 8.6) | 168 / 14.1<br>(156 / 13.5) | 168 / 14.1<br>(155 / 13.5) | 168 / 14.1<br>(155 / 13.5) |
-| | All (log-uniform) | 108 / 6.8<br>(117 / 8.6) | 214 / 20.1<br>(182 / 17.8) | 214 / 20.1<br>(182 / 17.8) | 214 / 20.1<br>(182 / 17.8) |
-| `mathri_atan2f_p0_x16` | [-1, 1]² | 117 / 5.4<br>(157 / 8.1) | 237 / 13.0<br>(224 / 12.7) | 237 / 13.0<br>(224 / 12.6) | 237 / 13.0<br>(223 / 12.7) |
-| | All (log-uniform) | 134 / 6.7<br>(157 / 8.1) | 322 / 18.2<br>(269 / 15.7) | 321 / 18.2<br>(268 / 15.7) | 321 / 18.1<br>(269 / 15.7) |
-| `mathri_atan2f_p0_any` | [-1, 1]² | 89.0 / 33.0<br>(98.4 / 32.4) | 93.4 / 32.4<br>(102 / 32.5) | 93.3 / 32.4<br>(103 / 32.7) | 93.3 / 32.4<br>(103 / 32.5) |
-| | All (log-uniform) | 87.9 / 37.0<br>(96.1 / 37.2) | 91.3 / 38.2<br>(98.4 / 38.4) | 91.4 / 38.2<br>(98.5 / 38.7) | 91.3 / 38.2<br>(98.4 / 38.3) |
-| `mathri_atan2f_p0_any_x4` | [-1, 1]² | 96.4 / 11.4<br>(108 / 12.5) | 110 / 14.3<br>(121 / 15.8) | 110 / 14.3<br>(121 / 15.8) | 110 / 14.3<br>(121 / 15.9) |
-| | All (log-uniform) | 115 / 15.9<br>(127 / 16.9) | 142 / 23.2<br>(154 / 23.7) | 142 / 23.2<br>(154 / 23.6) | 142 / 23.1<br>(154 / 23.7) |
-| `mathri_atan2f_p0_any_x8` | [-1, 1]² | 135 / 10.6<br>(147 / 11.8) | 152 / 13.3<br>(167 / 15.0) | 153 / 13.3<br>(167 / 15.0) | 152 / 13.3<br>(167 / 15.0) |
-| | All (log-uniform) | 146 / 12.3<br>(153 / 13.2) | 200 / 19.7<br>(215 / 20.9) | 200 / 19.7<br>(215 / 20.9) | 200 / 19.6<br>(215 / 20.9) |
-| `mathri_atan2f_p0_any_x16` | [-1, 1]² | 192 / 10.6<br>(206 / 11.6) | 220 / 12.3<br>(235 / 13.5) | 220 / 12.3<br>(235 / 13.4) | 220 / 12.3<br>(235 / 13.5) |
-| | All (log-uniform) | 205 / 11.4<br>(222 / 12.4) | 304 / 17.6<br>(321 / 18.8) | 303 / 17.6<br>(321 / 18.8) | 303 / 17.5<br>(321 / 18.8) |
-| `mathri_atan2f_p2` | [-1, 1]² | 68.1 / 11.4<br>(—) | 93.4 / 33.1<br>(—) | 93.2 / 33.0<br>(—) | 93.2 / 32.9<br>(—) |
-| | All (log-uniform) | 68.4 / 11.2<br>(—) | 91.3 / 39.2<br>(—) | 91.3 / 39.1<br>(—) | 91.2 / 39.0<br>(—) |
-| `mathri_atan2f_p2_x4` | [-1, 1]² | 60.6 / 5.4<br>(—) | 110 / 14.2<br>(—) | 110 / 14.3<br>(—) | 110 / 14.3<br>(—) |
-| | All (log-uniform) | 60.7 / 5.4<br>(—) | 143 / 23.2<br>(—) | 143 / 23.2<br>(—) | 143 / 23.2<br>(—) |
-| `mathri_atan2f_p2_x8` | [-1, 1]² | 95.3 / 5.5<br>(—) | 167 / 13.9<br>(—) | 167 / 14.0<br>(—) | 167 / 14.0<br>(—) |
-| | All (log-uniform) | 95.1 / 5.5<br>(—) | 215 / 20.2<br>(—) | 215 / 20.2<br>(—) | 215 / 20.2<br>(—) |
-| `mathri_atan2f_p2_x16` | [-1, 1]² | 119 / 5.5<br>(—) | 237 / 13.0<br>(—) | 237 / 13.1<br>(—) | 237 / 13.0<br>(—) |
-| | All (log-uniform) | 120 / 5.5<br>(—) | 321 / 18.2<br>(—) | 322 / 18.2<br>(—) | 322 / 18.1<br>(—) |
-| `mathri_atan2f_p5` | [-1, 1]² | 61.5 / 10.1<br>(—) | 93.5 / 33.1<br>(—) | 93.4 / 33.1<br>(—) | 93.5 / 33.1<br>(—) |
-| | All (log-uniform) | 61.7 / 10.1<br>(—) | 91.3 / 39.0<br>(—) | 91.3 / 39.1<br>(—) | 91.3 / 39.0<br>(—) |
-| `mathri_atan2f_p5_x4` | [-1, 1]² | 53.3 / 4.8<br>(—) | 110 / 14.3<br>(—) | 110 / 14.3<br>(—) | 110 / 14.3<br>(—) |
-| | All (log-uniform) | 53.1 / 4.8<br>(—) | 143 / 23.2<br>(—) | 143 / 23.2<br>(—) | 143 / 23.2<br>(—) |
-| `mathri_atan2f_p5_x8` | [-1, 1]² | 86.9 / 4.8<br>(—) | 167 / 13.9<br>(—) | 166 / 14.0<br>(—) | 167 / 13.9<br>(—) |
-| | All (log-uniform) | 87.0 / 4.8<br>(—) | 214 / 20.1<br>(—) | 214 / 20.2<br>(—) | 214 / 20.1<br>(—) |
-| `mathri_atan2f_p5_x16` | [-1, 1]² | 108 / 5.1<br>(—) | 238 / 13.1<br>(—) | 238 / 13.0<br>(—) | 238 / 13.1<br>(—) |
-| | All (log-uniform) | 109 / 5.2<br>(—) | 322 / 18.2<br>(—) | 322 / 18.2<br>(—) | 322 / 18.2<br>(—) |
-| `mathri_atan2f_p12` | [-1, 1]² | 41.0 / 6.4<br>(47.5 / 6.7) | 93.4 / 33.2<br>(111 / 14.8) | 93.4 / 33.1<br>(111 / 14.8) | 93.2 / 32.9<br>(111 / 14.7) |
-| | All (log-uniform) | 53.5 / 16.2<br>(59.3 / 16.7) | 91.2 / 39.1<br>(110 / 28.4) | 91.3 / 39.2<br>(110 / 28.4) | 91.3 / 38.9<br>(110 / 28.4) |
-| `mathri_atan2f_p13` | [-1, 1]² | —<br>(75.2 / 9.1) | —<br>(111 / 14.7) | —<br>(111 / 14.8) | —<br>(111 / 14.8) |
-| | All (log-uniform) | —<br>(75.2 / 9.1) | —<br>(110 / 28.5) | —<br>(110 / 28.5) | —<br>(110 / 28.5) |
-| `mathri_atan2f_p13_x4` | [-1, 1]² | —<br>(74.0 / 7.3) | —<br>(115 / 15.2) | —<br>(115 / 15.2) | —<br>(115 / 15.2) |
-| | All (log-uniform) | —<br>(74.0 / 7.3) | —<br>(127 / 20.0) | —<br>(127 / 20.0) | —<br>(127 / 20.0) |
-| `mathri_atan2f_p13_x8` | [-1, 1]² | —<br>(118 / 7.1) | —<br>(155 / 13.5) | —<br>(155 / 13.5) | —<br>(155 / 13.5) |
-| | All (log-uniform) | —<br>(118 / 7.1) | —<br>(182 / 17.9) | —<br>(182 / 17.8) | —<br>(182 / 17.9) |
-| `mathri_atan2f_p13_x16` | [-1, 1]² | —<br>(134 / 6.7) | —<br>(222 / 12.6) | —<br>(222 / 12.6) | —<br>(222 / 12.6) |
-| | All (log-uniform) | —<br>(134 / 6.7) | —<br>(266 / 15.6) | —<br>(265 / 15.6) | —<br>(266 / 15.6) |
-| `mathri_atan2f_in` | [-1, 1]² | 69.4 / 11.7<br>(116 / 36.4) | 159 / 160<br>(119 / 24.8) | 159 / 160<br>(119 / 24.8) | 159 / 161<br>(119 / 24.8) |
-| | All (log-uniform) | 75.8 / 18.3<br>(113 / 39.3) | 168 / 168<br>(117 / 33.5) | 168 / 168<br>(117 / 33.5) | 168 / 168<br>(117 / 33.5) |
-| `mathri_atan2f_in_x4` | [-1, 1]² | 84.2 / 9.5<br>(128 / 17.2) | 187 / 47.5<br>(135 / 20.4) | 187 / 47.5<br>(135 / 20.4) | 186 / 47.4<br>(135 / 20.4) |
-| | All (log-uniform) | 118 / 17.4<br>(148 / 21.7) | 217 / 55.1<br>(144 / 24.4) | 217 / 55.1<br>(144 / 24.3) | 217 / 55.0<br>(144 / 24.3) |
-| `mathri_atan2f_in_x8` | [-1, 1]² | 111 / 8.8<br>(179 / 16.7) | 209 / 27.6<br>(176 / 17.3) | 210 / 27.5<br>(176 / 17.3) | 210 / 27.3<br>(176 / 17.3) |
-| | All (log-uniform) | 177 / 16.7<br>(196 / 18.9) | 268 / 34.3<br>(198 / 20.9) | 269 / 34.3<br>(198 / 20.9) | 269 / 34.2<br>(198 / 20.9) |
-| `mathri_atan2f_in_x16` | [-1, 1]² | 148 / 8.5<br>(261 / 15.0) | 269 / 16.4<br>(260 / 15.9) | 268 / 16.3<br>(260 / 16.0) | 268 / 16.4<br>(260 / 15.9) |
-| | All (log-uniform) | 273 / 16.6<br>(276 / 16.0) | 398 / 24.8<br>(288 / 17.6) | 398 / 24.7<br>(287 / 17.6) | 398 / 24.7<br>(287 / 17.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#atan2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/atan2f.ryzen-9700x.svg" alt="atan2f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#atan2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/atan2f.apple-m4.svg" alt="atan2f on Apple M4" width="49%"></a>
+</p>
 
 The latency of `_in` is chained through `lo`, and its throughput includes storing both ends.
 
-The M4 rows of `_cr` with FMA in round-to-nearest are of the present program ([Rows](#rows)); the SPMD versions still run the former one. Both were also measured on a cloud x86 machine (an Intel Xeon virtual machine at 2.1 GHz, clang 18, `-O3 -march=x86-64-v3`, by [`tests/proto/atrig32_bench.c`](../tests/proto/atrig32_bench.c) on the C printed from Lean; time-stamp counter ticks, as the machine gives no cycle counter; the minimum of 10 runs, whose medians are 10–30% higher on this shared machine), latency / throughput:
+The M4 timings of `_cr` with FMA in round-to-nearest are of the present program ([Rows](#rows)); the SPMD versions still run the former one. Both were also measured on a cloud x86 machine (an Intel Xeon virtual machine at 2.1 GHz, clang 18, `-O3 -march=x86-64-v3`, by [`tests/proto/atrig32_bench.c`](../tests/proto/atrig32_bench.c) on the C printed from Lean; time-stamp counter ticks, as the machine gives no cycle counter; the minimum of 10 runs, whose medians are 10–30% higher on this shared machine), latency / throughput:
 
 | Function | new | former `_cr` | CORE-MATH |
 |---|---|---|---|
@@ -115,11 +43,17 @@ Without FMA, on the same machine with `-O3 -march=x86-64-v2`, before → present
 
 The `_x4` programs and `_in` have not changed there.
 
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `atan2f`: [`atan2f_tmd`](../Mathri/Atan2/F32/CR/TMD.lean#L40)
+
 ## Directed rounding modes
 
 Outside round-to-nearest, `mathri_atan2f_cr` first runs another program in the caller's mode ([`Mathri/Atan2/F32/AnyMode/CrFn.lean`](../Mathri/Atan2/F32/AnyMode/CrFn.lean), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): the angle in binary64 (`tM_spec`), rounded if both ends of its error round to one value. What follows is about the arguments where they do not, zeros, infinities and results below 2<sup>-125</sup>.
 
-In round-down, round-up and round-toward-zero, `mathri_atan2f_cr` and its SPMD versions return the end of `mathri_atan2f_in` that the mode selects (`Mathri.Dir32Of2.isRound`, `atan2f` in `Mathri.Registry.dirs32Of2`, on finite nonzero `y` and `x`; on the zeros and infinities the ends are the directed roundings of C99's values). Their exception flags come from the ends and the arguments, with no run of the round-to-nearest program (`MATHRI_RM_DIR` in c/internal.h). Their timings in each mode are in the table of [Timings](#timings).
+In round-down, round-up and round-toward-zero, `mathri_atan2f_cr` and its SPMD versions return the end of `mathri_atan2f_in` that the mode selects (`Mathri.Dir32Of2.isRound`, `atan2f` in `Mathri.Registry.dirs32Of2`, on finite nonzero `y` and `x`; on the zeros and infinities the ends are the directed roundings of C99's values). Their exception flags come from the ends and the arguments, with no run of the round-to-nearest program (`MATHRI_RM_DIR` in c/internal.h). The graphs of [Timings](#timings) link to their timings in each mode.
 
 `mathri_atan2f_p0_any` and its SPMD versions have no rounding-mode guard: the program is faithful in every rounding mode, with FMA (theorem `Mathri.Atan2.F32.P0.Gen.any`, listed in `Mathri.Registry.anyModes32Of2`) and without (`Mathri.Atan2.F32.P0.Gen.noFma_any`, in `anyModes32Of2NoFma`); proofs in `Mathri/Atan2/F32/AnyMode/` and `Mathri/Atan2/F32/P0/`. It was `mathri_atan2f_p0` until that name took the round-to-nearest program of [the `_pN` programs](#the-_pn-programs), and it is what `_p0`, `_p2`, `_p5` and `_p13` run in the other modes with FMA (`MATHRI_RM_ALT`). Without FMA, `_p0` and `_p12` round the binary64 angle of `cr`'s FMA-free kernel on its words in the caller's mode, faithfully ([`Mathri/Atan2/F32/AnyMode/Pn.lean`](../Mathri/Atan2/F32/AnyMode/Pn.lean)), behind the mode switch for zeros, infinities and NaN. Without FMA, `_in` too first takes the binary32 cell of that angle and its error bound in the caller's mode ([`InFn.lean`](../Mathri/Atan2/F32/AnyMode/InFn.lean)). Every binary64 operation rounds in the caller's mode, the division within `2^-52` relatively of `Q = a/b` (`Q ≥ 2^-277` is far from the subnormals), and the core as in [`atanf`](atanf.md#directed-rounding-modes): with FMA the core with three more FMAs of `mathri_atanf_p0`, without it the FMA-free core. The last rounding, to binary32, is `Mathri.F32.rndBIR`: the hardware's conversion in round-to-nearest, the rounding on the words in the other modes (see [expf.md](expf.md#directed-rounding-modes)). One change to the program comes from the directed modes: the tiny branch takes `q0 < 2^-12` rather than `2^-26`. Round-up takes the core's table index to 1 for a tiny `q`, which leaves an absolute error of about `2^-48`, too large against `arctan q` below `2^-12`. There `pred64(q0)` is within `2^-25` of `arctan Q` instead (`Q - arctan Q ≤ Q³/3`). Between `2^-26` and `2^-12` round-to-nearest results can differ from before, within the same bound. The other branches are within `2^-30` of the magnitude of the result. Without FMA and with the rounding on the words in every mode, in round-down this program, then `mathri_atan2f_p0`, took 25.2 / 6.7 ns, and its SPMD versions ran as in round-to-nearest. Against the guarded program it replaced, timed the same day, round-to-nearest cost more: 25.0 / 6.9 ns against 23.5 / 6.3 for the scalar function, 3.8 ns per element against 2.8 at `x4` and 3.4 against 2.8 at `x16`.
 

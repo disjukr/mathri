@@ -5,26 +5,12 @@ of a search of the hard cases.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_xlog1py_p0` | [-π/2, π/2] × (-1, π/2] | 118 / 97.3<br>(118 / 97.3) | 303 / 303<br>(302 / 303) | 302 / 302<br>(302 / 303) | 302 / 302<br>(302 / 303) |
-| | All (log-uniform) | 75.0 / 51.5<br>(74.9 / 51.7) | 172 / 172<br>(170 / 171) | 171 / 171<br>(170 / 171) | 170 / 171<br>(170 / 171) |
-| `mathri_xlog1py_p0_x2` | [-π/2, π/2] × (-1, π/2] | 135 / 62.3<br>(135 / 62.4) | 301 / 150<br>(299 / 149) | 299 / 149<br>(298 / 149) | 300 / 149<br>(298 / 149) |
-| | All (log-uniform) | 153 / 48.5<br>(152 / 48.6) | 239 / 119<br>(236 / 118) | 236 / 117<br>(236 / 118) | 235 / 117<br>(236 / 118) |
-| `mathri_xlog1py_p0_x4` | [-π/2, π/2] × (-1, π/2] | 205 / 50.0<br>(205 / 50.0) | 362 / 89.0<br>(361 / 87.7) | 361 / 88.0<br>(361 / 87.6) | 359 / 87.2<br>(361 / 87.6) |
-| | All (log-uniform) | 239 / 53.4<br>(239 / 53.6) | 343 / 84.4<br>(343 / 83.3) | 343 / 83.5<br>(343 / 83.1) | 344 / 83.2<br>(343 / 83.1) |
-| `mathri_xlog1py_p0_x8` | [-π/2, π/2] × (-1, π/2] | 351 / 43.0<br>(358 / 43.9) | 476 / 58.8<br>(489 / 60.1) | 475 / 58.5<br>(489 / 59.9) | 474 / 58.5<br>(490 / 60.0) |
-| | All (log-uniform) | 423 / 51.5<br>(427 / 52.1) | 549 / 68.3<br>(550 / 68.2) | 549 / 68.1<br>(550 / 68.1) | 549 / 68.1<br>(550 / 68.1) |
-| `mathri_xlog1py_p2` | [-π/2, π/2] × (-1, π/2] | 55.9 / 40.0<br>(70.9 / 51.6) | 179 / 179<br>(210 / 210) | 177 / 178<br>(209 / 210) | 176 / 178<br>(209 / 210) |
-| | All (log-uniform) | 42.3 / 29.8<br>(50.0 / 33.6) | 135 / 134<br>(144 / 144) | 133 / 134<br>(144 / 144) | 133 / 134<br>(144 / 144) |
-| `mathri_xlog1py_p2_x2` | [-π/2, π/2] × (-1, π/2] | 107 / 35.1<br>(134 / 47.6) | 214 / 109<br>(246 / 124) | 212 / 107<br>(246 / 124) | 210 / 107<br>(246 / 123) |
-| | All (log-uniform) | 87.7 / 26.1<br>(101 / 30.8) | 177 / 87.9<br>(185 / 92.5) | 174 / 87.0<br>(185 / 92.0) | 173 / 86.3<br>(185 / 92.4) |
-| `mathri_xlog1py_p2_x4` | [-π/2, π/2] × (-1, π/2] | 139 / 29.3<br>(194 / 42.7) | 260 / 64.0<br>(319 / 77.1) | 260 / 63.0<br>(319 / 77.1) | 260 / 62.5<br>(319 / 77.0) |
-| | All (log-uniform) | 110 / 20.1<br>(131 / 26.2) | 217 / 53.1<br>(244 / 58.5) | 216 / 52.2<br>(244 / 58.1) | 216 / 51.7<br>(244 / 58.2) |
-| `mathri_xlog1py_p2_x8` | [-π/2, π/2] × (-1, π/2] | 223 / 26.3<br>(329 / 39.9) | 355 / 43.8<br>(458 / 56.6) | 355 / 43.5<br>(458 / 56.5) | 354 / 43.4<br>(458 / 56.5) |
-| | All (log-uniform) | 169 / 18.9<br>(226 / 26.2) | 296 / 36.4<br>(352 / 43.4) | 296 / 36.0<br>(353 / 43.4) | 295 / 36.0<br>(353 / 43.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#xlog1py"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/xlog1py.ryzen-9700x.svg" alt="xlog1py on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#xlog1py"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/xlog1py.apple-m4.svg" alt="xlog1py on Apple M4" width="49%"></a>
+</p>
 
 ## `mathri_xlog1py_p0`
 

@@ -4,24 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_psi_1` | (0, π/2] | 128 / 33.8 | 128 / 33.4 | 128 / 33.4 | 128 / 33.4 |
-| | All (log-uniform) | 126 / 34.0 | 127 / 33.1 | 127 / 32.8 | 128 / 32.9 |
-| Cephes `zetaf` | (0, π/2] | 464 / 394 | 465 / 391 | 464 / 391 | 465 / 392 |
-| | All (log-uniform) | 575 / 357 | 624 / 358 | 605 / 359 | 604 / 358 |
-| pxfm `f_trigammaf` | (0, π/2] | 59.5 / 18.9 | 59.3 / 18.9 | 59.4 / 19.0 | 59.5 / 18.9 |
-| | All (log-uniform) | 50.6 / 19.2 | 50.4 / 19.1 | 50.4 / 19.1 | 50.7 / 19.2 |
-| `mathri_trigammaf_p0` | (0, π/2] | 68.2 / 16.0<br>(68.5 / 15.5) | 79.4 / 16.0<br>(79.3 / 16.0) | 79.3 / 16.0<br>(79.3 / 16.0) | 79.4 / 15.9<br>(79.2 / 16.0) |
-| | All (log-uniform) | 60.3 / 18.2<br>(60.5 / 18.2) | 68.3 / 20.7<br>(68.3 / 20.6) | 68.4 / 20.6<br>(68.3 / 20.6) | 68.3 / 20.6<br>(68.3 / 20.6) |
-| `mathri_trigammaf_p0_x4` | (0, π/2] | 75.1 / 8.8<br>(74.9 / 8.8) | 83.3 / 9.8<br>(83.3 / 9.8) | 83.3 / 9.8<br>(83.3 / 9.8) | 83.2 / 9.8<br>(83.4 / 9.8) |
-| | All (log-uniform) | 85.7 / 11.6<br>(85.8 / 11.6) | 95.2 / 13.6<br>(94.8 / 13.6) | 94.9 / 13.6<br>(95.6 / 13.6) | 95.1 / 13.6<br>(96.4 / 13.6) |
-| `mathri_trigammaf_p0_x8` | (0, π/2] | 130 / 9.2<br>(129 / 9.1) | 149 / 10.4<br>(149 / 10.4) | 149 / 10.4<br>(149 / 10.4) | 149 / 10.4<br>(149 / 10.4) |
-| | All (log-uniform) | 145 / 11.1<br>(149 / 11.0) | 176 / 13.7<br>(176 / 13.7) | 176 / 13.7<br>(176 / 13.7) | 176 / 13.7<br>(176 / 13.7) |
-| `mathri_trigammaf_p0_x16` | (0, π/2] | 183 / 10.2<br>(184 / 9.6) | 208 / 10.7<br>(208 / 10.7) | 208 / 10.8<br>(208 / 10.7) | 208 / 10.8<br>(208 / 10.7) |
-| | All (log-uniform) | 215 / 12.6<br>(216 / 11.7) | 258 / 13.9<br>(258 / 14.0) | 258 / 14.0<br>(258 / 14.0) | 258 / 13.9<br>(258 / 14.0) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#trigammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/trigammaf.ryzen-9700x.svg" alt="trigammaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#trigammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/trigammaf.apple-m4.svg" alt="trigammaf on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

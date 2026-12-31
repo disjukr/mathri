@@ -10,22 +10,12 @@ There is no `_cr` and no `_in`, as no search has decided the hard cases. The bin
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_ellint_F` | (-1, 1) × [-π/2, π/2] | 279 / 222 | 280 / 225 | 280 / 225 | 280 / 226 |
-| | All (log-uniform) | 291 / 218 | 291 / 219 | 291 / 219 | 292 / 219 |
-| Cephes `ellikf` | (-1, 1) × [-π/2, π/2] | 316 / 316 | 321 / 316 | 316 / 312 | 321 / 316 |
-| | All (log-uniform) | 84.2 / 59.3 | 85.0 / 58.4 | 74.8 / 62.4 | 85.1 / 58.5 |
-| `mathri_ellint_1f_p0` | (-1, 1) × [-π/2, π/2] | 114 / 34.1<br>(122 / 50.8) | 222 / 223<br>(243 / 242) | 222 / 223<br>(243 / 243) | 222 / 223<br>(243 / 242) |
-| | All (log-uniform) | 122 / 56.8<br>(124 / 67.6) | 212 / 212<br>(226 / 226) | 212 / 212<br>(226 / 226) | 212 / 212<br>(226 / 226) |
-| `mathri_ellint_1f_p0_x4` | (-1, 1) × [-π/2, π/2] | 143 / 26.6<br>(165 / 37.5) | 278 / 69.7<br>(293 / 74.1) | 279 / 69.7<br>(295 / 74.2) | 279 / 69.9<br>(295 / 74.2) |
-| | All (log-uniform) | 379 / 71.6<br>(443 / 102) | 469 / 118<br>(545 / 137) | 469 / 118<br>(546 / 138) | 469 / 118<br>(545 / 138) |
-| `mathri_ellint_1f_p0_x8` | (-1, 1) × [-π/2, π/2] | 202 / 23.9<br>(270 / 32.2) | 357 / 43.1<br>(392 / 47.8) | 356 / 43.1<br>(394 / 47.8) | 356 / 43.1<br>(392 / 47.7) |
-| | All (log-uniform) | 713 / 80.9<br>(875 / 105) | 839 / 104<br>(996 / 123) | 841 / 104<br>(995 / 123) | 841 / 104<br>(996 / 123) |
-| `mathri_ellint_1f_p0_x16` | (-1, 1) × [-π/2, π/2] | 378 / 23.1<br>(551 / 33.7) | 527 / 32.6<br>(671 / 41.6) | 529 / 32.7<br>(671 / 41.6) | 528 / 32.6<br>(671 / 41.5) |
-| | All (log-uniform) | 1477 / 90.8<br>(1874 / 116) | 1631 / 102<br>(1994 / 124) | 1629 / 102<br>(1993 / 124) | 1632 / 102<br>(1995 / 124) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ellint_1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_1f.ryzen-9700x.svg" alt="ellint_1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ellint_1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_1f.apple-m4.svg" alt="ellint_1f on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

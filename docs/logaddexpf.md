@@ -8,18 +8,12 @@ pairs of inputs, which nobody has run.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_logaddexpf_p0` | [-π/2, π/2]² | 120 / 43.0<br>(157 / 70.3) | 200 / 204<br>(240 / 241) | 200 / 204<br>(239 / 240) | 200 / 204<br>(239 / 240) |
-| | All (log-uniform) | 85.3 / 46.4<br>(102 / 58.2) | 161 / 162<br>(177 / 177) | 161 / 162<br>(176 / 177) | 161 / 162<br>(177 / 177) |
-| `mathri_logaddexpf_p0_x4` | [-π/2, π/2]² | 149 / 30.7<br>(193 / 41.2) | 237 / 60.8<br>(281 / 71.2) | 238 / 60.8<br>(281 / 71.2) | 237 / 60.7<br>(281 / 71.2) |
-| | All (log-uniform) | 143 / 31.2<br>(176 / 38.9) | 230 / 58.4<br>(262 / 66.2) | 230 / 58.4<br>(262 / 66.2) | 230 / 58.3<br>(262 / 66.2) |
-| `mathri_logaddexpf_p0_x8` | [-π/2, π/2]² | 203 / 21.5<br>(266 / 29.5) | 302 / 36.6<br>(369 / 45.2) | 303 / 36.7<br>(368 / 45.1) | 303 / 36.6<br>(368 / 45.1) |
-| | All (log-uniform) | 199 / 20.7<br>(257 / 27.8) | 302 / 36.9<br>(360 / 44.2) | 302 / 36.9<br>(360 / 44.3) | 302 / 36.9<br>(360 / 44.3) |
-| `mathri_logaddexpf_p0_x16` | [-π/2, π/2]² | 330 / 19.1<br>(445 / 26.3) | 439 / 27.1<br>(557 / 34.3) | 439 / 27.1<br>(558 / 34.3) | 439 / 27.1<br>(557 / 34.3) |
-| | All (log-uniform) | 334 / 19.2<br>(448 / 26.6) | 442 / 27.4<br>(561 / 34.6) | 443 / 27.3<br>(561 / 34.6) | 443 / 27.4<br>(561 / 34.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#logaddexpf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/logaddexpf.ryzen-9700x.svg" alt="logaddexpf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#logaddexpf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/logaddexpf.apple-m4.svg" alt="logaddexpf on Apple M4" width="49%"></a>
+</p>
 
 ## `mathri_logaddexpf_p0`
 

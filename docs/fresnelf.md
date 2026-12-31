@@ -9,30 +9,17 @@ to round.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Cephes `fresnlf` | [-π/2, π/2] | 45.1 / 21.0 | 44.7 / 21.0 | 45.0 / 21.1 | 45.1 / 21.0 |
-| | All (log-uniform) | 53.3 / 36.8 | 53.6 / 36.1 | 53.6 / 36.1 | 53.7 / 36.0 |
-| `mathri_fresnel_cf_p0` | [-π/2, π/2] | 88.3 / 27.1<br>(88.7 / 27.1) | 167 / 168<br>(168 / 168) | 167 / 168<br>(168 / 168) | 168 / 168<br>(168 / 168) |
-| | All (log-uniform) | 61.2 / 21.3<br>(61.2 / 21.4) | 141 / 141<br>(141 / 141) | 141 / 141<br>(142 / 141) | 142 / 141<br>(142 / 141) |
-| `mathri_fresnel_cf_p0_x4` | [-π/2, π/2] | 157 / 28.5<br>(157 / 28.4) | 246 / 62.0<br>(246 / 62.2) | 246 / 62.1<br>(246 / 62.1) | 246 / 62.2<br>(246 / 62.2) |
-| | All (log-uniform) | 113 / 15.8<br>(113 / 15.8) | 195 / 49.8<br>(195 / 49.8) | 195 / 49.8<br>(194 / 49.7) | 195 / 49.8<br>(194 / 49.8) |
-| `mathri_fresnel_cf_p0_x8` | [-π/2, π/2] | 252 / 25.8<br>(252 / 25.7) | 344 / 41.7<br>(344 / 41.6) | 344 / 41.6<br>(344 / 41.6) | 344 / 41.6<br>(343 / 41.7) |
-| | All (log-uniform) | 189 / 18.2<br>(190 / 18.2) | 283 / 34.1<br>(282 / 34.1) | 282 / 34.2<br>(282 / 34.2) | 282 / 34.2<br>(283 / 34.2) |
-| `mathri_fresnel_cf_p0_x16` | [-π/2, π/2] | 437 / 25.6<br>(438 / 25.7) | 543 / 33.4<br>(544 / 33.5) | 542 / 33.4<br>(544 / 33.5) | 543 / 33.3<br>(544 / 33.5) |
-| | All (log-uniform) | 374 / 21.8<br>(377 / 21.9) | 480 / 29.6<br>(486 / 29.8) | 480 / 29.5<br>(485 / 29.9) | 481 / 29.5<br>(485 / 29.8) |
-| Cephes `fresnlf` | [-π/2, π/2] | 45.0 / 21.0 | 44.5 / 21.0 | 44.7 / 21.1 | 45.0 / 21.0 |
-| | All (log-uniform) | 50.7 / 36.8 | 50.8 / 36.1 | 50.9 / 36.1 | 50.7 / 36.1 |
-| `mathri_fresnel_sf_p0` | [-π/2, π/2] | 88.9 / 27.1<br>(88.9 / 27.1) | 168 / 168<br>(168 / 168) | 167 / 168<br>(168 / 168) | 168 / 168<br>(168 / 168) |
-| | All (log-uniform) | 61.5 / 21.3<br>(61.4 / 21.3) | 141 / 142<br>(141 / 142) | 141 / 141<br>(141 / 142) | 141 / 141<br>(141 / 142) |
-| `mathri_fresnel_sf_p0_x4` | [-π/2, π/2] | 157 / 28.7<br>(158 / 28.7) | 239 / 60.7<br>(239 / 60.6) | 239 / 60.7<br>(239 / 60.8) | 255 / 64.8<br>(240 / 60.6) |
-| | All (log-uniform) | 113 / 16.1<br>(113 / 16.0) | 196 / 50.1<br>(195 / 49.9) | 195 / 50.0<br>(196 / 49.9) | 197 / 50.5<br>(196 / 50.1) |
-| `mathri_fresnel_sf_p0_x8` | [-π/2, π/2] | 254 / 25.8<br>(257 / 26.4) | 346 / 42.1<br>(349 / 42.3) | 347 / 42.1<br>(349 / 42.3) | 347 / 42.1<br>(349 / 42.3) |
-| | All (log-uniform) | 190 / 18.3<br>(193 / 18.7) | 283 / 34.3<br>(284 / 34.4) | 283 / 34.3<br>(285 / 34.4) | 284 / 34.3<br>(285 / 34.5) |
-| `mathri_fresnel_sf_p0_x16` | [-π/2, π/2] | 438 / 25.8<br>(439 / 25.8) | 544 / 33.3<br>(543 / 33.4) | 543 / 33.3<br>(544 / 33.3) | 543 / 33.3<br>(544 / 33.3) |
-| | All (log-uniform) | 377 / 22.0<br>(378 / 22.0) | 481 / 29.4<br>(482 / 29.4) | 482 / 29.5<br>(482 / 29.4) | 481 / 29.4<br>(482 / 29.5) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#fresnel_cf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/fresnel_cf.ryzen-9700x.svg" alt="fresnel_cf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#fresnel_cf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/fresnel_cf.apple-m4.svg" alt="fresnel_cf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#fresnel_sf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/fresnel_sf.ryzen-9700x.svg" alt="fresnel_sf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#fresnel_sf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/fresnel_sf.apple-m4.svg" alt="fresnel_sf on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

@@ -1,11 +1,13 @@
 # Timings
 
-The timings of the [README](../README.md#functions) and of the pages under `docs/` were all taken the same
-way, on one machine, so that every cell of a table compares with every other. This page says how.
+The timings behind the graphs of the [README](../README.md#performance), of the pages under `docs/` and of the
+[speed page](#the-speed-page) were all taken the same way, those of a machine all on it, so that they compare with
+each other. This page says how.
 
-## What a cell means
+## What a timing means
 
-A cell reads **latency / throughput**, both in core cycles of an Apple M4 performance core:
+A timing is a pair, **latency / throughput**, both in core cycles, of an Apple M4 performance core unless
+it says otherwise:
 
 - **latency**: cycles per call when each input depends on the previous result, so that the calls cannot
   overlap: `x + (y & 0)`, where `y` is the previous result and the compiler does not know that the mask is
@@ -14,10 +16,10 @@ A cell reads **latency / throughput**, both in core cycles of an Apple M4 perfor
 - **throughput** (reciprocal): cycles per element over independent inputs. For an SPMD version
   (`_x2` … `_x16`) both are per element, the latency of a call.
 
-A row of a page under `docs/` is of a program, not of the public name spelled the same: where `_cr` is
+The files have the timings of programs, not of the public names spelled the same: where `_cr` is
 faster than a `_pN` program on a target, the public name runs `_cr` there and the program serves only the
-SPMD versions, or a higher `_pN` ([`names.tsv`](timings/names.tsv) tells which). The cells of the tables of
-functions, in the README, [special.md](special.md) and [complex.md](complex.md), are of the public names.
+SPMD versions, or a higher `_pN` ([`names.tsv`](timings/names.tsv) tells which). The graphs show the programs that
+the public names run.
 
 An interval version (`_in`) stores both ends and is chained through `lo`; `sincos` and `sincospi` store both results
 and are chained through the sine. A function of two or three arguments
@@ -26,7 +28,7 @@ is chained through both parts, the real one of its (first) argument through the 
 
 ## Domains
 
-Every program has two rows, for two sets of inputs:
+Every program is timed on two sets of inputs:
 
 - a **typical** domain, which the row states: uniform over a small range where the function does something,
   `[-π/2, π/2]` where nothing speaks against it. A function's slow paths (huge arguments, hard cases of the
@@ -44,7 +46,7 @@ either sign, and each argument is drawn by itself. Of the integers `n`, the typi
 poles of `tgamma` at the negative integers) gets them too. Where a pair would be outside the domain, `x < 0`
 with a `y` that is not an integer (`pow`) or an even `n` (`rootn`), `|x|` takes the place of `x`; for `cathetus`, `x` and `y` are exchanged where `|y| > |x|`.
 
-The README and the tables of functions give the typical domain. The inputs are pseudo-random from a fixed
+The graphs of the README and of the pages give the typical domain. The inputs are pseudo-random from a fixed
 seed, the same in every build and for every library.
 
 ## Method
@@ -131,7 +133,7 @@ sleeps. Compare guarded timings only with each other, and do not import them.
 
 ### The rounding modes
 
-Each table gives four rounding modes: round-to-nearest (RN) and, with `tests/bench_table.c` built with
+There are timings for four rounding modes: round-to-nearest (RN) and, with `tests/bench_table.c` built with
 `-DMATHRI_BENCH_RM=FE_DOWNWARD` (`FE_UPWARD`, `FE_TOWARDZERO`) and `-frounding-math`, round-down (RD),
 round-up (RU) and round-toward-zero (RZ). The inputs are made in round-to-nearest, and the mode is set
 around the timing only.
@@ -148,22 +150,21 @@ Mathri is built from `c/` with `-O3 -DMATHRI_IMPLS=1` (`c/Makefile` adds `-std=c
 -fno-math-errno`), once with FMA and once with `-DMATHRI_NO_FMA`, and `tests/bench_table.c` with
 `-O3 -std=gnu99 -ffp-contract=off -fno-math-errno`, all with Apple clang 21.0.0 (clang-2100.3.34.2) on
 macOS 27.0.1, whose default target is `-mcpu=apple-m1`. The public names run the programs chosen for the M4
-(`MATHRI_M4`), not those of other processors. A Mathri cell of `docs/` gives the program with
-FMA and, in parentheses, its FMA-free variant (— where that build has no such program); the tables of
-functions give the FMA build alone, in round-to-nearest. The timings of Cephes, Metallic and pxfm were taken
+(`MATHRI_M4`), not those of other processors. The graphs of the pages give the FMA build
+alone, in round-to-nearest. The timings of Cephes, Metallic and pxfm were taken
 on 2026-12-27, those of Mathri from 2026-12-27 to 2026-12-29 (the programs changed since), those of the other libraries on 2026-12-26; those of the 95 special functions
 added later, from `acosd` to `zetaf`, and of the libraries' functions for them, on 2026-12-29.
 
 `tools/bench_table.py OUTDIR` runs the twelve builds (Mathri with and without FMA and the libraries, in four
-modes), `tools/doc_tables.py --import OUTDIR` puts their timings into the files below, and
-`tools/doc_tables.py` writes the cells of the README and of `docs/` from those. The Mathri cells are measured
+modes), and `tools/doc_tables.py --import OUTDIR` puts their timings into the files below, from which
+`tools/site_speed.py` makes the speed page and [the graphs](#the-graphs). The Mathri cells are measured
 again whenever a program changes; the libraries' cells need not be, and stay comparable as long as the
 machine, its system and the method stay the same.
 
 ## The files
 
 The timings are kept in `docs/timings/`, as tables of tab-separated columns with a header line. They hold
-everything that the tables of the pages show, and only the files are edited by the tools' `--import`:
+everything that the graphs show, and only the files are edited by the tools' `--import`:
 
 | File | Columns | |
 |---|---|---|
@@ -195,6 +196,34 @@ checkout, write its data first:
 * It shows one CPU at a time, and of the others the number of functions with a gap. The errors of the libraries were measured
   on the M4 only, and count for the Ryzen too, those of glibc although it is another version there.
 * The latency of an SPMD version is compared with those of the same width only, its throughput with the scalar ones too.
+
+## The graphs
+
+`tools/site_speed.py` also draws the graphs of the README and of `docs/` (`tools/speed_svg.py`), into `site/speed/inserts/`. They are
+not committed: the pages refer to those that `pages.yml` publishes with the speed page, and need no change when
+the timings do. All are of the FMA build and scalar programs, with logarithmic axes:
+
+* `<function>.<arch>.svg`: the programs of a function, in round-to-nearest on the typical domain, in black, and the libraries, in gray and
+  without their names. `cr` and the `pN` are joined in this order. A label like `cr p0` stands for one program that
+  runs for both, or for two whose dots coincide.
+* `overview.<arch>.svg`: the functions of `mathri.h`, relative to the best library ([README](../README.md#performance)).
+* `configs.<arch>.svg`: [below](#beyond-the-usual-case).
+
+`tools/doc_tables.py` tells which functions with timings no page has a graph of.
+
+### Beyond the usual case
+
+The README shows round-to-nearest on the typical domain. These graphs have the medians and the quartiles of `_cr` there and in three other
+cases, relative to the best library as in the README. The directed modes, which hardly differ, are one case: of each function, the geometric mean over RD, RU and RZ.
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/configs.ryzen-9700x.svg" alt="Mathri _cr against the best libm on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/configs.apple-m4.svg" alt="Mathri _cr against the best libm on Apple M4" width="49%"></a>
+</p>
+
+`_cr` is faster than the best library for more than half of the functions in the README's case only. In the directed modes many programs set
+round-to-nearest and restore the mode, which costs [many cycles](#the-ryzen-7-9700x); but "best" is by speed alone, and a library that is
+made for round-to-nearest may give results there that are wrong in many digits.
 
 ## The accuracy of the libraries
 
@@ -237,11 +266,9 @@ off in round-to-nearest too, both on the log-uniform domain: `f_logistic` is 1 w
 
 ## The libraries
 
-A library's cell is one timing, of a build for a target with FMA, as every AArch64 is: compare it with
-Mathri's timing with FMA, not with the one in parentheses. A docs table lists, before the programs
-of each function, the rows of the libraries that have it: Apple, glibc, musl, LLVM-libc, CORE-MATH, GSL,
-Cephes, Metallic, then pxfm. In a column **Best libm** each is marked: ᵃ Apple, ᶜ CORE-MATH, ᵍ glibc, ᴸ LLVM-libc,
-ᵐ musl, ˢ GSL, ᵏ Cephes, ᴹ Metallic, ᵖ pxfm. The column compares speed alone: of these only CORE-MATH, LLVM-libc
+A library has one timing, of a build for a target with FMA, as every AArch64 is: compare it with
+Mathri's with FMA, not with that of the FMA-free variant. The libraries are Apple's, glibc, musl, LLVM-libc, CORE-MATH, GSL,
+Cephes, Metallic and pxfm. The graphs compare speed alone: of these only CORE-MATH, LLVM-libc
 for most of its functions and, in round-to-nearest, Metallic and pxfm for some of its functions promise correct
 rounding, and the errors of GSL and Cephes can be many ulps.
 
@@ -376,7 +403,7 @@ performance cores run at up to 4.4 GHz, about 4.4 cycles per ns.
 
 ### The Ryzen 7 9700X
 
-The rows `ryzen-9700x` of the files, which only the [speed page](#the-speed-page) shows, are of an AMD Ryzen 7 9700X (Zen 5, 8 cores),
+The rows `ryzen-9700x` of the files are of an AMD Ryzen 7 9700X (Zen 5, 8 cores),
 in WSL2 (Ubuntu 22.04, kernel 6.18) on Windows 11, by the core's counter: those of Mathri taken on 2026-12-31 at commit
 `361c672ac`, those of the libraries on 2026-12-30. They differ from those of the M4 in more than the machine:
 
@@ -396,4 +423,4 @@ of latency and 37 of throughput per call there (at commit `af0a38ecf`), against 
 
 Some pages also give timings taken otherwise (on an AMD Zen 5 in ns, where "libm" is that of MinGW
 or of Windows; or from scratch benches with other flags, before a change). Each says how it was
-measured, and none of them is comparable with the tables above.
+measured, and none of them is comparable with those in the files.

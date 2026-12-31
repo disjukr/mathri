@@ -16,25 +16,17 @@ for `b → 0` or `a → ∞`. The ends are these limits, as in SciPy:
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_beta_inc` | (0, π/2]² × (0, 1) | 2372 / 2258 | 2493 / 2380 | 4110 / 3998 | 2369 / 2257 |
-| | All (log-uniform) | 2670 / 2607 | 152683 / 152627 | 390947 / 390916 | 130657 / 130591 |
-| Cephes `incbetf` | (0, π/2]² × (0, 1) | 756 / 592 | 758 / 598 | 758 / 598 | 758 / 599 |
-| pxfm `f_betainc_regf` | (0, π/2]² × (0, 1) | 333 / 313 | 330 / 312 | 330 / 313 | 331 / 313 |
-| | All (log-uniform) | 216 / 146 | 215 / 145 | 214 / 146 | 214 / 146 |
-| `mathri_betainc_regf_p0` | (0, π/2]² × (0, 1) | 296 / 203<br>(304 / 210) | 385 / 387<br>(391 / 395) | 382 / 387<br>(390 / 395) | 381 / 386<br>(390 / 394) |
-| | All (log-uniform) | 187 / 163<br>(191 / 166) | 307 / 307<br>(308 / 310) | 304 / 306<br>(308 / 310) | 303 / 306<br>(307 / 310) |
-| `mathri_betainc_regf_p0_x4` | (0, π/2]² × (0, 1) | 804 / 187<br>(820 / 191) | 900 / 226<br>(915 / 229) | 897 / 226<br>(914 / 229) | 897 / 225<br>(914 / 229) |
-| | All (log-uniform) | 493 / 115<br>(505 / 118) | 596 / 150<br>(599 / 150) | 593 / 149<br>(600 / 150) | 592 / 149<br>(598 / 150) |
-| `mathri_betainc_regf_p0_x8` | (0, π/2]² × (0, 1) | 1547 / 189<br>(1548 / 189) | 1652 / 206<br>(1656 / 205) | 1653 / 206<br>(1657 / 206) | 1652 / 205<br>(1657 / 205) |
-| | All (log-uniform) | 1072 / 130<br>(1063 / 129) | 1175 / 146<br>(1173 / 145) | 1175 / 146<br>(1172 / 145) | 1174 / 145<br>(1173 / 145) |
-| `mathri_betainc_regf_p0_x16` | (0, π/2]² × (0, 1) | 3196 / 199<br>(3283 / 204) | 3338 / 208<br>(3426 / 214) | 3338 / 208<br>(3421 / 213) | 3337 / 208<br>(3424 / 213) |
-| | All (log-uniform) | 2185 / 135<br>(2269 / 141) | 2322 / 145<br>(2412 / 150) | 2318 / 145<br>(2412 / 150) | 2317 / 145<br>(2410 / 150) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#betainc_reg"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/betainc_reg.ryzen-9700x.svg" alt="betainc_reg on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#betainc_reg"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/betainc_reg.apple-m4.svg" alt="betainc_reg on Apple M4" width="49%"></a>
+</p>
 
-`mathri_betainc_reg_*`: not measured yet.
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#betainc_regf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/betainc_regf.ryzen-9700x.svg" alt="betainc_regf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#betainc_regf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/betainc_regf.apple-m4.svg" alt="betainc_regf on Apple M4" width="49%"></a>
+</p>
 
 | | promise | domain |
 |---|---|---|

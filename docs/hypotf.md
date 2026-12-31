@@ -4,56 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md) with the latency chained through `x`, latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md) with the latency chained through `x`. Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `hypotf` | [-1, 1]² | 30.3 / 3.0 | 30.3 / 3.0 | 30.3 / 3.0 | 30.3 / 3.0 |
-| | All (log-uniform) | 30.3 / 3.0 | 30.3 / 3.0 | 30.3 / 3.0 | 30.3 / 3.0 |
-| glibc `hypotf` | [-1, 1]² | 28.0 / 4.2 | 28.0 / 4.2 | 28.0 / 4.2 | 28.0 / 4.2 |
-| | All (log-uniform) | 28.0 / 4.3 | 27.7 / 4.3 | 28.0 / 4.3 | 27.9 / 4.3 |
-| musl `hypotf` | [-1, 1]² | 59.3 / 8.4 | 59.2 / 8.4 | 59.2 / 8.4 | 59.2 / 8.4 |
-| | All (log-uniform) | 33.6 / 13.7 | 33.6 / 13.8 | 33.6 / 13.7 | 33.6 / 13.6 |
-| LLVM-libc `hypotf` | [-1, 1]² | 31.0 / 4.0 | 31.0 / 4.0 | 31.0 / 4.0 | 31.0 / 4.0 |
-| | All (log-uniform) | 46.6 / 16.8 | 46.3 / 16.6 | 31.0 / 4.0 | 46.4 / 16.5 |
-| CORE-MATH `hypotf` | [-1, 1]² | 35.3 / 5.0 | 35.4 / 5.0 | 35.3 / 5.0 | 35.3 / 5.0 |
-| | All (log-uniform) | 18.0 / 8.8 | 17.9 / 8.7 | 17.9 / 8.7 | 17.9 / 8.8 |
-| Cephes `cabsf` | [-1, 1]² | 68.2 / 47.7 | 68.1 / 50.5 | 68.0 / 48.1 | 68.0 / 48.0 |
-| | All (log-uniform) | 37.0 / 32.1 | 37.6 / 32.1 | 37.4 / 31.7 | 37.6 / 31.9 |
-| Metallic `hypotf` | [-1, 1]² | 37.0 / 5.8 | 37.0 / 6.0 | 37.0 / 6.0 | 37.0 / 6.0 |
-| | All (log-uniform) | 26.3 / 9.2 | 26.2 / 9.1 | 26.3 / 9.1 | 26.3 / 9.1 |
-| pxfm `f_hypotf` | [-1, 1]² | 30.0 / 4.0 | 30.0 / 5.0 | 30.0 / 5.0 | 30.0 / 5.0 |
-| | All (log-uniform) | 19.6 / 10.8 | 19.9 / 10.6 | 19.9 / 10.6 | 19.9 / 10.6 |
-| `mathri_hypotf_cr` | [-1, 1]² | 28.0 / 4.0<br>(32.1 / 5.0) | 30.0 / 6.0<br>(30.0 / 5.0) | 30.0 / 6.0<br>(30.0 / 5.0) | 30.0 / 6.0<br>(30.0 / 5.0) |
-| | All (log-uniform) | 28.0 / 4.0<br>(32.1 / 5.0) | 30.5 / 6.3<br>(30.5 / 5.3) | 30.5 / 6.3<br>(30.5 / 5.4) | 30.6 / 6.3<br>(30.5 / 5.4) |
-| `mathri_hypotf_cr_x4` | [-1, 1]² | 41.1 / 3.0<br>(43.6 / 2.9) | 41.3 / 2.8<br>(39.3 / 2.6) | 41.3 / 2.8<br>(39.3 / 2.6) | 41.3 / 2.8<br>(39.3 / 2.6) |
-| | All (log-uniform) | 41.3 / 3.0<br>(43.6 / 2.9) | 46.5 / 4.0<br>(44.1 / 3.7) | 46.5 / 4.0<br>(44.1 / 3.7) | 46.5 / 4.0<br>(44.2 / 3.7) |
-| `mathri_hypotf_cr_x8` | [-1, 1]² | 65.9 / 3.1<br>(77.3 / 3.2) | 70.6 / 3.0<br>(69.9 / 3.2) | 70.6 / 3.0<br>(69.9 / 3.2) | 70.6 / 3.0<br>(69.9 / 3.2) |
-| | All (log-uniform) | 65.9 / 3.1<br>(77.4 / 3.3) | 80.0 / 4.0<br>(79.8 / 4.2) | 80.0 / 4.0<br>(79.7 / 4.3) | 80.3 / 4.0<br>(79.9 / 4.3) |
-| `mathri_hypotf_cr_x16` | [-1, 1]² | 92.7 / 3.5<br>(83.9 / 4.1) | 73.8 / 2.8<br>(73.6 / 2.9) | 74.2 / 2.8<br>(73.6 / 2.9) | 73.9 / 2.8<br>(73.8 / 2.9) |
-| | All (log-uniform) | 92.7 / 3.5<br>(83.9 / 4.1) | 90.5 / 3.9<br>(89.9 / 3.9) | 90.6 / 3.9<br>(90.2 / 3.9) | 90.9 / 3.8<br>(90.4 / 3.9) |
-| `mathri_hypotf_p1_x4` | [-1, 1]² | 35.2 / 1.7<br>(35.2 / 1.7) | 39.6 / 2.6<br>(39.3 / 2.6) | 39.6 / 2.6<br>(39.3 / 2.6) | 39.6 / 2.6<br>(39.3 / 2.6) |
-| | All (log-uniform) | 35.5 / 1.8<br>(35.5 / 1.8) | 46.2 / 4.5<br>(45.9 / 4.5) | 46.2 / 4.5<br>(45.9 / 4.5) | 46.2 / 4.5<br>(45.8 / 4.5) |
-| `mathri_hypotf_p1_x8` | [-1, 1]² | 57.1 / 1.9<br>(57.1 / 1.9) | 69.7 / 2.8<br>(69.7 / 2.8) | 69.7 / 2.8<br>(69.7 / 2.8) | 69.7 / 2.8<br>(69.7 / 2.8) |
-| | All (log-uniform) | 57.7 / 1.9<br>(57.7 / 1.9) | 82.9 / 4.7<br>(82.9 / 4.7) | 82.9 / 4.7<br>(82.8 / 4.7) | 82.9 / 4.7<br>(82.8 / 4.7) |
-| `mathri_hypotf_p1_x16` | [-1, 1]² | 61.3 / 1.7<br>(61.2 / 1.7) | 73.4 / 2.6<br>(73.4 / 2.6) | 73.8 / 2.7<br>(73.9 / 2.6) | 73.3 / 2.6<br>(72.9 / 2.6) |
-| | All (log-uniform) | 62.6 / 1.8<br>(62.6 / 1.8) | 100 / 4.6<br>(100 / 4.6) | 100 / 4.5<br>(101 / 4.5) | 99.7 / 4.5<br>(100 / 4.5) |
-| `mathri_hypotf_p20` | [-1, 1]² | 27.3 / 5.0<br>(27.3 / 5.0) | 30.0 / 5.0<br>(30.0 / 5.0) | 30.0 / 5.0<br>(30.0 / 5.0) | 30.0 / 5.0<br>(30.0 / 5.0) |
-| | All (log-uniform) | 27.3 / 5.0<br>(27.3 / 5.0) | 30.8 / 6.1<br>(30.8 / 6.1) | 30.8 / 6.1<br>(30.8 / 6.1) | 30.8 / 6.1<br>(30.8 / 6.1) |
-| `mathri_hypotf_p20_x4` | [-1, 1]² | 21.2 / 1.3<br>(21.2 / 1.3) | 39.3 / 2.6<br>(39.3 / 2.6) | 39.3 / 2.6<br>(39.3 / 2.6) | 39.3 / 2.6<br>(39.3 / 2.6) |
-| | All (log-uniform) | 21.2 / 1.3<br>(21.2 / 1.3) | 45.2 / 4.4<br>(45.2 / 4.4) | 45.2 / 4.4<br>(45.3 / 4.4) | 45.2 / 4.4<br>(45.2 / 4.4) |
-| `mathri_hypotf_p20_x8` | [-1, 1]² | 42.2 / 1.3<br>(42.2 / 1.3) | 69.7 / 2.8<br>(69.7 / 2.8) | 69.7 / 2.8<br>(69.7 / 2.8) | 69.7 / 2.8<br>(69.7 / 2.8) |
-| | All (log-uniform) | 42.2 / 1.3<br>(42.4 / 1.3) | 81.6 / 4.6<br>(81.6 / 4.6) | 81.6 / 4.6<br>(81.5 / 4.6) | 81.6 / 4.6<br>(81.6 / 4.6) |
-| `mathri_hypotf_p20_x16` | [-1, 1]² | 43.8 / 1.4<br>(44.1 / 1.4) | 74.1 / 2.8<br>(73.7 / 2.8) | 74.1 / 2.8<br>(73.4 / 2.8) | 73.7 / 2.8<br>(73.8 / 2.8) |
-| | All (log-uniform) | 43.8 / 1.4<br>(43.8 / 1.4) | 98.5 / 4.5<br>(99.2 / 4.5) | 99.1 / 4.5<br>(98.9 / 4.5) | 98.8 / 4.5<br>(99.2 / 4.5) |
-| `mathri_hypotf_in` | [-1, 1]² | 50.7 / 8.0<br>(58.3 / 7.0) | 58.4 / 6.7<br>(58.4 / 7.1) | 58.4 / 6.6<br>(58.4 / 7.1) | 58.4 / 6.7<br>(58.4 / 7.1) |
-| | All (log-uniform) | 50.5 / 8.0<br>(58.4 / 7.0) | 58.4 / 6.7<br>(58.4 / 7.1) | 58.4 / 6.7<br>(58.4 / 7.1) | 58.4 / 6.7<br>(58.4 / 7.0) |
-| `mathri_hypotf_in_x4` | [-1, 1]² | 46.3 / 4.3<br>(60.0 / 4.9) | 60.0 / 5.0<br>(60.0 / 4.9) | 60.0 / 5.0<br>(60.0 / 4.9) | 60.0 / 4.9<br>(60.0 / 4.9) |
-| | All (log-uniform) | 46.3 / 4.3<br>(60.0 / 4.9) | 60.0 / 4.9<br>(60.0 / 4.9) | 60.0 / 5.0<br>(60.0 / 4.9) | 60.0 / 5.0<br>(60.0 / 4.9) |
-| `mathri_hypotf_in_x8` | [-1, 1]² | 69.7 / 4.3<br>(84.7 / 4.9) | 85.9 / 5.0<br>(84.6 / 4.9) | 85.7 / 5.0<br>(84.6 / 4.9) | 85.6 / 5.0<br>(84.6 / 4.9) |
-| | All (log-uniform) | 69.5 / 4.3<br>(84.7 / 4.9) | 85.7 / 5.0<br>(84.6 / 4.9) | 85.8 / 5.0<br>(84.6 / 4.9) | 85.8 / 5.0<br>(84.6 / 4.9) |
-| `mathri_hypotf_in_x16` | [-1, 1]² | 78.8 / 3.9<br>(94.3 / 4.5) | 93.6 / 4.7<br>(94.3 / 4.6) | 93.6 / 4.7<br>(94.3 / 4.6) | 93.5 / 4.7<br>(94.3 / 4.6) |
-| | All (log-uniform) | 78.8 / 3.9<br>(94.5 / 4.5) | 93.4 / 4.7<br>(94.5 / 4.5) | 93.8 / 4.7<br>(94.4 / 4.6) | 93.8 / 4.7<br>(94.1 / 4.5) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#hypotf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/hypotf.ryzen-9700x.svg" alt="hypotf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#hypotf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/hypotf.apple-m4.svg" alt="hypotf on Apple M4" width="49%"></a>
+</p>
 
 The latency of `_in` is chained through `lo`, and its throughput includes storing both ends.
 
@@ -90,6 +46,12 @@ The present programs beside those they replaced under the same names, in round-t
 | `mathri_hypotf_in_x4` | the exact test | 18.1 / 1.89 → 17.2 / 1.88 | 20.0 / 1.66 → 15.7 / 1.42 |
 | `mathri_hypotf_in_x8` | the exact test | 25.6 / 1.03 → 22.2 / 1.09 | 28.1 / 1.05 → 23.3 / 0.96 |
 | `mathri_hypotf_in_x16` | the exact test | 35.8 / 1.09 → 28.0 / 0.86 | 39.2 / 1.15 → 30.4 / 0.91 |
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `hypotf`: none
 
 ## Directed rounding modes
 

@@ -2,64 +2,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ). `cr` uses no FMA: the FMA-free build runs the same code.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude. `cr` uses no FMA: the FMA-free build runs the same code.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| LLVM-libc `exp2m1f` | [-π/2, π/2] | 37.7 / 9.7 | 37.7 / 9.7 | 37.7 / 9.7 | 37.7 / 9.7 |
-| | All (log-uniform) | 48.5 / 36.7 | 44.3 / 33.1 | 45.2 / 33.8 | 41.8 / 30.7 |
-| CORE-MATH `exp2m1f` | [-π/2, π/2] | 48.0 / 10.8 | 48.0 / 10.7 | 48.0 / 10.7 | 48.0 / 10.7 |
-| | All (log-uniform) | 32.7 / 24.2 | 32.6 / 23.8 | 32.7 / 23.9 | 32.5 / 23.8 |
-| Metallic `exp2m1f` | [-π/2, π/2] | 39.9 / 8.4 | 39.9 / 8.4 | 39.9 / 8.4 | 39.9 / 8.4 |
-| | All (log-uniform) | 32.4 / 19.0 | 122 / 60.8 | 122 / 61.0 | 122 / 60.8 |
-| pxfm `f_exp2m1f` | [-π/2, π/2] | 36.2 / 6.5 | 36.2 / 6.5 | 36.2 / 6.5 | 36.2 / 6.5 |
-| | All (log-uniform) | 33.1 / 21.4 | 33.1 / 21.4 | 33.1 / 21.4 | 33.0 / 21.4 |
-| `mathri_exp2m1f_cr` | [-π/2, π/2] | 34.6 / 5.2<br>(45.2 / 6.1) | 34.6 / 5.2<br>(60.1 / 10.1) | 34.5 / 5.2<br>(60.1 / 10.1) | 34.6 / 5.2<br>(60.1 / 10.1) |
-| | All (log-uniform) | 43.8 / 21.1<br>(43.9 / 24.6) | 43.9 / 21.0<br>(45.2 / 19.7) | 43.8 / 21.0<br>(45.1 / 19.8) | 43.8 / 21.0<br>(45.2 / 19.7) |
-| `mathri_exp2m1f_cr_x4` | [-π/2, π/2] | 43.4 / 3.3<br>(55.7 / 4.8) | 43.3 / 3.4<br>(79.1 / 9.6) | 43.2 / 3.4<br>(79.0 / 9.6) | 43.4 / 3.4<br>(79.1 / 9.6) |
-| | All (log-uniform) | 131 / 22.9<br>(65.7 / 12.4) | 132 / 23.2<br>(79.3 / 12.4) | 131 / 23.3<br>(79.4 / 12.4) | 129 / 23.0<br>(79.4 / 12.4) |
-| `mathri_exp2m1f_cr_x8` | [-π/2, π/2] | 70.1 / 3.2<br>(81.1 / 4.4) | 70.0 / 3.3<br>(121 / 8.6) | 70.1 / 3.2<br>(121 / 8.6) | 70.1 / 3.3<br>(121 / 8.7) |
-| | All (log-uniform) | 220 / 23.6<br>(99.2 / 8.6) | 221 / 23.6<br>(122 / 9.6) | 219 / 23.6<br>(122 / 9.7) | 219 / 23.6<br>(122 / 9.6) |
-| `mathri_exp2m1f_cr_x16` | [-π/2, π/2] | 78.7 / 3.2<br>(95.8 / 4.2) | 78.6 / 3.3<br>(166 / 8.4) | 78.9 / 3.2<br>(166 / 8.4) | 78.5 / 3.2<br>(166 / 8.4) |
-| | All (log-uniform) | 436 / 25.9<br>(158 / 8.1) | 438 / 26.0<br>(182 / 9.4) | 437 / 26.0<br>(183 / 9.4) | 439 / 26.1<br>(183 / 9.4) |
-| `mathri_exp2m1f_cr_cp_x4` | [-π/2, π/2] | 75.9 / 8.3<br>(—) | 75.9 / 8.3<br>(—) | 76.0 / 8.3<br>(—) | 76.0 / 8.3<br>(—) |
-| | All (log-uniform) | 75.4 / 10.4<br>(—) | 75.5 / 10.3<br>(—) | 75.5 / 10.3<br>(—) | 75.4 / 10.3<br>(—) |
-| `mathri_exp2m1f_cr_cp_x8` | [-π/2, π/2] | 121 / 8.1<br>(—) | 121 / 8.1<br>(—) | 121 / 8.1<br>(—) | 121 / 8.2<br>(—) |
-| | All (log-uniform) | 119 / 8.7<br>(—) | 119 / 8.6<br>(—) | 119 / 8.7<br>(—) | 120 / 8.6<br>(—) |
-| `mathri_exp2m1f_cr_cp_x16` | [-π/2, π/2] | 156 / 7.8<br>(—) | 156 / 7.8<br>(—) | 156 / 7.8<br>(—) | 156 / 7.8<br>(—) |
-| | All (log-uniform) | 173 / 8.6<br>(—) | 172 / 8.5<br>(—) | 171 / 8.5<br>(—) | 171 / 8.6<br>(—) |
-| `mathri_exp2m1f_p0_tab` | [-π/2, π/2] | 37.8 / 5.0<br>(39.9 / 5.0) | 34.7 / 7.2<br>(59.8 / 10.1) | 34.7 / 7.2<br>(59.8 / 10.1) | 34.7 / 7.2<br>(59.8 / 10.1) |
-| | All (log-uniform) | 47.4 / 17.9<br>(49.2 / 17.9) | 54.5 / 22.8<br>(43.9 / 19.6) | 54.2 / 22.8<br>(43.8 / 19.6) | 54.5 / 22.8<br>(43.9 / 19.5) |
-| `mathri_exp2m1f_p0_tab_x4` | [-π/2, π/2] | 47.7 / 2.9<br>(49.6 / 3.3) | 45.8 / 3.4<br>(77.9 / 8.5) | 45.8 / 3.4<br>(78.1 / 8.5) | 45.8 / 3.4<br>(77.9 / 8.5) |
-| | All (log-uniform) | 51.3 / 5.8<br>(53.3 / 6.1) | 143 / 23.5<br>(75.5 / 8.8) | 141 / 23.5<br>(75.4 / 8.9) | 141 / 23.3<br>(75.5 / 8.8) |
-| `mathri_exp2m1f_p0_tab_x8` | [-π/2, π/2] | 70.5 / 2.8<br>(72.6 / 3.1) | 87.5 / 3.9<br>(139 / 8.5) | 87.3 / 3.9<br>(139 / 8.5) | 87.7 / 3.9<br>(139 / 8.5) |
-| | All (log-uniform) | 77.8 / 4.9<br>(80.4 / 5.2) | 244 / 25.1<br>(135 / 8.5) | 243 / 25.1<br>(135 / 8.4) | 243 / 25.1<br>(135 / 8.5) |
-| `mathri_exp2m1f_p0_tab_x16` | [-π/2, π/2] | 78.2 / 2.7<br>(83.7 / 3.1) | 95.5 / 3.7<br>(171 / 8.4) | 95.4 / 3.7<br>(171 / 8.3) | 95.5 / 3.7<br>(171 / 8.3) |
-| | All (log-uniform) | 109 / 4.8<br>(115 / 5.1) | 458 / 27.0<br>(182 / 8.8) | 457 / 26.8<br>(182 / 8.8) | 460 / 26.8<br>(181 / 8.8) |
-| `mathri_exp2m1f_p3` | [-π/2, π/2] | 30.5 / 5.0<br>(43.3 / 5.3) | 34.7 / 7.2<br>(59.8 / 10.1) | 34.6 / 7.2<br>(59.8 / 10.1) | 34.7 / 7.2<br>(59.8 / 10.1) |
-| | All (log-uniform) | 36.9 / 23.2<br>(42.9 / 23.2) | 54.6 / 22.8<br>(44.0 / 19.6) | 54.6 / 22.8<br>(43.9 / 19.5) | 54.6 / 22.8<br>(43.9 / 19.5) |
-| `mathri_exp2m1f_p3_x4` | [-π/2, π/2] | 31.6 / 1.5<br>(43.4 / 1.9) | 43.6 / 3.4<br>(77.7 / 8.5) | 43.6 / 3.4<br>(77.8 / 8.5) | 43.7 / 3.4<br>(77.7 / 8.5) |
-| | All (log-uniform) | 41.3 / 6.4<br>(49.4 / 6.6) | 141 / 23.5<br>(74.9 / 8.8) | 144 / 23.4<br>(75.1 / 8.9) | 141 / 23.3<br>(74.9 / 8.8) |
-| `mathri_exp2m1f_p3_x8` | [-π/2, π/2] | 53.3 / 1.8<br>(67.1 / 2.1) | 87.6 / 4.0<br>(140 / 8.6) | 87.7 / 4.0<br>(140 / 8.6) | 87.7 / 4.0<br>(140 / 8.6) |
-| | All (log-uniform) | 63.1 / 3.2<br>(74.0 / 3.5) | 244 / 25.1<br>(135 / 8.5) | 244 / 25.2<br>(135 / 8.5) | 244 / 25.2<br>(135 / 8.5) |
-| `mathri_exp2m1f_p3_x16` | [-π/2, π/2] | 57.1 / 1.4<br>(73.8 / 1.8) | 94.2 / 3.7<br>(172 / 8.3) | 94.3 / 3.7<br>(171 / 8.3) | 94.5 / 3.7<br>(172 / 8.3) |
-| | All (log-uniform) | 67.3 / 2.5<br>(81.2 / 2.9) | 457 / 27.0<br>(183 / 8.7) | 458 / 26.8<br>(183 / 8.8) | 460 / 26.8<br>(182 / 8.7) |
-| `mathri_exp2m1f_p14` | [-π/2, π/2] | 24.6 / 4.0<br>(27.5 / 5.0) | 34.6 / 7.2<br>(59.8 / 10.1) | 34.7 / 7.2<br>(59.8 / 10.1) | 34.7 / 7.2<br>(59.8 / 10.1) |
-| | All (log-uniform) | 33.5 / 22.9<br>(35.5 / 23.2) | 54.5 / 22.8<br>(44.0 / 19.6) | 54.6 / 22.9<br>(43.9 / 19.5) | 54.5 / 22.8<br>(44.0 / 19.6) |
-| `mathri_exp2m1f_p14_x4` | [-π/2, π/2] | 23.3 / 1.3<br>(28.2 / 1.5) | 43.7 / 3.4<br>(77.8 / 8.5) | 43.7 / 3.4<br>(77.7 / 8.5) | 43.7 / 3.4<br>(77.7 / 8.5) |
-| | All (log-uniform) | 35.7 / 6.2<br>(39.4 / 6.3) | 143 / 23.6<br>(74.9 / 8.8) | 143 / 23.5<br>(74.9 / 8.8) | 144 / 23.4<br>(75.0 / 8.7) |
-| `mathri_exp2m1f_p14_x8` | [-π/2, π/2] | 44.3 / 1.8<br>(50.5 / 1.8) | 87.6 / 4.0<br>(140 / 8.6) | 87.6 / 4.0<br>(140 / 8.6) | 87.6 / 4.0<br>(140 / 8.6) |
-| | All (log-uniform) | 54.6 / 3.0<br>(60.1 / 3.2) | 244 / 25.1<br>(135 / 8.6) | 244 / 25.2<br>(135 / 8.5) | 244 / 25.1<br>(135 / 8.5) |
-| `mathri_exp2m1f_p14_x16` | [-π/2, π/2] | 46.2 / 1.2<br>(55.0 / 1.4) | 94.7 / 3.6<br>(171 / 8.3) | 94.4 / 3.6<br>(171 / 8.3) | 94.8 / 3.6<br>(171 / 8.3) |
-| | All (log-uniform) | 62.3 / 2.3<br>(65.6 / 2.5) | 456 / 26.8<br>(183 / 8.8) | 457 / 26.9<br>(183 / 8.7) | 457 / 27.0<br>(183 / 8.8) |
-| `mathri_exp2m1f_in` | [-π/2, π/2] | 52.4 / 7.3<br>(54.0 / 7.5) | 76.0 / 12.2<br>(75.9 / 12.2) | 75.7 / 12.2<br>(75.9 / 12.2) | 76.0 / 12.2<br>(75.9 / 12.2) |
-| | All (log-uniform) | 46.5 / 25.2<br>(47.8 / 25.2) | 51.4 / 20.9<br>(51.4 / 21.0) | 51.4 / 21.0<br>(51.5 / 21.0) | 51.4 / 20.9<br>(51.5 / 20.9) |
-| `mathri_exp2m1f_in_x4` | [-π/2, π/2] | 56.4 / 5.8<br>(58.8 / 6.1) | 94.2 / 12.8<br>(93.7 / 12.7) | 94.2 / 12.8<br>(93.8 / 12.7) | 94.4 / 12.8<br>(93.8 / 12.7) |
-| | All (log-uniform) | 68.0 / 11.3<br>(69.1 / 11.5) | 90.8 / 12.4<br>(90.4 / 12.5) | 90.5 / 12.4<br>(90.2 / 12.5) | 90.7 / 12.4<br>(90.3 / 12.4) |
-| `mathri_exp2m1f_in_x8` | [-π/2, π/2] | 80.4 / 5.1<br>(83.0 / 5.4) | 142 / 11.8<br>(140 / 11.8) | 142 / 11.8<br>(141 / 11.8) | 142 / 11.8<br>(142 / 11.8) |
-| | All (log-uniform) | 102 / 8.7<br>(105 / 9.0) | 140 / 11.8<br>(140 / 11.8) | 139 / 11.7<br>(140 / 11.8) | 140 / 11.8<br>(140 / 11.8) |
-| `mathri_exp2m1f_in_x16` | [-π/2, π/2] | 94.8 / 4.8<br>(101 / 5.2) | 197 / 11.7<br>(199 / 11.5) | 197 / 11.6<br>(199 / 11.3) | 197 / 11.6<br>(198 / 11.3) |
-| | All (log-uniform) | 159 / 8.8<br>(170 / 9.6) | 201 / 11.5<br>(214 / 11.7) | 202 / 11.5<br>(215 / 11.4) | 202 / 11.5<br>(215 / 11.9) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#exp2m1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/exp2m1f.ryzen-9700x.svg" alt="exp2m1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#exp2m1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/exp2m1f.apple-m4.svg" alt="exp2m1f on Apple M4" width="49%"></a>
+</p>
 
 On x86-64 (a Xeon at 2.1 GHz, a shared virtual machine; clang 18, `-O3 -march=native`; ns, latency / throughput, in round-to-nearest), before and after the binary64 kernel: `p0` (it ran `cr`) → 10.0 / 1.8, `in` 21.1 / 6.0 → 13.9 / 4.5, with `cr` at 10.1 / 2.2 and `p3` before at 10.4 / 1.8.
 
@@ -72,6 +20,12 @@ Built for plain x86-64 (SSE2, `MATHRI_FMA=0`), in round-to-nearest, before and a
 | `in` | 20.9 / 5.9 → 12.8 / 4.8 | 30.4 / 5.0 → 17.5 / 2.7 |
 
 In the directed modes `p0` pays for a test of the rounding mode that it did not have: with FMA latency is the same and throughput about 6% worse, `_x4`, `_x8` and `_x16` 36% to 49% better; without FMA latency is within 5% and throughput up to 8% worse.
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `exp2m1f`: [`exp2m1f_cell`](../Mathri/Exp2m1/F32/CR/TMD.lean#L223)
 
 ## Programs
 

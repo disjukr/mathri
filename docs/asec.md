@@ -16,26 +16,17 @@ ladders.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_asec_p0` | ±[1, 1+π/2] | 142 / 50.0<br>(142 / 50.1) | 222 / 222<br>(222 / 222) | 222 / 222<br>(222 / 222) | 222 / 222<br>(222 / 222) |
-| | All (log-uniform) | 7.5 / 6.9<br>(7.5 / 6.9) | 98.8 / 99.1<br>(96.1 / 96.2) | 98.8 / 98.9<br>(96.0 / 96.7) | 98.8 / 99.0<br>(96.4 / 96.3) |
-| `mathri_asec_p0_x2` | ±[1, 1+π/2] | 140 / 31.8<br>(140 / 31.8) | 221 / 112<br>(221 / 112) | 221 / 113<br>(221 / 112) | 221 / 113<br>(221 / 112) |
-| | All (log-uniform) | 27.4 / 6.2<br>(27.4 / 6.2) | 109 / 54.7<br>(109 / 54.5) | 110 / 54.7<br>(109 / 54.7) | 110 / 54.8<br>(109 / 54.6) |
-| `mathri_asec_p0_x4` | ±[1, 1+π/2] | 170 / 26.2<br>(170 / 26.2) | 260 / 63.2<br>(260 / 63.1) | 260 / 63.1<br>(261 / 63.1) | 260 / 63.2<br>(260 / 63.1) |
-| | All (log-uniform) | 66.2 / 8.3<br>(66.1 / 8.4) | 159 / 36.3<br>(158 / 36.2) | 158 / 36.3<br>(159 / 36.2) | 158 / 36.2<br>(158 / 36.4) |
-| `mathri_asec_p0_x8` | ±[1, 1+π/2] | 206 / 21.9<br>(206 / 21.9) | 304 / 37.0<br>(303 / 37.0) | 303 / 36.9<br>(303 / 36.9) | 304 / 37.0<br>(303 / 36.8) |
-| | All (log-uniform) | 107 / 9.8<br>(107 / 9.8) | 201 / 24.3<br>(201 / 24.2) | 200 / 24.2<br>(201 / 24.3) | 200 / 24.3<br>(200 / 24.2) |
-| `mathri_asecf_cr` | ±[1, 1+π/2] | 148 / 53.3<br>(148 / 53.4) | 258 / 260<br>(258 / 260) | 259 / 261<br>(259 / 261) | 259 / 265<br>(259 / 265) |
-| | All (log-uniform) | 48.7 / 31.0<br>(48.6 / 31.2) | 173 / 174<br>(173 / 174) | 175 / 175<br>(175 / 176) | 175 / 179<br>(175 / 180) |
-| `mathri_asecf_cr_x4` | ±[1, 1+π/2] | 163 / 28.0<br>(163 / 28.0) | 268 / 68.3<br>(268 / 68.3) | 268 / 68.4<br>(268 / 68.3) | 269 / 68.5<br>(269 / 68.4) |
-| | All (log-uniform) | 129 / 24.1<br>(129 / 24.1) | 233 / 59.7<br>(234 / 59.8) | 234 / 59.8<br>(234 / 59.7) | 235 / 59.9<br>(235 / 59.8) |
-| `mathri_asecf_cr_x8` | ±[1, 1+π/2] | 234 / 24.0<br>(234 / 23.8) | 354 / 42.7<br>(353 / 42.6) | 354 / 42.6<br>(353 / 42.6) | 366 / 44.1<br>(365 / 44.0) |
-| | All (log-uniform) | 217 / 21.4<br>(217 / 21.1) | 335 / 40.4<br>(335 / 40.2) | 336 / 40.4<br>(335 / 40.3) | 346 / 42.0<br>(345 / 42.0) |
-| `mathri_asecf_cr_x16` | ±[1, 1+π/2] | 412 / 24.0<br>(415 / 24.1) | 549 / 33.4<br>(548 / 33.5) | 545 / 33.5<br>(546 / 33.6) | 559 / 34.2<br>(559 / 34.3) |
-| | All (log-uniform) | 394 / 22.8<br>(397 / 22.9) | 532 / 32.4<br>(530 / 32.4) | 528 / 32.5<br>(528 / 32.4) | 542 / 33.2<br>(540 / 33.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#asec"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/asec.ryzen-9700x.svg" alt="asec on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#asec"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/asec.apple-m4.svg" alt="asec on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#asecf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/asecf.ryzen-9700x.svg" alt="asecf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#asecf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/asecf.apple-m4.svg" alt="asecf on Apple M4" width="49%"></a>
+</p>
 
 ## `mathri_asec_p0`
 

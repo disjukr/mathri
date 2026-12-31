@@ -6,42 +6,12 @@ every `x < 0` (`-∞` included) and NaN give NaN (invalid). No input overflows o
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ). The programs use no FMA: the FMA-free build runs the same code.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude. The programs use no FMA: the FMA-free build runs the same code.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| LLVM-libc `rsqrtf` | (0, π/2] | 34.0 / 4.0 | 34.0 / 4.0 | 34.0 / 4.0 | 34.0 / 4.0 |
-| | All (log-uniform) | 34.0 / 4.0 | 34.0 / 4.0 | 34.0 / 4.0 | 34.0 / 4.0 |
-| CORE-MATH `rsqrtf` | (0, π/2] | 36.0 / 4.3 | 36.0 / 4.3 | 36.0 / 4.3 | 36.0 / 4.3 |
-| | All (log-uniform) | 36.0 / 4.3 | 36.0 / 4.3 | 36.0 / 4.3 | 36.0 / 4.3 |
-| Metallic `rsqrtf` | (0, π/2] | 29.0 / 6.0 | 29.0 / 6.0 | 29.0 / 6.0 | 29.0 / 6.0 |
-| | All (log-uniform) | 29.0 / 6.0 | 29.0 / 6.0 | 29.0 / 6.0 | 29.0 / 6.0 |
-| pxfm `f_rsqrtf` | (0, π/2] | 31.0 / 5.8 | 31.0 / 6.3 | 31.0 / 5.8 | 31.0 / 5.8 |
-| | All (log-uniform) | 31.0 / 7.0 | 31.0 / 6.4 | 31.0 / 6.4 | 31.0 / 5.8 |
-| `mathri_rsqrtf_cr` | (0, π/2] | 29.0 / 4.0<br>(29.0 / 4.0) | 29.0 / 4.0<br>(29.0 / 4.0) | 29.0 / 4.0<br>(29.0 / 4.0) | 29.0 / 4.0<br>(29.0 / 4.0) |
-| | All (log-uniform) | 29.0 / 4.0<br>(29.0 / 4.0) | 29.0 / 4.0<br>(29.0 / 4.0) | 29.0 / 4.0<br>(29.0 / 4.0) | 29.0 / 4.0<br>(29.0 / 4.0) |
-| `mathri_rsqrtf_cr_x4` | (0, π/2] | 43.3 / 2.5<br>(43.4 / 2.5) | 43.3 / 2.5<br>(43.3 / 2.5) | 43.3 / 2.5<br>(43.3 / 2.5) | 43.4 / 2.5<br>(43.3 / 2.5) |
-| | All (log-uniform) | 43.3 / 2.5<br>(43.2 / 2.5) | 43.3 / 2.5<br>(43.4 / 2.5) | 43.3 / 2.5<br>(43.2 / 2.5) | 43.3 / 2.5<br>(43.3 / 2.5) |
-| `mathri_rsqrtf_cr_x8` | (0, π/2] | 65.2 / 2.4<br>(65.2 / 2.4) | 65.2 / 2.4<br>(65.2 / 2.4) | 65.2 / 2.4<br>(65.2 / 2.4) | 65.2 / 2.4<br>(65.2 / 2.4) |
-| | All (log-uniform) | 65.2 / 2.4<br>(65.2 / 2.4) | 65.2 / 2.4<br>(65.2 / 2.4) | 65.2 / 2.4<br>(65.2 / 2.4) | 65.2 / 2.4<br>(65.2 / 2.4) |
-| `mathri_rsqrtf_cr_x16` | (0, π/2] | 76.4 / 2.5<br>(76.0 / 2.5) | 77.5 / 2.5<br>(76.7 / 2.5) | 77.3 / 2.5<br>(78.0 / 2.5) | 76.8 / 2.5<br>(76.5 / 2.6) |
-| | All (log-uniform) | 75.3 / 2.5<br>(76.7 / 2.5) | 77.5 / 2.5<br>(78.2 / 2.5) | 77.8 / 2.5<br>(77.4 / 2.5) | 77.4 / 2.5<br>(76.5 / 2.5) |
-| `mathri_rsqrtf_p2` | (0, π/2] | 23.0 / 3.2<br>(23.0 / 3.2) | 29.0 / 6.0<br>(29.0 / 6.0) | 29.0 / 6.0<br>(29.0 / 6.0) | 29.0 / 6.0<br>(29.0 / 6.0) |
-| | All (log-uniform) | 23.0 / 3.2<br>(23.0 / 3.2) | 29.0 / 6.0<br>(29.0 / 6.0) | 29.0 / 6.0<br>(29.0 / 6.0) | 29.0 / 6.0<br>(29.0 / 6.0) |
-| `mathri_rsqrtf_p2_x4` | (0, π/2] | 23.0 / 1.0<br>(23.0 / 1.2) | 43.2 / 2.5<br>(43.2 / 2.5) | 43.2 / 2.5<br>(43.2 / 2.5) | 43.2 / 2.5<br>(43.2 / 2.5) |
-| | All (log-uniform) | 23.0 / 1.0<br>(23.0 / 1.2) | 43.2 / 2.5<br>(43.2 / 2.5) | 43.2 / 2.5<br>(43.1 / 2.5) | 43.2 / 2.5<br>(43.2 / 2.5) |
-| `mathri_rsqrtf_p2_x8` | (0, π/2] | 44.6 / 0.9<br>(44.7 / 0.9) | 82.7 / 2.8<br>(82.3 / 2.8) | 82.7 / 2.8<br>(82.2 / 2.8) | 82.5 / 2.8<br>(82.5 / 2.8) |
-| | All (log-uniform) | 44.3 / 0.9<br>(45.0 / 0.9) | 82.6 / 2.8<br>(82.3 / 2.8) | 82.5 / 2.8<br>(82.2 / 2.8) | 82.4 / 2.8<br>(82.5 / 2.8) |
-| `mathri_rsqrtf_p2_x16` | (0, π/2] | 45.7 / 1.0<br>(45.7 / 1.0) | 95.5 / 3.2<br>(95.6 / 3.2) | 95.5 / 3.2<br>(95.5 / 3.2) | 95.6 / 3.2<br>(95.3 / 3.2) |
-| | All (log-uniform) | 45.4 / 1.0<br>(45.7 / 1.0) | 95.4 / 3.2<br>(95.9 / 3.2) | 95.6 / 3.2<br>(96.2 / 3.2) | 96.0 / 3.2<br>(95.3 / 3.2) |
-| `mathri_rsqrtf_in` | (0, π/2] | 31.4 / 6.0<br>(31.4 / 6.0) | 44.0 / 5.0<br>(44.0 / 5.0) | 44.0 / 5.0<br>(44.0 / 5.0) | 44.0 / 5.0<br>(44.0 / 5.0) |
-| | All (log-uniform) | 31.4 / 6.0<br>(31.4 / 6.0) | 44.0 / 5.0<br>(44.0 / 5.0) | 44.0 / 5.0<br>(44.0 / 5.0) | 44.0 / 5.0<br>(44.0 / 5.0) |
-| `mathri_rsqrtf_in_x4` | (0, π/2] | 37.2 / 3.3<br>(37.0 / 3.4) | 46.7 / 3.8<br>(46.1 / 3.8) | 46.2 / 3.8<br>(46.4 / 3.8) | 46.4 / 3.8<br>(46.7 / 3.8) |
-| | All (log-uniform) | 37.2 / 3.3<br>(36.9 / 3.4) | 46.3 / 3.8<br>(46.5 / 3.7) | 46.2 / 3.8<br>(46.2 / 3.8) | 46.2 / 3.8<br>(46.5 / 3.7) |
-| `mathri_rsqrtf_in_x8` | (0, π/2] | 65.5 / 3.3<br>(65.4 / 3.3) | 74.4 / 3.7<br>(72.2 / 3.8) | 72.4 / 3.7<br>(73.3 / 3.8) | 74.1 / 3.8<br>(72.7 / 3.8) |
-| | All (log-uniform) | 65.5 / 3.3<br>(65.4 / 3.3) | 73.2 / 3.8<br>(72.6 / 3.8) | 72.2 / 3.7<br>(71.5 / 3.8) | 72.8 / 3.7<br>(72.4 / 3.8) |
-| `mathri_rsqrtf_in_x16` | (0, π/2] | 73.8 / 3.1<br>(73.9 / 3.1) | 99.7 / 4.2<br>(99.4 / 4.2) | 99.6 / 4.2<br>(99.3 / 4.2) | 98.9 / 4.2<br>(99.4 / 4.2) |
-| | All (log-uniform) | 74.0 / 3.1<br>(73.9 / 3.1) | 99.2 / 4.2<br>(99.5 / 4.2) | 99.2 / 4.2<br>(99.3 / 4.2) | 99.8 / 4.2<br>(98.8 / 4.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rsqrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rsqrtf.ryzen-9700x.svg" alt="rsqrtf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rsqrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rsqrtf.apple-m4.svg" alt="rsqrtf on Apple M4" width="49%"></a>
+</p>
 
 ### `_in` on a cloud x86 machine
 
@@ -53,6 +23,12 @@ The present programs beside those they replaced under the same names, in round-t
 | `mathri_rsqrtf_in_x4` | the window test | 17.9 / 1.88 → 14.5 / 1.88 | 18.0 / 1.29 → 14.6 / 1.31 |
 | `mathri_rsqrtf_in_x8` | the window test | 25.8 / 1.39 → 23.7 / 1.37 | 25.3 / 1.41 → 24.1 / 1.38 |
 | `mathri_rsqrtf_in_x16` | the window test | 40.4 / 1.38 → 35.1 / 1.37 | 40.6 / 1.39 → 35.5 / 1.37 |
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `rsqrtf`: none
 
 ## The program
 

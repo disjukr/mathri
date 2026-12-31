@@ -4,22 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_dawson` | [-π/2, π/2] | 186 / 80.4 | 186 / 80.2 | 186 / 80.2 | 186 / 80.2 |
-| | All (log-uniform) | 40.2 / 24.2 | 40.2 / 24.4 | 40.1 / 24.4 | 40.3 / 24.3 |
-| Cephes `dawsn` | [-π/2, π/2] | 61.5 / 31.1 | 61.0 / 25.0 | 61.6 / 31.0 | 61.0 / 25.0 |
-| | All (log-uniform) | 61.6 / 31.8 | 61.8 / 30.7 | 61.9 / 30.7 | 61.8 / 30.6 |
-| `mathri_dawson_p4` | [-π/2, π/2] | 84.0 / 15.9<br>(83.9 / 15.9) | 84.0 / 16.7<br>(84.0 / 16.8) | 84.0 / 16.7<br>(84.0 / 16.7) | 84.0 / 16.8<br>(84.0 / 16.7) |
-| | All (log-uniform) | 30.8 / 18.6<br>(30.8 / 18.6) | 31.7 / 19.6<br>(31.2 / 19.4) | 31.6 / 19.6<br>(31.2 / 19.5) | 31.6 / 19.6<br>(31.1 / 19.4) |
-| `mathri_dawson_p4_x2` | [-π/2, π/2] | 113 / 19.7<br>(113 / 19.7) | 114 / 20.4<br>(114 / 20.5) | 114 / 20.4<br>(114 / 20.5) | 114 / 20.5<br>(114 / 20.5) |
-| | All (log-uniform) | 41.0 / 9.6<br>(41.0 / 9.5) | 42.3 / 10.8<br>(42.4 / 10.9) | 42.3 / 10.8<br>(42.3 / 10.9) | 42.2 / 10.8<br>(42.3 / 10.9) |
-| `mathri_dawson_p4_x4` | [-π/2, π/2] | 143 / 17.5<br>(146 / 17.6) | 153 / 19.5<br>(153 / 19.6) | 153 / 19.5<br>(153 / 19.6) | 153 / 19.5<br>(153 / 19.5) |
-| | All (log-uniform) | 80.6 / 8.0<br>(80.5 / 8.1) | 81.3 / 9.6<br>(81.8 / 9.7) | 81.2 / 9.6<br>(81.6 / 9.6) | 81.4 / 9.6<br>(81.6 / 9.6) |
-| `mathri_dawson_p4_x8` | [-π/2, π/2] | 160 / 14.8<br>(159 / 14.8) | 170 / 15.4<br>(171 / 15.4) | 170 / 15.4<br>(170 / 15.3) | 171 / 15.4<br>(170 / 15.4) |
-| | All (log-uniform) | 91.7 / 7.7<br>(91.7 / 7.7) | 102 / 8.7<br>(103 / 8.7) | 103 / 8.7<br>(103 / 8.7) | 103 / 8.7<br>(103 / 8.7) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#dawson"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/dawson.ryzen-9700x.svg" alt="dawson on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#dawson"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/dawson.apple-m4.svg" alt="dawson on Apple M4" width="49%"></a>
+</p>
 
 ## What it promises
 

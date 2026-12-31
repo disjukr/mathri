@@ -9,18 +9,12 @@ pairs of inputs, which nobody has run.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_softmax2f_p0` | [-π/2, π/2]² | 58.3 / 7.4<br>(65.3 / 9.0) | 144 / 144<br>(149 / 150) | 144 / 144<br>(149 / 150) | 144 / 144<br>(149 / 150) |
-| | All (log-uniform) | 58.3 / 7.4<br>(65.3 / 9.0) | 144 / 144<br>(149 / 150) | 144 / 144<br>(149 / 150) | 144 / 144<br>(149 / 150) |
-| `mathri_softmax2f_p0_x4` | [-π/2, π/2]² | 68.4 / 5.6<br>(75.7 / 6.7) | 151 / 39.0<br>(159 / 41.1) | 151 / 39.0<br>(159 / 41.1) | 151 / 39.0<br>(159 / 41.1) |
-| | All (log-uniform) | 68.3 / 5.6<br>(75.7 / 6.8) | 151 / 39.0<br>(159 / 41.1) | 151 / 39.0<br>(159 / 41.1) | 151 / 39.0<br>(159 / 41.1) |
-| `mathri_softmax2f_p0_x8` | [-π/2, π/2]² | 95.6 / 5.5<br>(106 / 6.8) | 190 / 22.6<br>(200 / 24.3) | 190 / 22.6<br>(200 / 24.3) | 190 / 22.6<br>(200 / 24.3) |
-| | All (log-uniform) | 95.4 / 5.5<br>(106 / 6.8) | 190 / 22.6<br>(200 / 24.4) | 190 / 22.6<br>(200 / 24.4) | 190 / 22.6<br>(200 / 24.3) |
-| `mathri_softmax2f_p0_x16` | [-π/2, π/2]² | 120 / 5.5<br>(131 / 6.2) | 230 / 13.8<br>(236 / 14.3) | 229 / 13.8<br>(236 / 14.3) | 230 / 13.8<br>(236 / 14.3) |
-| | All (log-uniform) | 119 / 5.5<br>(131 / 6.2) | 230 / 13.8<br>(236 / 14.2) | 230 / 13.9<br>(236 / 14.3) | 230 / 13.8<br>(236 / 14.3) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#softmax2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/softmax2f.ryzen-9700x.svg" alt="softmax2f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#softmax2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/softmax2f.apple-m4.svg" alt="softmax2f on Apple M4" width="49%"></a>
+</p>
 
 ## `mathri_softmax2f_p0`
 

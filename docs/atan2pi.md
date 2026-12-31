@@ -4,64 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md) with the latency chained through `y`, latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ), see [Directed rounding modes](#directed-rounding-modes).
+Measured as in [timings.md](timings.md) with the latency chained through `y`. Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode (see [Directed rounding modes](#directed-rounding-modes)), with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| CORE-MATH `atan2pi` | [-1, 1]² | 122 / 43.6 | 122 / 43.9 | 122 / 44.3 | 122 / 44.4 |
-| | All (log-uniform) | 385 / 357 | 374 / 361 | 371 / 358 | 376 / 363 |
-| Metallic `atan2pi` | [-1, 1]² | 129 / 43.3 | 129 / 42.9 | 129 / 43.0 | 129 / 42.7 |
-| | All (log-uniform) | 84.5 / 39.6 | 1520 / 1477 | 1525 / 1481 | 1519 / 1475 |
-| pxfm `f_atan2pi` | [-1, 1]² | 71.9 / 18.7 | 71.9 / 18.5 | 71.9 / 18.6 | 71.9 / 18.4 |
-| | All (log-uniform) | 42.8 / 23.0 | 42.9 / 22.2 | 42.9 / 22.3 | 42.7 / 21.6 |
-| `mathri_atan2pi_cr` | [-1, 1]² | 73.0 / 20.8<br>(92.0 / 28.2) | 128 / 38.8<br>(163 / 54.8) | 128 / 37.6<br>(163 / 54.9) | 127 / 37.8<br>(163 / 55.3) |
-| | All (log-uniform) | 44.6 / 29.4<br>(48.6 / 27.8) | 66.5 / 47.8<br>(57.3 / 32.1) | 66.3 / 47.0<br>(57.2 / 31.9) | 67.2 / 47.0<br>(57.4 / 32.4) |
-| `mathri_atan2pi_cr_x2` | [-1, 1]² | 108 / 24.5<br>(118 / 29.4) | 131 / 31.0<br>(161 / 45.9) | 131 / 30.9<br>(160 / 45.9) | 131 / 30.9<br>(161 / 46.1) |
-| | All (log-uniform) | 97.5 / 29.2<br>(98.7 / 30.4) | 125 / 49.6<br>(97.4 / 36.2) | 124 / 48.7<br>(97.2 / 36.0) | 125 / 49.2<br>(97.7 / 36.5) |
-| `mathri_atan2pi_cr_x4` | [-1, 1]² | 150 / 24.1<br>(158 / 27.6) | 192 / 30.1<br>(215 / 40.5) | 192 / 30.0<br>(215 / 40.4) | 192 / 30.1<br>(215 / 40.6) |
-| | All (log-uniform) | 154 / 24.4<br>(152 / 24.9) | 214 / 44.1<br>(180 / 36.2) | 214 / 43.8<br>(180 / 36.3) | 217 / 44.1<br>(181 / 36.8) |
-| `mathri_atan2pi_cr_x8` | [-1, 1]² | 199 / 22.9<br>(218 / 24.9) | 249 / 29.0<br>(332 / 38.4) | 249 / 29.1<br>(332 / 38.2) | 250 / 29.0<br>(333 / 38.5) |
-| | All (log-uniform) | 220 / 23.7<br>(231 / 25.3) | 341 / 41.9<br>(295 / 33.6) | 341 / 41.7<br>(295 / 33.5) | 347 / 42.3<br>(297 / 33.9) |
-| `mathri_atan2pi_p0` | [-1, 1]² | 69.4 / 10.8<br>(83.3 / 17.7) | 126 / 30.8<br>(161 / 46.0) | 126 / 30.3<br>(161 / 46.0) | 126 / 29.7<br>(161 / 45.9) |
-| | All (log-uniform) | 43.7 / 27.6<br>(47.5 / 27.8) | 63.7 / 43.9<br>(52.3 / 25.7) | 63.6 / 42.7<br>(52.3 / 25.6) | 63.5 / 42.3<br>(52.4 / 25.7) |
-| `mathri_atan2pi_p0_x2` | [-1, 1]² | 92.8 / 13.5<br>(98.3 / 18.0) | 116 / 23.8<br>(146 / 38.4) | 116 / 23.6<br>(146 / 38.4) | 116 / 23.6<br>(146 / 38.3) |
-| | All (log-uniform) | 92.7 / 26.6<br>(93.2 / 26.7) | 117 / 46.1<br>(84.4 / 30.2) | 116 / 45.3<br>(84.7 / 30.1) | 115 / 44.8<br>(84.6 / 30.1) |
-| `mathri_atan2pi_p0_x4` | [-1, 1]² | 123 / 12.8<br>(131 / 16.9) | 158 / 22.9<br>(187 / 33.2) | 158 / 22.8<br>(187 / 33.2) | 158 / 22.8<br>(187 / 33.2) |
-| | All (log-uniform) | 142 / 20.7<br>(148 / 22.1) | 191 / 39.5<br>(153 / 29.4) | 191 / 39.1<br>(152 / 29.3) | 191 / 39.0<br>(152 / 29.4) |
-| `mathri_atan2pi_p0_x8` | [-1, 1]² | 141 / 12.5<br>(161 / 15.6) | 195 / 21.1<br>(273 / 30.7) | 195 / 21.1<br>(273 / 30.7) | 195 / 21.0<br>(273 / 30.7) |
-| | All (log-uniform) | 196 / 20.0<br>(211 / 22.6) | 312 / 37.4<br>(236 / 26.5) | 311 / 37.0<br>(237 / 26.5) | 311 / 37.1<br>(236 / 26.5) |
-| `mathri_atan2pi_p4` | [-1, 1]² | 59.1 / 9.0<br>(67.1 / 10.0) | 125 / 30.7<br>(161 / 46.0) | 125 / 30.1<br>(161 / 46.0) | 126 / 29.7<br>(161 / 45.9) |
-| | All (log-uniform) | 31.0 / 26.4<br>(46.6 / 27.8) | 59.5 / 39.5<br>(52.3 / 25.8) | 59.2 / 38.3<br>(52.4 / 25.6) | 59.2 / 37.9<br>(52.4 / 25.7) |
-| `mathri_atan2pi_p4_x2` | [-1, 1]² | 80.2 / 10.1<br>(88.6 / 11.6) | 116 / 23.8<br>(146 / 38.4) | 116 / 23.7<br>(146 / 38.4) | 116 / 23.6<br>(146 / 38.4) |
-| | All (log-uniform) | 64.6 / 24.7<br>(91.7 / 26.3) | 108 / 41.9<br>(84.8 / 30.2) | 107 / 41.0<br>(84.8 / 30.1) | 106 / 40.4<br>(84.4 / 30.1) |
-| `mathri_atan2pi_p4_x4` | [-1, 1]² | 109 / 10.4<br>(117 / 11.7) | 158 / 22.8<br>(187 / 33.3) | 158 / 22.9<br>(186 / 33.2) | 158 / 22.7<br>(187 / 33.2) |
-| | All (log-uniform) | 100 / 15.8<br>(142 / 21.0) | 175 / 35.5<br>(156 / 29.8) | 175 / 35.0<br>(156 / 29.6) | 175 / 34.8<br>(156 / 29.6) |
-| `mathri_atan2pi_p4_x8` | [-1, 1]² | 116 / 9.7<br>(130 / 11.0) | 195 / 21.0<br>(270 / 30.4) | 195 / 21.1<br>(270 / 30.3) | 195 / 21.1<br>(270 / 30.4) |
-| | All (log-uniform) | 122 / 13.1<br>(200 / 21.1) | 281 / 33.4<br>(238 / 26.8) | 279 / 33.2<br>(237 / 26.8) | 280 / 33.2<br>(238 / 26.8) |
-| `mathri_atan2pi_p6` | [-1, 1]² | 56.7 / 8.7<br>(64.5 / 9.7) | 126 / 30.4<br>(161 / 46.6) | 126 / 29.7<br>(161 / 46.5) | 126 / 29.5<br>(161 / 46.5) |
-| | All (log-uniform) | 30.9 / 26.0<br>(46.7 / 27.7) | 59.5 / 39.4<br>(52.1 / 26.0) | 59.2 / 38.3<br>(52.1 / 25.8) | 59.2 / 37.9<br>(52.1 / 25.9) |
-| `mathri_atan2pi_p6_x2` | [-1, 1]² | 77.5 / 9.8<br>(84.8 / 11.0) | 115 / 23.7<br>(146 / 38.4) | 115 / 23.7<br>(146 / 38.4) | 115 / 23.6<br>(146 / 38.4) |
-| | All (log-uniform) | 63.6 / 24.4<br>(91.6 / 26.4) | 109 / 42.4<br>(85.1 / 30.2) | 108 / 41.4<br>(84.6 / 30.0) | 107 / 40.9<br>(84.8 / 30.2) |
-| `mathri_atan2pi_p6_x4` | [-1, 1]² | 107 / 10.1<br>(114 / 11.1) | 158 / 22.9<br>(187 / 33.2) | 158 / 22.9<br>(187 / 33.2) | 158 / 22.8<br>(186 / 33.2) |
-| | All (log-uniform) | 99.7 / 16.0<br>(141 / 20.9) | 175 / 35.5<br>(154 / 29.6) | 175 / 35.1<br>(155 / 29.5) | 175 / 35.1<br>(154 / 29.6) |
-| `mathri_atan2pi_p6_x8` | [-1, 1]² | 114 / 9.5<br>(126 / 10.7) | 195 / 21.0<br>(269 / 30.3) | 195 / 21.0<br>(269 / 30.4) | 195 / 21.0<br>(269 / 30.4) |
-| | All (log-uniform) | 121 / 12.6<br>(195 / 20.8) | 280 / 33.4<br>(241 / 26.9) | 280 / 33.2<br>(241 / 27.1) | 279 / 33.0<br>(240 / 27.1) |
-| `mathri_atan2pi_p13` | [-1, 1]² | 93.5 / 16.1<br>(—) | 126 / 30.7<br>(—) | 126 / 30.0<br>(—) | 126 / 29.6<br>(—) |
-| | All (log-uniform) | 32.8 / 27.7<br>(—) | 59.7 / 39.1<br>(—) | 59.4 / 38.3<br>(—) | 59.3 / 37.8<br>(—) |
-| `mathri_atan2pi_p13_x2` | [-1, 1]² | 86.6 / 16.1<br>(—) | 116 / 23.7<br>(—) | 116 / 23.6<br>(—) | 116 / 23.6<br>(—) |
-| | All (log-uniform) | 78.5 / 25.6<br>(—) | 109 / 42.1<br>(—) | 108 / 41.2<br>(—) | 107 / 40.8<br>(—) |
-| `mathri_atan2pi_p13_x4` | [-1, 1]² | 113 / 16.1<br>(—) | 157 / 23.4<br>(—) | 157 / 23.3<br>(—) | 157 / 23.2<br>(—) |
-| | All (log-uniform) | 117 / 19.1<br>(—) | 177 / 35.8<br>(—) | 178 / 35.5<br>(—) | 178 / 35.3<br>(—) |
-| `mathri_atan2pi_p13_x8` | [-1, 1]² | 158 / 16.7<br>(—) | 195 / 21.1<br>(—) | 195 / 21.0<br>(—) | 195 / 21.0<br>(—) |
-| | All (log-uniform) | 154 / 16.2<br>(—) | 281 / 33.6<br>(—) | 280 / 33.4<br>(—) | 279 / 33.1<br>(—) |
-| `mathri_atan2pi_in` | [-1, 1]² | 78.9 / 26.3<br>(97.4 / 32.2) | 169 / 170<br>(177 / 55.4) | 168 / 168<br>(177 / 55.3) | 168 / 167<br>(177 / 55.3) |
-| | All (log-uniform) | 51.0 / 30.4<br>(55.1 / 31.7) | 146 / 146<br>(87.7 / 80.5) | 145 / 145<br>(87.6 / 80.2) | 144 / 145<br>(87.7 / 80.2) |
-| `mathri_atan2pi_in_x2` | [-1, 1]² | 118 / 30.1<br>(129 / 34.3) | 224 / 114<br>(162 / 43.4) | 223 / 113<br>(162 / 43.5) | 222 / 112<br>(162 / 43.5) |
-| | All (log-uniform) | 120 / 39.5<br>(123 / 40.4) | 212 / 107<br>(183 / 79.2) | 209 / 106<br>(184 / 79.2) | 208 / 105<br>(183 / 79.4) |
-| `mathri_atan2pi_in_x4` | [-1, 1]² | 162 / 27.9<br>(176 / 32.1) | 270 / 68.9<br>(214 / 39.8) | 269 / 68.6<br>(214 / 39.9) | 268 / 68.5<br>(214 / 39.8) |
-| | All (log-uniform) | 193 / 35.7<br>(197 / 37.3) | 274 / 69.5<br>(348 / 83.3) | 272 / 68.8<br>(348 / 83.2) | 272 / 68.6<br>(348 / 83.3) |
-| `mathri_atan2pi_in_x8` | [-1, 1]² | 233 / 26.9<br>(249 / 29.3) | 370 / 45.8<br>(370 / 46.0) | 367 / 45.4<br>(369 / 45.9) | 367 / 45.3<br>(369 / 45.9) |
-| | All (log-uniform) | 305 / 36.0<br>(312 / 37.1) | 416 / 52.1<br>(421 / 52.2) | 415 / 52.1<br>(420 / 51.9) | 414 / 51.8<br>(421 / 52.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#atan2pi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/atan2pi.ryzen-9700x.svg" alt="atan2pi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#atan2pi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/atan2pi.apple-m4.svg" alt="atan2pi on Apple M4" width="49%"></a>
+</p>
 
 ### On a cloud x86 machine
 
@@ -93,6 +41,12 @@ Without FMA, on the same machine with `-O3 -march=x86-64-v2`, before → present
 | `_p13` | 91.9/45.3 → 43.2/11.8 | 113.2/40.5 → 53.6/12.3 |
 | `_cr` | 109.2/63.1 → 68.5/38.4 | 135.5/49.8 → 86.1/31.7 |
 | `_in` | 126.3/75.9 → 76.1/46.8 | 155.6/62.2 → 102.3/38.9 |
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `atan2pi`: [`atan2pi_tmd`](../Mathri/Atanpi/F64/CR/TMD.lean#L82), [`atan2pi_in_tmd`](../Mathri/Atanpi/F64/IN/TMD.lean#L73)
 
 ## Programs
 

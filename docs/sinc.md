@@ -7,30 +7,17 @@ round to `±0`.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_sinc` | [-π/2, π/2] | 90.6 / 18.2 | 90.4 / 18.2 | 90.4 / 18.2 | 90.4 / 18.2 |
-| | All (log-uniform) | 337 / 305 | 333 / 300 | 333 / 300 | 335 / 294 |
-| `mathri_sinc_p0` | [-π/2, π/2] | 90.8 / 19.0<br>(90.8 / 19.0) | 112 / 24.3<br>(112 / 24.3) | 112 / 24.3<br>(112 / 24.3) | 112 / 24.3<br>(112 / 24.3) |
-| | All (log-uniform) | 80.9 / 32.4<br>(80.7 / 32.5) | 83.3 / 45.3<br>(83.1 / 45.4) | 83.5 / 45.3<br>(83.7 / 45.5) | 83.8 / 45.3<br>(83.3 / 45.5) |
-| `mathri_sinc_p0_x2` | [-π/2, π/2] | 87.6 / 14.9<br>(87.6 / 14.9) | 102 / 16.8<br>(102 / 16.8) | 102 / 16.8<br>(102 / 16.9) | 102 / 16.8<br>(102 / 16.8) |
-| | All (log-uniform) | 160 / 44.2<br>(159 / 44.2) | 187 / 58.3<br>(187 / 58.3) | 187 / 58.2<br>(187 / 58.2) | 187 / 58.2<br>(187 / 58.2) |
-| `mathri_sinc_p0_x4` | [-π/2, π/2] | 116 / 14.1<br>(116 / 14.2) | 141 / 16.9<br>(140 / 16.9) | 140 / 16.9<br>(140 / 16.9) | 140 / 16.9<br>(140 / 16.9) |
-| | All (log-uniform) | 277 / 53.6<br>(277 / 53.8) | 328 / 65.6<br>(328 / 65.3) | 328 / 65.5<br>(328 / 65.2) | 328 / 65.6<br>(328 / 65.2) |
-| `mathri_sinc_p0_x8` | [-π/2, π/2] | 156 / 13.6<br>(157 / 13.9) | 176 / 15.3<br>(179 / 16.0) | 176 / 15.3<br>(178 / 15.9) | 177 / 15.4<br>(178 / 16.0) |
-| | All (log-uniform) | 527 / 59.5<br>(527 / 59.3) | 614 / 70.8<br>(617 / 70.5) | 612 / 70.8<br>(616 / 70.6) | 614 / 71.1<br>(617 / 70.6) |
-| pxfm `f_sincf` | [-π/2, π/2] | 56.1 / 9.1 | 56.2 / 9.1 | 56.2 / 9.1 | 56.2 / 9.0 |
-| | All (log-uniform) | 68.4 / 24.6 | 68.6 / 24.6 | 68.3 / 24.7 | 68.6 / 24.6 |
-| `mathri_sincf_p0` | [-π/2, π/2] | 50.2 / 8.2<br>(57.2 / 8.4) | 78.3 / 11.0<br>(78.2 / 11.0) | 78.2 / 11.0<br>(78.3 / 11.0) | 78.3 / 11.0<br>(78.2 / 11.0) |
-| | All (log-uniform) | 59.3 / 25.4<br>(67.5 / 25.2) | 60.1 / 24.9<br>(60.6 / 25.0) | 59.6 / 24.9<br>(60.5 / 25.0) | 59.9 / 25.0<br>(60.7 / 24.9) |
-| `mathri_sincf_p0_x4` | [-π/2, π/2] | 60.2 / 5.2<br>(67.2 / 6.6) | 85.7 / 9.0<br>(85.7 / 9.0) | 85.8 / 9.0<br>(86.1 / 9.0) | 85.7 / 9.0<br>(85.8 / 9.0) |
-| | All (log-uniform) | 193 / 33.7<br>(203 / 34.7) | 136 / 19.5<br>(136 / 19.6) | 136 / 19.5<br>(136 / 19.6) | 136 / 19.5<br>(136 / 19.5) |
-| `mathri_sincf_p0_x8` | [-π/2, π/2] | 88.4 / 5.1<br>(98.0 / 6.2) | 130 / 8.7<br>(130 / 8.7) | 130 / 8.7<br>(130 / 8.7) | 130 / 8.7<br>(130 / 8.7) |
-| | All (log-uniform) | 319 / 32.6<br>(320 / 32.8) | 211 / 18.9<br>(210 / 18.7) | 211 / 18.8<br>(211 / 18.8) | 210 / 18.8<br>(211 / 18.9) |
-| `mathri_sincf_p0_x16` | [-π/2, π/2] | 140 / 6.1<br>(152 / 7.3) | 169 / 8.0<br>(169 / 8.1) | 169 / 8.1<br>(169 / 8.1) | 169 / 8.0<br>(169 / 8.1) |
-| | All (log-uniform) | 590 / 34.3<br>(603 / 35.9) | 319 / 17.6<br>(319 / 17.9) | 319 / 17.9<br>(319 / 17.9) | 319 / 18.0<br>(319 / 18.0) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sinc"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinc.ryzen-9700x.svg" alt="sinc on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sinc"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinc.apple-m4.svg" alt="sinc on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sincf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sincf.ryzen-9700x.svg" alt="sincf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sincf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sincf.apple-m4.svg" alt="sincf on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

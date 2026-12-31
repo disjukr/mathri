@@ -5,30 +5,17 @@ The reciprocal of the cube root (pxfm's `rcbrt`), of any sign: `rcbrt(-x) = -rcb
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_rcbrtf` | [-π/2, π/2] | 52.3 / 7.7 | 52.3 / 7.7 | 52.3 / 7.7 | 52.3 / 7.7 |
-| | All (log-uniform) | 52.3 / 7.7 | 52.3 / 7.7 | 52.3 / 7.7 | 52.3 / 7.7 |
-| `mathri_rcbrtf_p0` | [-π/2, π/2] | 43.7 / 6.0<br>(45.7 / 6.0) | 124 / 124<br>(129 / 130) | 124 / 124<br>(129 / 130) | 124 / 124<br>(129 / 130) |
-| | All (log-uniform) | 43.7 / 6.0<br>(45.7 / 6.0) | 124 / 124<br>(129 / 130) | 124 / 124<br>(129 / 130) | 124 / 124<br>(129 / 130) |
-| `mathri_rcbrtf_p0_x4` | [-π/2, π/2] | 59.9 / 4.9<br>(62.9 / 5.4) | 141 / 35.6<br>(143 / 36.3) | 141 / 35.6<br>(143 / 36.4) | 141 / 35.5<br>(143 / 36.4) |
-| | All (log-uniform) | 60.0 / 4.9<br>(62.9 / 5.4) | 141 / 35.6<br>(143 / 36.4) | 141 / 35.6<br>(143 / 36.4) | 141 / 35.6<br>(143 / 36.4) |
-| `mathri_rcbrtf_p0_x8` | [-π/2, π/2] | 90.8 / 5.0<br>(93.8 / 5.4) | 186 / 22.8<br>(193 / 23.9) | 186 / 22.7<br>(193 / 24.0) | 186 / 22.8<br>(193 / 23.8) |
-| | All (log-uniform) | 90.4 / 5.0<br>(93.5 / 5.4) | 186 / 22.9<br>(193 / 24.0) | 186 / 22.8<br>(193 / 23.9) | 186 / 22.8<br>(193 / 23.9) |
-| `mathri_rcbrtf_p0_x16` | [-π/2, π/2] | 110 / 4.7<br>(121 / 5.1) | 208 / 12.6<br>(217 / 13.4) | 208 / 12.6<br>(217 / 13.4) | 209 / 12.6<br>(217 / 13.4) |
-| | All (log-uniform) | 110 / 4.7<br>(121 / 5.2) | 208 / 12.7<br>(217 / 13.4) | 209 / 12.7<br>(218 / 13.4) | 208 / 12.6<br>(216 / 13.4) |
-| pxfm `f_rcbrt` | [-π/2, π/2] | 76.0 / 9.4 | 76.0 / 9.5 | 76.0 / 9.4 | 76.0 / 9.4 |
-| | All (log-uniform) | 76.1 / 9.4 | 76.0 / 9.4 | 76.1 / 9.5 | 76.0 / 9.5 |
-| `mathri_rcbrt_p0` | [-π/2, π/2] | 41.6 / 7.0<br>(43.9 / 7.6) | 123 / 123<br>(123 / 126) | 123 / 123<br>(124 / 126) | 123 / 123<br>(124 / 126) |
-| | All (log-uniform) | 41.6 / 7.0<br>(43.9 / 7.6) | 123 / 123<br>(124 / 126) | 123 / 123<br>(124 / 126) | 123 / 123<br>(124 / 126) |
-| `mathri_rcbrt_p0_x2` | [-π/2, π/2] | 54.6 / 6.1<br>(53.5 / 7.3) | 134 / 67.3<br>(134 / 67.9) | 134 / 67.3<br>(134 / 67.9) | 135 / 67.4<br>(134 / 67.9) |
-| | All (log-uniform) | 54.6 / 6.2<br>(54.0 / 7.3) | 135 / 67.3<br>(134 / 67.9) | 134 / 67.3<br>(134 / 68.0) | 134 / 67.3<br>(134 / 67.9) |
-| `mathri_rcbrt_p0_x4` | [-π/2, π/2] | 75.3 / 6.2<br>(78.0 / 7.2) | 166 / 39.8<br>(168 / 40.4) | 166 / 39.8<br>(168 / 40.4) | 166 / 39.8<br>(168 / 40.5) |
-| | All (log-uniform) | 75.3 / 6.2<br>(78.0 / 7.3) | 166 / 39.9<br>(169 / 40.4) | 166 / 39.9<br>(169 / 40.4) | 166 / 39.9<br>(169 / 40.5) |
-| `mathri_rcbrt_p0_x8` | [-π/2, π/2] | 81.3 / 5.6<br>(95.1 / 7.3) | 174 / 20.5<br>(198 / 24.3) | 174 / 20.5<br>(198 / 24.2) | 174 / 20.5<br>(198 / 24.3) |
-| | All (log-uniform) | 81.4 / 5.7<br>(95.1 / 7.3) | 174 / 20.6<br>(198 / 24.4) | 175 / 20.5<br>(198 / 24.3) | 174 / 20.6<br>(199 / 24.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rcbrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rcbrtf.ryzen-9700x.svg" alt="rcbrtf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rcbrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rcbrtf.apple-m4.svg" alt="rcbrtf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rcbrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rcbrt.ryzen-9700x.svg" alt="rcbrt on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rcbrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rcbrt.apple-m4.svg" alt="rcbrt on Apple M4" width="49%"></a>
+</p>
 
 ## The programs
 

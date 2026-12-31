@@ -16,30 +16,17 @@ The binary64 family has no `_cr` and no `_in`: no search has decided its hard ca
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_erfinv` | (-1, 1) | 170 / 72.5 | 170 / 72.2 | 169 / 72.2 | 170 / 72.2 |
-| | All (log-uniform) | 29.2 / 8.8 | 29.2 / 8.8 | 29.2 / 8.8 | 29.2 / 8.8 |
-| `mathri_erfinv_p2` | (-1, 1) | 151 / 29.4<br>(151 / 29.4) | 152 / 30.5<br>(152 / 30.6) | 152 / 30.4<br>(152 / 30.5) | 152 / 30.5<br>(152 / 30.5) |
-| | All (log-uniform) | 12.7 / 5.2<br>(12.6 / 5.2) | 15.2 / 5.5<br>(15.2 / 6.0) | 15.2 / 5.5<br>(15.2 / 6.0) | 15.2 / 5.5<br>(15.2 / 6.0) |
-| `mathri_erfinv_p2_x2` | (-1, 1) | 172 / 33.1<br>(172 / 33.2) | 172 / 33.5<br>(172 / 33.5) | 172 / 33.5<br>(172 / 33.5) | 172 / 33.5<br>(172 / 33.5) |
-| | All (log-uniform) | 17.8 / 4.3<br>(17.9 / 4.3) | 20.5 / 4.7<br>(20.5 / 4.6) | 20.5 / 4.7<br>(20.5 / 4.6) | 20.5 / 4.7<br>(20.4 / 4.6) |
-| `mathri_erfinv_p2_x4` | (-1, 1) | 223 / 37.6<br>(223 / 37.7) | 240 / 39.3<br>(239 / 39.3) | 240 / 39.2<br>(239 / 39.4) | 240 / 39.3<br>(239 / 39.3) |
-| | All (log-uniform) | 49.9 / 6.0<br>(49.9 / 6.0) | 66.1 / 8.3<br>(66.7 / 8.4) | 66.4 / 8.3<br>(66.7 / 8.4) | 66.5 / 8.3<br>(66.4 / 8.4) |
-| `mathri_erfinv_p2_x8` | (-1, 1) | 273 / 29.2<br>(273 / 29.2) | 289 / 30.0<br>(289 / 30.0) | 289 / 30.0<br>(289 / 30.0) | 289 / 29.9<br>(289 / 30.0) |
-| | All (log-uniform) | 70.8 / 5.8<br>(71.0 / 5.9) | 87.5 / 7.8<br>(87.7 / 7.9) | 87.9 / 7.8<br>(87.5 / 7.8) | 87.7 / 7.9<br>(87.5 / 7.8) |
-| pxfm `f_erfinvf` | (-1, 1) | 65.2 / 19.1 | 65.2 / 19.1 | 65.1 / 19.1 | 65.1 / 19.1 |
-| | All (log-uniform) | 24.1 / 10.3 | 24.1 / 10.3 | 24.1 / 10.3 | 24.1 / 10.3 |
-| `mathri_erfinvf_cr` | (-1, 1) | 162 / 35.0<br>(162 / 35.0) | 270 / 271<br>(270 / 271) | 271 / 271<br>(271 / 272) | 280 / 280<br>(280 / 281) |
-| | All (log-uniform) | 124 / 17.5<br>(124 / 17.4) | 239 / 239<br>(239 / 239) | 240 / 240<br>(240 / 240) | 248 / 249<br>(248 / 249) |
-| `mathri_erfinvf_cr_x4` | (-1, 1) | 235 / 42.0<br>(234 / 42.2) | 341 / 86.5<br>(341 / 86.8) | 341 / 86.8<br>(341 / 86.9) | 342 / 86.7<br>(342 / 86.8) |
-| | All (log-uniform) | 138 / 13.9<br>(138 / 13.9) | 243 / 62.5<br>(243 / 62.6) | 243 / 62.5<br>(243 / 62.5) | 244 / 63.6<br>(244 / 63.3) |
-| `mathri_erfinvf_cr_x8` | (-1, 1) | 334 / 34.7<br>(332 / 34.7) | 475 / 58.7<br>(470 / 57.9) | 479 / 58.8<br>(472 / 58.1) | 491 / 59.9<br>(486 / 59.5) |
-| | All (log-uniform) | 180 / 12.0<br>(180 / 12.0) | 303 / 36.2<br>(303 / 36.2) | 305 / 36.4<br>(304 / 36.5) | 318 / 37.9<br>(318 / 37.7) |
-| `mathri_erfinvf_cr_x16` | (-1, 1) | 545 / 31.2<br>(544 / 31.4) | 684 / 42.1<br>(686 / 42.3) | 689 / 42.3<br>(688 / 42.3) | 693 / 42.8<br>(693 / 42.8) |
-| | All (log-uniform) | 270 / 13.1<br>(268 / 13.0) | 406 / 24.8<br>(408 / 24.8) | 408 / 24.9<br>(409 / 25.0) | 417 / 25.4<br>(417 / 25.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#erfinv"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfinv.ryzen-9700x.svg" alt="erfinv on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#erfinv"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfinv.apple-m4.svg" alt="erfinv on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#erfinvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfinvf.ryzen-9700x.svg" alt="erfinvf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#erfinvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfinvf.apple-m4.svg" alt="erfinvf on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

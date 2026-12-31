@@ -4,22 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Cephes `cot` | [-π/2, π/2] | 132 / 62.5 | 132 / 60.7 | 132 / 61.2 | 132 / 60.5 |
-| | All (log-uniform) | 56.4 / 37.9 | 56.9 / 36.0 | 56.3 / 35.8 | 56.4 / 35.8 |
-| pxfm `f_cot` | [-π/2, π/2] | 67.0 / 13.4 | 66.9 / 13.7 | 66.9 / 13.7 | 67.0 / 13.7 |
-| | All (log-uniform) | 70.5 / 24.1 | 69.8 / 24.0 | 69.9 / 24.0 | 70.5 / 24.2 |
-| `mathri_cot_p0` | [-π/2, π/2] | 85.8 / 22.2<br>(87.4 / 22.1) | 172 / 173<br>(170 / 171) | 172 / 173<br>(170 / 171) | 172 / 173<br>(170 / 170) |
-| | All (log-uniform) | 91.1 / 27.1<br>(92.4 / 27.1) | 174 / 174<br>(173 / 173) | 175 / 174<br>(173 / 173) | 175 / 174<br>(173 / 173) |
-| `mathri_cot_p0_x2` | [-π/2, π/2] | 86.6 / 16.8<br>(86.7 / 16.8) | 170 / 87.2<br>(170 / 88.9) | 170 / 87.3<br>(170 / 89.0) | 170 / 87.3<br>(170 / 89.0) |
-| | All (log-uniform) | 147 / 38.9<br>(147 / 38.7) | 229 / 116<br>(228 / 116) | 229 / 116<br>(228 / 116) | 229 / 116<br>(229 / 116) |
-| `mathri_cot_p0_x4` | [-π/2, π/2] | 123 / 15.8<br>(123 / 15.9) | 216 / 51.8<br>(216 / 51.6) | 216 / 51.8<br>(216 / 51.6) | 216 / 51.7<br>(216 / 51.7) |
-| | All (log-uniform) | 223 / 40.5<br>(225 / 40.4) | 312 / 75.8<br>(313 / 75.8) | 312 / 75.9<br>(313 / 75.8) | 312 / 75.8<br>(313 / 75.8) |
-| `mathri_cot_p0_x8` | [-π/2, π/2] | 160 / 15.2<br>(160 / 14.9) | 258 / 31.4<br>(258 / 31.4) | 258 / 31.4<br>(258 / 31.4) | 258 / 31.4<br>(258 / 31.4) |
-| | All (log-uniform) | 347 / 37.5<br>(347 / 37.5) | 458 / 56.5<br>(459 / 56.5) | 459 / 56.5<br>(458 / 56.5) | 458 / 56.2<br>(458 / 56.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cot"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cot.ryzen-9700x.svg" alt="cot on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cot"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cot.apple-m4.svg" alt="cot on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

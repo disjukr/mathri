@@ -9,42 +9,17 @@ binary32. `-∞`, where there is no limit, and NaN give NaN. The two-argument `z
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_zeta` | [-π/2, π/2] | 287 / 156 | 287 / 156 | 288 / 156 | 287 / 156 |
-| | All (log-uniform) | 191 / 120 | 190 / 120 | 201 / 124 | 190 / 119 |
-| Cephes `zetacf` | [-π/2, π/2] | 301 / 247 | 304 / 244 | 305 / 247 | 304 / 245 |
-| | All (log-uniform) | 141 / 86.1 | 136 / 78.8 | 161 / 109 | 136 / 78.6 |
-| `mathri_riemann_zetaf_p0` | [-π/2, π/2] | 50.8 / 8.1<br>(—) | 131 / 132<br>(—) | 131 / 132<br>(—) | 131 / 132<br>(—) |
-| | All (log-uniform) | 45.4 / 23.8<br>(—) | 130 / 129<br>(—) | 130 / 129<br>(—) | 130 / 129<br>(—) |
-| `mathri_riemann_zetaf_p0_x4` | [-π/2, π/2] | 81.1 / 10.1<br>(—) | 164 / 41.2<br>(—) | 164 / 41.2<br>(—) | 164 / 41.2<br>(—) |
-| | All (log-uniform) | 87.6 / 13.9<br>(—) | 169 / 42.6<br>(—) | 169 / 42.6<br>(—) | 169 / 42.5<br>(—) |
-| `mathri_riemann_zetaf_p0_x8` | [-π/2, π/2] | 125 / 11.1<br>(—) | 219 / 25.8<br>(—) | 219 / 25.8<br>(—) | 219 / 25.8<br>(—) |
-| | All (log-uniform) | 135 / 13.4<br>(—) | 234 / 27.6<br>(—) | 234 / 27.6<br>(—) | 234 / 27.7<br>(—) |
-| `mathri_riemann_zetaf_p0_x16` | [-π/2, π/2] | 166 / 8.9<br>(—) | 286 / 17.6<br>(—) | 285 / 17.6<br>(—) | 286 / 17.6<br>(—) |
-| | All (log-uniform) | 206 / 11.3<br>(—) | 313 / 19.3<br>(—) | 313 / 19.3<br>(—) | 313 / 19.3<br>(—) |
-| `mathri_riemann_zetaf_p0_nofma` | [-π/2, π/2] | —<br>(56.1 / 11.7) | —<br>(134 / 137) | —<br>(134 / 137) | —<br>(134 / 137) |
-| | All (log-uniform) | —<br>(48.6 / 24.8) | —<br>(133 / 132) | —<br>(133 / 132) | —<br>(133 / 132) |
-| `mathri_riemann_zetaf_p0_nofma_x4` | [-π/2, π/2] | —<br>(85.6 / 11.2) | —<br>(169 / 42.7) | —<br>(168 / 42.6) | —<br>(169 / 42.6) |
-| | All (log-uniform) | —<br>(92.1 / 16.1) | —<br>(174 / 44.2) | —<br>(174 / 44.0) | —<br>(174 / 44.0) |
-| `mathri_riemann_zetaf_p0_nofma_x8` | [-π/2, π/2] | —<br>(130 / 10.9) | —<br>(228 / 26.9) | —<br>(228 / 26.9) | —<br>(228 / 26.9) |
-| | All (log-uniform) | —<br>(146 / 14.1) | —<br>(245 / 29.1) | —<br>(245 / 29.0) | —<br>(244 / 29.1) |
-| `mathri_riemann_zetaf_p0_nofma_x16` | [-π/2, π/2] | —<br>(179 / 10.2) | —<br>(299 / 18.1) | —<br>(300 / 18.0) | —<br>(300 / 18.0) |
-| | All (log-uniform) | —<br>(229 / 13.3) | —<br>(325 / 19.6) | —<br>(326 / 19.6) | —<br>(326 / 19.6) |
-| GSL `gsl_sf_zeta` | [-π/2, π/2] | 281 / 153 | 281 / 153 | 281 / 153 | 281 / 153 |
-| | All (log-uniform) | 153 / 88.1 | 153 / 88.4 | 164 / 98.5 | 153 / 88.2 |
-| Cephes `zetac` | [-π/2, π/2] | 429 / 382 | 432 / 381 | 428 / 382 | 432 / 389 |
-| | All (log-uniform) | 159 / 116 | 150 / 110 | 208 / 167 | 149 / 107 |
-| `mathri_riemann_zeta_p0` | [-π/2, π/2] | 70.7 / 22.2<br>(87.0 / 33.1) | 159 / 157<br>(170 / 173) | 155 / 155<br>(167 / 173) | 159 / 157<br>(170 / 173) |
-| | All (log-uniform) | 26.7 / 23.5<br>(27.2 / 23.9) | 112 / 111<br>(112 / 112) | 112 / 111<br>(112 / 112) | 112 / 111<br>(112 / 112) |
-| `mathri_riemann_zeta_p0_x2` | [-π/2, π/2] | 126 / 33.9<br>(146 / 44.2) | 215 / 107<br>(232 / 118) | 215 / 107<br>(232 / 117) | 216 / 107<br>(233 / 117) |
-| | All (log-uniform) | 66.5 / 27.6<br>(71.8 / 30.5) | 167 / 78.0<br>(161 / 77.2) | 160 / 78.1<br>(162 / 77.4) | 167 / 78.2<br>(169 / 77.1) |
-| `mathri_riemann_zeta_p0_x4` | [-π/2, π/2] | 202 / 37.5<br>(244 / 48.8) | 290 / 70.7<br>(336 / 82.7) | 290 / 70.7<br>(337 / 82.7) | 289 / 70.7<br>(337 / 82.7) |
-| | All (log-uniform) | 136 / 30.6<br>(140 / 32.3) | 229 / 54.9<br>(234 / 55.9) | 229 / 54.4<br>(235 / 56.1) | 232 / 54.9<br>(234 / 55.4) |
-| `mathri_riemann_zeta_p0_x8` | [-π/2, π/2] | 358 / 40.4<br>(468 / 54.6) | 459 / 56.9<br>(575 / 70.8) | 458 / 56.8<br>(577 / 71.0) | 460 / 56.8<br>(578 / 71.0) |
-| | All (log-uniform) | 272 / 32.9<br>(291 / 35.2) | 382 / 46.7<br>(411 / 50.3) | 382 / 46.8<br>(410 / 50.3) | 382 / 46.7<br>(410 / 50.3) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#riemann_zetaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/riemann_zetaf.ryzen-9700x.svg" alt="riemann_zetaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#riemann_zetaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/riemann_zetaf.apple-m4.svg" alt="riemann_zetaf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#riemann_zeta"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/riemann_zeta.ryzen-9700x.svg" alt="riemann_zeta on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#riemann_zeta"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/riemann_zeta.apple-m4.svg" alt="riemann_zeta on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

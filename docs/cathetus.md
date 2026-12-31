@@ -6,38 +6,17 @@ so it never overflows. `|x| = |y|` gives `+0`; `x = ±∞` with a finite `y` giv
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_cathetusf` | [-1, 1]², |y| ≤ |x| | 28.0 / 5.0 | 28.0 / 5.0 | 28.0 / 5.0 | 28.0 / 5.0 |
-| | All (log-uniform) | 28.0 / 5.0 | 28.0 / 5.0 | 28.0 / 5.0 | 28.0 / 5.0 |
-| `mathri_cathetusf_cr` | [-1, 1]², |y| ≤ |x| | 32.0 / 5.0<br>(32.1 / 5.0) | 152 / 151<br>(151 / 150) | 154 / 153<br>(153 / 152) | 153 / 152<br>(152 / 151) |
-| | All (log-uniform) | 32.0 / 5.0<br>(32.1 / 5.0) | 152 / 151<br>(151 / 150) | 154 / 153<br>(153 / 152) | 153 / 152<br>(152 / 151) |
-| `mathri_cathetusf_cr_x4` | [-1, 1]², |y| ≤ |x| | 43.8 / 3.0<br>(43.7 / 3.0) | 155 / 38.6<br>(154 / 38.6) | 154 / 38.6<br>(154 / 38.6) | 155 / 38.8<br>(155 / 38.9) |
-| | All (log-uniform) | 43.8 / 3.0<br>(43.7 / 3.0) | 155 / 38.6<br>(154 / 38.6) | 154 / 38.6<br>(154 / 38.6) | 155 / 38.8<br>(155 / 38.8) |
-| `mathri_cathetusf_cr_x8` | [-1, 1]², |y| ≤ |x| | 77.4 / 3.3<br>(77.4 / 3.3) | 212 / 25.1<br>(212 / 25.2) | 213 / 25.3<br>(213 / 25.3) | 222 / 26.4<br>(223 / 26.3) |
-| | All (log-uniform) | 77.4 / 3.3<br>(77.4 / 3.3) | 212 / 25.1<br>(212 / 25.2) | 214 / 25.3<br>(213 / 25.3) | 223 / 26.3<br>(223 / 26.3) |
-| `mathri_cathetusf_cr_x16` | [-1, 1]², |y| ≤ |x| | 85.5 / 4.0<br>(85.3 / 4.0) | 234 / 14.3<br>(234 / 14.4) | 234 / 14.4<br>(235 / 14.3) | 245 / 14.8<br>(246 / 14.8) |
-| | All (log-uniform) | 85.5 / 4.0<br>(85.3 / 4.1) | 233 / 14.4<br>(234 / 14.4) | 234 / 14.4<br>(235 / 14.4) | 243 / 14.7<br>(243 / 14.7) |
-| `mathri_cathetusf_in` | [-1, 1]², |y| ≤ |x| | 49.1 / 10.1<br>(49.1 / 10.0) | 137 / 137<br>(136 / 136) | 137 / 137<br>(136 / 136) | 137 / 137<br>(136 / 136) |
-| | All (log-uniform) | 49.1 / 9.9<br>(49.1 / 10.0) | 137 / 137<br>(136 / 136) | 137 / 137<br>(136 / 136) | 137 / 137<br>(136 / 136) |
-| `mathri_cathetusf_in_x4` | [-1, 1]², |y| ≤ |x| | 65.5 / 4.8<br>(65.4 / 4.8) | 154 / 39.3<br>(154 / 39.3) | 154 / 39.3<br>(154 / 39.3) | 154 / 39.3<br>(154 / 39.3) |
-| | All (log-uniform) | 65.4 / 4.8<br>(65.4 / 4.8) | 154 / 39.3<br>(154 / 39.3) | 154 / 39.3<br>(154 / 39.3) | 154 / 39.3<br>(154 / 39.3) |
-| `mathri_cathetusf_in_x8` | [-1, 1]², |y| ≤ |x| | 101 / 5.4<br>(102 / 5.4) | 187 / 23.4<br>(187 / 23.3) | 187 / 23.4<br>(187 / 23.4) | 187 / 23.4<br>(187 / 23.4) |
-| | All (log-uniform) | 101 / 5.4<br>(101 / 5.4) | 187 / 23.4<br>(187 / 23.4) | 187 / 23.4<br>(187 / 23.4) | 187 / 23.4<br>(187 / 23.3) |
-| `mathri_cathetusf_in_x16` | [-1, 1]², |y| ≤ |x| | 110 / 5.3<br>(110 / 5.3) | 205 / 12.5<br>(205 / 12.5) | 206 / 12.5<br>(205 / 12.5) | 204 / 12.5<br>(205 / 12.5) |
-| | All (log-uniform) | 110 / 5.3<br>(110 / 5.3) | 205 / 12.5<br>(204 / 12.5) | 206 / 12.5<br>(205 / 12.5) | 206 / 12.5<br>(205 / 12.5) |
-| pxfm `f_cathetus` | [-1, 1]², |y| ≤ |x| | 48.6 / 6.7 | 48.6 / 6.6 | 48.6 / 6.6 | 48.7 / 6.6 |
-| | All (log-uniform) | 81.6 / 26.1 | 77.1 / 54.1 | 102 / 69.4 | 77.3 / 55.2 |
-| `mathri_cathetus_p0` | [-1, 1]², |y| ≤ |x| | 36.6 / 4.0<br>(52.7 / 7.8) | 120 / 117<br>(132 / 132) | 118 / 116<br>(132 / 132) | 117 / 117<br>(132 / 132) |
-| | All (log-uniform) | 60.4 / 17.1<br>(78.0 / 19.1) | 140 / 141<br>(157 / 157) | 139 / 140<br>(157 / 157) | 137 / 139<br>(157 / 157) |
-| `mathri_cathetus_p0_x2` | [-1, 1]², |y| ≤ |x| | 36.9 / 3.0<br>(45.9 / 5.4) | 124 / 61.7<br>(128 / 64.8) | 120 / 60.0<br>(128 / 64.7) | 118 / 59.3<br>(128 / 64.7) |
-| | All (log-uniform) | 95.5 / 22.8<br>(112 / 25.1) | 178 / 89.8<br>(193 / 97.4) | 175 / 88.6<br>(193 / 97.3) | 173 / 88.0<br>(193 / 97.4) |
-| `mathri_cathetus_p0_x4` | [-1, 1]², |y| ≤ |x| | 56.6 / 3.4<br>(69.7 / 5.4) | 151 / 35.5<br>(163 / 37.6) | 151 / 34.8<br>(163 / 37.5) | 151 / 34.5<br>(163 / 37.5) |
-| | All (log-uniform) | 148 / 21.0<br>(164 / 23.3) | 232 / 56.5<br>(252 / 60.0) | 232 / 55.8<br>(252 / 59.9) | 232 / 55.5<br>(251 / 60.0) |
-| `mathri_cathetus_p0_x8` | [-1, 1]², |y| ≤ |x| | 60.3 / 3.2<br>(80.2 / 5.1) | 165 / 19.9<br>(181 / 21.5) | 166 / 19.6<br>(181 / 21.4) | 166 / 19.2<br>(181 / 21.4) |
-| | All (log-uniform) | 194 / 20.4<br>(222 / 24.1) | 313 / 38.4<br>(350 / 42.4) | 312 / 38.0<br>(349 / 42.3) | 312 / 37.9<br>(349 / 42.7) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cathetusf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cathetusf.ryzen-9700x.svg" alt="cathetusf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cathetusf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cathetusf.apple-m4.svg" alt="cathetusf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cathetus"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cathetus.ryzen-9700x.svg" alt="cathetus on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cathetus"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cathetus.apple-m4.svg" alt="cathetus on Apple M4" width="49%"></a>
+</p>
 
 ## The programs
 

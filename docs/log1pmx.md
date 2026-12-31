@@ -10,22 +10,12 @@ it `logp1mx`. The binary32 `log1pmxf` is described with
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_log1pmx` | (-1, π/2] | 103 / 42.3 | 103 / 42.7 | 103 / 42.8 | 103 / 42.8 |
-| | All (log-uniform) | 84.6 / 21.9 | 84.7 / 21.6 | 84.4 / 21.6 | 84.2 / 22.5 |
-| pxfm `f_log1pmx` | (-1, π/2] | 80.2 / 19.2 | 80.1 / 19.1 | 80.2 / 19.1 | 80.2 / 19.1 |
-| | All (log-uniform) | 60.2 / 37.8 | 59.6 / 37.4 | 59.6 / 37.6 | 59.2 / 37.3 |
-| `mathri_log1pmx_p0` | (-1, π/2] | 69.0 / 18.0<br>(88.1 / 29.2) | 153 / 155<br>(172 / 177) | 153 / 155<br>(172 / 177) | 153 / 155<br>(172 / 177) |
-| | All (log-uniform) | 19.7 / 12.9<br>(20.5 / 13.2) | 104 / 105<br>(104 / 106) | 104 / 105<br>(104 / 106) | 104 / 106<br>(104 / 103) |
-| `mathri_log1pmx_p0_x2` | (-1, π/2] | 82.0 / 15.0<br>(95.7 / 21.5) | 170 / 86.5<br>(180 / 92.0) | 170 / 86.5<br>(180 / 92.0) | 170 / 86.5<br>(180 / 92.0) |
-| | All (log-uniform) | 53.4 / 15.5<br>(53.6 / 16.6) | 137 / 68.8<br>(137 / 68.9) | 137 / 68.8<br>(137 / 69.0) | 137 / 68.8<br>(137 / 69.0) |
-| `mathri_log1pmx_p0_x4` | (-1, π/2] | 116 / 15.4<br>(135 / 21.1) | 206 / 49.3<br>(229 / 55.4) | 206 / 49.2<br>(229 / 55.2) | 206 / 49.2<br>(229 / 55.3) |
-| | All (log-uniform) | 108 / 19.3<br>(111 / 20.2) | 199 / 46.2<br>(201 / 47.3) | 197 / 46.2<br>(201 / 47.0) | 197 / 46.2<br>(201 / 47.1) |
-| `mathri_log1pmx_p0_x8` | (-1, π/2] | 158 / 15.2<br>(204 / 20.8) | 254 / 31.2<br>(305 / 37.4) | 254 / 31.1<br>(307 / 37.4) | 253 / 31.1<br>(306 / 37.4) |
-| | All (log-uniform) | 193 / 21.7<br>(203 / 22.8) | 293 / 35.7<br>(310 / 38.2) | 295 / 35.8<br>(311 / 38.2) | 295 / 35.8<br>(310 / 38.0) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#log1pmx"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/log1pmx.ryzen-9700x.svg" alt="log1pmx on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#log1pmx"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/log1pmx.apple-m4.svg" alt="log1pmx on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

@@ -14,30 +14,17 @@ Boost.Math, SciPy (`scipy.special.powm1`) and pxfm have it by the same name.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_powm1f` | (0, π/2] × [-4, 4] | 112 / 18.5 | — | — | — |
-| | All (log-uniform) | 121 / 59.3 | — | — | — |
-| `mathri_powm1f_p0` | (0, π/2] × [-4, 4] | 72.7 / 11.1<br>(102 / 18.1) | 152 / 155<br>(183 / 183) | 152 / 155<br>(183 / 183) | 152 / 155<br>(183 / 183) |
-| | All (log-uniform) | 75.6 / 57.9<br>(97.1 / 73.8) | 160 / 160<br>(183 / 182) | 160 / 160<br>(183 / 182) | 160 / 160<br>(183 / 182) |
-| `mathri_powm1f_p0_x4` | (0, π/2] × [-4, 4] | 92.3 / 10.1<br>(116 / 15.0) | 184 / 46.6<br>(209 / 53.2) | 184 / 46.6<br>(210 / 53.1) | 184 / 46.7<br>(209 / 53.1) |
-| | All (log-uniform) | 203 / 45.8<br>(232 / 53.5) | 288 / 72.2<br>(319 / 80.5) | 288 / 72.3<br>(319 / 80.5) | 288 / 72.5<br>(320 / 80.4) |
-| `mathri_powm1f_p0_x8` | (0, π/2] × [-4, 4] | 121 / 9.3<br>(156 / 13.4) | 218 / 26.1<br>(253 / 30.5) | 218 / 26.2<br>(253 / 30.5) | 218 / 26.2<br>(254 / 30.5) |
-| | All (log-uniform) | 305 / 34.7<br>(348 / 40.2) | 402 / 49.3<br>(452 / 55.1) | 402 / 49.3<br>(451 / 54.9) | 402 / 49.3<br>(451 / 55.0) |
-| `mathri_powm1f_p0_x16` | (0, π/2] × [-4, 4] | 166 / 9.3<br>(216 / 12.5) | 292 / 17.8<br>(332 / 20.4) | 285 / 17.5<br>(332 / 20.3) | 293 / 17.9<br>(332 / 20.4) |
-| | All (log-uniform) | 495 / 29.9<br>(594 / 36.6) | 613 / 37.8<br>(718 / 44.5) | 611 / 37.9<br>(718 / 44.6) | 612 / 37.8<br>(717 / 44.5) |
-| pxfm `f_powm1` | (0, π/2] × [-4, 4] | 120 / 42.3 | 120 / 42.3 | 120 / 42.4 | 120 / 42.9 |
-| | All (log-uniform) | 80.8 / 53.4 | 80.8 / 53.3 | 80.8 / 53.5 | 81.4 / 53.9 |
-| `mathri_powm1_p0` | (0, π/2] × [-4, 4] | 105 / 34.0<br>(140 / 51.9) | 188 / 190<br>(221 / 220) | 187 / 189<br>(220 / 220) | 186 / 188<br>(221 / 220) |
-| | All (log-uniform) | 86.8 / 75.3<br>(102 / 88.0) | 178 / 176<br>(190 / 190) | 177 / 176<br>(190 / 190) | 176 / 175<br>(190 / 190) |
-| `mathri_powm1_p0_x2` | (0, π/2] × [-4, 4] | 128 / 33.3<br>(154 / 44.2) | 219 / 110<br>(244 / 125) | 215 / 109<br>(244 / 124) | 213 / 108<br>(244 / 125) |
-| | All (log-uniform) | 191 / 89.7<br>(218 / 102) | 287 / 145<br>(312 / 157) | 284 / 143<br>(312 / 157) | 281 / 142<br>(311 / 157) |
-| `mathri_powm1_p0_x4` | (0, π/2] × [-4, 4] | 164 / 29.0<br>(199 / 36.6) | 258 / 63.5<br>(293 / 70.8) | 258 / 62.4<br>(293 / 70.8) | 258 / 62.2<br>(292 / 70.8) |
-| | All (log-uniform) | 382 / 91.5<br>(424 / 102) | 473 / 117<br>(524 / 128) | 474 / 116<br>(523 / 128) | 473 / 116<br>(524 / 129) |
-| `mathri_powm1_p0_x8` | (0, π/2] × [-4, 4] | 211 / 23.2<br>(276 / 31.8) | 325 / 40.1<br>(396 / 48.8) | 326 / 39.8<br>(396 / 48.9) | 326 / 39.4<br>(396 / 48.9) |
-| | All (log-uniform) | 789 / 97.8<br>(890 / 110) | 898 / 112<br>(999 / 124) | 896 / 112<br>(999 / 124) | 899 / 112<br>(996 / 124) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#powm1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/powm1f.ryzen-9700x.svg" alt="powm1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#powm1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/powm1f.apple-m4.svg" alt="powm1f on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#powm1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/powm1.ryzen-9700x.svg" alt="powm1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#powm1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/powm1.apple-m4.svg" alt="powm1 on Apple M4" width="49%"></a>
+</p>
 
 ## `mathri_powm1f_p0`
 

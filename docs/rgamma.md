@@ -7,34 +7,17 @@ is beyond the largest finite one (`Close32`, `Close64`, as for `rootn` and `tgam
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_gammainv` | [-π/2, π/2] | 218 / 68.8 | 217 / 68.4 | 218 / 68.8 | 218 / 68.4 |
-| | All (log-uniform) | 118 / 43.5 | 118 / 43.2 | 118 / 43.0 | 118 / 42.9 |
-| Cephes `rgamma` | [-π/2, π/2] | 148 / 45.1 | 148 / 45.6 | 149 / 45.4 | 148 / 45.6 |
-| | All (log-uniform) | 70.1 / 37.0 | 94.2 / 40.7 | 69.9 / 35.8 | 93.9 / 40.2 |
-| `mathri_rgamma_p2` | [-π/2, π/2] | 221 / 92.7<br>(220 / 92.5) | 124 / 36.0<br>(124 / 36.0) | 124 / 36.0<br>(124 / 36.0) | 124 / 36.0<br>(124 / 36.0) |
-| | All (log-uniform) | 43.5 / 31.4<br>(43.4 / 31.6) | 55.1 / 51.8<br>(55.2 / 51.8) | 55.1 / 51.8<br>(55.2 / 51.9) | 55.1 / 51.9<br>(55.2 / 51.8) |
-| `mathri_rgamma_p2_x2` | [-π/2, π/2] | 275 / 95.5<br>(276 / 95.5) | 142 / 32.0<br>(142 / 31.9) | 142 / 31.9<br>(142 / 31.9) | 142 / 32.0<br>(142 / 32.0) |
-| | All (log-uniform) | 97.2 / 33.7<br>(97.4 / 34.3) | 96.7 / 46.3<br>(96.9 / 46.4) | 96.7 / 46.3<br>(97.0 / 46.5) | 96.8 / 46.4<br>(96.9 / 46.5) |
-| `mathri_rgamma_p2_x4` | [-π/2, π/2] | 446 / 96.1<br>(446 / 96.2) | 197 / 33.0<br>(192 / 32.0) | 197 / 32.9<br>(194 / 32.2) | 197 / 33.0<br>(194 / 32.1) |
-| | All (log-uniform) | 152 / 28.6<br>(153 / 28.5) | 200 / 45.5<br>(199 / 45.2) | 200 / 45.5<br>(199 / 45.3) | 200 / 45.5<br>(199 / 45.1) |
-| `mathri_rgamma_p2_x8` | [-π/2, π/2] | 741 / 87.1<br>(751 / 88.3) | 273 / 27.6<br>(273 / 27.6) | 273 / 27.6<br>(273 / 27.6) | 273 / 27.6<br>(273 / 27.7) |
-| | All (log-uniform) | 251 / 28.1<br>(254 / 28.2) | 362 / 42.9<br>(361 / 42.9) | 360 / 42.9<br>(361 / 43.0) | 361 / 42.8<br>(362 / 42.9) |
-| GSL `gsl_sf_gammainv` | [-π/2, π/2] | 222 / 70.0 | 224 / 70.3 | 224 / 70.1 | 224 / 70.4 |
-| | All (log-uniform) | 131 / 50.3 | 133 / 50.1 | 133 / 50.1 | 133 / 50.2 |
-| Cephes `rgammaf` | [-π/2, π/2] | 125 / 37.9 | 125 / 37.2 | 125 / 37.2 | 125 / 37.2 |
-| | All (log-uniform) | 69.6 / 38.1 | 86.0 / 38.1 | 69.3 / 36.4 | 86.1 / 38.3 |
-| `mathri_rgammaf_p0` | [-π/2, π/2] | 225 / 93.7<br>(226 / 93.8) | 125 / 46.4<br>(125 / 46.3) | 126 / 46.4<br>(126 / 45.8) | 125 / 46.0<br>(125 / 45.7) |
-| | All (log-uniform) | 89.9 / 49.1<br>(90.6 / 48.9) | 43.4 / 32.2<br>(43.3 / 31.9) | 43.5 / 32.2<br>(43.3 / 32.0) | 43.3 / 32.2<br>(43.2 / 31.9) |
-| `mathri_rgammaf_p0_x4` | [-π/2, π/2] | 428 / 93.6<br>(427 / 93.6) | 150 / 24.5<br>(152 / 24.9) | 150 / 24.5<br>(152 / 24.9) | 150 / 24.5<br>(152 / 24.9) |
-| | All (log-uniform) | 317 / 71.5<br>(316 / 71.7) | 128 / 24.1<br>(129 / 24.0) | 128 / 24.0<br>(129 / 24.0) | 128 / 24.1<br>(129 / 24.0) |
-| `mathri_rgammaf_p0_x8` | [-π/2, π/2] | 736 / 84.9<br>(746 / 86.1) | 237 / 22.0<br>(240 / 22.2) | 238 / 21.9<br>(239 / 22.2) | 238 / 22.0<br>(240 / 22.3) |
-| | All (log-uniform) | 687 / 81.2<br>(697 / 82.5) | 244 / 23.8<br>(244 / 23.9) | 244 / 23.8<br>(244 / 23.9) | 244 / 23.8<br>(243 / 23.8) |
-| `mathri_rgammaf_p0_x16` | [-π/2, π/2] | 1433 / 88.2<br>(1422 / 87.5) | 387 / 21.3<br>(385 / 21.3) | 387 / 21.3<br>(385 / 21.3) | 387 / 21.3<br>(386 / 21.3) |
-| | All (log-uniform) | 1751 / 109<br>(1747 / 108) | 446 / 25.3<br>(445 / 25.2) | 445 / 25.0<br>(446 / 25.2) | 446 / 25.2<br>(446 / 25.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rgamma"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rgamma.ryzen-9700x.svg" alt="rgamma on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rgamma"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rgamma.apple-m4.svg" alt="rgamma on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rgammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rgammaf.ryzen-9700x.svg" alt="rgammaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rgammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rgammaf.apple-m4.svg" alt="rgammaf on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

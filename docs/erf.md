@@ -2,60 +2,20 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ). The program uses no FMA: the FMA-free build runs the same code.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude. The program uses no FMA: the FMA-free build runs the same code.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `erf` | [-π/2, π/2] | 90.0 / 32.3 | 89.8 / 32.2 | 89.6 / 32.0 | 90.1 / 31.4 |
-| | All (log-uniform) | 38.5 / 20.8 | 38.4 / 20.2 | 38.4 / 20.2 | 38.4 / 20.2 |
-| glibc `erf` | [-π/2, π/2] | 71.2 / 30.3 | 71.3 / 30.4 | 70.7 / 30.4 | 71.2 / 30.5 |
-| | All (log-uniform) | 27.1 / 23.5 | 27.2 / 23.4 | 27.1 / 23.5 | 27.2 / 23.6 |
-| musl `erf` | [-π/2, π/2] | 98.7 / 34.0 | 98.8 / 32.5 | 98.8 / 32.5 | 98.7 / 32.4 |
-| | All (log-uniform) | 29.4 / 18.7 | 29.2 / 18.3 | 29.2 / 18.2 | 29.2 / 18.2 |
-| CORE-MATH `erf` | [-π/2, π/2] | 88.2 / 18.4 | 88.3 / 18.3 | 88.3 / 18.3 | 88.2 / 18.3 |
-| | All (log-uniform) | 34.0 / 19.4 | 33.9 / 19.5 | 33.9 / 19.4 | 33.9 / 19.5 |
-| GSL `gsl_sf_erf` | [-π/2, π/2] | 90.4 / 33.9 | 90.4 / 33.3 | 90.4 / 33.4 | 90.4 / 32.8 |
-| | All (log-uniform) | 37.8 / 21.8 | 37.9 / 21.6 | 37.9 / 21.5 | 37.8 / 21.5 |
-| Cephes `erf` | [-π/2, π/2] | 122 / 64.6 | 122 / 63.0 | 122 / 62.7 | 123 / 64.0 |
-| | All (log-uniform) | 41.6 / 28.4 | 41.0 / 26.9 | 41.1 / 27.0 | 41.4 / 26.9 |
-| Metallic `erf` | [-π/2, π/2] | 76.4 / 25.1 | 76.5 / 25.3 | 76.5 / 25.2 | 76.6 / 25.3 |
-| | All (log-uniform) | 50.5 / 26.6 | 49.8 / 26.8 | 49.8 / 26.8 | 50.4 / 26.9 |
-| pxfm `f_erf` | [-π/2, π/2] | 92.1 / 19.0 | 91.6 / 18.8 | 91.6 / 18.9 | 93.2 / 18.8 |
-| | All (log-uniform) | 37.3 / 20.3 | 37.3 / 19.6 | 37.3 / 19.6 | 37.1 / 19.6 |
-| `mathri_erf_cr` | [-π/2, π/2] | 46.6 / 11.8<br>(56.9 / 17.1) | 73.9 / 22.9<br>(94.1 / 25.6) | 73.9 / 22.9<br>(94.1 / 25.6) | 73.8 / 22.9<br>(94.1 / 25.6) |
-| | All (log-uniform) | 38.9 / 15.6<br>(131 / 105) | 131 / 104<br>(64.7 / 23.7) | 130 / 104<br>(64.8 / 23.7) | 130 / 104<br>(64.8 / 23.6) |
-| `mathri_erf_cr_x2` | [-π/2, π/2] | 62.2 / 12.2<br>(68.4 / 15.2) | 105 / 24.1<br>(125 / 27.6) | 105 / 24.1<br>(125 / 27.6) | 105 / 24.1<br>(125 / 27.5) |
-| | All (log-uniform) | 56.9 / 19.9<br>(250 / 106) | 245 / 104<br>(58.9 / 11.8) | 245 / 104<br>(58.9 / 11.8) | 245 / 104<br>(58.8 / 11.7) |
-| `mathri_erf_cr_x4` | [-π/2, π/2] | 102 / 15.9<br>(110 / 15.2) | 150 / 26.1<br>(169 / 27.8) | 150 / 26.1<br>(169 / 27.9) | 150 / 26.1<br>(169 / 27.8) |
-| | All (log-uniform) | 110 / 18.6<br>(476 / 109) | 469 / 108<br>(99.5 / 10.5) | 469 / 108<br>(99.5 / 10.5) | 468 / 108<br>(99.3 / 10.5) |
-| `mathri_erf_cr_x8` | [-π/2, π/2] | 127 / 12.6<br>(143 / 14.0) | 214 / 23.6<br>(237 / 26.1) | 213 / 23.6<br>(237 / 26.1) | 214 / 23.7<br>(237 / 26.1) |
-| | All (log-uniform) | 175 / 18.8<br>(880 / 108) | 862 / 106<br>(141 / 11.7) | 863 / 106<br>(141 / 11.7) | 863 / 106<br>(141 / 11.7) |
-| `mathri_erf_p0` | [-π/2, π/2] | 44.1 / 7.3<br>(54.0 / 12.4) | 73.8 / 12.9<br>(92.4 / 14.4) | 73.7 / 12.9<br>(92.4 / 14.4) | 74.0 / 12.9<br>(92.5 / 14.4) |
-| | All (log-uniform) | 26.0 / 4.5<br>(26.2 / 4.5) | 33.4 / 18.8<br>(33.7 / 19.2) | 33.4 / 18.8<br>(33.7 / 19.3) | 33.4 / 18.8<br>(33.7 / 19.3) |
-| `mathri_erf_p0_x2` | [-π/2, π/2] | 55.7 / 7.4<br>(62.7 / 9.9) | 95.9 / 15.2<br>(117 / 17.6) | 95.8 / 15.1<br>(117 / 17.6) | 95.8 / 15.1<br>(117 / 17.6) |
-| | All (log-uniform) | 30.1 / 7.8<br>(30.9 / 7.7) | 49.5 / 14.5<br>(49.9 / 14.8) | 49.5 / 14.7<br>(49.9 / 14.7) | 49.5 / 14.7<br>(49.8 / 14.7) |
-| `mathri_erf_p0_x4` | [-π/2, π/2] | 89.7 / 10.8<br>(102 / 10.1) | 137 / 18.2<br>(155 / 19.2) | 137 / 18.2<br>(155 / 19.2) | 137 / 18.2<br>(155 / 19.2) |
-| | All (log-uniform) | 55.9 / 5.3<br>(45.9 / 4.2) | 82.5 / 9.4<br>(83.7 / 9.4) | 82.5 / 9.4<br>(83.7 / 9.4) | 82.5 / 9.4<br>(83.5 / 9.4) |
-| `mathri_erf_p0_x8` | [-π/2, π/2] | 109 / 9.2<br>(113 / 9.7) | 167 / 15.7<br>(190 / 17.7) | 166 / 15.6<br>(190 / 17.7) | 166 / 15.7<br>(190 / 17.7) |
-| | All (log-uniform) | 63.9 / 4.3<br>(64.2 / 4.6) | 103 / 8.8<br>(105 / 9.0) | 103 / 8.8<br>(105 / 9.0) | 103 / 8.9<br>(105 / 9.0) |
-| `mathri_erf_p4` | [-π/2, π/2] | 37.4 / 5.0<br>(42.5 / 6.4) | 51.8 / 10.9<br>(62.9 / 11.0) | 51.9 / 10.9<br>(62.9 / 11.0) | 51.9 / 10.9<br>(62.9 / 11.0) |
-| | All (log-uniform) | 25.9 / 4.4<br>(26.0 / 4.5) | 33.5 / 18.8<br>(33.4 / 18.8) | 33.5 / 18.8<br>(33.5 / 18.8) | 33.5 / 18.8<br>(33.4 / 18.8) |
-| `mathri_erf_p4_x2` | [-π/2, π/2] | 48.0 / 5.2<br>(50.7 / 6.2) | 74.4 / 12.3<br>(84.5 / 13.0) | 74.4 / 12.3<br>(84.3 / 13.0) | 74.4 / 12.3<br>(84.3 / 13.0) |
-| | All (log-uniform) | 30.3 / 7.5<br>(29.9 / 7.8) | 49.5 / 14.6<br>(49.5 / 14.5) | 49.5 / 14.5<br>(49.5 / 14.7) | 49.5 / 14.6<br>(49.5 / 14.6) |
-| `mathri_erf_p4_x4` | [-π/2, π/2] | 78.5 / 6.8<br>(81.5 / 6.7) | 115 / 12.9<br>(127 / 14.5) | 115 / 12.9<br>(127 / 14.5) | 115 / 12.9<br>(127 / 14.5) |
-| | All (log-uniform) | 44.3 / 3.9<br>(44.6 / 3.9) | 82.3 / 9.3<br>(82.3 / 9.3) | 82.4 / 9.3<br>(82.3 / 9.3) | 82.5 / 9.3<br>(82.4 / 9.3) |
-| `mathri_erf_p4_x8` | [-π/2, π/2] | 86.9 / 7.5<br>(88.8 / 7.4) | 151 / 14.3<br>(161 / 14.8) | 151 / 14.3<br>(160 / 14.8) | 151 / 14.3<br>(161 / 14.7) |
-| | All (log-uniform) | 61.9 / 4.0<br>(61.9 / 4.0) | 102 / 8.6<br>(103 / 8.8) | 102 / 8.5<br>(104 / 8.9) | 102 / 8.6<br>(103 / 8.8) |
-| `mathri_erf_in` | [-π/2, π/2] | 52.4 / 14.3<br>(60.6 / 19.2) | 136 / 138<br>(105 / 28.8) | 136 / 138<br>(105 / 28.9) | 136 / 138<br>(105 / 28.8) |
-| | All (log-uniform) | 132 / 106<br>(132 / 106) | 216 / 216<br>(62.1 / 21.0) | 216 / 216<br>(62.0 / 21.1) | 216 / 216<br>(62.0 / 21.1) |
-| `mathri_erf_in_x2` | [-π/2, π/2] | 68.9 / 16.3<br>(75.6 / 19.1) | 168 / 84.2<br>(126 / 31.5) | 168 / 84.1<br>(126 / 31.5) | 168 / 84.2<br>(126 / 31.4) |
-| | All (log-uniform) | 256 / 106<br>(258 / 108) | 348 / 174<br>(69.1 / 19.2) | 347 / 174<br>(69.2 / 19.1) | 347 / 174<br>(69.2 / 19.3) |
-| `mathri_erf_in_x4` | [-π/2, π/2] | 118 / 18.9<br>(126 / 19.7) | 205 / 50.5<br>(186 / 30.0) | 204 / 50.5<br>(186 / 30.1) | 205 / 50.5<br>(186 / 30.0) |
-| | All (log-uniform) | 476 / 106<br>(479 / 107) | 578 / 143<br>(108 / 16.1) | 578 / 143<br>(108 / 16.1) | 578 / 143<br>(108 / 16.1) |
-| `mathri_erf_in_x8` | [-π/2, π/2] | 160 / 16.9<br>(172 / 18.4) | 268 / 33.3<br>(251 / 26.9) | 269 / 33.3<br>(250 / 26.9) | 268 / 33.4<br>(250 / 26.9) |
-| | All (log-uniform) | 876 / 108<br>(880 / 108) | 1012 / 126<br>(163 / 17.8) | 1013 / 126<br>(164 / 17.8) | 1012 / 126<br>(163 / 17.9) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#erf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erf.ryzen-9700x.svg" alt="erf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#erf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erf.apple-m4.svg" alt="erf on Apple M4" width="49%"></a>
+</p>
 
-The `mathri_erf_cr` rows come from a later run than the others. Some single runs of its throughput were up to twice the minimum; the cells give the minimum. It runs `p0`'s kernel, then Ziv's test, and calls the accurate path where the test fails.
+The timings of `mathri_erf_cr` come from a later run than the others. Some single runs of its throughput were up to twice the minimum; these are the minimum. It runs `p0`'s kernel, then Ziv's test, and calls the accurate path where the test fails.
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `erf`: [`erf_tmd`](../Mathri/Erf/F64/CR/TMD.lean#L47)
 
 ## Programs
 

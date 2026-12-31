@@ -15,66 +15,27 @@ Both arguments zero, both `+∞`, a negative argument, `-∞` and NaN give NaN.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_gamma_inc_P` | (0, π/2]² | 890 / 750 | 1147 / 1007 | 912 / 772 | 884 / 745 |
-| | All (log-uniform) | 448 / 344 | 452 / 309 | 444 / 308 | 452 / 310 |
-| Cephes `igamf` | (0, π/2]² | 254 / 212 | 254 / 213 | 254 / 213 | 254 / 213 |
-| | All (log-uniform) | 115 / 86.1 | 116 / 87.5 | 115 / 87.2 | 116 / 87.5 |
-| pxfm `f_gamma_pf` | (0, π/2]² | 252 / 210 | 252 / 210 | 252 / 210 | 252 / 211 |
-| | All (log-uniform) | 80.1 / 61.4 | 80.0 / 61.3 | 80.0 / 61.4 | 80.1 / 61.3 |
-| `mathri_gamma_pf_p0` | (0, π/2]² | 182 / 108<br>(183 / 108) | 274 / 274<br>(272 / 273) | 275 / 274<br>(272 / 273) | 274 / 274<br>(272 / 273) |
-| | All (log-uniform) | 106 / 83.9<br>(106 / 83.8) | 228 / 228<br>(230 / 227) | 228 / 228<br>(230 / 228) | 228 / 228<br>(231 / 229) |
-| `mathri_gamma_pf_p0_x4` | (0, π/2]² | 317 / 69.2<br>(318 / 69.2) | 409 / 102<br>(410 / 103) | 409 / 102<br>(410 / 102) | 410 / 103<br>(411 / 103) |
-| | All (log-uniform) | 287 / 64.3<br>(286 / 64.4) | 379 / 94.9<br>(380 / 94.7) | 379 / 95.0<br>(380 / 95.0) | 379 / 94.8<br>(380 / 94.9) |
-| `mathri_gamma_pf_p0_x8` | (0, π/2]² | 514 / 58.7<br>(514 / 58.8) | 609 / 74.9<br>(609 / 74.8) | 609 / 74.9<br>(609 / 74.9) | 609 / 74.9<br>(609 / 74.8) |
-| | All (log-uniform) | 509 / 58.6<br>(509 / 58.6) | 606 / 74.8<br>(605 / 74.7) | 606 / 74.7<br>(605 / 74.6) | 607 / 74.6<br>(605 / 74.6) |
-| `mathri_gamma_pf_p0_x16` | (0, π/2]² | 1100 / 67.9<br>(1098 / 68.0) | 1221 / 75.8<br>(1216 / 75.6) | 1220 / 75.9<br>(1215 / 75.6) | 1216 / 75.7<br>(1216 / 75.7) |
-| | All (log-uniform) | 1149 / 70.9<br>(1149 / 71.0) | 1269 / 78.9<br>(1266 / 78.8) | 1270 / 78.8<br>(1266 / 78.7) | 1268 / 78.9<br>(1265 / 78.8) |
-| GSL `gsl_sf_gamma_inc_Q` | (0, π/2]² | 1618 / 1449 | 7224 / 7062 | 2930 / 2762 | 1606 / 1436 |
-| | All (log-uniform) | 440 / 343 | 578 / 441 | 436 / 305 | 443 / 308 |
-| Cephes `igamcf` | (0, π/2]² | 257 / 213 | 257 / 213 | 257 / 214 | 257 / 213 |
-| | All (log-uniform) | 116 / 87.1 | 117 / 88.1 | 116 / 87.7 | 117 / 88.0 |
-| pxfm `f_gamma_qf` | (0, π/2]² | 255 / 210 | 255 / 210 | 255 / 210 | 255 / 210 |
-| | All (log-uniform) | 76.8 / 54.0 | 76.8 / 54.0 | 76.8 / 54.1 | 76.8 / 54.2 |
-| `mathri_gamma_qf_p0` | (0, π/2]² | 251 / 122<br>(252 / 123) | 346 / 348<br>(347 / 348) | 346 / 348<br>(347 / 349) | 346 / 348<br>(346 / 349) |
-| | All (log-uniform) | 125 / 83.9<br>(125 / 84.0) | 253 / 253<br>(253 / 253) | 253 / 253<br>(253 / 253) | 253 / 253<br>(253 / 253) |
-| `mathri_gamma_qf_p0_x4` | (0, π/2]² | 553 / 132<br>(549 / 132) | 655 / 164<br>(653 / 164) | 654 / 165<br>(653 / 164) | 654 / 165<br>(653 / 164) |
-| | All (log-uniform) | 392 / 96.5<br>(391 / 96.4) | 498 / 125<br>(497 / 124) | 499 / 125<br>(497 / 124) | 499 / 125<br>(498 / 124) |
-| `mathri_gamma_qf_p0_x8` | (0, π/2]² | 931 / 110<br>(935 / 111) | 1027 / 127<br>(1031 / 128) | 1028 / 127<br>(1032 / 128) | 1027 / 127<br>(1031 / 128) |
-| | All (log-uniform) | 680 / 82.4<br>(679 / 82.6) | 802 / 99.3<br>(803 / 99.4) | 803 / 99.2<br>(803 / 99.4) | 803 / 99.3<br>(804 / 99.3) |
-| `mathri_gamma_qf_p0_x16` | (0, π/2]² | 1935 / 120<br>(1923 / 119) | 2052 / 128<br>(2046 / 127) | 2052 / 128<br>(2044 / 127) | 2052 / 128<br>(2044 / 127) |
-| | All (log-uniform) | 1419 / 88.8<br>(1413 / 88.3) | 1573 / 97.7<br>(1558 / 96.7) | 1575 / 97.6<br>(1559 / 96.8) | 1576 / 97.3<br>(1559 / 96.7) |
-| GSL `gsl_sf_gamma_inc_P` | (0, π/2]² | 885 / 748 | 1137 / 1001 | 903 / 768 | 878 / 743 |
-| | All (log-uniform) | 413 / 306 | 456 / 296 | 482 / 310 | 459 / 302 |
-| Cephes `igam` | (0, π/2]² | 458 / 446 | 458 / 446 | 458 / 445 | 459 / 447 |
-| | All (log-uniform) | 148 / 124 | 144 / 120 | 147 / 125 | 145 / 122 |
-| pxfm `f_gamma_p` | (0, π/2]² | 607 / 563 | 606 / 563 | 606 / 563 | 606 / 564 |
-| | All (log-uniform) | 130 / 104 | 130 / 103 | 130 / 104 | 130 / 104 |
-| `mathri_gamma_p_p3` | (0, π/2]² | 211 / 151<br>(317 / 258) | 307 / 310<br>(419 / 420) | 306 / 309<br>(418 / 420) | 306 / 308<br>(418 / 420) |
-| | All (log-uniform) | 116 / 97.8<br>(148 / 127) | 228 / 226<br>(258 / 258) | 226 / 226<br>(258 / 258) | 226 / 226<br>(258 / 258) |
-| `mathri_gamma_p_p3_x2` | (0, π/2]² | 871 / 400<br>(952 / 443) | 966 / 484<br>(1036 / 521) | 961 / 482<br>(1036 / 521) | 963 / 483<br>(1036 / 520) |
-| | All (log-uniform) | 257 / 116<br>(318 / 145) | 373 / 187<br>(429 / 215) | 369 / 185<br>(428 / 215) | 368 / 185<br>(428 / 215) |
-| `mathri_gamma_p_p3_x4` | (0, π/2]² | 2187 / 533<br>(2240 / 545) | 2288 / 570<br>(2345 / 584) | 2282 / 569<br>(2341 / 583) | 2286 / 569<br>(2342 / 583) |
-| | All (log-uniform) | 594 / 140<br>(723 / 172) | 713 / 176<br>(845 / 209) | 712 / 176<br>(845 / 208) | 711 / 175<br>(845 / 208) |
-| `mathri_gamma_p_p3_x8` | (0, π/2]² | 5577 / 695<br>(5845 / 729) | 5716 / 714<br>(5980 / 747) | 5716 / 712<br>(5966 / 745) | 5707 / 712<br>(5971 / 745) |
-| | All (log-uniform) | 1453 / 181<br>(1776 / 220) | 1597 / 199<br>(1920 / 239) | 1598 / 199<br>(1916 / 239) | 1593 / 199<br>(1918 / 239) |
-| GSL `gsl_sf_gamma_inc_Q` | (0, π/2]² | 1612 / 1445 | 7278 / 7119 | 2880 / 2714 | 1599 / 1433 |
-| | All (log-uniform) | 396 / 293 | 457 / 300 | 466 / 295 | 443 / 288 |
-| Cephes `igamc` | (0, π/2]² | 458 / 446 | 461 / 448 | 463 / 451 | 461 / 449 |
-| | All (log-uniform) | 148 / 124 | 145 / 120 | 147 / 124 | 145 / 122 |
-| pxfm `f_gamma_q` | (0, π/2]² | 614 / 562 | 614 / 562 | 613 / 562 | 614 / 563 |
-| | All (log-uniform) | 117 / 84.7 | 117 / 84.8 | 117 / 84.6 | 117 / 85.1 |
-| `mathri_gamma_q_p3` | (0, π/2]² | 208 / 163<br>(315 / 265) | 308 / 309<br>(418 / 420) | 307 / 309<br>(417 / 419) | 306 / 308<br>(417 / 419) |
-| | All (log-uniform) | 123 / 100<br>(157 / 130) | 227 / 225<br>(257 / 257) | 226 / 225<br>(257 / 257) | 225 / 225<br>(257 / 257) |
-| `mathri_gamma_q_p3_x2` | (0, π/2]² | 873 / 409<br>(954 / 452) | 971 / 486<br>(1041 / 523) | 967 / 484<br>(1042 / 522) | 965 / 484<br>(1041 / 522) |
-| | All (log-uniform) | 269 / 118<br>(331 / 148) | 373 / 187<br>(428 / 215) | 369 / 185<br>(428 / 214) | 368 / 184<br>(428 / 215) |
-| `mathri_gamma_q_p3_x4` | (0, π/2]² | 2200 / 537<br>(2255 / 552) | 2296 / 573<br>(2357 / 588) | 2294 / 571<br>(2356 / 587) | 2297 / 572<br>(2358 / 587) |
-| | All (log-uniform) | 614 / 144<br>(747 / 175) | 723 / 179<br>(853 / 211) | 723 / 178<br>(852 / 211) | 721 / 178<br>(855 / 211) |
-| `mathri_gamma_q_p3_x8` | (0, π/2]² | 5628 / 700<br>(5889 / 735) | 5763 / 720<br>(6029 / 752) | 5748 / 718<br>(6029 / 751) | 5749 / 719<br>(6025 / 751) |
-| | All (log-uniform) | 1496 / 185<br>(1815 / 225) | 1627 / 203<br>(1944 / 242) | 1623 / 202<br>(1943 / 241) | 1626 / 202<br>(1944 / 241) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#gamma_pf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_pf.ryzen-9700x.svg" alt="gamma_pf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#gamma_pf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_pf.apple-m4.svg" alt="gamma_pf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#gamma_qf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_qf.ryzen-9700x.svg" alt="gamma_qf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#gamma_qf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_qf.apple-m4.svg" alt="gamma_qf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#gamma_p"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_p.ryzen-9700x.svg" alt="gamma_p on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#gamma_p"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_p.apple-m4.svg" alt="gamma_p on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#gamma_q"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_q.ryzen-9700x.svg" alt="gamma_q on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#gamma_q"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gamma_q.apple-m4.svg" alt="gamma_q on Apple M4" width="49%"></a>
+</p>
 
 | | promise | domain |
 |---|---|---|

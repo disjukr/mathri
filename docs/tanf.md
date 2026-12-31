@@ -2,60 +2,20 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `tanf` | [-π/2, π/2] | 57.5 / 18.5 | 57.5 / 18.6 | 57.5 / 18.6 | 57.6 / 18.6 |
-| | All (log-uniform) | 45.6 / 27.7 | 45.5 / 27.7 | 45.6 / 27.8 | 45.5 / 27.8 |
-| glibc `tanf` | [-π/2, π/2] | 95.6 / 31.2 | 95.4 / 31.1 | 95.5 / 31.1 | 95.8 / 31.2 |
-| | All (log-uniform) | 74.8 / 35.4 | 74.8 / 35.5 | 74.9 / 35.6 | 74.8 / 35.5 |
-| musl `tanf` | [-π/2, π/2] | 56.0 / 21.3 | 56.1 / 21.3 | 56.0 / 21.3 | 56.1 / 21.3 |
-| | All (log-uniform) | 146 / 101 | 149 / 104 | 149 / 105 | 149 / 105 |
-| LLVM-libc `tanf` | [-π/2, π/2] | 58.5 / 12.2 | 58.1 / 12.2 | 58.1 / 12.3 | 58.1 / 12.3 |
-| | All (log-uniform) | 65.5 / 29.6 | 65.7 / 29.8 | 65.7 / 29.8 | 65.7 / 29.7 |
-| CORE-MATH `tanf` | [-π/2, π/2] | 52.0 / 10.0 | 52.2 / 10.0 | 52.2 / 10.0 | 52.2 / 10.0 |
-| | All (log-uniform) | 53.0 / 26.9 | 53.4 / 25.7 | 53.4 / 25.7 | 53.4 / 25.7 |
-| Cephes `tanf` | [-π/2, π/2] | 94.8 / 11.9 | 94.8 / 11.9 | 94.8 / 11.9 | 94.8 / 11.9 |
-| | All (log-uniform) | 49.6 / 22.8 | 49.9 / 22.8 | 49.8 / 23.0 | 49.7 / 22.8 |
-| Metallic `tanf` | [-π/2, π/2] | 84.3 / 12.0 | 84.3 / 12.0 | 84.3 / 12.0 | 84.2 / 12.1 |
-| | All (log-uniform) | 80.9 / 27.2 | 80.9 / 27.3 | 81.2 / 27.2 | 80.9 / 27.3 |
-| pxfm `f_tanf` | [-π/2, π/2] | 48.1 / 7.0 | 48.1 / 7.0 | 48.1 / 7.0 | 48.1 / 7.0 |
-| | All (log-uniform) | 54.3 / 21.6 | 54.2 / 21.5 | 54.1 / 21.5 | 54.3 / 21.6 |
-| `mathri_tanf_cr` | [-π/2, π/2] | 44.3 / 5.5<br>(57.0 / 9.8) | 85.4 / 16.4<br>(84.8 / 16.2) | 85.4 / 16.4<br>(84.8 / 16.2) | 85.4 / 16.4<br>(84.8 / 16.2) |
-| | All (log-uniform) | 60.2 / 25.0<br>(63.5 / 23.5) | 74.0 / 25.8<br>(72.7 / 24.0) | 73.9 / 25.7<br>(72.7 / 24.0) | 73.8 / 25.7<br>(72.7 / 24.0) |
-| `mathri_tanf_cr_x4` | [-π/2, π/2] | 97.1 / 11.4<br>(97.0 / 11.4) | 97.0 / 11.4<br>(96.9 / 11.4) | 97.2 / 11.4<br>(97.1 / 11.4) | 97.0 / 11.4<br>(97.0 / 11.4) |
-| | All (log-uniform) | 162 / 24.8<br>(162 / 24.8) | 163 / 25.0<br>(162 / 24.8) | 163 / 25.1<br>(162 / 24.8) | 163 / 25.0<br>(162 / 24.8) |
-| `mathri_tanf_cr_x8` | [-π/2, π/2] | 146 / 10.8<br>(146 / 10.8) | 146 / 10.8<br>(146 / 10.7) | 146 / 10.8<br>(146 / 10.8) | 146 / 10.8<br>(146 / 10.8) |
-| | All (log-uniform) | 262 / 26.0<br>(262 / 26.0) | 262 / 25.9<br>(261 / 25.9) | 262 / 26.0<br>(261 / 25.9) | 262 / 25.9<br>(262 / 26.0) |
-| `mathri_tanf_cr_x16` | [-π/2, π/2] | 210 / 11.4<br>(212 / 11.4) | 210 / 11.4<br>(212 / 11.5) | 210 / 11.4<br>(213 / 11.5) | 210 / 11.4<br>(213 / 11.5) |
-| | All (log-uniform) | 443 / 25.8<br>(447 / 26.0) | 445 / 25.8<br>(447 / 26.0) | 444 / 25.8<br>(447 / 25.9) | 440 / 25.7<br>(447 / 25.9) |
-| `mathri_tanf_p0` | [-π/2, π/2] | 63.9 / 9.4<br>(84.0 / 11.4) | 76.2 / 10.4<br>(96.2 / 13.4) | 75.9 / 10.4<br>(96.2 / 13.4) | 76.0 / 10.4<br>(96.7 / 13.5) |
-| | All (log-uniform) | 63.5 / 23.5<br>(74.2 / 24.1) | 69.6 / 24.1<br>(79.3 / 24.6) | 69.5 / 24.2<br>(79.5 / 24.6) | 69.6 / 24.2<br>(79.4 / 24.6) |
-| `mathri_tanf_p0_x4` | [-π/2, π/2] | 80.4 / 7.7<br>(89.4 / 8.8) | 94.1 / 10.6<br>(103 / 11.7) | 94.1 / 10.6<br>(103 / 11.7) | 94.2 / 10.6<br>(103 / 11.7) |
-| | All (log-uniform) | 131 / 18.0<br>(137 / 19.1) | 144 / 20.8<br>(149 / 21.7) | 144 / 20.8<br>(149 / 21.7) | 144 / 20.8<br>(149 / 21.7) |
-| `mathri_tanf_p0_x8` | [-π/2, π/2] | 114 / 7.3<br>(121 / 8.0) | 133 / 9.6<br>(141 / 10.4) | 133 / 9.6<br>(139 / 10.4) | 133 / 9.6<br>(140 / 10.4) |
-| | All (log-uniform) | 192 / 17.7<br>(200 / 18.2) | 213 / 20.1<br>(218 / 20.7) | 212 / 20.0<br>(218 / 20.7) | 212 / 20.1<br>(218 / 20.7) |
-| `mathri_tanf_p0_x16` | [-π/2, π/2] | 141 / 7.1<br>(154 / 7.5) | 175 / 9.0<br>(186 / 9.6) | 176 / 9.0<br>(186 / 9.6) | 175 / 8.9<br>(186 / 9.6) |
-| | All (log-uniform) | 300 / 16.9<br>(308 / 17.4) | 330 / 18.9<br>(343 / 19.4) | 330 / 18.9<br>(343 / 19.4) | 330 / 18.9<br>(344 / 19.4) |
-| `mathri_tanf_p3` | [-π/2, π/2] | 43.1 / 5.7<br>(50.3 / 7.8) | 76.2 / 12.3<br>(96.2 / 15.0) | 76.2 / 12.3<br>(96.2 / 15.0) | 76.2 / 12.3<br>(96.2 / 15.0) |
-| | All (log-uniform) | 77.1 / 18.9<br>(91.3 / 23.6) | 69.0 / 25.6<br>(79.2 / 25.6) | 69.0 / 25.4<br>(79.2 / 25.8) | 69.0 / 25.7<br>(79.4 / 26.1) |
-| `mathri_tanf_p3_x4` | [-π/2, π/2] | 43.9 / 2.0<br>(50.9 / 2.5) | 96.2 / 10.8<br>(104 / 11.7) | 96.2 / 10.8<br>(104 / 11.7) | 96.2 / 10.8<br>(104 / 11.7) |
-| | All (log-uniform) | 138 / 13.6<br>(134 / 19.5) | 145 / 20.9<br>(149 / 21.8) | 145 / 20.9<br>(149 / 21.8) | 145 / 20.9<br>(149 / 21.8) |
-| `mathri_tanf_p3_x8` | [-π/2, π/2] | 67.8 / 2.1<br>(75.6 / 2.7) | 155 / 10.1<br>(155 / 10.8) | 155 / 10.1<br>(156 / 10.8) | 155 / 10.1<br>(153 / 10.8) |
-| | All (log-uniform) | 166 / 12.3<br>(206 / 19.1) | 229 / 21.0<br>(232 / 21.3) | 228 / 20.8<br>(232 / 21.3) | 228 / 20.8<br>(232 / 21.2) |
-| `mathri_tanf_p3_x16` | [-π/2, π/2] | 72.6 / 2.0<br>(83.0 / 2.5) | 191 / 9.3<br>(202 / 9.7) | 191 / 9.3<br>(202 / 9.8) | 191 / 9.3<br>(202 / 9.8) |
-| | All (log-uniform) | 222 / 11.0<br>(341 / 19.2) | 345 / 19.4<br>(359 / 19.6) | 345 / 19.4<br>(359 / 19.6) | 345 / 19.5<br>(359 / 19.6) |
-| `mathri_tanf_in` | [-π/2, π/2] | 78.8 / 12.7<br>(78.8 / 12.7) | 99.6 / 17.7<br>(99.7 / 17.7) | 99.6 / 17.7<br>(99.7 / 17.7) | 99.6 / 17.7<br>(99.7 / 17.7) |
-| | All (log-uniform) | 74.5 / 24.7<br>(74.5 / 24.6) | 79.8 / 25.1<br>(78.8 / 24.9) | 79.8 / 25.1<br>(78.9 / 25.0) | 79.8 / 25.1<br>(78.9 / 25.0) |
-| `mathri_tanf_in_x4` | [-π/2, π/2] | 92.7 / 11.4<br>(92.7 / 11.4) | 108 / 14.2<br>(107 / 14.2) | 108 / 14.2<br>(107 / 14.2) | 108 / 14.2<br>(107 / 14.2) |
-| | All (log-uniform) | 150 / 22.9<br>(150 / 23.0) | 173 / 26.9<br>(172 / 26.9) | 173 / 27.0<br>(172 / 26.9) | 173 / 27.0<br>(172 / 26.9) |
-| `mathri_tanf_in_x8` | [-π/2, π/2] | 136 / 11.2<br>(130 / 10.9) | 163 / 13.4<br>(163 / 13.4) | 163 / 13.4<br>(163 / 13.4) | 163 / 13.4<br>(163 / 13.4) |
-| | All (log-uniform) | 222 / 22.3<br>(227 / 22.9) | 274 / 27.8<br>(274 / 27.8) | 274 / 27.9<br>(274 / 27.8) | 274 / 27.7<br>(274 / 27.8) |
-| `mathri_tanf_in_x16` | [-π/2, π/2] | 188 / 10.8<br>(187 / 10.9) | 238 / 13.1<br>(238 / 13.3) | 237 / 13.1<br>(238 / 13.3) | 237 / 13.1<br>(238 / 13.3) |
-| | All (log-uniform) | 364 / 21.1<br>(364 / 21.2) | 461 / 27.2<br>(463 / 27.3) | 462 / 27.3<br>(463 / 27.4) | 462 / 27.3<br>(462 / 27.3) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#tanf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tanf.ryzen-9700x.svg" alt="tanf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#tanf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tanf.apple-m4.svg" alt="tanf on Apple M4" width="49%"></a>
+</p>
 
 The 79 exceptions of `mathri_tanf_cr` are printed as nested selects, which cost its vector versions much more than the scalar one.
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `tanf`: [`tanf_tmd`](../Mathri/Tan/F32/CR/TMD.lean#L128), [`tanf_cell`](../Mathri/Tan/F32/CR/CellPoly/TMD.lean#L473); proved by [`MathriTMD`](../MathriTMD.lean)
 
 ## Programs
 

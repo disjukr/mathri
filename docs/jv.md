@@ -29,7 +29,17 @@ Names and conventions differ between libraries:
 
 ## Timings
 
-Not measured yet.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#jvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jvf.ryzen-9700x.svg" alt="jvf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#jvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/jvf.apple-m4.svg" alt="jvf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#yvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/yvf.ryzen-9700x.svg" alt="yvf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#yvf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/yvf.apple-m4.svg" alt="yvf on Apple M4" width="49%"></a>
+</p>
 
 ## What they promise
 

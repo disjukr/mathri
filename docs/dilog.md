@@ -4,20 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_dilog` | [-π/2, π/2] | 341 / 271 | 340 / 267 | 341 / 269 | 341 / 267 |
-| | All (log-uniform) | 173 / 116 | 127 / 63.4 | 1019 / 955 | 127 / 64.0 |
-| `mathri_dilog_p0` | [-π/2, π/2] | 54.7 / 12.7<br>(68.8 / 17.9) | 135 / 136<br>(151 / 152) | 135 / 136<br>(151 / 152) | 135 / 136<br>(151 / 152) |
-| | All (log-uniform) | 68.3 / 23.5<br>(83.7 / 32.0) | 151 / 151<br>(168 / 167) | 151 / 151<br>(168 / 167) | 151 / 151<br>(168 / 167) |
-| `mathri_dilog_p0_x2` | [-π/2, π/2] | 86.0 / 19.7<br>(95.8 / 23.9) | 171 / 87.7<br>(182 / 93.4) | 171 / 87.9<br>(181 / 93.6) | 171 / 87.8<br>(181 / 93.4) |
-| | All (log-uniform) | 91.2 / 21.9<br>(105 / 30.2) | 177 / 89.2<br>(192 / 97.0) | 177 / 89.2<br>(192 / 97.0) | 177 / 89.3<br>(192 / 97.1) |
-| `mathri_dilog_p0_x4` | [-π/2, π/2] | 142 / 21.3<br>(160 / 27.1) | 231 / 55.0<br>(249 / 61.0) | 231 / 54.9<br>(250 / 61.0) | 231 / 54.9<br>(250 / 61.0) |
-| | All (log-uniform) | 135 / 20.2<br>(162 / 28.9) | 229 / 55.2<br>(254 / 62.0) | 229 / 55.2<br>(254 / 62.0) | 229 / 55.2<br>(254 / 62.0) |
-| `mathri_dilog_p0_x8` | [-π/2, π/2] | 221 / 23.5<br>(271 / 29.8) | 320 / 39.1<br>(372 / 45.4) | 320 / 39.0<br>(372 / 45.4) | 320 / 39.0<br>(373 / 45.5) |
-| | All (log-uniform) | 185 / 19.0<br>(257 / 27.9) | 286 / 34.7<br>(367 / 44.7) | 285 / 34.7<br>(367 / 44.8) | 286 / 34.7<br>(368 / 44.8) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#dilog"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/dilog.ryzen-9700x.svg" alt="dilog on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#dilog"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/dilog.apple-m4.svg" alt="dilog on Apple M4" width="49%"></a>
+</p>
 
 ## What is promised
 

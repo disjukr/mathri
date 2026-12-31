@@ -11,30 +11,17 @@ There is no `_cr` and no `_in`, as no bound is known of how near the arguments c
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_ellint_P` | (-1, 1)² × [-π/2, π/2] | 512 / 452 | 516 / 457 | 517 / 458 | 517 / 459 |
-| | All (log-uniform) | 1320 / 1267 | 1323 / 1273 | 1322 / 1273 | 1323 / 1274 |
-| `mathri_ellint_3f_p0k` | (-1, 1)² × [-π/2, π/2] | 205 / 141<br>(237 / 181) | 308 / 306<br>(360 / 358) | 307 / 305<br>(359 / 359) | 307 / 305<br>(358 / 358) |
-| | All (log-uniform) | 157 / 142<br>(216 / 170) | 298 / 297<br>(333 / 331) | 297 / 297<br>(333 / 330) | 296 / 296<br>(331 / 330) |
-| `mathri_ellint_3f_p0k_x4` | (-1, 1)² × [-π/2, π/2] | 335 / 77.6<br>(383 / 90.6) | 474 / 119<br>(519 / 130) | 471 / 118<br>(518 / 130) | 470 / 118<br>(518 / 130) |
-| | All (log-uniform) | 702 / 163<br>(742 / 178) | 836 / 209<br>(850 / 213) | 835 / 209<br>(849 / 213) | 834 / 208<br>(849 / 213) |
-| `mathri_ellint_3f_p0k_x8` | (-1, 1)² × [-π/2, π/2] | 597 / 72.7<br>(740 / 89.5) | 751 / 93.1<br>(861 / 107) | 750 / 92.8<br>(862 / 107) | 751 / 92.8<br>(861 / 107) |
-| | All (log-uniform) | 1533 / 185<br>(1503 / 185) | 1657 / 206<br>(1619 / 202) | 1656 / 206<br>(1619 / 202) | 1657 / 206<br>(1619 / 201) |
-| `mathri_ellint_3f_p0k_x16` | (-1, 1)² × [-π/2, π/2] | 1190 / 73.8<br>(1494 / 92.9) | 1372 / 85.3<br>(1633 / 102) | 1370 / 85.1<br>(1632 / 102) | 1369 / 85.0<br>(1633 / 102) |
-| | All (log-uniform) | 3314 / 206<br>(3163 / 197) | 3481 / 217<br>(3291 / 206) | 3474 / 217<br>(3292 / 206) | 3475 / 217<br>(3291 / 206) |
-| GSL `gsl_sf_ellint_P` | (-1, 1)² × [-π/2, π/2] | 508 / 452 | 513 / 457 | 513 / 456 | 512 / 456 |
-| | All (log-uniform) | 1187 / 1140 | 1189 / 1147 | 1191 / 1147 | 1190 / 1147 |
-| `mathri_ellint_3_p0k` | (-1, 1)² × [-π/2, π/2] | 517 / 429<br>(851 / 755) | 642 / 638<br>(965 / 961) | 642 / 637<br>(964 / 961) | 643 / 636<br>(964 / 961) |
-| | All (log-uniform) | 476 / 444<br>(773 / 732) | 642 / 638<br>(938 / 935) | 641 / 638<br>(938 / 935) | 641 / 638<br>(938 / 935) |
-| `mathri_ellint_3_p0k_x2` | (-1, 1)² × [-π/2, π/2] | 605 / 269<br>(891 / 430) | 743 / 372<br>(1025 / 513) | 743 / 373<br>(1025 / 513) | 744 / 373<br>(1026 / 513) |
-| | All (log-uniform) | 1047 / 459<br>(1603 / 743) | 1164 / 584<br>(1711 / 856) | 1165 / 583<br>(1709 / 856) | 1167 / 584<br>(1711 / 856) |
-| `mathri_ellint_3_p0k_x4` | (-1, 1)² × [-π/2, π/2] | 973 / 239<br>(1514 / 373) | 1122 / 278<br>(1654 / 411) | 1122 / 278<br>(1654 / 411) | 1122 / 278<br>(1654 / 411) |
-| | All (log-uniform) | 2128 / 501<br>(3397 / 816) | 2249 / 560<br>(3519 / 877) | 2248 / 560<br>(3519 / 877) | 2249 / 560<br>(3516 / 877) |
-| `mathri_ellint_3_p0k_x8` | (-1, 1)² × [-π/2, π/2] | 1792 / 223<br>(2791 / 349) | 1951 / 243<br>(2945 / 368) | 1951 / 243<br>(2947 / 368) | 1951 / 243<br>(2948 / 368) |
-| | All (log-uniform) | 4564 / 564<br>(7293 / 906) | 4733 / 591<br>(7471 / 933) | 4735 / 591<br>(7472 / 933) | 4735 / 591<br>(7471 / 932) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ellint_3f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_3f.ryzen-9700x.svg" alt="ellint_3f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ellint_3f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_3f.apple-m4.svg" alt="ellint_3f on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ellint_3"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_3.ryzen-9700x.svg" alt="ellint_3 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ellint_3"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ellint_3.apple-m4.svg" alt="ellint_3 on Apple M4" width="49%"></a>
+</p>
 
 ## The promise
 

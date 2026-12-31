@@ -2,30 +2,17 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_erf_Z` | [-π/2, π/2] | 84.6 / 31.5 | 65.8 / 20.0 | 65.0 / 18.0 | 65.7 / 20.0 |
-| | All (log-uniform) | 46.4 / 28.7 | 43.0 / 26.0 | 42.6 / 25.3 | 43.1 / 25.8 |
-| `mathri_npdf_p0` | [-π/2, π/2] | 81.9 / 16.4<br>(81.9 / 16.4) | 158 / 161<br>(158 / 161) | 158 / 160<br>(158 / 161) | 158 / 160<br>(158 / 161) |
-| | All (log-uniform) | 22.4 / 17.4<br>(22.2 / 17.0) | 107 / 107<br>(108 / 107) | 107 / 107<br>(108 / 107) | 107 / 107<br>(108 / 107) |
-| `mathri_npdf_p0_x2` | [-π/2, π/2] | 82.8 / 12.5<br>(82.8 / 12.5) | 167 / 84.4<br>(167 / 84.4) | 167 / 85.5<br>(167 / 84.3) | 167 / 84.5<br>(167 / 84.3) |
-| | All (log-uniform) | 30.3 / 11.0<br>(30.3 / 10.9) | 112 / 56.3<br>(112 / 56.3) | 112 / 56.1<br>(112 / 56.3) | 112 / 56.3<br>(112 / 56.2) |
-| `mathri_npdf_p0_x4` | [-π/2, π/2] | 111 / 11.9<br>(111 / 11.9) | 204 / 48.9<br>(204 / 48.9) | 204 / 49.0<br>(204 / 49.0) | 204 / 49.0<br>(204 / 49.0) |
-| | All (log-uniform) | 49.6 / 5.2<br>(49.7 / 5.2) | 144 / 32.6<br>(144 / 32.6) | 144 / 32.6<br>(144 / 32.6) | 144 / 32.6<br>(144 / 32.6) |
-| `mathri_npdf_p0_x8` | [-π/2, π/2] | 129 / 11.0<br>(129 / 11.0) | 231 / 28.4<br>(231 / 28.4) | 231 / 28.4<br>(231 / 28.4) | 230 / 28.4<br>(231 / 28.4) |
-| | All (log-uniform) | 56.7 / 4.2<br>(56.6 / 4.1) | 156 / 18.3<br>(156 / 18.3) | 156 / 18.2<br>(156 / 18.3) | 156 / 18.2<br>(156 / 18.3) |
-| GSL `gsl_sf_erf_Z` | [-π/2, π/2] | 71.7 / 21.0 | 71.7 / 20.0 | 71.5 / 22.0 | 71.4 / 22.0 |
-| | All (log-uniform) | 49.7 / 28.5 | 49.3 / 28.0 | 49.2 / 28.9 | 49.2 / 28.9 |
-| `mathri_npdff_cr` | [-π/2, π/2] | 62.3 / 8.0<br>(62.2 / 8.1) | 62.2 / 8.1<br>(62.3 / 8.0) | 62.2 / 8.1<br>(62.3 / 8.0) | 62.2 / 8.1<br>(62.3 / 8.0) |
-| | All (log-uniform) | 23.0 / 18.7<br>(23.5 / 19.2) | 23.4 / 19.2<br>(22.8 / 18.7) | 23.4 / 19.2<br>(22.9 / 18.7) | 23.5 / 19.2<br>(23.1 / 18.7) |
-| `mathri_npdff_cr_x4` | [-π/2, π/2] | 74.2 / 8.1<br>(74.0 / 8.1) | 74.0 / 8.1<br>(74.2 / 8.1) | 74.1 / 8.1<br>(74.0 / 8.1) | 74.1 / 8.1<br>(74.2 / 8.1) |
-| | All (log-uniform) | 60.5 / 8.9<br>(60.7 / 8.8) | 60.7 / 8.8<br>(60.5 / 8.9) | 60.6 / 9.0<br>(60.5 / 8.8) | 60.7 / 8.8<br>(60.7 / 8.8) |
-| `mathri_npdff_cr_x8` | [-π/2, π/2] | 112 / 7.8<br>(112 / 7.8) | 113 / 7.8<br>(112 / 7.8) | 113 / 7.8<br>(112 / 7.8) | 113 / 7.8<br>(112 / 7.8) |
-| | All (log-uniform) | 107 / 8.7<br>(107 / 8.6) | 107 / 8.6<br>(107 / 8.7) | 107 / 8.6<br>(107 / 8.7) | 107 / 8.6<br>(107 / 8.7) |
-| `mathri_npdff_cr_x16` | [-π/2, π/2] | 148 / 7.6<br>(148 / 7.5) | 148 / 7.5<br>(148 / 7.5) | 149 / 7.5<br>(148 / 7.5) | 148 / 7.6<br>(148 / 7.5) |
-| | All (log-uniform) | 152 / 7.6<br>(153 / 7.7) | 153 / 7.4<br>(152 / 7.5) | 153 / 7.5<br>(152 / 7.8) | 153 / 7.9<br>(153 / 7.8) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#npdf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/npdf.ryzen-9700x.svg" alt="npdf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#npdf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/npdf.apple-m4.svg" alt="npdf on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#npdff"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/npdff.ryzen-9700x.svg" alt="npdff on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#npdff"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/npdff.apple-m4.svg" alt="npdff on Apple M4" width="49%"></a>
+</p>
 
 ## Accuracy
 

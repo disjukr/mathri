@@ -4,18 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_log_ndtr_p5` | [-π/2, π/2] | 234 / 96.4<br>(235 / 96.3) | 315 / 314<br>(315 / 314) | 315 / 314<br>(315 / 314) | 315 / 314<br>(315 / 314) |
-| | All (log-uniform) | 40.7 / 29.2<br>(40.9 / 29.2) | 129 / 131<br>(129 / 131) | 129 / 131<br>(129 / 131) | 129 / 131<br>(129 / 130) |
-| `mathri_log_ndtr_p5_x2` | [-π/2, π/2] | 400 / 151<br>(400 / 151) | 488 / 245<br>(487 / 245) | 488 / 245<br>(487 / 244) | 485 / 243<br>(487 / 244) |
-| | All (log-uniform) | 90.8 / 29.1<br>(90.5 / 28.9) | 176 / 88.5<br>(176 / 88.8) | 176 / 88.7<br>(175 / 87.8) | 170 / 85.8<br>(176 / 88.9) |
-| `mathri_log_ndtr_p5_x4` | [-π/2, π/2] | 821 / 186<br>(825 / 187) | 915 / 226<br>(917 / 227) | 916 / 227<br>(918 / 227) | 916 / 227<br>(918 / 227) |
-| | All (log-uniform) | 157 / 28.2<br>(157 / 28.2) | 245 / 58.8<br>(246 / 59.1) | 245 / 58.8<br>(247 / 59.1) | 245 / 58.7<br>(247 / 59.0) |
-| `mathri_log_ndtr_p5_x8` | [-π/2, π/2] | 1641 / 199<br>(1624 / 198) | 1745 / 217<br>(1740 / 216) | 1742 / 217<br>(1742 / 217) | 1745 / 217<br>(1739 / 216) |
-| | All (log-uniform) | 273 / 31.1<br>(269 / 30.7) | 374 / 45.9<br>(374 / 45.8) | 375 / 45.8<br>(374 / 45.9) | 374 / 45.8<br>(374 / 45.7) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#log_ndtr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/log_ndtr.ryzen-9700x.svg" alt="log_ndtr on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#log_ndtr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/log_ndtr.apple-m4.svg" alt="log_ndtr on Apple M4" width="49%"></a>
+</p>
 
 ## What it promises
 

@@ -6,46 +6,12 @@ every `x < 0` (`-∞` included) and NaN give NaN (invalid). No input overflows o
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| CORE-MATH `rsqrt` | (0, π/2] | 38.0 / 5.1 | 38.0 / 5.1 | 38.1 / 5.1 | 38.0 / 5.1 |
-| | All (log-uniform) | 38.1 / 5.2 | 38.1 / 5.1 | 38.1 / 5.1 | 38.1 / 5.2 |
-| Metallic `rsqrt` | (0, π/2] | 44.0 / 7.2 | 44.0 / 7.2 | 44.0 / 7.2 | 44.0 / 7.2 |
-| | All (log-uniform) | 44.0 / 7.2 | 44.0 / 7.2 | 44.0 / 7.2 | 44.0 / 7.2 |
-| pxfm `f_rsqrt` | (0, π/2] | 44.4 / 8.1 | 44.3 / 7.8 | 44.4 / 7.7 | 44.4 / 8.1 |
-| | All (log-uniform) | 44.4 / 6.6 | 44.0 / 6.7 | 44.4 / 6.7 | 44.1 / 6.6 |
-| `mathri_rsqrt_cr` | (0, π/2] | 32.5 / 4.8<br>(78.3 / 9.9) | 79.2 / 15.1<br>(87.7 / 11.6) | 79.2 / 15.2<br>(87.7 / 11.6) | 79.2 / 15.2<br>(87.7 / 11.6) |
-| | All (log-uniform) | 38.5 / 6.4<br>(78.3 / 10.0) | 81.1 / 16.4<br>(87.8 / 11.6) | 81.1 / 16.4<br>(87.8 / 11.6) | 81.1 / 16.4<br>(87.8 / 11.6) |
-| `mathri_rsqrt_cr_x2` | (0, π/2] | 40.4 / 4.7<br>(58.8 / 8.1) | 134 / 24.5<br>(61.0 / 7.3) | 134 / 24.5<br>(61.0 / 7.3) | 134 / 24.5<br>(61.0 / 7.3) |
-| | All (log-uniform) | 53.9 / 8.8<br>(58.9 / 8.2) | 136 / 26.2<br>(61.2 / 7.4) | 136 / 26.2<br>(61.2 / 7.4) | 136 / 26.2<br>(61.2 / 7.4) |
-| `mathri_rsqrt_cr_x4` | (0, π/2] | 62.2 / 4.4<br>(85.1 / 7.7) | 164 / 22.0<br>(101 / 8.8) | 164 / 22.0<br>(101 / 8.8) | 164 / 22.0<br>(101 / 8.8) |
-| | All (log-uniform) | 90.7 / 9.1<br>(84.9 / 7.8) | 168 / 25.2<br>(101 / 8.9) | 168 / 25.2<br>(101 / 8.9) | 168 / 25.2<br>(101 / 8.9) |
-| `mathri_rsqrt_cr_x8` | (0, π/2] | 71.2 / 4.0<br>(93.1 / 7.1) | 198 / 20.1<br>(109 / 8.1) | 198 / 20.1<br>(109 / 8.2) | 198 / 20.1<br>(108 / 8.2) |
-| | All (log-uniform) | 121 / 9.7<br>(93.5 / 7.1) | 230 / 25.6<br>(110 / 8.3) | 230 / 25.6<br>(110 / 8.3) | 230 / 25.5<br>(110 / 8.3) |
-| `mathri_rsqrt_p2` | (0, π/2] | 35.0 / 4.0<br>(35.0 / 4.0) | 28.0 / 5.0<br>(28.1 / 5.0) | 28.0 / 5.0<br>(28.0 / 5.0) | 28.0 / 5.0<br>(28.0 / 5.0) |
-| | All (log-uniform) | 36.7 / 5.8<br>(36.7 / 5.8) | 28.0 / 5.0<br>(28.0 / 5.0) | 28.0 / 5.0<br>(28.0 / 5.0) | 28.2 / 5.0<br>(28.0 / 5.0) |
-| `mathri_rsqrt_p2_x2` | (0, π/2] | 29.0 / 2.3<br>(29.1 / 2.3) | 30.0 / 3.0<br>(30.0 / 3.0) | 30.0 / 3.0<br>(30.0 / 3.0) | 30.0 / 3.0<br>(30.0 / 3.0) |
-| | All (log-uniform) | 36.8 / 6.2<br>(36.8 / 6.2) | 30.0 / 3.0<br>(30.0 / 3.0) | 30.0 / 3.0<br>(30.0 / 3.0) | 30.0 / 3.0<br>(30.0 / 3.0) |
-| `mathri_rsqrt_p2_x4` | (0, π/2] | 51.9 / 2.3<br>(52.1 / 2.3) | 58.4 / 3.4<br>(58.5 / 3.4) | 58.6 / 3.4<br>(58.3 / 3.4) | 58.5 / 3.4<br>(58.2 / 3.4) |
-| | All (log-uniform) | 69.2 / 6.3<br>(69.1 / 6.3) | 58.3 / 3.4<br>(58.6 / 3.4) | 58.6 / 3.4<br>(58.6 / 3.4) | 58.5 / 3.4<br>(58.3 / 3.4) |
-| `mathri_rsqrt_p2_x8` | (0, π/2] | 53.7 / 2.1<br>(53.5 / 2.0) | 60.0 / 3.1<br>(59.9 / 3.1) | 60.4 / 3.1<br>(60.1 / 3.1) | 59.9 / 3.1<br>(60.3 / 3.1) |
-| | All (log-uniform) | 89.1 / 7.2<br>(88.9 / 7.1) | 60.0 / 3.1<br>(60.2 / 3.1) | 60.4 / 3.1<br>(60.4 / 3.1) | 60.2 / 3.1<br>(59.9 / 3.1) |
-| `mathri_rsqrt_p2_div_x2` | (0, π/2] | 28.1 / 2.5<br>(28.0 / 2.5) | 28.0 / 3.0<br>(28.0 / 3.0) | 28.0 / 3.0<br>(28.0 / 3.0) | 28.0 / 3.0<br>(28.0 / 3.0) |
-| | All (log-uniform) | 28.0 / 2.5<br>(28.0 / 2.5) | 28.0 / 3.0<br>(28.0 / 3.0) | 28.0 / 3.0<br>(28.0 / 3.0) | 28.0 / 3.0<br>(28.0 / 3.0) |
-| `mathri_rsqrt_p2_div_x4` | (0, π/2] | 49.7 / 2.0<br>(50.1 / 2.0) | 58.8 / 3.4<br>(58.6 / 3.4) | 58.8 / 3.4<br>(58.6 / 3.4) | 58.7 / 3.4<br>(58.5 / 3.4) |
-| | All (log-uniform) | 49.7 / 2.0<br>(50.1 / 2.0) | 58.7 / 3.4<br>(58.7 / 3.4) | 58.4 / 3.4<br>(58.7 / 3.4) | 58.5 / 3.4<br>(58.2 / 3.4) |
-| `mathri_rsqrt_p2_div_x8` | (0, π/2] | 50.0 / 2.2<br>(50.0 / 2.2) | 59.3 / 3.2<br>(59.3 / 3.2) | 59.1 / 3.2<br>(59.0 / 3.1) | 59.3 / 3.2<br>(59.1 / 3.2) |
-| | All (log-uniform) | 49.9 / 2.2<br>(49.9 / 2.2) | 59.3 / 3.2<br>(59.1 / 3.2) | 59.3 / 3.2<br>(59.3 / 3.1) | 59.3 / 3.2<br>(59.0 / 3.2) |
-| `mathri_rsqrt_in` | (0, π/2] | 61.0 / 7.6<br>(80.0 / 11.9) | 72.6 / 13.7<br>(87.6 / 13.9) | 72.6 / 13.6<br>(87.7 / 13.9) | 72.6 / 13.7<br>(87.7 / 13.9) |
-| | All (log-uniform) | 61.1 / 7.7<br>(79.9 / 12.0) | 72.6 / 13.7<br>(87.7 / 14.0) | 72.6 / 13.7<br>(87.7 / 13.9) | 72.6 / 13.7<br>(87.7 / 13.9) |
-| `mathri_rsqrt_in_x2` | (0, π/2] | 42.7 / 6.0<br>(56.9 / 8.9) | 134 / 24.6<br>(71.7 / 10.8) | 134 / 24.1<br>(71.8 / 10.9) | 134 / 24.2<br>(71.8 / 10.8) |
-| | All (log-uniform) | 42.8 / 6.0<br>(57.0 / 8.9) | 134 / 24.2<br>(71.8 / 10.9) | 134 / 24.1<br>(71.9 / 10.9) | 134 / 24.2<br>(71.9 / 10.9) |
-| `mathri_rsqrt_in_x4` | (0, π/2] | 67.5 / 6.7<br>(84.5 / 9.4) | 169 / 22.6<br>(106 / 11.7) | 169 / 22.6<br>(106 / 11.7) | 169 / 22.6<br>(104 / 11.7) |
-| | All (log-uniform) | 67.5 / 6.7<br>(84.5 / 9.4) | 169 / 22.6<br>(105 / 11.8) | 169 / 22.6<br>(105 / 11.8) | 169 / 22.6<br>(105 / 11.8) |
-| `mathri_rsqrt_in_x8` | (0, π/2] | 78.0 / 6.3<br>(94.3 / 8.1) | 189 / 18.1<br>(118 / 10.3) | 189 / 18.1<br>(119 / 10.3) | 189 / 18.1<br>(118 / 10.4) |
-| | All (log-uniform) | 78.6 / 6.4<br>(94.5 / 8.2) | 189 / 18.1<br>(119 / 10.4) | 189 / 18.1<br>(118 / 10.4) | 189 / 18.1<br>(119 / 10.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#rsqrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rsqrt.ryzen-9700x.svg" alt="rsqrt on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#rsqrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/rsqrt.apple-m4.svg" alt="rsqrt on Apple M4" width="49%"></a>
+</p>
 
 ### On a cloud x86 machine
 
@@ -89,6 +55,12 @@ The FMA-free `_cr` and `_in` beside the integer program they ran before, as abov
 | `mathri_rsqrt_in_x4` | the integer program | 90.5 / 21.9 → 34.2 / 8.31 | 90.4 / 21.8 → 23.9 / 4.01 |
 
 With `-march=x86-64` (SSE2) the ratios are nearly the same, and so are they on `x` log-uniform over every finite positive binary64: the scalar `_in` gains nothing, `_x2` takes less than half the time.
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `rsqrt`: none
 
 ## `mathri_rsqrt_cr` with FMA
 

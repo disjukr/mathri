@@ -2,20 +2,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_lncosh` | [-π/2, π/2] | 131 / 34.2 | 131 / 34.4 | 131 / 34.2 | 131 / 34.3 |
-| | All (log-uniform) | 70.0 / 30.7 | 69.8 / 30.1 | 70.1 / 30.4 | 70.0 / 30.0 |
-| `mathri_logcoshf_p0` | [-π/2, π/2] | 132 / 37.6<br>(132 / 37.3) | 145 / 37.8<br>(144 / 37.8) | 145 / 37.8<br>(144 / 37.8) | 145 / 37.8<br>(144 / 37.8) |
-| | All (log-uniform) | 50.7 / 19.9<br>(50.7 / 20.0) | 67.6 / 36.7<br>(67.6 / 36.7) | 67.6 / 36.7<br>(67.6 / 36.7) | 67.6 / 36.7<br>(67.6 / 36.8) |
-| `mathri_logcoshf_p0_x4` | [-π/2, π/2] | 180 / 28.5<br>(180 / 28.6) | 191 / 32.3<br>(194 / 33.0) | 191 / 32.2<br>(194 / 33.1) | 191 / 32.3<br>(194 / 33.1) |
-| | All (log-uniform) | 84.4 / 9.8<br>(84.3 / 9.8) | 111 / 18.4<br>(112 / 18.7) | 111 / 18.4<br>(112 / 18.6) | 111 / 18.4<br>(112 / 18.7) |
-| `mathri_logcoshf_p0_x8` | [-π/2, π/2] | 268 / 25.4<br>(267 / 25.2) | 295 / 28.4<br>(295 / 28.4) | 295 / 28.4<br>(295 / 28.5) | 295 / 28.3<br>(295 / 28.3) |
-| | All (log-uniform) | 147 / 11.4<br>(147 / 11.4) | 194 / 17.4<br>(194 / 17.4) | 194 / 17.4<br>(194 / 17.4) | 194 / 17.3<br>(194 / 17.4) |
-| `mathri_logcoshf_p0_x16` | [-π/2, π/2] | 405 / 23.1<br>(405 / 23.2) | 448 / 25.7<br>(447 / 25.7) | 448 / 25.7<br>(447 / 25.7) | 448 / 25.7<br>(447 / 25.7) |
-| | All (log-uniform) | 265 / 14.2<br>(266 / 14.2) | 336 / 18.4<br>(336 / 18.5) | 335 / 18.6<br>(336 / 18.5) | 337 / 18.5<br>(337 / 18.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#logcoshf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/logcoshf.ryzen-9700x.svg" alt="logcoshf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#logcoshf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/logcoshf.apple-m4.svg" alt="logcoshf on Apple M4" width="49%"></a>
+</p>
 
 ## Accuracy
 

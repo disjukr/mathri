@@ -10,18 +10,12 @@ beyond binary64, and `_cr` and `_in` a search of the inputs hardest to round.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_gelu_p5` | [-π/2, π/2] | 111 / 37.0<br>(110 / 36.9) | 192 / 191<br>(192 / 191) | 192 / 191<br>(192 / 191) | 192 / 191<br>(192 / 191) |
-| | All (log-uniform) | 27.5 / 19.0<br>(27.5 / 18.9) | 111 / 112<br>(111 / 112) | 111 / 112<br>(111 / 112) | 111 / 112<br>(111 / 112) |
-| `mathri_gelu_p5_x2` | [-π/2, π/2] | 145 / 38.0<br>(145 / 38.0) | 236 / 120<br>(236 / 120) | 236 / 120<br>(237 / 120) | 236 / 120<br>(237 / 120) |
-| | All (log-uniform) | 31.5 / 9.1<br>(31.2 / 9.4) | 114 / 57.7<br>(114 / 57.6) | 114 / 57.6<br>(115 / 57.6) | 114 / 57.8<br>(114 / 57.7) |
-| `mathri_gelu_p5_x4` | [-π/2, π/2] | 239 / 45.4<br>(239 / 45.3) | 338 / 82.2<br>(339 / 82.2) | 339 / 82.2<br>(338 / 82.0) | 339 / 82.2<br>(339 / 82.2) |
-| | All (log-uniform) | 64.5 / 7.7<br>(64.6 / 7.7) | 154 / 35.4<br>(154 / 35.4) | 154 / 35.3<br>(154 / 35.3) | 154 / 35.3<br>(154 / 35.3) |
-| `mathri_gelu_p5_x8` | [-π/2, π/2] | 431 / 48.5<br>(436 / 49.1) | 536 / 66.1<br>(544 / 67.0) | 536 / 66.3<br>(543 / 66.9) | 536 / 66.1<br>(542 / 66.9) |
-| | All (log-uniform) | 94.0 / 8.7<br>(94.0 / 8.7) | 195 / 23.5<br>(196 / 23.5) | 195 / 23.5<br>(196 / 23.5) | 195 / 23.5<br>(199 / 23.9) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#gelu"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gelu.ryzen-9700x.svg" alt="gelu on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#gelu"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/gelu.apple-m4.svg" alt="gelu on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

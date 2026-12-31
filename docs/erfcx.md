@@ -4,22 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_erfcx` | [-π/2, π/2] | 112 / 42.1 | 112 / 41.5 | 112 / 41.4 | 112 / 41.4 |
-| | All (log-uniform) | 67.4 / 31.2 | 66.9 / 31.0 | 66.9 / 31.0 | 66.9 / 30.9 |
-| pxfm `f_erfcx` | [-π/2, π/2] | 139 / 84.1 | 139 / 84.0 | 139 / 84.1 | 139 / 84.0 |
-| | All (log-uniform) | 58.0 / 35.6 | 57.5 / 35.9 | 58.1 / 36.0 | 57.8 / 36.0 |
-| `mathri_erfcx_p3` | [-π/2, π/2] | 130 / 51.0<br>(101 / 31.1) | 101 / 31.6<br>(100 / 31.3) | 101 / 31.5<br>(101 / 31.3) | 101 / 31.6<br>(101 / 31.2) |
-| | All (log-uniform) | 29.4 / 24.8<br>(28.7 / 23.9) | 29.7 / 24.6<br>(30.1 / 25.4) | 29.7 / 24.7<br>(30.0 / 25.6) | 29.6 / 24.7<br>(30.0 / 25.5) |
-| `mathri_erfcx_p3_x2` | [-π/2, π/2] | 229 / 74.7<br>(159 / 44.0) | 160 / 44.2<br>(161 / 44.9) | 160 / 44.2<br>(161 / 44.9) | 160 / 44.2<br>(161 / 44.7) |
-| | All (log-uniform) | 54.8 / 20.3<br>(48.1 / 19.3) | 47.9 / 21.5<br>(47.8 / 21.9) | 47.6 / 21.6<br>(48.0 / 21.8) | 47.3 / 21.6<br>(48.0 / 21.7) |
-| `mathri_erfcx_p3_x4` | [-π/2, π/2] | 412 / 86.5<br>(244 / 46.4) | 261 / 47.7<br>(262 / 47.7) | 261 / 47.7<br>(262 / 47.7) | 261 / 47.7<br>(262 / 47.8) |
-| | All (log-uniform) | 92.0 / 15.6<br>(89.7 / 14.5) | 105 / 16.6<br>(104 / 16.8) | 105 / 16.7<br>(104 / 16.7) | 105 / 16.6<br>(104 / 16.7) |
-| `mathri_erfcx_p3_x8` | [-π/2, π/2] | 784 / 93.0<br>(409 / 46.7) | 426 / 47.3<br>(436 / 48.4) | 426 / 47.4<br>(435 / 48.3) | 426 / 47.3<br>(436 / 48.4) |
-| | All (log-uniform) | 149 / 15.1<br>(113 / 11.2) | 126 / 12.7<br>(128 / 13.1) | 126 / 12.7<br>(128 / 13.1) | 126 / 12.7<br>(128 / 13.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#erfcx"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfcx.ryzen-9700x.svg" alt="erfcx on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#erfcx"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/erfcx.apple-m4.svg" alt="erfcx on Apple M4" width="49%"></a>
+</p>
 
 ## What it promises
 

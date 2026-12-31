@@ -2,78 +2,18 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `sinf` | [-π/2, π/2] | 45.7 / 17.1 | 45.6 / 17.1 | 45.5 / 17.1 | 45.5 / 17.1 |
-| | All (log-uniform) | 44.2 / 19.8 | 44.2 / 19.8 | 44.3 / 19.8 | 44.2 / 19.8 |
-| glibc `sinf` | [-π/2, π/2] | 46.6 / 17.6 | 46.2 / 17.6 | 46.3 / 17.6 | 46.4 / 17.5 |
-| | All (log-uniform) | 44.5 / 28.0 | 44.5 / 28.1 | 44.5 / 28.1 | 44.4 / 28.0 |
-| musl `sinf` | [-π/2, π/2] | 48.5 / 24.9 | 48.5 / 25.0 | 48.6 / 24.9 | 48.5 / 25.0 |
-| | All (log-uniform) | 143 / 109 | 146 / 111 | 145 / 111 | 146 / 111 |
-| LLVM-libc `sinf` | [-π/2, π/2] | 50.2 / 13.5 | 50.4 / 13.4 | 50.4 / 13.4 | 50.4 / 13.4 |
-| | All (log-uniform) | 59.2 / 28.1 | 58.9 / 28.1 | 59.0 / 28.2 | 59.0 / 28.1 |
-| CORE-MATH `sinf` | [-π/2, π/2] | 42.4 / 7.4 | 42.1 / 7.4 | 42.1 / 7.4 | 42.1 / 7.4 |
-| | All (log-uniform) | 50.6 / 26.8 | 50.5 / 26.7 | 50.6 / 26.8 | 50.6 / 26.8 |
-| Cephes `sinf` | [-π/2, π/2] | 78.9 / 28.6 | 78.4 / 27.8 | 78.4 / 27.8 | 78.4 / 27.8 |
-| | All (log-uniform) | 56.9 / 23.0 | 56.4 / 22.8 | 56.9 / 22.8 | 56.9 / 22.6 |
-| Metallic `sinf` | [-π/2, π/2] | 60.8 / 16.0 | 61.5 / 15.0 | 61.1 / 15.0 | 61.5 / 15.0 |
-| | All (log-uniform) | 69.1 / 29.2 | 69.2 / 28.9 | 69.3 / 28.7 | 69.2 / 28.8 |
-| pxfm `f_sinf` | [-π/2, π/2] | 46.2 / 10.1 | 46.2 / 10.1 | 46.1 / 10.1 | 46.1 / 10.1 |
-| | All (log-uniform) | 47.0 / 21.2 | 47.1 / 21.1 | 47.0 / 21.1 | 46.8 / 21.2 |
-| `mathri_sinf_cr` | [-π/2, π/2] | 36.5 / 5.5<br>(45.1 / 7.3) | 68.4 / 13.0<br>(67.8 / 10.0) | 68.3 / 13.0<br>(67.8 / 10.0) | 68.4 / 13.0<br>(67.8 / 10.0) |
-| | All (log-uniform) | 54.6 / 24.0<br>(57.1 / 22.6) | 65.7 / 24.5<br>(66.4 / 22.2) | 66.0 / 24.5<br>(66.3 / 22.2) | 66.0 / 24.4<br>(66.4 / 22.2) |
-| `mathri_sinf_cr_x4` | [-π/2, π/2] | 63.1 / 5.9<br>(63.0 / 5.9) | 77.7 / 8.2<br>(78.0 / 8.2) | 77.7 / 8.2<br>(78.0 / 8.3) | 77.7 / 8.2<br>(78.1 / 8.2) |
-| | All (log-uniform) | 118 / 15.9<br>(118 / 16.0) | 140 / 20.7<br>(140 / 20.6) | 139 / 20.7<br>(139 / 20.6) | 140 / 20.6<br>(140 / 20.6) |
-| `mathri_sinf_cr_x8` | [-π/2, π/2] | 88.8 / 5.4<br>(88.9 / 5.4) | 124 / 8.0<br>(124 / 8.1) | 124 / 8.0<br>(124 / 8.1) | 124 / 8.0<br>(124 / 8.0) |
-| | All (log-uniform) | 168 / 14.8<br>(169 / 14.8) | 204 / 19.4<br>(204 / 19.4) | 203 / 19.4<br>(203 / 19.4) | 204 / 19.4<br>(204 / 19.3) |
-| `mathri_sinf_cr_x16` | [-π/2, π/2] | 118 / 5.3<br>(118 / 5.3) | 154 / 7.7<br>(154 / 7.7) | 154 / 7.6<br>(154 / 7.7) | 154 / 7.6<br>(154 / 7.6) |
-| | All (log-uniform) | 244 / 13.1<br>(245 / 13.1) | 330 / 18.9<br>(328 / 18.8) | 330 / 18.9<br>(327 / 18.8) | 329 / 18.9<br>(327 / 18.8) |
-| `mathri_sinf_p0` | [-π/2, π/2] | 42.0 / 9.4<br>(75.0 / 10.5) | 65.7 / 11.0<br>(87.6 / 12.2) | 65.7 / 11.0<br>(87.5 / 12.2) | 65.7 / 11.0<br>(87.6 / 12.2) |
-| | All (log-uniform) | 57.9 / 21.4<br>(69.6 / 23.9) | 63.6 / 24.5<br>(74.9 / 24.8) | 63.6 / 24.8<br>(75.0 / 24.5) | 63.7 / 24.8<br>(75.0 / 24.6) |
-| `mathri_sinf_p0_x4` | [-π/2, π/2] | 47.8 / 3.4<br>(79.2 / 8.4) | 76.9 / 8.2<br>(93.0 / 11.0) | 77.0 / 8.2<br>(93.1 / 11.0) | 77.0 / 8.2<br>(93.0 / 11.0) |
-| | All (log-uniform) | 131 / 13.5<br>(127 / 18.5) | 130 / 18.6<br>(140 / 21.0) | 130 / 18.6<br>(139 / 21.0) | 130 / 18.6<br>(139 / 21.0) |
-| `mathri_sinf_p0_x8` | [-π/2, π/2] | 73.0 / 3.4<br>(114 / 7.8) | 120 / 8.1<br>(130 / 10.2) | 120 / 8.2<br>(131 / 10.1) | 120 / 8.1<br>(131 / 10.1) |
-| | All (log-uniform) | 173 / 12.9<br>(199 / 18.5) | 209 / 18.6<br>(215 / 20.5) | 209 / 18.5<br>(215 / 20.5) | 210 / 18.5<br>(215 / 20.5) |
-| `mathri_sinf_p0_x16` | [-π/2, π/2] | 84.3 / 3.2<br>(145 / 7.2) | 155 / 7.7<br>(181 / 9.2) | 155 / 7.7<br>(180 / 9.2) | 155 / 7.7<br>(180 / 9.2) |
-| | All (log-uniform) | 229 / 11.7<br>(301 / 16.9) | 325 / 17.8<br>(335 / 18.9) | 325 / 17.6<br>(335 / 18.9) | 325 / 17.8<br>(335 / 18.9) |
-| `mathri_sinf_p0_row` | [-π/2, π/2] | —<br>(39.9 / 5.1) | —<br>(68.5 / 11.0) | —<br>(68.5 / 11.0) | —<br>(68.5 / 11.0) |
-| | All (log-uniform) | —<br>(52.3 / 22.7) | —<br>(65.4 / 25.0) | —<br>(65.4 / 25.2) | —<br>(65.5 / 25.4) |
-| `mathri_sinf_p0_scalar` | [-π/2, π/2] | 34.6 / 4.0<br>(45.4 / 7.0) | 65.7 / 11.0<br>(68.5 / 11.0) | 65.7 / 11.0<br>(68.5 / 11.0) | 65.7 / 11.0<br>(68.5 / 11.0) |
-| | All (log-uniform) | 51.6 / 22.7<br>(56.7 / 22.7) | 63.8 / 24.4<br>(65.5 / 24.9) | 63.6 / 24.8<br>(65.6 / 25.3) | 63.6 / 24.8<br>(65.5 / 25.4) |
-| `mathri_sinf_p0_scalar_x4` | [-π/2, π/2] | 50.4 / 3.0<br>(57.9 / 4.8) | 76.9 / 8.2<br>(78.7 / 8.9) | 77.1 / 8.2<br>(78.7 / 8.9) | 77.1 / 8.2<br>(78.6 / 8.9) |
-| | All (log-uniform) | 114 / 14.6<br>(112 / 14.6) | 130 / 18.6<br>(132 / 19.3) | 130 / 18.6<br>(133 / 19.3) | 130 / 18.6<br>(133 / 19.3) |
-| `mathri_sinf_p0_scalar_x8` | [-π/2, π/2] | 76.3 / 3.9<br>(83.2 / 4.7) | 120 / 8.3<br>(123 / 8.7) | 120 / 8.3<br>(123 / 8.7) | 120 / 8.3<br>(123 / 8.7) |
-| | All (log-uniform) | 163 / 12.7<br>(159 / 13.4) | 209 / 18.7<br>(209 / 19.3) | 208 / 18.7<br>(209 / 19.3) | 208 / 18.8<br>(210 / 19.3) |
-| `mathri_sinf_p0_scalar_x16` | [-π/2, π/2] | 83.4 / 4.4<br>(103 / 4.5) | 155 / 7.7<br>(165 / 8.5) | 156 / 7.8<br>(165 / 8.5) | 156 / 7.7<br>(165 / 8.5) |
-| | All (log-uniform) | 244 / 12.7<br>(230 / 12.3) | 325 / 17.9<br>(335 / 18.3) | 325 / 18.0<br>(335 / 18.3) | 325 / 17.9<br>(335 / 18.3) |
-| `mathri_sinf_p3` | [-π/2, π/2] | 39.4 / 5.0<br>(48.4 / 6.1) | 65.7 / 11.0<br>(68.5 / 11.0) | 65.7 / 11.0<br>(68.5 / 11.0) | 65.7 / 11.0<br>(68.5 / 11.0) |
-| | All (log-uniform) | 60.5 / 17.1<br>(56.1 / 22.7) | 63.6 / 24.5<br>(65.5 / 25.0) | 63.6 / 24.8<br>(65.5 / 25.1) | 63.5 / 24.6<br>(65.4 / 24.9) |
-| `mathri_sinf_p3_x4` | [-π/2, π/2] | 40.2 / 1.6<br>(51.4 / 2.4) | 77.0 / 8.2<br>(78.6 / 8.9) | 76.9 / 8.2<br>(78.7 / 8.9) | 77.1 / 8.2<br>(78.5 / 8.9) |
-| | All (log-uniform) | 89.8 / 7.0<br>(118 / 15.8) | 130 / 18.6<br>(132 / 19.3) | 130 / 18.6<br>(132 / 19.3) | 130 / 18.6<br>(132 / 19.3) |
-| `mathri_sinf_p3_x8` | [-π/2, π/2] | 63.8 / 1.6<br>(76.0 / 2.6) | 120 / 8.1<br>(124 / 8.7) | 120 / 8.1<br>(124 / 8.7) | 120 / 8.1<br>(124 / 8.7) |
-| | All (log-uniform) | 121 / 6.7<br>(184 / 15.1) | 209 / 18.5<br>(208 / 19.4) | 209 / 18.4<br>(208 / 19.4) | 209 / 18.4<br>(208 / 19.4) |
-| `mathri_sinf_p3_x16` | [-π/2, π/2] | 67.8 / 1.7<br>(85.5 / 2.4) | 155 / 7.7<br>(165 / 8.0) | 156 / 7.7<br>(165 / 8.0) | 156 / 7.7<br>(165 / 8.0) |
-| | All (log-uniform) | 149 / 6.1<br>(274 / 14.7) | 325 / 17.8<br>(336 / 18.2) | 325 / 17.8<br>(336 / 18.1) | 325 / 17.8<br>(336 / 18.1) |
-| `mathri_sinf_p3_scalar` | [-π/2, π/2] | 34.5 / 4.0<br>(—) | 65.7 / 11.0<br>(—) | 65.7 / 11.0<br>(—) | 65.7 / 11.0<br>(—) |
-| | All (log-uniform) | 51.5 / 22.7<br>(—) | 63.7 / 24.7<br>(—) | 63.6 / 24.8<br>(—) | 63.7 / 24.9<br>(—) |
-| `mathri_sinf_p12_x4` | [-π/2, π/2] | 34.4 / 1.4<br>(—) | 77.0 / 8.2<br>(—) | 77.0 / 8.2<br>(—) | 77.0 / 8.2<br>(—) |
-| | All (log-uniform) | 85.3 / 6.6<br>(—) | 130 / 18.6<br>(—) | 130 / 18.6<br>(—) | 130 / 18.6<br>(—) |
-| `mathri_sinf_p12_x8` | [-π/2, π/2] | 57.5 / 1.4<br>(—) | 120 / 8.1<br>(—) | 120 / 8.1<br>(—) | 120 / 8.1<br>(—) |
-| | All (log-uniform) | 112 / 6.0<br>(—) | 209 / 18.6<br>(—) | 209 / 18.5<br>(—) | 209 / 18.5<br>(—) |
-| `mathri_sinf_p12_x16` | [-π/2, π/2] | 60.1 / 1.4<br>(—) | 155 / 7.7<br>(—) | 155 / 7.7<br>(—) | 155 / 7.7<br>(—) |
-| | All (log-uniform) | 135 / 5.5<br>(—) | 325 / 17.8<br>(—) | 325 / 17.8<br>(—) | 325 / 17.9<br>(—) |
-| `mathri_sinf_p12_scalar` | [-π/2, π/2] | 33.5 / 5.0<br>(—) | 66.3 / 11.0<br>(—) | 66.3 / 11.0<br>(—) | 66.3 / 11.0<br>(—) |
-| | All (log-uniform) | 51.7 / 22.7<br>(—) | 63.7 / 24.4<br>(—) | 63.6 / 24.5<br>(—) | 63.6 / 24.6<br>(—) |
-| `mathri_sinf_in` | [-π/2, π/2] | 66.9 / 10.3<br>(66.9 / 10.2) | 83.5 / 11.6<br>(83.5 / 11.5) | 83.5 / 11.5<br>(83.5 / 11.5) | 83.4 / 11.5<br>(83.5 / 11.5) |
-| | All (log-uniform) | 68.6 / 23.8<br>(68.6 / 23.8) | 72.7 / 23.1<br>(72.8 / 23.2) | 72.7 / 23.1<br>(72.7 / 23.1) | 72.8 / 23.1<br>(72.7 / 23.1) |
-| `mathri_sinf_in_x4` | [-π/2, π/2] | 77.9 / 8.8<br>(77.0 / 8.8) | 87.1 / 9.9<br>(87.2 / 9.9) | 87.1 / 9.9<br>(87.2 / 9.9) | 87.1 / 9.9<br>(87.2 / 9.9) |
-| | All (log-uniform) | 133 / 19.6<br>(132 / 19.6) | 148 / 22.0<br>(149 / 22.0) | 149 / 22.1<br>(149 / 22.0) | 149 / 22.1<br>(149 / 22.0) |
-| `mathri_sinf_in_x8` | [-π/2, π/2] | 108 / 8.4<br>(108 / 8.4) | 141 / 9.4<br>(141 / 9.4) | 141 / 9.4<br>(141 / 9.4) | 141 / 9.4<br>(141 / 9.4) |
-| | All (log-uniform) | 191 / 18.6<br>(191 / 18.6) | 219 / 20.8<br>(220 / 20.8) | 220 / 20.8<br>(220 / 20.8) | 220 / 20.7<br>(220 / 20.8) |
-| `mathri_sinf_in_x16` | [-π/2, π/2] | 148 / 8.1<br>(148 / 8.1) | 173 / 9.0<br>(174 / 9.1) | 174 / 9.0<br>(173 / 9.1) | 174 / 9.1<br>(173 / 9.1) |
-| | All (log-uniform) | 290 / 17.0<br>(292 / 17.0) | 346 / 20.1<br>(346 / 20.0) | 346 / 20.1<br>(346 / 20.1) | 346 / 20.0<br>(346 / 20.0) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#sinf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinf.ryzen-9700x.svg" alt="sinf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#sinf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/sinf.apple-m4.svg" alt="sinf on Apple M4" width="49%"></a>
+</p>
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `sinf`: [`sinf_tmd`](../Mathri/Sin/F32/CR/TMD.lean#L95), [`sinf_cell`](../Mathri/Sin/F32/CR/CellPoly/TMD.lean#L320); proved by [`MathriTMD`](../MathriTMD.lean)
 
 ## Programs
 
@@ -124,7 +64,7 @@ With FMA, the scalar `mathri_sinf_p0`, `p3` and `p12` run one shell on the same 
 
 No axiom is used. Elsewhere, by a call that is not cold, they run the program of `mathri_sinf_cr` without FMA and without its hard cases (`Mathri.NoFma.sinfP0`), also faithful. Over all 2<sup>32</sup> inputs the largest error is 0.858 ulp for `p0` and `p3`, and 1323 ulp for `p12`. The SPMD versions keep the binary32 programs of [Programs](#programs): a row would be four gathers. Outside round-to-nearest all three return `mathri_sinf_p0_any` (theorems `Mathri.Registry.sinf_p0_scalar_any` and so on).
 
-On a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O3 -march=native`), in ticks of the time stamp counter, latency / throughput, `|x| ≤ π/2`, the former scalar program (for `p0` that of `cr`) and the new one, the minimum of 60 rounds in one process (the M4 cells above are those of the former programs):
+On a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O3 -march=native`), in ticks of the time stamp counter, latency / throughput, `|x| ≤ π/2`, the former scalar program (for `p0` that of `cr`) and the new one, the minimum of 60 rounds in one process (the M4 timings above are those of the former programs):
 
 | Function | before | now |
 |---|---|---|
@@ -134,9 +74,9 @@ On a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O
 
 ## Without FMA
 
-The former program of `mathri_sinf_cr` uses no FMA. Without its hard cases it is faithful with no axiom, because every binary32 value is at least 2<sup>-29</sup> from the nonzero multiples of π (`Mathri/Sin/F32/NoFma.lean`). Without FMA, `mathri_sinf_cr` keeps its own program, and the scalar `p0` and `p3` run that program without its hard cases (`mathri_sinf_p0_scalar`, `Mathri.NoFma.sinfP0`), faithful with no axiom and as fast there: the `p0` rung of the FMA-free ladder runs it in scalar code and the program below in the x4, x8 and x16 versions (`rungAt` in `Mathri.Registry.sinf`). The timings without FMA in parentheses in the table of [Timings](#timings) are those of the scalar program.
+The former program of `mathri_sinf_cr` uses no FMA. Without its hard cases it is faithful with no axiom, because every binary32 value is at least 2<sup>-29</sup> from the nonzero multiples of π (`Mathri/Sin/F32/NoFma.lean`). Without FMA, `mathri_sinf_cr` keeps its own program, and the scalar `p0` and `p3` run that program without its hard cases (`mathri_sinf_p0_scalar`, `Mathri.NoFma.sinfP0`), faithful with no axiom and as fast there: the `p0` rung of the FMA-free ladder runs it in scalar code and the program below in the x4, x8 and x16 versions (`rungAt` in `Mathri.Registry.sinf`). The timings without FMA that the graphs of [Timings](#timings) link to are those of the scalar program.
 
-Below 2<sup>20</sup>, from 2<sup>-12</sup> up, the scalar `p0` and `p3` now run [the cubic of the rows](#the-scalar-pn) in products and sums instead (`mathri_sinf_p0_row`, [`Mathri/Sin/F32/P0/GenRow.lean`](../Mathri/Sin/F32/P0/GenRow.lean)), and that program only elsewhere. The reduction splits 1/π into parts of 28, 29 and 53 bits, so that the first two products with a binary32 are exact ([`NoFma/Red20.lean`](../Mathri/Sin/F32/NoFma/Red20.lean)), and keeps the same bound as with FMA. It is faithful with no axiom, at most 0.858 ulp over all inputs. On the machine of [the scalar `pN`](#the-scalar-pn), before and now: 29.5 / 7.74 → 27.8 / 5.84 for `|x| ≤ π/2` (the same up to 2<sup>20</sup>) and 33.3 / 18.01 → 32.2 / 17.57 on uniform exponents. The x4, x8 and x16 versions of `p0` keep the former program, as do the M4 cells in parentheses above.
+Below 2<sup>20</sup>, from 2<sup>-12</sup> up, the scalar `p0` and `p3` now run [the cubic of the rows](#the-scalar-pn) in products and sums instead (`mathri_sinf_p0_row`, [`Mathri/Sin/F32/P0/GenRow.lean`](../Mathri/Sin/F32/P0/GenRow.lean)), and that program only elsewhere. The reduction splits 1/π into parts of 28, 29 and 53 bits, so that the first two products with a binary32 are exact ([`NoFma/Red20.lean`](../Mathri/Sin/F32/NoFma/Red20.lean)), and keeps the same bound as with FMA. It is faithful with no axiom, at most 0.858 ulp over all inputs. On the machine of [the scalar `pN`](#the-scalar-pn), before and now: 29.5 / 7.74 → 27.8 / 5.84 for `|x| ≤ π/2` (the same up to 2<sup>20</sup>) and 33.3 / 18.01 → 32.2 / 17.57 on uniform exponents. The x4, x8 and x16 versions of `p0` keep the former program, as do the M4 timings without FMA.
 
 ### SPMD without tables
 

@@ -14,30 +14,17 @@ From `2^52` on (`2^23` in binary32) every number is an integer, from the next po
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| pxfm `f_cotpif` | [-π/2, π/2] | 45.0 / 7.0 | 44.9 / 7.0 | 45.4 / 7.0 | 45.0 / 7.0 |
-| | All (log-uniform) | 38.6 / 19.0 | 38.7 / 18.8 | 38.6 / 18.8 | 38.7 / 18.8 |
-| `mathri_cotpif_p0` | [-π/2, π/2] | 48.4 / 6.2<br>(52.8 / 8.2) | 129 / 134<br>(136 / 138) | 128 / 134<br>(136 / 138) | 130 / 134<br>(136 / 138) |
-| | All (log-uniform) | 45.4 / 15.2<br>(48.1 / 15.6) | 125 / 126<br>(129 / 130) | 125 / 126<br>(128 / 130) | 125 / 126<br>(128 / 130) |
-| `mathri_cotpif_p0_x4` | [-π/2, π/2] | 53.5 / 3.7<br>(58.7 / 4.7) | 135 / 34.0<br>(141 / 35.1) | 135 / 34.1<br>(141 / 35.1) | 135 / 34.0<br>(141 / 35.1) |
-| | All (log-uniform) | 54.6 / 4.8<br>(60.6 / 5.6) | 135 / 34.2<br>(142 / 35.5) | 135 / 34.2<br>(142 / 35.5) | 135 / 34.2<br>(142 / 35.5) |
-| `mathri_cotpif_p0_x8` | [-π/2, π/2] | 77.2 / 3.6<br>(85.7 / 4.4) | 173 / 19.8<br>(175 / 20.2) | 173 / 19.8<br>(175 / 20.2) | 173 / 19.8<br>(175 / 20.2) |
-| | All (log-uniform) | 80.0 / 4.0<br>(90.7 / 4.8) | 174 / 20.3<br>(177 / 20.5) | 174 / 20.3<br>(177 / 20.6) | 174 / 20.3<br>(178 / 20.6) |
-| `mathri_cotpif_p0_x16` | [-π/2, π/2] | 89.9 / 3.4<br>(98.2 / 4.4) | 195 / 11.7<br>(209 / 12.5) | 194 / 11.7<br>(212 / 12.6) | 195 / 11.6<br>(211 / 12.5) |
-| | All (log-uniform) | 92.4 / 3.8<br>(105 / 4.7) | 196 / 11.9<br>(214 / 13.1) | 194 / 11.9<br>(215 / 13.1) | 196 / 11.9<br>(214 / 13.0) |
-| pxfm `f_cotpi` | [-π/2, π/2] | 69.2 / 13.4 | 69.2 / 13.2 | 69.2 / 13.2 | 69.2 / 13.2 |
-| | All (log-uniform) | 52.9 / 19.1 | 52.9 / 19.3 | 52.9 / 19.4 | 53.0 / 19.3 |
-| `mathri_cotpi_p0` | [-π/2, π/2] | 50.0 / 12.1<br>(101 / 24.1) | 133 / 136<br>(188 / 190) | 133 / 136<br>(188 / 190) | 133 / 136<br>(188 / 190) |
-| | All (log-uniform) | 56.8 / 20.9<br>(59.7 / 21.2) | 139 / 138<br>(142 / 141) | 139 / 138<br>(141 / 141) | 139 / 138<br>(141 / 141) |
-| `mathri_cotpi_p0_x2` | [-π/2, π/2] | 62.5 / 10.1<br>(101 / 18.2) | 146 / 75.3<br>(187 / 94.5) | 146 / 75.2<br>(187 / 94.5) | 146 / 75.3<br>(187 / 94.5) |
-| | All (log-uniform) | 97.4 / 23.9<br>(101 / 24.3) | 177 / 89.5<br>(182 / 91.6) | 177 / 89.3<br>(181 / 91.4) | 177 / 89.1<br>(181 / 91.5) |
-| `mathri_cotpi_p0_x4` | [-π/2, π/2] | 93.0 / 10.1<br>(139 / 17.9) | 183 / 42.9<br>(231 / 55.7) | 183 / 42.9<br>(230 / 55.6) | 183 / 42.8<br>(231 / 55.7) |
-| | All (log-uniform) | 157 / 27.4<br>(160 / 27.8) | 258 / 61.6<br>(262 / 62.6) | 259 / 61.9<br>(263 / 63.1) | 258 / 61.7<br>(263 / 62.6) |
-| `mathri_cotpi_p0_x8` | [-π/2, π/2] | 118 / 9.4<br>(181 / 16.8) | 212 / 25.8<br>(282 / 34.7) | 213 / 25.7<br>(282 / 34.8) | 212 / 25.8<br>(282 / 34.7) |
-| | All (log-uniform) | 263 / 29.0<br>(283 / 31.2) | 384 / 47.0<br>(411 / 50.2) | 385 / 47.0<br>(411 / 50.1) | 385 / 47.0<br>(411 / 50.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cotpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cotpif.ryzen-9700x.svg" alt="cotpif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cotpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cotpif.apple-m4.svg" alt="cotpif on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cotpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cotpi.ryzen-9700x.svg" alt="cotpi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cotpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cotpi.apple-m4.svg" alt="cotpi on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

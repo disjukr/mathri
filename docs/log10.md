@@ -2,80 +2,24 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `log10` | (0, π/2] | 50.0 / 18.5 | 50.0 / 18.6 | 49.9 / 18.6 | 50.0 / 18.6 |
-| | All (log-uniform) | 45.7 / 7.0 | 45.7 / 7.0 | 45.8 / 7.0 | 45.7 / 7.0 |
-| glibc `log10` | (0, π/2] | 72.3 / 16.5 | 72.3 / 16.6 | 72.3 / 16.6 | 72.4 / 16.5 |
-| | All (log-uniform) | 71.7 / 15.6 | 71.3 / 15.6 | 71.8 / 15.6 | 71.8 / 15.6 |
-| musl `log10` | (0, π/2] | 90.3 / 14.7 | 90.2 / 14.7 | 90.2 / 14.6 | 90.2 / 14.6 |
-| | All (log-uniform) | 90.1 / 14.7 | 90.2 / 14.7 | 90.2 / 14.7 | 90.1 / 14.7 |
-| LLVM-libc `log10` | (0, π/2] | 47.0 / 12.5 | 47.0 / 12.4 | 47.0 / 12.4 | 47.0 / 12.4 |
-| | All (log-uniform) | 46.7 / 12.0 | 46.6 / 12.0 | 46.5 / 12.0 | 46.5 / 12.0 |
-| CORE-MATH `log10` | (0, π/2] | 56.1 / 14.6 | 56.1 / 13.6 | 56.0 / 13.6 | 56.0 / 13.6 |
-| | All (log-uniform) | 55.5 / 14.0 | 55.5 / 13.1 | 55.5 / 13.1 | 55.5 / 13.1 |
-| Cephes `log10` | (0, π/2] | 105 / 47.0 | 106 / 45.4 | 105 / 45.6 | 105 / 45.9 |
-| | All (log-uniform) | 101 / 44.3 | 101 / 43.0 | 101 / 43.1 | 101 / 43.1 |
-| Metallic `log10` | (0, π/2] | 68.6 / 29.4 | 68.6 / 29.3 | 68.6 / 29.2 | 68.5 / 30.1 |
-| | All (log-uniform) | 50.9 / 13.1 | 51.0 / 13.1 | 51.0 / 13.1 | 50.9 / 14.1 |
-| pxfm `f_log10` | (0, π/2] | 45.7 / 8.7 | 45.8 / 8.7 | 45.7 / 8.7 | 45.7 / 8.7 |
-| | All (log-uniform) | 45.6 / 8.5 | 45.6 / 8.5 | 45.6 / 8.5 | 45.6 / 8.5 |
-| `mathri_log10_cr` | (0, π/2] | 42.7 / 8.7<br>(57.9 / 12.7) | 45.0 / 11.2<br>(59.8 / 14.1) | 45.0 / 11.2<br>(59.8 / 14.1) | 45.0 / 11.3<br>(59.9 / 14.2) |
-| | All (log-uniform) | 42.7 / 8.6<br>(57.8 / 12.6) | 45.0 / 11.2<br>(59.6 / 13.8) | 45.0 / 11.2<br>(59.6 / 13.8) | 45.0 / 11.2<br>(59.6 / 13.8) |
-| `mathri_log10_cr_x2` | (0, π/2] | 59.0 / 7.7<br>(66.0 / 10.2) | 64.0 / 9.4<br>(72.7 / 12.4) | 64.0 / 9.4<br>(72.7 / 12.4) | 64.0 / 9.4<br>(72.7 / 12.5) |
-| | All (log-uniform) | 59.0 / 7.6<br>(66.1 / 10.1) | 63.9 / 9.3<br>(72.2 / 12.2) | 63.9 / 9.3<br>(72.2 / 12.2) | 63.9 / 9.3<br>(72.2 / 12.2) |
-| `mathri_log10_cr_x4` | (0, π/2] | 83.2 / 7.8<br>(93.2 / 10.1) | 93.8 / 9.9<br>(105 / 12.2) | 93.7 / 9.9<br>(105 / 12.2) | 93.9 / 9.9<br>(105 / 12.2) |
-| | All (log-uniform) | 82.9 / 7.7<br>(92.7 / 10.0) | 93.7 / 9.9<br>(104 / 12.0) | 93.7 / 9.9<br>(104 / 12.0) | 93.7 / 9.9<br>(104 / 12.0) |
-| `mathri_log10_cr_x8` | (0, π/2] | 95.2 / 7.1<br>(107 / 8.9) | 106 / 8.1<br>(123 / 10.6) | 106 / 8.1<br>(123 / 10.6) | 106 / 8.1<br>(123 / 10.6) |
-| | All (log-uniform) | 94.5 / 7.1<br>(106 / 8.8) | 106 / 8.0<br>(121 / 10.3) | 106 / 8.0<br>(121 / 10.3) | 106 / 8.1<br>(121 / 10.3) |
-| `mathri_log10_p0` | (0, π/2] | 41.7 / 7.0<br>(56.3 / 10.0) | 61.2 / 12.0<br>(63.8 / 11.5) | 61.2 / 12.0<br>(63.8 / 11.5) | 61.2 / 12.0<br>(63.8 / 11.5) |
-| | All (log-uniform) | 41.8 / 7.0<br>(56.4 / 10.1) | 61.2 / 12.1<br>(63.8 / 11.5) | 61.2 / 12.1<br>(63.8 / 11.5) | 61.2 / 12.1<br>(63.8 / 11.5) |
-| `mathri_log10_p0_x2` | (0, π/2] | 49.9 / 5.8<br>(58.5 / 7.9) | 72.8 / 9.6<br>(68.7 / 9.2) | 72.8 / 9.6<br>(68.7 / 9.3) | 72.8 / 9.6<br>(68.7 / 9.2) |
-| | All (log-uniform) | 50.0 / 5.8<br>(58.6 / 7.8) | 72.8 / 9.6<br>(68.7 / 9.3) | 72.8 / 9.6<br>(68.7 / 9.3) | 72.8 / 9.6<br>(68.8 / 9.3) |
-| `mathri_log10_p0_x4` | (0, π/2] | 72.5 / 5.5<br>(83.8 / 7.5) | 113 / 10.3<br>(110 / 10.1) | 113 / 10.3<br>(110 / 10.1) | 113 / 10.3<br>(110 / 10.1) |
-| | All (log-uniform) | 73.0 / 5.5<br>(83.6 / 7.6) | 113 / 10.3<br>(111 / 10.2) | 113 / 10.2<br>(110 / 10.1) | 113 / 10.3<br>(111 / 10.1) |
-| `mathri_log10_p0_x8` | (0, π/2] | 78.8 / 5.2<br>(95.4 / 6.9) | 128 / 9.0<br>(125 / 8.8) | 128 / 9.0<br>(125 / 8.8) | 128 / 9.0<br>(125 / 8.8) |
-| | All (log-uniform) | 79.2 / 5.3<br>(95.6 / 7.0) | 128 / 9.0<br>(126 / 8.8) | 128 / 9.0<br>(126 / 8.8) | 128 / 9.0<br>(126 / 8.8) |
-| `mathri_log10_p2` | (0, π/2] | 34.7 / 5.5<br>(—) | 61.2 / 11.1<br>(—) | 61.2 / 11.1<br>(—) | 61.1 / 11.1<br>(—) |
-| | All (log-uniform) | 34.7 / 5.5<br>(—) | 61.2 / 11.1<br>(—) | 61.2 / 11.1<br>(—) | 61.2 / 11.1<br>(—) |
-| `mathri_log10_p2_x2` | (0, π/2] | 41.0 / 3.9<br>(—) | 73.1 / 9.6<br>(—) | 73.1 / 9.5<br>(—) | 73.2 / 9.6<br>(—) |
-| | All (log-uniform) | 41.2 / 3.9<br>(—) | 73.1 / 9.6<br>(—) | 73.1 / 9.6<br>(—) | 73.1 / 9.6<br>(—) |
-| `mathri_log10_p2_x4` | (0, π/2] | 62.8 / 4.1<br>(—) | 114 / 10.4<br>(—) | 114 / 10.4<br>(—) | 114 / 10.4<br>(—) |
-| | All (log-uniform) | 63.3 / 4.2<br>(—) | 114 / 10.4<br>(—) | 114 / 10.4<br>(—) | 114 / 10.4<br>(—) |
-| `mathri_log10_p2_x8` | (0, π/2] | 65.3 / 3.7<br>(—) | 128 / 8.8<br>(—) | 128 / 8.9<br>(—) | 128 / 8.8<br>(—) |
-| | All (log-uniform) | 66.5 / 3.7<br>(—) | 128 / 8.8<br>(—) | 128 / 8.9<br>(—) | 128 / 8.9<br>(—) |
-| `mathri_log10_p3` | (0, π/2] | —<br>(42.2 / 6.3) | —<br>(63.9 / 11.4) | —<br>(63.9 / 11.4) | —<br>(64.3 / 11.4) |
-| | All (log-uniform) | —<br>(42.5 / 6.4) | —<br>(64.0 / 11.4) | —<br>(63.9 / 11.4) | —<br>(64.0 / 11.4) |
-| `mathri_log10_p3_x2` | (0, π/2] | —<br>(49.5 / 5.0) | —<br>(68.7 / 9.2) | —<br>(68.7 / 9.3) | —<br>(68.7 / 9.2) |
-| | All (log-uniform) | —<br>(49.6 / 5.1) | —<br>(68.7 / 9.3) | —<br>(68.7 / 9.3) | —<br>(68.8 / 9.3) |
-| `mathri_log10_p3_x4` | (0, π/2] | —<br>(73.5 / 5.1) | —<br>(110 / 10.2) | —<br>(110 / 10.3) | —<br>(110 / 10.3) |
-| | All (log-uniform) | —<br>(73.9 / 5.2) | —<br>(111 / 10.3) | —<br>(111 / 10.3) | —<br>(111 / 10.3) |
-| `mathri_log10_p3_x8` | (0, π/2] | —<br>(77.1 / 4.6) | —<br>(125 / 8.7) | —<br>(125 / 8.8) | —<br>(125 / 8.7) |
-| | All (log-uniform) | —<br>(78.1 / 4.7) | —<br>(126 / 8.8) | —<br>(126 / 8.8) | —<br>(126 / 8.8) |
-| `mathri_log10_p20` | (0, π/2] | 31.1 / 5.0<br>(37.0 / 6.0) | 61.2 / 11.1<br>(63.9 / 11.4) | 61.1 / 11.1<br>(63.9 / 11.4) | 61.1 / 11.1<br>(63.9 / 11.4) |
-| | All (log-uniform) | 31.4 / 5.0<br>(37.1 / 6.0) | 61.2 / 11.1<br>(63.9 / 11.4) | 61.2 / 11.1<br>(64.0 / 11.4) | 61.2 / 11.1<br>(64.4 / 11.4) |
-| `mathri_log10_p20_x2` | (0, π/2] | 38.8 / 3.6<br>(44.3 / 4.3) | 72.8 / 9.6<br>(68.7 / 9.2) | 72.8 / 9.6<br>(68.7 / 9.2) | 72.8 / 9.6<br>(68.7 / 9.2) |
-| | All (log-uniform) | 38.9 / 3.6<br>(44.3 / 4.4) | 72.8 / 9.6<br>(68.7 / 9.3) | 72.8 / 9.6<br>(68.7 / 9.3) | 72.8 / 9.6<br>(68.7 / 9.3) |
-| `mathri_log10_p20_x4` | (0, π/2] | 60.8 / 4.0<br>(68.0 / 4.6) | 114 / 10.4<br>(110 / 10.3) | 114 / 10.4<br>(110 / 10.3) | 114 / 10.4<br>(110 / 10.3) |
-| | All (log-uniform) | 61.2 / 4.1<br>(68.4 / 4.7) | 114 / 10.4<br>(111 / 10.3) | 114 / 10.4<br>(111 / 10.3) | 114 / 10.4<br>(111 / 10.3) |
-| `mathri_log10_p20_x8` | (0, π/2] | 63.4 / 3.4<br>(70.5 / 4.1) | 128 / 8.9<br>(125 / 8.7) | 128 / 9.0<br>(125 / 8.7) | 128 / 8.9<br>(125 / 8.7) |
-| | All (log-uniform) | 64.3 / 3.5<br>(71.6 / 4.2) | 128 / 8.8<br>(125 / 8.8) | 128 / 8.9<br>(125 / 8.8) | 128 / 8.9<br>(125 / 8.8) |
-| `mathri_log10_in` | (0, π/2] | 48.9 / 10.3<br>(64.8 / 13.3) | 135 / 135<br>(80.3 / 17.5) | 135 / 135<br>(80.3 / 17.5) | 135 / 135<br>(80.3 / 17.5) |
-| | All (log-uniform) | 48.9 / 10.2<br>(64.8 / 13.2) | 135 / 135<br>(80.1 / 17.3) | 135 / 135<br>(80.1 / 17.3) | 135 / 135<br>(80.0 / 17.2) |
-| `mathri_log10_in_x2` | (0, π/2] | 53.7 / 9.1<br>(61.3 / 11.3) | 155 / 78.3<br>(85.7 / 16.4) | 155 / 78.3<br>(85.8 / 16.4) | 155 / 78.3<br>(85.8 / 16.4) |
-| | All (log-uniform) | 53.5 / 9.0<br>(61.2 / 11.2) | 155 / 78.2<br>(85.2 / 16.1) | 155 / 78.2<br>(85.2 / 16.1) | 154 / 78.2<br>(85.2 / 16.1) |
-| `mathri_log10_in_x4` | (0, π/2] | 76.1 / 8.9<br>(87.2 / 11.0) | 178 / 44.3<br>(118 / 15.9) | 178 / 44.2<br>(118 / 15.8) | 178 / 44.2<br>(118 / 15.8) |
-| | All (log-uniform) | 75.8 / 8.8<br>(87.1 / 10.9) | 178 / 44.2<br>(117 / 15.6) | 178 / 44.2<br>(117 / 15.6) | 178 / 44.2<br>(117 / 15.6) |
-| `mathri_log10_in_x8` | (0, π/2] | 88.5 / 7.8<br>(101 / 9.7) | 195 / 25.1<br>(157 / 14.8) | 195 / 25.1<br>(157 / 14.8) | 195 / 25.1<br>(157 / 14.8) |
-| | All (log-uniform) | 87.7 / 7.8<br>(101 / 9.7) | 195 / 24.9<br>(155 / 14.6) | 195 / 24.9<br>(155 / 14.6) | 195 / 25.0<br>(155 / 14.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#log10"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/log10.ryzen-9700x.svg" alt="log10 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#log10"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/log10.apple-m4.svg" alt="log10 on Apple M4" width="49%"></a>
+</p>
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `log10`: [`log10_tmd`](../Mathri/Log10/F64/CR/TMD.lean#L51)
 
 ## With FMA: `p20`, `p2`, `p0` and `in`
 
 With FMA the public names run `p20`, `p2` and `p0`, and `mathri_log10_in` a fast path, all of [log.md](log.md#the-tiers-and-in-on-the-fast-paths-kernel) with the constants of this base (theorems `Mathri.Log10.F64.P20.Gen.certified`, `P2.Gen.certified`, `P0.Gen.certified`, `IN.Gen.certified`). They replace `p4` and `p27`, now work versions with FMA. What follows in "Programs" is the slow paths, the FMA-free programs and the work versions.
 
-On a cloud machine (Intel Xeon, 2.1 GHz TSC, AVX-512, gcc 13.3 with `-O3 -march=native`; not the M4 of the tables above), by `tests/bench_table.c`, latency / throughput in ns of the public names before and after, in round-to-nearest, the minimum of ten rounds or more, half of them in another link order ([log.md](log.md#the-tiers-and-in-on-the-fast-paths-kernel)):
+On a cloud machine (Intel Xeon, 2.1 GHz TSC, AVX-512, gcc 13.3 with `-O3 -march=native`; not the M4 of the graphs above), by `tests/bench_table.c`, latency / throughput in ns of the public names before and after, in round-to-nearest, the minimum of ten rounds or more, half of them in another link order ([log.md](log.md#the-tiers-and-in-on-the-fast-paths-kernel)):
 
 | | scalar | x2 | x4 | x8 |
 |---|---|---|---|---|

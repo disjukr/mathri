@@ -2,20 +2,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_dilog` | [-π/2, π/2] | 346 / 273 | 346 / 270 | 345 / 270 | 345 / 270 |
-| | All (log-uniform) | 162 / 96.1 | 162 / 93.7 | 162 / 94.0 | 162 / 93.7 |
-| `mathri_dilogf_p0` | [-π/2, π/2] | 224 / 69.6<br>(224 / 69.6) | 308 / 308<br>(308 / 308) | 308 / 308<br>(308 / 308) | 309 / 308<br>(309 / 308) |
-| | All (log-uniform) | 207 / 54.1<br>(207 / 54.2) | 288 / 287<br>(288 / 287) | 288 / 287<br>(288 / 287) | 288 / 287<br>(288 / 287) |
-| `mathri_dilogf_p0_x4` | [-π/2, π/2] | 588 / 132<br>(588 / 132) | 670 / 169<br>(670 / 169) | 670 / 169<br>(671 / 169) | 670 / 169<br>(670 / 169) |
-| | All (log-uniform) | 426 / 92.9<br>(426 / 92.9) | 517 / 130<br>(518 / 130) | 518 / 130<br>(518 / 130) | 517 / 130<br>(519 / 131) |
-| `mathri_dilogf_p0_x8` | [-π/2, π/2] | 1172 / 140<br>(1176 / 139) | 1284 / 159<br>(1284 / 160) | 1285 / 159<br>(1286 / 160) | 1284 / 159<br>(1285 / 159) |
-| | All (log-uniform) | 791 / 94.6<br>(795 / 94.6) | 909 / 113<br>(909 / 113) | 910 / 113<br>(909 / 112) | 909 / 113<br>(908 / 113) |
-| `mathri_dilogf_p0_x16` | [-π/2, π/2] | 2529 / 157<br>(2519 / 157) | 2660 / 166<br>(2644 / 165) | 2658 / 166<br>(2645 / 165) | 2662 / 166<br>(2645 / 165) |
-| | All (log-uniform) | 1587 / 98.3<br>(1581 / 98.0) | 1707 / 106<br>(1699 / 106) | 1707 / 106<br>(1698 / 106) | 1708 / 106<br>(1698 / 106) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#dilogf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/dilogf.ryzen-9700x.svg" alt="dilogf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#dilogf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/dilogf.apple-m4.svg" alt="dilogf on Apple M4" width="49%"></a>
+</p>
 
 ## What is promised
 

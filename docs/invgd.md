@@ -4,18 +4,12 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_invgdf_p0` | (-π/2, π/2) | 169 / 42.6<br>(169 / 42.5) | 249 / 249<br>(248 / 249) | 249 / 250<br>(248 / 248) | 249 / 250<br>(248 / 248) |
-| | All (log-uniform) | 35.3 / 8.8<br>(35.4 / 8.8) | 117 / 117<br>(117 / 117) | 117 / 117<br>(117 / 117) | 117 / 117<br>(117 / 117) |
-| `mathri_invgdf_p0_x4` | (-π/2, π/2) | 198 / 27.0<br>(197 / 27.1) | 283 / 71.0<br>(282 / 70.7) | 283 / 71.1<br>(283 / 70.7) | 283 / 71.2<br>(282 / 70.8) |
-| | All (log-uniform) | 89.1 / 11.7<br>(88.8 / 11.7) | 173 / 43.2<br>(173 / 43.1) | 173 / 43.0<br>(173 / 43.1) | 171 / 42.7<br>(173 / 43.1) |
-| `mathri_invgdf_p0_x8` | (-π/2, π/2) | 251 / 24.4<br>(250 / 24.4) | 342 / 42.4<br>(341 / 42.5) | 341 / 42.4<br>(341 / 42.5) | 341 / 42.5<br>(341 / 42.5) |
-| | All (log-uniform) | 174 / 16.9<br>(174 / 16.9) | 267 / 32.5<br>(267 / 32.5) | 267 / 32.4<br>(268 / 32.4) | 267 / 32.4<br>(267 / 32.4) |
-| `mathri_invgdf_p0_x16` | (-π/2, π/2) | 446 / 25.5<br>(446 / 25.6) | 553 / 33.9<br>(553 / 33.9) | 553 / 33.8<br>(553 / 33.9) | 553 / 33.8<br>(552 / 33.9) |
-| | All (log-uniform) | 380 / 21.4<br>(381 / 21.5) | 486 / 29.8<br>(488 / 29.7) | 487 / 29.7<br>(488 / 29.8) | 486 / 29.8<br>(487 / 29.8) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#invgdf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/invgdf.ryzen-9700x.svg" alt="invgdf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#invgdf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/invgdf.apple-m4.svg" alt="invgdf on Apple M4" width="49%"></a>
+</p>
 
 ## Accuracy
 

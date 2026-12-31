@@ -5,22 +5,12 @@ large `x`. The binary32 functions are in [shif.md](shif.md).
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_Shi` | [-π/2, π/2] | 277 / 149 | 277 / 149 | 277 / 149 | 277 / 149 |
-| | All (log-uniform) | 53.7 / 42.3 | 54.0 / 42.4 | 53.9 / 42.4 | 54.0 / 42.2 |
-| Cephes `shichi` | [-π/2, π/2] | 224 / 194 | 226 / 194 | 226 / 196 | 227 / 196 |
-| | All (log-uniform) | 53.9 / 42.4 | 53.8 / 41.6 | 54.0 / 41.5 | 53.8 / 41.6 |
-| `mathri_shi_p0` | [-π/2, π/2] | 57.4 / 13.6<br>(69.8 / 16.6) | 135 / 135<br>(147 / 148) | 135 / 135<br>(147 / 148) | 135 / 135<br>(147 / 148) |
-| | All (log-uniform) | 30.6 / 19.6<br>(33.6 / 19.9) | 116 / 117<br>(119 / 120) | 115 / 116<br>(119 / 119) | 116 / 117<br>(119 / 119) |
-| `mathri_shi_p0_x2` | [-π/2, π/2] | 69.8 / 16.8<br>(77.7 / 19.6) | 155 / 79.2<br>(160 / 82.0) | 155 / 79.3<br>(160 / 82.0) | 155 / 79.4<br>(160 / 82.0) |
-| | All (log-uniform) | 61.5 / 20.9<br>(63.9 / 21.2) | 142 / 71.9<br>(143 / 72.5) | 141 / 71.7<br>(143 / 72.9) | 142 / 71.8<br>(143 / 72.7) |
-| `mathri_shi_p0_x4` | [-π/2, π/2] | 112 / 17.4<br>(122 / 20.8) | 209 / 48.3<br>(216 / 51.5) | 209 / 48.5<br>(216 / 51.5) | 209 / 48.3<br>(216 / 51.5) |
-| | All (log-uniform) | 119 / 22.4<br>(118 / 23.7) | 212 / 49.2<br>(209 / 50.0) | 212 / 49.4<br>(209 / 49.5) | 217 / 49.8<br>(209 / 49.8) |
-| `mathri_shi_p0_x8` | [-π/2, π/2] | 161 / 15.5<br>(176 / 18.1) | 258 / 31.4<br>(277 / 33.8) | 257 / 31.3<br>(280 / 33.7) | 257 / 31.2<br>(277 / 33.6) |
-| | All (log-uniform) | 213 / 23.7<br>(215 / 25.1) | 311 / 38.0<br>(321 / 39.1) | 312 / 38.0<br>(319 / 38.8) | 312 / 38.1<br>(320 / 38.8) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#shi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/shi.ryzen-9700x.svg" alt="shi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#shi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/shi.apple-m4.svg" alt="shi on Apple M4" width="49%"></a>
+</p>
 
 ## What it promises
 

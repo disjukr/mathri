@@ -5,34 +5,22 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_asind_p0` | [-1, 1] | 71.8 / 14.3<br>(85.5 / 20.4) | 151 / 153<br>(165 / 166) | 151 / 153<br>(165 / 166) | 151 / 153<br>(165 / 166) |
-| | All (log-uniform) | 10.8 / 4.9<br>(11.0 / 5.0) | 93.4 / 93.5<br>(93.7 / 93.8) | 93.4 / 93.5<br>(93.8 / 93.8) | 93.4 / 93.5<br>(93.8 / 93.8) |
-| `mathri_asind_p0_x2` | [-1, 1] | 58.0 / 8.0<br>(71.5 / 10.8) | 140 / 70.7<br>(154 / 77.8) | 140 / 72.0<br>(154 / 77.7) | 140 / 71.8<br>(154 / 77.6) |
-| | All (log-uniform) | 17.5 / 3.6<br>(18.2 / 3.7) | 103 / 51.4<br>(103 / 51.7) | 103 / 51.4<br>(103 / 51.7) | 103 / 51.4<br>(103 / 51.7) |
-| `mathri_asind_p0_x4` | [-1, 1] | 83.2 / 8.1<br>(95.6 / 10.5) | 176 / 42.3<br>(186 / 44.3) | 176 / 42.4<br>(188 / 44.3) | 176 / 42.3<br>(186 / 44.3) |
-| | All (log-uniform) | 45.5 / 4.8<br>(46.7 / 5.0) | 145 / 33.1<br>(146 / 33.5) | 145 / 33.0<br>(146 / 33.4) | 145 / 32.9<br>(146 / 33.4) |
-| `mathri_asind_p0_x8` | [-1, 1] | 102 / 7.3<br>(119 / 9.9) | 197 / 23.7<br>(212 / 26.7) | 197 / 23.7<br>(212 / 26.6) | 197 / 23.4<br>(212 / 26.6) |
-| | All (log-uniform) | 60.8 / 4.9<br>(64.1 / 5.4) | 174 / 20.4<br>(173 / 20.8) | 174 / 20.4<br>(173 / 20.8) | 174 / 20.4<br>(173 / 20.7) |
-| `mathri_acosd_p0` | [-1, 1] | 72.0 / 16.8<br>(85.5 / 22.4) | 151 / 154<br>(165 / 166) | 151 / 154<br>(165 / 166) | 151 / 154<br>(165 / 166) |
-| | All (log-uniform) | 6.3 / 5.8<br>(6.5 / 6.0) | 95.7 / 95.6<br>(96.3 / 96.4) | 95.8 / 95.7<br>(96.5 / 96.3) | 95.7 / 95.4<br>(96.4 / 96.3) |
-| `mathri_acosd_p0_x2` | [-1, 1] | 58.3 / 8.4<br>(71.6 / 11.2) | 141 / 71.2<br>(153 / 77.7) | 141 / 72.0<br>(153 / 77.7) | 141 / 72.0<br>(153 / 77.7) |
-| | All (log-uniform) | 21.8 / 4.8<br>(23.5 / 5.0) | 106 / 53.2<br>(108 / 54.0) | 106 / 53.2<br>(108 / 53.9) | 106 / 53.2<br>(108 / 54.0) |
-| `mathri_acosd_p0_x4` | [-1, 1] | 82.4 / 8.5<br>(94.7 / 10.8) | 176 / 41.4<br>(186 / 45.1) | 176 / 41.4<br>(186 / 44.8) | 176 / 41.5<br>(186 / 44.9) |
-| | All (log-uniform) | 55.9 / 6.2<br>(57.1 / 6.7) | 151 / 34.4<br>(153 / 35.4) | 151 / 34.4<br>(153 / 35.5) | 151 / 34.4<br>(153 / 35.4) |
-| `mathri_acosd_p0_x8` | [-1, 1] | 103 / 7.7<br>(121 / 10.3) | 196 / 23.9<br>(218 / 27.1) | 196 / 23.9<br>(218 / 27.1) | 196 / 23.9<br>(218 / 27.0) |
-| | All (log-uniform) | 77.8 / 6.4<br>(84.7 / 7.4) | 178 / 21.4<br>(186 / 22.5) | 178 / 21.4<br>(187 / 22.6) | 178 / 21.4<br>(187 / 22.6) |
-| `mathri_atand_p0` | [-π/2, π/2] | 60.2 / 9.0<br>(68.3 / 10.3) | 144 / 143<br>(148 / 149) | 144 / 143<br>(148 / 149) | 144 / 143<br>(148 / 149) |
-| | All (log-uniform) | 25.7 / 17.7<br>(25.9 / 17.7) | 109 / 110<br>(110 / 110) | 109 / 110<br>(110 / 110) | 109 / 110<br>(109 / 110) |
-| `mathri_atand_p0_x2` | [-π/2, π/2] | 60.2 / 6.6<br>(65.5 / 7.5) | 144 / 72.4<br>(148 / 74.2) | 144 / 72.3<br>(147 / 74.2) | 144 / 72.4<br>(148 / 74.2) |
-| | All (log-uniform) | 32.0 / 9.3<br>(32.8 / 9.5) | 113 / 56.9<br>(114 / 57.2) | 113 / 56.9<br>(114 / 57.2) | 113 / 56.9<br>(114 / 57.2) |
-| `mathri_atand_p0_x4` | [-π/2, π/2] | 83.3 / 6.7<br>(89.7 / 7.3) | 174 / 41.5<br>(181 / 43.2) | 174 / 41.5<br>(181 / 43.2) | 174 / 41.5<br>(181 / 43.2) |
-| | All (log-uniform) | 60.2 / 7.0<br>(61.2 / 6.9) | 154 / 35.1<br>(154 / 35.3) | 154 / 35.0<br>(154 / 35.3) | 154 / 35.1<br>(154 / 35.3) |
-| `mathri_atand_p0_x8` | [-π/2, π/2] | 91.2 / 6.3<br>(98.2 / 6.9) | 189 / 22.8<br>(190 / 23.0) | 188 / 22.8<br>(190 / 23.0) | 188 / 22.8<br>(190 / 22.9) |
-| | All (log-uniform) | 86.4 / 6.7<br>(86.3 / 6.8) | 185 / 21.9<br>(184 / 21.8) | 185 / 22.0<br>(183 / 21.8) | 185 / 21.9<br>(184 / 21.9) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#asind"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/asind.ryzen-9700x.svg" alt="asind on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#asind"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/asind.apple-m4.svg" alt="asind on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#acosd"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/acosd.ryzen-9700x.svg" alt="acosd on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#acosd"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/acosd.apple-m4.svg" alt="acosd on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#atand"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/atand.ryzen-9700x.svg" alt="atand on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#atand"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/atand.apple-m4.svg" alt="atand on Apple M4" width="49%"></a>
+</p>
 
 ## `asind` and `acosd`
 

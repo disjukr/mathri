@@ -10,20 +10,12 @@ There is no `_cr` and no `_in`, as no search has decided the hard cases.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_ellint_Pcomp` | (-1, 1)² | 586 / 479 | 579 / 473 | 579 / 473 | 579 / 473 |
-| | All (log-uniform) | 1030 / 922 | 1028 / 920 | 1028 / 921 | 1027 / 921 |
-| `mathri_comp_ellint_3_p0` | (-1, 1)² | 297 / 171<br>(439 / 287) | 387 / 389<br>(521 / 523) | 387 / 389<br>(519 / 523) | 386 / 389<br>(520 / 523) |
-| | All (log-uniform) | 238 / 125<br>(345 / 209) | 328 / 329<br>(425 / 428) | 327 / 329<br>(425 / 428) | 327 / 329<br>(425 / 428) |
-| `mathri_comp_ellint_3_p0_x2` | (-1, 1)² | 358 / 124<br>(491 / 195) | 459 / 228<br>(592 / 295) | 458 / 227<br>(592 / 295) | 459 / 227<br>(592 / 294) |
-| | All (log-uniform) | 285 / 87.0<br>(357 / 122) | 385 / 191<br>(457 / 227) | 384 / 190<br>(456 / 227) | 384 / 190<br>(457 / 227) |
-| `mathri_comp_ellint_3_p0_x4` | (-1, 1)² | 509 / 114<br>(779 / 183) | 623 / 155<br>(878 / 217) | 623 / 154<br>(878 / 217) | 623 / 153<br>(878 / 217) |
-| | All (log-uniform) | 334 / 67.5<br>(466 / 104) | 442 / 110<br>(569 / 140) | 442 / 109<br>(568 / 140) | 441 / 109<br>(568 / 140) |
-| `mathri_comp_ellint_3_p0_x8` | (-1, 1)² | 894 / 109<br>(1444 / 176) | 1020 / 127<br>(1567 / 195) | 1018 / 126<br>(1568 / 195) | 1017 / 126<br>(1567 / 195) |
-| | All (log-uniform) | 510 / 61.1<br>(808 / 96.4) | 633 / 78.5<br>(924 / 115) | 632 / 78.2<br>(924 / 115) | 632 / 78.0<br>(924 / 115) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#comp_ellint_3"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/comp_ellint_3.ryzen-9700x.svg" alt="comp_ellint_3 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#comp_ellint_3"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/comp_ellint_3.apple-m4.svg" alt="comp_ellint_3 on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 

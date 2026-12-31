@@ -7,24 +7,12 @@ binary32 (`Close32`).
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_beta` | (0, π/2]² | 264 / 155 | 262 / 154 | 263 / 154 | 263 / 154 |
-| | All (log-uniform) | 247 / 153 | 245 / 147 | 250 / 164 | 246 / 150 |
-| Cephes `betaf` | (0, π/2]² | 112 / 95.7 | 113 / 94.1 | 112 / 93.0 | 113 / 92.9 |
-| | All (log-uniform) | 219 / 128 | 219 / 129 | 194 / 128 | 172 / 119 |
-| pxfm `f_betaf` | (0, π/2]² | 119 / 68.3 | 119 / 68.3 | 119 / 68.3 | 119 / 68.5 |
-| | All (log-uniform) | 111 / 60.7 | 111 / 60.8 | 111 / 60.7 | 111 / 60.7 |
-| `mathri_betaf_p0` | (0, π/2]² | 331 / 247<br>(331 / 247) | 426 / 427<br>(425 / 426) | 426 / 427<br>(425 / 427) | 426 / 428<br>(426 / 428) |
-| | All (log-uniform) | 162 / 106<br>(160 / 105) | 258 / 258<br>(257 / 257) | 258 / 258<br>(258 / 258) | 257 / 257<br>(257 / 258) |
-| `mathri_betaf_p0_x4` | (0, π/2]² | 649 / 150<br>(649 / 150) | 747 / 188<br>(746 / 187) | 747 / 188<br>(747 / 188) | 747 / 188<br>(746 / 188) |
-| | All (log-uniform) | 710 / 163<br>(709 / 164) | 806 / 203<br>(804 / 202) | 807 / 203<br>(804 / 202) | 807 / 203<br>(804 / 202) |
-| `mathri_betaf_p0_x8` | (0, π/2]² | 1106 / 131<br>(1119 / 133) | 1205 / 149<br>(1217 / 151) | 1206 / 149<br>(1217 / 151) | 1207 / 150<br>(1216 / 151) |
-| | All (log-uniform) | 1518 / 183<br>(1562 / 189) | 1636 / 204<br>(1665 / 208) | 1635 / 203<br>(1667 / 208) | 1634 / 203<br>(1666 / 208) |
-| `mathri_betaf_p0_x16` | (0, π/2]² | 2220 / 138<br>(2217 / 137) | 2350 / 147<br>(2349 / 146) | 2352 / 147<br>(2348 / 146) | 2350 / 146<br>(2350 / 146) |
-| | All (log-uniform) | 3851 / 239<br>(3831 / 238) | 3966 / 248<br>(3990 / 249) | 3975 / 248<br>(3992 / 249) | 3975 / 248<br>(3987 / 248) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#betaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/betaf.ryzen-9700x.svg" alt="betaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#betaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/betaf.apple-m4.svg" alt="betaf on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

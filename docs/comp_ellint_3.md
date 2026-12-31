@@ -10,20 +10,12 @@ One program without FMA serves both ladders. There is no `_cr` and no `_in`, as 
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_sf_ellint_Pcomp` | (-1, 1)² | 586 / 479 | 591 / 474 | 592 / 473 | 591 / 474 |
-| | All (log-uniform) | 1214 / 1102 | 1218 / 1102 | 1217 / 1101 | 1218 / 1102 |
-| `mathri_comp_ellint_3f_p0` | (-1, 1)² | 160 / 54.2<br>(160 / 54.2) | 248 / 248<br>(248 / 248) | 248 / 248<br>(248 / 248) | 248 / 248<br>(248 / 248) |
-| | All (log-uniform) | 160 / 54.1<br>(160 / 54.2) | 248 / 248<br>(248 / 248) | 248 / 248<br>(248 / 248) | 248 / 248<br>(248 / 246) |
-| `mathri_comp_ellint_3f_p0_x4` | (-1, 1)² | 165 / 22.6<br>(165 / 22.6) | 257 / 67.5<br>(255 / 67.3) | 253 / 67.5<br>(257 / 67.3) | 253 / 67.3<br>(256 / 67.6) |
-| | All (log-uniform) | 165 / 22.6<br>(165 / 22.6) | 252 / 67.5<br>(254 / 67.5) | 253 / 67.3<br>(255 / 67.6) | 253 / 67.5<br>(255 / 67.5) |
-| `mathri_comp_ellint_3f_p0_x8` | (-1, 1)² | 237 / 23.0<br>(237 / 22.9) | 342 / 41.4<br>(343 / 41.5) | 343 / 41.4<br>(343 / 41.5) | 343 / 41.4<br>(343 / 41.5) |
-| | All (log-uniform) | 238 / 23.0<br>(237 / 22.9) | 343 / 41.5<br>(343 / 41.6) | 342 / 41.4<br>(342 / 41.5) | 343 / 41.4<br>(342 / 41.5) |
-| `mathri_comp_ellint_3f_p0_x16` | (-1, 1)² | 384 / 23.7<br>(386 / 23.8) | 539 / 33.0<br>(538 / 33.2) | 539 / 33.0<br>(538 / 33.3) | 539 / 33.0<br>(540 / 33.1) |
-| | All (log-uniform) | 384 / 23.6<br>(386 / 23.8) | 539 / 33.0<br>(539 / 33.3) | 540 / 33.0<br>(538 / 33.1) | 539 / 33.0<br>(542 / 33.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#comp_ellint_3f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/comp_ellint_3f.ryzen-9700x.svg" alt="comp_ellint_3f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#comp_ellint_3f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/comp_ellint_3f.apple-m4.svg" alt="comp_ellint_3f on Apple M4" width="49%"></a>
+</p>
 
 ## Special values
 

@@ -2,74 +2,18 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `tan` | [-π/2, π/2] | 77.3 / 21.2 | 77.3 / 21.2 | 77.2 / 21.1 | 77.4 / 21.1 |
-| | All (log-uniform) | 87.7 / 23.6 | 87.6 / 23.4 | 87.6 / 23.4 | 87.8 / 23.5 |
-| glibc `tan` | [-π/2, π/2] | 98.5 / 36.5 | 156 / 161 | 158 / 161 | 157 / 161 |
-| | All (log-uniform) | 155 / 112 | 217 / 221 | 217 / 221 | 216 / 221 |
-| musl `tan` | [-π/2, π/2] | 126 / 42.4 | 126 / 42.1 | 126 / 42.0 | 126 / 42.1 |
-| | All (log-uniform) | 255 / 170 | 256 / 170 | 256 / 170 | 256 / 171 |
-| LLVM-libc `tan` | [-π/2, π/2] | 73.7 / 20.6 | 73.7 / 20.6 | 73.7 / 20.6 | 73.8 / 20.6 |
-| | All (log-uniform) | 71.1 / 28.5 | 71.2 / 28.7 | 71.3 / 28.6 | 71.3 / 28.6 |
-| CORE-MATH `tan` | [-π/2, π/2] | 113 / 44.9 | 113 / 45.0 | 113 / 44.9 | 113 / 44.9 |
-| | All (log-uniform) | 97.8 / 58.8 | 97.7 / 57.8 | 97.7 / 58.0 | 97.7 / 57.9 |
-| Cephes `tan` | [-π/2, π/2] | 130 / 65.2 | 130 / 65.4 | 131 / 65.4 | 131 / 65.5 |
-| | All (log-uniform) | 52.7 / 38.8 | 54.1 / 40.2 | 54.5 / 40.1 | 53.4 / 40.4 |
-| Metallic `tan` | [-π/2, π/2] | 153 / 92.3 | 151 / 75.7 | 157 / 78.5 | 151 / 75.6 |
-| | All (log-uniform) | 112 / 62.5 | 112 / 62.6 | 112 / 62.8 | 112 / 62.6 |
-| pxfm `f_tan` | [-π/2, π/2] | 66.6 / 13.4 | 66.7 / 13.5 | 66.9 / 13.7 | 66.8 / 13.8 |
-| | All (log-uniform) | 65.7 / 23.8 | 65.6 / 23.8 | 65.7 / 23.9 | 65.6 / 23.9 |
-| `mathri_tan_cr` | [-π/2, π/2] | 54.9 / 17.5<br>(154 / 79.0) | 95.8 / 25.4<br>(153 / 58.0) | 95.8 / 25.5<br>(153 / 57.9) | 96.0 / 25.6<br>(153 / 58.8) |
-| | All (log-uniform) | 78.3 / 30.8<br>(118 / 61.5) | 204 / 203<br>(118 / 47.0) | 203 / 203<br>(118 / 47.1) | 212 / 212<br>(118 / 48.0) |
-| `mathri_tan_cr_x2` | [-π/2, π/2] | 64.6 / 14.9<br>(178 / 53.8) | 107 / 22.2<br>(163 / 46.5) | 107 / 22.2<br>(163 / 46.4) | 108 / 22.4<br>(163 / 47.3) |
-| | All (log-uniform) | 137 / 34.9<br>(208 / 71.0) | 367 / 183<br>(194 / 58.6) | 365 / 183<br>(194 / 58.7) | 371 / 183<br>(195 / 59.7) |
-| `mathri_tan_cr_x4` | [-π/2, π/2] | 97.0 / 14.7<br>(276 / 52.4) | 162 / 23.6<br>(253 / 47.0) | 162 / 23.6<br>(253 / 46.9) | 163 / 23.8<br>(254 / 47.7) |
-| | All (log-uniform) | 212 / 37.7<br>(366 / 72.9) | 530 / 128<br>(321 / 65.2) | 531 / 128<br>(321 / 65.5) | 540 / 128<br>(323 / 66.3) |
-| `mathri_tan_cr_x8` | [-π/2, π/2] | 127 / 13.3<br>(437 / 49.6) | 202 / 19.6<br>(372 / 40.8) | 202 / 19.6<br>(372 / 40.8) | 204 / 19.7<br>(376 / 41.6) |
-| | All (log-uniform) | 346 / 38.8<br>(622 / 71.6) | 707 / 87.9<br>(501 / 59.6) | 710 / 88.1<br>(502 / 59.4) | 725 / 88.6<br>(508 / 60.4) |
-| `mathri_tan_p0` | [-π/2, π/2] | 53.8 / 14.0<br>(86.2 / 22.0) | 96.6 / 18.2<br>(128 / 34.4) | 96.5 / 18.2<br>(128 / 34.4) | 96.5 / 18.2<br>(128 / 34.4) |
-| | All (log-uniform) | 67.4 / 25.8<br>(85.8 / 26.7) | 112 / 109<br>(102 / 32.2) | 112 / 109<br>(102 / 32.4) | 111 / 109<br>(102 / 32.4) |
-| `mathri_tan_p0_x2` | [-π/2, π/2] | 61.9 / 11.4<br>(87.6 / 16.6) | 98.7 / 14.4<br>(118 / 24.1) | 98.7 / 14.4<br>(118 / 24.1) | 98.7 / 14.5<br>(118 / 24.1) |
-| | All (log-uniform) | 132 / 35.8<br>(138 / 36.3) | 260 / 124<br>(164 / 41.8) | 260 / 124<br>(164 / 41.9) | 261 / 124<br>(164 / 41.9) |
-| `mathri_tan_p0_x4` | [-π/2, π/2] | 91.8 / 11.0<br>(122 / 15.6) | 144 / 16.0<br>(172 / 24.1) | 144 / 16.0<br>(172 / 24.1) | 144 / 16.0<br>(173 / 24.1) |
-| | All (log-uniform) | 220 / 38.5<br>(231 / 39.6) | 428 / 103<br>(258 / 46.7) | 429 / 103<br>(258 / 47.0) | 430 / 103<br>(258 / 46.8) |
-| `mathri_tan_p0_x8` | [-π/2, π/2] | 119 / 10.9<br>(159 / 14.6) | 163 / 12.9<br>(218 / 21.1) | 163 / 12.9<br>(218 / 21.1) | 163 / 12.9<br>(218 / 21.1) |
-| | All (log-uniform) | 346 / 36.4<br>(342 / 36.8) | 626 / 76.0<br>(388 / 42.2) | 626 / 76.3<br>(388 / 42.3) | 627 / 76.2<br>(388 / 42.3) |
-| `mathri_tan_p2` | [-π/2, π/2] | 48.4 / 6.9<br>(58.7 / 16.2) | 97.3 / 18.2<br>(128 / 34.4) | 97.3 / 18.2<br>(128 / 34.4) | 97.4 / 18.2<br>(128 / 34.4) |
-| | All (log-uniform) | 60.4 / 23.4<br>(75.2 / 26.0) | 104 / 102<br>(102 / 32.4) | 104 / 102<br>(102 / 32.3) | 104 / 102<br>(102 / 32.3) |
-| `mathri_tan_p2_x2` | [-π/2, π/2] | 53.6 / 5.5<br>(64.3 / 10.0) | 96.1 / 14.2<br>(118 / 24.1) | 96.1 / 14.3<br>(118 / 24.1) | 96.3 / 14.3<br>(118 / 24.1) |
-| | All (log-uniform) | 124 / 32.7<br>(133 / 35.5) | 253 / 121<br>(164 / 41.6) | 254 / 121<br>(164 / 41.6) | 252 / 120<br>(164 / 41.6) |
-| `mathri_tan_p2_x4` | [-π/2, π/2] | 79.3 / 5.7<br>(94.4 / 10.0) | 143 / 15.9<br>(173 / 24.2) | 143 / 16.0<br>(173 / 24.2) | 143 / 16.0<br>(173 / 24.2) |
-| | All (log-uniform) | 200 / 34.6<br>(213 / 38.4) | 410 / 98.0<br>(258 / 46.5) | 411 / 97.8<br>(258 / 46.4) | 410 / 97.8<br>(258 / 46.5) |
-| `mathri_tan_p2_x8` | [-π/2, π/2] | 87.2 / 5.2<br>(124 / 9.2) | 163 / 12.9<br>(219 / 21.0) | 163 / 13.0<br>(219 / 21.0) | 163 / 12.9<br>(219 / 21.0) |
-| | All (log-uniform) | 309 / 32.8<br>(335 / 35.4) | 577 / 69.8<br>(388 / 42.4) | 577 / 69.7<br>(388 / 42.4) | 577 / 69.6<br>(388 / 42.5) |
-| `mathri_tan_p10` | [-π/2, π/2] | 44.3 / 5.6<br>(51.2 / 8.3) | 97.3 / 18.2<br>(81.7 / 22.3) | 97.3 / 18.2<br>(81.7 / 22.2) | 97.3 / 18.2<br>(81.7 / 22.2) |
-| | All (log-uniform) | 60.0 / 22.4<br>(69.7 / 23.1) | 104 / 102<br>(78.2 / 27.6) | 104 / 102<br>(78.1 / 27.9) | 104 / 102<br>(78.2 / 27.8) |
-| `mathri_tan_p10_x2` | [-π/2, π/2] | 46.6 / 4.4<br>(52.2 / 5.5) | 96.2 / 14.2<br>(79.2 / 16.1) | 96.1 / 14.3<br>(79.2 / 16.1) | 96.2 / 14.2<br>(79.2 / 16.1) |
-| | All (log-uniform) | 121 / 29.4<br>(128 / 31.5) | 247 / 117<br>(134 / 36.4) | 247 / 117<br>(134 / 36.4) | 247 / 117<br>(134 / 36.4) |
-| `mathri_tan_p10_x4` | [-π/2, π/2] | 71.3 / 4.7<br>(74.1 / 5.6) | 143 / 16.0<br>(133 / 17.3) | 143 / 16.0<br>(133 / 17.2) | 143 / 16.0<br>(133 / 17.2) |
-| | All (log-uniform) | 186 / 30.8<br>(196 / 33.3) | 397 / 94.8<br>(221 / 39.5) | 397 / 95.1<br>(220 / 39.6) | 397 / 95.1<br>(221 / 39.6) |
-| `mathri_tan_p10_x8` | [-π/2, π/2] | 76.5 / 4.1<br>(84.3 / 5.0) | 163 / 12.9<br>(177 / 16.4) | 163 / 12.9<br>(178 / 16.4) | 163 / 12.9<br>(178 / 16.3) |
-| | All (log-uniform) | 282 / 28.7<br>(294 / 30.0) | 546 / 66.2<br>(347 / 36.8) | 547 / 66.1<br>(347 / 36.8) | 545 / 65.9<br>(347 / 36.8) |
-| `mathri_tan_p27` | [-π/2, π/2] | 40.5 / 5.0<br>(48.8 / 7.2) | 97.3 / 18.2<br>(81.7 / 22.1) | 97.3 / 18.2<br>(81.7 / 22.1) | 97.3 / 18.2<br>(81.7 / 22.1) |
-| | All (log-uniform) | 61.5 / 21.8<br>(70.4 / 22.5) | 106 / 104<br>(78.4 / 27.9) | 106 / 104<br>(78.4 / 27.8) | 106 / 104<br>(78.3 / 27.8) |
-| `mathri_tan_p27_x2` | [-π/2, π/2] | 46.3 / 3.8<br>(48.8 / 5.0) | 96.1 / 14.3<br>(79.2 / 16.1) | 96.2 / 14.3<br>(79.2 / 16.1) | 96.2 / 14.3<br>(79.1 / 16.1) |
-| | All (log-uniform) | 125 / 28.6<br>(129 / 30.7) | 251 / 119<br>(134 / 36.5) | 251 / 119<br>(134 / 36.4) | 250 / 119<br>(135 / 36.5) |
-| `mathri_tan_p27_x4` | [-π/2, π/2] | 72.0 / 4.5<br>(72.3 / 5.1) | 143 / 16.0<br>(133 / 17.2) | 143 / 16.0<br>(133 / 17.2) | 143 / 15.9<br>(133 / 17.2) |
-| | All (log-uniform) | 188 / 29.6<br>(194 / 32.2) | 399 / 95.5<br>(221 / 39.6) | 400 / 95.5<br>(221 / 39.6) | 400 / 95.5<br>(221 / 39.6) |
-| `mathri_tan_p27_x8` | [-π/2, π/2] | 81.4 / 4.1<br>(84.7 / 4.6) | 163 / 12.9<br>(175 / 15.8) | 163 / 12.9<br>(175 / 15.8) | 163 / 12.9<br>(175 / 15.8) |
-| | All (log-uniform) | 287 / 28.2<br>(292 / 28.9) | 562 / 68.2<br>(344 / 36.5) | 562 / 68.0<br>(344 / 36.5) | 561 / 68.2<br>(344 / 36.4) |
-| `mathri_tan_in` | [-π/2, π/2] | 61.3 / 17.6<br>(170 / 81.0) | 155 / 154<br>(160 / 56.8) | 155 / 154<br>(160 / 56.9) | 155 / 155<br>(160 / 56.8) |
-| | All (log-uniform) | 102 / 33.7<br>(130 / 61.4) | 188 / 188<br>(123 / 46.0) | 188 / 188<br>(123 / 46.0) | 188 / 188<br>(123 / 46.0) |
-| `mathri_tan_in_x2` | [-π/2, π/2] | 68.7 / 17.3<br>(170 / 53.9) | 172 / 88.3<br>(167 / 48.5) | 172 / 88.4<br>(167 / 48.5) | 172 / 88.3<br>(167 / 48.5) |
-| | All (log-uniform) | 168 / 48.0<br>(204 / 75.2) | 258 / 130<br>(196 / 61.5) | 258 / 130<br>(196 / 61.5) | 258 / 131<br>(196 / 61.5) |
-| `mathri_tan_in_x4` | [-π/2, π/2] | 112 / 16.7<br>(268 / 55.3) | 207 / 52.0<br>(254 / 47.2) | 206 / 52.0<br>(253 / 47.2) | 207 / 52.0<br>(253 / 47.3) |
-| | All (log-uniform) | 276 / 50.1<br>(341 / 71.4) | 354 / 88.2<br>(312 / 61.1) | 354 / 88.2<br>(311 / 61.1) | 354 / 88.3<br>(311 / 61.1) |
-| `mathri_tan_in_x8` | [-π/2, π/2] | 150 / 16.5<br>(429 / 50.2) | 261 / 33.1<br>(387 / 43.7) | 261 / 33.0<br>(388 / 43.7) | 261 / 33.1<br>(388 / 43.8) |
-| | All (log-uniform) | 430 / 49.2<br>(573 / 68.3) | 516 / 65.0<br>(494 / 57.3) | 516 / 65.0<br>(493 / 57.3) | 518 / 65.0<br>(494 / 57.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#tan"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tan.ryzen-9700x.svg" alt="tan on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#tan"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/tan.apple-m4.svg" alt="tan on Apple M4" width="49%"></a>
+</p>
+
+## Axioms
+
+What `_cr` assumes beyond the standard axioms of Lean (see the [README](../README.md#axioms)):
+
+* `tan`: [`tan_tmd`](../Mathri/Tan/F64/CR/TMD.lean#L55)
 
 ## Programs
 
@@ -90,7 +34,7 @@ With FMA, `mathri_tan_p2`, `p10` and `p27` run the shell of [`mathri_sin_pN`](si
 
 Against MPFR, on 1.12 million inputs in each of nine classes, the largest errors are 0.667 (`p0`), 2.69 (`p2`), 30.9 (`p10`) and 5.3·10<sup>6</sup> (`p27`) ulps.
 
-The times of the new programs with FMA are on a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O3 -march=native`), in ticks of the time stamp counter, latency / throughput per element, before and now, the two alternating in one process, the minimum of their runs (the M4 cells above are those of the former programs). For `|x| ≤ π/2` (`mathri_tan_cr` in an earlier session):
+The times of the new programs with FMA are on a cloud virtual machine with an Intel Xeon at 2.3 GHz (AVX-512; clang 18, `-O3 -march=native`), in ticks of the time stamp counter, latency / throughput per element, before and now, the two alternating in one process, the minimum of their runs (the M4 timings above are those of the former programs). For `|x| ≤ π/2` (`mathri_tan_cr` in an earlier session):
 
 | Function | scalar | x2 | x4 | x8 |
 |---|---|---|---|---|
@@ -189,9 +133,9 @@ The quotient of `mathri_tan_p0` is within only 2<sup>-56</sup>, too loose for a 
 * exact Fast2Sum renormalization and the one-division quotient `Mathri.Tan.tanQN` (with `sh' - q·ch'` by Dekker's product and `(t + sl') - q·cl'` in two roundings), within `103·2^-69·|tan x|` (`tq_specN`);
 * Ziv's test (`cr`) or the test and step toward zero (`in`) with width `7/2^65`. The absolute parts of the reductions without FMA are larger, and the argument that narrows the test [with FMA](#correct-rounding) would give at best about a third of this width.
 
-Both run the same accurate paths, under the same axioms. Their timings are in parentheses in the table of [Timings](#timings).
+Both run the same accurate paths, under the same axioms. The graphs of [Timings](#timings) link to their timings.
 
-`mathri_tan_in` without FMA first runs, for `2^-27 ≤ |x|`, [the signed reduction of `mathri_sin_in`](sin.md#without-fma), the same quotient, within `103·2^-69·|tan x|`, and the neighbour test ([`Mathri/Tan/F64/IN/NoFma/Fn.lean`](../Mathri/Tan/F64/IN/NoFma/Fn.lean)). The 0.3% of the inputs that fail it run the program above; the tiny ones, NaN and the infinities a short one. In the setting of `mathri_sin_in`, before and now (the M4 cells above are those of the former program):
+`mathri_tan_in` without FMA first runs, for `2^-27 ≤ |x|`, [the signed reduction of `mathri_sin_in`](sin.md#without-fma), the same quotient, within `103·2^-69·|tan x|`, and the neighbour test ([`Mathri/Tan/F64/IN/NoFma/Fn.lean`](../Mathri/Tan/F64/IN/NoFma/Fn.lean)). The 0.3% of the inputs that fail it run the program above; the tiny ones, NaN and the infinities a short one. In the setting of `mathri_sin_in`, before and now (the M4 timings above are those of the former program):
 
 | Function | scalar | x2 | x4 | x8 |
 |---|---|---|---|---|

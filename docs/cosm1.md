@@ -6,32 +6,17 @@ nonzero `x` whose `x²/2` is below the least subnormal may give a zero.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Cephes `cosm1` | [-π/2, π/2] | 94.1 / 48.2 | 94.3 / 47.0 | 93.5 / 49.3 | 94.4 / 47.5 |
-| | All (log-uniform) | 38.8 / 29.2 | 38.5 / 29.0 | 39.0 / 29.4 | 38.6 / 29.4 |
-| pxfm `f_cosm1` | [-π/2, π/2] | 83.1 / 20.9 | 83.1 / 20.9 | 83.1 / 20.9 | 83.1 / 20.9 |
-| | All (log-uniform) | 76.4 / 24.4 | 76.7 / 24.6 | 76.8 / 24.6 | 76.8 / 24.6 |
-| `mathri_cosm1_p0` | [-π/2, π/2] | 75.3 / 19.5<br>(75.3 / 19.5) | 154 / 155<br>(154 / 155) | 154 / 155<br>(154 / 155) | 154 / 155<br>(154 / 155) |
-| | All (log-uniform) | 84.2 / 27.1<br>(84.1 / 27.0) | 164 / 165<br>(165 / 165) | 165 / 165<br>(165 / 165) | 165 / 165<br>(165 / 165) |
-| `mathri_cosm1_p0_x2` | [-π/2, π/2] | 72.5 / 13.9<br>(72.5 / 13.9) | 155 / 80.0<br>(155 / 80.2) | 155 / 78.9<br>(155 / 79.9) | 155 / 79.1<br>(155 / 80.0) |
-| | All (log-uniform) | 135 / 37.2<br>(135 / 37.3) | 220 / 110<br>(218 / 110) | 219 / 110<br>(218 / 110) | 219 / 110<br>(218 / 110) |
-| `mathri_cosm1_p0_x4` | [-π/2, π/2] | 108 / 13.5<br>(108 / 13.3) | 201 / 48.6<br>(200 / 48.1) | 201 / 48.4<br>(200 / 48.2) | 200 / 48.6<br>(200 / 48.2) |
-| | All (log-uniform) | 203 / 36.8<br>(202 / 36.9) | 297 / 73.0<br>(296 / 73.3) | 297 / 73.0<br>(296 / 73.2) | 297 / 73.3<br>(296 / 73.3) |
-| `mathri_cosm1_p0_x8` | [-π/2, π/2] | 142 / 13.1<br>(139 / 12.9) | 236 / 29.3<br>(234 / 28.8) | 237 / 29.2<br>(234 / 28.9) | 237 / 29.3<br>(234 / 28.8) |
-| | All (log-uniform) | 313 / 34.1<br>(313 / 34.1) | 416 / 51.3<br>(417 / 51.3) | 416 / 51.3<br>(416 / 51.3) | 416 / 51.3<br>(416 / 51.3) |
-| pxfm `f_cosm1f` | [-π/2, π/2] | 58.8 / 10.2 | 58.8 / 10.2 | 58.8 / 10.2 | 58.8 / 10.2 |
-| | All (log-uniform) | 71.5 / 27.8 | 71.3 / 27.8 | 71.5 / 27.7 | 71.6 / 27.8 |
-| `mathri_cosm1f_p0` | [-π/2, π/2] | 50.1 / 8.0<br>(57.4 / 9.0) | 78.8 / 12.0<br>(79.0 / 11.0) | 78.8 / 12.0<br>(79.0 / 11.0) | 78.8 / 12.0<br>(79.0 / 11.0) |
-| | All (log-uniform) | 71.1 / 28.1<br>(81.9 / 28.0) | 76.2 / 26.7<br>(75.9 / 26.0) | 76.3 / 26.8<br>(75.9 / 26.0) | 76.3 / 26.8<br>(75.8 / 26.0) |
-| `mathri_cosm1f_p0_x4` | [-π/2, π/2] | 60.6 / 5.4<br>(67.1 / 6.8) | 89.2 / 9.8<br>(89.3 / 9.8) | 89.4 / 9.8<br>(89.3 / 9.8) | 89.2 / 9.8<br>(89.2 / 9.8) |
-| | All (log-uniform) | 194 / 34.8<br>(207 / 36.2) | 161 / 25.2<br>(161 / 25.2) | 162 / 25.2<br>(162 / 25.2) | 162 / 25.2<br>(162 / 25.2) |
-| `mathri_cosm1f_p0_x8` | [-π/2, π/2] | 88.1 / 5.1<br>(97.5 / 6.3) | 136 / 9.2<br>(135 / 9.1) | 136 / 9.2<br>(135 / 9.1) | 136 / 9.2<br>(135 / 9.1) |
-| | All (log-uniform) | 317 / 32.5<br>(316 / 32.6) | 260 / 24.8<br>(251 / 23.5) | 261 / 24.9<br>(252 / 23.5) | 261 / 24.9<br>(253 / 23.6) |
-| `mathri_cosm1f_p0_x16` | [-π/2, π/2] | 140 / 5.7<br>(150 / 6.7) | 176 / 8.4<br>(175 / 8.4) | 176 / 8.4<br>(176 / 8.4) | 176 / 8.4<br>(175 / 8.4) |
-| | All (log-uniform) | 586 / 33.7<br>(598 / 35.4) | 393 / 21.6<br>(395 / 21.5) | 393 / 21.5<br>(393 / 21.5) | 393 / 21.5<br>(393 / 21.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cosm1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cosm1.ryzen-9700x.svg" alt="cosm1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cosm1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cosm1.apple-m4.svg" alt="cosm1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cosm1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cosm1f.ryzen-9700x.svg" alt="cosm1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cosm1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cosm1f.apple-m4.svg" alt="cosm1f on Apple M4" width="49%"></a>
+</p>
 
 ## The binary32 program
 

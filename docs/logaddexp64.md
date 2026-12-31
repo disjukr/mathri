@@ -9,18 +9,12 @@ NumPy, SciPy and Julia's LogExpFunctions have it by the same name. NumPy's and t
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_logaddexp_p0k` | [-π/2, π/2]² | 141 / 73.7<br>(178 / 97.9) | 231 / 232<br>(265 / 265) | 229 / 230<br>(265 / 264) | 228 / 229<br>(265 / 265) |
-| | All (log-uniform) | 59.8 / 36.4<br>(68.8 / 39.1) | 141 / 140<br>(150 / 149) | 140 / 139<br>(150 / 149) | 139 / 139<br>(150 / 149) |
-| `mathri_logaddexp_p0k_x2` | [-π/2, π/2]² | 192 / 54.0<br>(219 / 67.2) | 282 / 142<br>(309 / 156) | 280 / 141<br>(308 / 156) | 279 / 140<br>(309 / 156) |
-| | All (log-uniform) | 111 / 29.5<br>(121 / 33.9) | 196 / 97.2<br>(206 / 102) | 193 / 96.1<br>(205 / 102) | 192 / 95.8<br>(205 / 102) |
-| `mathri_logaddexp_p0k_x4` | [-π/2, π/2]² | 275 / 52.2<br>(309 / 62.0) | 375 / 92.8<br>(409 / 101) | 374 / 91.9<br>(409 / 100) | 375 / 91.4<br>(410 / 100) |
-| | All (log-uniform) | 170 / 30.8<br>(194 / 41.6) | 264 / 64.8<br>(291 / 69.8) | 265 / 63.8<br>(291 / 69.9) | 266 / 64.0<br>(291 / 70.0) |
-| `mathri_logaddexp_p0k_x8` | [-π/2, π/2]² | 412 / 47.4<br>(472 / 54.8) | 526 / 65.6<br>(584 / 72.2) | 526 / 65.2<br>(583 / 72.1) | 526 / 65.2<br>(584 / 72.1) |
-| | All (log-uniform) | 314 / 37.6<br>(371 / 44.6) | 430 / 53.4<br>(483 / 59.6) | 430 / 53.2<br>(482 / 59.7) | 429 / 53.2<br>(482 / 59.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#logaddexp"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/logaddexp.ryzen-9700x.svg" alt="logaddexp on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#logaddexp"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/logaddexp.apple-m4.svg" alt="logaddexp on Apple M4" width="49%"></a>
+</p>
 
 ## What is promised
 

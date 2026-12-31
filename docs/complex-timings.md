@@ -4,640 +4,460 @@ The functions are those of [complex.md](complex.md).
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant, each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ). The programs compute in round-to-nearest, and switch to it and back in the other modes. `clogp1` is `clog1p` under another name, with the same timings.
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracy, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, and on inputs of every magnitude. Some programs compute in round-to-nearest, and switch to it and back in the other modes. `clogp1` is `clog1p` under another name, with the same timings.
 
 ### `cacos`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `cacosf` | Re z, Im z ∈ [-1, 1] | 111 / 45.3 | 111 / 45.6 | 111 / 45.5 | 111 / 45.3 |
-| | All (log-uniform) | 89.1 / 51.0 | 87.5 / 49.8 | 87.5 / 49.7 | 87.6 / 49.9 |
-| glibc `cacosf` | Re z, Im z ∈ [-1, 1] | 196 / 162 | 196 / 161 | 197 / 162 | 197 / 163 |
-| | All (log-uniform) | 117 / 97.6 | 117 / 97.0 | 117 / 97.5 | 117 / 97.7 |
-| musl `cacosf` | Re z, Im z ∈ [-1, 1] | 249 / 203 | 249 / 203 | 248 / 202 | 249 / 203 |
-| | All (log-uniform) | 131 / 111 | 164 / 115 | 144 / 109 | 203 / 143 |
-| Cephes `cacosf` | Re z, Im z ∈ [-1, 1] | 339 / 213 | 340 / 211 | 339 / 212 | 339 / 212 |
-| | All (log-uniform) | 227 / 144 | 233 / 146 | 237 / 146 | 251 / 155 |
-| `mathri_cacosf_pe0` | Re z, Im z ∈ [-1, 1] | 163 / 78.0<br>(220 / 125) | 254 / 264<br>(313 / 323) | 254 / 264<br>(313 / 319) | 254 / 264<br>(313 / 323) |
-| | All (log-uniform) | 181 / 124<br>(205 / 130) | 259 / 264<br>(291 / 295) | 259 / 264<br>(290 / 295) | 260 / 264<br>(291 / 295) |
-| Apple `cacos` | Re z, Im z ∈ [-1, 1] | 216 / 150 | 216 / 151 | 216 / 151 | 216 / 151 |
-| | All (log-uniform) | 95.4 / 59.7 | 95.3 / 60.0 | 95.4 / 60.6 | 95.5 / 60.1 |
-| glibc `cacos` | Re z, Im z ∈ [-1, 1] | 207 / 165 | 346 / 341 | 345 / 342 | 344 / 342 |
-| | All (log-uniform) | 106 / 92.6 | 195 / 195 | 197 / 194 | 195 / 194 |
-| musl `cacos` | Re z, Im z ∈ [-1, 1] | 253 / 204 | 253 / 207 | 253 / 207 | 254 / 207 |
-| | All (log-uniform) | 108 / 93.7 | 137 / 96.5 | 123 / 95.7 | 178 / 127 |
-| GSL `gsl_complex_arccos` | Re z, Im z ∈ [-1, 1] | 186 / 128 | 186 / 128 | 186 / 130 | 186 / 129 |
-| | All (log-uniform) | 152 / 113 | 168 / 115 | 149 / 104 | 168 / 116 |
-| Cephes `cacos` | Re z, Im z ∈ [-1, 1] | 366 / 287 | 362 / 282 | 360 / 286 | 365 / 284 |
-| | All (log-uniform) | 196 / 159 | 208 / 163 | 204 / 160 | 240 / 180 |
-| `mathri_cacos_pe4` | Re z, Im z ∈ [-1, 1] | 157 / 74.8<br>(215 / 120) | 222 / 99.8<br>(222 / 99.0) | 222 / 99.3<br>(222 / 98.9) | 222 / 98.9<br>(222 / 99.0) |
-| | All (log-uniform) | 113 / 82.1<br>(125 / 82.7) | 161 / 93.2<br>(161 / 91.2) | 162 / 92.7<br>(161 / 91.2) | 161 / 90.8<br>(161 / 91.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cacos"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacos.ryzen-9700x.svg" alt="cacos on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cacos"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacos.apple-m4.svg" alt="cacos on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cacosf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacosf.ryzen-9700x.svg" alt="cacosf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cacosf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacosf.apple-m4.svg" alt="cacosf on Apple M4" width="49%"></a>
+</p>
 
 ### `cacosh`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `cacoshf` | Re z, Im z ∈ [-π/2, π/2] | 112 / 36.4 | 112 / 36.4 | 112 / 36.5 | 112 / 36.5 |
-| | All (log-uniform) | 82.0 / 51.3 | 81.5 / 50.7 | 82.2 / 50.1 | 82.2 / 50.3 |
-| glibc `cacoshf` | Re z, Im z ∈ [-π/2, π/2] | 197 / 168 | 197 / 168 | 197 / 168 | 197 / 168 |
-| | All (log-uniform) | 120 / 113 | 119 / 112 | 120 / 113 | 120 / 113 |
-| musl `cacoshf` | Re z, Im z ∈ [-π/2, π/2] | 259 / 210 | 258 / 202 | 258 / 202 | 258 / 203 |
-| | All (log-uniform) | 136 / 117 | 170 / 116 | 149 / 110 | 208 / 143 |
-| `mathri_cacoshf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 163 / 78.0<br>(217 / 125) | 253 / 264<br>(310 / 316) | 253 / 263<br>(310 / 314) | 253 / 264<br>(310 / 316) |
-| | All (log-uniform) | 180 / 124<br>(205 / 130) | 258 / 262<br>(288 / 293) | 257 / 262<br>(288 / 293) | 258 / 262<br>(288 / 293) |
-| Apple `cacosh` | Re z, Im z ∈ [-π/2, π/2] | 203 / 149 | 202 / 149 | 203 / 150 | 203 / 150 |
-| | All (log-uniform) | 84.9 / 58.9 | 85.0 / 59.2 | 84.9 / 59.9 | 85.2 / 59.6 |
-| glibc `cacosh` | Re z, Im z ∈ [-π/2, π/2] | 213 / 178 | 355 / 357 | 356 / 359 | 354 / 355 |
-| | All (log-uniform) | 111 / 108 | 210 / 210 | 209 / 209 | 206 / 209 |
-| musl `cacosh` | Re z, Im z ∈ [-π/2, π/2] | 260 / 210 | 260 / 205 | 260 / 206 | 260 / 206 |
-| | All (log-uniform) | 112 / 99.1 | 141 / 98.1 | 127 / 97.8 | 183 / 129 |
-| GSL `gsl_complex_arccosh` | Re z, Im z ∈ [-π/2, π/2] | 207 / 144 | 204 / 144 | 207 / 144 | 207 / 145 |
-| | All (log-uniform) | 158 / 115 | 171 / 117 | 155 / 105 | 174 / 117 |
-| `mathri_cacosh_pe4` | Re z, Im z ∈ [-π/2, π/2] | 156 / 74.6<br>(211 / 120) | 220 / 99.5<br>(220 / 99.2) | 220 / 99.0<br>(220 / 99.1) | 220 / 98.8<br>(220 / 99.2) |
-| | All (log-uniform) | 113 / 82.1<br>(124 / 82.7) | 163 / 94.7<br>(163 / 92.3) | 163 / 92.8<br>(163 / 92.2) | 163 / 92.3<br>(163 / 92.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cacosh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacosh.ryzen-9700x.svg" alt="cacosh on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cacosh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacosh.apple-m4.svg" alt="cacosh on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cacoshf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacoshf.ryzen-9700x.svg" alt="cacoshf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cacoshf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacoshf.apple-m4.svg" alt="cacoshf on Apple M4" width="49%"></a>
+</p>
 
 ### `cacospi`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cacospif_pe0` | Re z, Im z ∈ [-1, 1] | 168 / 79.5<br>(225 / 126) | 260 / 267<br>(315 / 324) | 260 / 267<br>(315 / 322) | 260 / 265<br>(315 / 323) |
-| | All (log-uniform) | 185 / 125<br>(209 / 131) | 262 / 267<br>(292 / 297) | 263 / 267<br>(292 / 296) | 263 / 267<br>(292 / 297) |
-| `mathri_cacospi_pe4` | Re z, Im z ∈ [-1, 1] | 161 / 75.6<br>(218 / 123) | 257 / 260<br>(310 / 313) | 254 / 259<br>(309 / 312) | 252 / 258<br>(309 / 312) |
-| | All (log-uniform) | 117 / 82.0<br>(129 / 82.8) | 206 / 208<br>(214 / 217) | 204 / 207<br>(214 / 217) | 203 / 208<br>(214 / 217) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cacospi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacospi.ryzen-9700x.svg" alt="cacospi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cacospi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacospi.apple-m4.svg" alt="cacospi on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cacospif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacospif.ryzen-9700x.svg" alt="cacospif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cacospif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cacospif.apple-m4.svg" alt="cacospif on Apple M4" width="49%"></a>
+</p>
 
 ### `casin`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `casinf` | Re z, Im z ∈ [-1, 1] | 123 / 56.7 | 123 / 56.8 | 123 / 56.9 | 123 / 57.1 |
-| | All (log-uniform) | 86.8 / 53.0 | 86.8 / 52.3 | 86.8 / 52.4 | 86.8 / 52.3 |
-| glibc `casinf` | Re z, Im z ∈ [-1, 1] | 198 / 158 | 199 / 158 | 199 / 158 | 199 / 158 |
-| | All (log-uniform) | 113 / 86.7 | 113 / 86.2 | 114 / 87.2 | 113 / 86.1 |
-| musl `casinf` | Re z, Im z ∈ [-1, 1] | 245 / 199 | 245 / 199 | 245 / 199 | 245 / 200 |
-| | All (log-uniform) | 129 / 109 | 161 / 113 | 142 / 107 | 200 / 141 |
-| Cephes `casinf` | Re z, Im z ∈ [-1, 1] | 335 / 211 | 334 / 211 | 334 / 211 | 333 / 210 |
-| | All (log-uniform) | 221 / 144 | 227 / 145 | 230 / 144 | 245 / 153 |
-| `mathri_casinf_pe0` | Re z, Im z ∈ [-1, 1] | 171 / 81.4<br>(221 / 131) | 261 / 264<br>(317 / 326) | 260 / 264<br>(318 / 321) | 261 / 264<br>(318 / 324) |
-| | All (log-uniform) | 185 / 125<br>(208 / 136) | 261 / 266<br>(289 / 294) | 261 / 266<br>(289 / 294) | 261 / 266<br>(289 / 294) |
-| Apple `casin` | Re z, Im z ∈ [-1, 1] | 214 / 165 | 214 / 166 | 214 / 167 | 214 / 166 |
-| | All (log-uniform) | 90.4 / 60.4 | 90.5 / 60.4 | 90.5 / 60.8 | 90.3 / 60.5 |
-| glibc `casin` | Re z, Im z ∈ [-1, 1] | 208 / 156 | 340 / 340 | 341 / 339 | 341 / 339 |
-| | All (log-uniform) | 111 / 94.8 | 204 / 204 | 203 / 205 | 202 / 205 |
-| musl `casin` | Re z, Im z ∈ [-1, 1] | 250 / 202 | 251 / 205 | 250 / 205 | 250 / 204 |
-| | All (log-uniform) | 105 / 92.2 | 134 / 94.6 | 121 / 94.4 | 175 / 124 |
-| GSL `gsl_complex_arcsin` | Re z, Im z ∈ [-1, 1] | 177 / 117 | 177 / 117 | 177 / 117 | 177 / 117 |
-| | All (log-uniform) | 142 / 107 | 160 / 107 | 138 / 97.2 | 160 / 108 |
-| Cephes `casin` | Re z, Im z ∈ [-1, 1] | 358 / 287 | 357 / 283 | 355 / 283 | 355 / 282 |
-| | All (log-uniform) | 191 / 159 | 202 / 161 | 198 / 160 | 233 / 181 |
-| `mathri_casin_pe4` | Re z, Im z ∈ [-1, 1] | 161 / 75.6<br>(215 / 121) | 226 / 102<br>(225 / 102) | 225 / 102<br>(225 / 101) | 226 / 102<br>(225 / 102) |
-| | All (log-uniform) | 116 / 78.8<br>(129 / 79.1) | 167 / 99.2<br>(167 / 97.5) | 167 / 97.3<br>(167 / 97.1) | 167 / 96.7<br>(167 / 97.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#casin"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casin.ryzen-9700x.svg" alt="casin on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#casin"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casin.apple-m4.svg" alt="casin on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#casinf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinf.ryzen-9700x.svg" alt="casinf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#casinf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinf.apple-m4.svg" alt="casinf on Apple M4" width="49%"></a>
+</p>
 
 ### `casinh`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `casinhf` | Re z, Im z ∈ [-π/2, π/2] | 120 / 58.5 | 120 / 58.6 | 120 / 58.6 | 120 / 58.5 |
-| | All (log-uniform) | 82.8 / 49.5 | 82.8 / 49.1 | 82.8 / 49.3 | 82.8 / 49.3 |
-| glibc `casinhf` | Re z, Im z ∈ [-π/2, π/2] | 186 / 140 | 190 / 140 | 188 / 140 | 189 / 141 |
-| | All (log-uniform) | 109 / 81.8 | 108 / 81.3 | 109 / 82.3 | 108 / 81.3 |
-| musl `casinhf` | Re z, Im z ∈ [-π/2, π/2] | 256 / 205 | 256 / 205 | 256 / 206 | 256 / 205 |
-| | All (log-uniform) | 133 / 113 | 167 / 117 | 147 / 111 | 205 / 145 |
-| Cephes `casinhf` | Re z, Im z ∈ [-π/2, π/2] | 346 / 196 | 345 / 195 | 345 / 195 | 345 / 196 |
-| | All (log-uniform) | 236 / 152 | 240 / 154 | 245 / 155 | 257 / 161 |
-| `mathri_casinhf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 170 / 80.9<br>(221 / 131) | 262 / 268<br>(317 / 326) | 262 / 268<br>(317 / 321) | 262 / 268<br>(317 / 324) |
-| | All (log-uniform) | 185 / 125<br>(208 / 136) | 260 / 264<br>(288 / 293) | 260 / 265<br>(288 / 294) | 260 / 265<br>(288 / 293) |
-| Apple `casinh` | Re z, Im z ∈ [-π/2, π/2] | 210 / 164 | 210 / 165 | 210 / 166 | 210 / 166 |
-| | All (log-uniform) | 86.6 / 60.2 | 86.7 / 59.9 | 86.7 / 60.6 | 86.7 / 60.2 |
-| glibc `casinh` | Re z, Im z ∈ [-π/2, π/2] | 206 / 149 | 340 / 334 | 339 / 333 | 340 / 334 |
-| | All (log-uniform) | 106 / 89.4 | 201 / 198 | 202 / 199 | 201 / 198 |
-| musl `casinh` | Re z, Im z ∈ [-π/2, π/2] | 257 / 203 | 258 / 204 | 258 / 205 | 258 / 206 |
-| | All (log-uniform) | 110 / 95.0 | 140 / 98.0 | 125 / 97.2 | 180 / 128 |
-| GSL `gsl_complex_arcsinh` | Re z, Im z ∈ [-π/2, π/2] | 200 / 138 | 198 / 139 | 200 / 140 | 200 / 140 |
-| | All (log-uniform) | 147 / 111 | 164 / 112 | 143 / 102 | 166 / 112 |
-| Cephes `casinh` | Re z, Im z ∈ [-π/2, π/2] | 362 / 284 | 361 / 279 | 363 / 284 | 360 / 282 |
-| | All (log-uniform) | 211 / 170 | 221 / 170 | 218 / 171 | 246 / 187 |
-| `mathri_casinh_pe4` | Re z, Im z ∈ [-π/2, π/2] | 161 / 75.3<br>(215 / 121) | 225 / 103<br>(225 / 102) | 225 / 102<br>(225 / 102) | 225 / 102<br>(225 / 102) |
-| | All (log-uniform) | 116 / 79.7<br>(129 / 79.8) | 167 / 99.6<br>(167 / 97.5) | 167 / 97.6<br>(167 / 97.5) | 167 / 97.0<br>(167 / 97.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#casinh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinh.ryzen-9700x.svg" alt="casinh on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#casinh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinh.apple-m4.svg" alt="casinh on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#casinhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinhf.ryzen-9700x.svg" alt="casinhf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#casinhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinhf.apple-m4.svg" alt="casinhf on Apple M4" width="49%"></a>
+</p>
 
 ### `casinpi`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_casinpif_pe0` | Re z, Im z ∈ [-1, 1] | 174 / 82.1<br>(225 / 130) | 261 / 266<br>(323 / 328) | 261 / 269<br>(323 / 326) | 261 / 268<br>(322 / 327) |
-| | All (log-uniform) | 190 / 126<br>(212 / 136) | 265 / 270<br>(291 / 297) | 265 / 270<br>(291 / 297) | 265 / 270<br>(291 / 297) |
-| `mathri_casinpi_pe4` | Re z, Im z ∈ [-1, 1] | 163 / 76.3<br>(217 / 122) | 258 / 258<br>(310 / 314) | 255 / 258<br>(310 / 314) | 255 / 257<br>(310 / 314) |
-| | All (log-uniform) | 120 / 78.6<br>(133 / 79.9) | 208 / 209<br>(217 / 221) | 206 / 209<br>(216 / 221) | 205 / 209<br>(217 / 221) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#casinpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinpi.ryzen-9700x.svg" alt="casinpi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#casinpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinpi.apple-m4.svg" alt="casinpi on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#casinpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinpif.ryzen-9700x.svg" alt="casinpif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#casinpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/casinpif.apple-m4.svg" alt="casinpif on Apple M4" width="49%"></a>
+</p>
 
 ### `catan`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `catanf` | Re z, Im z ∈ [-π/2, π/2] | 105 / 52.8 | 105 / 52.5 | 105 / 52.8 | 105 / 52.7 |
-| | All (log-uniform) | 85.3 / 51.7 | 85.1 / 51.7 | 85.2 / 51.6 | 85.2 / 51.7 |
-| glibc `catanf` | Re z, Im z ∈ [-π/2, π/2] | 176 / 130 | 175 / 129 | 176 / 129 | 176 / 129 |
-| | All (log-uniform) | 81.6 / 66.0 | 84.4 / 69.0 | 84.1 / 68.7 | 84.5 / 68.3 |
-| musl `catanf` | Re z, Im z ∈ [-π/2, π/2] | 125 / 72.2 | 125 / 72.5 | 125 / 72.7 | 125 / 72.6 |
-| | All (log-uniform) | 59.7 / 45.4 | 70.0 / 57.8 | 76.6 / 50.9 | 69.8 / 54.6 |
-| Cephes `catanf` | Re z, Im z ∈ [-π/2, π/2] | 188 / 75.1 | 187 / 75.6 | 187 / 75.7 | 187 / 75.6 |
-| | All (log-uniform) | 157 / 65.9 | 156 / 53.1 | 157 / 66.4 | 156 / 53.7 |
-| `mathri_catanf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 88.7 / 38.3<br>(109 / 50.8) | 188 / 191<br>(214 / 217) | 188 / 191<br>(214 / 217) | 188 / 191<br>(214 / 217) |
-| | All (log-uniform) | 104 / 75.3<br>(112 / 74.8) | 190 / 192<br>(194 / 195) | 190 / 191<br>(194 / 195) | 190 / 191<br>(194 / 195) |
-| Apple `catan` | Re z, Im z ∈ [-π/2, π/2] | 154 / 105 | 154 / 105 | 154 / 106 | 154 / 106 |
-| | All (log-uniform) | 81.7 / 57.1 | 82.1 / 57.4 | 82.0 / 58.0 | 82.3 / 57.8 |
-| glibc `catan` | Re z, Im z ∈ [-π/2, π/2] | 216 / 173 | 368 / 342 | 361 / 340 | 366 / 339 |
-| | All (log-uniform) | 70.7 / 61.8 | 96.2 / 89.1 | 93.2 / 88.9 | 96.1 / 88.9 |
-| musl `catan` | Re z, Im z ∈ [-π/2, π/2] | 137 / 79.8 | 137 / 80.4 | 137 / 81.2 | 137 / 81.1 |
-| | All (log-uniform) | 54.7 / 40.9 | 66.7 / 57.0 | 75.6 / 52.0 | 63.0 / 50.9 |
-| GSL `gsl_complex_arctan` | Re z, Im z ∈ [-π/2, π/2] | 174 / 124 | 174 / 124 | 174 / 125 | 174 / 124 |
-| | All (log-uniform) | 101 / 86.8 | 107 / 93.7 | 102 / 88.6 | 110 / 96.4 |
-| Cephes `catan` | Re z, Im z ∈ [-π/2, π/2] | 193 / 138 | 192 / 138 | 193 / 140 | 194 / 138 |
-| | All (log-uniform) | 139 / 83.4 | 166 / 108 | 149 / 106 | 167 / 105 |
-| `mathri_catan_pe4` | Re z, Im z ∈ [-π/2, π/2] | 96.9 / 52.5<br>(113 / 62.7) | 168 / 64.4<br>(167 / 63.6) | 168 / 64.1<br>(167 / 63.6) | 168 / 63.9<br>(167 / 63.6) |
-| | All (log-uniform) | 62.8 / 46.9<br>(65.3 / 46.6) | 81.5 / 40.8<br>(80.8 / 38.6) | 81.2 / 39.1<br>(80.7 / 38.3) | 81.0 / 38.4<br>(80.9 / 38.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#catan"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catan.ryzen-9700x.svg" alt="catan on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#catan"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catan.apple-m4.svg" alt="catan on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#catanf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanf.ryzen-9700x.svg" alt="catanf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#catanf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanf.apple-m4.svg" alt="catanf on Apple M4" width="49%"></a>
+</p>
 
 ### `catanh`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `catanhf` | Re z, Im z ∈ [-1, 1] | 99.1 / 45.3 | 99.1 / 45.6 | 99.1 / 45.5 | 99.1 / 45.2 |
-| | All (log-uniform) | 80.8 / 47.4 | 80.8 / 47.5 | 80.9 / 47.4 | 80.7 / 47.3 |
-| glibc `catanhf` | Re z, Im z ∈ [-1, 1] | 164 / 118 | 163 / 118 | 164 / 118 | 164 / 118 |
-| | All (log-uniform) | 79.3 / 66.3 | 82.2 / 68.5 | 82.0 / 68.4 | 82.1 / 68.4 |
-| musl `catanhf` | Re z, Im z ∈ [-1, 1] | 120 / 69.8 | 120 / 70.0 | 121 / 70.0 | 121 / 69.9 |
-| | All (log-uniform) | 64.5 / 49.2 | 74.1 / 62.0 | 82.0 / 54.6 | 74.1 / 58.0 |
-| Cephes `catanhf` | Re z, Im z ∈ [-1, 1] | 185 / 73.6 | 184 / 74.1 | 184 / 74.1 | 184 / 74.2 |
-| | All (log-uniform) | 170 / 73.8 | 166 / 60.9 | 169 / 74.3 | 166 / 60.7 |
-| `mathri_catanhf_pe0` | Re z, Im z ∈ [-1, 1] | 90.5 / 38.5<br>(109 / 50.2) | 186 / 189<br>(210 / 214) | 186 / 189<br>(210 / 214) | 186 / 189<br>(210 / 214) |
-| | All (log-uniform) | 106 / 73.4<br>(112 / 73.5) | 189 / 192<br>(194 / 194) | 189 / 192<br>(194 / 194) | 189 / 192<br>(194 / 194) |
-| Apple `catanh` | Re z, Im z ∈ [-1, 1] | 145 / 94.8 | 145 / 95.4 | 145 / 95.7 | 145 / 95.3 |
-| | All (log-uniform) | 77.2 / 51.2 | 77.3 / 52.0 | 77.2 / 52.6 | 77.5 / 52.2 |
-| glibc `catanh` | Re z, Im z ∈ [-1, 1] | 284 / 235 | 437 / 440 | 434 / 438 | 438 / 440 |
-| | All (log-uniform) | 67.2 / 58.8 | 96.7 / 89.3 | 96.6 / 88.8 | 96.3 / 86.3 |
-| musl `catanh` | Re z, Im z ∈ [-1, 1] | 136 / 78.1 | 137 / 77.3 | 136 / 78.0 | 135 / 77.5 |
-| | All (log-uniform) | 59.6 / 45.5 | 70.7 / 61.8 | 80.3 / 56.6 | 67.5 / 55.3 |
-| GSL `gsl_complex_arctanh` | Re z, Im z ∈ [-1, 1] | 173 / 123 | 173 / 124 | 173 / 125 | 173 / 124 |
-| | All (log-uniform) | 103 / 89.7 | 110 / 96.1 | 103 / 89.3 | 112 / 97.7 |
-| Cephes `catanh` | Re z, Im z ∈ [-1, 1] | 195 / 137 | 195 / 136 | 194 / 137 | 196 / 137 |
-| | All (log-uniform) | 152 / 96.6 | 180 / 111 | 162 / 117 | 181 / 110 |
-| `mathri_catanh_pe4` | Re z, Im z ∈ [-1, 1] | 86.5 / 41.2<br>(104 / 52.9) | 167 / 63.6<br>(167 / 63.2) | 167 / 63.4<br>(167 / 63.1) | 167 / 63.3<br>(167 / 63.2) |
-| | All (log-uniform) | 63.1 / 46.2<br>(65.3 / 45.6) | 81.3 / 40.5<br>(81.0 / 38.7) | 81.0 / 38.9<br>(81.0 / 38.4) | 80.7 / 38.1<br>(81.2 / 38.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#catanh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanh.ryzen-9700x.svg" alt="catanh on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#catanh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanh.apple-m4.svg" alt="catanh on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#catanhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanhf.ryzen-9700x.svg" alt="catanhf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#catanhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanhf.apple-m4.svg" alt="catanhf on Apple M4" width="49%"></a>
+</p>
 
 ### `catanpi`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_catanpif_pe0` | Re z, Im z ∈ [-π/2, π/2] | 91.7 / 37.8<br>(112 / 50.6) | 183 / 186<br>(212 / 213) | 183 / 185<br>(212 / 213) | 183 / 185<br>(212 / 212) |
-| | All (log-uniform) | 109 / 74.4<br>(116 / 74.3) | 192 / 196<br>(196 / 199) | 192 / 196<br>(196 / 199) | 192 / 196<br>(196 / 199) |
-| `mathri_catanpi_pe4` | Re z, Im z ∈ [-π/2, π/2] | 100 / 53.0<br>(116 / 62.7) | 205 / 203<br>(223 / 224) | 202 / 203<br>(222 / 224) | 200 / 204<br>(222 / 224) |
-| | All (log-uniform) | 66.7 / 46.7<br>(69.6 / 46.5) | 162 / 162<br>(160 / 162) | 160 / 160<br>(160 / 162) | 158 / 160<br>(160 / 162) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#catanpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanpi.ryzen-9700x.svg" alt="catanpi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#catanpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanpi.apple-m4.svg" alt="catanpi on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#catanpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanpif.ryzen-9700x.svg" alt="catanpif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#catanpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/catanpif.apple-m4.svg" alt="catanpif on Apple M4" width="49%"></a>
+</p>
 
 ### `ccompoundn`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_ccompoundnf_pn0k` | Re z, Im z ∈ [-π/2, π/2]; n ∈ {-4, …, 4} | 145 / 90.8<br>(229 / 138) | 242 / 244<br>(336 / 336) | 242 / 243<br>(336 / 337) | 242 / 244<br>(336 / 337) |
-| | All (log-uniform) | 256 / 200<br>(304 / 215) | 341 / 344<br>(389 / 390) | 341 / 344<br>(389 / 390) | 341 / 344<br>(389 / 391) |
-| `mathri_ccompoundn_pn5k` | Re z, Im z ∈ [-π/2, π/2]; n ∈ {-4, …, 4} | 141 / 91.7<br>(224 / 141) | 245 / 252<br>(336 / 342) | 244 / 249<br>(335 / 341) | 243 / 248<br>(336 / 341) |
-| | All (log-uniform) | 216 / 170<br>(243 / 171) | 306 / 313<br>(332 / 339) | 305 / 312<br>(333 / 338) | 304 / 311<br>(333 / 338) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccompoundn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccompoundn.ryzen-9700x.svg" alt="ccompoundn on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccompoundn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccompoundn.apple-m4.svg" alt="ccompoundn on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccompoundnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccompoundnf.ryzen-9700x.svg" alt="ccompoundnf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccompoundnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccompoundnf.apple-m4.svg" alt="ccompoundnf on Apple M4" width="49%"></a>
+</p>
 
 ### `ccos`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `ccosf` | Re z, Im z ∈ [-π/2, π/2] | 116 / 43.3 | 116 / 42.6 | 116 / 42.4 | 116 / 42.4 |
-| | All (log-uniform) | 104 / 80.2 | 103 / 77.2 | 103 / 77.7 | 103 / 77.7 |
-| glibc `ccosf` | Re z, Im z ∈ [-π/2, π/2] | 136 / 66.5 | 137 / 66.3 | 137 / 66.0 | 137 / 66.5 |
-| | All (log-uniform) | 101 / 73.2 | 101 / 73.2 | 101 / 73.4 | 101 / 73.9 |
-| musl `ccosf` | Re z, Im z ∈ [-π/2, π/2] | 155 / 87.8 | 155 / 87.1 | 155 / 87.0 | 155 / 86.6 |
-| | All (log-uniform) | 256 / 201 | 259 / 203 | 259 / 204 | 259 / 204 |
-| Cephes `ccosf` | Re z, Im z ∈ [-π/2, π/2] | 194 / 116 | 194 / 116 | 193 / 116 | 194 / 116 |
-| | All (log-uniform) | 130 / 73.3 | 130 / 73.9 | 130 / 73.8 | 131 / 73.5 |
-| `mathri_ccosf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 69.1 / 44.0<br>(114 / 80.7) | 113 / 61.9<br>(137 / 82.5) | 117 / 63.6<br>(141 / 83.9) | 117 / 63.6<br>(141 / 83.9) |
-| | All (log-uniform) | 142 / 94.9<br>(153 / 96.2) | 245 / 214<br>(174 / 104) | 247 / 216<br>(176 / 104) | 248 / 216<br>(176 / 104) |
-| Apple `ccos` | Re z, Im z ∈ [-π/2, π/2] | 124 / 44.4 | 124 / 43.1 | 124 / 43.6 | 124 / 43.3 |
-| | All (log-uniform) | 103 / 75.6 | 103 / 73.1 | 104 / 74.1 | 103 / 73.7 |
-| glibc `ccos` | Re z, Im z ∈ [-π/2, π/2] | 141 / 78.7 | 277 / 267 | 269 / 261 | 276 / 264 |
-| | All (log-uniform) | 192 / 164 | 289 / 285 | 290 / 285 | 291 / 282 |
-| musl `ccos` | Re z, Im z ∈ [-π/2, π/2] | 184 / 102 | 184 / 103 | 184 / 104 | 184 / 103 |
-| | All (log-uniform) | 361 / 285 | 365 / 289 | 362 / 289 | 362 / 290 |
-| GSL `gsl_complex_cos` | Re z, Im z ∈ [-π/2, π/2] | 89.4 / 52.2 | 89.4 / 52.3 | 89.4 / 52.7 | 89.6 / 52.2 |
-| | All (log-uniform) | 90.3 / 67.2 | 90.6 / 67.4 | 91.0 / 67.6 | 91.0 / 67.6 |
-| Cephes `ccos` | Re z, Im z ∈ [-π/2, π/2] | 238 / 176 | 237 / 169 | 238 / 171 | 238 / 171 |
-| | All (log-uniform) | 168 / 140 | 166 / 134 | 167 / 136 | 166 / 137 |
-| `mathri_ccos_pe3` | Re z, Im z ∈ [-π/2, π/2] | 62.6 / 43.2<br>(110 / 78.6) | 97.4 / 57.1<br>(122 / 76.6) | 97.3 / 57.1<br>(122 / 76.6) | 97.3 / 57.1<br>(122 / 76.6) |
-| | All (log-uniform) | 117 / 78.2<br>(128 / 81.3) | 202 / 199<br>(106 / 60.7) | 200 / 197<br>(106 / 60.3) | 200 / 196<br>(106 / 60.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccos"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccos.ryzen-9700x.svg" alt="ccos on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccos"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccos.apple-m4.svg" alt="ccos on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccosf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccosf.ryzen-9700x.svg" alt="ccosf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccosf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccosf.apple-m4.svg" alt="ccosf on Apple M4" width="49%"></a>
+</p>
 
 ### `ccosh`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `ccoshf` | Re z, Im z ∈ [-π/2, π/2] | 115 / 44.1 | 114 / 42.5 | 114 / 41.9 | 114 / 41.8 |
-| | All (log-uniform) | 105 / 78.3 | 104 / 76.2 | 104 / 76.3 | 104 / 76.4 |
-| glibc `ccoshf` | Re z, Im z ∈ [-π/2, π/2] | 131 / 66.4 | 131 / 66.5 | 131 / 65.8 | 131 / 66.3 |
-| | All (log-uniform) | 99.2 / 73.8 | 99.1 / 74.3 | 99.3 / 73.6 | 99.1 / 73.9 |
-| musl `ccoshf` | Re z, Im z ∈ [-π/2, π/2] | 130 / 84.2 | 130 / 83.8 | 130 / 83.3 | 130 / 83.3 |
-| | All (log-uniform) | 262 / 198 | 266 / 202 | 265 / 202 | 266 / 201 |
-| Cephes `ccoshf` | Re z, Im z ∈ [-π/2, π/2] | 161 / 99.8 | 161 / 97.4 | 161 / 99.5 | 161 / 98.8 |
-| | All (log-uniform) | 130 / 66.1 | 130 / 66.4 | 130 / 66.9 | 130 / 66.5 |
-| `mathri_ccoshf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 68.8 / 43.5<br>(114 / 80.0) | 105 / 61.2<br>(123 / 81.7) | 109 / 62.8<br>(128 / 83.1) | 109 / 62.8<br>(128 / 83.1) |
-| | All (log-uniform) | 126 / 91.6<br>(137 / 94.1) | 234 / 214<br>(164 / 101) | 237 / 214<br>(166 / 102) | 237 / 214<br>(166 / 102) |
-| Apple `ccosh` | Re z, Im z ∈ [-π/2, π/2] | 121 / 44.4 | 122 / 42.7 | 122 / 43.0 | 122 / 42.8 |
-| | All (log-uniform) | 102 / 74.9 | 102 / 73.4 | 102 / 74.3 | 101 / 74.9 |
-| glibc `ccosh` | Re z, Im z ∈ [-π/2, π/2] | 146 / 79.4 | 275 / 266 | 275 / 265 | 276 / 266 |
-| | All (log-uniform) | 191 / 165 | 288 / 282 | 287 / 284 | 289 / 283 |
-| musl `ccosh` | Re z, Im z ∈ [-π/2, π/2] | 155 / 100 | 155 / 100 | 155 / 101 | 155 / 99.9 |
-| | All (log-uniform) | 375 / 281 | 376 / 288 | 374 / 287 | 375 / 287 |
-| GSL `gsl_complex_cosh` | Re z, Im z ∈ [-π/2, π/2] | 88.9 / 50.6 | 88.9 / 50.8 | 89.0 / 51.1 | 88.9 / 50.8 |
-| | All (log-uniform) | 98.9 / 63.9 | 98.9 / 64.1 | 98.9 / 64.6 | 98.9 / 64.3 |
-| Cephes `ccosh` | Re z, Im z ∈ [-π/2, π/2] | 241 / 196 | 238 / 192 | 238 / 195 | 237 / 190 |
-| | All (log-uniform) | 184 / 147 | 183 / 139 | 183 / 143 | 183 / 141 |
-| `mathri_ccosh_pe3` | Re z, Im z ∈ [-π/2, π/2] | 62.4 / 43.1<br>(110 / 78.2) | 90.2 / 57.4<br>(109 / 76.3) | 90.2 / 57.4<br>(109 / 76.3) | 90.2 / 57.4<br>(109 / 76.3) |
-| | All (log-uniform) | 120 / 77.4<br>(133 / 82.0) | 200 / 198<br>(105 / 60.0) | 199 / 197<br>(105 / 59.7) | 198 / 196<br>(104 / 59.7) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccosh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccosh.ryzen-9700x.svg" alt="ccosh on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccosh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccosh.apple-m4.svg" alt="ccosh on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccoshf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccoshf.ryzen-9700x.svg" alt="ccoshf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccoshf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccoshf.apple-m4.svg" alt="ccoshf on Apple M4" width="49%"></a>
+</p>
 
 ### `ccospi`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_ccospif_pe0` | Re z, Im z ∈ [-π/2, π/2] | 94.9 / 59.0<br>(90.3 / 62.8) | 187 / 187<br>(190 / 192) | 187 / 186<br>(190 / 192) | 187 / 188<br>(190 / 192) |
-| | All (log-uniform) | 130 / 93.8<br>(115 / 87.3) | 220 / 222<br>(204 / 207) | 220 / 222<br>(204 / 207) | 221 / 222<br>(204 / 207) |
-| `mathri_ccospi_pe4` | Re z, Im z ∈ [-π/2, π/2] | 91.9 / 62.4<br>(100 / 68.3) | 192 / 193<br>(207 / 214) | 189 / 193<br>(207 / 214) | 188 / 193<br>(207 / 215) |
-| | All (log-uniform) | 114 / 80.2<br>(113 / 76.0) | 203 / 203<br>(198 / 204) | 200 / 203<br>(197 / 204) | 199 / 203<br>(198 / 204) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccospi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccospi.ryzen-9700x.svg" alt="ccospi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccospi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccospi.apple-m4.svg" alt="ccospi on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ccospif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccospif.ryzen-9700x.svg" alt="ccospif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ccospif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ccospif.apple-m4.svg" alt="ccospif on Apple M4" width="49%"></a>
+</p>
 
 ### `cexp`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `cexpf` | Re z, Im z ∈ [-π/2, π/2] | 104 / 53.1 | 104 / 53.0 | 104 / 53.2 | 104 / 53.3 |
-| | All (log-uniform) | 111 / 75.0 | 111 / 74.7 | 111 / 75.1 | 111 / 75.1 |
-| glibc `cexpf` | Re z, Im z ∈ [-π/2, π/2] | 73.0 / 31.8 | 73.3 / 31.4 | 73.4 / 31.8 | 73.0 / 31.8 |
-| | All (log-uniform) | 85.8 / 51.0 | 85.9 / 50.9 | 86.1 / 51.2 | 86.0 / 51.2 |
-| musl `cexpf` | Re z, Im z ∈ [-π/2, π/2] | 59.1 / 39.7 | 59.1 / 39.5 | 59.1 / 39.6 | 59.1 / 39.6 |
-| | All (log-uniform) | 237 / 182 | 243 / 187 | 242 / 186 | 242 / 186 |
-| Cephes `cexpf` | Re z, Im z ∈ [-π/2, π/2] | 190 / 104 | 188 / 104 | 189 / 104 | 191 / 105 |
-| | All (log-uniform) | 128 / 58.9 | 128 / 59.5 | 128 / 59.5 | 128 / 59.3 |
-| `mathri_cexpf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 60.1 / 29.9<br>(103 / 54.5) | 90.5 / 37.8<br>(107 / 50.2) | 94.7 / 39.5<br>(110 / 52.0) | 94.7 / 39.5<br>(110 / 52.0) |
-| | All (log-uniform) | 106 / 68.3<br>(126 / 76.5) | 202 / 183<br>(130 / 66.8) | 206 / 184<br>(134 / 67.5) | 206 / 184<br>(134 / 67.5) |
-| Apple `cexp` | Re z, Im z ∈ [-π/2, π/2] | 112 / 59.3 | 112 / 59.5 | 111 / 60.0 | 111 / 59.8 |
-| | All (log-uniform) | 118 / 82.0 | 118 / 82.7 | 119 / 83.0 | 118 / 82.6 |
-| glibc `cexp` | Re z, Im z ∈ [-π/2, π/2] | 91.0 / 44.0 | 189 / 182 | 189 / 182 | 189 / 182 |
-| | All (log-uniform) | 180 / 148 | 269 / 265 | 269 / 265 | 268 / 264 |
-| musl `cexp` | Re z, Im z ∈ [-π/2, π/2] | 85.2 / 51.4 | 85.8 / 51.6 | 85.7 / 52.0 | 85.7 / 51.7 |
-| | All (log-uniform) | 372 / 280 | 373 / 284 | 371 / 284 | 371 / 284 |
-| GSL `gsl_complex_exp` | Re z, Im z ∈ [-π/2, π/2] | 86.7 / 47.7 | 87.4 / 46.8 | 87.4 / 47.3 | 87.4 / 47.1 |
-| | All (log-uniform) | 105 / 63.5 | 106 / 63.2 | 106 / 63.9 | 106 / 63.5 |
-| Cephes `cexp` | Re z, Im z ∈ [-π/2, π/2] | 221 / 166 | 220 / 157 | 222 / 155 | 221 / 155 |
-| | All (log-uniform) | 154 / 113 | 153 / 111 | 152 / 112 | 152 / 112 |
-| `mathri_cexp_pe3` | Re z, Im z ∈ [-π/2, π/2] | 53.8 / 29.1<br>(111 / 61.8) | 76.9 / 31.1<br>(90.6 / 43.9) | 76.8 / 31.1<br>(90.6 / 43.9) | 76.9 / 31.0<br>(90.5 / 44.0) |
-| | All (log-uniform) | 106 / 66.0<br>(123 / 77.7) | 231 / 226<br>(110 / 58.7) | 230 / 225<br>(109 / 58.4) | 230 / 225<br>(109 / 58.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp.ryzen-9700x.svg" alt="cexp on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp.apple-m4.svg" alt="cexp on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexpf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexpf.ryzen-9700x.svg" alt="cexpf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexpf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexpf.apple-m4.svg" alt="cexpf on Apple M4" width="49%"></a>
+</p>
 
 ### `cexp10`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cexp10f_pe0` | Re z, Im z ∈ [-π/2, π/2] | 108 / 43.2<br>(122 / 55.5) | 184 / 187<br>(207 / 212) | 184 / 188<br>(208 / 212) | 184 / 188<br>(207 / 212) |
-| | All (log-uniform) | 112 / 66.8<br>(130 / 76.0) | 192 / 196<br>(211 / 215) | 192 / 196<br>(210 / 215) | 192 / 196<br>(211 / 215) |
-| `mathri_cexp10_pe3` | Re z, Im z ∈ [-π/2, π/2] | 107 / 43.1<br>(120 / 54.9) | 190 / 189<br>(210 / 211) | 188 / 189<br>(210 / 211) | 188 / 189<br>(209 / 211) |
-| | All (log-uniform) | 105 / 61.6<br>(112 / 67.1) | 193 / 193<br>(201 / 202) | 191 / 193<br>(201 / 202) | 190 / 193<br>(201 / 203) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp10"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10.ryzen-9700x.svg" alt="cexp10 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp10"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10.apple-m4.svg" alt="cexp10 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp10f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10f.ryzen-9700x.svg" alt="cexp10f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp10f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10f.apple-m4.svg" alt="cexp10f on Apple M4" width="49%"></a>
+</p>
 
 ### `cexp10m1`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cexp10m1f_pn0` | Re z, Im z ∈ [-π/2, π/2] | 127 / 78.9<br>(141 / 91.5) | 217 / 218<br>(232 / 233) | 217 / 217<br>(232 / 233) | 217 / 218<br>(231 / 233) |
-| | All (log-uniform) | 126 / 95.3<br>(138 / 105) | 217 / 219<br>(230 / 232) | 217 / 219<br>(231 / 232) | 217 / 219<br>(230 / 232) |
-| `mathri_cexp10m1_pn4` | Re z, Im z ∈ [-π/2, π/2] | 122 / 77.8<br>(137 / 90.0) | 213 / 213<br>(229 / 231) | 210 / 214<br>(229 / 231) | 209 / 213<br>(229 / 231) |
-| | All (log-uniform) | 114 / 87.3<br>(166 / 141) | 209 / 209<br>(268 / 270) | 207 / 210<br>(267 / 271) | 206 / 211<br>(268 / 270) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp10m1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10m1.ryzen-9700x.svg" alt="cexp10m1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp10m1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10m1.apple-m4.svg" alt="cexp10m1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp10m1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10m1f.ryzen-9700x.svg" alt="cexp10m1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp10m1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp10m1f.apple-m4.svg" alt="cexp10m1f on Apple M4" width="49%"></a>
+</p>
 
 ### `cexp2`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cexp2f_pe0` | Re z, Im z ∈ [-π/2, π/2] | 107 / 42.0<br>(117 / 53.2) | 184 / 188<br>(199 / 203) | 185 / 188<br>(199 / 203) | 185 / 188<br>(199 / 203) |
-| | All (log-uniform) | 111 / 67.7<br>(125 / 74.2) | 191 / 196<br>(205 / 210) | 191 / 196<br>(205 / 210) | 191 / 196<br>(205 / 210) |
-| `mathri_cexp2_pe3` | Re z, Im z ∈ [-π/2, π/2] | 107 / 42.2<br>(119 / 53.5) | 192 / 191<br>(201 / 202) | 192 / 191<br>(201 / 202) | 190 / 191<br>(201 / 202) |
-| | All (log-uniform) | 103 / 63.3<br>(107 / 65.7) | 193 / 192<br>(194 / 195) | 191 / 192<br>(194 / 195) | 190 / 192<br>(194 / 195) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2.ryzen-9700x.svg" alt="cexp2 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2.apple-m4.svg" alt="cexp2 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2f.ryzen-9700x.svg" alt="cexp2f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2f.apple-m4.svg" alt="cexp2f on Apple M4" width="49%"></a>
+</p>
 
 ### `cexp2m1`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cexp2m1f_pn0` | Re z, Im z ∈ [-π/2, π/2] | 117 / 58.5<br>(131 / 71.2) | 211 / 212<br>(223 / 223) | 211 / 212<br>(223 / 223) | 212 / 213<br>(222 / 223) |
-| | All (log-uniform) | 129 / 98.8<br>(152 / 124) | 223 / 224<br>(253 / 254) | 223 / 224<br>(253 / 254) | 223 / 224<br>(253 / 254) |
-| `mathri_cexp2m1_pn4` | Re z, Im z ∈ [-π/2, π/2] | 111 / 57.1<br>(125 / 69.3) | 208 / 210<br>(221 / 222) | 207 / 209<br>(221 / 222) | 205 / 209<br>(221 / 222) |
-| | All (log-uniform) | 108 / 83.4<br>(120 / 101) | 202 / 204<br>(218 / 222) | 200 / 205<br>(218 / 222) | 200 / 205<br>(218 / 222) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp2m1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2m1.ryzen-9700x.svg" alt="cexp2m1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp2m1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2m1.apple-m4.svg" alt="cexp2m1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexp2m1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2m1f.ryzen-9700x.svg" alt="cexp2m1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexp2m1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexp2m1f.apple-m4.svg" alt="cexp2m1f on Apple M4" width="49%"></a>
+</p>
 
 ### `cexpm1`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cexpm1f_pn0` | Re z, Im z ∈ [-π/2, π/2] | 65.1 / 40.2<br>(117 / 71.1) | 165 / 166<br>(206 / 207) | 165 / 166<br>(206 / 207) | 165 / 166<br>(206 / 207) |
-| | All (log-uniform) | 112 / 85.3<br>(136 / 98.7) | 201 / 203<br>(222 / 224) | 201 / 203<br>(222 / 224) | 201 / 203<br>(222 / 224) |
-| `mathri_cexpm1_pn3` | Re z, Im z ∈ [-π/2, π/2] | 58.9 / 40.1<br>(111 / 69.6) | 168 / 166<br>(201 / 204) | 165 / 166<br>(201 / 205) | 164 / 166<br>(201 / 205) |
-| | All (log-uniform) | 100 / 78.0<br>(112 / 84.2) | 193 / 191<br>(199 / 201) | 190 / 192<br>(199 / 202) | 189 / 193<br>(199 / 202) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexpm1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexpm1.ryzen-9700x.svg" alt="cexpm1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexpm1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexpm1.apple-m4.svg" alt="cexpm1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cexpm1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexpm1f.ryzen-9700x.svg" alt="cexpm1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cexpm1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cexpm1f.apple-m4.svg" alt="cexpm1f on Apple M4" width="49%"></a>
+</p>
 
 ### `clog`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `clogf` | Re z, Im z ∈ [-π/2, π/2] | 106 / 53.3 | 105 / 50.9 | 106 / 51.1 | 106 / 50.9 |
-| | All (log-uniform) | 86.5 / 55.6 | 86.2 / 53.1 | 86.3 / 53.1 | 86.2 / 53.0 |
-| glibc `clogf` | Re z, Im z ∈ [-π/2, π/2] | 143 / 114 | 144 / 114 | 143 / 110 | 143 / 114 |
-| | All (log-uniform) | 99.8 / 82.5 | 99.7 / 82.2 | 99.6 / 82.3 | 99.4 / 81.9 |
-| musl `clogf` | Re z, Im z ∈ [-π/2, π/2] | 121 / 85.6 | 121 / 85.8 | 121 / 85.8 | 121 / 85.8 |
-| | All (log-uniform) | 93.0 / 59.5 | 93.0 / 59.6 | 93.2 / 59.3 | 93.0 / 59.6 |
-| Cephes `clogf` | Re z, Im z ∈ [-π/2, π/2] | 201 / 108 | 202 / 109 | 201 / 109 | 202 / 111 |
-| | All (log-uniform) | 171 / 72.0 | 170 / 72.9 | 170 / 72.9 | 171 / 73.3 |
-| `mathri_clogf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 82.5 / 41.0<br>(97.9 / 50.6) | 179 / 181<br>(195 / 198) | 179 / 181<br>(194 / 198) | 179 / 181<br>(194 / 198) |
-| | All (log-uniform) | 113 / 58.7<br>(130 / 62.2) | 192 / 195<br>(205 / 211) | 192 / 195<br>(205 / 211) | 192 / 195<br>(205 / 211) |
-| Apple `clog` | Re z, Im z ∈ [-π/2, π/2] | 165 / 115 | 165 / 114 | 165 / 114 | 166 / 114 |
-| | All (log-uniform) | 102 / 71.3 | 102 / 70.6 | 102 / 71.1 | 102 / 70.7 |
-| glibc `clog` | Re z, Im z ∈ [-π/2, π/2] | 213 / 177 | 364 / 364 | 363 / 361 | 363 / 363 |
-| | All (log-uniform) | 102 / 93.9 | 186 / 195 | 194 / 194 | 194 / 194 |
-| musl `clog` | Re z, Im z ∈ [-π/2, π/2] | 138 / 98.7 | 141 / 103 | 141 / 103 | 141 / 105 |
-| | All (log-uniform) | 83.9 / 51.3 | 84.0 / 52.8 | 84.1 / 52.9 | 84.1 / 52.8 |
-| GSL `gsl_complex_log` | Re z, Im z ∈ [-π/2, π/2] | 141 / 108 | 141 / 108 | 141 / 108 | 141 / 108 |
-| | All (log-uniform) | 95.3 / 86.4 | 95.8 / 87.2 | 95.8 / 87.9 | 96.3 / 87.1 |
-| Cephes `clog` | Re z, Im z ∈ [-π/2, π/2] | 223 / 176 | 222 / 175 | 221 / 176 | 221 / 176 |
-| | All (log-uniform) | 157 / 121 | 161 / 116 | 159 / 120 | 160 / 119 |
-| `mathri_clog_pe3` | Re z, Im z ∈ [-π/2, π/2] | 102 / 62.5<br>(117 / 70.6) | 205 / 205<br>(221 / 224) | 202 / 205<br>(221 / 224) | 201 / 204<br>(220 / 224) |
-| | All (log-uniform) | 95.2 / 62.6<br>(113 / 63.5) | 187 / 188<br>(195 / 199) | 184 / 188<br>(195 / 199) | 183 / 187<br>(195 / 199) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog.ryzen-9700x.svg" alt="clog on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog.apple-m4.svg" alt="clog on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clogf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clogf.ryzen-9700x.svg" alt="clogf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clogf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clogf.apple-m4.svg" alt="clogf on Apple M4" width="49%"></a>
+</p>
 
 ### `clog10`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| glibc `clog10f` | Re z, Im z ∈ [-π/2, π/2] | 145 / 112 | 148 / 113 | 149 / 113 | 148 / 113 |
-| | All (log-uniform) | 121 / 84.8 | 122 / 85.4 | 121 / 83.6 | 121 / 85.3 |
-| `mathri_clog10f_pe0` | Re z, Im z ∈ [-π/2, π/2] | 85.8 / 42.3<br>(102 / 53.5) | 183 / 186<br>(199 / 204) | 183 / 186<br>(199 / 204) | 183 / 186<br>(199 / 204) |
-| | All (log-uniform) | 118 / 59.3<br>(131 / 63.8) | 196 / 201<br>(208 / 212) | 196 / 201<br>(208 / 213) | 196 / 200<br>(208 / 212) |
-| glibc `clog10` | Re z, Im z ∈ [-π/2, π/2] | 220 / 180 | 372 / 373 | 368 / 370 | 369 / 371 |
-| | All (log-uniform) | 122 / 103 | 218 / 220 | 217 / 221 | 219 / 220 |
-| GSL `gsl_complex_log10` | Re z, Im z ∈ [-π/2, π/2] | 146 / 109 | 146 / 109 | 146 / 109 | 146 / 109 |
-| | All (log-uniform) | 97.5 / 87.7 | 97.2 / 87.2 | 97.4 / 87.6 | 97.3 / 87.9 |
-| `mathri_clog10_pe3` | Re z, Im z ∈ [-π/2, π/2] | 106 / 61.9<br>(121 / 73.0) | 209 / 209<br>(228 / 231) | 207 / 209<br>(228 / 231) | 206 / 209<br>(228 / 231) |
-| | All (log-uniform) | 101 / 61.7<br>(119 / 63.2) | 190 / 192<br>(199 / 203) | 187 / 193<br>(198 / 203) | 186 / 194<br>(198 / 203) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog10"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10.ryzen-9700x.svg" alt="clog10 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog10"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10.apple-m4.svg" alt="clog10 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog10f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10f.ryzen-9700x.svg" alt="clog10f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog10f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10f.apple-m4.svg" alt="clog10f on Apple M4" width="49%"></a>
+</p>
 
 ### `clog10p1`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_clog10p1f_pe0` | Re z, Im z ∈ [-π/2, π/2] | 86.9 / 43.4<br>(102 / 54.7) | 184 / 188<br>(197 / 203) | 184 / 189<br>(197 / 203) | 184 / 188<br>(197 / 203) |
-| | All (log-uniform) | 124 / 64.9<br>(136 / 69.8) | 204 / 208<br>(214 / 219) | 204 / 208<br>(214 / 218) | 204 / 208<br>(214 / 218) |
-| `mathri_clog10p1_pe3` | Re z, Im z ∈ [-π/2, π/2] | 106 / 61.1<br>(121 / 70.7) | 206 / 206<br>(223 / 226) | 204 / 206<br>(223 / 226) | 203 / 206<br>(223 / 226) |
-| | All (log-uniform) | 116 / 68.8<br>(132 / 68.9) | 201 / 204<br>(210 / 214) | 198 / 203<br>(209 / 214) | 198 / 203<br>(210 / 214) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog10p1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10p1.ryzen-9700x.svg" alt="clog10p1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog10p1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10p1.apple-m4.svg" alt="clog10p1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog10p1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10p1f.ryzen-9700x.svg" alt="clog10p1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog10p1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog10p1f.apple-m4.svg" alt="clog10p1f on Apple M4" width="49%"></a>
+</p>
 
 ### `clog1p`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_clog1pf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 83.2 / 41.4<br>(99.2 / 51.6) | 182 / 186<br>(197 / 203) | 177 / 183<br>(197 / 201) | 177 / 183<br>(197 / 201) |
-| | All (log-uniform) | 127 / 73.6<br>(138 / 76.2) | 206 / 211<br>(217 / 222) | 206 / 211<br>(217 / 222) | 206 / 211<br>(217 / 222) |
-| `mathri_clog1p_pe3` | Re z, Im z ∈ [-π/2, π/2] | 110 / 58.9<br>(124 / 68.2) | 203 / 201<br>(220 / 223) | 201 / 202<br>(220 / 223) | 200 / 202<br>(220 / 223) |
-| | All (log-uniform) | 106 / 67.4<br>(118 / 67.5) | 194 / 196<br>(200 / 205) | 191 / 196<br>(200 / 205) | 190 / 195<br>(200 / 205) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog1p"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog1p.ryzen-9700x.svg" alt="clog1p on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog1p"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog1p.apple-m4.svg" alt="clog1p on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog1pf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog1pf.ryzen-9700x.svg" alt="clog1pf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog1pf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog1pf.apple-m4.svg" alt="clog1pf on Apple M4" width="49%"></a>
+</p>
 
 ### `clog2`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_clog2f_pe0` | Re z, Im z ∈ [-π/2, π/2] | 85.7 / 41.8<br>(102 / 53.2) | 180 / 188<br>(199 / 203) | 180 / 188<br>(199 / 203) | 180 / 188<br>(199 / 203) |
-| | All (log-uniform) | 120 / 59.0<br>(131 / 63.6) | 197 / 201<br>(208 / 212) | 197 / 201<br>(208 / 212) | 197 / 201<br>(208 / 212) |
-| `mathri_clog2_pe3` | Re z, Im z ∈ [-π/2, π/2] | 106 / 61.0<br>(121 / 72.6) | 209 / 209<br>(226 / 228) | 206 / 209<br>(226 / 228) | 205 / 209<br>(226 / 228) |
-| | All (log-uniform) | 100 / 61.7<br>(120 / 63.3) | 188 / 189<br>(198 / 202) | 185 / 189<br>(198 / 202) | 184 / 189<br>(198 / 202) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2.ryzen-9700x.svg" alt="clog2 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog2"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2.apple-m4.svg" alt="clog2 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2f.ryzen-9700x.svg" alt="clog2f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog2f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2f.apple-m4.svg" alt="clog2f on Apple M4" width="49%"></a>
+</p>
 
 ### `clog2p1`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_clog2p1f_pe0` | Re z, Im z ∈ [-π/2, π/2] | 86.9 / 42.4<br>(103 / 54.2) | 184 / 190<br>(198 / 203) | 184 / 190<br>(198 / 203) | 185 / 190<br>(198 / 203) |
-| | All (log-uniform) | 124 / 64.0<br>(133 / 68.6) | 202 / 206<br>(213 / 217) | 202 / 206<br>(212 / 216) | 202 / 206<br>(212 / 216) |
-| `mathri_clog2p1_pe3` | Re z, Im z ∈ [-π/2, π/2] | 106 / 61.2<br>(120 / 70.5) | 207 / 207<br>(222 / 225) | 205 / 207<br>(222 / 225) | 204 / 207<br>(222 / 225) |
-| | All (log-uniform) | 116 / 67.8<br>(131 / 67.9) | 201 / 203<br>(211 / 215) | 199 / 203<br>(211 / 215) | 198 / 203<br>(211 / 215) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog2p1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2p1.ryzen-9700x.svg" alt="clog2p1 on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog2p1"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2p1.apple-m4.svg" alt="clog2p1 on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#clog2p1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2p1f.ryzen-9700x.svg" alt="clog2p1f on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#clog2p1f"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/clog2p1f.apple-m4.svg" alt="clog2p1f on Apple M4" width="49%"></a>
+</p>
 
 ### `cpow`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `cpowf` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 219 / 149 | 216 / 149 | 216 / 150 | 216 / 149 |
-| | All (log-uniform) | 209 / 152 | 209 / 153 | 210 / 153 | 210 / 152 |
-| glibc `cpowf` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 220 / 149 | 221 / 148 | 221 / 147 | 221 / 148 |
-| | All (log-uniform) | 191 / 145 | 192 / 143 | 190 / 143 | 191 / 143 |
-| musl `cpowf` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 201 / 167 | 201 / 169 | 201 / 169 | 201 / 169 |
-| | All (log-uniform) | 428 / 337 | 440 / 344 | 441 / 344 | 445 / 350 |
-| Cephes `cpowf` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 496 / 384 | 497 / 384 | 497 / 385 | 497 / 386 |
-| | All (log-uniform) | 395 / 301 | 392 / 299 | 397 / 304 | 394 / 303 |
-| `mathri_cpowf_pn0k` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 168 / 105<br>(269 / 166) | 269 / 279<br>(368 / 374) | 269 / 279<br>(368 / 374) | 268 / 278<br>(368 / 374) |
-| | All (log-uniform) | 228 / 174<br>(292 / 207) | 320 / 329<br>(377 / 384) | 319 / 328<br>(376 / 383) | 319 / 327<br>(376 / 383) |
-| Apple `cpow` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 285 / 218 | 285 / 218 | 285 / 219 | 285 / 218 |
-| | All (log-uniform) | 233 / 180 | 233 / 180 | 233 / 181 | 233 / 180 |
-| glibc `cpow` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 323 / 281 | 567 / 544 | 566 / 546 | 568 / 546 |
-| | All (log-uniform) | 324 / 286 | 511 / 496 | 514 / 497 | 514 / 495 |
-| musl `cpow` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 258 / 208 | 262 / 212 | 262 / 212 | 262 / 211 |
-| | All (log-uniform) | 605 / 470 | 602 / 475 | 604 / 475 | 604 / 477 |
-| GSL `gsl_complex_pow` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 233 / 195 | 234 / 196 | 233 / 196 | 234 / 196 |
-| | All (log-uniform) | 195 / 154 | 195 / 154 | 195 / 154 | 195 / 154 |
-| Cephes `cpow` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 714 / 672 | 713 / 665 | 716 / 676 | 711 / 662 |
-| | All (log-uniform) | 541 / 494 | 529 / 482 | 546 / 498 | 527 / 470 |
-| `mathri_cpow_pn5k` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 163 / 104<br>(264 / 169) | 266 / 278<br>(371 / 379) | 266 / 277<br>(370 / 380) | 266 / 278<br>(370 / 379) |
-| | All (log-uniform) | 223 / 174<br>(269 / 197) | 317 / 329<br>(361 / 371) | 317 / 329<br>(361 / 370) | 316 / 328<br>(361 / 370) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cpow"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpow.ryzen-9700x.svg" alt="cpow on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cpow"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpow.apple-m4.svg" alt="cpow on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cpowf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpowf.ryzen-9700x.svg" alt="cpowf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cpowf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpowf.apple-m4.svg" alt="cpowf on Apple M4" width="49%"></a>
+</p>
 
 ### `cpown`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cpownf_pn0k` | Re z, Im z ∈ [-π/2, π/2]; n ∈ {-4, …, 4} | 129 / 85.2<br>(202 / 128) | 232 / 233<br>(312 / 313) | 231 / 233<br>(312 / 314) | 231 / 233<br>(312 / 313) |
-| | All (log-uniform) | 237 / 178<br>(285 / 190) | 322 / 326<br>(369 / 372) | 322 / 326<br>(369 / 371) | 322 / 326<br>(369 / 371) |
-| `mathri_cpown_pn5k` | Re z, Im z ∈ [-π/2, π/2]; n ∈ {-4, …, 4} | 126 / 86.4<br>(166 / 123) | 235 / 240<br>(273 / 277) | 233 / 238<br>(272 / 276) | 234 / 238<br>(272 / 277) |
-| | All (log-uniform) | 226 / 181<br>(251 / 181) | 317 / 325<br>(340 / 347) | 317 / 325<br>(340 / 347) | 317 / 325<br>(340 / 347) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cpown"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpown.ryzen-9700x.svg" alt="cpown on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cpown"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpown.apple-m4.svg" alt="cpown on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cpownf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpownf.ryzen-9700x.svg" alt="cpownf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cpownf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpownf.apple-m4.svg" alt="cpownf on Apple M4" width="49%"></a>
+</p>
 
 ### `cpowr`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_cpowrf_pn0k` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 169 / 106<br>(269 / 166) | 268 / 279<br>(369 / 375) | 267 / 277<br>(368 / 374) | 265 / 278<br>(369 / 376) |
-| | All (log-uniform) | 229 / 175<br>(292 / 207) | 320 / 329<br>(377 / 383) | 318 / 327<br>(377 / 382) | 316 / 325<br>(376 / 383) |
-| `mathri_cpowr_pn5k` | Re z, Im z ∈ [-π/2, π/2]; Re w, Im w ∈ [-4, 4] | 164 / 105<br>(264 / 169) | 265 / 277<br>(367 / 376) | 268 / 279<br>(367 / 377) | 268 / 278<br>(367 / 377) |
-| | All (log-uniform) | 223 / 174<br>(268 / 196) | 317 / 329<br>(361 / 370) | 317 / 329<br>(361 / 370) | 317 / 328<br>(361 / 370) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cpowr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpowr.ryzen-9700x.svg" alt="cpowr on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cpowr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpowr.apple-m4.svg" alt="cpowr on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#cpowrf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpowrf.ryzen-9700x.svg" alt="cpowrf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#cpowrf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/cpowrf.apple-m4.svg" alt="cpowrf on Apple M4" width="49%"></a>
+</p>
 
 ### `crootn`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_crootnf_pe0` | Re z, Im z ∈ [-π/2, π/2]; n ∈ ±{1, 2, 3, 4} | 104 / 53.9<br>(149 / 87.4) | 208 / 209<br>(246 / 248) | 208 / 209<br>(245 / 248) | 208 / 209<br>(245 / 247) |
-| | All (log-uniform) | 149 / 103<br>(212 / 130) | 233 / 235<br>(291 / 293) | 233 / 235<br>(291 / 293) | 233 / 235<br>(291 / 293) |
-| `mathri_crootn_pe4` | Re z, Im z ∈ [-π/2, π/2]; n ∈ ±{1, 2, 3, 4} | 153 / 113<br>(235 / 190) | 289 / 292<br>(348 / 353) | 287 / 290<br>(349 / 353) | 286 / 289<br>(349 / 355) |
-| | All (log-uniform) | 173 / 134<br>(228 / 175) | 267 / 269<br>(320 / 323) | 265 / 267<br>(320 / 323) | 264 / 267<br>(320 / 323) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#crootn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crootn.ryzen-9700x.svg" alt="crootn on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#crootn"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crootn.apple-m4.svg" alt="crootn on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#crootnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crootnf.ryzen-9700x.svg" alt="crootnf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#crootnf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crootnf.apple-m4.svg" alt="crootnf on Apple M4" width="49%"></a>
+</p>
 
 ### `crsqrt`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_crsqrtf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 105 / 18.4<br>(133 / 28.5) | 191 / 191<br>(217 / 218) | 191 / 191<br>(217 / 218) | 191 / 191<br>(217 / 218) |
-| | All (log-uniform) | 104 / 27.9<br>(115 / 30.7) | 183 / 185<br>(192 / 195) | 183 / 185<br>(192 / 195) | 183 / 185<br>(192 / 195) |
-| `mathri_crsqrt_pe3` | Re z, Im z ∈ [-π/2, π/2] | 119 / 35.1<br>(145 / 42.3) | 206 / 207<br>(231 / 235) | 204 / 208<br>(231 / 236) | 203 / 209<br>(231 / 236) |
-| | All (log-uniform) | 96.6 / 37.8<br>(97.9 / 38.1) | 183 / 184<br>(182 / 185) | 181 / 185<br>(181 / 186) | 180 / 186<br>(182 / 186) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#crsqrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crsqrt.ryzen-9700x.svg" alt="crsqrt on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#crsqrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crsqrt.apple-m4.svg" alt="crsqrt on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#crsqrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crsqrtf.ryzen-9700x.svg" alt="crsqrtf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#crsqrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/crsqrtf.apple-m4.svg" alt="crsqrtf on Apple M4" width="49%"></a>
+</p>
 
 ### `csin`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `csinf` | Re z, Im z ∈ [-π/2, π/2] | 119 / 42.6 | 118 / 41.8 | 119 / 42.0 | 118 / 42.2 |
-| | All (log-uniform) | 107 / 80.0 | 107 / 78.5 | 107 / 78.4 | 107 / 78.5 |
-| glibc `csinf` | Re z, Im z ∈ [-π/2, π/2] | 134 / 73.8 | 134 / 74.2 | 134 / 73.8 | 135 / 73.9 |
-| | All (log-uniform) | 108 / 79.2 | 108 / 79.0 | 108 / 79.4 | 108 / 79.2 |
-| musl `csinf` | Re z, Im z ∈ [-π/2, π/2] | 132 / 86.1 | 132 / 85.1 | 132 / 85.4 | 132 / 85.2 |
-| | All (log-uniform) | 249 / 195 | 254 / 198 | 254 / 197 | 254 / 197 |
-| Cephes `csinf` | Re z, Im z ∈ [-π/2, π/2] | 211 / 84.8 | 211 / 83.8 | 211 / 83.8 | 212 / 84.0 |
-| | All (log-uniform) | 143 / 73.6 | 143 / 71.6 | 143 / 71.8 | 143 / 71.7 |
-| `mathri_csinf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 69.9 / 44.0<br>(112 / 80.1) | 108 / 62.3<br>(127 / 83.2) | 111 / 64.0<br>(132 / 84.7) | 111 / 64.0<br>(132 / 84.7) |
-| | All (log-uniform) | 128 / 93.8<br>(137 / 92.8) | 235 / 213<br>(153 / 90.7) | 237 / 214<br>(156 / 91.8) | 237 / 214<br>(155 / 91.7) |
-| Apple `csin` | Re z, Im z ∈ [-π/2, π/2] | 125 / 43.8 | 125 / 43.9 | 126 / 43.8 | 125 / 43.7 |
-| | All (log-uniform) | 102 / 75.5 | 101 / 74.3 | 101 / 74.7 | 101 / 74.5 |
-| glibc `csin` | Re z, Im z ∈ [-π/2, π/2] | 144 / 89.0 | 279 / 272 | 279 / 273 | 279 / 273 |
-| | All (log-uniform) | 197 / 170 | 296 / 288 | 294 / 289 | 296 / 289 |
-| musl `csin` | Re z, Im z ∈ [-π/2, π/2] | 153 / 98.0 | 153 / 97.9 | 154 / 98.7 | 153 / 98.2 |
-| | All (log-uniform) | 374 / 283 | 375 / 287 | 375 / 289 | 375 / 288 |
-| GSL `gsl_complex_sin` | Re z, Im z ∈ [-π/2, π/2] | 88.6 / 52.4 | 88.4 / 52.7 | 88.6 / 52.6 | 88.6 / 52.7 |
-| | All (log-uniform) | 90.3 / 68.5 | 90.7 / 68.6 | 90.9 / 68.9 | 91.1 / 68.9 |
-| Cephes `csin` | Re z, Im z ∈ [-π/2, π/2] | 240 / 175 | 239 / 170 | 240 / 183 | 239 / 171 |
-| | All (log-uniform) | 160 / 143 | 156 / 135 | 157 / 140 | 157 / 138 |
-| `mathri_csin_pe3` | Re z, Im z ∈ [-π/2, π/2] | 62.8 / 42.9<br>(104 / 78.1) | 93.2 / 57.6<br>(113 / 77.3) | 93.2 / 57.4<br>(113 / 77.3) | 93.2 / 57.4<br>(113 / 77.3) |
-| | All (log-uniform) | 119 / 77.5<br>(128 / 80.9) | 201 / 198<br>(105 / 60.0) | 199 / 196<br>(105 / 59.8) | 199 / 195<br>(105 / 59.9) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csin"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csin.ryzen-9700x.svg" alt="csin on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csin"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csin.apple-m4.svg" alt="csin on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csinf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinf.ryzen-9700x.svg" alt="csinf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csinf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinf.apple-m4.svg" alt="csinf on Apple M4" width="49%"></a>
+</p>
 
 ### `csinh`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `csinhf` | Re z, Im z ∈ [-π/2, π/2] | 114 / 42.7 | 112 / 41.5 | 114 / 41.4 | 114 / 41.1 |
-| | All (log-uniform) | 103 / 78.4 | 102 / 76.7 | 102 / 76.6 | 103 / 76.6 |
-| glibc `csinhf` | Re z, Im z ∈ [-π/2, π/2] | 143 / 76.4 | 144 / 76.3 | 143 / 76.2 | 144 / 76.3 |
-| | All (log-uniform) | 106 / 73.5 | 106 / 72.8 | 106 / 73.3 | 106 / 73.2 |
-| musl `csinhf` | Re z, Im z ∈ [-π/2, π/2] | 127 / 79.2 | 127 / 78.3 | 127 / 78.2 | 128 / 77.9 |
-| | All (log-uniform) | 245 / 192 | 249 / 194 | 249 / 193 | 249 / 193 |
-| Cephes `csinhf` | Re z, Im z ∈ [-π/2, π/2] | 190 / 99.0 | 189 / 97.7 | 189 / 97.5 | 189 / 97.8 |
-| | All (log-uniform) | 150 / 68.5 | 150 / 69.0 | 150 / 69.4 | 150 / 69.0 |
-| `mathri_csinhf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 70.0 / 44.0<br>(112 / 80.3) | 108 / 62.0<br>(128 / 83.0) | 112 / 63.9<br>(132 / 84.4) | 111 / 63.8<br>(132 / 84.5) |
-| | All (log-uniform) | 128 / 92.3<br>(137 / 92.5) | 234 / 213<br>(153 / 90.1) | 237 / 214<br>(155 / 90.3) | 237 / 214<br>(155 / 91.0) |
-| Apple `csinh` | Re z, Im z ∈ [-π/2, π/2] | 121 / 43.5 | 121 / 42.0 | 121 / 42.2 | 121 / 41.9 |
-| | All (log-uniform) | 98.2 / 75.0 | 97.8 / 73.9 | 97.9 / 74.2 | 97.7 / 74.1 |
-| glibc `csinh` | Re z, Im z ∈ [-π/2, π/2] | 158 / 91.0 | 279 / 272 | 279 / 272 | 278 / 271 |
-| | All (log-uniform) | 197 / 166 | 296 / 290 | 296 / 290 | 295 / 290 |
-| musl `csinh` | Re z, Im z ∈ [-π/2, π/2] | 149 / 93.5 | 149 / 94.0 | 149 / 94.3 | 149 / 94.0 |
-| | All (log-uniform) | 373 / 280 | 373 / 285 | 373 / 286 | 372 / 284 |
-| GSL `gsl_complex_sinh` | Re z, Im z ∈ [-π/2, π/2] | 87.6 / 50.6 | 87.7 / 51.0 | 87.7 / 51.2 | 87.4 / 50.5 |
-| | All (log-uniform) | 99.1 / 63.5 | 99.0 / 63.8 | 99.1 / 64.3 | 99.0 / 63.8 |
-| Cephes `csinh` | Re z, Im z ∈ [-π/2, π/2] | 286 / 199 | 285 / 196 | 284 / 197 | 283 / 193 |
-| | All (log-uniform) | 193 / 140 | 192 / 133 | 193 / 136 | 192 / 133 |
-| `mathri_csinh_pe3` | Re z, Im z ∈ [-π/2, π/2] | 62.7 / 43.2<br>(110 / 78.2) | 93.1 / 57.9<br>(113 / 77.1) | 93.2 / 57.9<br>(113 / 77.1) | 93.2 / 57.8<br>(113 / 77.1) |
-| | All (log-uniform) | 119 / 77.2<br>(133 / 82.0) | 202 / 199<br>(106 / 60.3) | 201 / 197<br>(106 / 60.2) | 200 / 197<br>(106 / 60.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csinh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinh.ryzen-9700x.svg" alt="csinh on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csinh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinh.apple-m4.svg" alt="csinh on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csinhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinhf.ryzen-9700x.svg" alt="csinhf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csinhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinhf.apple-m4.svg" alt="csinhf on Apple M4" width="49%"></a>
+</p>
 
 ### `csinpi`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_csinpif_pe0` | Re z, Im z ∈ [-π/2, π/2] | 88.0 / 59.4<br>(88.8 / 62.8) | 183 / 185<br>(189 / 192) | 183 / 185<br>(190 / 193) | 184 / 185<br>(189 / 192) |
-| | All (log-uniform) | 114 / 92.9<br>(103 / 85.4) | 215 / 217<br>(201 / 203) | 215 / 217<br>(201 / 203) | 215 / 217<br>(201 / 203) |
-| `mathri_csinpi_pe4` | Re z, Im z ∈ [-π/2, π/2] | 90.0 / 62.3<br>(98.3 / 68.1) | 190 / 191<br>(201 / 206) | 188 / 192<br>(200 / 206) | 186 / 192<br>(200 / 206) |
-| | All (log-uniform) | 114 / 78.8<br>(112 / 76.3) | 204 / 205<br>(199 / 205) | 201 / 205<br>(198 / 205) | 200 / 205<br>(199 / 205) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csinpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinpi.ryzen-9700x.svg" alt="csinpi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csinpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinpi.apple-m4.svg" alt="csinpi on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csinpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinpif.ryzen-9700x.svg" alt="csinpif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csinpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csinpif.apple-m4.svg" alt="csinpif on Apple M4" width="49%"></a>
+</p>
 
 ### `csqrt`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `csqrtf` | Re z, Im z ∈ [-π/2, π/2] | 48.1 / 8.2 | 48.3 / 8.3 | 48.2 / 8.2 | 48.2 / 8.2 |
-| | All (log-uniform) | 77.4 / 27.1 | 77.3 / 27.2 | 77.4 / 27.1 | 77.3 / 27.1 |
-| glibc `csqrtf` | Re z, Im z ∈ [-π/2, π/2] | 66.7 / 25.1 | 66.6 / 25.1 | 66.7 / 25.2 | 66.6 / 25.1 |
-| | All (log-uniform) | 70.0 / 31.8 | 69.9 / 31.4 | 70.0 / 31.4 | 70.0 / 31.4 |
-| musl `csqrtf` | Re z, Im z ∈ [-π/2, π/2] | 128 / 36.5 | 128 / 35.9 | 128 / 35.2 | 128 / 35.1 |
-| | All (log-uniform) | 107 / 51.2 | 107 / 50.8 | 106 / 51.0 | 106 / 50.8 |
-| Cephes `csqrtf` | Re z, Im z ∈ [-π/2, π/2] | 126 / 49.7 | 126 / 49.6 | 126 / 49.5 | 126 / 49.8 |
-| | All (log-uniform) | 96.6 / 66.8 | 96.7 / 66.8 | 96.7 / 66.9 | 96.7 / 66.8 |
-| `mathri_csqrtf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 86.7 / 15.1<br>(115 / 24.3) | 77.6 / 13.1<br>(77.2 / 13.1) | 81.1 / 14.9<br>(81.1 / 14.9) | 81.1 / 14.9<br>(81.1 / 14.9) |
-| | All (log-uniform) | 87.9 / 25.6<br>(97.8 / 27.4) | 77.6 / 13.1<br>(77.3 / 13.0) | 81.1 / 14.4<br>(81.1 / 14.3) | 81.1 / 14.9<br>(81.2 / 14.4) |
-| Apple `csqrt` | Re z, Im z ∈ [-π/2, π/2] | 56.1 / 7.3 | 56.0 / 5.9 | 56.1 / 5.9 | 56.0 / 5.8 |
-| | All (log-uniform) | 99.4 / 40.7 | 99.4 / 41.0 | 99.5 / 41.4 | 99.4 / 41.2 |
-| glibc `csqrt` | Re z, Im z ∈ [-π/2, π/2] | 85.2 / 46.0 | 85.3 / 45.3 | 85.1 / 44.6 | 85.3 / 44.9 |
-| | All (log-uniform) | 82.4 / 57.0 | 82.4 / 56.2 | 82.4 / 55.6 | 82.4 / 55.8 |
-| musl `csqrt` | Re z, Im z ∈ [-π/2, π/2] | 124 / 42.3 | 124 / 41.3 | 124 / 41.2 | 124 / 42.0 |
-| | All (log-uniform) | 68.2 / 37.8 | 67.9 / 38.3 | 68.1 / 37.9 | 67.8 / 38.8 |
-| GSL `gsl_complex_sqrt` | Re z, Im z ∈ [-π/2, π/2] | 76.5 / 23.3 | 76.6 / 23.1 | 76.6 / 23.3 | 76.5 / 23.1 |
-| | All (log-uniform) | 76.6 / 23.2 | 76.6 / 23.1 | 76.6 / 23.2 | 76.6 / 23.0 |
-| Cephes `csqrt` | Re z, Im z ∈ [-π/2, π/2] | 125 / 73.7 | 120 / 71.1 | 125 / 71.9 | 125 / 73.1 |
-| | All (log-uniform) | 107 / 88.6 | 106 / 84.8 | 106 / 86.8 | 106 / 86.9 |
-| `mathri_csqrt_pe2` | Re z, Im z ∈ [-π/2, π/2] | 64.2 / 8.6<br>(64.3 / 8.6) | 143 / 25.1<br>(143 / 24.9) | 143 / 24.9<br>(143 / 24.7) | 143 / 24.7<br>(143 / 24.8) |
-| | All (log-uniform) | 84.9 / 29.5<br>(86.0 / 29.9) | 146 / 26.7<br>(146 / 26.2) | 146 / 26.3<br>(146 / 26.1) | 146 / 26.1<br>(146 / 26.2) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csqrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csqrt.ryzen-9700x.svg" alt="csqrt on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csqrt"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csqrt.apple-m4.svg" alt="csqrt on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#csqrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csqrtf.ryzen-9700x.svg" alt="csqrtf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#csqrtf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/csqrtf.apple-m4.svg" alt="csqrtf on Apple M4" width="49%"></a>
+</p>
 
 ### `ctan`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `ctanf` | Re z, Im z ∈ [-π/2, π/2] | 124 / 37.7 | 124 / 37.7 | 124 / 37.8 | 124 / 37.6 |
-| | All (log-uniform) | 85.0 / 51.6 | 85.4 / 51.5 | 85.1 / 51.9 | 85.1 / 51.8 |
-| glibc `ctanf` | Re z, Im z ∈ [-π/2, π/2] | 155 / 67.6 | 155 / 67.9 | 155 / 67.7 | 154 / 67.5 |
-| | All (log-uniform) | 98.1 / 61.1 | 98.5 / 63.0 | 98.5 / 62.7 | 98.6 / 62.8 |
-| musl `ctanf` | Re z, Im z ∈ [-π/2, π/2] | 168 / 61.0 | 169 / 59.1 | 169 / 58.6 | 169 / 59.2 |
-| | All (log-uniform) | 228 / 166 | 230 / 167 | 230 / 167 | 230 / 167 |
-| Cephes `ctanf` | Re z, Im z ∈ [-π/2, π/2] | 195 / 108 | 195 / 107 | 195 / 107 | 195 / 107 |
-| | All (log-uniform) | 159 / 76.3 | 160 / 77.0 | 159 / 77.2 | 160 / 77.0 |
-| `mathri_ctanf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 81.6 / 46.3<br>(122 / 82.4) | 180 / 182<br>(225 / 227) | 180 / 183<br>(225 / 227) | 180 / 182<br>(225 / 227) |
-| | All (log-uniform) | 109 / 77.9<br>(130 / 84.5) | 196 / 198<br>(214 / 215) | 196 / 198<br>(214 / 215) | 196 / 198<br>(214 / 215) |
-| Apple `ctan` | Re z, Im z ∈ [-π/2, π/2] | 123 / 39.6 | 123 / 39.4 | 123 / 40.1 | 123 / 39.9 |
-| | All (log-uniform) | 115 / 52.9 | 115 / 53.4 | 115 / 53.4 | 115 / 53.3 |
-| glibc `ctan` | Re z, Im z ∈ [-π/2, π/2] | 172 / 79.7 | 282 / 272 | 282 / 272 | 280 / 271 |
-| | All (log-uniform) | 193 / 152 | 291 / 286 | 290 / 284 | 290 / 285 |
-| musl `ctan` | Re z, Im z ∈ [-π/2, π/2] | 215 / 84.7 | 216 / 84.4 | 215 / 84.7 | 215 / 84.5 |
-| | All (log-uniform) | 342 / 246 | 342 / 248 | 341 / 247 | 341 / 247 |
-| GSL `gsl_complex_tan` | Re z, Im z ∈ [-π/2, π/2] | 128 / 81.7 | 127 / 82.1 | 127 / 82.1 | 128 / 82.0 |
-| | All (log-uniform) | 125 / 77.0 | 125 / 77.3 | 125 / 77.7 | 125 / 77.5 |
-| Cephes `ctan` | Re z, Im z ∈ [-π/2, π/2] | 275 / 213 | 276 / 217 | 281 / 225 | 273 / 214 |
-| | All (log-uniform) | 190 / 152 | 190 / 151 | 189 / 153 | 188 / 147 |
-| `mathri_ctan_pe4` | Re z, Im z ∈ [-π/2, π/2] | 71.6 / 37.1<br>(85.3 / 48.2) | 116 / 61.1<br>(147 / 89.6) | 116 / 61.1<br>(147 / 89.8) | 116 / 61.1<br>(147 / 89.7) |
-| | All (log-uniform) | 81.6 / 52.0<br>(96.0 / 56.4) | 205 / 197<br>(106 / 63.4) | 204 / 196<br>(106 / 63.3) | 204 / 196<br>(106 / 63.3) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctan"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctan.ryzen-9700x.svg" alt="ctan on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctan"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctan.apple-m4.svg" alt="ctan on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctanf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanf.ryzen-9700x.svg" alt="ctanf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctanf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanf.apple-m4.svg" alt="ctanf on Apple M4" width="49%"></a>
+</p>
 
 ### `ctanh`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Apple `ctanhf` | Re z, Im z ∈ [-π/2, π/2] | 119 / 36.6 | 119 / 36.5 | 119 / 36.5 | 120 / 36.6 |
-| | All (log-uniform) | 80.5 / 47.1 | 80.5 / 47.0 | 80.6 / 47.1 | 80.4 / 47.4 |
-| glibc `ctanhf` | Re z, Im z ∈ [-π/2, π/2] | 161 / 69.7 | 161 / 69.6 | 160 / 69.8 | 160 / 69.9 |
-| | All (log-uniform) | 103 / 65.2 | 102 / 65.5 | 103 / 65.3 | 102 / 65.4 |
-| musl `ctanhf` | Re z, Im z ∈ [-π/2, π/2] | 165 / 60.8 | 165 / 57.8 | 165 / 57.5 | 165 / 58.0 |
-| | All (log-uniform) | 224 / 163 | 226 / 163 | 225 / 164 | 227 / 163 |
-| Cephes `ctanhf` | Re z, Im z ∈ [-π/2, π/2] | 167 / 102 | 166 / 100 | 168 / 101 | 168 / 101 |
-| | All (log-uniform) | 144 / 70.0 | 144 / 69.1 | 144 / 69.7 | 144 / 70.1 |
-| `mathri_ctanhf_pe0` | Re z, Im z ∈ [-π/2, π/2] | 81.5 / 46.5<br>(121 / 82.4) | 178 / 182<br>(230 / 234) | 178 / 182<br>(230 / 234) | 178 / 182<br>(230 / 234) |
-| | All (log-uniform) | 110 / 79.0<br>(130 / 86.2) | 198 / 200<br>(215 / 216) | 197 / 199<br>(215 / 216) | 197 / 199<br>(215 / 216) |
-| Apple `ctanh` | Re z, Im z ∈ [-π/2, π/2] | 118 / 37.8 | 118 / 38.2 | 119 / 38.3 | 118 / 38.2 |
-| | All (log-uniform) | 110 / 49.0 | 110 / 49.4 | 110 / 49.6 | 110 / 49.5 |
-| glibc `ctanh` | Re z, Im z ∈ [-π/2, π/2] | 179 / 82.4 | 287 / 275 | 287 / 277 | 288 / 277 |
-| | All (log-uniform) | 195 / 156 | 292 / 284 | 292 / 285 | 290 / 285 |
-| musl `ctanh` | Re z, Im z ∈ [-π/2, π/2] | 212 / 85.0 | 212 / 83.1 | 212 / 83.5 | 212 / 83.2 |
-| | All (log-uniform) | 338 / 243 | 339 / 247 | 339 / 244 | 338 / 243 |
-| GSL `gsl_complex_tanh` | Re z, Im z ∈ [-π/2, π/2] | 123 / 79.3 | 123 / 79.1 | 123 / 79.5 | 123 / 79.6 |
-| | All (log-uniform) | 129 / 80.0 | 129 / 80.5 | 129 / 80.9 | 129 / 80.7 |
-| Cephes `ctanh` | Re z, Im z ∈ [-π/2, π/2] | 283 / 221 | 282 / 215 | 284 / 217 | 284 / 210 |
-| | All (log-uniform) | 208 / 150 | 208 / 149 | 208 / 150 | 208 / 143 |
-| `mathri_ctanh_pe4` | Re z, Im z ∈ [-π/2, π/2] | 71.9 / 36.8<br>(85.7 / 48.4) | 117 / 61.1<br>(148 / 89.3) | 117 / 61.1<br>(148 / 89.3) | 117 / 61.0<br>(148 / 89.4) |
-| | All (log-uniform) | 82.3 / 53.2<br>(96.3 / 56.9) | 207 / 200<br>(107 / 64.6) | 207 / 199<br>(107 / 64.4) | 207 / 198<br>(107 / 64.4) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctanh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanh.ryzen-9700x.svg" alt="ctanh on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctanh"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanh.apple-m4.svg" alt="ctanh on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctanhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanhf.ryzen-9700x.svg" alt="ctanhf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctanhf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanhf.apple-m4.svg" alt="ctanhf on Apple M4" width="49%"></a>
+</p>
 
 ### `ctanpi`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_ctanpif_pe0` | Re z, Im z ∈ [-π/2, π/2] | 98.2 / 57.5<br>(105 / 65.0) | 193 / 195<br>(208 / 210) | 191 / 193<br>(208 / 210) | 194 / 197<br>(208 / 210) |
-| | All (log-uniform) | 137 / 90.0<br>(127 / 84.4) | 224 / 226<br>(213 / 215) | 223 / 226<br>(213 / 216) | 223 / 226<br>(213 / 215) |
-| `mathri_ctanpi_pe5` | Re z, Im z ∈ [-π/2, π/2] | 101 / 64.3<br>(111 / 69.2) | 203 / 201<br>(210 / 213) | 200 / 201<br>(208 / 212) | 198 / 201<br>(210 / 213) |
-| | All (log-uniform) | 74.9 / 63.9<br>(75.4 / 65.0) | 174 / 171<br>(169 / 169) | 171 / 171<br>(168 / 170) | 170 / 169<br>(169 / 170) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctanpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanpi.ryzen-9700x.svg" alt="ctanpi on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctanpi"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanpi.apple-m4.svg" alt="ctanpi on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctanpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanpif.ryzen-9700x.svg" alt="ctanpif on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctanpif"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctanpif.apple-m4.svg" alt="ctanpif on Apple M4" width="49%"></a>
+</p>
 
 ### `ctgamma`
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| Cephes `cgammaf` | Re z, Im z ∈ [-π/2, π/2] | 726 / 650 | 728 / 650 | 728 / 650 | 729 / 649 |
-| | All (log-uniform) | 586 / 485 | 594 / 494 | 593 / 500 | 575 / 481 |
-| `mathri_ctgammaf_pn0k` | Re z, Im z ∈ [-π/2, π/2] | 280 / 186<br>(380 / 256) | 369 / 372<br>(467 / 470) | 369 / 372<br>(466 / 471) | 369 / 372<br>(467 / 470) |
-| | All (log-uniform) | 287 / 187<br>(324 / 205) | 370 / 371<br>(409 / 410) | 370 / 372<br>(409 / 411) | 370 / 372<br>(409 / 411) |
-| Cephes `cgamma` | Re z, Im z ∈ [-π/2, π/2] | 1042 / 991 | 1037 / 989 | 1037 / 993 | 1040 / 987 |
-| | All (log-uniform) | 674 / 617 | 690 / 629 | 670 / 612 | 660 / 604 |
-| `mathri_ctgamma_pn8k` | Re z, Im z ∈ [-π/2, π/2] | 277 / 184<br>(375 / 255) | 368 / 367<br>(469 / 469) | 366 / 366<br>(468 / 469) | 364 / 366<br>(467 / 469) |
-| | All (log-uniform) | 261 / 165<br>(290 / 175) | 352 / 349<br>(374 / 374) | 349 / 349<br>(373 / 374) | 348 / 349<br>(373 / 374) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctgamma"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctgamma.ryzen-9700x.svg" alt="ctgamma on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctgamma"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctgamma.apple-m4.svg" alt="ctgamma on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ctgammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctgammaf.ryzen-9700x.svg" alt="ctgammaf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ctgammaf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ctgammaf.apple-m4.svg" alt="ctgammaf on Apple M4" width="49%"></a>
+</p>

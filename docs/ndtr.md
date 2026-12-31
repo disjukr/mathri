@@ -4,34 +4,17 @@
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| GSL `gsl_cdf_ugaussian_P` | [-π/2, π/2] | 99.6 / 39.8 | 99.7 / 39.8 | 99.7 / 39.8 | 99.9 / 39.7 |
-| | All (log-uniform) | 30.5 / 26.7 | 30.9 / 26.8 | 30.8 / 26.8 | 30.2 / 26.8 |
-| Cephes `ndtr` | [-π/2, π/2] | 67.3 / 34.0 | 67.5 / 33.5 | 67.3 / 33.5 | 67.0 / 33.4 |
-| | All (log-uniform) | 121 / 72.7 | 116 / 61.1 | 91.8 / 62.2 | 88.8 / 49.6 |
-| `mathri_ndtr_p5` | [-π/2, π/2] | 93.3 / 33.5<br>(93.3 / 33.5) | 93.1 / 35.1<br>(92.8 / 34.8) | 93.1 / 35.2<br>(92.8 / 34.8) | 93.2 / 35.1<br>(92.8 / 34.8) |
-| | All (log-uniform) | 22.8 / 17.6<br>(23.0 / 17.9) | 23.7 / 19.0<br>(23.8 / 18.9) | 23.9 / 19.0<br>(23.9 / 19.0) | 23.9 / 19.0<br>(23.8 / 18.9) |
-| `mathri_ndtr_p5_x2` | [-π/2, π/2] | 123 / 27.0<br>(122 / 27.2) | 122 / 27.8<br>(122 / 27.8) | 122 / 27.7<br>(122 / 27.9) | 122 / 27.7<br>(122 / 27.9) |
-| | All (log-uniform) | 33.8 / 12.0<br>(34.2 / 11.9) | 34.0 / 13.2<br>(33.9 / 13.2) | 34.0 / 13.1<br>(33.9 / 13.2) | 34.0 / 13.1<br>(33.9 / 13.2) |
-| `mathri_ndtr_p5_x4` | [-π/2, π/2] | 153 / 23.2<br>(155 / 23.5) | 162 / 24.7<br>(164 / 25.2) | 161 / 24.7<br>(164 / 25.2) | 161 / 24.7<br>(164 / 25.2) |
-| | All (log-uniform) | 55.9 / 6.1<br>(55.6 / 6.1) | 66.1 / 7.8<br>(67.1 / 7.8) | 66.0 / 7.8<br>(67.1 / 7.8) | 65.8 / 7.8<br>(67.0 / 7.8) |
-| `mathri_ndtr_p5_x8` | [-π/2, π/2] | 207 / 20.7<br>(206 / 20.6) | 204 / 20.6<br>(204 / 20.6) | 204 / 20.6<br>(204 / 20.6) | 204 / 20.6<br>(204 / 20.6) |
-| | All (log-uniform) | 79.8 / 5.8<br>(78.9 / 5.5) | 85.9 / 6.5<br>(85.8 / 6.5) | 86.3 / 6.5<br>(85.8 / 6.5) | 86.1 / 6.5<br>(85.6 / 6.5) |
-| GSL `gsl_cdf_ugaussian_P` | [-π/2, π/2] | 106 / 41.9 | 106 / 42.0 | 106 / 41.8 | 106 / 41.7 |
-| | All (log-uniform) | 42.0 / 30.1 | 42.0 / 30.2 | 42.0 / 30.2 | 42.0 / 30.3 |
-| Cephes `ndtrf` | [-π/2, π/2] | 70.2 / 31.2 | 70.9 / 30.2 | 71.5 / 30.5 | 70.8 / 30.2 |
-| | All (log-uniform) | 52.1 / 28.7 | 52.3 / 28.5 | 52.4 / 28.4 | 52.4 / 28.5 |
-| `mathri_ndtrf_cr` | [-π/2, π/2] | 93.6 / 29.5<br>(93.5 / 29.6) | 93.6 / 29.6<br>(93.5 / 29.6) | 93.5 / 29.6<br>(93.5 / 29.6) | 93.5 / 29.5<br>(93.5 / 29.6) |
-| | All (log-uniform) | 36.4 / 20.9<br>(36.4 / 20.9) | 36.4 / 20.9<br>(36.4 / 20.9) | 36.4 / 20.9<br>(36.4 / 20.9) | 36.4 / 20.9<br>(36.4 / 20.9) |
-| `mathri_ndtrf_cr_x4` | [-π/2, π/2] | 140 / 22.6<br>(141 / 22.5) | 141 / 22.5<br>(140 / 22.6) | 141 / 22.5<br>(140 / 22.6) | 140 / 22.5<br>(141 / 22.6) |
-| | All (log-uniform) | 87.0 / 14.0<br>(87.0 / 14.1) | 87.0 / 14.0<br>(87.3 / 14.0) | 87.2 / 14.1<br>(87.0 / 14.1) | 87.2 / 14.2<br>(86.9 / 14.0) |
-| `mathri_ndtrf_cr_x8` | [-π/2, π/2] | 203 / 20.4<br>(203 / 20.3) | 203 / 20.3<br>(203 / 20.3) | 203 / 20.3<br>(203 / 20.4) | 203 / 20.3<br>(202 / 20.2) |
-| | All (log-uniform) | 142 / 12.7<br>(141 / 12.6) | 142 / 12.7<br>(142 / 12.7) | 142 / 12.6<br>(142 / 12.6) | 142 / 12.6<br>(142 / 12.6) |
-| `mathri_ndtrf_cr_x16` | [-π/2, π/2] | 325 / 18.6<br>(330 / 18.9) | 323 / 18.6<br>(328 / 19.4) | 323 / 18.4<br>(330 / 19.4) | 324 / 18.5<br>(328 / 19.4) |
-| | All (log-uniform) | 222 / 12.0<br>(225 / 12.1) | 222 / 12.0<br>(222 / 12.1) | 222 / 12.0<br>(223 / 12.1) | 222 / 12.0<br>(222 / 12.1) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ndtr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ndtr.ryzen-9700x.svg" alt="ndtr on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ndtr"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ndtr.apple-m4.svg" alt="ndtr on Apple M4" width="49%"></a>
+</p>
+
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#ndtrf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ndtrf.ryzen-9700x.svg" alt="ndtrf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#ndtrf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/ndtrf.apple-m4.svg" alt="ndtrf on Apple M4" width="49%"></a>
+</p>
 
 ## Accuracy
 

@@ -10,18 +10,12 @@ versions.
 
 ## Timings
 
-On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in core cycles. Each Mathri cell gives the program with FMA and, in parentheses, its FMA-free variant (— where that build has none), each library's cell its only timing: in round-to-nearest (RN), round-down (RD), round-up (RU) and round-toward-zero (RZ).
+Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, labelled with their accuracies, gray ones the other libraries. Each graph links to all timings of its function: in every rounding mode, with and without FMA, on vectors and on inputs of every magnitude.
 
-| Function | Domain | RN | RD | RU | RZ |
-|---|---|---|---|---|---|
-| `mathri_siluf_cr` | [-π/2, π/2] | 69.0 / 9.2<br>(68.3 / 9.2) | 68.8 / 9.2<br>(68.5 / 9.2) | 68.8 / 9.2<br>(68.5 / 9.2) | 68.8 / 9.2<br>(68.5 / 9.2) |
-| | All (log-uniform) | 35.1 / 9.2<br>(35.1 / 9.2) | 35.1 / 9.2<br>(35.2 / 9.2) | 35.1 / 9.3<br>(35.2 / 9.2) | 35.1 / 9.3<br>(35.2 / 9.2) |
-| `mathri_siluf_cr_x4` | [-π/2, π/2] | 78.4 / 7.9<br>(77.7 / 7.7) | 79.5 / 7.9<br>(77.8 / 7.8) | 79.4 / 8.0<br>(77.7 / 7.7) | 79.4 / 7.9<br>(77.8 / 7.8) |
-| | All (log-uniform) | 79.4 / 11.8<br>(79.6 / 11.8) | 79.5 / 12.0<br>(79.5 / 11.7) | 79.6 / 11.8<br>(79.2 / 11.9) | 79.6 / 11.8<br>(79.4 / 11.8) |
-| `mathri_siluf_cr_x8` | [-π/2, π/2] | 114 / 7.5<br>(116 / 7.6) | 114 / 7.5<br>(114 / 7.7) | 114 / 7.5<br>(114 / 7.7) | 114 / 7.5<br>(114 / 7.7) |
-| | All (log-uniform) | 119 / 10.0<br>(125 / 10.3) | 118 / 10.1<br>(126 / 10.5) | 119 / 10.0<br>(126 / 10.6) | 119 / 10.0<br>(127 / 10.7) |
-| `mathri_siluf_cr_x16` | [-π/2, π/2] | 152 / 7.3<br>(151 / 7.4) | 152 / 7.2<br>(151 / 7.5) | 152 / 7.2<br>(151 / 7.4) | 152 / 7.2<br>(151 / 7.4) |
-| | All (log-uniform) | 169 / 8.6<br>(169 / 8.6) | 169 / 8.6<br>(169 / 8.6) | 169 / 8.6<br>(170 / 8.7) | 169 / 8.6<br>(170 / 8.6) |
+<p>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=ryzen-9700x#siluf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/siluf.ryzen-9700x.svg" alt="siluf on AMD Ryzen 7 9700X" width="49%"></a>
+<a href="https://lifthrasiir.github.io/mathri/speed/?cpu=apple-m4#siluf"><img src="https://lifthrasiir.github.io/mathri/speed/inserts/siluf.apple-m4.svg" alt="siluf on Apple M4" width="49%"></a>
+</p>
 
 ## The program
 
