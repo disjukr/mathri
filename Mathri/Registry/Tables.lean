@@ -218,6 +218,7 @@ public import Mathri.Special.BesselV.F32.Data
 public import Mathri.Special.Dilog.F64.Data
 public import Mathri.Special.Fresnel.F64.Data
 public import Mathri.Special.GammaInc.F64.Data
+public import Mathri.Special.GammaIncInv.F32.Data
 public import Mathri.Special.Expint.F64.Table
 public import Mathri.Special.Jincpi.F64.Data
 public import Mathri.Special.Shi.F64.Table
@@ -505,6 +506,7 @@ def cbrtTables : List (String × List Nat) :=
   tab "gammainc_rows_c" Mathri.Special.GammaInc.F64.Data.C ++
   tab "gammainc_row_q" Mathri.Special.GammaInc.F64.Data.cR ++
   tab "gammainc_row_p" Mathri.Special.GammaInc.F64.Data.fR ++
+  tab "gammaincinv_ratios" Mathri.Special.GammaIncInv.F32.Data.tab ++
   tab "j0_rows" Mathri.Special.BesselJ.F64.Data.J0T ++
   tab "j1_rows" Mathri.Special.BesselJ.F64.Data.J1T ++
   tab "y0_rows" Mathri.Special.BesselJ.F64.Data.Y0T ++

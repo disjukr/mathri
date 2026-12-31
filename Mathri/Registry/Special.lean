@@ -60,6 +60,7 @@ public import Mathri.Registry.Special.Expx2
 public import Mathri.Registry.Special.Fresnel
 public import Mathri.Registry.Special.Fresnel64
 public import Mathri.Registry.Special.GammaInc
+public import Mathri.Registry.Special.GammaIncInv
 public import Mathri.Registry.Special.Gd
 public import Mathri.Registry.Special.Gd64
 public import Mathri.Registry.Special.Gelu
@@ -124,7 +125,7 @@ def special : Entries := .join
    ellint3Entries, ellint364Entries, ellint64Entries, entrEntries, erfcinvEntries, erfcxEntries,
    erfiEntries, erfinvEntries, expintEntries, expint64Entries, expintE1Entries, expintE164Entries,
    expmx2Entries, exprelEntries, expx2Entries, fresnelEntries, fresnel64Entries, gammaIncEntries,
-   gdEntries, gd64Entries, geluEntries, hypot3Entries, invgdEntries, invgd64Entries, jincpiEntries,
+   gammaIncInvEntries, gdEntries, gd64Entries, geluEntries, hypot3Entries, invgdEntries, invgd64Entries, jincpiEntries,
    klDivEntries, lambertw0Entries, lambertw64Entries, lambertwm1Entries, lbetaEntries,
    log1pmxEntries, logNdtrEntries, logaddexpEntries, logaddexp64Entries, logcoshEntries,
    logcosh64Entries, logisticEntries, ndtrEntries, ndtriEntries, npdfEntries, powm1Entries,

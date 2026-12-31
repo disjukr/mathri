@@ -2339,6 +2339,22 @@ MATHRI_DECL64_2(gamma_q, p49)
 MATHRI_DECL64_2(gamma_q, p50)
 MATHRI_DECL64_2(gamma_q, p51)
 
+/* gamma_p_invf: for finite positive binary32 a and 0 < p < 1, mathri_gamma_p_invf_pN(a, p) is within 2^N ulp of the x > 0 with
+   P(a, x) = p, P the regularized lower incomplete gamma function (mathri_gamma_pf). It is +0 for p = 0 and +inf for
+   p = 1; an a that is not finite and positive, a p outside [0, 1] and NaN give NaN.
+   mathri_gamma_p_invf_p0..p22 run mathri_gamma_p_invf_p0 (Lean: Mathri.Special.GammaIncInv.F32.P0.Gen.p).
+   No mathri_gamma_p_invf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, gamma_p_invf)
+
+/* gamma_q_invf: for finite positive binary32 a and 0 < q < 1, mathri_gamma_q_invf_pN(a, q) is within 2^N ulp of the x > 0 with
+   Q(a, x) = q, Q the regularized upper incomplete gamma function (mathri_gamma_qf). It is +inf for q = 0 and +0 for
+   q = 1; an a that is not finite and positive, a q outside [0, 1] and NaN give NaN.
+   mathri_gamma_q_invf_p0..p22 run mathri_gamma_q_invf_p0 (Lean: Mathri.Special.GammaIncInv.F32.P0.Gen.q).
+   No mathri_gamma_q_invf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_2, gamma_q_invf)
+
 /* gdf: for every finite binary32 x, mathri_gdf_pN(x) is within 2^N ulp of the Gudermannian function
    gd(x) = atan(sinh x); +-0 give +-0, +-inf give +-pi/2 rounded to nearest, NaN gives NaN.
    mathri_gdf_p0..p22 run mathri_gdf_p0 (Lean: Mathri.Special.Gd.F32.P0.Gen.certified).
@@ -7544,6 +7560,26 @@ mathri_f64x4 mathri_impl_gamma_q_p3_x4(mathri_f64x4 x, mathri_f64x4 y);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_gamma_q_p3_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+float mathri_impl_gamma_p_invf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_gamma_p_invf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_gamma_p_invf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_gamma_p_invf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+#endif
+float mathri_impl_gamma_q_invf_p0(float x, float y);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_gamma_q_invf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_gamma_q_invf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_gamma_q_invf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
 float mathri_impl_gdf_p0(float x);
 #ifdef MATHRI_VEC128

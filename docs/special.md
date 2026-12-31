@@ -13,6 +13,7 @@ A function has its ISO C or C++ name where there is one, otherwise the usual nam
 | `digamma` | Γ′(x)/Γ(x) | Cephes and SciPy `psi` |
 | `lbeta(a, b)` | log\|B(a, b)\| | GSL and pxfm `lnbeta`, SciPy `betaln`, Cephes `lbeta` |
 | `gamma_p(a, x)`, `gamma_q(a, x)` | the regularized incomplete gamma functions, P + Q = 1 | Boost `gamma_p`, `gamma_q`; SciPy `gammainc`, `gammaincc`; Cephes `igam`, `igamc`. Not divided by Γ(a): Boost `tgamma_lower`, `tgamma` |
+| `gamma_p_invf(a, p)`, `gamma_q_invf(a, q)` | the x with P(a, x) = p, with Q(a, x) = q | Boost `gamma_p_inv`, `gamma_q_inv`; SciPy `gammaincinv`, `gammainccinv`; Cephes `igami(a, q)` is `gamma_q_inv`. GSL `cdf_gamma_Pinv`, `Qinv` take p first and a scale |
 | `betainc_reg(a, b, x)` | the regularized I<sub>x</sub>(a, b) | SciPy `betainc`, Cephes `incbet`, Boost `ibeta(a, b, x)` |
 | `comp_ellint_1(k)`, `ellint_1(k, φ)`, … | K, E, Π and the incomplete F, E, Π in the **modulus** k, arguments in the order of C++17 | GSL and Boost take k too; SciPy `ellipk(m)`, `ellipkinc(φ, m)`, … the **parameter** m = k²; Cephes `ellpk` takes 1 − m |
 | `ellint_3(k, ν, φ)`, `comp_ellint_3(k, ν)` | ∫ dθ / ((1 − **ν** sin²θ)√(1 − k² sin²θ)) | the sign of C++ and Boost; GSL has 1 **+** n sin²θ: n = −ν |
@@ -135,8 +136,10 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`fresnel_s`](fresnel.md)** | ∫₀ˣ sin(πt²/2) dt | 48.8ᵏ / 34.0ᵏ | — | `_p0`: 60.0 / 17.4 | — |  |
 | **[`fresnel_sf`](fresnelf.md)** | ∫₀ˣ sin(πt²/2) dt | 45.0ᵏ / 21.0ᵏ | — | `_p0`: 88.9 / 27.1 | — |  |
 | **[`gamma_p`](gammainc.md)** | P(a, x) = γ(a, x)/Γ(a) | 458ᵏ / 446ᵏ | — | `_p3`: 211 / 151 | — |  |
+| **[`gamma_p_invf`](gamma_p_inv.md)** | the x with P(a, x) = p | — | — | `_p0` | — |  |
 | **[`gamma_pf`](gammainc.md)** | P(a, x) = γ(a, x)/Γ(a) | 252ᵖ / 210ᵖ | — | `_p0`: 182 / 108 | — |  |
 | **[`gamma_q`](gammainc.md)** | Q(a, x) = 1 − P(a, x) | 458ᵏ / 446ᵏ | — | `_p3`: 208 / 163 | — |  |
+| **[`gamma_q_invf`](gamma_p_inv.md)** | the x with Q(a, x) = q | — | — | `_p0` | — |  |
 | **[`gamma_qf`](gammainc.md)** | Q(a, x) = 1 − P(a, x) | 255ᵖ / 210ᵖ | — | `_p0`: 251 / 122 | — |  |
 | **[`gd`](gd64.md)** | atan(sinh(x)), the Gudermannian | — | — | `_p0`: 96.0 / 20.0 | — |  |
 | **[`gdf`](gd.md)** | atan(sinh(x)), the Gudermannian | — | — | `_p0`: 129 / 54.3 | — |  |
