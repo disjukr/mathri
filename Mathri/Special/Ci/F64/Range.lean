@@ -25,6 +25,9 @@ import Mathri.F64.Exact
 
 namespace Mathri.Special.Ci.F64
 
+-- `sin` and the quotient without FMA: one program serves both kinds of targets
+attribute [local instance] Mathri.F64.FmaChoice.no
+
 open Mathri.IR Mathri.F64 Mathri.Erf Mathri.Log2 Mathri.Special.F64 Mathri.Special.F64.LogRow Mathri.Special.Shi.F64
   Mathri.Special.Sinc.F64 Mathri.Special.Expint Mathri.Special.SinInt FloatLib.Floats
 open Mathri.Special.Expint.F64 (topIdx bw ofW nm wQ w8 wMin wInf wSgn subF sub_gen)

@@ -50,17 +50,20 @@ Outside round-to-nearest, `mathri_sincf_p0` runs `mathri_sincf_p0_any`: `sin x /
 
 ## The binary64 program
 
-`mathri_sinc_p0` (`Mathri/Special/Sinc/F64/Fn.lean`) is within an ulp on every finite input, with no axiom and no FMA
-(`Mathri.Special.Sinc.F64.sdFn_spec`), so that both ladders run it. With `a = |x|`:
+`mathri_sinc_p0` (`Mathri/Special/Sinc/F64/Fn.lean`) is within an ulp on every finite input, with no axiom
+(`Mathri.Special.Sinc.F64.sdFn_spec`). With FMA and without it, the program is the same but for the sine as a pair and
+the quotient's residual (`Mathri.F64.FmaChoice`). With `a = |x|`:
 
     a < 2^-26       1
     a < 2^400       (h + l)/a                               h + l ≈ sin a
     otherwise       ((h + l)/(a·2^-640))·2^-640
 
-* **`sin a` as a pair** (`Mathri.NoFma.sinAP`, `Mathri/Special/Sin/F64/NoFma/AbsPair.lean`, written by
+* **`sin a` as a pair** (`Mathri.Special.Sin.sinAPC`, `Mathri/Special/Sin/F64/AbsPair.lean`), within `41·2^-64`
+  relatively. With FMA: the reductions of `mathri_sin_cr` (Cody–Waite below `2^30`, Payne–Hanek from there on) and
+  the kernel of its first stage. Without (`Mathri/Special/Sin/F64/NoFma/AbsPair.lean`, written by
   `tools/gen_sinabspair.py`): the reductions of the FMA-free `mathri_sin_p0` (Cody–Waite below 64, Payne–Hanek
-  from there on) and the pair kernel of the FMA-free `mathri_sin_cr`, within `41·2^-64` relatively.
-* **The quotient** (`Mathri.Special.Sinc.dqPair`): `q = h/d`, the exact residual of `q·d` by Dekker's product, and
+  from there on) and the pair kernel of the FMA-free `mathri_sin_cr`.
+* **The quotient** (`Mathri.Special.Sinc.dqPair`): `q = h/d`, the exact residual of `q·d` by an FMA or by Dekker's product, and
   `q + ((h - q·d) + l)/d`. Before its last addition rounds, it is within `2^-55` relatively, half of what a result
   within an ulp allows.
 * **The scaling** keeps `q` and the residual in range for a large `a`. The last product by `2^-640` is exact where

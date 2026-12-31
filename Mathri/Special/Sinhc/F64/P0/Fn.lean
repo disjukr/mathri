@@ -1,5 +1,6 @@
 /-
-`sinhc` in binary64 without FMA (`shcFn`), within an ulp. With `a = |x|`:
+`sinhc` in binary64 (`shcFn`), with FMA or without (`Mathri.F64.FmaChoice`), within an ulp: the kernel of
+`exp` and the square's error are those of the build (`kerC`, `sqC`). With `a = |x|`:
 
     a < 2^-26                         1
     a < 1/8                           1 + a²·p(a²)                      (`shcPoly`)
@@ -13,6 +14,8 @@ public import Mathri.Special.Sinhc.F64.P0.Paths
 public import Mathri.Special.Sinhc.Spec
 public import Mathri.Special.F64.WideShell
 public import Mathri.Sinh.F64.NoFma.Fn
+public import Mathri.Sinh.F64.Fn
+public import Mathri.Exp.F64.KernelF
 public import Mathri.Sinh.F64.Spec
 import Mathri.Sinh.F64.SinhSpec
 import Mathri.Special.Sinhc.F64.Ovf
@@ -30,6 +33,32 @@ namespace Mathri.Special.Sinhc.F64.P0
 open Mathri.IR Mathri.F64 Mathri.Exp Mathri.Exp2 Mathri.Sinh Mathri.Special.Sinc Mathri.NoFma
 open FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
+/-! ## The choice -/
+
+/-- The kernel of `exp` of the build. -/
+def kerC (E : E64eWords) (En : E64enWords) : Ker64 := if FmaChoice.fma then efKer64F E else efnKer64 En
+
+/-- Its program. -/
+def kerCIR (E : E64eWords) (En : E64enWords) : Ker64IR :=
+  if FmaChoice.fma then efKer64FIR E else efnKer64IR En
+
+theorem kerCIR_Eval (E : E64eWords) (En : E64enWords) : Ker64IR.Eval (kerCIR E En) (kerC E En) := by
+  unfold kerCIR kerC
+  split_ifs
+  · exact efKer64FIR_Eval E
+  · exact efnKer64IR_Eval En
+
+/-- The square's error of the build. -/
+def sqC : Binary64 → Binary64 := if FmaChoice.fma then fmaSq else dkE
+
+/-- Its program, on `a` and `RN(a²)`. -/
+def sqCIR {Γ : List Ty} (a p : Exp Γ .f64) : Exp Γ .f64 :=
+  if FmaChoice.fma then .fma64 a a (.neg64 p) else dkSqCall a p
+
 /-- `shcPoly` on `a` on top of the context. -/
 def shcPolyIR {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .let_ "" (.mul64 (v# 0) (v# 0))
@@ -38,13 +67,13 @@ def shcPolyIR {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
         (.add64 (.f64 0x3f2a01a01a01a01a) (.mul64 (v# 0) (.f64 0x3ec71de3a556c734)))))))))
 
 /-- `shcMid` on `a` on top of the context. -/
-def shcMidIR (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+def shcMidIR (E : E64eWords) (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- [sbp, flp, thp, a, …]
-  .unpack (names := ["thp", "flp", "sbp"]) (efnKer64IR En)
+  .unpack (names := ["thp", "flp", "sbp"]) (kerCIR E En)
   -- [na, sbp, flp, thp, a, …]
   (.let_ "na" (.neg64 (v# 3))
   -- [sbn, fln, thn, na, sbp, flp, thp, a, …]
-  (.unpack (names := ["thn", "fln", "sbn"]) (efnKer64IR En)
+  (.unpack (names := ["thn", "fln", "sbn"]) (kerCIR E En)
   -- [qp, sbn, fln, thn, na, sbp, flp, thp, a, …]
   (.let_ "qp" (scaleIR (.f64 wHalf64) (v# 4))
   -- [qn, qp, sbn, fln, thn, na, sbp, flp, thp, a, …]
@@ -61,16 +90,16 @@ def shcMidIR (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
         (.sub64 (.mul64 (v# 10) (v# 4)) (.mul64 (v# 6) (v# 3)))) .tnil)))
     dqPairIR))))))))
 
-/-- `shcBig`, its square's error by Dekker's, on `a` on top of the context. -/
-def shcBigIR (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+/-- `shcBig` on `a` on top of the context. -/
+def shcBigIR (E : E64eWords) (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   -- [h, a, …]
   .let_ "h" (.mul64 (v# 0) (.f64 wHalf64))
   -- [sb, fl, th, h, a, …]
-  (.unpack (names := ["th", "fl", "sb"]) (efnKer64IR En)
+  (.unpack (names := ["th", "fl", "sb"]) (kerCIR E En)
   -- [hi, sb, fl, th, h, a, …]
   (.let_ "hi" (.mul64 (v# 2) (v# 2))
   -- [lo, hi, sb, fl, th, h, a, …]
-  (.let_ "lo" (dkSqCall (v# 3) (v# 0))
+  (.let_ "lo" (sqCIR (v# 3) (v# 0))
   -- [m, lo, hi, sb, fl, th, h, a, …]
   (.let_ "m" (.mul64 (v# 3) (.add64 (.add64 (v# 4) (v# 4)) (v# 3)))
   -- [K, m, lo, hi, sb, fl, th, h, a, …]
@@ -80,34 +109,38 @@ def shcBigIR (En : E64enWords) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
         (.add64 (v# 2) (v# 1)) .tnil))) dqPairIR)) (v# 0)) (v# 0))
     (.word 0xfff0000000000000#64))))))))
 
+omit [FmaChoice] in
 theorem shcPolyIR_eval (pool : Nat → Binary32) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
     (shcPolyIR (Γ := Γ)).evalP pool (.cons a ρ) = shcPoly a := by
   simp only [shcPolyIR, Exp.evalP, Env.get]
   rfl
 
-theorem shcMidIR_eval (En : E64enWords) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
-    (shcMidIR En).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
-      shcMid (efnKer64 En) a := by
-  have hk := efnKer64IR_Eval En
+theorem shcMidIR_eval (E : E64eWords) (En : E64enWords) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
+    (shcMidIR E En).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
+      shcMid (kerC E En) a := by
+  have hk := kerCIR_Eval E En
   unfold Ker64IR.Eval at hk
   simp only [shcMidIR, scaleIR, Exp.evalP, hk, Env.pushT, List.reverseAux, Env.get, dqPairIR_eval]
   rfl
 
-theorem shcBigIR_eval (En : E64enWords) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
-    (shcBigIR En).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
-      shcBig (efnKer64 En) dkE a := by
-  have hk := efnKer64IR_Eval En
+theorem shcBigIR_eval (E : E64eWords) (En : E64enWords) {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
+    (shcBigIR E En).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) =
+      shcBig (kerC E En) sqC a := by
+  have hk := kerCIR_Eval E En
   unfold Ker64IR.Eval at hk
-  simp only [shcBigIR, dkSqCall, dkSqIR, Exp.evalP, hk, Env.pushT, List.reverseAux, Env.get,
-    dqPairIR_eval]
-  rfl
+  unfold shcBigIR sqCIR sqC
+  by_cases h : FmaChoice.fma = true
+  all_goals
+    simp only [h, ite_true, Bool.false_eq_true, ite_false, dkSqCall, dkSqIR, Exp.evalP, hk, Env.pushT,
+      List.reverseAux, Env.get, dqPairIR_eval]
+    rfl
 
 /-- The arms on `a = |x|`, in the context `[|x|'s word, x]`. -/
-def shcK (En : E64enWords) : Exp [.u64, .f64] .f64 :=
+def shcK (E : E64eWords) (En : E64enWords) : Exp [.u64, .f64] .f64 :=
   .let_ "" (.ofBits64 (v# 0))
   (.ite (.ult (v# 1) (.word (0x3fc0000000000000#64))) shcPolyIR
-  (.ite (.ult (v# 1) (.word (0x403a000000000000#64))) (shcMidIR En)
-  (.ite (.ult (v# 1) (.word (0x408668687662925c#64))) (shcBigIR En)
+  (.ite (.ult (v# 1) (.word (0x403a000000000000#64))) (shcMidIR E En)
+  (.ite (.ult (v# 1) (.word (0x408668687662925c#64))) (shcBigIR E En)
     (.ofBits64 (.word (0x7ff0000000000000#64))))))
 
 /-- The model of `shcK`. -/
@@ -118,23 +151,24 @@ def shcKF (ker : Ker64) (sq : Binary64 → Binary64) (w : BitVec 64) : Binary64 
   else inf64
 
 /-- The program. -/
-def shcFn (En : E64enWords) (name : String) : Fn1D :=
-  ⟨name, shellIR (0x3e50000000000000#64) (0x7ff0000000000000#64) (.f64 0x3ff0000000000000) (shcK En)⟩
+def shcFn (E : E64eWords) (En : E64enWords) (name : String) : Fn1D :=
+  ⟨name, shellIR (0x3e50000000000000#64) (0x7ff0000000000000#64) (.f64 0x3ff0000000000000) (shcK E En)⟩
 
-theorem shcFn_run (En : E64enWords) (name : String) : (shcFn En name).run =
+theorem shcFn_run (E : E64eWords) (En : E64enWords) (name : String) : (shcFn E En name).run =
     shellF (0x3e50000000000000#64) (0x7ff0000000000000#64) (fun _ _ => one64)
-      (fun w _ => shcKF (efnKer64 En) dkE w) := by
+      (fun w _ => shcKF (kerC E En) sqC w) := by
   refine shellIR_run _ _ _ _ _ _ _ (fun w x => rfl) (fun w x => ?_)
   unfold shcK shcKF
   simp only [Exp.eval, Exp.evalP, Env.get, decide_eq_true_eq]
   split_ifs
   · exact shcPolyIR_eval _ _ _
-  · exact shcMidIR_eval _ _ _
-  · exact shcBigIR_eval _ _ _
+  · exact shcMidIR_eval _ _ _ _
+  · exact shcBigIR_eval _ _ _ _
   · rfl
 
 /-! ## The promise -/
 
+omit [FmaChoice] in
 /-- `1` below `2^-26`. -/
 theorem small_spec {v : ℝ} (h : |v| < 1 / 2 ^ 26) :
     Fin64 one64 ∧ |val one64 - sinhcR v| ≤ ulp (sinhcR v) := by
@@ -199,12 +233,15 @@ theorem arms_spec {ker : Ker64} {sq : Binary64 → Binary64} (hK : ChKerGood ker
       (ov.trans (le_of_eq (by norm_cast)))
     rw [le_div_iff₀ hL0]; nlinarith only [h1, hL2]
 
+omit [FmaChoice] in
 theorem ovfW : wordAbs 0x408668687662925c = 6307247359693404 / 2 ^ 43 := by
   unfold wordAbs; norm_num
 
+omit [FmaChoice] in
 theorem ovfW' : wordAbs 0x408668687662925b = 6307247359693403 / 2 ^ 43 := by
   unfold wordAbs; norm_num
 
+omit [FmaChoice] in
 /-- From the overflow word on, `sinhc x ≥ 2^1024`. -/
 theorem ovf_ge {x : Binary64} (hx : Fin64 x)
     (hw : ¬ ExecFloat.Binary.toNatBits x % 2 ^ 63 < 0x408668687662925c) : 2 ^ 1024 ≤ sinhcR (val x) := by
@@ -214,6 +251,7 @@ theorem ovf_ge {x : Binary64} (hx : Fin64 x)
   rw [← sinhcR_abs, sinhcR_of_ne ha.ne']
   exact ovf_hi64 h
 
+omit [FmaChoice] in
 /-- Below the overflow word. -/
 theorem le_of_lt_word {x : Binary64} (hx : Fin64 x)
     (hw : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 0x408668687662925c) :
@@ -225,8 +263,8 @@ theorem le_of_lt_word {x : Binary64} (hx : Fin64 x)
   · exact (h2 h).le
 
 /-- **`sinhc` within an ulp** on every finite input whose result is finite. -/
-theorem shcFn_spec {En : E64enWords} (hK : ChKerGood (efnKer64 En)) (hsq : SqGood dkE)
-    (name : String) : SinhcSpec64 (shcFn En name).run 0 := by
+theorem shcFn_spec {E : E64eWords} {En : E64enWords} (hK : ChKerGood (kerC E En)) (hsq : SqGood sqC)
+    (name : String) : SinhcSpec64 (shcFn E En name).run 0 := by
   have eT : (0x3e50000000000000#64).toNat = 0x3e50000000000000 := rfl
   have eP : (0x3fc0000000000000#64).toNat = 0x3fc0000000000000 := rfl
   have eM : (0x403a000000000000#64).toNat = 0x403a000000000000 := rfl

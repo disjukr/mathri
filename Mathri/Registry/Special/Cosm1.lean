@@ -24,11 +24,11 @@ def cosm1f : Fam where
   work := [prog Cosm1.ofCosm1f Cosm1.F32.P0.Any.certified]
   workNoFma := [prog Cosm1.ofCosm1f Cosm1.F32.P0.Any.certified]
 
-/-- `mathri_cosm1_*`: one program, with no FMA. -/
+/-- `mathri_cosm1_*`. -/
 def cosm1 : Fam where
   F := Cosm1.cosm1
   ladder := [prog Cosm1.ofCosm1 Cosm1.F64.P0.Gen.certified]
-  ladderNoFma := [prog Cosm1.ofCosm1 Cosm1.F64.P0.Gen.certified]
+  ladderNoFma := [prog Cosm1.ofCosm1 Cosm1.F64.P0.Gen.noFma]
 
 def cosm1Entries : Entries where
   fams := [cosm1f, cosm1]

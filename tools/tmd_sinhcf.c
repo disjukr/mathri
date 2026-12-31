@@ -5,15 +5,15 @@
  *
  * For every binary32 x of the enumerated set, with F the function at x, the axiom states one of:
  *   - x is listed with w, and RN(F) is the binary32 word w;
- *   - x is not listed, and RN(F - b) = RN(F + b) for b = 2*2^-53*|F|, which bounds the error of the
- *     binary64 program the binary32 one rounds.
+ *   - x is not listed, and RN(F - b) = RN(F + b) for b = 2^-m*|F|, which bounds the error of the
+ *     binary64 programs the binary32 one rounds: m = 52 for sinhc, 49 for sincpi.
  * RN is binary32 rounding to nearest, ties to even. The functions are even, so that the enumerated
  * words are those of x > 0:
  *   sinhc:  0x38800000 .. 0x42bbeaed (2^-14 up to below the overflow threshold);
  *   sincpi: 0x38800000 .. 0x4affffff (2^-14 up to below 2^23, from where x is an integer and F = 0).
  *
  * F is computed by MPFR to 160 bits, each step rounded to nearest: at most five roundings, so within
- * 2^-150*|F|. x is listed exactly when RN differs at the two ends F -+ b', with b' = 2^-52*|F| +
+ * 2^-150*|F|. x is listed exactly when RN differs at the two ends F -+ b', with b' = 2^-m*|F| +
  * 2^-140*|F| rounded up: that covers b, the error of F and those of the ends. The listed word is RN
  * of F, decided when RN(F -+ 2^-140*|F|) agree; the tool stops otherwise. The audit is
  *
@@ -107,7 +107,7 @@ static void *run(void *arg) {
   mpfr_inits2(PREC, x, y, b, t, pi, c, d, e, (mpfr_ptr)0);
   mpfr_const_pi(pi, MPFR_RNDN);
   mpfr_set_ui_2exp(d, 1, -140, MPFR_RNDN);
-  mpfr_set_ui_2exp(c, 1, -52, MPFR_RNDN);
+  mpfr_set_ui_2exp(c, 1, sincpi ? -49 : -52, MPFR_RNDN);
   mpfr_add(c, c, d, MPFR_RNDU);
   mpfr_set_ui_2exp(e, 1, -150, MPFR_RNDN);
   for (;;) {

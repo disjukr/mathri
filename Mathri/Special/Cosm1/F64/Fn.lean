@@ -1,9 +1,9 @@
 /-
-`cosm1` in binary64 without FMA (`cdFn`), within an ulp:
+`cosm1` in binary64 (`cdFn`), with FMA or without (`Mathri.F64.FmaChoice`), within an ulp:
 
     x = ±0          +0
     |x| < 2^-26     (-x/2)·x, the one rounding of `-x²/2`                       (`small_spec`)
-    otherwise       -2·sin²(|x|/2), from the pair of `Mathri.NoFma.sinAP`        (`Mathri.Special.Cosm1.sqPair`)
+    otherwise       -2·sin²(|x|/2), from the pair of `Mathri.Special.Sin.sinAPC`        (`Mathri.Special.Cosm1.sqPair`)
     ±∞, NaN         NaN
 -/
 module
@@ -11,7 +11,7 @@ module
 public import Mathri.Special.Cosm1.F64.Pair
 public import Mathri.Special.Cosm1.Spec
 public import Mathri.Special.F64.WideShell
-public import Mathri.Special.Sin.F64.NoFma.AbsPair
+public import Mathri.Special.Sin.F64.AbsPair
 import Mathri.Special.Cosm1.Real
 import Mathri.F64.Word
 import Mathri.Sin.F64.PHR
@@ -24,7 +24,12 @@ set_option exponentiation.threshold 3000
 
 namespace Mathri.Special.Cosm1.F64
 
-open Mathri.IR Mathri.F64 Mathri.NoFma FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+open Mathri.IR Mathri.F64 Mathri.NoFma Mathri.Special.Sin FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
 
 /-- Below `2^-26`, in the context `[|x|'s word, x]`. -/
 def cdSmall : Exp [.u64, .f64] .f64 :=
@@ -37,11 +42,11 @@ def cdSmallF (w : BitVec 64) (x : Binary64) : Binary64 :=
 
 /-- `-2·sin²(|x|/2)`, in the context `[|x|'s word, x]`. -/
 def cdK : Exp [.u64, .f64] .f64 :=
-  .unpack (sinAPIR (.mul64 (.ofBits64 (v# 0)) (.f64 0x3fe0000000000000))) sqPairIR
+  .unpack (sinAPCIR (.mul64 (.ofBits64 (v# 0)) (.f64 0x3fe0000000000000))) sqPairIR
 
 /-- The model of `cdK`. -/
 def cdKF (w : BitVec 64) : Binary64 :=
-  let r := sinAP (d64 w.toNat * d64 0x3fe0000000000000)
+  let r := sinAPC (d64 w.toNat * d64 0x3fe0000000000000)
   sqPair r.1 r.2
 
 /-- The program. -/
@@ -55,9 +60,10 @@ theorem cdFn_run (name : String) : (cdFn name).run =
     simp only [Exp.eval, Exp.evalP, Env.get, decide_eq_true_eq]
     rfl
   · unfold cdK cdKF
-    simp only [Exp.eval, Exp.evalP, sinAPIR_eval, Env.pushT, Env.get]
+    simp only [Exp.eval, Exp.evalP, sinAPCIR_eval, Env.pushT, Env.get]
     exact sqPairIR_eval _ _ _
 
+omit [FmaChoice] in
 /-- **`(-x/2)·x`** is `cos x - 1` within an ulp for `|x| < 2^-26`. -/
 theorem small_spec {x : Binary64} (hx : Fin64 x) (h : |val x| < 1 / 2 ^ 26) :
     Fin64 (d64 0xbfe0000000000000 * x * x) ∧
@@ -208,11 +214,11 @@ theorem main_spec {x : Binary64} (hx : Fin64 x) (h : 1 / 2 ^ 26 ≤ |val x|) :
         rw [h6] at h5
         linarith only [h2, h5, h7]
       exact ⟨m, e - 1, by rw [hv, zpow_sub_one₀ (by norm_num)]; ring, hm, he'⟩
-  obtain ⟨f1, f2, h1, h2, h3⟩ := sinAP_spec fy (by rw [vy]; linarith only [h])
+  obtain ⟨f1, f2, h1, h2, h3⟩ := sinAPC_spec fy (by rw [vy]; linarith only [h])
   rw [← cosm1_abs (val x), cosm1_half, ← vy]
   exact sqPair_spec f1 f2 h3 (Real.abs_sin_le_one _) h1 h2
 
-/-- **`cosm1` within an ulp** on every finite input, without FMA. -/
+/-- **`cosm1` within an ulp** on every finite input. -/
 theorem cdFn_spec (name : String) : Cosm1Spec64 (cdFn name).run 0 := by
   have eT : (0x3e50000000000000#64).toNat = 0x3e50000000000000 := rfl
   have eW : wordAbs 0x3e50000000000000 = 1 / 2 ^ 26 := by unfold wordAbs; norm_num

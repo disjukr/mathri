@@ -1,12 +1,13 @@
 /-
-`sincpi` in binary64 without FMA (`pdFn`), within an ulp. With `a = |x|`:
+`sincpi` in binary64 (`pdFn`), with FMA or without (`Mathri.F64.FmaChoice`), within an ulp. With
+`a = |x|`:
 
     |x| < 2^-27     1
     |x| ≥ 2^52      +0: an integer
     otherwise       a = 2m + (K + t)/128, exact, |t| ≤ 1/2           (`Mathri.Pi.ppRed`)
                     a an integer (t = 0 and 128 | K): +0
-                    (rh, rl) ≈ t·π/128                               (`Mathri.Pi.ppnDD`)
-                    (h, l) ≈ sin(Kπ/128 + rh + rl) = sin(πa)         (`Mathri.NoFma.nfCRKP`)
+                    (rh, rl) ≈ t·π/128                               (`ppDDC`: `ppRH`, `ppRL` or `ppnDD`)
+                    (h, l) ≈ sin(Kπ/128 + rh + rl) = sin(πa)         (`Mathri.Special.Sin.sinKerC`)
                     ((h, l)·(1/π))/a, rounded once                   (`ipPair`, `Mathri.Special.Sinc.dqPair`)
     ±∞              +0;  NaN: NaN
 -/
@@ -17,7 +18,8 @@ public import Mathri.Special.Sinc.F64.Quot
 public import Mathri.Special.Sincpi.Spec
 public import Mathri.Special.F64.WideShell
 public import Mathri.Pi.F64.NoFma
-public import Mathri.Special.Sin.F64.NoFma.AbsPair
+public import Mathri.Special.Sin.F64.AbsPair
+import Mathri.Pi.F64.Spec
 import Mathri.Special.Sinc.Real
 import Mathri.F64.Word
 import Mathri.F64.Class
@@ -29,8 +31,12 @@ set_option exponentiation.threshold 3000
 
 namespace Mathri.Special.Sincpi.F64
 
-open Mathri.IR Mathri.F64 Mathri.NoFma Mathri.Pi Mathri.Tan Mathri.Sin Mathri.Special.Sinc
+open Mathri.IR Mathri.F64 Mathri.NoFma Mathri.Pi Mathri.Tan Mathri.Sin Mathri.Special.Sinc Mathri.Special.Sin
 open FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
 
 /-- Whether `t = ±0` and `i ≡ 0 (mod 128)`: `a` is an integer. -/
 def pdInt (t : Binary64) (i : BitVec 32) : Prop :=
@@ -39,13 +45,24 @@ def pdInt (t : Binary64) (i : BitVec 32) : Prop :=
 instance (t : Binary64) (i : BitVec 32) : Decidable (pdInt t i) :=
   inferInstanceAs (Decidable (_ < _))
 
+/-- `t·π/128` as `(rh, rl)`. -/
+def ppDDC (t : Binary64) : Binary64 × Binary64 :=
+  if FmaChoice.fma then (ppRH t, ppRL t) else ppnDD t
+
+theorem ppDDC_ok : PPDDOK ppDDC (1 / 2 ^ 71) (1 / 2 ^ 128) := by
+  by_cases h : FmaChoice.fma = true
+  · have e : ppDDC = fun t => (ppRH t, ppRL t) := funext fun t => ite_eq_left h
+    rw [e]; exact ppDD_ok.mono (by norm_num) le_rfl
+  · have e : ppDDC = ppnDD := funext fun t => ite_eq_right h
+    rw [e]; exact ppnDD_ok.mono le_rfl (by norm_num)
+
 /-- The result on `a = |x|`, `2^-27 ≤ a < 2^52`. -/
 def pdMain (a : Binary64) : Binary64 :=
   let t := (ppRed a).1
   let i := ppIdx (ppRed a).2
   if pdInt t i then zero64
   else
-    let r := nfCRKP Mathri.Sin.F64.TableData.T.ws i (ppnDD t).1 (ppnDD t).2
+    let r := sinKerC i (ppDDC t).1 (ppDDC t).2
     let q := ipPair r.1 r.2
     dqPair q.1 q.2 a
 
@@ -64,6 +81,7 @@ def pdRestIR (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) (.tup 
   -- [T, P, a]
   .let_ "T" (v# 16) <| .let_ "" (v# 2) <| .let_ "" (v# 2) dqPairIR
 
+omit [FmaChoice] in
 /-- `unpack` of a pair whose value is known. -/
 theorem unpack2_eval {Γ : List Ty} {t : Ty} {e : Exp Γ (.tup [.f64, .f64])}
     {body : Exp (.f64 :: .f64 :: Γ) t} {names : List String} {ρ : Env Γ} {x y : Binary64}
@@ -74,12 +92,14 @@ theorem unpack2_eval {Γ : List Ty} {t : Ty} {e : Exp Γ (.tup [.f64, .f64])}
   rw [h]
   rfl
 
+omit [FmaChoice] in
 theorem let_eval {Γ : List Ty} {s t : Ty} {e : Exp Γ s} {body : Exp (s :: Γ) t} {ρ : Env Γ}
     {x : s.denote} (h : e.evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ = x) :
     (Exp.let_ "" e body).evalP (fun w => ExecFloat.Binary.ofNatBits w) ρ =
       body.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) := by
   subst h; rfl
 
+omit [FmaChoice] in
 /-- The last three bindings. -/
 theorem pdTail_eval {Δ : List Ty} {body : Exp (.f64 :: .f64 :: .f64 :: .f64 :: .f64 :: Δ) .f64}
     {v : Var Δ .f64} {n : String} {a T P : Binary64} {ρ : Env Δ} (ha : ρ.get v = a) :
@@ -122,25 +142,30 @@ def pdMainIR {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
       (.zext (.and (v# 0) (.word 127#32)))) (.word 1#64))
     (.f64 0) <|
   -- [p, i, t, …]
-  .let_ "p" (.mul64 (hiIR (.f64 wP1) 27) (hiIR (v# 1) 26)) <|
+  .let_ "p" (if FmaChoice.fma then .mul64 (v# 1) (.f64 Mathri.Pi.wP1)
+    else .mul64 (hiIR (.f64 wP1) 27) (hiIR (v# 1) 26)) <|
   -- [l, p, i, t, …]
-  .let_ "l" (.add64 (.add64 (.mul64 (hiIR (.f64 wP1) 27) (.sub64 (v# 2) (hiIR (v# 2) 26)))
+  .let_ "l" (if FmaChoice.fma then
+      .fma64 (v# 2) (.f64 Mathri.Pi.wP2) (.fma64 (v# 2) (.f64 Mathri.Pi.wP1) (.neg64 (v# 0)))
+    else .add64 (.add64 (.mul64 (hiIR (.f64 wP1) 27) (.sub64 (v# 2) (hiIR (v# 2) 26)))
       (.mul64 (.sub64 (.f64 wP1) (hiIR (.f64 wP1) 27)) (v# 2))) (.mul64 (v# 2) (.f64 Mathri.Pi.wP2))) <|
   -- [i, l, p, i, t, …]
   .let_ "i" (v# 2) <|
   -- [rh, i, l, p, i, t, …]
-  .let_ "rh" (.add64 (v# 2) (v# 1)) <|
+  .let_ "rh" (if FmaChoice.fma then v# 2 else .add64 (v# 2) (v# 1)) <|
   -- [rl, rh, i, l, p, i, t, kf, y, a2, n2, h, a]
-  .let_ "rl" (.add64 (.sub64 (v# 3) (v# 0)) (v# 2)) <|
-  pdRestIR sinPairKer
+  .let_ "rl" (if FmaChoice.fma then v# 2 else .add64 (.sub64 (v# 3) (v# 0)) (v# 2)) <|
+  pdRestIR sinPairKerC
 
 set_option maxRecDepth 10000 in
 theorem pdMainIR_eval {Γ : List Ty} (a : Binary64) (ρ : Env Γ) :
     (pdMainIR (Γ := Γ)).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons a ρ) = pdMain a := by
-  simp only [pdMainIR, hiIR, Exp.evalP, Env.get, decide_eq_true_eq]
-  unfold pdMain
-  refine if_congr Iff.rfl rfl ?_
-  exact pdRestIR_eval sinPairKer_eval _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  unfold pdMain ppDDC pdMainIR
+  by_cases h : FmaChoice.fma = true
+  all_goals
+    simp only [h, ite_true, Bool.false_eq_true, ite_false, hiIR, Exp.evalP, Env.get, decide_eq_true_eq]
+    refine if_congr Iff.rfl rfl ?_
+    exact pdRestIR_eval sinPairKerC_eval _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 /-- `|x| ≥ 2^-27`, in the context `[|x|'s word, x]`. -/
 def pdK : Exp [.u64, .f64] .f64 :=
@@ -164,16 +189,19 @@ theorem pdFn_run (name : String) : (pdFn name).run =
 
 /-! ## The specification -/
 
+omit [FmaChoice] in
 theorem sincpi_abs (v : ℝ) : sincpiR |v| = sincpiR v := by
   rcases abs_choice v with h | h <;> rw [h]
   unfold sincpiR
   rw [mul_neg, Real.sinc_neg]
 
+omit [FmaChoice] in
 theorem sincpi_int {n : ℤ} (hn : n ≠ 0) : sincpiR n = 0 := by
   unfold sincpiR
   have h0 : Real.pi * (n : ℝ) ≠ 0 := mul_ne_zero Real.pi_ne_zero (by exact_mod_cast hn)
   rw [Real.sinc_of_ne_zero h0, mul_comm Real.pi, Real.sin_int_mul_pi, zero_div]
 
+omit [FmaChoice] in
 /-- `1` below `2^-27`. -/
 theorem small_spec {v : ℝ} (h : |v| < 1 / 2 ^ 27) :
     Fin64 one64 ∧ |val one64 - sincpiR v| ≤ ulp (sincpiR v) := by
@@ -197,6 +225,7 @@ theorem small_spec {v : ℝ} (h : |v| < 1 / 2 ^ 27) :
   norm_num at h1 h2 h3 h4 ⊢
   linarith only [h1, h2, h3, h4, h5]
 
+omit [FmaChoice] in
 theorem pdInt_iff (t : Binary64) (i : BitVec 32) :
     pdInt t i ↔ ExecFloat.Binary.toNatBits t % 2 ^ 63 = 0 ∧ i.toNat % 128 = 0 := by
   unfold pdInt
@@ -249,17 +278,12 @@ theorem pdMain_spec {a : Binary64} (ha : Fin64 a) (hlo : 1 / 2 ^ 27 ≤ val a) (
     have hS := sin_pi_lower64 (onGrid_val ha) hlo60 hn
     have hS1 := Real.abs_sin_le_one (Real.pi * val a)
     have htb : |val t| ≤ 1 / 2 := by rw [htv]; exact hT
-    obtain ⟨frh, frl, hh, hl, hrh0, hred⟩ := ppnDD_ok hft htb hz
+    obtain ⟨frh, frl, hh, hl, hrh0, hred⟩ := ppDDC_ok hft htb hz
     have hX : Real.pi * val a = K * Real.pi / 128 + val t * Real.pi / 128 + m * (2 * Real.pi) := by
       rw [htv]; ring
-    have hk : NfKerPOK (nfCRKP Mathri.Sin.F64.TableData.T.ws) :=
-      nfCRKP_ok Mathri.Sin.F64.TableData.T_ok d1TabCR_ok
-    obtain ⟨f1, f2, h1, h2⟩ := hk (X := Real.pi * val a) (r := val t * Real.pi / 128) hidx frh frl hh
-      hl hrh0 (by rw [hX, Real.sin_add_int_mul_two_pi]) (pp_r_le htb)
-      (hred.trans (by
-        have := abs_nonneg (val t * Real.pi / 128)
-        have e : (1 : ℝ) / 2 ^ 180 ≤ 1 / 2 ^ 126 := by norm_num
-        linarith only [this, e])) hS
+    obtain ⟨f1, f2, h1, h2⟩ := sinKerC_ok (X := Real.pi * val a) (r := val t * Real.pi / 128) hidx
+      frh frl hh hl hrh0 (by rw [hX, Real.sin_add_int_mul_two_pi]) (pp_r_le htb)
+      (hred.trans (add_le_add (mul_le_mul_of_nonneg_right (by norm_num) (abs_nonneg _)) le_rfl)) hS
     obtain ⟨g1, g2, h3, h4⟩ := ipPair_spec f1 f2 hS hS1 h1 h2
     have hpi := Real.pi_pos
     have hq : sincpiR (val a) = Real.sin (Real.pi * val a) / Real.pi / val a := by
@@ -320,7 +344,7 @@ theorem pdKF_spec {x : Binary64} (hx : Fin64 x) (h : 1 / 2 ^ 27 ≤ |val x|) :
     rw [zero64_spec.2, hv, sincpi_int hn0, sub_self, abs_zero]
     exact le_trans (by positivity) (ulp64_ge_min 0)
 
-/-- **`sincpi` within an ulp** on every finite input, without FMA. -/
+/-- **`sincpi` within an ulp** on every finite input. -/
 theorem pdFn_spec (name : String) : SincpiSpec64 (pdFn name).run 0 := by
   have eT : (0x3e40000000000000#64).toNat = 0x3e40000000000000 := rfl
   have eW : wordAbs 0x3e40000000000000 = 1 / 2 ^ 27 := by unfold wordAbs; norm_num

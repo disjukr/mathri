@@ -39,7 +39,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 ## The binary32 program
 
 `mathri_sinhcf_p0` (`Mathri/Special/Sinhc/F32/Fn.lean`) is within an ulp on every finite input whose result is finite, with
-no axiom (`Mathri.Special.Sinhc.F32.shcFn_spec`):
+no axiom (`Mathri.Special.Sinhc.F32.shcFmaFn_spec`, and `shcFn_spec` for the FMA-free program):
 
     |x| < 2^-14                 1
     |x| ≥ 0x1.77d5dcp6          +∞
@@ -48,12 +48,11 @@ no axiom (`Mathri.Special.Sinhc.F32.shcFn_spec`):
 
 * Below `2^-14`, `|sinhc x - 1| ≤ x²/5 < 2^-30` (`Mathri.Special.Sinhc.sinhc_small`).
 * `sinh h` and `cosh h` are the kernels of the FMA-free `mathri_sinhf_p0` ([sinhf.md](sinhf.md)), within `2^-28` and
-  `2^-29` relatively, from one reduction and one evaluation of their polynomials. They are proved up to
+  `2^-29` relatively (with FMA, the same with the last step of the reduction, the polynomials and the two
+  combinations fused, within `2^-27` and `2^-28`: `Mathri/Special/Sinhc/F32/Fma.lean`), from one reduction and one evaluation of their polynomials. They are proved up to
   `|x| ≈ 89.4`, where `sinhf` overflows; halving the argument reaches past `93.96`.
-* The quotient is within `2^-26` relatively before the one rounding to binary32, which gives one of the two
+* The quotient is within `2^-25.8` relatively before the one rounding to binary32, which gives one of the two
   neighbours.
-
-It has no FMA, so that both ladders run it.
 
 ## `mathri_sinhcf_cr` and `mathri_sinhcf_in`
 
@@ -73,7 +72,8 @@ listed.
 ## The binary64 program
 
 `mathri_sinhc_p0` (`Mathri/Special/Sinhc/F64/P0/Fn.lean`) is within an ulp on every finite input whose result is finite, with
-no axiom and no FMA (`Mathri.Special.Sinhc.F64.P0.Gen.certified`). With `a = |x|`:
+no axiom (`Mathri.Special.Sinhc.F64.P0.Gen.certifiedFma` with FMA, `certified` without; the two differ in the kernel of
+`exp` and in the exact products, `Mathri.F64.FmaChoice`). With `a = |x|`:
 
     a < 2^-26                       1
     a < 1/8                         1 + a²·(1/6 + a²·(1/120 + a²·(1/5040 + a²/362880)))
@@ -82,8 +82,9 @@ no axiom and no FMA (`Mathri.Special.Sinhc.F64.P0.Gen.certified`). With `a = |x|
     otherwise                       +∞, from ≈ 717.05 on
 
 * Below `1/8` Taylor's remainder is under `2^-55`, and the sum that is rounded last is at least 1.
-* From there on, `s + l` and `hi + t` are the middle and big paths of the FMA-free `mathri_sinh_p0` before their last
-  addition: `(e^a - e^-a)/2` from two runs of the kernel of `exp`, and `(e^(a/2))²/2^(k+1)` with Dekker's square. They
+* From there on, `s + l` and `hi + t` are the middle and big paths of `mathri_sinh_p0` before their last
+  addition: `(e^a - e^-a)/2` from two runs of the kernel of `exp` of the build, and `(e^(a/2))²/2^(k+1)` with the
+  square's error by an FMA or Dekker's. They
   are within `9·2^-59` relatively (`e^-a` is below `2^-74` of `e^a` on the big path).
 * `Mathri.Special.Sinc.dqPair`, which `sinc` runs too, divides the pair by `a`: within `2^-55` relatively before its one rounding
   (`dqPair_wide`), so that the result is one of the two neighbours. The big path then scales through the exponent

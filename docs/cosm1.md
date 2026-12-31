@@ -50,17 +50,18 @@ Outside round-to-nearest, `mathri_cosm1f_p0` runs `mathri_cosm1f_p0_any`: `-2 si
 
 ## The binary64 program
 
-`mathri_cosm1_p0` (`Mathri/Special/Cosm1/F64/Fn.lean`) is within an ulp on every finite input, with no axiom and no FMA
-(`Mathri.Special.Cosm1.F64.cdFn_spec`), so that both ladders run it:
+`mathri_cosm1_p0` (`Mathri/Special/Cosm1/F64/Fn.lean`) is within an ulp on every finite input, with no axiom
+(`Mathri.Special.Cosm1.F64.cdFn_spec`). With FMA and without it, the program is the same but for the sine as a pair and
+the exact product (`Mathri.F64.FmaChoice`):
 
     x = ±0          +0
     |x| < 2^-26     (-x/2)·x                                -x/2 is exact, or everything underflows
     otherwise       h + l ≈ sin(|x|/2)
-                    w = -2h, p = w·h, e = w·h - p           Dekker's product, exact
+                    w = -2h, p = w·h, e = w·h - p           the product by an FMA or Dekker's, exact
                     p + (e + 2l·(w - l))
 
 * Below `2^-26`, `cos x - 1` is within `2^-55` relatively of `-x²/2` (`Mathri.Special.Cosm1.cosm1_small`).
-* The pair `h + l` is `Mathri.NoFma.sinAP`, within `41·2^-64` relatively, as for `sinc` ([sinc.md](sinc.md)).
+* The pair `h + l` is `Mathri.Special.Sin.sinAPC`, within `41·2^-64` relatively, as for `sinc` ([sinc.md](sinc.md)).
 * `-2(h + l)² = w·h + 2l·(w - l)`, so that the last sum is within `2^-55` relatively before it rounds, half of what a
   result within an ulp allows (`Mathri.Special.Cosm1.sqPair_spec`).
 

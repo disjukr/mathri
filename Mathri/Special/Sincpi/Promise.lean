@@ -45,8 +45,8 @@ def sincpifIn : InFamily IR.Fn1I where
    no finite binary32 strictly between lo and hi (lo == hi only at the integers, where it is [1, 1] at
    +-0 and a zero twice at the others); +-inf give [+0, +0]; NaN gives [NaN, NaN]."
 
-def ofSincpifIn (c : CertifiedSincpi32In) : InImpl sincpifIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.sincpif_in_tmd", c.sound, none⟩
+def ofSincpifIn (c n : CertifiedSincpi32In) : InImpl sincpifIn :=
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.sincpif_in_tmd", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-- The promise of `mathri_sincpi_<acc>`. -/
 def sincpiPromise (f : IR.Fn1D) : Acc → Prop

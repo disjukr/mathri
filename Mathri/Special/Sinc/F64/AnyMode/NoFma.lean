@@ -1,6 +1,7 @@
 /-
 `mathri_sinc_p0` outside round-to-nearest (`Mathri.AltMode64`): `Mathri.Special.Sinc.F64.AnyMode.siFn`,
-in the caller's mode for `|x| < 2^900`, within one ulp, without FMA and without an axiom.
+in the caller's mode for `|x| < 2^900`, within one ulp, without FMA and without an axiom: the same directed-mode
+program for both builds, with one entry for each of the two programs of `mathri_sinc_p0`, `p0` and `p0NoFma`.
 -/
 module
 
@@ -226,16 +227,16 @@ set_option compiler.extract_closed false in
 /-- The program of `mathri_sinc_p0` outside round-to-nearest. -/
 def anyFn : Fn1D := siFn T.ws "mathri_sinc_p0_any"
 
-/-- The entry for `Mathri.Registry.altModes64`. -/
-def p0 : AltMode64 where
+/-- The entry for the round-to-nearest program `C`. -/
+def entry (C : CertifiedSinc64) (h0 : C.p = 0) (thm : String) : AltMode64 where
   F := Sinc.sinc
   onRun g := fun | .cr => False | .p n => Sinc.SincSpec64 g n
   promise_iff _ a := by cases a <;> exact Iff.rfl
-  impl := Sinc.ofSinc Sinc.F64.P0.Gen.certified
+  impl := Sinc.ofSinc C
   alt := anyFn
   bound := wTop
   anyMode m hm := by
-    have hf := Sinc.F64.P0.Gen.certified.sound
+    have hf := C.sound
     have run : ∀ x : Binary64, alt64Cond wTop x → m ≠ .nearest → ∀ g : Fn1D,
         g.runAlt64 anyFn wTop m x = siF T.ws m x := by
       intro x hx hn g
@@ -257,7 +258,7 @@ def p0 : AltMode64 where
     refine ⟨fun x hx => ?_, fun x hx h0 => ?_, ?_, ?_, fun x hx => ?_⟩
     · show Fin64 (Fn1D.runAlt64 _ anyFn wTop m x) ∧ |val (Fn1D.runAlt64 _ anyFn wTop m x) - _| ≤ _
       by_cases c : m ≠ .nearest ∧ alt64Cond wTop x
-      · rw [run x c.2 c.1, show Sinc.F64.P0.Gen.certified.p = 0 from rfl, zpow_zero, one_mul]
+      · rw [run x c.2 c.1, h0, zpow_zero, one_mul]
         exact siF_spec (hm.resolve_left c.1) hx (top_cond c.2).2
       · rw [other x (by
           by_cases h : m = .nearest
@@ -300,6 +301,12 @@ def p0 : AltMode64 where
     · show ExecFloat.Binary.isNaN (Fn1D.runAlt64 _ anyFn wTop m x) = true
       rw [noni x (nan_not_fin hx)]
       exact hf.2.2.2.2 x hx
-  theorem_ := "Mathri.Special.Sinc.F64.AnyMode.p0"
+  theorem_ := "Mathri.Special.Sinc.F64.AnyMode." ++ thm
+
+/-- The entry for `Mathri.Registry.altModes64`. -/
+def p0 : AltMode64 := entry Sinc.F64.P0.Gen.certified rfl "p0"
+
+/-- The entry for `Mathri.Registry.altModes64NoFma`. -/
+def p0NoFma : AltMode64 := entry Sinc.F64.P0.Gen.noFma rfl "p0NoFma"
 
 end Mathri.Special.Sinc.F64.AnyMode

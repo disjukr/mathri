@@ -25,16 +25,17 @@ def sincf : Fam where
   work := [prog Sinc.ofSincf Sinc.F32.P0.Any.certified]
   workNoFma := [prog Sinc.ofSincf Sinc.F32.P0.Any.certified]
 
-/-- `mathri_sinc_*`: one program, with no FMA. -/
+/-- `mathri_sinc_*`. -/
 def sinc : Fam where
   F := Sinc.sinc
   ladder := [prog Sinc.ofSinc Sinc.F64.P0.Gen.certified]
-  ladderNoFma := [prog Sinc.ofSinc Sinc.F64.P0.Gen.certified]
+  ladderNoFma := [prog Sinc.ofSinc Sinc.F64.P0.Gen.noFma]
 
 def sincEntries : Entries where
   fams := [sincf, sinc]
   -- what `mathri_sinc_p0` runs outside round-to-nearest
   altModes64 := [Sinc.F64.AnyMode.p0]
+  altModes64NoFma := [Sinc.F64.AnyMode.p0NoFma]
   -- what `mathri_sincf_p0` runs outside round-to-nearest
   anyModes32 := [Sinc.F32.P0.Any.alt]
   altModes32 := [Sinc.F32.P0.Any.altFma]

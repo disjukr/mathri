@@ -15,8 +15,12 @@ import Mathri.F64.Exact
 
 namespace Mathri.Special.Ci.F64
 
+-- `sin` and the quotient without FMA: one program serves both kinds of targets
+attribute [local instance] Mathri.F64.FmaChoice.no
+
 open Mathri.IR Mathri.F64 Mathri.NoFma Mathri.Special.Sinc Mathri.Special.Sinc.F64 Mathri.Special.SinInt Mathri.Special.F64
   FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+open Mathri.Special.Sin
 
 set_option exponentiation.threshold 3000
 
@@ -82,7 +86,7 @@ theorem huge_spec {x : Binary64} (hx : Fin64 x) (h : 2 ^ 59 ≤ val x) :
   dsimp only
   generalize d64 (bits64 x &&& 0x7fffffffffffffff#64).toNat = a at *
   rw [word64_abs_toNat, eC]
-  obtain ⟨f1, f2, h1, h2, h3⟩ := sinAP_spec fa (by rw [e1]; exact le_trans (by norm_num) h)
+  obtain ⟨f1, f2, h1, h2, h3⟩ := sinAPC_spec fa (by rw [e1]; exact le_trans (by norm_num) h)
   replace h1 := h1.trans (mul_le_mul_of_nonneg_right (by norm_num : (41 : ℝ) / 2 ^ 64 ≤ 1 / 2 ^ 57) (abs_nonneg _))
   replace h2 := h2.trans (mul_le_mul_of_nonneg_right (by norm_num : (1 : ℝ) / 2 ^ 10 ≤ 1 / 2 ^ 9) (abs_nonneg _))
   have hc := ci_huge a0
@@ -176,7 +180,7 @@ theorem huge_spec {x : Binary64} (hx : Fin64 x) (h : 2 ^ 59 ≤ val x) :
       rw [e1] at k4
       linarith only [hge, k4, k5]
     obtain ⟨f, z, ez, hz⟩ := dqPair_spec f1 f2 fd (S := R) hS hS2 h1 h2 (by rw [vd]; exact dm) (by rw [vd]; exact dM.le)
-    set y := dqPair (sinAP a).1 (sinAP a).2 (a * d64 wScale)
+    set y := dqPair (sinAPC a).1 (sinAPC a).2 (a * d64 wScale)
     have fy : Fin64 (y * d64 wScale) := mul_fin f fk (by
       have k1 := Mathri.Sin.abs_val_lt_1024 f
       rw [ek', abs_mul, abs_of_pos hκ]

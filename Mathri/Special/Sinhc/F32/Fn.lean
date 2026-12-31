@@ -1,17 +1,19 @@
 /-
-`sinhcf` without FMA (`shcFn`): `1` below `|x| < 2^-14`, `+∞` from the word `0x42bbeaee` on, the first
+`sinhcf` without FMA (`shcFn`) and with it (`shcFmaFn`): `1` below `|x| < 2^-14`, `+∞` from the word `0x42bbeaee` on, the first
 whose `sinh(x)/x` is `2^128` or more, and between them, with `h = |x|/2` (exact),
 
     sinh(x)/x = sinh(h)·cosh(h)/h
 
 in binary64, on the kernel of the FMA-free `mathri_sinhf_p0` (`Mathri.Sinh.nfSinhA`, `nfCoshA`, one
 evaluation for both, within `2^-28` and `2^-29`), whose domain ends below that of `sinhcf`. The quotient is
-within `2^-27` relatively, and the one binary32 rounding makes the result faithful (`shcFn_spec`).
+within `2^-25.8` relatively, and the one binary32 rounding makes the result faithful (`shcFn_spec`).
+`shcFmaFn` is the same on the fused kernels of `Mathri.Special.Sinhc.F32.Fma` (`shcFmaFn_spec`).
 -/
 module
 
 public import Mathri.Special.Sinhc.Spec
 public import Mathri.Sinh.F32.P0.NoFma.Fn
+public import Mathri.Special.Sinhc.F32.Fma
 public import Mathri.Special.F32.WideShell
 import Mathri.Sinh.F32.P0.NoFma.Kernel
 import Mathri.Special.F64.CallD
@@ -38,13 +40,38 @@ def shcK : Exp [.f64, .u32, .f32] .f32 :=
       (.rnd (nfKerIR (.div64 (.mul64 nfSinhB nfCoshB) (v# 11)))))
     (.ofBits (.word (0x7f800000#32)))
 
+/-- `shcK` on the kernels with FMA. -/
+def shcKF : Exp [.f64, .u32, .f32] .f32 :=
+  .ite (.ult (v# 1) (.word (0x42bbeaee#32)))
+    (.let_ "" (.bits (.mul (.abs (v# 2)) (.f32 0x3f000000)))
+      (.rnd (fmKerIR (.div64 (.mul64 fmSinhB fmCoshB) (v# 11)))))
+    (.ofBits (.word (0x7f800000#32)))
+
 /-- `sinh(h)·cosh(h)/h`. -/
 def shcQ (h : Binary64) : Binary64 := nfSinhA h * nfCoshA h / h
+
+/-- `shcQ` with FMA. -/
+def shcQF (h : Binary64) : Binary64 := shcSinhF h * shcCoshF h / h
 
 /-- The function of `|x|/2` in the arm of `shcK`. -/
 def shcY (x : Binary32) : Binary64 := shcQ (F32.ofW (F32.wordOf (halfX x)))
 
-/-- The program. -/
+/-- The function of `|x|/2` in the arm of `shcKF`. -/
+def shcYF (x : Binary32) : Binary64 := shcQF (F32.ofW (F32.wordOf (halfX x)))
+
+/-- The program with FMA. -/
+def shcFmaFn (name : String) : Fn1 :=
+  ⟨name, F32.wideIR (0x38800000#32) (0x3f800000#32) (0x7f800000#32) shcKF⟩
+
+theorem shcFmaFn_run (name : String) :
+    (shcFmaFn name).run = F32.wideF (0x38800000#32) (0x3f800000#32) (0x7f800000#32)
+      (fun w _ x => if w.toNat < (0x42bbeaee#32).toNat then rndF (shcYF x) else F32.inf32) :=
+  F32.wideIR_run _ _ _ _ _ _ fun X w x => by
+    unfold shcKF shcYF shcQF
+    simp only [Exp.eval, Exp.evalP, Env.get, fmKerIR, fmSinhB, fmCoshB, decide_eq_true_eq]
+    split_ifs <;> rfl
+
+/-- The program without FMA. -/
 def shcFn (name : String) : Fn1 :=
   ⟨name, F32.wideIR (0x38800000#32) (0x3f800000#32) (0x7f800000#32) shcK⟩
 
@@ -127,14 +154,15 @@ theorem sinhc_two {h : ℝ} (h0 : h ≠ 0) :
   rw [sinhcR_of_ne (mul_ne_zero two_ne_zero h0), Real.sinh_two_mul]
   field_simp
 
-/-- **The kernel** below the overflow word. -/
-theorem shc_core {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
-    (hhi : val h ≤ 12315373 / 262144) :
-    F32.Fin32 (rndF (shcQ h)) ∧
-      |F32.val (rndF (shcQ h)) - sinhcR (2 * val h)| ≤ 2 ^ (0 : ℤ) * F32.ulp (sinhcR (2 * val h)) := by
+/-- **The quotient** below the overflow word, on any `A ≈ sinh h` and `C ≈ cosh h`. -/
+theorem shc_quot {h A C : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
+    (hhi : val h ≤ 12315373 / 262144) (fS : Fin64 A)
+    (eS : |val A - Real.sinh (val h)| ≤ Real.sinh (val h) / 2 ^ 27) (fC : Fin64 C)
+    (eC : |val C - Real.cosh (val h)| ≤ Real.cosh (val h) / 2 ^ 28) :
+    F32.Fin32 (rndF (A * C / h)) ∧
+      |F32.val (rndF (A * C / h)) - sinhcR (2 * val h)| ≤
+        2 ^ (0 : ℤ) * F32.ulp (sinhcR (2 * val h)) := by
   have h0 : 0 < val h := lt_of_lt_of_le (by positivity) hlo
-  obtain ⟨fS, eS, -⟩ := nfSinhA_spec fh (le_trans (by norm_num) hlo) (hhi.trans (by norm_num))
-  obtain ⟨fC, eC, -⟩ := nfCoshA_spec fh h0.le (hhi.trans (by norm_num))
   have hv1 := one_le_sinhcR (2 * val h)
   have hv2 : sinhcR (2 * val h) ≤ 2 ^ 128 * (1 - 1 / 2 ^ 19) := by
     rw [sinhcR_of_ne (by linarith only [h0])]
@@ -145,18 +173,16 @@ theorem shc_core {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
   have c0 : 0 < Real.cosh (val h) := Real.cosh_pos _
   set σ := Real.sinh (val h)
   set κ := Real.cosh (val h)
-  set A := nfSinhA h
-  set C := nfCoshA h
   have hp : σ * κ = v * val h := by rw [hvd]; field_simp
   have p0 : 0 < σ * κ := mul_pos s0 c0
-  have hprod : |val A * val C - σ * κ| ≤ 1 / 2 ^ 27 * (σ * κ) := by
+  have hprod : |val A * val C - σ * κ| ≤ 1 / 2 ^ 26 * (σ * κ) := by
     have e : val A * val C - σ * κ = (val A - σ) * (val C - κ) + σ * (val C - κ) + κ * (val A - σ) := by
       ring
-    have k1 : |(val A - σ) * (val C - κ)| ≤ (σ / 2 ^ 28) * (κ / 2 ^ 29) := by
+    have k1 : |(val A - σ) * (val C - κ)| ≤ (σ / 2 ^ 27) * (κ / 2 ^ 28) := by
       rw [abs_mul]; gcongr
-    have k2 : |σ * (val C - κ)| ≤ σ * (κ / 2 ^ 29) := by
+    have k2 : |σ * (val C - κ)| ≤ σ * (κ / 2 ^ 28) := by
       rw [abs_mul, abs_of_pos s0]; gcongr
-    have k3 : |κ * (val A - σ)| ≤ κ * (σ / 2 ^ 28) := by
+    have k3 : |κ * (val A - σ)| ≤ κ * (σ / 2 ^ 27) := by
       rw [abs_mul, abs_of_pos c0]; gcongr
     have k4 := abs_add_le ((val A - σ) * (val C - κ) + σ * (val C - κ)) (κ * (val A - σ))
     have k5 := abs_add_le ((val A - σ) * (val C - κ)) (σ * (val C - κ))
@@ -185,12 +211,12 @@ theorem shc_core {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
   have b2 : (2 : ℝ) * 2 ^ 140 ≤ 2 ^ 200 := by norm_num
   have fP : Fin64 (A * C) := mul_fin fS fC (by linarith only [hAC, hpM, b2, b200])
   have b3 : (1 : ℝ) / 2 ^ 240 ≤ 1 / 2 ^ 100 * (1 / 2 ^ 15) := by norm_num
-  have hP : |val (A * C) - σ * κ| ≤ 9 / 2 ^ 30 * (σ * κ) := by
+  have hP : |val (A * C) - σ * κ| ≤ 17 / 2 ^ 30 * (σ * κ) := by
     rw [mul_val fP]
     have h4 := rn (val A * val C)
     have := abs_sub_le (Model.roundAt fmt (val A * val C)) (val A * val C) (σ * κ)
     linarith only [this, h4, hprod, hAC, b1, b3, p1, p0]
-  have hq : |val (A * C) / val h - v| ≤ 9 / 2 ^ 30 * v := by
+  have hq : |val (A * C) / val h - v| ≤ 17 / 2 ^ 30 * v := by
     rw [hvd, ← sub_div, abs_div, abs_of_pos h0, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right hP h0.le
   have hqb : |val (A * C) / val h| ≤ 2 * v := by
@@ -200,13 +226,12 @@ theorem shc_core {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
   have b4 : (2 : ℝ) * (2 ^ 128 * (1 - 1 / 2 ^ 19)) ≤ 2 ^ 200 := by norm_num
   have fq : Fin64 (A * C / h) := div_fin fP fh h0.ne' (by linarith only [hqb, hv2, b4, b200])
   have b5 : (1 : ℝ) / 2 ^ 240 ≤ 1 / 2 ^ 100 := by norm_num
-  have h5 : |val (A * C / h) - v| ≤ 5 / 2 ^ 29 * v := by
+  have h5 : |val (A * C / h) - v| ≤ 9 / 2 ^ 29 * v := by
     rw [div_val fh fq]
     have h4 := rn (val (A * C) / val h)
     have := abs_sub_le (Model.roundAt fmt (val (A * C) / val h)) (val (A * C) / val h) v
     linarith only [this, h4, hq, hqb, hv1, b1, b5]
   have h6 := abs_le.1 h5
-  unfold shcQ
   obtain ⟨f, e⟩ := rnd_spec_ovf fq (by linarith only [h6.1, hv1]) (by
     have := h6.2
     norm_num at this hv2 ⊢
@@ -217,6 +242,28 @@ theorem shc_core {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
   have h7 := F32.ulp_ge v
   rw [show (2 : ℝ) ^ (-24 : ℤ) = 1 / 2 ^ 24 by norm_num, abs_of_pos (by linarith only [hv1] : 0 < v)] at h7
   linarith only [h7, hv1]
+
+/-- **The kernel** without FMA below the overflow word. -/
+theorem shc_core {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
+    (hhi : val h ≤ 12315373 / 262144) :
+    F32.Fin32 (rndF (shcQ h)) ∧
+      |F32.val (rndF (shcQ h)) - sinhcR (2 * val h)| ≤ 2 ^ (0 : ℤ) * F32.ulp (sinhcR (2 * val h)) := by
+  have h0 : 0 < val h := lt_of_lt_of_le (by positivity) hlo
+  obtain ⟨fS, eS, -⟩ := nfSinhA_spec fh (le_trans (by norm_num) hlo) (hhi.trans (by norm_num))
+  obtain ⟨fC, eC, -⟩ := nfCoshA_spec fh h0.le (hhi.trans (by norm_num))
+  have s0 : 0 ≤ Real.sinh (val h) := Real.sinh_nonneg_iff.2 h0.le
+  have c0 : 0 ≤ Real.cosh (val h) := (Real.cosh_pos _).le
+  exact shc_quot fh hlo hhi fS (eS.trans (div_le_div_of_nonneg_left s0 (by positivity) (by norm_num)))
+    fC (eC.trans (div_le_div_of_nonneg_left c0 (by positivity) (by norm_num)))
+
+/-- **The kernel** with FMA below the overflow word. -/
+theorem shc_core_fma {h : Binary64} (fh : Fin64 h) (hlo : 1 / 2 ^ 15 ≤ val h)
+    (hhi : val h ≤ 12315373 / 262144) :
+    F32.Fin32 (rndF (shcQF h)) ∧
+      |F32.val (rndF (shcQF h)) - sinhcR (2 * val h)| ≤
+        2 ^ (0 : ℤ) * F32.ulp (sinhcR (2 * val h)) := by
+  obtain ⟨⟨fS, eS⟩, ⟨fC, eC⟩⟩ := shc_kers_spec fh hlo (hhi.trans (by norm_num))
+  exact shc_quot fh hlo hhi fS eS fC eC
 
 /-- From the overflow word on, `sinhc x ≥ 2^128`. -/
 theorem big_ge {x : Binary32} (hx : F32.Fin32 x)
@@ -231,12 +278,18 @@ theorem big_ge {x : Binary32} (hx : F32.Fin32 x)
   rw [← sinhcR_abs, sinhcR_of_ne ha.ne']
   exact ovf_hi32 h
 
-/-- **`sinhcf` within an ulp** on every finite input whose result is finite. -/
-theorem shcFn_spec (name : String) : SinhcSpec32 (shcFn name).run 0 := by
+/-- The shell around any quotient `Q` that keeps the bound of `shc_core`. -/
+private theorem shell_spec {Q : Binary64 → Binary64} {F : Binary32 → Binary32}
+    (hF : F = F32.wideF (0x38800000#32) (0x3f800000#32) (0x7f800000#32)
+      (fun w _ x => if w.toNat < (0x42bbeaee#32).toNat then
+        rndF (Q (F32.ofW (F32.wordOf (halfX x)))) else F32.inf32))
+    (hQ : ∀ {h : Binary64}, Fin64 h → 1 / 2 ^ 15 ≤ val h → val h ≤ 12315373 / 262144 →
+      F32.Fin32 (rndF (Q h)) ∧ |F32.val (rndF (Q h)) - sinhcR (2 * val h)| ≤
+        2 ^ (0 : ℤ) * F32.ulp (sinhcR (2 * val h))) : SinhcSpec32 F 0 := by
   have ht : 2 ^ 23 ≤ (0x38800000#32).toNat := by decide
   have ht' : (0x38800000#32).toNat ≤ 0x7f800000 := by decide
   have eo : (0x42bbeaee#32).toNat = 0x42bbeaee := rfl
-  rw [shcFn_run]
+  rw [hF]
   refine ⟨fun x hx hl => ?_, fun x hx h0 => ?_, (F32.wideF_inf ht').1, (F32.wideF_inf ht').2,
     fun x hx hl => ?_, fun x hx => F32.wideF_nan ht' hx⟩
   · rcases lt_or_ge |F32.val x| (F32.wordAbs32 (0x38800000#32).toNat) with h | h
@@ -254,7 +307,7 @@ theorem shcFn_spec (name : String) : SinhcSpec32 (shcFn name).run 0 := by
       · have h2 := F32.word_lt_le32 hx (by norm_num) hw
         rw [ovf'] at h2
         obtain ⟨fh, eh⟩ := half_spec hx h
-        have h3 := shc_core fh (by rw [eh]; linarith only [h]) (by rw [eh]; linarith only [h2])
+        have h3 := hQ fh (by rw [eh]; linarith only [h]) (by rw [eh]; linarith only [h2])
         rw [eh, show 2 * (|F32.val x| / 2) = |F32.val x| by ring, sinhcR_abs] at h3
         exact h3
       · exfalso
@@ -281,5 +334,13 @@ theorem shcFn_spec (name : String) : SinhcSpec32 (shcFn name).run 0 := by
     rw [← sinhcR_of_ne ha.ne', sinhcR_abs] at h3
     norm_num at h3 hl
     linarith only [h3, hl]
+
+/-- **`sinhcf` within an ulp** on every finite input whose result is finite, without FMA. -/
+theorem shcFn_spec (name : String) : SinhcSpec32 (shcFn name).run 0 :=
+  shell_spec (Q := shcQ) (shcFn_run name) shc_core
+
+/-- **The same with FMA.** -/
+theorem shcFmaFn_spec (name : String) : SinhcSpec32 (shcFmaFn name).run 0 :=
+  shell_spec (Q := shcQF) (shcFmaFn_run name) shc_core_fma
 
 end Mathri.Special.Sinhc.F32

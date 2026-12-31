@@ -22,15 +22,15 @@ def sincpif : Fam where
   F := Sincpi.sincpif
   ladder := [prog Sincpi.ofSincpif Sincpi.F32.P0.Gen.certified,
     prog Sincpi.ofSincpifCR Sincpi.F32.CR.Gen.certified]
-  ladderNoFma := [prog Sincpi.ofSincpif Sincpi.F32.P0.Gen.certified,
-    prog Sincpi.ofSincpifCR Sincpi.F32.CR.Gen.certified]
+  ladderNoFma := [prog Sincpi.ofSincpif Sincpi.F32.P0.Gen.noFma,
+    prog Sincpi.ofSincpifCR Sincpi.F32.CR.NoFma.certified]
   work := [prog Sincpi.ofSincpif Sincpi.F32.P0.Any.certified]
   workNoFma := [prog Sincpi.ofSincpif Sincpi.F32.P0.Any.certified]
 
-/-- `mathri_sincpi_*`: one program, with no FMA. -/
+/-- `mathri_sincpi_*`. -/
 def sincpi : Fam where
   F := Sincpi.sincpi
-  ladder := [prog Sincpi.ofSincpi Sincpi.F64.P0.Gen.certified]
+  ladder := [prog Sincpi.ofSincpi Sincpi.F64.P0.Gen.certifiedFma]
   ladderNoFma := [prog Sincpi.ofSincpi Sincpi.F64.P0.Gen.certified]
 
 def sincpiEntries : Entries where
@@ -38,9 +38,10 @@ def sincpiEntries : Entries where
   -- what `mathri_sincpif_p0` runs outside round-to-nearest
   anyModes32 := [Sincpi.F32.P0.Any.alt]
   altModes32 := [Sincpi.F32.P0.Any.altP0]
-  inFams := [⟨Sincpi.sincpifIn, Sincpi.ofSincpifIn Sincpi.F32.IN.Gen.certified⟩]
+  altModes32NoFma := [Sincpi.F32.P0.Any.altP0NoFma]
+  inFams := [⟨Sincpi.sincpifIn, Sincpi.ofSincpifIn Sincpi.F32.IN.Gen.certified Sincpi.F32.IN.NoFma.certified⟩]
   dirs32 := [⟨"sincpif", .mk Sincpi.sincpiR, fun _ => True, Sincpi.sincpifIn,
-    Sincpi.ofSincpifIn Sincpi.F32.IN.Gen.certified,
+    Sincpi.ofSincpifIn Sincpi.F32.IN.Gen.certified Sincpi.F32.IN.NoFma.certified,
     fun _ h x hx _ => by rw [Erased.out_mk]; exact h.1 x hx⟩]
 
 end Mathri.Registry

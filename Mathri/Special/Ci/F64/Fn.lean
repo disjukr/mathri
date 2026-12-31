@@ -18,8 +18,12 @@ public import Mathri.IR.Cold
 
 namespace Mathri.Special.Ci.F64
 
+-- `sin` and the quotient without FMA: one program serves both kinds of targets
+attribute [local instance] Mathri.F64.FmaChoice.no
+
 open Mathri.IR Mathri.F64 Mathri.Erf Mathri.Log2 Mathri.Special.F64 Mathri.Special.F64.LogRow Mathri.Special.Shi.F64
   Mathri.NoFma Mathri.Special.Sinc Mathri.Special.Sinc.F64 FloatLib.Floats
+open Mathri.Special.Sin
 open Mathri.Special.Expint.F64 (topIdx bw ofW nm wQ w8 wMin wInf wSgn subF subIR subIR_eval)
 
 /-- The word of `2^59`. -/
@@ -80,7 +84,7 @@ theorem ciSlowFn_run (b : Bool) (W : L64Words) (x : Binary64) : (ciSlowFn b W).r
 
 private theorem sdK_eval (w : BitVec 64) (x : Binary64) : sdK.evalP rwPool (.cons w (.cons x .nil)) = sdKF w := by
   unfold sdK sdKF
-  simp only [Exp.evalP, sinAPIR_eval, Env.pushT, Env.get, decide_eq_true_eq]
+  simp only [Exp.evalP, sinAPCIR_eval, Env.pushT, Env.get, decide_eq_true_eq]
   split_ifs
   · exact dqPairIR_eval _ _ _ _
   · exact congrArg (fun y : Binary64 => y * d64 wScale) (dqPairIR_eval _ _ _ _)

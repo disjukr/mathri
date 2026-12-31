@@ -242,7 +242,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`sincospi`](sincospi.md)** | sin(πx) and cos(πx) at once | 50.1ᵃ / 14.9ᵖ | — | `_p0`: 39.8 / 9.2 | — |  |
 | **[`sincospif`](sincospi.md)** | sin(πx) and cos(πx) at once | 41.5ᵖ / 7.2ᵖ | — | `_p0`: 31.9 / 9.7 | — |  |
 | **[`sincpi`](sincpi.md)** | sin(πx)/(πx) | 63.4ᵖ / 14.3ᵖ | — | `_p0`: 123 / 32.4 | — |  |
-| **[`sincpif`](sincpi.md)** | sin(πx)/(πx) | 51.7ᵖ / 7.0ᵖ | 132 / 34.6 | `_p0`: 102 / 21.2 | 152 / 38.6 | [`sincpif_tmd`](../Mathri/Special/Sincpi/F32/CR/TMD.lean#L45), [`sincpif_in_tmd`](../Mathri/Special/Sincpi/F32/CR/TMD.lean#L49) |
+| **[`sincpif`](sincpi.md)** | sin(πx)/(πx) | 51.7ᵖ / 7.0ᵖ | 132 / 34.6 | `_p0`: 102 / 21.2 | 152 / 38.6 | [`sincpif_tmd`](../Mathri/Special/Sincpi/F32/CR/TMD.lean#L95), [`sincpif_in_tmd`](../Mathri/Special/Sincpi/F32/CR/TMD.lean#L99) |
 | **[`sind`](sind.md)** | sin(πx/180) | 120ᵏ / 59.2ᵏ | — | `_p0`: 98.5 / 15.8 | — |  |
 | **[`sindf`](sindf.md)** | sin(πx/180) | 89.3ᵏ / 28.8ᵏ | 90.3 / 11.0 | `_p0`: 90.3 / 10.6 | 114 / 21.1 | [`sindf_tmd`](../Mathri/Special/Deg/F32/CR/TMD.lean#L349), [`sindf_in_tmd`](../Mathri/Special/Deg/F32/IN/TMD.lean#L91) |
 | **[`sinhc`](sinhc.md)** | sinh(x)/x | — | — | `_p0`: 100 / 25.7 | — |  |

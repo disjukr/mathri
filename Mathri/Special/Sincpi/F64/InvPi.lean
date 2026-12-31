@@ -1,13 +1,14 @@
 /-
-A pair `h + l ≈ S` times `1/π`, without FMA (`ipPair`), with `c1 + c2` within `2^-90` relatively of `1/π`:
+A pair `h + l ≈ S` times `1/π` (`ipPair`), with FMA or without (`Mathri.F64.FmaChoice`), with `c1 + c2`
+within `2^-90` relatively of `1/π`:
 
-    p = h·c1;  e = h·c1 - p (Dekker's product, exact);  t = e + (h·c2 + l·c1)
+    p = h·c1;  e = h·c1 - p, exact (`prodE`: one FMA, or Dekker's product);  t = e + (h·c2 + l·c1)
 
 `p + t` is within `2^-57` relatively of `S/π` (`ipPair_spec`).
 -/
 module
 
-public import Mathri.F64.TwoProd
+public import Mathri.F64.ProdE
 import Mathri.F64.EFT
 import Mathri.F64.Word
 import Mathri.Real.PiBounds
@@ -25,6 +26,10 @@ namespace Mathri.Special.Sincpi
 
 open Mathri.IR Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 /-- `RN(1/π)`. -/
 def wIP1 : Nat := 0x3fd45f306dc9c883
 /-- `RN(1/π - wIP1)`. -/
@@ -33,25 +38,26 @@ def wIP2 : Nat := 0xbc76b01ec5417056
 /-- `(h + l)/π` as `(p, t)`. -/
 def ipPair (h l : Binary64) : Binary64 × Binary64 :=
   let p := h * d64 wIP1
-  (p, dkP h (d64 wIP1) p + (h * d64 wIP2 + l * d64 wIP1))
+  (p, prodE h (d64 wIP1) p + (h * d64 wIP2 + l * d64 wIP1))
 
 /-- `ipPair` in the context `[l, h, …]`. -/
 def ipPairIR {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) (.tup [.f64, .f64]) :=
   -- [p, l, h]
   .let_ "p" (.mul64 (v# 1) (.f64 wIP1))
-    (.tcons (v# 0) (.tcons (.add64 (dkPCall (v# 2) (.f64 wIP1) (v# 0))
+    (.tcons (v# 0) (.tcons (.add64 (prodECall (v# 2) (.f64 wIP1) (v# 0))
       (.add64 (.mul64 (v# 2) (.f64 wIP2)) (.mul64 (v# 1) (.f64 wIP1)))) .tnil))
 
 theorem ipPairIR_eval {Γ : List Ty} (h l : Binary64) (ρ : Env Γ) :
     (ipPairIR (Γ := Γ)).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons l (.cons h ρ)) =
       ((ipPair h l).1, (ipPair h l).2, ()) := by
-  simp only [ipPairIR, Exp.evalP, Env.get, dkPCall_eval]
+  simp only [ipPairIR, Exp.evalP, Env.get, prodECall_eval]
   rfl
 
 /-- The constants' values. -/
 def qIP1 : ℚ := 5734161139222659 / 2 ^ 54
 def qIP2 : ℚ := -3193047846271019 / 2 ^ 107
 
+omit [FmaChoice] in
 /-- `(c1 + c2)·π` is `1` within `2^-90`. -/
 theorem ip_near : |((qIP1 : ℝ) + qIP2) * Real.pi - 1| ≤ 1 / 2 ^ 90 := by
   obtain ⟨l, u⟩ := Mathri.Real.pi_mem96
@@ -66,6 +72,7 @@ theorem ip_near : |((qIP1 : ℝ) + qIP2) * Real.pi - 1| ≤ 1 / 2 ^ 90 := by
   · refine le_trans ?_ (sub_le_sub_right h1 1); norm_num
   · refine le_trans (sub_le_sub_right h2 1) ?_; norm_num
 
+omit [FmaChoice] in
 /-- The errors, on reals: `P ≈ H·C1`, `E = H·C1 - P`, `M1 ≈ H·C2`, `M2 ≈ L·C1`, `A ≈ M1 + M2`, `T ≈ E + A`. -/
 theorem ip_real {S H L C1 C2 P E M1 M2 A T β : ℝ} (hS : 1 / 2 ^ 61 ≤ |S|)
     (hβ : β ≤ 1 / 2 ^ 1000) (h1 : |H + L - S| ≤ 41 / 2 ^ 64 * |S|) (h2 : |L| ≤ 1 / 2 ^ 10 * |S|)
@@ -160,6 +167,7 @@ theorem ip_real {S H L C1 C2 P E M1 M2 A T β : ℝ} (hS : 1 / 2 ^ 61 ≤ |S|)
   rw [e, aS]
   linarith only [k1, k2, k3, k4, k5, k6, dT, dA, bLC, lS, s0]
 
+omit [FmaChoice] in
 /-- One rounding, with `β = 2^-1000`. -/
 theorem rnI (z : ℝ) : |Model.roundAt fmt z - z| ≤ 1 / 2 ^ 53 * |z| + 1 / 2 ^ 1000 := by
   have h := roundAt_err z
@@ -223,13 +231,13 @@ theorem ipPair_spec {h l : Binary64} {S : ℝ} (fh : Fin64 h) (fl : Fin64 l) (hS
   have p1 := bm bH c1u
   unfold ipPair
   dsimp only
-  obtain ⟨fp, fe, ee⟩ := dkP_spec fh g1 (r1.trans bH0) (bH.trans (le_trans (by norm_num) r2))
+  obtain ⟨fp, fe, ee⟩ := prodE_spec fh g1 (r1.trans bH0) (bH.trans (le_trans (by norm_num) r2))
     (r1.trans (le_trans (by norm_num : (1 : ℝ) / 2 ^ 62 ≤ 1 / 4) (by rw [v1]; exact c1')))
     (c1u.trans (le_trans (by norm_num) r2)) (p1.trans (le_trans (by norm_num) r3))
   have ep := mul_val fp
   have bp := rb _ (p1.trans (by norm_num))
   rw [← ep] at bp
-  have be : |val (dkP h (d64 wIP1) (h * d64 wIP1))| ≤ 4 := by
+  have be : |val (prodE h (d64 wIP1) (h * d64 wIP1))| ≤ 4 := by
     rw [ee]; have := abs_sub (val h * val (d64 wIP1)) (val (h * d64 wIP1)); linarith only [this, p1, bp]
   have p2 := bm bH c2u
   have f2 : Fin64 (h * d64 wIP2) := mul_fin fh g2 (big (p2.trans (by norm_num)))
@@ -246,14 +254,14 @@ theorem ipPair_spec {h l : Binary64} {S : ℝ} (fh : Fin64 h) (fl : Fin64 l) (hS
   have e4 := add_val f4
   have b4 := rb (val (h * d64 wIP2) + val (l * d64 wIP1)) (by linarith only [p4, b2, b3, p2, p3])
   rw [← e4] at b4
-  have p5 := abs_add_le (val (dkP h (d64 wIP1) (h * d64 wIP1))) (val (h * d64 wIP2 + l * d64 wIP1))
+  have p5 := abs_add_le (val (prodE h (d64 wIP1) (h * d64 wIP1))) (val (h * d64 wIP2 + l * d64 wIP1))
   have f5 := add_fin fe f4 (big (by linarith only [p5, be, b4, p4, b2, b3, p2, p3]))
   have e5 := add_val f5
   refine ⟨fp, f5, ?_⟩
   rw [v1] at ep ee e3
   rw [v2] at e2
   exact ip_real (β := 1 / 2 ^ 1000) (H := val h) (L := val l) (C1 := qIP1) (C2 := qIP2)
-    (E := val (dkP h (d64 wIP1) (h * d64 wIP1))) (M1 := val (h * d64 wIP2)) (M2 := val (l * d64 wIP1))
+    (E := val (prodE h (d64 wIP1) (h * d64 wIP1))) (M1 := val (h * d64 wIP2)) (M2 := val (l * d64 wIP1))
     (A := val (h * d64 wIP2 + l * d64 wIP1)) hS le_rfl h1 h2 c1 c2 ip_near
     (by rw [ep]; exact rnI _) ee (by rw [e2]; exact rnI _) (by rw [e3]; exact rnI _)
     (by rw [e4]; exact rnI _) (by rw [e5]; exact rnI _)

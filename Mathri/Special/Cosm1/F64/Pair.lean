@@ -1,7 +1,8 @@
 /-
-`-2·S²` from a pair `h + l ≈ S`, without FMA, rounded once at the end (`sqPair`):
+`-2·S²` from a pair `h + l ≈ S`, rounded once at the end (`sqPair`), with FMA or without
+(`Mathri.F64.FmaChoice`):
 
-    w = -2h (exact); p = w·h; e = w·h - p (Dekker's product, exact)
+    w = -2h (exact); p = w·h; e = w·h - p, exact (`prodE`: one FMA, or Dekker's product)
     t = e + (l + l)·(w - l)
     p + t
 
@@ -10,7 +11,7 @@ rounding, which makes it faithful (`sqPair_spec`).
 -/
 module
 
-public import Mathri.F64.TwoProd
+public import Mathri.F64.ProdE
 public import Mathri.F64.EFT
 import Mathri.F64.Word
 import Mathlib.Tactic.Linarith
@@ -26,11 +27,15 @@ namespace Mathri.Special.Cosm1
 
 open Mathri.IR Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 /-- `-2·(h + l)²` as `(p, t)`. -/
 def sqPairT (h l : Binary64) : Binary64 × Binary64 :=
   let w := d64 0xc000000000000000 * h
   let p := w * h
-  (p, dkP w h p + (l + l) * (w - l))
+  (p, prodE w h p + (l + l) * (w - l))
 
 /-- `-2·(h + l)²`. -/
 def sqPair (h l : Binary64) : Binary64 := (sqPairT h l).1 + (sqPairT h l).2
@@ -41,15 +46,16 @@ def sqPairIR {Γ : List Ty} : Exp (.f64 :: .f64 :: Γ) .f64 :=
   .let_ "w" (.mul64 (.f64 0xc000000000000000) (v# 1))
   -- [p, w, l, h]
   (.let_ "p" (.mul64 (v# 0) (v# 2))
-    (.add64 (v# 0) (.add64 (dkPCall (v# 1) (v# 3) (v# 0))
+    (.add64 (v# 0) (.add64 (prodECall (v# 1) (v# 3) (v# 0))
       (.mul64 (.add64 (v# 2) (v# 2)) (.sub64 (v# 1) (v# 2))))))
 
 theorem sqPairIR_eval {Γ : List Ty} (h l : Binary64) (ρ : Env Γ) :
     (sqPairIR (Γ := Γ)).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons l (.cons h ρ)) =
       sqPair h l := by
-  simp only [sqPairIR, Exp.evalP, Env.get, dkPCall_eval]
+  simp only [sqPairIR, Exp.evalP, Env.get, prodECall_eval]
   rfl
 
+omit [FmaChoice] in
 /-- The errors, on reals: `L2 ≈ 2L`, `D ≈ W - L`, `M ≈ L2·D`, `T ≈ E + M`, for `W = -2H`,
 `E = W·H - P`, `β` below everything. -/
 theorem sq_real {S H L P E L2 D M T u β : ℝ} (hS : 1 / 2 ^ 61 ≤ |S|) (hS1 : |S| ≤ 1)
@@ -139,6 +145,7 @@ theorem sq_real {S H L P E L2 D M T u β : ℝ} (hS : 1 / 2 ^ 61 ≤ |S|) (hS1 :
   have k2 := abs_add_le (M - (L + L) * (-2 * H - L)) (-2 * (H + L) * (H + L) - -2 * S * S)
   linarith only [k1, k2, dT, dM, dS, ss]
 
+omit [FmaChoice] in
 /-- One rounding, with `β = 2^-1000`. -/
 theorem rnU (z : ℝ) : |Model.roundAt fmt z - z| ≤ 1 / 2 ^ 53 * |z| + 1 / 2 ^ 1000 := by
   have h := roundAt_err z
@@ -150,6 +157,7 @@ theorem rnU (z : ℝ) : |Model.roundAt fmt z - z| ≤ 1 / 2 ^ 53 * |z| + 1 / 2 ^
   rw [h1] at h
   linarith only [h, h2]
 
+omit [FmaChoice] in
 /-- A bound of `16` is far from overflow. -/
 theorem small_big {z : ℝ} (h : |z| ≤ 16) : |z| ≤ 2 ^ (1023 : ℤ) :=
   h.trans (by
@@ -210,14 +218,14 @@ theorem sqPair_spec {h l : Binary64} {S : ℝ} (fh : Fin64 h) (fl : Fin64 l)
     rw [abs_mul, ew, a2H]
     calc 2 * |val h| * |val h| ≤ 2 * (5 / 4) * (5 / 4) := by gcongr
       _ ≤ 4 := by norm_num
-  obtain ⟨fp, fe, ee⟩ := dkP_spec fw fh
+  obtain ⟨fp, fe, ee⟩ := prodE_spec fw fh
     (by rw [ew, a2H]; exact r1.trans (bH0.trans (by linarith only [abs_nonneg (val h)])))
     (by rw [ew, a2H]; linarith only [r2, bH]) (r1.trans bH0)
     (by linarith only [r2, bH]) (by linarith only [bwh, r3])
   have ep := mul_val fp
   have bp := rb _ (bwh.trans (by norm_num))
   rw [← ep] at bp
-  have be : |val (dkP w h (w * h))| ≤ 12 := by
+  have be : |val (prodE w h (w * h))| ≤ 12 := by
     rw [ee]; have := abs_sub (val w * val h) (val (w * h)); linarith only [this, bwh, bp]
   -- `l + l`, `w - l`, their product
   have b2 : |val l + val l| ≤ 2 := by have := abs_add_le (val l) (val l); linarith only [this, bL]
@@ -261,24 +269,24 @@ theorem sqPair_spec {h l : Binary64} {S : ℝ} (fh : Fin64 h) (fl : Fin64 l)
       (val (l + l) * val (w - l))
     have : (1 : ℝ) / 2 ^ 300 ≤ 1 / 4 := by norm_num
     rw [e5]; linarith only [k1, k2, c3, b1000, this]
-  have b6 : |val (dkP w h (w * h)) + val ((l + l) * (w - l))| ≤ 13 := by
-    have := abs_add_le (val (dkP w h (w * h))) (val ((l + l) * (w - l)))
+  have b6 : |val (prodE w h (w * h)) + val ((l + l) * (w - l))| ≤ 13 := by
+    have := abs_add_le (val (prodE w h (w * h))) (val ((l + l) * (w - l)))
     linarith only [this, be, hm5]
   have f6 := add_fin fe f5 (small_big (by linarith only [b6]))
   have e6 := add_val f6
   -- the real error
   have key := sq_real (S := S) (H := val h) (L := val l) (P := val (w * h))
-    (E := val (dkP w h (w * h))) (L2 := val (l + l)) (D := val (w - l))
-    (M := val ((l + l) * (w - l))) (T := val (dkP w h (w * h) + (l + l) * (w - l)))
+    (E := val (prodE w h (w * h))) (L2 := val (l + l)) (D := val (w - l))
+    (M := val ((l + l) * (w - l))) (T := val (prodE w h (w * h) + (l + l) * (w - l)))
     hS hS1 rfl b1000 h1 h2 (by rw [ee, ew]) (by rw [ep, ew]; exact rnU _)
     (by rw [e3]; exact rnU _) (by rw [e4, ew]; exact rnU _) (by rw [e5]; exact rnU _)
     (by rw [e6]; exact rnU _)
   have bS : |-2 * S * S| ≤ 2 := by
     rw [abs_mul, abs_mul, abs_neg, abs_two]
     have := mul_le_mul hS1 hS1 S0 (by norm_num); linarith only [this]
-  have f7 : Fin64 (w * h + (dkP w h (w * h) + (l + l) * (w - l))) := add_fin fp f6 (small_big (by
+  have f7 : Fin64 (w * h + (prodE w h (w * h) + (l + l) * (w - l))) := add_fin fp f6 (small_big (by
     have := abs_sub_abs_le_abs_sub
-      (val (w * h) + val (dkP w h (w * h) + (l + l) * (w - l))) (-2 * S * S)
+      (val (w * h) + val (prodE w h (w * h) + (l + l) * (w - l))) (-2 * S * S)
     linarith only [this, key, bS]))
   refine ⟨f7, ?_⟩
   rw [add_val f7]

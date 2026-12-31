@@ -1,5 +1,5 @@
 /-
-The paths of `sinh(a)/a`, `a = |x|`, within an ulp, without FMA, around the kernel of `exp`
+The paths of `sinh(a)/a`, `a = |x|`, within an ulp, with FMA or without (`Mathri.F64.FmaChoice`), around the kernel of `exp`
 (`Mathri.Exp2.E64KerOK`):
 
 * `a < 1/8` (`shcPoly_spec`): `1 + a²·p(a²)`, from Taylor's series of `sinh`;
@@ -30,6 +30,10 @@ namespace Mathri.Special.Sinhc.F64.P0
 open Mathri.F64 Mathri.Exp Mathri.Exp2 Mathri.Sinh Mathri.Special.Sinc FloatLib.Floats
 open FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 /-! ## The polynomial -/
 
 /-- `1 + w·(1/6 + w·(1/120 + w·(1/5040 + w/362880)))`, `w = a²`. -/
@@ -38,6 +42,7 @@ def shcPoly (a : Binary64) : Binary64 :=
   d64 0x3ff0000000000000 + w * (d64 0x3fc5555555555555 + w * (d64 0x3f81111111111111 +
     w * (d64 0x3f2a01a01a01a01a + w * d64 0x3ec71de3a556c734)))
 
+omit [FmaChoice] in
 /-- One step of the polynomial, on reals. -/
 theorem step_real {W A Q q C c p s : ℝ} (hW : |W - A| ≤ 1 / 2 ^ 58) (hA0 : 0 ≤ A) (hA1 : A ≤ 1 / 64)
     (hq : |q - Q| ≤ 1 / 2 ^ 54) (hQ0 : 0 ≤ Q) (hQ : Q ≤ 1 / 5) (hc : |c - C| ≤ 1 / 2 ^ 56)
@@ -71,6 +76,7 @@ theorem step_real {W A Q q C c p s : ℝ} (hW : |W - A| ≤ 1 / 2 ^ 58) (hA0 : 0
   refine ⟨by linarith only [dp], ?_, add_nonneg hC0 aQ0, by linarith only [aQ1, hC]⟩
   have := abs_sub_le s (c + p) (C + A * Q); linarith only [this, hs, bcp, dcp]
 
+omit [FmaChoice] in
 /-- One step of the polynomial. -/
 theorem step_spec {w c q : Binary64} {A Q C : ℝ} (fw : Fin64 w) (fc : Fin64 c) (fq : Fin64 q)
     (hW : |val w - A| ≤ 1 / 2 ^ 58) (hA0 : 0 ≤ A) (hA1 : A ≤ 1 / 64)
@@ -89,6 +95,7 @@ theorem step_spec {w c q : Binary64} {A Q C : ℝ} (fw : Fin64 w) (fc : Fin64 c)
   obtain ⟨h1, h2⟩ := step_real hW hA0 hA1 hq hQ0 hQ hc hC0 hC (weaken_η ep) (weaken_η es)
   exact ⟨fp, h1, fs, h2⟩
 
+omit [FmaChoice] in
 /-- Taylor's polynomial of `sinh(a)/a`. -/
 theorem poly_trunc {a : ℝ} (h0 : 0 < a) (h1 : a ≤ 1 / 8) :
     |1 + a * a * (1 / 6 + a * a * (1 / 120 + a * a * (1 / 5040 + a * a * (1 / 362880)))) -
@@ -104,12 +111,14 @@ theorem poly_trunc {a : ℝ} (h0 : 0 < a) (h1 : a ≤ 1 / 8) :
   have : a ^ 10 * a ≤ 1 / 2 ^ 30 * a := mul_le_mul_of_nonneg_right p10 h0.le
   linarith only [this]
 
+omit [FmaChoice] in
 /-- Half an ulp is `2^-55` relatively, or more. -/
 theorem half_ulp (v : ℝ) : 1 / 2 ^ 55 * |v| ≤ ulp v / 2 := by
   have hu := ulp_ge v
   rw [show (2 : ℝ) ^ (-53 : ℤ) = 1 / 2 ^ 53 by norm_num] at hu
   linarith only [hu, abs_nonneg v]
 
+omit [FmaChoice] in
 /-- **The polynomial** is within an ulp on `[0, 1/8]`. -/
 theorem shcPoly_spec {a : Binary64} (fa : Fin64 a) (h0 : 0 < val a) (h1 : val a ≤ 1 / 8) :
     Fin64 (shcPoly a) ∧ |val (shcPoly a) - Real.sinh (val a) / val a| ≤
@@ -177,6 +186,7 @@ def shcMid (ker : Ker64) (a : Binary64) : Binary64 :=
   let s := P - N
   dqPair s ((P - s) - N + (rp.2.1 * qp - rn.2.1 * qn)) a
 
+omit [FmaChoice] in
 /-- The low part of the pair is small. -/
 theorem mid_low {A B P N f g s l : ℝ} (h1 : 1 / 2 ≤ A + B) (h9 : A + B ≤ 9 * (A - B))
     (hP : |P + f - A| ≤ 44 / 2 ^ 69 * A) (hf : |f| ≤ A / 2 ^ 12)
@@ -284,6 +294,7 @@ def shcBig (ker : Ker64) (sq : Binary64 → Binary64) (a : Binary64) : Binary64 
     (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (dqPair hi (lo + m) a)) + K + K +
       0xfff0000000000000#64).toNat
 
+omit [FmaChoice] in
 set_option maxRecDepth 10000 in
 /-- The end of the big path: `RN(z)` with `z` within `2^-55` of `T' = c/2^k`, scaled by `2^k`
 through the word, is within an ulp of `c`, below the overflow threshold. -/
@@ -333,6 +344,7 @@ theorem shcFinal {y : Binary64} {z T' c : ℝ} {k : ℤ} (fy : Fin64 y)
   rw [vr, hc, ← sub_mul, abs_mul, abs_of_pos hQ, ulp_mul_two_zpow k hT'0 hc0]
   exact mul_le_mul_of_nonneg_right hf hQ.le
 
+omit [FmaChoice] in
 /-- The low part of the pair is small. -/
 theorem big_low {T th fl hi t T' : ℝ} (hT1 : 1 / 2 ≤ T) (hv : |th + fl - T| ≤ 44 / 2 ^ 69 * T)
     (hfl : |fl| ≤ T / 2 ^ 12)

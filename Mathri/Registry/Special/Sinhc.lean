@@ -21,13 +21,13 @@ def sinhcf : Fam where
   F := Sinhc.sinhcf
   ladder := [prog Sinhc.ofSinhcf Sinhc.F32.P0.Gen.certified,
     prog Sinhc.ofSinhcfCR Sinhc.F32.CR.Gen.certified]
-  ladderNoFma := [prog Sinhc.ofSinhcf Sinhc.F32.P0.Gen.certified,
+  ladderNoFma := [prog Sinhc.ofSinhcf Sinhc.F32.P0.Gen.noFma,
     prog Sinhc.ofSinhcfCR Sinhc.F32.CR.Gen.certified]
 
-/-- `sinhc` has one program, with no FMA. -/
+/-- `mathri_sinhc_*`. -/
 def sinhc : Fam where
   F := Sinhc.sinhc
-  ladder := [prog Sinhc.ofSinhc Sinhc.F64.P0.Gen.certified]
+  ladder := [prog Sinhc.ofSinhc Sinhc.F64.P0.Gen.certifiedFma]
   ladderNoFma := [prog Sinhc.ofSinhc Sinhc.F64.P0.Gen.certified]
 
 def sinhcEntries : Entries where

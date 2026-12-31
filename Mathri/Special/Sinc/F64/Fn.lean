@@ -1,6 +1,6 @@
 /-
-`sinc` in binary64 without FMA (`sdFn`), within an ulp. With `a = |x|` and `(h, l) ≈ sin a`
-(`Mathri.NoFma.sinAP`):
+`sinc` in binary64 (`sdFn`), with FMA or without (`Mathri.F64.FmaChoice`), within an ulp. With `a = |x|` and `(h, l) ≈ sin a`
+(`Mathri.Special.Sin.sinAPC`):
 
     |x| < 2^-26     1
     |x| < 2^400     (h + l)/a, rounded once                                  (`Mathri.Special.Sinc.dqPair`)
@@ -12,7 +12,7 @@ module
 public import Mathri.Special.Sinc.F64.Quot
 public import Mathri.Special.Sinc.Spec
 public import Mathri.Special.F64.WideShell
-public import Mathri.Special.Sin.F64.NoFma.AbsPair
+public import Mathri.Special.Sin.F64.AbsPair
 import Mathri.Special.Sinc.Real
 import Mathri.F64.Word
 import Mathri.Sin.F64.PHR
@@ -25,7 +25,12 @@ set_option exponentiation.threshold 3000
 
 namespace Mathri.Special.Sinc.F64
 
-open Mathri.IR Mathri.F64 Mathri.NoFma FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+open Mathri.IR Mathri.F64 Mathri.NoFma Mathri.Special.Sin FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
 
 /-- `2^-640`. -/
 def wScale : Nat := 0x17f0000000000000
@@ -35,14 +40,14 @@ def sdK : Exp [.u64, .f64] .f64 :=
   -- [a, w, x]
   .let_ "a" (.ofBits64 (v# 0))
     (.ite (.ult (v# 1) (.word (0x58f0000000000000#64)))
-      (.unpack (sinAPIR (v# 0)) dqPairIR)
+      (.unpack (sinAPCIR (v# 0)) dqPairIR)
       -- [d, a, w, x]
-      (.mul64 (.let_ "" (.mul64 (v# 0) (.f64 wScale)) (.unpack (sinAPIR (v# 1)) dqPairIR)) (.f64 wScale)))
+      (.mul64 (.let_ "" (.mul64 (v# 0) (.f64 wScale)) (.unpack (sinAPCIR (v# 1)) dqPairIR)) (.f64 wScale)))
 
 /-- The model of `sdK`. -/
 def sdKF (w : BitVec 64) : Binary64 :=
   let a := d64 w.toNat
-  let r := sinAP a
+  let r := sinAPC a
   if w.toNat < (0x58f0000000000000#64).toNat then dqPair r.1 r.2 a
   else dqPair r.1 r.2 (a * d64 wScale) * d64 wScale
 
@@ -54,15 +59,17 @@ theorem sdFn_run (name : String) : (sdFn name).run =
     shellF (0x3e50000000000000#64) (0#64) (fun _ _ => one64) (fun w _ => sdKF w) := by
   refine shellIR_run _ _ _ _ _ _ _ (fun w x => rfl) (fun w x => ?_)
   unfold sdK sdKF
-  simp only [Exp.eval, Exp.evalP, sinAPIR_eval, Env.pushT, Env.get, decide_eq_true_eq]
+  simp only [Exp.eval, Exp.evalP, sinAPCIR_eval, Env.pushT, Env.get, decide_eq_true_eq]
   split_ifs
   · exact dqPairIR_eval _ _ _ _
   · exact congrArg (fun y : Binary64 => y * d64 wScale) (dqPairIR_eval _ _ _ _)
 
+omit [FmaChoice] in
 theorem sinc_abs (v : ℝ) : Real.sinc |v| = Real.sinc v := by
   rcases abs_choice v with h | h <;> rw [h]
   exact Real.sinc_neg v
 
+omit [FmaChoice] in
 /-- `1` below `2^-26`. -/
 theorem small_spec {v : ℝ} (h : |v| < 1 / 2 ^ 26) :
     Fin64 one64 ∧ |val one64 - Real.sinc v| ≤ ulp (Real.sinc v) := by
@@ -82,13 +89,13 @@ theorem small_spec {v : ℝ} (h : |v| < 1 / 2 ^ 26) :
 
 /-- **The two arms** at a finite `a ≥ 2^-26`. -/
 theorem arms {a : Binary64} (fa : Fin64 a) (h : 1 / 2 ^ 26 ≤ val a) :
-    (val a < 2 ^ 400 → Fin64 (dqPair (sinAP a).1 (sinAP a).2 a) ∧
-      |val (dqPair (sinAP a).1 (sinAP a).2 a) - Real.sinc (val a)| ≤ ulp (Real.sinc (val a))) ∧
-    (2 ^ 400 ≤ val a → Fin64 (dqPair (sinAP a).1 (sinAP a).2 (a * d64 wScale) * d64 wScale) ∧
-      |val (dqPair (sinAP a).1 (sinAP a).2 (a * d64 wScale) * d64 wScale) - Real.sinc (val a)| ≤
+    (val a < 2 ^ 400 → Fin64 (dqPair (sinAPC a).1 (sinAPC a).2 a) ∧
+      |val (dqPair (sinAPC a).1 (sinAPC a).2 a) - Real.sinc (val a)| ≤ ulp (Real.sinc (val a))) ∧
+    (2 ^ 400 ≤ val a → Fin64 (dqPair (sinAPC a).1 (sinAPC a).2 (a * d64 wScale) * d64 wScale) ∧
+      |val (dqPair (sinAPC a).1 (sinAPC a).2 (a * d64 wScale) * d64 wScale) - Real.sinc (val a)| ≤
         ulp (Real.sinc (val a))) := by
   have a0 : 0 < val a := lt_of_lt_of_le (by positivity) h
-  obtain ⟨f1, f2, h1, h2, h3⟩ := sinAP_spec fa (le_trans (by norm_num) h)
+  obtain ⟨f1, f2, h1, h2, h3⟩ := sinAPC_spec fa (le_trans (by norm_num) h)
   replace h1 := h1.trans (mul_le_mul_of_nonneg_right (by norm_num : (41 : ℝ) / 2 ^ 64 ≤ 1 / 2 ^ 57)
     (abs_nonneg _))
   replace h2 := h2.trans (mul_le_mul_of_nonneg_right (by norm_num : (1 : ℝ) / 2 ^ 10 ≤ 1 / 2 ^ 9)
@@ -147,7 +154,7 @@ theorem arms {a : Binary64} (fa : Fin64 a) (h : 1 / 2 ^ 26 ≤ val a) :
       linarith only [hge, k4, k5]
     obtain ⟨f, z, ez, hz⟩ := dqPair_spec f1 f2 fd hS hS2 h1 h2 (by rw [vd]; exact dm)
       (by rw [vd]; exact dM.le)
-    set y := dqPair (sinAP a).1 (sinAP a).2 (a * d64 wScale)
+    set y := dqPair (sinAPC a).1 (sinAPC a).2 (a * d64 wScale)
     have eV : Real.sin (val a) / val a =
         Real.sin (val a) / val (a * d64 wScale) * 2 ^ (-640 : ℤ) := by
       rw [vd]; field_simp
@@ -188,7 +195,7 @@ theorem main_spec {x : Binary64} (hx : Fin64 x) (h : 1 / 2 ^ 26 ≤ |val x|) :
     rw [word64_abs_toNat, eC] at hc
     exact l2 (by rw [← eW]; exact word_ge hx (c := 0x58f0000000000000) (by norm_num) hc)
 
-/-- **`sinc` within an ulp** on every finite input, without FMA. -/
+/-- **`sinc` within an ulp** on every finite input. -/
 theorem sdFn_spec (name : String) : SincSpec64 (sdFn name).run 0 := by
   have eT : (0x3e50000000000000#64).toNat = 0x3e50000000000000 := rfl
   have eW : wordAbs 0x3e50000000000000 = 1 / 2 ^ 26 := by unfold wordAbs; norm_num

@@ -51,32 +51,47 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
     otherwise       round(sinpi(X)/(X·π)), X = x in binary64
 
 * Below `2^-16`, `|sincpi x - 1| ≤ (πx)²/5 < 2^-30`.
-* `sinpi(X)` is the body of the FMA-free `mathri_sinpi_p0` ([pi.md](pi.md)), called as a C function of its own,
+* `sinpi(X)` is the body of `mathri_sinpi_p0` ([pi.md](pi.md)), called as a C function of its own,
   exact at the integers. The denominator is within `2^-43` relatively, the quotient within `2^-40`, and the one
   rounding to binary32 gives one of the two neighbours (`Mathri.F64.rnd_p0`), subnormal results included.
 
-It has no FMA, so that both ladders run it.
+The FMA ladder takes that body with FMA, the FMA-free one that without.
 
 Outside round-to-nearest, `mathri_sincpif_p0` runs `mathri_sincpif_p0_any`: the sine in binary64 in the caller's mode, from the FMA-free kernel of `mathri_sinpif_p0`, divided by `πx` and rounded to nearest on its words, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Sincpi/F32/P0/Any.lean)).
 
 ## `mathri_sincpif_cr` and `mathri_sincpif_in`
 
-As for `sinhcf` ([sinhc.md](sinhc.md)), both run the binary64 `mathri_sincpi_p0` below on the exact binary64 `x` and
-round once (`Mathri/Special/Sincpi/F32/CR/Fn.lean`, `Mathri/Special/Sincpi/F32/IN/Fn.lean`): its result is within `2^-52`
-relatively, and `tools/tmd_sinhcf.c` has decided with MPFR, for each of the 310,378,496 binary32 `x` from `2^-14` up to
-below `2^23`, whether that rounds as `sin(πx)/(πx)` does. The axioms `Mathri.TMD.sincpif_tmd` and `sincpif_in_tmd`
-(`Mathri/Special/Sincpi/F32/CR/TMD.lean`) state the outcome, with the exceptions listed.
+With FMA they evaluate the sine by the row kernel of `mathri_sinpif_p0` and `_cr` ([pif.md](pif.md)) on `a = |x|`
+(`Mathri/Special/Sincpi/F32/CR/Row.lean`, `Mathri/Special/Sincpi/F32/IN/Row.lean`):
 
-* `_cr`: two inputs are listed, `|x| = 0x390d23e4` and `0x40419d08`, on which the program has been run in the kernel,
-  for both signs. On the second the binary64 value is exactly between two binary32 numbers, just above the function;
-  the program subtracts `2^-59` from it, on this word alone and without a branch. Below `2^-14` it returns `RN(1 - x²) = 1`; at a nonzero integer the binary64 value is a zero.
-* `_in`: three inputs are listed, which the program keeps as exceptions; `[1⁻, 1]` below `2^-14`, two zeros at the nonzero integers. The directed modes of `_cr` take their
-  results from its ends.
+    0 < a < 2^16      kf = a + 1.5·2^17, r = a - (kf - 1.5·2^17), j = bits(kf) mod 128    (binary32)
+                      round(ksin(j, r)/(a·π))                                             (binary64)
+    2^23 ≤ a ≤ ∞      +0: an integer, or the limit
+    otherwise         a cold call of the FMA-free program below
+
+The kernel is within `25·2^-54` of `sin(πa)` relatively, so the quotient is within `2^-49` of `sin(πx)/(πx)`
+(`Mathri.Special.Sincpi.F32.CR.quot_close`). `tools/tmd_sinhcf.c` has decided with MPFR, for each of the
+310,378,496 binary32 `x` from `2^-14` up to below `2^23`, whether every value that close rounds as
+`sin(πx)/(πx)` does. The axioms `Mathri.TMD.sincpif_tmd` and `sincpif_in_tmd`
+(`Mathri/Special/Sincpi/F32/CR/TMD.lean`) state the outcome, with the exceptions listed. Below `2^-14` the
+quotient of `_cr` rounds to 1, and at a nonzero integer it is `+0`; `_in` takes the cold call below `2^-14`.
+
+Without FMA both run the binary64 `mathri_sincpi_p0` below on the exact binary64 `x` and round once
+(`Mathri/Special/Sincpi/F32/CR/Fn.lean`, `Mathri/Special/Sincpi/F32/IN/Fn.lean`), as for `sinhcf`
+([sinhc.md](sinhc.md)): its result is within `2^-52` relatively, inside the margin of the same axioms.
+
+* `_cr`: the listed inputs have been run in the kernel. The FMA-free program subtracts `2^-59` from the binary64 value
+  on the word `0x40419d08` alone, without a branch: there the value is exactly between two binary32 numbers, just
+  above the function.
+* `_in`: the listed inputs are kept as exceptions; `[1⁻, 1]` below `2^-14`, two zeros at the nonzero integers. The
+  directed modes of `_cr` take their results from its ends.
 
 ## The binary64 program
 
-`mathri_sincpi_p0` (`Mathri/Special/Sincpi/F64/Fn.lean`) is within an ulp on every finite input, with no axiom and no FMA
-(`Mathri.Special.Sincpi.F64.pdFn_spec`). With `a = |x|`:
+`mathri_sincpi_p0` (`Mathri/Special/Sincpi/F64/Fn.lean`) is within an ulp on every finite input, with no axiom
+(`Mathri.Special.Sincpi.F64.pdFn_spec`). With FMA and without it, the program is the same but for the reduced argument,
+the pair kernel and the exact products (`Mathri.F64.FmaChoice`); the binary32 programs below that run it without FMA
+run the FMA-free one. With `a = |x|`:
 
     a < 2^-27       1
     a ≥ 2^52        +0, an integer
@@ -86,9 +101,10 @@ below `2^23`, whether that rounds as `sin(πx)/(πx)` does. The axioms `Mathri.T
                     h + l ≈ sin(Kπ/128 + rh + rl) = sin(πa)
                     ((h + l)·(1/π))/a, rounded once
 
-* The reduction and `t·π/128` as a pair are those of the FMA-free `mathri_sinpi_p0` (`Mathri.Pi.ppRed`,
-  `ppnDD`), the pair kernel that of the FMA-free `mathri_sin_cr` (`Mathri.NoFma.nfCRKP`), within `41·2^-64`
-  relatively off the integers.
+* The reduction is that of `mathri_sinpi_p0` (`Mathri.Pi.ppRed`). With FMA, `t·π/128` as a pair is that of
+  `mathri_sinpi_p0` (`Mathri.Pi.ppRH`, `ppRL`) and the pair kernel that of the first stage of `mathri_sin_cr`
+  (`Mathri.Sin.qkKer`); without, they are those of the FMA-free programs (`Mathri.Pi.ppnDD`, `Mathri.NoFma.nfCRKP`).
+  The pair is within `41·2^-64` relatively off the integers.
 * The product by `1/π`, itself a pair of binary64, keeps the pair within `2^-57` (`Mathri.Special.Sincpi.ipPair_spec`).
 * The quotient by `a` is that of `sinc` ([sinc.md](sinc.md), `Mathri.Special.Sinc.dqPair`): within `2^-55` relatively
   before its last addition rounds, half of what a result within an ulp allows.
