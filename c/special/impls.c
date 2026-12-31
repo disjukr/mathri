@@ -2164,27 +2164,27 @@ const mathri_impl mathri_special_impls[] = {
 #endif
 #endif
 #if MATHRI_FMA
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 1, 1, 0u, "Mathri.Special.Digamma.F64.P0.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 1, 1, 0u, "Mathri.Special.Digamma.F64.P0A.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0a},
 #else
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 1, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 1, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0A.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0a},
 #endif
 #if MATHRI_FMA
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 2, 1, 0u, "Mathri.Special.Digamma.F64.P0.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0_x2},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 2, 1, 0u, "Mathri.Special.Digamma.F64.P0A.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0a_x2},
 #else
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 2, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0_x2},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 2, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0A.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0a_x2},
 #endif
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 4, 1, 0u, "Mathri.Special.Digamma.F64.P0.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0_x4},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 4, 1, 0u, "Mathri.Special.Digamma.F64.P0A.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0a_x4},
 #else
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 4, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0_x4},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 4, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0A.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0a_x4},
 #endif
 #endif
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 8, 1, 0u, "Mathri.Special.Digamma.F64.P0.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0_x8},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 8, 1, 0u, "Mathri.Special.Digamma.F64.P0A.Gen.p0", 0, (mathri_fnptr)mathri_impl_digamma_p0a_x8},
 #else
-  {"mathri_digamma_p0", "digamma", 64, 0, 0.0, 8, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0_x8},
+  {"mathri_digamma_p0a", "digamma", 64, 0, 0.0, 8, 1, MATHRI_IMPL_NOFMA, "Mathri.Special.Digamma.F64.P0A.Gen.p0NoFma", 0, (mathri_fnptr)mathri_impl_digamma_p0a_x8},
 #endif
 #endif
 #if MATHRI_FMA
@@ -8774,58 +8774,58 @@ MATHRI_EXPORT32(digammaf, p19, digammaf_p0)
 MATHRI_EXPORT32(digammaf, p20, digammaf_p0)
 MATHRI_EXPORT32(digammaf, p21, digammaf_p0)
 MATHRI_EXPORT32(digammaf, p22, digammaf_p0)
-MATHRI_EXPORT64(digamma, p0, digamma_p0)
-MATHRI_EXPORT64(digamma, p1, digamma_p0)
-MATHRI_EXPORT64(digamma, p2, digamma_p0)
-MATHRI_EXPORT64(digamma, p3, digamma_p0)
-MATHRI_EXPORT64(digamma, p4, digamma_p0)
-MATHRI_EXPORT64(digamma, p5, digamma_p0)
-MATHRI_EXPORT64(digamma, p6, digamma_p0)
-MATHRI_EXPORT64(digamma, p7, digamma_p0)
-MATHRI_EXPORT64(digamma, p8, digamma_p0)
-MATHRI_EXPORT64(digamma, p9, digamma_p0)
-MATHRI_EXPORT64(digamma, p10, digamma_p0)
-MATHRI_EXPORT64(digamma, p11, digamma_p0)
-MATHRI_EXPORT64(digamma, p12, digamma_p0)
-MATHRI_EXPORT64(digamma, p13, digamma_p0)
-MATHRI_EXPORT64(digamma, p14, digamma_p0)
-MATHRI_EXPORT64(digamma, p15, digamma_p0)
-MATHRI_EXPORT64(digamma, p16, digamma_p0)
-MATHRI_EXPORT64(digamma, p17, digamma_p0)
-MATHRI_EXPORT64(digamma, p18, digamma_p0)
-MATHRI_EXPORT64(digamma, p19, digamma_p0)
-MATHRI_EXPORT64(digamma, p20, digamma_p0)
-MATHRI_EXPORT64(digamma, p21, digamma_p0)
-MATHRI_EXPORT64(digamma, p22, digamma_p0)
-MATHRI_EXPORT64(digamma, p23, digamma_p0)
-MATHRI_EXPORT64(digamma, p24, digamma_p0)
-MATHRI_EXPORT64(digamma, p25, digamma_p0)
-MATHRI_EXPORT64(digamma, p26, digamma_p0)
-MATHRI_EXPORT64(digamma, p27, digamma_p0)
-MATHRI_EXPORT64(digamma, p28, digamma_p0)
-MATHRI_EXPORT64(digamma, p29, digamma_p0)
-MATHRI_EXPORT64(digamma, p30, digamma_p0)
-MATHRI_EXPORT64(digamma, p31, digamma_p0)
-MATHRI_EXPORT64(digamma, p32, digamma_p0)
-MATHRI_EXPORT64(digamma, p33, digamma_p0)
-MATHRI_EXPORT64(digamma, p34, digamma_p0)
-MATHRI_EXPORT64(digamma, p35, digamma_p0)
-MATHRI_EXPORT64(digamma, p36, digamma_p0)
-MATHRI_EXPORT64(digamma, p37, digamma_p0)
-MATHRI_EXPORT64(digamma, p38, digamma_p0)
-MATHRI_EXPORT64(digamma, p39, digamma_p0)
-MATHRI_EXPORT64(digamma, p40, digamma_p0)
-MATHRI_EXPORT64(digamma, p41, digamma_p0)
-MATHRI_EXPORT64(digamma, p42, digamma_p0)
-MATHRI_EXPORT64(digamma, p43, digamma_p0)
-MATHRI_EXPORT64(digamma, p44, digamma_p0)
-MATHRI_EXPORT64(digamma, p45, digamma_p0)
-MATHRI_EXPORT64(digamma, p46, digamma_p0)
-MATHRI_EXPORT64(digamma, p47, digamma_p0)
-MATHRI_EXPORT64(digamma, p48, digamma_p0)
-MATHRI_EXPORT64(digamma, p49, digamma_p0)
-MATHRI_EXPORT64(digamma, p50, digamma_p0)
-MATHRI_EXPORT64(digamma, p51, digamma_p0)
+MATHRI_EXPORT64(digamma, p0a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p1a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p2a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p3a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p4a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p5a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p6a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p7a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p8a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p9a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p10a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p11a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p12a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p13a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p14a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p15a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p16a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p17a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p18a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p19a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p20a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p21a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p22a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p23a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p24a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p25a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p26a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p27a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p28a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p29a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p30a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p31a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p32a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p33a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p34a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p35a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p36a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p37a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p38a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p39a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p40a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p41a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p42a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p43a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p44a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p45a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p46a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p47a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p48a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p49a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p50a, digamma_p0a)
+MATHRI_EXPORT64(digamma, p51a, digamma_p0a)
 MATHRI_EXPORT32(dilogf, p0, dilogf_p0)
 MATHRI_EXPORT32(dilogf, p1, dilogf_p0)
 MATHRI_EXPORT32(dilogf, p2, dilogf_p0)

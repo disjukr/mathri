@@ -38,7 +38,7 @@ mathri_dawson_p4 4 any
 mathri_sind_p0 0 any
 mathri_cosd_p0 0 any
 mathri_tand_p0 0 any
-mathri_digamma_p0 0 any
+mathri_digamma_p0a 0 any
 mathri_dilog_p0 0 any
 mathri_entr_p2 2 any
 mathri_entr_p0 0 any

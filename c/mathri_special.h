@@ -1572,16 +1572,67 @@ MATHRI_GRID64P(MATHRI_DECL64, tand)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, digammaf)
 
-/* digamma: for every finite binary64 x > 0, mathri_digamma_pN(x) is within 2^N ulp of digamma(x) = Gamma'(x)/Gamma(x);
+/* digamma: for every finite binary64 x > 0, mathri_digamma_pNa(x) is within 2^N ulp of digamma(x) = Gamma'(x)/Gamma(x);
    for every other finite x but 0 and the negative integers, within 2^N ulp or within 2^(N-53), whichever is
    larger (next to the zeros between the poles an ulp is smaller than 2^-53); +-inf only where digamma(x)
    reaches beyond the largest finite value; +-0 give -+inf, +inf gives +inf, the negative integers, -inf and
    NaN give NaN.
-   mathri_digamma_p0..p51 run mathri_digamma_p0 (Lean: Mathri.Special.Digamma.F64.P0.Gen.p0).
-   Without hardware FMA: mathri_digamma_p0..p51 run mathri_digamma_p0 (Lean: Mathri.Special.Digamma.F64.P0.Gen.p0NoFma).
+   mathri_digamma_p0a..p51a run mathri_digamma_p0a (Lean: Mathri.Special.Digamma.F64.P0A.Gen.p0).
+   Without hardware FMA: mathri_digamma_p0a..p51a run mathri_digamma_p0a (Lean: Mathri.Special.Digamma.F64.P0A.Gen.p0NoFma).
    No mathri_digamma_cr: digamma has infinitely many zeros, and no relative bound is proved next to those at negative x
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
-MATHRI_GRID64P(MATHRI_DECL64, digamma)
+MATHRI_DECL64(digamma, p0a)
+MATHRI_DECL64(digamma, p1a)
+MATHRI_DECL64(digamma, p2a)
+MATHRI_DECL64(digamma, p3a)
+MATHRI_DECL64(digamma, p4a)
+MATHRI_DECL64(digamma, p5a)
+MATHRI_DECL64(digamma, p6a)
+MATHRI_DECL64(digamma, p7a)
+MATHRI_DECL64(digamma, p8a)
+MATHRI_DECL64(digamma, p9a)
+MATHRI_DECL64(digamma, p10a)
+MATHRI_DECL64(digamma, p11a)
+MATHRI_DECL64(digamma, p12a)
+MATHRI_DECL64(digamma, p13a)
+MATHRI_DECL64(digamma, p14a)
+MATHRI_DECL64(digamma, p15a)
+MATHRI_DECL64(digamma, p16a)
+MATHRI_DECL64(digamma, p17a)
+MATHRI_DECL64(digamma, p18a)
+MATHRI_DECL64(digamma, p19a)
+MATHRI_DECL64(digamma, p20a)
+MATHRI_DECL64(digamma, p21a)
+MATHRI_DECL64(digamma, p22a)
+MATHRI_DECL64(digamma, p23a)
+MATHRI_DECL64(digamma, p24a)
+MATHRI_DECL64(digamma, p25a)
+MATHRI_DECL64(digamma, p26a)
+MATHRI_DECL64(digamma, p27a)
+MATHRI_DECL64(digamma, p28a)
+MATHRI_DECL64(digamma, p29a)
+MATHRI_DECL64(digamma, p30a)
+MATHRI_DECL64(digamma, p31a)
+MATHRI_DECL64(digamma, p32a)
+MATHRI_DECL64(digamma, p33a)
+MATHRI_DECL64(digamma, p34a)
+MATHRI_DECL64(digamma, p35a)
+MATHRI_DECL64(digamma, p36a)
+MATHRI_DECL64(digamma, p37a)
+MATHRI_DECL64(digamma, p38a)
+MATHRI_DECL64(digamma, p39a)
+MATHRI_DECL64(digamma, p40a)
+MATHRI_DECL64(digamma, p41a)
+MATHRI_DECL64(digamma, p42a)
+MATHRI_DECL64(digamma, p43a)
+MATHRI_DECL64(digamma, p44a)
+MATHRI_DECL64(digamma, p45a)
+MATHRI_DECL64(digamma, p46a)
+MATHRI_DECL64(digamma, p47a)
+MATHRI_DECL64(digamma, p48a)
+MATHRI_DECL64(digamma, p49a)
+MATHRI_DECL64(digamma, p50a)
+MATHRI_DECL64(digamma, p51a)
 
 /* dilogf: for every finite binary32 x, mathri_dilogf_pN(x) is finite and within 2^N ulp of
    Re Li2(x), minus the integral of log|1 - t| / t from 0 to x (the sum of x^k / k^2 for
@@ -7455,15 +7506,15 @@ mathri_f32x8 mathri_impl_digammaf_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_digammaf_p0_x16(mathri_f32x16 x);
 #endif
-double mathri_impl_digamma_p0(double x);
+double mathri_impl_digamma_p0a(double x);
 #ifdef MATHRI_VEC128
-mathri_f64x2 mathri_impl_digamma_p0_x2(mathri_f64x2 x);
+mathri_f64x2 mathri_impl_digamma_p0a_x2(mathri_f64x2 x);
 #endif
 #ifdef MATHRI_VEC256
-mathri_f64x4 mathri_impl_digamma_p0_x4(mathri_f64x4 x);
+mathri_f64x4 mathri_impl_digamma_p0a_x4(mathri_f64x4 x);
 #endif
 #ifdef MATHRI_VEC512
-mathri_f64x8 mathri_impl_digamma_p0_x8(mathri_f64x8 x);
+mathri_f64x8 mathri_impl_digamma_p0a_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_dilogf_p0(float x);
 #ifdef MATHRI_VEC128
