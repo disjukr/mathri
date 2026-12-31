@@ -326,6 +326,13 @@ With at most one other lane (two at width 8) those lanes run the scalar directed
 Denser vectors use the usual SPMD program. The equalities and cutoffs are checked in
 [SmallArc.lean](../Mathri/Registry/SmallArc.lean).
 
+With FMA on M4, the SPMD entries of `asin` and `acos` at p = 2, 10 and 26 can skip the
+switch to round-to-nearest when every lane already has a known result. For `asin`
+the input word is copied when `|x| < 2^-26`, including the sign of zero. For `acos`
+the rounded π/2 word is copied when `|x| < 2^-55`. The same file checks both
+identities against the round-to-nearest programs. A vector outside these limits
+still takes the usual rounding-mode guard.
+
 With FMA, the three functions first run another program in the caller's mode ([`Mathri/Atan/F64/AnyMode/`](../Mathri/Atan/F64/AnyMode/), [why](../DEVELOPING.md#no-change-of-mode-in-the-directed-modes)): `atan` for `|x| < 2^400`, `asin` and `acos` for `|x| < 1`. One kernel, `amK`, gives `arctan(qh + ql)` as `h + l` within 2<sup>-63</sup> of it in every mode (`amK_spec`), from the table and polynomials of `cr`; `atan` calls it on `|x|`, or on `1/|x|` from 255 on, and `asin` and `acos` on `|x|/√(1 - x²)` or its inverse, a quotient of double-doubles. The `pN` return the faithful sum. `cr` returns the rounded one if the rounding test decides, which fails on about 0.3% of the inputs. What follows is about those and the other `|x|`.
 
 Without FMA, outside round-to-nearest, they run in the caller's mode on every finite input ([`Mathri/Atan/F64/AnyMode/NoFma/`](../Mathri/Atan/F64/AnyMode/NoFma/)): `h + l` within 2<sup>-63</sup> + 2<sup>-79</sup> of `atan x`, and within 11·2<sup>-66</sup> of `asin x` or `acos x`. The `pN` of `atan` return it faithfully rounded; those of `asin` and `acos` run the FMA-free programs on `x·S(x²)` below 0.998, faithful or, for the loose ones, within 2<sup>18</sup> (`asin_p18`, `p26`) and 2<sup>19</sup> ulp (`acos_p19`, `p26`). `cr` first tries its rounding test on `h + l`, and `_in` takes its ends from it.

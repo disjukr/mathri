@@ -1207,6 +1207,26 @@ def withAlt64 (p : Prog) : Except String Prog := do
       throw s!"{p.name}: in Registry.altModes64NoFma, but the same program in both ladders"
   return q
 
+/-- A vector of small words can finish before switching the rounding mode.
+Only the ordinary FMA vector program with the certified scalar body is eligible. -/
+def withSmallRn64 (p : Prog) : Except String Prog := do
+  let some a := reg.smallRn64.find? (fun a => a.F.progs.name a.impl.fn == p.name) | return p
+  if a.impl.theorem_ != p.theorem_ || a.impl.acc != p.acc || p.vtheorem.isSome || !p.fma then
+    throw s!"{p.name}: expected the certified FMA round-to-nearest program"
+  let vcode (L : Nat) : Code := fun fs => do
+    let (v, fs') ← p.vcode L fs
+    let f := s!"{implName p.name}_x{L}"
+    let guard := s!"  MATHRI_RM_ENTRY({f}, x);"
+    unless (v.defn.splitOn guard).length == 2 do
+      throw s!"{p.name}: expected one round-to-nearest guard at width {L}"
+    let hex (w : BitVec 64) := s!"UINT64_C(0x{String.ofList (Nat.toDigits 16 w.toNat)})"
+    let val := match a.word with
+      | none => "x"
+      | some w => s!"mv_out_f64x{L}((mv_f64x{L})MV_K_f64x{L}(mathri_double({hex w})))"
+    let line := s!"  MATHRI_RM_SMALL64({f}, {L}, {hex a.cut}, x, {val});"
+    return ({ v with defn := v.defn.replace guard line }, fs')
+  return { p with vcode }
+
 /-- Entries of `Mathri.AltDir64` and `Mathri.TryDir`, `name` the family. -/
 def altDirRefsOf (ds : List AltDir64) (ts : List TryDir) (name : String) : List Alt64Ref :=
   let n := anyName name
@@ -2046,7 +2066,7 @@ def check : IO (Option Checked) := do
       | .ok es => pure es
       | .error e => fail e; pure []
     for (work, nwork, m?, n?) in entries do
-      match (progOf φ.F work nwork m? n?).map ({ · with unit := φ.unit }) >>= (withDir · d) >>= withAltDir64 >>= withFirst64 >>= withCR >>= withAny >>= withAlt >>= withAlt64 with
+      match (progOf φ.F work nwork m? n?).map ({ · with unit := φ.unit }) >>= (withDir · d) >>= withAltDir64 >>= withFirst64 >>= withCR >>= withAny >>= withAlt >>= withAlt64 >>= withSmallRn64 with
       | .ok p =>
         -- the processors with a public name that runs it
         let runs (l : List (Registry.Rung φ.F)) := (φ.progsOf l).any fun r =>

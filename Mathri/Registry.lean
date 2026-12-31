@@ -5589,6 +5589,7 @@ def library : Entries where
   altDirs64NoFma := Registry.AnyNoFma.dirs
   sparseModes64NoFma := Registry.SmallArc.modes
   sparseDirs64NoFma := Registry.SmallArc.dirs
+  smallRn64 := Registry.SmallArc.smallRn
   altInsNoFma := Registry.AnyNoFma.ins ++ [Atan.F32.IN.AnyCr.asinf_in, Atan.F32.IN.AnyCr.acosf_in]
   tryInsNoFma := Registry.AnyNoFma.tryIns
   tryInsNoFmaF := Registry.AnyNoFma.tryInsF

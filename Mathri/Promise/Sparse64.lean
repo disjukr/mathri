@@ -45,4 +45,16 @@ structure SparseDir64 where
   small : Sparse64
   valid : small.Valid entry.alt entry.lo entry.bound
 
+/-- A round-to-nearest entry that only copies a word on small arguments.
+`none` copies the input, including its sign bit. -/
+structure SmallRn64 where
+  F : Family IR.Fn1D
+  impl : Impl F
+  cut : BitVec 64
+  word : Option (BitVec 64)
+  same : ∀ x, alt64Cond cut x → impl.fn.run x =
+    match word with
+    | none => x
+    | some c => ExecFloat.Binary.ofNatBits c.toNat
+
 end Mathri

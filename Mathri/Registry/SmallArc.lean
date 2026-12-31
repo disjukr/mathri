@@ -1,5 +1,5 @@
 /-
-FMA-free acos and acospi. In a vector with only a few ordinary inputs, use
+Small arguments of asin, acos and acospi. In a vector with only a few ordinary inputs, use
 the scalar fast path for those and the exact same arithmetic for small arguments.
 -/
 module
@@ -9,6 +9,9 @@ public import Mathri.Atan.F64.AnyMode.NoFma.Pn.Inst
 public import Mathri.Atan.F64.AnyMode.NoFma.ArcInst
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Pn.Inst
 public import Mathri.Atanpi.F64.AnyMode.NoFma.Inst
+public import Mathri.Atan.F64.P2.Inst
+public import Mathri.Atan.F64.P10.Inst
+public import Mathri.Atan.F64.P26.Inst
 
 @[expose] public section
 
@@ -88,5 +91,35 @@ def dirs : List SparseDir64 := [
     ⟨rfl, by decide, acosCrEq "mathri_acos_cr_any_nf"⟩⟩,
   ⟨Atanpi.F64.AnyMode.NoFma.Inst.acospiDir, acospiShort [2, 4, 8],
     ⟨rfl, by decide, acospiCrEq "mathri_acospi_cr_any_nf"⟩⟩]
+
+/-- When every lane is small, the FMA round-to-nearest entries need no floating-point
+arithmetic and can return in the caller's mode. -/
+theorem asinRnEq {name pname : String} {pB : Exp [.f64] .f64} {pe : Binary64 → Binary64}
+    (hp : ∀ (pool : Nat → Binary32) w, pB.evalP pool (.cons w .nil) = pe w)
+    (x : Binary64) (hx : alt64Cond 0x3e50000000000000#64 x) :
+    (pnAsinIR name pname pB).eval (.cons x .nil) = x := by
+  change (absW x).toNat < 0x3e50000000000000 at hx
+  rw [pnAsinIR_eval hp, pnAsinF, pnAsinFG, asinGF, ite_eq_left (hx.trans (by decide)), ite_eq_left hx]
+
+theorem acosRnEq {name pname : String} {pB : Exp [.f64] .f64} {pe : Binary64 → Binary64}
+    (hp : ∀ (pool : Nat → Binary32) w, pB.evalP pool (.cons w .nil) = pe w)
+    (x : Binary64) (hx : alt64Cond 0x3c80000000000000#64 x) :
+    (pnAcosIR name pname pB).eval (.cons x .nil) = d64 wPI2h := by
+  change (absW x).toNat < 0x3c80000000000000 at hx
+  rw [pnAcosIR_eval hp, pnAcosF, pnAcosFG, acosGF, ite_eq_left (hx.trans (by decide)), ite_eq_left hx]
+
+def smallRn : List SmallRn64 := [
+  ⟨Atan.asin, Atan.ofAsin Atan.F64.P2.Inst.asin_p2, 0x3e50000000000000#64, none,
+    asinRnEq (name := "asin_p2_tail") (pname := "asin_p2_poly") Atan.F64.P2.AsinPoly.peB_eval⟩,
+  ⟨Atan.asin, Atan.ofAsin Atan.F64.P10.Inst.asin_p10, 0x3e50000000000000#64, none,
+    asinRnEq (name := "asin_p10_tail") (pname := "asin_p10_poly") Atan.F64.P10.AsinPoly.peB_eval⟩,
+  ⟨Atan.asin, Atan.ofAsin Atan.F64.P26.Inst.asin_p26, 0x3e50000000000000#64, none,
+    asinRnEq (name := "asin_p26_tail") (pname := "asin_p26_poly") Atan.F64.P26.AsinPoly.peB_eval⟩,
+  ⟨Atan.acos, Atan.ofAcos Atan.F64.P2.Inst.acos_p2, 0x3c80000000000000#64, some 0x3ff921fb54442d18#64,
+    acosRnEq (name := "acos_p2_tail") (pname := "asin_p2_poly") Atan.F64.P2.AsinPoly.peB_eval⟩,
+  ⟨Atan.acos, Atan.ofAcos Atan.F64.P10.Inst.acos_p10, 0x3c80000000000000#64, some 0x3ff921fb54442d18#64,
+    acosRnEq (name := "acos_p10_tail") (pname := "asin_p10_poly") Atan.F64.P10.AsinPoly.peB_eval⟩,
+  ⟨Atan.acos, Atan.ofAcos Atan.F64.P26.Inst.acos_p26, 0x3c80000000000000#64, some 0x3ff921fb54442d18#64,
+    acosRnEq (name := "acos_p26_tail") (pname := "asin_p26_poly") Atan.F64.P26.AsinPoly.peB_eval⟩]
 
 end Mathri.Registry.SmallArc
