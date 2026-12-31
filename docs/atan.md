@@ -319,7 +319,7 @@ The axioms (`Mathri.TMD.atan_in_tmd`, `asin_in_tmd`, `acos_in_tmd` in [`Mathri/A
 
 ## Directed rounding modes
 
-On M4 without FMA, `acos_cr` at 2, 4 and 8 lanes and `acos_p0` and `acos_p2` at 4 and 8 lanes
+On M4 without FMA, `acos_cr` at 2, 4 and 8 lanes and `acos_p0`, `acos_p2` and `acos_p26` at 4 and 8 lanes
 check for sparse vectors in the three directed modes. For `|x| < 2^-55` the answer is
 `hi + (lo - x)`, with the same split of π/2 and order of rounding as in the scalar fast path.
 With at most one other lane (two at width 8) those lanes run the scalar directed program.

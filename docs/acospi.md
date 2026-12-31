@@ -92,7 +92,7 @@ The proof is `Mathri.Atanpi.acospi64CRF_spec` (`Mathri/Atanpi/F64/CR/AcosSpec.le
 
 ## Directed rounding modes
 
-On M4 without FMA, `acospi_cr` at 2, 4 and 8 lanes and `acospi_p0` and `acospi_p3` at 4 and 8
+On M4 without FMA, `acospi_cr` at 2, 4 and 8 lanes and `acospi_p0`, `acospi_p3` and `acospi_p27` at 4 and 8
 lanes use the [sparse vector test of acos](atan.md#directed-rounding-modes) in the three
 directed modes. Here the short computation is `0.5 - x` for `|x| < 2^-54`. It gives the same
 result as the scalar directed program, including at either zero.

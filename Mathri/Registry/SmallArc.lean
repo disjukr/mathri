@@ -62,6 +62,22 @@ theorem acospiEq (name : String) (m : Mode) (x : Binary64) (hx : alt64Cond 0x3c9
   rw [ite_eq_left hh]
   exact near m x hx
 
+theorem acosLoEq (name : String) (m : Mode) (x : Binary64) (hx : alt64Cond 0x3c80000000000000#64 x) :
+    (Atan.F64.AnyMode.NoFma.Pn.acosLoFn name).runM m x = (acosShort []).expr.eval m x := by
+  rw [Atan.F64.AnyMode.NoFma.Pn.acosLoFn_runM, below wLoC wHiS hx (by decide)]
+  unfold alt64Cond at hx
+  rw [wLoC, ite_eq_left hx]
+  rfl
+
+theorem acospiLoEq (name : String) (m : Mode) (x : Binary64) (hx : alt64Cond 0x3c90000000000000#64 x) :
+    (Atanpi.F64.AnyMode.NoFma.Pn.acospiLoFn name).runM m x = (acospiShort []).expr.eval m x := by
+  have hh : alt64Cond Atanpi.F64.AnyMode.NoFma.Pn.wLoCP x :=
+    Nat.lt_of_lt_of_le hx (by decide : (0x3c90000000000000#64).toNat ≤ Atanpi.F64.AnyMode.NoFma.Pn.wLoCP.toNat)
+  rw [Atanpi.F64.AnyMode.NoFma.Pn.acospiLoFn_runM, below _ wHiS hh (by decide)]
+  unfold alt64Cond at hh
+  rw [ite_eq_left hh]
+  exact near m x hx
+
 theorem acosCrEq (name : String) (m : Mode) (x : Binary64) (hx : alt64Cond 0x3c80000000000000#64 x) :
     (anfAcosCRFn name).runM m x = (acosShort []).expr.eval m x := by
   change (bits64 x &&& 0x7fffffffffffffff#64).toNat < (0x3c80000000000000#64).toNat at hx
@@ -84,7 +100,11 @@ def modes : List SparseMode64 := [
   ⟨Atanpi.F64.AnyMode.NoFma.Pn.acospi_p0, acospiShort [4, 8],
     ⟨rfl, by decide, acospiEq "mathri_acospi_p0_any_nf"⟩⟩,
   ⟨Atanpi.F64.AnyMode.NoFma.Pn.acospi_p3, acospiShort [4, 8],
-    ⟨rfl, by decide, acospiEq "mathri_acospi_p3_any_nf"⟩⟩]
+    ⟨rfl, by decide, acospiEq "mathri_acospi_p3_any_nf"⟩⟩,
+  ⟨Atan.F64.AnyMode.NoFma.Pn.acos_p26, acosShort [4, 8],
+    ⟨rfl, by decide, acosLoEq "mathri_acos_p26_any_nf"⟩⟩,
+  ⟨Atanpi.F64.AnyMode.NoFma.Pn.acospi_p27, acospiShort [4, 8],
+    ⟨rfl, by decide, acospiLoEq "mathri_acospi_p27_any_nf"⟩⟩]
 
 def dirs : List SparseDir64 := [
   ⟨Atan.F64.AnyMode.NoFma.ArcInst.acosDir, acosShort [2, 4, 8],
