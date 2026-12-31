@@ -1123,9 +1123,14 @@ def alt64Code (n : String) (a : Alt64Ref) (L : Option Nat) (c : Code) (use : Use
             let some s := a.sparse | return plain
             unless s.lanes.contains w do return plain
             let x := "x[mathri_i]"
+            -- Even lanes about to be replaced execute the subtraction. Keep them below
+            -- 2 in magnitude so a negative DBL_MAX cannot overflow in round-up.
+            let arg := if s.cut.toNat ≤ 0x4000000000000000 then
+                s!"mathri_double(mathri_bits64({x}) & UINT64_C(0xbfffffffffffffff))"
+              else x
             let val := match s.expr with
-              | .sub c => s!"mathri_double({hex c}) - {x}"
-              | .addSub h l => s!"mathri_double({hex h}) + (mathri_double({hex l}) - {x})"
+              | .sub c => s!"mathri_double({hex c}) - {arg}"
+              | .addSub h l => s!"mathri_double({hex h}) + (mathri_double({hex l}) - {arg})"
             let other := match a.dom with
               | .below b => s!"MATHRI_RM_ALT64_IN({x}, {hex b}) ? {implName a.altName}({x}) : {f}__rn({x})"
               | _ => s!"{f}__try({x})"
