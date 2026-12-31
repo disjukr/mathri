@@ -12,6 +12,7 @@ public import Mathri.Log2.F64.Data
 import Mathri.Special.BesselN.F64.TurnSpec
 import Mathri.Special.BesselN.F64.SmallOk
 import Mathri.Special.BesselN.F32.Spec
+import Mathri.Special.CloseCond
 import Mathri.Special.BesselJ.F64.P0.Inst
 import Mathri.Special.BesselJ.F64.IRKit
 import Mathri.Special.BesselJ.F32.FarSpec
@@ -135,22 +136,6 @@ private theorem mid_ok {b y : Bool} (P : Parts b y) {Γ : List Ty} {ρ : Env Γ}
 
 /-! ## The orders 0 and 1 -/
 
-private theorem of_close {z : Binary64} {F D : ℝ} (h : Close64 z F 0) (D0 : 0 ≤ D) : F64.CondClose z F D 0 := by
-  rcases h with ⟨a, b⟩ | ⟨a, b⟩
-  · exact .of_ulp a b D0
-  · have k : (0 : ℝ) ≤ 2 ^ (0 : ℤ) * (2 ^ (-53 : ℤ) * D) := by positivity
-    rw [max64_def] at b
-    unfold infOf64 at a
-    unfold F64.CondClose
-    rw [mul_add]
-    split_ifs at a with c
-    · refine .inr (.inr ⟨a, ?_⟩)
-      rw [abs_of_neg c] at b
-      linarith only [b, k]
-    · refine .inr (.inl ⟨a, ?_⟩)
-      rw [abs_of_nonneg (not_lt.1 c)] at b
-      linarith only [b, k]
-
 private theorem ord_ok (b y : Bool) {Γ : List Ty} {ρ : Env Γ} {ex : Exp Γ .f64} {a : Binary64} (hx : ex.evalP rw32 ρ = a) (fa : Fin64 a) (a0 : 0 < val a) :
     Ok ((ordE b y Log2.F64.Data.W 0 ex).evalP rw32 ρ) y 0 (val a) ∧ Ok ((ordE b y Log2.F64.Data.W 1 ex).evalP rw32 ρ) y 1 (val a) := by
   subst hx
@@ -162,7 +147,7 @@ private theorem ord_ok (b y : Bool) {Γ : List Ty} {ρ : Env Γ} {ex : Exp Γ .f
     exact ⟨.of_ulp h0.1 h0.2 (abs_nonneg _), .of_ulp h1.1 h1.2 (abs_nonneg _)⟩
   | true =>
     rw [(ordY b ρ ex).1, (ordY b ρ ex).2]
-    exact ⟨of_close ((P0.Inst.y0_sound b "").1 _ fa a0) (abs_nonneg _), of_close ((P0.Inst.y1_sound b "").1 _ fa a0) (abs_nonneg _)⟩
+    exact ⟨((P0.Inst.y0_sound b "").1 _ fa a0).cond (abs_nonneg _), ((P0.Inst.y1_sound b "").1 _ fa a0).cond (abs_nonneg _)⟩
 
 /-- **Every order `N ≤ 2^31`.** -/
 theorem all_ok {b y : Bool} (P : Parts b y) {Γ : List Ty} {ρ : Env Γ} {N : BitVec 32} (nt : N.toNat ≤ 2 ^ 31) {a : Binary64} (fa : Fin64 a) (a0 : 0 < val a) :

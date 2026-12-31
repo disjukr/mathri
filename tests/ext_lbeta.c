@@ -18,7 +18,7 @@ static void ref(mpfr_t y, const mpfr_t a, const mpfr_t b) {
 
 static double worst[2], worst_a[2], worst_b[2];
 
-/* An ulp or a fixed error, 2^-53 in binary64 and 2^-51 in binary32, whichever is larger. */
+/* An ulp or a fixed error, 2^-53 in binary64 and 2^-51 in binary32, whichever is larger: the stronger bound of docs/lbeta.md. */
 static void one(int bits, int p, double a, double b) {
   const char *name = bits == 32 ? "lbetaf" : "lbeta";
   mpfr_t x, y, v, d;
@@ -29,8 +29,8 @@ static void one(int bits, int p, double a, double b) {
   volatile double va = a, vb = b;
   for (int m = 0; m < 4; m++) {
     fesetround(ext_modes[m]);
-    volatile double r = bits == 32 ? (double)(p ? mathri_lbetaf_p1((float)va, (float)vb) : mathri_lbetaf_p0((float)va, (float)vb))
-                                   : p ? mathri_lbeta_p1(va, vb) : mathri_lbeta_p0(va, vb);
+    volatile double r = bits == 32 ? (double)(p ? mathri_lbetaf_p1k((float)va, (float)vb) : mathri_lbetaf_p0k((float)va, (float)vb))
+                                   : p ? mathri_lbeta_p1k(va, vb) : mathri_lbeta_p0k(va, vb);
     fesetround(FE_TONEAREST);
     if (!isfinite(ext_round(bits, v, MPFR_RNDN))) { ext_one(name, bits, p, m, a, b, r, v); continue; }
     ext_n++;
@@ -58,7 +58,7 @@ static void zero(double a) {
   int64_t lo = ext_ord(64, 0x1p-1000), hi = ext_ord(64, 0x1p1000);
   while (hi - lo > 1) {
     int64_t c = lo + (hi - lo) / 2;
-    if (mathri_lbeta_p0(a, ext_unord(64, c)) > 0) lo = c; else hi = c;
+    if (mathri_lbeta_p0k(a, ext_unord(64, c)) > 0) lo = c; else hi = c;
   }
   for (int64_t k = lo - 3; k <= lo + 4; k++) one(64, 0, a, ext_unord(64, k));
   for (int s = 8; s < 48; s += 10) { one(64, 0, a, ext_unord(64, lo + ((int64_t)1 << s))); one(64, 0, ext_unord(64, lo - ((int64_t)1 << s)), a); }
@@ -116,22 +116,22 @@ int main(void) {
   for (long i = 0; i < 500; i++) zero(ext_input(64, i, 16, 0x1p100));
   for (long i = 0; i < 500; i++) { one(64, 1, ext_input(64, i, 0.1, 9), 1.5); one(32, 1, ext_input(32, i, 0.1, 9), 1.5); }
   for (int k = 0; k < 2; k++)
-    printf("%s in RN: worst %.4f (ulp or 2^-%d) at (%a, %a)\n", k ? "lbeta_p0" : "lbetaf_p0", worst[k], k ? 53 : 51, worst_a[k], worst_b[k]);
-#define T(a, b, w) EXT_BITS(mathri_lbeta_p0(a, b), w); EXT_BITS(mathri_lbeta_p0(b, a), w)
+    printf("%s in RN: worst %.4f (ulp or 2^-%d) at (%a, %a)\n", k ? "lbeta_p0k" : "lbetaf_p0k", worst[k], k ? 53 : 51, worst_a[k], worst_b[k]);
+#define T(a, b, w) EXT_BITS(mathri_lbeta_p0k(a, b), w); EXT_BITS(mathri_lbeta_p0k(b, a), w)
   T(0.0, 0.0, inf); T(-0.0, 0.0, inf); T(-0.0, sub, inf); T(top, -0.0, inf); T(1.0, 0.0, inf);
   T(inf, 0.0, NAN); T(-0.0, inf, NAN);
   T(inf, inf, -inf); T(inf, sub, -inf); T(top, inf, -inf); T(top, top, -inf);
   T(-1.5, 2.0, NAN); T(2.0, -sub, NAN); T(-inf, 2.0, NAN); T(inf, -inf, NAN); T(0.0, -1.0, NAN); T(-top, inf, NAN);
   T(NAN, 1.0, NAN); T(inf, NAN, NAN); T(0.0, NAN, NAN); T(NAN, -1.0, NAN);
 #undef T
-#define T(a, b, w) EXT_BITS(mathri_lbetaf_p0(a, b), w); EXT_BITS(mathri_lbetaf_p0(b, a), w)
+#define T(a, b, w) EXT_BITS(mathri_lbetaf_p0k(a, b), w); EXT_BITS(mathri_lbetaf_p0k(b, a), w)
   T(0.0f, 0.0f, inf); T(-0.0f, 0.0f, inf); T(-0.0f, subf, inf); T(topf, -0.0f, inf);
   T(INFINITY, 0.0f, NAN); T(-0.0f, INFINITY, NAN);
   T(INFINITY, INFINITY, -inf); T(INFINITY, subf, -inf); T(topf, INFINITY, -inf); T(topf, topf, -inf);
   T(-1.5f, 2.0f, NAN); T(-INFINITY, 2.0f, NAN); T(INFINITY, -INFINITY, NAN); T(0.0f, -1.0f, NAN); T(NAN, 1.0f, NAN); T(INFINITY, NAN, NAN);
-  EXTSAME2_64(mathri_lbeta_p0, 0x1p-1074, 0x1.fffffffffffffp1023, 0x1p-1074, 0x1.fffffffffffffp1023, 100000);
-  EXTSAME2_64(mathri_lbeta_p0, -1, 40, 0x1p-20, 40, 100000);
-  EXTSAME2_32(mathri_lbetaf_p0, 0x1p-149, 0x1.fffffep127, 0x1p-149, 0x1.fffffep127, 100000);
-  EXTSAME2_32(mathri_lbetaf_p0, -1, 40, 0x1p-20, 40, 100000);
+  EXTSAME2_64(mathri_lbeta_p0k, 0x1p-1074, 0x1.fffffffffffffp1023, 0x1p-1074, 0x1.fffffffffffffp1023, 100000);
+  EXTSAME2_64(mathri_lbeta_p0k, -1, 40, 0x1p-20, 40, 100000);
+  EXTSAME2_32(mathri_lbetaf_p0k, 0x1p-149, 0x1.fffffep127, 0x1p-149, 0x1.fffffep127, 100000);
+  EXTSAME2_32(mathri_lbetaf_p0k, -1, 40, 0x1p-20, 40, 100000);
   return ext_done();
 }

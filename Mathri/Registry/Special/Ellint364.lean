@@ -18,7 +18,7 @@ def ellint3 : Fam where
   F := Ellint3.ellint3
   ladder := [prog Ellint3.ofEllint3 Ellint3.F64.P0K.Gen.p0]
   ladderNoFma := [prog Ellint3.ofEllint3 Ellint3.F64.P0K.Gen.p0NoFma]
-  condK := true
+  unit := .cond
 
 def ellint364Entries : Entries where
   fams := [ellint3]

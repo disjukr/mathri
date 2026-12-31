@@ -52,6 +52,21 @@ an FMA-free `p0` program in the SPMD versions. -/
 def rungAt {Fn : Type} {F : Family Fn} (a : Acc) (scalar spmd : Rung F) : Rung F :=
   { scalar with vimpl := some spmd.impl, vspmd := spmd.spmd, acc := some a }
 
+/-- What the accuracies `_pN` of a family count, and the letter after the `N` of its public names. -/
+inductive AccUnit where
+  /-- `_pN`: ulps. -/
+  | ulp
+  /-- `_pNk`: ulps, times 1 more than the condition number of the function (`F32.CondClose`, `F64.CondClose`). -/
+  | cond
+  /-- `_pNa`: ulps, or units of the function's amplitude where these are larger (`F32.AmpClose`, `F64.AmpClose`). -/
+  | amp
+  deriving DecidableEq
+
+def AccUnit.suffix : AccUnit → String
+  | .ulp => ""
+  | .cond => "k"
+  | .amp => "a"
+
 /-- A family and its programs. Its public names run `ladder` on targets with hardware FMA and
 `ladderNoFma` on targets without, preferred first (`Mathri.pick`): two lists of their own,
 `if fma then [cr, p0, pN, …] else [cr', p0', pM, …]`, never one list of pairs, because a program and
@@ -93,9 +108,8 @@ structure Fam where
   /-- The least `N` of the public names `mathri_<func>_pN`, for a family without `cr` whose most
   accurate program is only proved within `2^minP` ulp; 0 for every other. -/
   minP : ℕ := 0
-  /-- Its accuracies grow with the condition number of the function (`F32.CondClose`, `F64.CondClose`): the public
-  names are `mathri_<func>_pNk`. For a family without `cr` (`Family.noCR`). -/
-  condK : Bool := false
+  /-- What its accuracies count (`AccUnit`). Not ulps alone only for a family without `cr` (`Family.noCR`). -/
+  unit : AccUnit := .ulp
 
 /-- The programs of the rungs `l` (`Rung.progs`), each once, by name, in order. -/
 def Fam.progsOf (φ : Fam) (l : List (Rung φ.F)) : List (Rung φ.F) :=

@@ -8,7 +8,7 @@ module
 public import Mathri.Special.Lbeta.Spec
 public import Mathri.Special.Lbeta.F32.Fn
 import Mathri.Special.Lbeta.F32.Small
-import Mathri.Special.Lbeta.F64.P0.Spec
+import Mathri.Special.Lbeta.F64.P0K.Spec
 import Mathri.Special.Digamma.F32.P0.Spec
 import Mathri.Special.F32.RndClose26
 import Mathri.Special.Erfinv.F64.Cast
@@ -106,7 +106,7 @@ theorem lb32Fn_near (f : Bool) {T Td : List (BitVec 64)} (hT : RowsOK T) (hTd : 
     · rw [zpow_zero, one_mul] at k2; exact .inr ⟨k1, .inl k2⟩
 
 /-- **The promise.** -/
-theorem lbfFn_spec (k : String) {f : Fn2D} (h : Near32 f.run) (name : String) : Spec32 (lbfFn k f name).run 0 := by
+theorem lbfFn_spec (k : String) {f : Fn2D} (h : Near32 f.run) (name : String) : Strong32 (lbfFn k f name).run 0 := by
   rw [show (lbfFn k f name).run = fun a b => rndF (f.run (extF a) (extF b)) from funext fun a => funext fun b => lbfFn_run k f name a b]
   generalize f.run = g at h
   obtain ⟨p, e1, e2, e3, e4⟩ := h

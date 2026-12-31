@@ -18,14 +18,14 @@ def ivf : Fam where
   F := BesselV.ivf
   ladder := [prog BesselV.ofIvf BesselV.F32.P0K.Inst.ivf_p0k]
   ladderNoFma := [prog BesselV.ofIvf BesselV.F32.P0K.Inst.ivf_p0kNoFma]
-  condK := true
+  unit := .cond
 
 /-- `mathri_kvf_*k`. -/
 def kvf : Fam where
   F := BesselV.kvf
   ladder := [prog BesselV.ofKvf BesselV.F32.P0K.Inst.kvf_p0k]
   ladderNoFma := [prog BesselV.ofKvf BesselV.F32.P0K.Inst.kvf_p0kNoFma]
-  condK := true
+  unit := .cond
 
 def besselVEntries : Entries where
   fams := [ivf, kvf]

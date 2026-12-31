@@ -18,14 +18,14 @@ def jvf : Fam where
   F := BesselJV.jvf
   ladder := [prog BesselJV.ofJvf BesselJV.F32.P0K.Inst.jvf_p0k]
   ladderNoFma := [prog BesselJV.ofJvf BesselJV.F32.P0K.Inst.jvf_p0kNoFma]
-  condK := true
+  unit := .cond
 
 /-- `mathri_yvf_*k`. -/
 def yvf : Fam where
   F := BesselJV.yvf
   ladder := [prog BesselJV.ofYvf BesselJV.F32.P0K.Inst.yvf_p0k]
   ladderNoFma := [prog BesselJV.ofYvf BesselJV.F32.P0K.Inst.yvf_p0kNoFma]
-  condK := true
+  unit := .cond
 
 def besselJVEntries : Entries where
   fams := [jvf, yvf]

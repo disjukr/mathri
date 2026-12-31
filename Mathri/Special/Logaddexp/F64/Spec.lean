@@ -607,7 +607,7 @@ theorem la_ends (b : Bool) (K : Ker64) (D : PAccData) : LogaddexpEnds64 (la b K 
 /-- **`logaddexp` keeps its promise.** -/
 theorem la_spec (b : Bool) {K : Ker64} {KI : Ker64IR} (hE : Ker64IR.Eval KI K) (hK : ChKerGood K)
     (hI : L64Inst W c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9) {D : PAccData} (hD : PAccOK D) (hL : AccLinOK D)
-    (name : String) : LogaddexpSpec64 (laFn b KI W D name).run 0 := by
+    (name : String) : LogaddexpStrong64 (laFn b KI W D name).run 0 := by
   have hr : (laFn b KI W D name).run = la b K W D := by funext x y; exact laFn_run b hE W D name x y
   rw [hr]
   refine ⟨fun x y fx fy => ?_, la_ends b K D⟩

@@ -29,8 +29,8 @@ static void check(double x, double y) {
   mpfr_set_d(a, x, MPFR_RNDN); mpfr_set_d(b, y, MPFR_RNDN);
   ref_logaddexp(v, a, b);
   volatile double vx = x, vy = y;
-  EXT_MODES(volatile double r = mathri_logaddexp_p0(vx, vy); fesetround(FE_TONEAREST);
-            ext_one("mathri_logaddexp_p0", 64, 0, ext_m, x, y, r, v))
+  EXT_MODES(volatile double r = mathri_logaddexp_p0k(vx, vy); fesetround(FE_TONEAREST);
+            ext_one("mathri_logaddexp_p0k", 64, 0, ext_m, x, y, r, v))
   mpfr_clears(a, b, v, (mpfr_ptr)0);
 }
 
@@ -54,7 +54,7 @@ static void near(double x, int s) {
 int main(void) {
   mpfr_set_emin(mpfr_get_emin_min());
   mpfr_set_emax(mpfr_get_emax_max());
-#define T(lo, hi, lo2, hi2, n) EXT2(64, mathri_logaddexp_p0, ref_logaddexp, 0, lo, hi, lo2, hi2, n)
+#define T(lo, hi, lo2, hi2, n) EXT2(64, mathri_logaddexp_p0k, ref_logaddexp, 0, lo, hi, lo2, hi2, n)
   T(-0x1.fffffffffffffp1023, 0x1.fffffffffffffp1023, -0x1.fffffffffffffp1023, 0x1.fffffffffffffp1023, 100000);
   T(-800, 800, -800, 800, 100000);
   T(-40, 40, -40, 40, 100000);
@@ -81,13 +81,13 @@ int main(void) {
   static const double v[] = {0.0, -0.0, 1.0, -3.5, 0x1p-1074, 0x1.fffffffffffffp1023, -0x1.fffffffffffffp1023,
                              INFINITY, -INFINITY};
   for (size_t i = 0; i < sizeof v / sizeof *v; i++) {
-    EXT_BITS(mathri_logaddexp_p0(INFINITY, v[i]), INFINITY);
-    EXT_BITS(mathri_logaddexp_p0(v[i], INFINITY), INFINITY);
-    EXT_BITS(mathri_logaddexp_p0(-INFINITY, v[i]), v[i]);
-    EXT_BITS(mathri_logaddexp_p0(v[i], -INFINITY), v[i]);
-    EXT_BITS(mathri_logaddexp_p0(NAN, v[i]), NAN);
-    EXT_BITS(mathri_logaddexp_p0(v[i], NAN), NAN);
+    EXT_BITS(mathri_logaddexp_p0k(INFINITY, v[i]), INFINITY);
+    EXT_BITS(mathri_logaddexp_p0k(v[i], INFINITY), INFINITY);
+    EXT_BITS(mathri_logaddexp_p0k(-INFINITY, v[i]), v[i]);
+    EXT_BITS(mathri_logaddexp_p0k(v[i], -INFINITY), v[i]);
+    EXT_BITS(mathri_logaddexp_p0k(NAN, v[i]), NAN);
+    EXT_BITS(mathri_logaddexp_p0k(v[i], NAN), NAN);
   }
-  EXT_BITS(mathri_logaddexp_p0(NAN, NAN), NAN);
+  EXT_BITS(mathri_logaddexp_p0k(NAN, NAN), NAN);
   return ext_done();
 }

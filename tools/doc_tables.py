@@ -360,10 +360,10 @@ def function_table(lines, d, path, log):
                     continue
                 k, acc, tag = head.index(h), m[1], ''
                 if acc == 'pN':
-                    acc = min((a for g, a, n in d.runs if g == f and n == 1 and re.fullmatch(r'p\d+k?', a)), key=natural, default=None)
+                    acc = min((a for g, a, n in d.runs if g == f and n == 1 and re.fullmatch(r'p\d+[ka]?', a)), key=natural, default=None)
                     if acc is None:  # not timed yet
                         continue
-                    note = re.match(r' `_p\d+k?`( \(.*\))', cells[k])  # what the promise is where it is not one in ulps
+                    note = re.match(r' `_p\d+[ka]?`( \(.*\))', cells[k])  # what the promise is where it is not one in ulps
                     tag = f'`_{acc}`{note[1] if note else ""}: '
                 v = d.public(f, acc)
                 if v is not None:

@@ -36,6 +36,8 @@ structure Prog where
   func : String
   is64 : Bool
   acc : Acc
+  /-- What `acc` counts (`Registry.Fam.unit`). -/
+  unit : Registry.AccUnit := .ulp
   /-- The domain `|x| ≤ M`, `none` for every input. -/
   M : Option ℚ := none
   /-- A work version: printed only with `MATHRI_IMPLS`. For a program both kinds of targets have
@@ -1351,15 +1353,18 @@ def progOfIn {Fn : Type} (F : InFamily Fn) (i : InImpl F) : Except String Prog :
 def ratStr (q : ℚ) : String :=
   if q.den = 1 then toString q.num else s!"{q.num}/{q.den}"
 
-def accStr : Acc → String
-  | .cr => "correctly rounded"
-  | .p n => s!"within 2^{n} ulp"
+def accStr (a : Acc) (u : Registry.AccUnit := .ulp) : String :=
+  match a, u with
+  | .cr, _ => "correctly rounded"
+  | .p n, .ulp => s!"within 2^{n} ulp"
+  | .p n, .cond => s!"within 2^{n} (1 + K) ulp, K the condition number"
+  | .p n, .amp => s!"within 2^{n} ulp or units of the amplitude"
 
 /-- What a program promises, in words. -/
 def promStr (p : Prog) : String :=
   match p.sincos with
   | some a => s!"sine and cosine, each {accStr a}"
-  | none => if p.ival then "an enclosure" else accStr p.acc
+  | none => if p.ival then "an enclosure" else accStr p.acc p.unit
 
 /-- The theorem and its axiom, for the C. -/
 def lean (thm : String) (ax : Option String) : String :=
@@ -1548,8 +1553,8 @@ structure Disp where
   noCR : Option String := none
   /-- The `N` of the first `mathri_<func>_pN` (`Registry.Fam.minP`). -/
   minP : Nat := 0
-  /-- The names are `mathri_<func>_pNk` (`Registry.Fam.condK`). -/
-  condK : Bool := false
+  /-- What the accuracies count (`Registry.Fam.unit`): the names are `mathri_<func>_pN`, `_pNk` or `_pNa`. -/
+  unit : Registry.AccUnit := .ulp
 
 /-- The rows of `Disp` for the ladders `lad` (with hardware FMA) and `ladNf` (without) of `F`,
 checked; `tgt` names their processors in the errors. -/
@@ -1583,7 +1588,7 @@ def dispRows {Fn : Type} (F : Family Fn) (minP : Nat) (lad ladNf : List (Registr
 
 def disp (φ : Registry.Fam) : Except String Disp := do
   let F := φ.F
-  if φ.condK && F.noCR.isNone then throw s!"{F.name}: `condK` for a family with `cr`"
+  if φ.unit != .ulp && F.noCR.isNone then throw s!"{F.name}: a `unit` other than ulps for a family with `cr`"
   let rows ← dispRows F φ.minP φ.ladder φ.ladderNoFma ""
   let rowsM4 ← dispRows F φ.minP φ.ladderM4 φ.ladderNoFmaM4 " on the M4"
   if rows.any (·.2.2.isNone) != rowsM4.any (·.2.2.isNone) then
@@ -1595,7 +1600,7 @@ def disp (φ : Registry.Fam) : Except String Disp := do
         if F.progs.hasFma i.fn then
           throw s!"{F.progs.name i.fn}: in the FMA-free ladder of {F.name}, with an FMA"
   return { func := F.name, is64 := F.progs.is64, sig := sigOf F,
-           doc := F.doc, noCR := F.noCR, minP := φ.minP, condK := φ.condK,
+           doc := F.doc, noCR := F.noCR, minP := φ.minP, unit := φ.unit,
            rows, rowsM4 }
 
 /-- A family's programs by name, in the order of the C: those of its ladder and work versions with
@@ -1635,14 +1640,14 @@ def pairs (φ : Registry.Fam) :
     if (named fl (k.name v.impl.fn)).isNone then out := (w, w, none, some v) :: out
   return out.reverse
 
-/-- The suffix of a public name: `cr`, `pN`, or `pNk` with `k` (`Registry.Fam.condK`). -/
-def accName (a : Acc) (k : Bool) : String := a.suffix ++ if k then "k" else ""
+/-- The suffix of a public name: `cr`, or `pN` with the letter of its unit. -/
+def accName (a : Acc) (k : Registry.AccUnit) : String := a.suffix ++ k.suffix
 
-def exportName (func : String) (a : Acc) (k : Bool := false) : String := s!"mathri_{func}_{accName a k}"
+def exportName (func : String) (a : Acc) (k : Registry.AccUnit := .ulp) : String := s!"mathri_{func}_{accName a k}"
 
 /-- `mathri_f_p0..p2 run mathri_f_p0`, … : the names grouped by the programs they run, in scalar
 code and in their SPMD versions. -/
-def ranges (func : String) (rows : List (Acc × String × String)) (thm : String → String) (k : Bool := false) :
+def ranges (func : String) (rows : List (Acc × String × String)) (thm : String → String) (k : Registry.AccUnit := .ulp) :
     String :=
   let groups := rows.foldl (fun (acc : List (List Acc × (String × String))) (a, t) =>
     match acc with
@@ -1786,8 +1791,8 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
   let mut lines := ""
   let mut rows := ""
   for ((a, t, u), (_, tm, um)) in d.rows.zip d.rowsM4 do
-    let call (m t : String) := s!"{m}{b}({d.func}, {accName a d.condK}, {short t})\n"
-    let call' (m t : String) := s!"{m}({d.func}, {accName a d.condK}, {short t})\n"
+    let call (m t : String) := s!"{m}{b}({d.func}, {accName a d.unit}, {short t})\n"
+    let call' (m t : String) := s!"{m}({d.func}, {accName a d.unit}, {short t})\n"
     let thunk (t k : String) := s!"MATHRI_THUNK{if fails t then "N" else ""}{k}{b}{d.sig.sfx}"
     -- each name is defined in the file of the program it runs, under the condition it runs it; a
     -- rung that runs another program in its SPMD versions, in the files of both
@@ -1808,7 +1813,7 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
       | none => defs ++ place .fma t tm
     rows := rows ++ perArch (perFma (exportOf tm) (exportOf (um.getD tm)))
       (perFma (exportOf t) (exportOf (u.getD t)))
-    let n := exportName d.func a d.condK
+    let n := exportName d.func a d.unit
     lines := lines ++ s!"{n} {tag}\n"
     for L in lanesOf d.is64 do
       lines := lines ++ s!"{n}_x{L} {tag}\n"
@@ -1817,22 +1822,22 @@ def emitDisp (d : Disp) (thm : Bool → String → String) (fails : String → B
   let fmaM4 := d.rowsM4.map fun (a, t, _) => (a, t)
   let nfM4 := d.rowsM4.map fun (a, t, u) => (a, u.getD t)
   let doc := s!"/* {d.func}: {d.doc}
-   {ranges d.func fmaRows (thm true) d.condK}." ++
+   {ranges d.func fmaRows (thm true) d.unit}." ++
     (if only then "\n   Only with hardware FMA (MATHRI_FMA)."
      -- the same names, but an FMA-free program under one of them: say so, with its theorem
      else if fmaRows == nfRows &&
          fmaRows.all fun (_, s, v) => thm true s == thm false s && thm true v == thm false v then ""
-     else s!"\n   Without hardware FMA: {ranges d.func nfRows (thm false) d.condK}.") ++
-    (if fmaM4 == fmaRows then "" else s!"\n   On the Apple M4: {ranges d.func fmaM4 (thm true) d.condK}.") ++
+     else s!"\n   Without hardware FMA: {ranges d.func nfRows (thm false) d.unit}.") ++
+    (if fmaM4 == fmaRows then "" else s!"\n   On the Apple M4: {ranges d.func fmaM4 (thm true) d.unit}.") ++
     (if only || nfM4 == nfRows then ""
-     else s!"\n   On the Apple M4 without hardware FMA: {ranges d.func nfM4 (thm false) d.condK}.") ++
+     else s!"\n   On the Apple M4 without hardware FMA: {ranges d.func nfM4 (thm false) d.unit}.") ++
     (match d.noCR with | some w => s!"\n   No mathri_{d.func}_cr: {w}" | none => "") ++
-    (if d.minP == 0 then "" else s!"\n   The names start at mathri_{d.func}_p{d.minP}{if d.condK then "k" else ""}: no program is proved more accurate.") ++
+    (if d.minP == 0 then "" else s!"\n   The names start at mathri_{d.func}_p{d.minP}{d.unit.suffix}: no program is proved more accurate.") ++
     s!"\n   The versions _x{"/_x".intercalate ((lanesOf d.is64).map toString)} run {if split then "their own programs, where named, else the same programs" else "the same programs"} lane by lane. */\n"
   return (defs,
     doc ++ fmaOnly only
-      (if d.minP != 0 || d.condK then "\n".intercalate (d.rows.map fun (a, _) =>
-          s!"MATHRI_DECL{b}{d.sig.sfx}({d.func}, {accName a d.condK})") ++ "\n"
+      (if d.minP != 0 || d.unit != .ulp then "\n".intercalate (d.rows.map fun (a, _) =>
+          s!"MATHRI_DECL{b}{d.sig.sfx}({d.func}, {accName a d.unit})") ++ "\n"
         else s!"MATHRI_GRID{b}{if d.noCR.isSome then "P" else ""}(MATHRI_DECL{b}{d.sig.sfx}, {d.func})\n"),
     lines, fmaOnly only rows)
 
@@ -1880,7 +1885,7 @@ typedef struct {
   const char *name;     /* the program's own name, mathri_impl_<name minus mathri_> in the C */
   const char *func;     /* its family: \"sinf\", \"sin\", ... */
   int bits;             /* 32 or 64 */
-  int acc;              /* within 2^acc ulp, -1 for correct rounding, -2 for an enclosure, -3 for a sine and a cosine */
+  int acc;              /* within 2^acc ulp (of the names _pNk and _pNa: 2^acc of their units), -1 for correct rounding, -2 for an enclosure, -3 for a sine and a cosine */
   double max_abs;       /* the promise holds for |x| <= max_abs, 0 for every input */
   int lanes;            /* 1 for the scalar program, else the SPMD version on that many lanes */
   int args;             /* 1 or 2 arguments (float (*)(float, float), ...), or 3 for a float or double
@@ -2023,7 +2028,7 @@ def check : IO (Option Checked) := do
       | .ok es => pure es
       | .error e => fail e; pure []
     for (work, nwork, m?, n?) in entries do
-      match progOf φ.F work nwork m? n? >>= (withDir · d) >>= withAltDir64 >>= withFirst64 >>= withCR >>= withAny >>= withAlt >>= withAlt64 with
+      match (progOf φ.F work nwork m? n?).map ({ · with unit := φ.unit }) >>= (withDir · d) >>= withAltDir64 >>= withFirst64 >>= withCR >>= withAny >>= withAlt >>= withAlt64 with
       | .ok p =>
         -- the processors with a public name that runs it
         let runs (l : List (Registry.Rung φ.F)) := (φ.progsOf l).any fun r =>

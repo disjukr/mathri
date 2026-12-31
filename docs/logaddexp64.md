@@ -13,22 +13,26 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 | Function | Domain | RN | RD | RU | RZ |
 |---|---|---|---|---|---|
-| `mathri_logaddexp_p0` | [-π/2, π/2]² | 141 / 73.7<br>(178 / 97.9) | 231 / 232<br>(265 / 265) | 229 / 230<br>(265 / 264) | 228 / 229<br>(265 / 265) |
+| `mathri_logaddexp_p0k` | [-π/2, π/2]² | 141 / 73.7<br>(178 / 97.9) | 231 / 232<br>(265 / 265) | 229 / 230<br>(265 / 264) | 228 / 229<br>(265 / 265) |
 | | All (log-uniform) | 59.8 / 36.4<br>(68.8 / 39.1) | 141 / 140<br>(150 / 149) | 140 / 139<br>(150 / 149) | 139 / 139<br>(150 / 149) |
-| `mathri_logaddexp_p0_x2` | [-π/2, π/2]² | 192 / 54.0<br>(219 / 67.2) | 282 / 142<br>(309 / 156) | 280 / 141<br>(308 / 156) | 279 / 140<br>(309 / 156) |
+| `mathri_logaddexp_p0k_x2` | [-π/2, π/2]² | 192 / 54.0<br>(219 / 67.2) | 282 / 142<br>(309 / 156) | 280 / 141<br>(308 / 156) | 279 / 140<br>(309 / 156) |
 | | All (log-uniform) | 111 / 29.5<br>(121 / 33.9) | 196 / 97.2<br>(206 / 102) | 193 / 96.1<br>(205 / 102) | 192 / 95.8<br>(205 / 102) |
-| `mathri_logaddexp_p0_x4` | [-π/2, π/2]² | 275 / 52.2<br>(309 / 62.0) | 375 / 92.8<br>(409 / 101) | 374 / 91.9<br>(409 / 100) | 375 / 91.4<br>(410 / 100) |
+| `mathri_logaddexp_p0k_x4` | [-π/2, π/2]² | 275 / 52.2<br>(309 / 62.0) | 375 / 92.8<br>(409 / 101) | 374 / 91.9<br>(409 / 100) | 375 / 91.4<br>(410 / 100) |
 | | All (log-uniform) | 170 / 30.8<br>(194 / 41.6) | 264 / 64.8<br>(291 / 69.8) | 265 / 63.8<br>(291 / 69.9) | 266 / 64.0<br>(291 / 70.0) |
-| `mathri_logaddexp_p0_x8` | [-π/2, π/2]² | 412 / 47.4<br>(472 / 54.8) | 526 / 65.6<br>(584 / 72.2) | 526 / 65.2<br>(583 / 72.1) | 526 / 65.2<br>(584 / 72.1) |
+| `mathri_logaddexp_p0k_x8` | [-π/2, π/2]² | 412 / 47.4<br>(472 / 54.8) | 526 / 65.6<br>(584 / 72.2) | 526 / 65.2<br>(583 / 72.1) | 526 / 65.2<br>(584 / 72.1) |
 | | All (log-uniform) | 314 / 37.6<br>(371 / 44.6) | 430 / 53.4<br>(483 / 59.6) | 430 / 53.2<br>(482 / 59.7) | 429 / 53.2<br>(482 / 59.6) |
 
 ## What is promised
 
-For all finite `x`, `y` the result `r` of `mathri_logaddexp_p0` is finite and
+For all finite `x`, `y` the result of `mathri_logaddexp_pNk` is finite and within `2^N·(1 + κ)` ulp of `f = log(e^x + e^y)`,
+`κ = (|x·∂f/∂x| + |y·∂f/∂y|)/|f|` ([the accuracy `_pNk`](special.md#the-accuracy-_pnk)), with no axiom, with FMA and without
+(`Mathri.Special.Logaddexp.F64.P0K.Gen`).
+
+More is proved (`Mathri.Special.Logaddexp.F64.la_spec`): the result `r` of `mathri_logaddexp_p0k` has
 
     |r - log(e^x + e^y)| ≤ 1 ulp + 2^-183·|max(x, y)|
 
-with no axiom, with FMA and without (`Mathri.Special.Logaddexp.F64.la_spec`).
+It implies the promise because `κ·|f| ≥ |max(x, y)|/2` (`sens_ge`): the larger argument has at least half of the weight.
 
 The second term is there because the result is `0` on the curve `e^x + e^y = 1`. Beside it, how small the result of
 a pair of binary64 numbers can be is not known. The term is below a quarter of an ulp wherever the result is above

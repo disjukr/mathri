@@ -54,7 +54,7 @@ theorem lbetaF_mid (f : Bool) (T Td : List (BitVec 64)) {x y : Binary64} (fy : F
 
 /-- **The promise.** -/
 theorem lbetaFn_spec (f : Bool) {T Td : List (BitVec 64)} (hT : RowsOK T) (hTd : ddTabOK Td = true) (name : String) :
-    Spec64 (lbetaFn f T Td name).run 0 := by
+    Strong64 (lbetaFn f T Td name).run 0 := by
   rw [show (lbetaFn f T Td name).run = shellF (lbetaF f T Td) 0xfff0000000000000#64 from funext fun a => funext fun b => lbetaFn_run f T Td name a b]
   refine ⟨fun a b ha hb => ?_, shell_ends _ _⟩
   obtain ⟨x, y, -, hx, hy, hyx, e, e'⟩ := shell_pos (lbetaF f T Td) 0xfff0000000000000#64 ha hb
