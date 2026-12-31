@@ -18,7 +18,7 @@ namespace Mathri.Complex.Expm1
 
 open Mathri.IR FloatLib.Floats
 open Mathri.F64 (Fin64 val)
-open Mathri.Complex.Exp2 (RedTab64 cisBody64 cis64 tinyE)
+open Mathri.Complex.Exp2 (RedTab64 cisBody64 cis64)
 
 /-- `(cos(y·log B), sin(y·log B))`, `y = v# 0`; `cL` is the word of `log B`, and `cn` the name of the
 function of the angle. -/
@@ -26,7 +26,7 @@ def angB (cn : String) (s c : Fn1D) (T : RedTab64) (cL : ℕ) : Exp [.f64, .f64]
   .unpack (names := ["c", "s"])
     (.call (ps := [.f64]) cn .dontCare (cisBody64 s c T) (.tcons (v# 0) .tnil) (params := ["y"]))
     (.note (.rem "Below 2^-90 sin(y log B) is y log B, which the reduction leaves out.") <|
-      pairE (v# 1) (.ite (tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0)))
+      pairE (v# 1) (.ite (Exp2.tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0)))
 
 private theorem unpack_call (cn : String) (X : Exp [.f64] (.tup [.f64, .f64]))
     (k : Exp [.f64, .f64, .f64, .f64] (.tup [.f64, .f64])) (x y : Binary64) :
@@ -38,11 +38,11 @@ section
 variable (cn : String) (s c : Fn1D) (T : RedTab64) (cL : ℕ)
 
 private theorem angB_eval (x y : Binary64) : (angB cn s c T cL).eval (env2 x y) =
-    (pairE (v# 1) (.ite (tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0)) :
+    (pairE (v# 1) (.ite (Exp2.tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0)) :
       Exp [.f64, .f64, .f64, .f64] (.tup [.f64, .f64])).eval
         (env4 (cis64 s c T y).2 (cis64 s c T y).1 x y) := by
   have h := unpack_call cn (cisBody64 s c T)
-    (pairE (v# 1) (.ite (tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0))) x y
+    (pairE (v# 1) (.ite (Exp2.tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0))) x y
   rw [cis64]
   exact h
 
@@ -50,7 +50,7 @@ private theorem cosA_ev (x y : Binary64) : cosA (angB cn s c T cL) x y = (cis64 
   unfold cosA; rw [angB_eval]; exact (Sinh.pair_ev _ _ _).1
 
 private theorem sinA_ev (x y : Binary64) : sinA (angB cn s c T cL) x y =
-    (Exp.ite (tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0)).eval
+    (Exp.ite (Exp2.tinyE (v# 2)) (.mul64 (v# 2) (.f64 cL)) (v# 0)).eval
       (env4 (cis64 s c T y).2 (cis64 s c T y).1 x y) := by
   unfold sinA; rw [angB_eval]; exact (Sinh.pair_ev _ _ _).2
 
@@ -117,7 +117,7 @@ theorem angB_ok (cn : String) {s c : Fn1D} (hs : Mathri.Pi.SinPiSpec64 s.run non
   have hc0 : Real.cos (val y * L) ≠ 0 := abs_pos.1 (hp.trans_le c2)
   have ht := Exp2.Run64.tiny_iff (ρ := env4 (cis64 s c T y).2 (cis64 s c T y).1 x y) (i := v# 2) hy
   rw [cosA_ev, sinA_ev]
-  by_cases h : (tinyE (v# 2)).eval (env4 (cis64 s c T y).2 (cis64 s c T y).1 x y) = true
+  by_cases h : (Exp2.tinyE (v# 2)).eval (env4 (cis64 s c T y).2 (cis64 s c T y).1 x y) = true
   · rw [ite_t h, Sinh.mul_ev]
     obtain ⟨f, a1, a2⟩ := tiny_ang (l := F64.d64 cL) hy h0 (ht.1 h) hL0 hL1 hL
     have h1 := hh_pos

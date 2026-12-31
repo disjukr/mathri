@@ -8,9 +8,9 @@ Any other input goes to a `sin` and a `cos` on the whole range.
 -/
 module
 
-public import Mathri.Special.Sincos.Spec
+public import Mathri.Sin.F64.P0.SinCosSpec
 public import Mathri.Sin.F64.P0.ShortFn
-import Mathri.Special.Sincos.F64.Row
+import Mathri.Sin.F64.P0.SinCosRow
 import Mathri.Sin.F64.P0.Short
 import Mathri.Sin.F64.ShortLow
 import Mathri.Cos.F64.Lower
@@ -18,9 +18,9 @@ import Mathri.F64.Err
 
 @[expose] public section
 
-namespace Mathri.Special.Sincos
+namespace Mathri.Sin
 
-open Mathri.IR Mathri.Sin Mathri.F64 FloatLib.Floats
+open Mathri.IR Mathri.F64 FloatLib.Floats
 
 set_option maxRecDepth 20000
 
@@ -32,11 +32,11 @@ def cosKer (ws : List (BitVec 64)) (i : BitVec 32) (kf rh : Binary64) : Binary64
     (sh0P kf rh).2.1 (sh0P kf rh).2.2.1 (sh0P kf rh).2.2.2
 
 /-- The Lean model. -/
-def scF (ws : List (BitVec 64)) (sinS cosS : Binary64 → Binary64) (x : Binary64) : Binary64 × Binary64 :=
+def sinCosF (ws : List (BitVec 64)) (sinS cosS : Binary64 → Binary64) (x : Binary64) : Binary64 × Binary64 :=
   (shF 0x3e50000000000000#64 0#32 (sh0Ker ws) sinS x, shF 0x3e50000000000000#64 0#32 (cosKer ws) cosS x)
 
 /-- Both kernels, over `[rh, kf, i, …]`. -/
-def scKerIR (ws : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: .f64 :: .u32 :: Γ) (.tup [.f64, .f64]) :=
+def sinCosKerIR (ws : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: .f64 :: .u32 :: Γ) (.tup [.f64, .f64]) :=
   .note (.rem "Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.") <|
   .let_ "j" (.shl (v# 2) 2)
   (.let_ "s" (.ofBits64 (.table "" ws (v# 0)))
@@ -61,7 +61,7 @@ def scKerIR (ws : List (BitVec 64)) {Γ : List Ty} : Exp (.f64 :: .f64 :: .u32 :
     (.tcons (v# 1) (.tcons (v# 0) .tnil)))))))))))))
 
 /-- The program. -/
-def scIR (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Exp [.f64] .f64) :
+def sinCosIR (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Exp [.f64] .f64) :
     Exp [.f64] (.tup [.f64, .f64]) :=
   .note (.rem "One short path for 2^-26 <= |x| < 2^20, a whole sin and cos for any other x.") <|
   .let_ "ax" (.and (.bits64 (v# 0)) (.word (0x7fffffffffffffff#64)))
@@ -70,12 +70,12 @@ def scIR (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Exp [.f64] 
      .let_ "kf0" (.fma64 (v# 1) (.f64 wMK) (.f64 wC))
     (.let_ "i" (.trunc (.bits64 (v# 0)))
     (.let_ "kf" (.sub64 (v# 1) (.f64 wC))
-    (.let_ "rh" (.fma64 (v# 0) (.f64 wNP1) (v# 4)) (scKerIR ws)))))
+    (.let_ "rh" (.fma64 (v# 0) (.f64 wNP1) (v# 4)) (sinCosKerIR ws)))))
     (.tcons (.call (ps := [.f64]) sname .dontCare sinS (.tcons (v# 1) .tnil) (params := ["x"]))
       (.tcons (.call (ps := [.f64]) cname .dontCare cosS (.tcons (v# 1) .tnil) (params := ["x"])) .tnil)))
 
-def scFn (name : String) (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Fn1D) : Fn1DI :=
-  ⟨name, scIR ws sname cname sinS.body cosS.body⟩
+def sinCosFn (name : String) (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Fn1D) : Fn1DI :=
+  ⟨name, sinCosIR ws sname cname sinS.body cosS.body⟩
 
 private theorem run1 (f : Fn1D) (x : Binary64) :
     f.run x = f.body.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons x .nil) := (rfl)
@@ -84,10 +84,10 @@ private theorem run2 (f : Fn1DI) (x : Binary64) :
     f.run x = ((f.body.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons x .nil)).1,
       (f.body.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons x .nil)).2.1) := (rfl)
 
-theorem scFn_run (name : String) (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Fn1D)
-    (x : Binary64) : (scFn name ws sname cname sinS cosS).run x = scF ws sinS.run cosS.run x := by
-  rw [scFn, run2, scIR, scF, shF, shF, shKF, shKF, run1, run1]
-  simp only [scKerIR, Exp.evalP, Env.get, Env.pushT, decide_eq_true_eq]
+theorem sinCosFn_run (name : String) (ws : List (BitVec 64)) (sname cname : String) (sinS cosS : Fn1D)
+    (x : Binary64) : (sinCosFn name ws sname cname sinS cosS).run x = sinCosF ws sinS.run cosS.run x := by
+  rw [sinCosFn, run2, sinCosIR, sinCosF, shF, shF, shKF, shKF, run1, run1]
+  simp only [sinCosKerIR, Exp.evalP, Env.get, Env.pushT, decide_eq_true_eq]
   split_ifs
   · simp only [shRed, sh0Ker, cosKer, sh0P, sh0Row, shWord, shRH, BitVec.add_zero]
   · rfl
@@ -107,9 +107,9 @@ theorem cosKer_ok {T : D1Tab} (hT : ShTab T) {i : BitVec 32} {kf rh : Binary64} 
   rw [cos_split] at hY g1 g2 g3 ⊢
   exact sh0Row_spec (cos_row hT h.idx) (sq_turn _) h.bρ (sh0P_ok h) hY g1 g2 g3 h.bk
 
-theorem scF_spec {T : D1Tab} (hT : ShTab T) {sinS cosS : Binary64 → Binary64}
-    (hs : SinSpec64 sinS 0) (hc : Cos.CosSpec64 cosS 0) : Spec64 (scF T.ws sinS cosS) 0 := by
-  refine ⟨shSin_spec (sh0Ker_ok hT) hs, fun x hx => ?_, fun x hx => ?_⟩ <;> unfold scF <;> dsimp only <;>
+theorem sinCosF_spec {T : D1Tab} (hT : ShTab T) {sinS cosS : Binary64 → Binary64}
+    (hs : SinSpec64 sinS 0) (hc : Cos.CosSpec64 cosS 0) : SinCosSpec64 (sinCosF T.ws sinS cosS) 0 := by
+  refine ⟨shSin_spec (sh0Ker_ok hT) hs, fun x hx => ?_, fun x hx => ?_⟩ <;> unfold sinCosF <;> dsimp only <;>
     rcases shF_or (lo := 0x3e50000000000000#64) (T0 := 997) rfl (by norm_num) (by norm_num) 0#32 (.inl rfl)
       (cosKer T.ws) cosS x with h | ⟨h1, -, i, kf, rh, k, hin, h⟩
   · rw [h]; exact hc.1 x hx
@@ -122,4 +122,4 @@ theorem scF_spec {T : D1Tab} (hT : ShTab T) {sinS cosS : Binary64 → Binary64}
   · rw [h]; exact hc.2 x hx
   · exact absurd h1 hx
 
-end Mathri.Special.Sincos
+end Mathri.Sin

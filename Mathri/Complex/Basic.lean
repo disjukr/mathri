@@ -99,6 +99,10 @@ def call2 {Γ : List Ty} (f : Fn2D) (a b : Exp Γ .f64) : Exp Γ .f64 :=
 theorem call1_eval {Γ : List Ty} (f : Fn1D) (a : Exp Γ .f64) (ρ : Env Γ) :
     (call1 f a).eval ρ = f.run (a.eval ρ) := rfl
 
+/-- A call of a real binary64 function of two results. -/
+def callPair {Γ : List Ty} (f : Fn1DI) (a : Exp Γ .f64) : Exp Γ (.tup [.f64, .f64]) :=
+  .call (ps := [.f64]) f.name .dontCare f.body (.tcons a .tnil) (params := ["x"])
+
 theorem call2_eval {Γ : List Ty} (f : Fn2D) (a b : Exp Γ .f64) (ρ : Env Γ) :
     (call2 f a b).eval ρ = f.run (a.eval ρ) (b.eval ρ) := rfl
 

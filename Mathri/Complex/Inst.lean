@@ -28,6 +28,13 @@ public import Mathri.Asinh.F64.CR.Gen
 public import Mathri.Tgamma.F64.CR.Gen
 public import Mathri.Pi.F64.RowInst
 public import Mathri.Rootn.F64.FsInst
+public import Mathri.Sin.F64.P0.SinCos
+public import Mathri.Sin.F64.P0.NoFma.SinCos
+public import Mathri.Sin.F64.P0.Gen
+public import Mathri.Cos.F64.P0.Gen
+public import Mathri.Sin.F64.P0.NoFma
+public import Mathri.Cos.F64.P0.NoFma
+public import Mathri.Sin.F64.ShortTable
 
 @[expose] public section
 
@@ -47,6 +54,41 @@ def tgammaFn : IR.Fn1D := _root_.Mathri.Tgamma.F64.CR.Gen.cr.fn
 
 theorem tgammaFn_name : tgammaFn.name = tgammaName.name := rfl
 
+/- What runs for the whole `sin` and `cos` behind `sincos`: their names, which is all the printer
+reads (`Mathri.Emit.publicCR?`). -/
+def sinSlowName : IR.Fn1D := ⟨"mathri_sin_p0_public", v# 0⟩
+def cosSlowName : IR.Fn1D := ⟨"mathri_cos_p0_public", v# 0⟩
+
+@[implemented_by sinSlowName]
+def sinSlow : IR.Fn1D := Sin.F64.P0.Gen.certified.fn
+@[implemented_by cosSlowName]
+def cosSlow : IR.Fn1D := Cos.F64.P0.Gen.certified.fn
+@[implemented_by sinSlowName]
+def sinSlowNf : IR.Fn1D := Sin.F64.P0.NoFma.certified.fn
+@[implemented_by cosSlowName]
+def cosSlowNf : IR.Fn1D := Cos.F64.P0.NoFma.certified.fn
+
+/-- The short kernel of `mathri_sincos_p0`, which the printer puts in the file of the complex function;
+outside its range it calls `mathri_sin_p0` and `mathri_cos_p0`. -/
+def sinCosFma : Sin.CertifiedSinCos64 where
+  fn := Sin.sinCosFn "mathri_sincos_kernel" Sin.F64.TableData.T.ws "mathri_sin_p0_public"
+    "mathri_cos_p0_public" sinSlow cosSlow
+  theorem_ := "Mathri.Complex.sinCosFma"
+  sound := by
+    rw [funext (Sin.sinCosFn_run _ _ _ _ _ _)]
+    exact Sin.sinCosF_spec Sin.F64.TableData.T_sh Sin.F64.P0.Gen.certified.sound
+      Cos.F64.P0.Gen.certified.sound
+
+/-- `sinCosFma` for targets without FMA. -/
+def sinCosNoFma : Sin.CertifiedSinCos64 where
+  fn := Sin.sinCosNFn "mathri_sincos_kernel" Sin.F64.TableData.T.ws "mathri_sin_p0_public"
+    "mathri_cos_p0_public" sinSlowNf cosSlowNf
+  theorem_ := "Mathri.Complex.sinCosNoFma"
+  sound := by
+    rw [funext (Sin.sinCosNFn_run _ _ _ _ _ _)]
+    exact Sin.sinCosNF_spec Sin.F64.TableData.T_sh Sin.F64.P0.NoFma.certified.sound
+      Cos.F64.P0.NoFma.certified.sound
+
 def reals : Reals where
   exp := Exp.F64.CR.Gen.certified
   exp2 := _root_.Mathri.Exp2.F64.CR.Gen.certified
@@ -56,6 +98,7 @@ def reals : Reals where
   exp10m1 := _root_.Mathri.Exp10m1.F64.CR.Gen.cr
   sin := Sin.F64.CR.Gen.certified
   cos := Cos.F64.CR.Gen.certified
+  sincos := sinCosFma
   sinh := Sinh.F64.CR.GenSinh.certified
   cosh := Sinh.F64.CR.GenCosh.certified
   log := Log.F64.CR.Gen.cr
@@ -78,5 +121,8 @@ def reals : Reals where
   isSin := ⟨rfl, rfl⟩
   isCos := ⟨rfl, rfl⟩
   rootn_le := by decide
+
+/-- The real functions without FMA: the public names are the same, the printed kernel is not. -/
+def realsNoFma : Reals := { reals with sincos := sinCosNoFma }
 
 end Mathri.Complex

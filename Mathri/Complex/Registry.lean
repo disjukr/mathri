@@ -170,7 +170,7 @@ structure Entry where
 faithful ones. -/
 def entries (R : Reals) (M : RealsM) : List Entry := [
     ⟨.z32, _, Exp.F32.PE0.impl R.exp R.sin R.cos⟩,
-    ⟨.z64, _, Exp.F64.PE3.impl R.exp R.sin R.cos⟩,
+    ⟨.z64, _, Exp.F64.PE3.impl R.exp R.sin R.cos R.sincos⟩,
     ⟨.z32, _, Log.clogfPE0 R.log R.log1p R.atan2⟩,
     ⟨.z32, _, Log2.clog2fPE0 R.log2 R.log2p1 R.atan2⟩,
     ⟨.z32, _, Log10.clog10fPE0 R.log10 R.log10p1 R.atan2⟩,
@@ -181,13 +181,13 @@ def entries (R : Reals) (M : RealsM) : List Entry := [
     ⟨.z32, _, Sinh.csinhfImpl R.sinh R.cosh R.sin R.cos⟩,
     ⟨.z32, _, Sinh.ccoshfImpl R.sinh R.cosh R.sin R.cos⟩,
     ⟨.z32, _, Tanh.F32.PE0.impl R.sin R.cos R.sinh R.cosh⟩,
-    ⟨.z64, _, Sinh.csinhImpl R.sinh R.cosh R.sin R.cos R.exp⟩,
-    ⟨.z64, _, Sinh.ccoshImpl R.sinh R.cosh R.sin R.cos R.exp⟩,
+    ⟨.z64, _, Sinh.csinhImpl R.sinh R.cosh R.sin R.cos R.exp R.sincos⟩,
+    ⟨.z64, _, Sinh.ccoshImpl R.sinh R.cosh R.sin R.cos R.exp R.sincos⟩,
     ⟨.z32, _, Sin.csinfImpl R.sinh R.cosh R.sin R.cos⟩,
     ⟨.z32, _, Sin.ccosfImpl R.sinh R.cosh R.sin R.cos⟩,
     ⟨.z32, _, Tan.F32.PE0.impl R.sin R.cos R.sinh R.cosh⟩,
-    ⟨.z64, _, Sin.csinImpl R.sinh R.cosh R.sin R.cos R.exp⟩,
-    ⟨.z64, _, Sin.ccosImpl R.sinh R.cosh R.sin R.cos R.exp⟩,
+    ⟨.z64, _, Sin.csinImpl R.sinh R.cosh R.sin R.cos R.exp R.sincos⟩,
+    ⟨.z64, _, Sin.ccosImpl R.sinh R.cosh R.sin R.cos R.exp R.sincos⟩,
     ⟨.z32, _, Rsqrt.F32.PE0.impl R.hypot⟩,
     ⟨.z64, _, Sqrt.F64.PE2.impl R.hypot⟩,
     ⟨.z32, _, Atanh.F32.PE0.impl R.log1p R.atan2⟩,
@@ -235,17 +235,17 @@ def entries (R : Reals) (M : RealsM) : List Entry := [
     ⟨.z64, _, Exp2m1.F64.PN4.impl R.exp2 R.exp2m1 R.sinpi R.cospi R.isSin R.isCos⟩,
     ⟨.z32, _, Exp10m1.F32.PN0.impl R.exp10 R.exp10m1 R.sinpi R.cospi R.isSin R.isCos⟩,
     ⟨.z64, _, Exp10m1.F64.PN4.impl R.exp10 R.exp10m1 R.sinpi R.cospi R.isSin R.isCos⟩,
-    ⟨.zz32, _, Pow.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zz64, _, Pow.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zz32, _, Powr.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zz64, _, Powr.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zn32, _, Pown.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zn64, _, Pown.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zn32, _, Compoundn.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.zn64, _, Compoundn.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos⟩,
-    ⟨.z32, _, Tgamma.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos
+    ⟨.zz32, _, Pow.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zz64, _, Pow.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zz32, _, Powr.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zz64, _, Powr.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zn32, _, Pown.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zn64, _, Pown.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zn32, _, Compoundn.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.zn64, _, Compoundn.F64.PN5K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos⟩,
+    ⟨.z32, _, Tgamma.F32.PN0K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos
       R.sinpi R.cospi R.isSin R.isCos R.sinh R.cosh R.tgamma⟩,
-    ⟨.z64, _, Tgamma.F64.PN8K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos
+    ⟨.z64, _, Tgamma.F64.PN8K.impl R.log R.log1p R.atan2 R.exp R.sin R.cos R.sincos
       R.sinpi R.cospi R.isSin R.isCos R.sinh R.cosh R.tgamma⟩
   ]
 

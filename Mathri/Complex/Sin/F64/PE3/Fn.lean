@@ -6,6 +6,7 @@ module
 
 public import Mathri.Complex.Sin.Promise
 public import Mathri.Complex.Sinh.F64.PE3.Fn
+public import Mathri.Sin.F64.P0.SinCosSpec
 import Mathri.F64.Ops
 
 @[expose] public section
@@ -68,18 +69,19 @@ section
 variable (sh : Mathri.Sinh.CertifiedSinhCR) (ch : Mathri.Sinh.CertifiedCoshCR)
   (s : Mathri.Sin.CertifiedSin64CR) (c : Mathri.Cos.CertifiedCos64CR)
   (e : Mathri.Exp.CertifiedExpCR)
+  (sc : Mathri.Sin.CertifiedSinCos64)
 
-theorem csin_sound : CsinSpec64 (csinFn (Sinh.csinhFn sh ch s c e)).run 3 :=
-  csin_of (Sinh.csinh_sound sh ch s c e)
+theorem csin_sound : CsinSpec64 (csinFn (Sinh.csinhFn sh ch s c e sc)).run 3 :=
+  csin_of (Sinh.csinh_sound sh ch s c e sc)
 
-theorem ccos_sound : CcosSpec64 (ccosFn (Sinh.ccoshFn sh ch s c e)).run 3 :=
-  ccos_of (Sinh.ccosh_sound sh ch s c e)
+theorem ccos_sound : CcosSpec64 (ccosFn (Sinh.ccoshFn sh ch s c e sc)).run 3 :=
+  ccos_of (Sinh.ccosh_sound sh ch s c e sc)
 
 def csinImpl : CImpl csin :=
-  ⟨csinFn (Sinh.csinhFn sh ch s c e), 3, "Mathri.Complex.Sin.csin_sound", csin_sound sh ch s c e⟩
+  ⟨csinFn (Sinh.csinhFn sh ch s c e sc), 3, "Mathri.Complex.Sin.csin_sound", csin_sound sh ch s c e sc⟩
 
 def ccosImpl : CImpl ccos :=
-  ⟨ccosFn (Sinh.ccoshFn sh ch s c e), 3, "Mathri.Complex.Sin.ccos_sound", ccos_sound sh ch s c e⟩
+  ⟨ccosFn (Sinh.ccoshFn sh ch s c e sc), 3, "Mathri.Complex.Sin.ccos_sound", ccos_sound sh ch s c e sc⟩
 
 end
 

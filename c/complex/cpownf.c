@@ -216,6 +216,117 @@ static MATHRI_UNUSED struct mathri_clog_pe3_parts_r mathri_clog_pe3_parts(double
   return (struct mathri_clog_pe3_parts_r){ v14, im };
 }
 
+#if MATHRI_FMA
+struct mathri_sincos_kernel_r { double r0; double r1; };
+static MATHRI_UNUSED struct mathri_sincos_kernel_r mathri_sincos_kernel(double x) {
+  MATHRI_FP_EXCEPT
+  static const double k_f64_tab[9] MATHRI_POOL_ALIGN(9 * sizeof(double)) = {-0x1.6c165cada5f64p-10, 0x1.5555555549ad3p-5, 0x1.1110b78cfdf2p-7, -0x1.5555555544373p-3, 0x1.d747f23e32ed7p-89, 0x1.1a62634p-60, -0x1.921fb54442d18p-6, 0x1.8p52, 0x1.45f306dc9c883p5};
+  const double *k_f64 = k_f64_tab;
+  MATHRI_OPAQUE(k_f64);
+  const double kd0 = k_f64[0];
+  const double kd1 = k_f64[1];
+  const double kd2 = k_f64[2];
+  const double kd3 = k_f64[3];
+  const double kd4 = k_f64[4];
+  const double kd5 = k_f64[5];
+  const double kd6 = k_f64[6];
+  const double kd7 = k_f64[7];
+  const double kd8 = k_f64[8];
+  // One short path for 2^-26 <= |x| < 2^20, a whole sin and cos for any other x.
+  const uint64_t ax = mathri_abits64(x);
+  if (mathri_expect(ax - UINT64_C(0x3e50000000000000) < UINT64_C(0x2e0000000000000), 1)) {
+    // kf = round(x*128/pi), its low bits in kf0; rh = x - kf*P1, exactly, P1 the head of
+    // pi/128.
+    const double kf0_ = mathri_fma(x, kd8, kd7);
+    const uint32_t i = (uint32_t)mathri_bits64(kf0_);
+    const double kf_ = kf0_ - kd7;
+    const double rh = mathri_fma(kf_, kd6, x);
+    // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
+    const uint32_t j = i << 2;
+    const double s = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+    const double sl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+    const double c = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+    const double cl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
+    // r = RN(rh - kf*P2), kf*P2 exact; sn holds its rounding error, kf*P3 and sin r - r.
+    const double p2 = kf_ * kd5;
+    const double r = rh - p2;
+    const double z = r * r;
+    const double sn = mathri_fma(r * z, mathri_fma(z, kd2, kd3), mathri_fma(kf_, kd4, rh - r - p2));
+    // q ~ (cos r - 1)/r^2.
+    const double q = mathri_fma(z, mathri_fma(z, kd0, kd1), -0x1p-1);
+    // s + (c*r + small terms), and the same a quarter turn on: (s, c) becomes (c, -s).
+    const double sinx = s + mathri_fma(c, r, mathri_fma(c, sn, mathri_fma(s * z, q, mathri_fma(cl, r, sl))));
+    const double cosx = c + mathri_fma(-s, r, mathri_fma(-s, sn, mathri_fma(c * z, q, mathri_fma(-sl, r, cl))));
+    return (struct mathri_sincos_kernel_r){ sinx, cosx };
+  } else {
+    const double v0 = mathri_sin_p0(x);
+    const double v1 = mathri_cos_p0(x);
+    return (struct mathri_sincos_kernel_r){ v0, v1 };
+#else
+static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_sincos_p0_nf_row(double s, double sl, double c, double cl, double r, double v, double z, double q) {
+  MATHRI_FP_EXCEPT
+  static const double k_f64_tab[1] MATHRI_POOL_ALIGN(1 * sizeof(double)) = {0x1.8p52};
+  const double *k_f64 = k_f64_tab;
+  MATHRI_OPAQUE(k_f64);
+  const double kd0 = k_f64[0];
+  // c0 is c to the nearest integer, 0 or +-1, so p = c0*r is exact; h + ((s - h) + p) = s +
+  // p.
+  const double c0 = c + kd0 - kd0;
+  const double p = c0 * r;
+  const double h = s + p;
+  // Only this last sum rounds at the size of the result.
+  return h + (c * v + s * z * q + ((c - c0 + cl) * r + (sl + (s - h + p))));
+}
+
+struct mathri_sincos_kernel_r { double r0; double r1; };
+static MATHRI_UNUSED struct mathri_sincos_kernel_r mathri_sincos_kernel(double x) {
+  MATHRI_FP_EXCEPT
+  static const double k_f64_tab[9] MATHRI_POOL_ALIGN(9 * sizeof(double)) = {-0x1.6c165cada5f64p-10, 0x1.5555555549ad3p-5, 0x1.1110b78cfdf2p-7, -0x1.5555555544373p-3, 0x1.98a2e03707345p-83, 0x1.68c234c4cp-45, 0x1.921fb5444p-6, 0x1.8p52, 0x1.45f306dc9c883p5};
+  const double *k_f64 = k_f64_tab;
+  MATHRI_OPAQUE(k_f64);
+  const double kd0 = k_f64[0];
+  const double kd1 = k_f64[1];
+  const double kd2 = k_f64[2];
+  const double kd3 = k_f64[3];
+  const double kd4 = k_f64[4];
+  const double kd5 = k_f64[5];
+  const double kd6 = k_f64[6];
+  const double kd7 = k_f64[7];
+  const double kd8 = k_f64[8];
+  // Without FMA: a short path for 2^-26 <= |x| < 2^11, a whole sin and cos for any other x.
+  const uint64_t ax = mathri_abits64(x);
+  if (mathri_expect(ax - UINT64_C(0x3e50000000000000) < UINT64_C(0x250000000000000), 1)) {
+    // kf = round(x*128/pi), its low bits in kf0; rh = x - kf*M1, exactly: pi/128 = M1 + M2 +
+    // M3.
+    const double kf0_ = x * kd8 + kd7;
+    const uint32_t i = (uint32_t)mathri_bits64(kf0_);
+    const double kf_ = kf0_ - kd7;
+    const double rh = x - kf_ * kd6;
+    // Row i mod 256: s + sl ~ sin a and c + cl ~ cos a, a = i*pi/128.
+    const uint32_t j = i << 2;
+    const double s = mathri_double(mathri_tab_sin_sincos[j & 1020]);
+    const double sl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[1]);
+    const double c = mathri_double((mathri_tab_sin_sincos + (j & 1020))[2]);
+    const double cl = mathri_double((mathri_tab_sin_sincos + (j & 1020))[3]);
+    // r = RN(rh - kf*M2); v holds its rounding error, kf*M3 and sin r - r.
+    const double w = kf_ * kd5;
+    const double r = rh - w;
+    const double z = r * r;
+    const double v = r * z * (z * kd2 + kd3) + (rh - r - w - kf_ * kd4);
+    // q ~ (cos r - 1)/r^2.
+    const double q = z * (z * kd0 + kd1) + (-0x1p-1);
+    // The same sum a quarter turn on: (s, c) becomes (c, -s).
+    const double sinx = mathri_sincos_p0_nf_row(s, sl, c, cl, r, v, z, q);
+    const double cosx = mathri_sincos_p0_nf_row(c, cl, -s, -sl, r, v, z, q);
+    return (struct mathri_sincos_kernel_r){ sinx, cosx };
+  } else {
+    const double v2 = mathri_sin_p0(x);
+    const double v3 = mathri_cos_p0(x);
+    return (struct mathri_sincos_kernel_r){ v2, v3 };
+#endif
+  }
+}
+
 struct mathri_cexp_special_r { double r0; double r1; };
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_cexp_special_r mathri_cexp_special(double x, double y) {
   MATHRI_FP_EXCEPT
@@ -301,20 +412,30 @@ static MATHRI_UNUSED struct mathri_cexp_pe3_parts_r mathri_cexp_pe3_parts(double
     } else {
       // e^x*cos y and e^x*sin y; where y = +-0 the imaginary part is y itself.
       const double e_1 = mathri_exp_cr(x);
-      const double v6 = mathri_cos_cr(y);
+      double sy;
+      double cy;
+      if (mathri_abits64(y) < UINT64_C(0x3e40000000000000)) {
+        // |y| < 2^-27: sin y is y and cos y is 1, to the accuracy kept.
+        sy = y;
+        cy = 0x1p0;
+      } else {
+        // sin y and cos y, faithful, from one reduction.
+        const struct mathri_sincos_kernel_r res = mathri_sincos_kernel(y);
+        sy = res.r0;
+        cy = res.r1;
+      }
       double v8;
       if (mathri_abits64(y) == 0) {
         v8 = y;
       } else {
-        const double v7 = mathri_sin_cr(y);
-        v8 = e_1 * v7;
+        v8 = e_1 * sy;
       }
-      return (struct mathri_cexp_pe3_parts_r){ e_1 * v6, v8 };
+      return (struct mathri_cexp_pe3_parts_r){ e_1 * cy, v8 };
     }
   } else {
     // An infinite or NaN argument.
-    const struct mathri_cexp_special_r res = mathri_cexp_special(x, y);
-    return (struct mathri_cexp_pe3_parts_r){ res.r0, res.r1 };
+    const struct mathri_cexp_special_r res_1 = mathri_cexp_special(x, y);
+    return (struct mathri_cexp_pe3_parts_r){ res_1.r0, res_1.r1 };
   }
 }
 

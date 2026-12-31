@@ -4,8 +4,9 @@ axiom. Out of the short path it runs the whole programs behind `mathri_sin_p0` a
 -/
 module
 
-public import Mathri.Special.Sincos.F64.Fn
-public import Mathri.Special.Sincos.F64.NoFma
+public import Mathri.Special.Sincos.Spec
+public import Mathri.Sin.F64.P0.SinCos
+public import Mathri.Sin.F64.P0.NoFma.SinCos
 public import Mathri.Sin.F64.P0.GenFull
 public import Mathri.Cos.F64.P0.GenFull
 public import Mathri.Sin.F64.P0.NoFma
@@ -16,22 +17,22 @@ public import Mathri.Sin.F64.ShortTable
 
 namespace Mathri.Special.Sincos.F64.P0.Gen
 
-open Mathri.Sin.F64.TableData
+open Mathri.Sin Mathri.Sin.F64.TableData
 
 def p0 : Certified64 where
-  fn := scFn "mathri_sincos_p0" T.ws "sin_p0_full" "cos_p0_full" Sin.F64.P0.GenFull.certified.fn
+  fn := sinCosFn "mathri_sincos_p0" T.ws "sin_p0_full" "cos_p0_full" Sin.F64.P0.GenFull.certified.fn
     Cos.F64.P0.GenFull.certified.fn
   theorem_ := "Mathri.Special.Sincos.F64.P0.Gen.p0"
   sound := by
-    rw [funext (scFn_run _ _ _ _ _ _)]
-    exact scF_spec T_sh Sin.F64.P0.GenFull.certified.sound Cos.F64.P0.GenFull.certified.sound
+    rw [funext (sinCosFn_run _ _ _ _ _ _)]
+    exact sinCosF_spec T_sh Sin.F64.P0.GenFull.certified.sound Cos.F64.P0.GenFull.certified.sound
 
 def p0NoFma : Certified64 where
-  fn := scNFn "mathri_sincos_p0" T.ws "sin_p0_nf_full" "cos_p0_nf_full" Sin.F64.P0.NoFma.full.fn
+  fn := sinCosNFn "mathri_sincos_p0" T.ws "sin_p0_nf_full" "cos_p0_nf_full" Sin.F64.P0.NoFma.full.fn
     Cos.F64.P0.NoFma.full.fn
   theorem_ := "Mathri.Special.Sincos.F64.P0.Gen.p0NoFma"
   sound := by
-    rw [funext (scNFn_run _ _ _ _ _ _)]
-    exact scNF_spec T_sh Sin.F64.P0.NoFma.full.sound Cos.F64.P0.NoFma.full.sound
+    rw [funext (sinCosNFn_run _ _ _ _ _ _)]
+    exact sinCosNF_spec T_sh Sin.F64.P0.NoFma.full.sound Cos.F64.P0.NoFma.full.sound
 
 end Mathri.Special.Sincos.F64.P0.Gen

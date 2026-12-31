@@ -88,6 +88,8 @@ The flags are unspecified, as for the real functions. *Invalid* and *divide-by-z
 
 A complex program calls the correctly rounded binary64 real functions (`mathri_exp_cr`, `mathri_sin_cr`, …) and combines their results. Its proof uses only what those promise, so it holds for whatever certified program runs behind their names, with FMA or without: there is one C text for both. The table-maker's-dilemma axioms of the real functions are the only ones below the theorems.
 
+`cexp` (and with it the powers, `ccompoundn` and `ctgamma`), `csinh`, `ccosh`, `csin` and `ccos` in binary64 and round-to-nearest need `sin y` and `cos y` of one argument only to a relative 2<sup>-52</sup> there. They take both from one faithful program (`Mathri.Complex.cisE`): the short kernel of `mathri_sincos_p0` (`Mathri/Sin/F64/P0/SinCos`), printed into the file of the function, one version with FMA and one without under `#if MATHRI_FMA`; outside its range it calls `mathri_sin_p0` and `mathri_cos_p0`, and for `|y| < 2^-27` the values are `y` and 1. Their arms for large `x` and their special values keep the correctly rounded `sin` and `cos`.
+
 * In binary32 the parts are computed in binary64 and rounded once, which leaves an error barely above half an ulp.
 * In binary64 the errors of the real functions and of the few operations that join them add up to the bounds in the table.
 

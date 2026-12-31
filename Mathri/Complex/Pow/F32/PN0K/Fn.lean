@@ -3,6 +3,7 @@
 -/
 module
 
+public import Mathri.Sin.F64.P0.SinCosSpec
 public import Mathri.Complex.Pow.F32.Core
 public import Mathri.Complex.Pow.F64.PN5K.Fn
 
@@ -14,11 +15,12 @@ namespace Mathri.Complex.Pow.F32.PN0K
 `atan2_cr`, `exp_cr`, `sin_cr` and `cos_cr`. -/
 def impl (l : _root_.Mathri.Log.CertifiedLogCR) (l1 : _root_.Mathri.Log1p.CertifiedLog1pCR)
     (a : _root_.Mathri.Atan2.CertifiedAtan2CR) (e : _root_.Mathri.Exp.CertifiedExpCR)
-    (s : _root_.Mathri.Sin.CertifiedSin64CR) (c : _root_.Mathri.Cos.CertifiedCos64CR) :
+    (s : _root_.Mathri.Sin.CertifiedSin64CR) (c : _root_.Mathri.Cos.CertifiedCos64CR)
+    (sc : _root_.Mathri.Sin.CertifiedSinCos64) :
     CImpl cpowf where
-  fn := Pow.F32.powFn32 "mathri_cpowf_pn0k" (F64.PN5K.impl l l1 a e s c).fn
+  fn := Pow.F32.powFn32 "mathri_cpowf_pn0k" (F64.PN5K.impl l l1 a e s c sc).fn
   p := 0
   theorem_ := "Mathri.Complex.Pow.F32.PN0K.impl"
-  sound := Pow.F32.powFn32_spec _ (F64.PN5K.impl l l1 a e s c).sound
+  sound := Pow.F32.powFn32_spec _ (F64.PN5K.impl l l1 a e s c sc).sound
 
 end Mathri.Complex.Pow.F32.PN0K

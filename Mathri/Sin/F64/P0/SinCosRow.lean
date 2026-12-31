@@ -10,9 +10,9 @@ import Mathri.F64.Ops
 
 @[expose] public section
 
-namespace Mathri.Special.Sincos
+namespace Mathri.Sin
 
-open Mathri.Sin Mathri.F64 FloatLib.Floats
+open Mathri.F64 FloatLib.Floats
 
 /-- The row a quarter turn on. -/
 theorem row_turn {sh sl ch cl : Binary64} {S C : ℝ} (h : ShRow sh sl ch cl S C) :
@@ -61,4 +61,4 @@ theorem cos_row {T : D1Tab} (hT : ShTab T) {i : BitVec 32} {K : ℤ} (hi : (i.to
 theorem sq_turn (a : ℝ) : Real.cos a * Real.cos a + -Real.sin a * -Real.sin a = 1 := by
   have := Real.sin_sq_add_cos_sq a; rw [sq, sq] at this; linarith only [this]
 
-end Mathri.Special.Sincos
+end Mathri.Sin

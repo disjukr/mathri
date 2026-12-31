@@ -1,7 +1,8 @@
 /-
 The programs of `csinh` and `ccosh` and their main arm.
 
-For `|x| ≤ 700` each part is the product of two correctly rounded values, within 4 ulp. Beyond, `sinh`
+For `|x| ≤ 700` each part is the product of a correctly rounded value and a faithful sine or cosine,
+within 8 ulp. Beyond, `sinh`
 and `cosh` are `±e^|x|/2` to a relative `2^-1000`, and may overflow where the product with `sin y` or
 `cos y` does not. There a part is
 
@@ -13,6 +14,7 @@ at the cut every nonzero part is beyond the largest finite value.
 module
 
 public import Mathri.Complex.Sinh.Promise
+public import Mathri.Complex.SinCos
 public import Mathri.Complex.Sinh.F64.Last
 public import Mathri.Exp.Spec
 import Mathri.F64.Exact
@@ -31,11 +33,13 @@ open Mathri.F64 (Fin64 val inf64 ninf64 zero64)
 /-- `-b` where `a < 0`, else `b`. -/
 def signE {Γ : List Ty} (a b : Exp Γ .f64) : Exp Γ .f64 := .ite (.lt64 a (.f64 0)) (.neg64 b) b
 
-/-- `(f x · g y, h x · k y)` for finite `x = v# 1` and `y = v# 0`: `f` and `h` are `sinh` and `cosh`
-in either order, `e` is `exp`, and `fs` and `hs` say which of them is odd. -/
-def mainE64 (f g h k e : Fn1D) (fs hs : Bool) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
-  .let_ "ax" (signE (v# 1) (v# 1)) (.let_ "gy" (call1 g (v# 1)) (.let_ "ky" (call1 k (v# 2))
-    (.ite (.expect (.lt64 (.f64 0x4085e00000000000) (v# 2)) false)
+/-- `(f x · cos y, h x · sin y)` for finite `x = v# 1` and `y = v# 0`: `f` and `h` are `sinh` and `cosh`
+in either order, `e` is `exp`, and `fs` and `hs` say which of them is odd. Beyond 700 the cosine `g` and
+the sine `k` are correctly rounded; up to 700 they are those of `sc` (`Mathri.Complex.cisE`). -/
+def mainE64 (f g h k e : Fn1D) (sc : Fn1DI) (fs hs : Bool) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=
+  .let_ "ax" (signE (v# 1) (v# 1))
+    (.ite (.expect (.lt64 (.f64 0x4085e00000000000) (v# 0)) false)
+      (.let_ "gy" (call1 g (v# 1)) (.let_ "ky" (call1 k (v# 2))
       (.note (.rem "|x| > 700: sinh and cosh are +-e^|x|/2, which overflows where a part need not.") <|
       .note (.rem "A part is ((g*e^400) * e^(|x|-800)) * (e^400/2), g = cos y or sin y with its sign.") <|
       .let_ "e400" (call1 e (.f64 0x4079000000000000))
@@ -46,9 +50,10 @@ def mainE64 (f g h k e : Fn1D) (fs hs : Bool) : Exp [.f64, .f64] (.tup [.f64, .f
             (pairE
               (.mul64 (.mul64 (.mul64 (if fs then signE (v# 7) (v# 4) else v# 4) (v# 2)) (v# 1)) (v# 0))
               (.mul64 (.mul64 (.mul64 (if hs then signE (v# 7) (v# 3) else v# 3) (v# 2)) (v# 1))
-                (v# 0))))))
-      (.note (.rem "Up to 700: a product of the correctly rounded values for each part.") <|
-        pairE (.mul64 (call1 f (v# 4)) (v# 1)) (.mul64 (call1 h (v# 4)) (v# 0))))))
+                (v# 0))))))))
+      (.note (.rem "Up to 700: a product of two values for each part.") <|
+        .unpack (names := ["sy", "cy"]) (cisE sc (v# 1))
+          (pairE (.mul64 (call1 f (v# 4)) (v# 0)) (.mul64 (call1 h (v# 4)) (v# 1)))))
 
 /-- `csinh` where `x` or `y` is infinite or NaN. The invalid flag comes from `y - y`. -/
 def sinhSpecial64 (s c : Fn1D) : Exp [.f64, .f64] (.tup [.f64, .f64]) :=

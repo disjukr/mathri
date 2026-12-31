@@ -8,6 +8,7 @@ public import Mathri.Exp.Promise
 public import Mathri.Exp2.Promise
 public import Mathri.Exp10.Promise
 public import Mathri.Sin.Promise
+public import Mathri.Sin.F64.P0.SinCosSpec
 public import Mathri.Cos.Promise
 public import Mathri.Sinh.Promise
 public import Mathri.Log.Promise
@@ -40,6 +41,8 @@ structure Reals where
   exp10m1 : Exp10m1.CertifiedExp10m1CR
   sin : Sin.CertifiedSin64CR
   cos : Cos.CertifiedCos64CR
+  /-- Faithful, both at once. -/
+  sincos : Sin.CertifiedSinCos64
   sinpi : Mathri.Pi.CertifiedPi64
   cospi : Mathri.Pi.CertifiedPi64
   sinh : Sinh.CertifiedSinhCR

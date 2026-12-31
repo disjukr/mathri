@@ -55,7 +55,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## The binary64 program
 
-`mathri_sincos_p0` (`Mathri/Special/Sincos/F64`) is within an ulp in both results on every finite input, with no axiom. For
+`mathri_sincos_p0` (`Mathri/Sin/F64/P0/SinCos`, registered in `Mathri/Special/Sincos`) is within an ulp in both results on every finite input, with no axiom. For
 `2^-26 ≤ |x| < 2^20` (`2^11` without FMA) it is `mathri_sin_p0` up to its last sum: one reduction `x = kπ/128 + r`, one row
 `(s, c) = (sin, cos)(kπ/128)` of the table in double-double, one polynomial for `sin r - r` and one for `cos r - 1`. Then
 

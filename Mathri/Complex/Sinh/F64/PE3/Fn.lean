@@ -15,15 +15,15 @@ open Mathri.IR FloatLib.Floats
 open Mathri.F64 (Fin64 val inf64 ninf64 zero64)
 
 def csinhFn (sh : Mathri.Sinh.CertifiedSinhCR) (ch : Mathri.Sinh.CertifiedCoshCR)
-    (s : Sin.CertifiedSin64CR) (c : Cos.CertifiedCos64CR) (e : Exp.CertifiedExpCR) : Fn2DI where
+    (s : Sin.CertifiedSin64CR) (c : Cos.CertifiedCos64CR) (e : Exp.CertifiedExpCR) (sc : Mathri.Sin.CertifiedSinCos64) : Fn2DI where
   name := "mathri_csinh_pe3"
-  body := shellE64 "mathri_csinh_special" (mainE64 sh.fn c.fn ch.fn s.fn e.fn true false)
+  body := shellE64 "mathri_csinh_special" (mainE64 sh.fn c.fn ch.fn s.fn e.fn sc.fn true false)
     (sinhSpecial64 s.fn c.fn)
 
 def ccoshFn (sh : Mathri.Sinh.CertifiedSinhCR) (ch : Mathri.Sinh.CertifiedCoshCR)
-    (s : Sin.CertifiedSin64CR) (c : Cos.CertifiedCos64CR) (e : Exp.CertifiedExpCR) : Fn2DI where
+    (s : Sin.CertifiedSin64CR) (c : Cos.CertifiedCos64CR) (e : Exp.CertifiedExpCR) (sc : Mathri.Sin.CertifiedSinCos64) : Fn2DI where
   name := "mathri_ccosh_pe3"
-  body := shellE64 "mathri_ccosh_special" (mainE64 ch.fn c.fn sh.fn s.fn e.fn false true)
+  body := shellE64 "mathri_ccosh_special" (mainE64 ch.fn c.fn sh.fn s.fn e.fn sc.fn false true)
     (coshSpecial64 s.fn c.fn)
 
 section
@@ -39,22 +39,31 @@ private theorem flip_ev {Γ : List Ty} (b : Bool) (a s : Exp Γ .f64) (ρ : Env 
   · rfl
   · exact signE_ev a s ρ
 
-theorem mainE64_ev (f g h k e : Fn1D) (fs hs : Bool) : ev64 x y (mainE64 f g h k e fs hs) =
+theorem mainE64_ev (f g h k e : Fn1D) (sc : Fn1DI) (fs hs : Bool) :
+    ev64 x y (mainE64 f g h k e sc fs hs) =
     if c700 < signF x x then (bigF e x (flip fs x (g.run y)), bigF e x (flip hs x (k.run y)))
-    else (f.run x * g.run y, h.run x * k.run y) := by
-  show out ((mainE64 f g h k e fs hs).eval (env64 x y)) = _
+    else (f.run x * (cis sc y).2, h.run x * (cis sc y).1) := by
+  show out ((mainE64 f g h k e sc fs hs).eval (env64 x y)) = _
   refine (congrArg out (let_ev (signE_ev _ _ _))).trans ?_
-  refine (congrArg out (let_ev (w := g.run y) rfl)).trans ?_
-  refine (congrArg out (let_ev (w := k.run y) rfl)).trans ?_
-  refine (congrArg out ltx_ev).trans ((apply_ite out _ _ _).trans (if_congr Iff.rfl ?_ rfl))
-  unfold bigF
-  generalize hA : e.run c400 = A
-  generalize hB : e.run (cut15 (signF x x) - c800) = B
-  refine (congrArg out (let_ev (w := A) (by rw [← hA]; rfl))).trans ?_
-  refine (congrArg out (let_ev (w := B) (by rw [call_ev, sub_ev, lt_ev, ← hB]; rfl))).trans ?_
-  refine (congrArg out (let_ev (w := A * chalf) rfl)).trans ?_
-  refine Prod.ext ((pair_ev _ _ _).1.trans ?_) ((pair_ev _ _ _).2.trans ?_) <;>
-    · rw [mul_ev, mul_ev, mul_ev, flip_ev]; rfl
+  refine (congrArg out ltx_ev).trans ((apply_ite out _ _ _).trans (if_congr Iff.rfl ?_ ?_))
+  · unfold bigF
+    refine (congrArg out (let_ev (w := g.run y) rfl)).trans ?_
+    refine (congrArg out (let_ev (w := k.run y) rfl)).trans ?_
+    generalize hA : e.run c400 = A
+    generalize hB : e.run (cut15 (signF x x) - c800) = B
+    refine (congrArg out (let_ev (w := A) (by rw [← hA]; rfl))).trans ?_
+    refine (congrArg out (let_ev (w := B) (by rw [call_ev, sub_ev, lt_ev, ← hB]; rfl))).trans ?_
+    refine (congrArg out (let_ev (w := A * chalf) rfl)).trans ?_
+    refine Prod.ext ((pair_ev _ _ _).1.trans ?_) ((pair_ev _ _ _).2.trans ?_) <;>
+      · rw [mul_ev, mul_ev, mul_ev, flip_ev]; rfl
+  · have u : ∀ ρ : Env [.f64, .f64, .f64],
+        (Exp.unpack (names := ["sy", "cy"]) (cisE sc (v# 1))
+          (pairE (.mul64 (call1 f (v# 4)) (v# 0)) (.mul64 (call1 h (v# 4)) (v# 1)))).eval ρ =
+        (pairE (.mul64 (call1 f (v# 4)) (v# 0)) (.mul64 (call1 h (v# 4)) (v# 1))).eval
+          (.cons ((cisE sc (v# 1)).eval ρ).2.1 (.cons ((cisE sc (v# 1)).eval ρ).1 ρ)) := fun _ => rfl
+    refine (congrArg out (u _)).trans ?_
+    rw [cisE_eval]
+    rfl
 
 end
 
@@ -62,6 +71,7 @@ section
 
 variable (sh : Mathri.Sinh.CertifiedSinhCR) (ch : Mathri.Sinh.CertifiedCoshCR)
   (s : Sin.CertifiedSin64CR) (c : Cos.CertifiedCos64CR) (e : Exp.CertifiedExpCR)
+  (sc : Mathri.Sin.CertifiedSinCos64)
 
 section
 variable {x y : Binary64}
@@ -81,25 +91,25 @@ private theorem cut_iff (hx : Fin64 x) : c700 < signF x x ↔ 700 < |val x| := b
   rw [F64.lt_iff c700_spec.1 (signF_abs hx).1, c700_spec.2, (signF_abs hx).2]
 
 private theorem sinh_small (hx : Fin64 x) (hy : Fin64 y) (h : |val x| ≤ 700) :
-    (csinhFn sh ch s c e).run x y = (sh.fn.run x * c.fn.run y, ch.fn.run x * s.fn.run y) :=
-  (shellE64_fin x y _ _ (sinhSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _).trans
+    (csinhFn sh ch s c e sc).run x y = (sh.fn.run x * (cis sc.fn y).2, ch.fn.run x * (cis sc.fn y).1) :=
+  (shellE64_fin x y _ _ (sinhSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _ _).trans
     (ite_eq_right fun hc => not_lt.2 h ((cut_iff hx).1 hc)))
 
 private theorem sinh_big (hx : Fin64 x) (hy : Fin64 y) (h : 700 < |val x|) :
-    (csinhFn sh ch s c e).run x y =
+    (csinhFn sh ch s c e sc).run x y =
       (bigF e.fn x (signF x (c.fn.run y)), bigF e.fn x (s.fn.run y)) :=
-  (shellE64_fin x y _ _ (sinhSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _).trans
+  (shellE64_fin x y _ _ (sinhSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _ _).trans
     (ite_eq_left ((cut_iff hx).2 h)))
 
 private theorem cosh_small (hx : Fin64 x) (hy : Fin64 y) (h : |val x| ≤ 700) :
-    (ccoshFn sh ch s c e).run x y = (ch.fn.run x * c.fn.run y, sh.fn.run x * s.fn.run y) :=
-  (shellE64_fin x y _ _ (coshSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _).trans
+    (ccoshFn sh ch s c e sc).run x y = (ch.fn.run x * (cis sc.fn y).2, sh.fn.run x * (cis sc.fn y).1) :=
+  (shellE64_fin x y _ _ (coshSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _ _).trans
     (ite_eq_right fun hc => not_lt.2 h ((cut_iff hx).1 hc)))
 
 private theorem cosh_big (hx : Fin64 x) (hy : Fin64 y) (h : 700 < |val x|) :
-    (ccoshFn sh ch s c e).run x y =
+    (ccoshFn sh ch s c e sc).run x y =
       (bigF e.fn x (c.fn.run y), bigF e.fn x (signF x (s.fn.run y))) :=
-  (shellE64_fin x y _ _ (coshSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _).trans
+  (shellE64_fin x y _ _ (coshSpecial64 s.fn c.fn) hx hy).trans ((mainE64_ev x y _ _ _ _ _ _ _ _).trans
     (ite_eq_left ((cut_iff hx).2 h)))
 
 /-! ## The main arm -/
@@ -112,9 +122,10 @@ private theorem cos_0 (hy : Fin64 y) :
     Real.cos (val y) ≠ 0 → (2 : ℝ) ^ (-1075 : ℤ) ≤ |Real.cos (val y)| := fun _ =>
   (zpow_le_zpow_right₀ (by norm_num) (by norm_num)).trans (cos_lower64 hy)
 
-private theorem small_part {a b : Binary64} {u v : ℝ} (ha : Rel a u uu) (hb : Rel b v uu) :
+private theorem small_part {a b : Binary64} {u v : ℝ} (ha : Rel a u uu) (hb : Rel b v ud) :
     F64.Close64 (a * b) (u * v) 3 :=
-  close_mul ha hb (by positivity) (by positivity) (by norm_num [uu]) (by norm_num [uu])
+  close_mul ha hb (by positivity) (by rw [ud_eq]; norm_num) (by norm_num [uu, ud_eq])
+    (by norm_num [uu, ud_eq])
 
 /-- The even part beyond 700. -/
 private theorem even_part {a : Binary64} {g : ℝ} (hx : Fin64 x) (h : 700 < |val x|) (ha : Rel a g uu)
@@ -148,28 +159,30 @@ private theorem odd_part {a : Binary64} {g : ℝ} (hx : Fin64 x) (h : 700 < |val
 end
 
 theorem csinh_close {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) :
-    CClose64 ((csinhFn sh ch s c e).run x y) (Complex.sinh (c64 (x, y))) 3 := by
+    CClose64 ((csinhFn sh ch s c e sc).run x y) (Complex.sinh (c64 (x, y))) 3 := by
   unfold CClose64 c64
   rw [(csinh_parts _ _).1, (csinh_parts _ _).2]
   have hc := rel_cos c.sound hy
   have hs := rel_sin s.sound hy
+  obtain ⟨rs, rc⟩ := cis_rel sc hy
   rcases le_or_gt |val x| 700 with h | h
-  · rw [sinh_small sh ch s c e hx hy h]
-    exact ⟨small_part (rel_sh sh hx h) hc, small_part (rel_ch ch hx h) hs⟩
-  · rw [sinh_big sh ch s c e hx hy h]
+  · rw [sinh_small sh ch s c e sc hx hy h]
+    exact ⟨small_part (rel_sh sh hx h) rc, small_part (rel_ch ch hx h) rs⟩
+  · rw [sinh_big sh ch s c e sc hx hy h]
     exact ⟨odd_part e hx h hc (Real.abs_cos_le_one _) (cos_0 hy),
       even_part e hx h hs (Real.abs_sin_le_one _) (sin_0 hy)⟩
 
 theorem ccosh_close {x y : Binary64} (hx : Fin64 x) (hy : Fin64 y) :
-    CClose64 ((ccoshFn sh ch s c e).run x y) (Complex.cosh (c64 (x, y))) 3 := by
+    CClose64 ((ccoshFn sh ch s c e sc).run x y) (Complex.cosh (c64 (x, y))) 3 := by
   unfold CClose64 c64
   rw [(ccosh_parts _ _).1, (ccosh_parts _ _).2]
   have hc := rel_cos c.sound hy
   have hs := rel_sin s.sound hy
+  obtain ⟨rs, rc⟩ := cis_rel sc hy
   rcases le_or_gt |val x| 700 with h | h
-  · rw [cosh_small sh ch s c e hx hy h]
-    exact ⟨small_part (rel_ch ch hx h) hc, small_part (rel_sh sh hx h) hs⟩
-  · rw [cosh_big sh ch s c e hx hy h]
+  · rw [cosh_small sh ch s c e sc hx hy h]
+    exact ⟨small_part (rel_ch ch hx h) rc, small_part (rel_sh sh hx h) rs⟩
+  · rw [cosh_big sh ch s c e sc hx hy h]
     exact ⟨even_part e hx h hc (Real.abs_cos_le_one _) (cos_0 hy),
       odd_part e hx h hs (Real.abs_sin_le_one _) (sin_0 hy)⟩
 
@@ -198,10 +211,10 @@ private theorem bigF_zero {x z : Binary64} (hx : Fin64 x) (h : 700 < |val x|)
   rw [(pos_mul_zero F.hA.1 hA hz).2, (pos_mul_zero F.hB.1 hB hz).2, (pos_mul_zero F.hH.1 hH hz).2]
 
 private theorem sinh_run {x y : Binary64} (h : ¬ (Fin64 x ∧ Fin64 y)) :
-    (csinhFn sh ch s c e).run x y = ev64 x y (sinhSpecial64 s.fn c.fn) := shellE64_not x y _ _ _ h
+    (csinhFn sh ch s c e sc).run x y = ev64 x y (sinhSpecial64 s.fn c.fn) := shellE64_not x y _ _ _ h
 
 private theorem cosh_run {x y : Binary64} (h : ¬ (Fin64 x ∧ Fin64 y)) :
-    (ccoshFn sh ch s c e).run x y = ev64 x y (coshSpecial64 s.fn c.fn) := shellE64_not x y _ _ _ h
+    (ccoshFn sh ch s c e sc).run x y = ev64 x y (coshSpecial64 s.fn c.fn) := shellE64_not x y _ _ _ h
 
 private theorem sin_ne {y : Binary64} (hy : Fin64 y) (h : val y ≠ 0) : Real.sin (val y) ≠ 0 := by
   have := sin_lower64 hy (e := -1074) (by norm_num) (val_lower64 hy h)
@@ -212,36 +225,36 @@ private theorem cos_ne {y : Binary64} (hy : Fin64 y) : Real.cos (val y) ≠ 0 :=
   intro h0; rw [h0, abs_zero] at this; exact absurd this (not_le.2 (by positivity))
 
 open Classical in
-theorem csinh_ends : CsinhEnds64 (csinhFn sh ch s c e).run := by
+theorem csinh_ends : CsinhEnds64 (csinhFn sh ch s c e sc).run := by
   refine ⟨fun x y hy => ?_, fun y hy h0 => ?_, fun x y hy => ?_, fun x y hx hy => ?_⟩
   · by_cases hx : Fin64 x
     · refine ⟨?_, ?_, fun hn => absurd hx (F64.nan_not_fin hn)⟩
       · have hs : s.fn.run y = y := s.sound.2.2 _ hy.1 hy.2
         have hz := eq_zero64 hy.1 hy.2
         rcases le_or_gt |val x| 700 with h | h
-        · rw [sinh_small sh ch s c e hx hy.1 h]
-          show ch.fn.run x * s.fn.run y = y
-          rw [hs]
+        · rw [sinh_small sh ch s c e sc hx hy.1 h, cis_zero _ hy.1 hy.2]
+          show ch.fn.run x * y = y
           exact (pos_mul_zero (rel_ch ch hx h).1 (cosh_pos ch hx h) hz).1
-        · rw [sinh_big sh ch s c e hx hy.1 h]
+        · rw [sinh_big sh ch s c e sc hx hy.1 h]
           show bigF e.fn x (s.fn.run y) = y
           rw [hs]; exact bigF_zero e hx h hz
       · rintro (h | h)
-        · rw [sinh_small sh ch s c e hx hy.1 (by rw [h.2, abs_zero]; norm_num)]
-          show sh.fn.run x * c.fn.run y = x
+        · rw [sinh_small sh ch s c e sc hx hy.1 (by rw [h.2, abs_zero]; norm_num),
+            cis_zero _ hy.1 hy.2]
+          show sh.fn.run x * cisOne = x
           rw [sh.sound.2.2.2.2.2.2 _ hx h.2]
-          exact (pos_mul_zero (rel_cos c.sound hy.1).1 (cos_at_zero c hy) (eq_zero64 hx h.2)).2
+          exact (pos_mul_zero cisOne_spec.1 (by rw [cisOne_spec.2]; norm_num) (eq_zero64 hx h.2)).2
         · exact absurd hx (not_fin_inf64 h)
-    · rw [sinh_run sh ch s c e (fun h => hx h.1), (sinhSpecial64_ev s.fn c.fn x y).1 hy]
+    · rw [sinh_run sh ch s c e sc (fun h => hx h.1), (sinhSpecial64_ev s.fn c.fn x y).1 hy]
       exact ⟨rfl, fun _ => rfl, id⟩
   · have hc := inf_part64 (rel_cos c.sound hy) (cos_ne hy)
     have hs := inf_part64 (rel_sin s.sound hy) (sin_ne hy h0)
     constructor
-    · rw [sinh_run sh ch s c e (fun h => absurd h.1 (by decide)), (sinhSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
+    · rw [sinh_run sh ch s c e sc (fun h => absurd h.1 (by decide)), (sinhSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
         inf_sq.1, hc.1, hs.1]
-    · rw [sinh_run sh ch s c e (fun h => absurd h.1 (by decide)), (sinhSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
+    · rw [sinh_run sh ch s c e sc (fun h => absurd h.1 (by decide)), (sinhSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
         inf_sq.2, hc.2, hs.1]
-  · rw [sinh_run sh ch s c e (fun h => hy h.2), (sinhSpecial64_ev s.fn c.fn x y).2.2 hy]
+  · rw [sinh_run sh ch s c e sc (fun h => hy h.2), (sinhSpecial64_ev s.fn c.fn x y).2.2 hy]
     refine ⟨nan_self_sub64 hy, ?_, fun hx h0 => ?_⟩
     · rintro (h | h)
       · exact ite_eq_left h
@@ -249,7 +262,7 @@ theorem csinh_ends : CsinhEnds64 (csinhFn sh ch s c e).run := by
     · show NaN64 (ite _ _ _)
       rw [ite_eq_right (fun h => h0 h.2), ite_eq_left hx]; exact nan_self_sub64 hy
   · have hf := F64.nan_not_fin hx
-    rw [sinh_run sh ch s c e (fun h => hf h.1)]
+    rw [sinh_run sh ch s c e sc (fun h => hf h.1)]
     by_cases hy' : Fin64 y
     · rw [(sinhSpecial64_ev s.fn c.fn x y).2.1 hy' (fun h => hy ⟨hy', h⟩)]
       exact ⟨(nan_mul (.inl hx)),
@@ -260,27 +273,25 @@ theorem csinh_ends : CsinhEnds64 (csinhFn sh ch s c e).run := by
       rw [ite_eq_right (not_zero_of_not_fin64 hf), ite_eq_right hf]; exact hx
 
 open Classical in
-theorem ccosh_ends : CcoshEnds64 (ccoshFn sh ch s c e).run := by
+theorem ccosh_ends : CcoshEnds64 (ccoshFn sh ch s c e sc).run := by
   refine ⟨fun x y hy => ⟨fun hx => ?_, fun hx => ?_, fun hx => ?_⟩, fun y hy h0 => ?_,
     fun x y hy => ?_, fun x y hx hy => ?_⟩
-  · rw [cosh_small sh ch s c e hx.1 hy.1 (by rw [hx.2, abs_zero]; norm_num)]
+  · rw [cosh_small sh ch s c e sc hx.1 hy.1 (by rw [hx.2, abs_zero]; norm_num),
+      cis_zero _ hy.1 hy.2]
     have g1 : Fin64 (ch.fn.run x) ∧ val (ch.fn.run x) = 1 := by
       have := ch.sound.1 x hx.1 (by
         rw [hx.2, Real.cosh_zero]; exact one_lt_pow₀ (by norm_num) (by norm_num))
       rw [hx.2, Real.cosh_zero, F64.roundAt_of_onGrid F64.onGrid_one] at this
       exact this
-    have g2 : Fin64 (c.fn.run y) ∧ val (c.fn.run y) = 1 := by
-      have := c.sound.1 y hy.1
-      rw [hy.2, Real.cos_zero, F64.roundAt_of_onGrid F64.onGrid_one] at this
-      exact this
+    have g2 : Fin64 cisOne ∧ val cisOne = 1 := cisOne_spec
     obtain ⟨g3, g4⟩ := one_part64 g1 g2
     refine ⟨g3, g4, ?_⟩
-    show sh.fn.run x * s.fn.run y = _
-    rw [sh.sound.2.2.2.2.2.2 _ hx.1 hx.2, s.sound.2.2 _ hy.1 hy.2]
+    show sh.fn.run x * y = _
+    rw [sh.sound.2.2.2.2.2.2 _ hx.1 hx.2]
     rcases eq_zero64 hx.1 hx.2 with rfl | rfl <;> rcases eq_zero64 hy.1 hy.2 with rfl | rfl <;> decide
-  · rw [cosh_run sh ch s c e (fun h => not_fin_inf64 hx h.1), (coshSpecial64_ev s.fn c.fn x y).1 hy]
+  · rw [cosh_run sh ch s c e sc (fun h => not_fin_inf64 hx h.1), (coshSpecial64_ev s.fn c.fn x y).1 hy]
     rcases hx with rfl | rfl <;> rcases eq_zero64 hy.1 hy.2 with rfl | rfl <;> decide
-  · rw [cosh_run sh ch s c e (fun h => F64.nan_not_fin hx h.1), (coshSpecial64_ev s.fn c.fn x y).1 hy]
+  · rw [cosh_run sh ch s c e sc (fun h => F64.nan_not_fin hx h.1), (coshSpecial64_ev s.fn c.fn x y).1 hy]
     refine ⟨nan_mul (.inl hx), ?_⟩
     show Zero64 (ite _ _ _)
     split_ifs
@@ -291,11 +302,11 @@ theorem ccosh_ends : CcoshEnds64 (ccoshFn sh ch s c e).run := by
   · have hc := inf_part64 (rel_cos c.sound hy) (cos_ne hy)
     have hs := inf_part64 (rel_sin s.sound hy) (sin_ne hy h0)
     constructor
-    · rw [cosh_run sh ch s c e (fun h => absurd h.1 (by decide)), (coshSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
+    · rw [cosh_run sh ch s c e sc (fun h => absurd h.1 (by decide)), (coshSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
         inf_sq.1, hc.1, hs.1]
-    · rw [cosh_run sh ch s c e (fun h => absurd h.1 (by decide)), (coshSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
+    · rw [cosh_run sh ch s c e sc (fun h => absurd h.1 (by decide)), (coshSpecial64_ev s.fn c.fn _ y).2.1 hy h0,
         inf_sq.2, hc.1, hs.2]
-  · rw [cosh_run sh ch s c e (fun h => hy h.2), (coshSpecial64_ev s.fn c.fn x y).2.2 hy]
+  · rw [cosh_run sh ch s c e sc (fun h => hy h.2), (coshSpecial64_ev s.fn c.fn x y).2.2 hy]
     refine ⟨fun hx => ⟨?_, ite_eq_left hx⟩, fun hx => ⟨?_, ?_⟩, fun hx h0 => ⟨?_, ?_⟩⟩
     · show NaN64 (ite _ _ _)
       rw [ite_eq_left hx.1]; exact nan_self_sub64 hy
@@ -309,7 +320,7 @@ theorem ccosh_ends : CcoshEnds64 (ccoshFn sh ch s c e).run := by
     · show NaN64 (ite _ _ _)
       rw [ite_eq_right (fun h => h0 h.2)]; exact nan_self_sub64 hy
   · have hf := F64.nan_not_fin hx
-    rw [cosh_run sh ch s c e (fun h => hf h.1)]
+    rw [cosh_run sh ch s c e sc (fun h => hf h.1)]
     by_cases hy' : Fin64 y
     · rw [(coshSpecial64_ev s.fn c.fn x y).2.1 hy' (fun h => hy ⟨hy', h⟩)]
       exact ⟨(nan_mul (.inl (nan_mul (.inl hx)))),
@@ -323,17 +334,17 @@ theorem ccosh_ends : CcoshEnds64 (ccoshFn sh ch s c e).run := by
 
 /-! ## The certified programs -/
 
-theorem csinh_sound : CsinhSpec64 (csinhFn sh ch s c e).run 3 :=
-  ⟨fun _ _ hx hy => csinh_close sh ch s c e hx hy, csinh_ends sh ch s c e⟩
+theorem csinh_sound : CsinhSpec64 (csinhFn sh ch s c e sc).run 3 :=
+  ⟨fun _ _ hx hy => csinh_close sh ch s c e sc hx hy, csinh_ends sh ch s c e sc⟩
 
-theorem ccosh_sound : CcoshSpec64 (ccoshFn sh ch s c e).run 3 :=
-  ⟨fun _ _ hx hy => ccosh_close sh ch s c e hx hy, ccosh_ends sh ch s c e⟩
+theorem ccosh_sound : CcoshSpec64 (ccoshFn sh ch s c e sc).run 3 :=
+  ⟨fun _ _ hx hy => ccosh_close sh ch s c e sc hx hy, ccosh_ends sh ch s c e sc⟩
 
 def csinhImpl : CImpl csinh :=
-  ⟨csinhFn sh ch s c e, 3, "Mathri.Complex.Sinh.csinh_sound", csinh_sound sh ch s c e⟩
+  ⟨csinhFn sh ch s c e sc, 3, "Mathri.Complex.Sinh.csinh_sound", csinh_sound sh ch s c e sc⟩
 
 def ccoshImpl : CImpl ccosh :=
-  ⟨ccoshFn sh ch s c e, 3, "Mathri.Complex.Sinh.ccosh_sound", ccosh_sound sh ch s c e⟩
+  ⟨ccoshFn sh ch s c e sc, 3, "Mathri.Complex.Sinh.ccosh_sound", ccosh_sound sh ch s c e sc⟩
 
 end
 
