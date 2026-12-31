@@ -4,7 +4,8 @@
 (`Mathri.TMD.sinhf_cell`, `coshf_cell`, `tanhf_cell`; `Mathri.Sinh.hcpInSinhFn_spec` and the
 like). `sinhf_in` and `coshf_in` run the earlier programs of `Mathri.Sinh.F32.IN.InstRN` in
 round-to-nearest-even, where they are faster, and the CellPoly programs in the other modes
-(`Mathri.F32.dualInFn`); `tanhf_in` runs its CellPoly program in every mode. The CellPoly programs
+(`Mathri.F32.dualInFn`); `tanhf_in` runs its CellPoly program in every mode
+(the scalar code with FMA: `GenTanh`). The CellPoly programs
 are the kernels of `mathri_<f>f_cr` (`Mathri.Sinh.F32.CR.CellPoly.Gen<F>`) inside the interval
 shells of `Mathri.Sinh.F32.IN.CellFn`, with the exceptions of `_cr` and, for `cosh`, the evaluated
 inputs of `_cr` whose kernel result lies outside the cell (its binary64 rounds alike in every mode)

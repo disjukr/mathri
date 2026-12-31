@@ -127,6 +127,14 @@ structure InFam where
   F : InFamily Fn
   impl : InImpl F
 
+/-- The program that the SPMD versions of an interval version run, when not that of its `InFam`: one with the
+same name, under the same axiom (e.g. without the table lookups of the scalar one, which each lane would make
+for itself). In a build without FMA they run `InImpl.nf`, if there is one. -/
+structure InSpmd where
+  {Fn : Type}
+  F : InFamily Fn
+  impl : InNf F
+
 /-- On which lanes (1: scalar code) a program with hardware FMA runs, outside round-to-nearest, the FMA-free
 program of the caller's mode: on the Apple M4 (`MATHRI_M4`) and on the others. On the others it does what it
 did without. Changing the mode costs the more the fewer lanes share it, and more on the M4 than on x86. -/
@@ -143,6 +151,7 @@ says what each is, at its list of the same name. -/
 structure Entries where
   fams : List Fam := []
   inFams : List InFam := []
+  inSpmd : List InSpmd := []
   dirs32 : List Dir32 := []
   dirs32Of2 : List Dir32Of2 := []
   /-- As `dirs32Of2`, of three arguments. -/
@@ -197,6 +206,7 @@ structure Entries where
 def Entries.join (l : List Entries) : Entries where
   fams := l.flatMap (·.fams)
   inFams := l.flatMap (·.inFams)
+  inSpmd := l.flatMap (·.inSpmd)
   dirs32 := l.flatMap (·.dirs32)
   dirs32Of2 := l.flatMap (·.dirs32Of2)
   dirs32Of3 := l.flatMap (·.dirs32Of3)

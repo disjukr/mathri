@@ -4243,6 +4243,7 @@ MATHRI_HIDDEN extern const uint32_t mathri_tab_asinpif_in_exc_key[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_asinpif_in_exc_val[8];
 MATHRI_HIDDEN extern const uint32_t mathri_tab_acospif_in_exc_key[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_acospif_in_exc_val[8];
+MATHRI_HIDDEN extern const uint64_t mathri_tab_0de6920c[512];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_tanpi_in_pole[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_tanpi_in_exact[8];
 MATHRI_HIDDEN extern const uint64_t mathri_tab_exp10_in_exact[128];

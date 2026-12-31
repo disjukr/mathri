@@ -762,8 +762,8 @@ def inAnyRefs : List AnyRef :=
   reg.anyModesIn.map fun a => ⟨a.F.progs.name a.fn, a.implThm, .cr, a.theorem_, false⟩
 
 /-- The interval version `p` without the rounding-mode guard when an entry of
-`Mathri.Registry.anyModesIn` proves it in every mode: the scalar program and its SPMD versions
-(which run the same program). Its FMA-free variant keeps the guard, unless another entry (its
+`Mathri.Registry.anyModesIn` proves it in every mode: the scalar program and its SPMD versions (which run
+the same program, or one that has an entry too). Its FMA-free variant keeps the guard, unless another entry (its
 `implThm` the variant's theorem) proves the variant in every mode too. -/
 def withAnyIn (p : Prog) : Except String Prog := do
   let rs := inAnyRefs.filter (·.name == p.name)
@@ -771,6 +771,8 @@ def withAnyIn (p : Prog) : Except String Prog := do
   if !p.ival then throw s!"{p.name}: in Registry.anyModesIn, but no interval version"
   let some a := rs.find? (·.implThm == p.theorem_)
     | throw s!"{p.name}: the interval version proved in every mode is not the one printed"
+  if let some t := p.vtheorem then
+    if !rs.any (·.implThm == t) then throw s!"{p.name}: the program of its SPMD versions is not proved in every mode"
   let mut q := { p with code := anyCode p.name p.code, vcode := fun L => anyCode p.name (p.vcode L),
                         anyMode := some a.theorem_ }
   if let some (c, v, t) := p.nf then
@@ -779,7 +781,7 @@ def withAnyIn (p : Prog) : Except String Prog := do
       let drop (c : Code) := if p.nfAltIn.isSome then c else anyCode p.name c
       q := { q with nf := some (drop c, fun L => drop (v L), t), nfAnyMode := some n.theorem_ }
   for r in rs do
-    if r.implThm != p.theorem_ && p.nf.map (·.2.2) != some r.implThm then
+    if r.implThm != p.theorem_ && p.nf.map (·.2.2) != some r.implThm && p.vtheorem != some r.implThm then
       throw s!"{p.name}: an interval version proved in every mode is not one printed"
   return q
 
@@ -839,6 +841,18 @@ FMA-free ladders. -/
 def altNfRefs : List AltRef :=
   reg.altModes32NoFma.map .of ++ reg.altModes32Of2NoFma.map .of2
 
+/-- The entry for the program `name` with the theorem `thm`, else any for the name (its caller then says that
+the entry is not for the program printed). -/
+def altRefFor (refs : List AltRef) (name thm : String) : Option AltRef :=
+  (refs.find? fun a => a.name == name && a.implThm == thm) <|> refs.find? (·.name == name)
+
+/-- Whether the program of the SPMD versions, `vthm`, if they run one of their own, has an entry with the
+fallback of the scalar program's, `a`. -/
+def altSpmd (refs : List AltRef) (a : AltRef) (vthm : Option String) : Bool :=
+  vthm.all fun t => refs.any fun r =>
+    r.name == a.name && r.implThm == t && r.acc == a.acc && r.alt.name == a.alt.name &&
+      r.alt.theorem_ == a.alt.theorem_
+
 /-- `p` running, outside round-to-nearest, the program of `Mathri.Registry.altModes32` in place of
 the guard: the scalar program, and the SPMD versions when they run the same program. The FMA-free
 program under its name (`nf`, or `p` itself when only FMA-free ladders have it) does the same with
@@ -848,11 +862,11 @@ is guard-free without FMA); without one it keeps the guard. The fallback may als
 rounded program that rounds in every mode itself (`crModes32`, `crModes32NoFma`, matched by its own
 theorem): correct rounding in every mode is the weaker promise in every mode too. A program of both
 ladders alike takes the entry of `altModes32` in both. A program whose SPMD versions run a program
-of their own (`Registry.progV`) takes no entry: those would keep the guard and, outside
-round-to-nearest, return other results than the scalar function. -/
+of their own (`Registry.progV`) needs an entry for that one too, with the same fallback (`altSpmd`): else those
+would keep the guard and, outside round-to-nearest, return other results than the scalar function. -/
 def withAlt (p : Prog) : Except String Prog := do
-  let a? := if p.when == .nofma then none else altRefs.find? (·.name == p.name)
-  let n? := altNfRefs.find? (·.name == p.name)
+  let a? := if p.when == .nofma then none else altRefFor altRefs p.name p.theorem_
+  let n? := altRefFor altNfRefs p.name (if p.when == .nofma then p.theorem_ else (p.nf.map (·.2.2)).getD p.theorem_)
   if a?.isNone && n?.isNone then return p
   let two := (a?.map (·.two)).getD false || (n?.map (·.two)).getD false
   if p.is64 || p.sig != (if two then .two else .one) || p.ival || p.dir.isSome || p.crMode.isSome then
@@ -867,8 +881,8 @@ def withAlt (p : Prog) : Except String Prog := do
         !crRefs.any (fun r => r.1 == a.alt.name && r.2.1 == a.alt.implThm) then
       throw s!"{p.name}: its fallback {a.alt.name} is in neither Registry.anyModes32 nor \
         Registry.crModes32"
-    if p.vtheorem.isSome then
-      throw s!"{p.name}: a fallback, but its SPMD versions run a program of their own"
+    if !altSpmd altRefs a p.vtheorem then
+      throw s!"{p.name}: a fallback, but none for the program of its SPMD versions"
     let g := implName a.alt.name
     q := { q with code := altCode p.name g p.code two,
                   vcode := fun L => altCode p.name s!"{g}_x{L}" (p.vcode L) two,
@@ -886,8 +900,8 @@ def withAlt (p : Prog) : Except String Prog := do
       if n.implThm != p.theorem_ then
         throw s!"{p.name}: the FMA-free program proved in every mode is not the one printed"
       if p.anyMode.isSome then throw s!"{p.name}: a fallback for a program proved in every mode"
-      if p.vtheorem.isSome then
-        throw s!"{p.name}: an FMA-free fallback, but its SPMD versions run a program of their own"
+      if !altSpmd altNfRefs n p.vtheorem then
+        throw s!"{p.name}: an FMA-free fallback, but none for the program of its SPMD versions"
       q := { q with code := altCode p.name g p.code two,
                     vcode := fun L => altCode p.name s!"{g}_x{L}" (p.vcode L) two,
                     alt := some (n.alt.name, n.theorem_) }
@@ -896,8 +910,8 @@ def withAlt (p : Prog) : Except String Prog := do
         throw s!"{p.name}: the FMA-free program proved in every mode is not the one printed"
       if p.nfAnyMode.isSome then
         throw s!"{p.name}: a fallback for an FMA-free program proved in every mode"
-      if p.nvtheorem.isSome then
-        throw s!"{p.name}: an FMA-free fallback, but its SPMD versions run a program of their own"
+      if !altSpmd altNfRefs n p.nvtheorem then
+        throw s!"{p.name}: an FMA-free fallback, but none for the program of its SPMD versions"
       q := { q with nf := some (altCode p.name g c two, fun L => altCode p.name s!"{g}_x{L}" (v L) two, t),
                     nfAlt := some (n.alt.name, n.theorem_) }
     | _, none =>
@@ -1305,17 +1319,27 @@ def progOfIn {Fn : Type} (F : InFamily Fn) (i : InImpl F) : Except String Prog :
     if k.hasFail v.fn != fails then throw s!"{name}: its variants differ in whether they can fail"
     -- a program without FMA may still have a variant: another program, faster on targets without it
     if v.theorem_ == i.theorem_ then throw s!"{name}: its own FMA-free variant"
+  -- the program of the SPMD versions, when another
+  let vs := reg.inSpmd.filter fun v => v.F.progs.name v.impl.fn == name
+  if vs.length > 1 then throw s!"{name}: two programs in Registry.inSpmd"
+  let vi := vs.head?
+  if let some v := vi then
+    if v.F.progs.hasFail v.impl.fn != fails then throw s!"{name}: its SPMD program differs in whether it can fail"
+    if v.impl.theorem_ == i.theorem_ then throw s!"{name}: its own SPMD program"
+    if k.hasFma i.fn && i.nf.isNone then throw s!"{name}: an SPMD program, but no FMA-free variant"
   return { name, func := F.name, is64 := k.is64, acc := .cr, work := false,
            sig := Sig.of k.arity k.intArg,
            theorem_ := i.theorem_, axiom_ := i.axiom_, fma := k.hasFma i.fn,
            when := if k.hasFma i.fn && i.nf.isNone then .fma else .any,
-           code := printInFn res k i.fn, vcode := printInVec res k i.fn,
+           code := printInFn res k i.fn, vcode := (vi.map fun v => printInVec res v.F.progs v.impl.fn).getD (printInVec res k i.fn),
+           vtheorem := vi.map (·.impl.theorem_), vaxiom := vi.bind fun _ => i.axiom_,
            nf := i.nf.map fun v => (printInFn res k v.fn, printInVec res k v.fn, v.theorem_),
            naxiom := i.axiom_, ival := true, sincos := F.sincos,
            fails,
            bodies :=
-             let bs := (i.fn :: i.nf.toList.map (·.fn)).map (bodyOfIn k)
-             ⟨bs, bs⟩ }
+             let bs := (i.nf.toList.map (·.fn)).map (bodyOfIn k)
+             let b := bodyOfIn k i.fn
+             ⟨b :: bs, (vi.map fun v => bodyOfIn v.F.progs v.impl.fn).getD b :: bs⟩ }
 
 def ratStr (q : ℚ) : String :=
   if q.den = 1 then toString q.num else s!"{q.num}/{q.den}"
@@ -2052,7 +2076,8 @@ def check : IO (Option Checked) := do
   -- every width the caller calls it: SPMD versions that run a program of their own need its proof
   -- in every mode (`crModes32Spmd`, `crModes32SpmdNoFma`), which also takes their guard away
   for a in altRefs do
-    if !progs.any (fun q => q.alt.isSome && q.when != .nofma && q.name == a.name) then
+    if !progs.any (fun q => q.alt.isSome && q.when != .nofma && q.name == a.name &&
+        (q.theorem_ == a.implThm || q.vtheorem == some a.implThm)) then
       fail s!"Registry.altModes32: {a.name} reaches no program"
   for a in altNfRefs do
     if !progs.any (fun q => q.name == a.name &&
@@ -2104,6 +2129,9 @@ def check : IO (Option Checked) := do
     match progOfIn φ.F φ.impl >>= withAltIn >>= withAnyIn with
     | .ok p => progs := progs.push p; ins := ins.push (p, φ.F.doc)
     | .error e => fail e
+  for v in reg.inSpmd do
+    if !progs.any (fun q => q.ival && q.vtheorem.isSome && q.name == v.F.progs.name v.impl.fn) then
+      fail s!"Registry.inSpmd: {v.F.progs.name v.impl.fn} reaches no program"
   -- every entry of `anyModesIn` reaches an interval version
   for a in inAnyRefs do
     if !progs.any (fun q => q.ival && q.anyMode.isSome && q.name == a.name) then

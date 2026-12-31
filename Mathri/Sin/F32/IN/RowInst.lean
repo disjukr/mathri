@@ -4,7 +4,7 @@
 CellPoly program in the other modes, as `Mathri.Sin.F32.IN.Inst`.
 
 It is faster than `Inst` in scalar code, but a row is eight gathers per lane, so its x8 and x16 versions are
-slower. It stays unregistered until an `in` can have an SPMD program of its own (docs/optimizing.md).
+slower: the SPMD versions run `Inst` (`Mathri.Registry.inSpmd`).
 -/
 module
 

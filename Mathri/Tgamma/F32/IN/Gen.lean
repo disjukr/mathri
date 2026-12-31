@@ -50,8 +50,8 @@ def certified : CertifiedTgammafIn where
   theorem_ := "Mathri.Tgamma.F32.IN.Gen.certified"
   sound := fn.runM_nearest ▸ spec .nearest
 
-/-- The program of every mode, with FMA: what the registry runs while `InImpl` has no SPMD program of
-its own, since the lanes would read a row of coefficients each. -/
+/-- The program of every mode, with FMA: the SPMD versions run it, since with the cells each lane
+would read a row of coefficients. -/
 def certifiedFull : CertifiedTgammafIn where
   fn := full
   theorem_ := "Mathri.Tgamma.F32.IN.Gen.certifiedFull"

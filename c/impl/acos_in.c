@@ -135,51 +135,10 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_acos_accurate_in(
   return mathri_double(((res_8.r1 + 862) << 52) + (res_8.r0 >> 11) + mathri_sel64_lt64(0, big, UINT64_C(0x10000000000000), 0));
 }
 
-static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x4 mathri_acos_accurate_in_lanes_x4(mv_u64x4 ux, mv_mx4 act) {
-  uint64_t v0[4];
-  mv_store_u64x4(v0, ux);
-  double v2[4] = {0};
-  int32_t v4[4];
-  mv_store_mx4(v4, act);
-  MV_UNROLL
-  for (int v1 = 0; v1 < 4; v1++) {
-    if (v4[v1]) {
-      const double v3 = mathri_acos_accurate_in(v0[v1]);
-      v2[v1] = v3;
-    }
-  }
-  const mv_f64x4 v5 = mv_load_f64x4(v2);
-  return v5;
-}
-
-static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x8 mathri_acos_accurate_in_lanes_x8(mv_u64x8 ux, mv_mx8 act) {
-  uint64_t v0[8];
-  mv_store_u64x8(v0, ux);
-  double v2[8] = {0};
-  int32_t v4[8];
-  mv_store_mx8(v4, act);
-  MV_UNROLL
-  for (int v1 = 0; v1 < 8; v1++) {
-    if (v4[v1]) {
-      const double v3 = mathri_acos_accurate_in(v0[v1]);
-      v2[v1] = v3;
-    }
-  }
-  const mv_f64x8 v5 = mv_load_f64x8(v2);
-  return v5;
-}
-
-/* mathri_impl_acos_in: mathri_acos_in, an enclosure.
-   Lean: Mathri.Atan.F64.IN.Inst.acos_in (axiom: Mathri.TMD.acos_in_tmd)
-   Without hardware FMA: an FMA-free program, Lean: Mathri.Atan.F64.IN.Inst.acos_inNoFma (axiom: Mathri.TMD.acos_in_tmd)
-   Without hardware FMA, in the directed rounding modes: mathri_impl_acos_in_any, without a change of mode, Lean: Mathri.Atan.anfAcosIn_spec
-   With hardware FMA, in the directed rounding modes: mathri_impl_acos_in_any without a change of mode where it is faster (on the Apple M4: scalar, _x2, _x4, _x8), Lean: Mathri.Atan.anfAcosIn_spec */
 #if MATHRI_FMA
-MATHRI_IMPL mathri_f64_in mathri_impl_acos_in_any(double x);
-MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f64_in, double, mathri_impl_acos_in)
-MATHRI_IMPL mathri_f64_in mathri_impl_acos_in(double x) {
+struct mathri_acos_in_full_r { double r0; double r1; };
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_acos_in_full_r mathri_acos_in_full(double x) {
   MATHRI_FP_EXCEPT
-  MATHRI_RM_ENTRY_M4(mathri_impl_acos_in, mathri_impl_acos_in_any, x);
   static const double k_f64_tab[7] MATHRI_POOL_ALIGN(7 * sizeof(double)) = {0x1.921fb54442d18p0, 0x1.921fb54442d19p0, 0x1.1a62633145c07p-54, 0x1.1a62633145c07p-53, 0x1.921fb54442d18p1, 0x1p-62, 0x1.921fb54442d19p1};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
@@ -195,7 +154,7 @@ MATHRI_IMPL mathri_f64_in mathri_impl_acos_in(double x) {
   const uint64_t ax = mathri_low64(ux, 63);
   if (ax < UINT64_C(0x3ff0000000000000)) {
     if (ax < UINT64_C(0x3c80000000000000)) {
-      return (struct mathri_f64_in){ kd0, kd1 };
+      return (struct mathri_acos_in_full_r){ kd0, kd1 };
     } else {
       const uint64_t ux_1 = ux;
       const double a = mathri_double(ax);
@@ -243,11 +202,121 @@ MATHRI_IMPL mathri_f64_in mathri_impl_acos_in(double x) {
         e = mathri_bits64(c);
       }
       const struct mathri_ends64_r res_1 = mathri_ends64(c_1, e);
-      return (struct mathri_f64_in){ res_1.r0, res_1.r1 };
+      return (struct mathri_acos_in_full_r){ res_1.r0, res_1.r1 };
     }
   } else {
     const double nan = mathri_double(UINT64_C(0x7ff8000000000000));
-    return (struct mathri_f64_in){ mathri_seld_lt64(ax, UINT64_C(0x3ff0000000000001), mathri_seld_pos64(ux, 0.0, kd4), nan), mathri_seld_lt64(ax, UINT64_C(0x3ff0000000000001), mathri_seld_pos64(ux, 0.0, kd6), nan) };
+    return (struct mathri_acos_in_full_r){ mathri_seld_lt64(ax, UINT64_C(0x3ff0000000000001), mathri_seld_pos64(ux, 0.0, kd4), nan), mathri_seld_lt64(ax, UINT64_C(0x3ff0000000000001), mathri_seld_pos64(ux, 0.0, kd6), nan) };
+  }
+}
+#endif
+
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x4 mathri_acos_accurate_in_lanes_x4(mv_u64x4 ux, mv_mx4 act) {
+  uint64_t v0[4];
+  mv_store_u64x4(v0, ux);
+  double v2[4] = {0};
+  int32_t v4[4];
+  mv_store_mx4(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 4; v1++) {
+    if (v4[v1]) {
+      const double v3 = mathri_acos_accurate_in(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f64x4 v5 = mv_load_f64x4(v2);
+  return v5;
+}
+
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x8 mathri_acos_accurate_in_lanes_x8(mv_u64x8 ux, mv_mx8 act) {
+  uint64_t v0[8];
+  mv_store_u64x8(v0, ux);
+  double v2[8] = {0};
+  int32_t v4[8];
+  mv_store_mx8(v4, act);
+  MV_UNROLL
+  for (int v1 = 0; v1 < 8; v1++) {
+    if (v4[v1]) {
+      const double v3 = mathri_acos_accurate_in(v0[v1]);
+      v2[v1] = v3;
+    }
+  }
+  const mv_f64x8 v5 = mv_load_f64x8(v2);
+  return v5;
+}
+
+/* mathri_impl_acos_in: mathri_acos_in, an enclosure.
+   Lean: Mathri.Atan.F64.IN.NearInst.acos_in (axiom: Mathri.TMD.acos_in_tmd)
+   Without hardware FMA: an FMA-free program, Lean: Mathri.Atan.F64.IN.Inst.acos_inNoFma (axiom: Mathri.TMD.acos_in_tmd)
+   Without hardware FMA, in the directed rounding modes: mathri_impl_acos_in_any, without a change of mode, Lean: Mathri.Atan.anfAcosIn_spec
+   With hardware FMA, in the directed rounding modes: mathri_impl_acos_in_any without a change of mode where it is faster (on the Apple M4: scalar, _x2, _x4, _x8), Lean: Mathri.Atan.anfAcosIn_spec */
+#if MATHRI_FMA
+MATHRI_IMPL mathri_f64_in mathri_impl_acos_in_any(double x);
+MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f64_in, double, mathri_impl_acos_in)
+MATHRI_IMPL mathri_f64_in mathri_impl_acos_in(double x) {
+  MATHRI_FP_EXCEPT
+  MATHRI_RM_ENTRY_M4(mathri_impl_acos_in, mathri_impl_acos_in_any, x);
+  static const double k_f64_tab[5] MATHRI_POOL_ALIGN(5 * sizeof(double)) = {0x1.8p45, 0x1.1a62633145c07p-54, 0x1.1a62633145c07p-53, 0x1.921fb54442d18p0, 0x1.921fb54442d18p1};
+  const double *k_f64 = k_f64_tab;
+  MATHRI_OPAQUE(k_f64);
+  const double kd0 = k_f64[0];
+  const double kd1 = k_f64[1];
+  const double kd2 = k_f64[2];
+  const double kd3 = k_f64[3];
+  const double kd4 = k_f64[4];
+  // 2^-55 <= |x| < 1: the first stage of cr.
+  const uint64_t ux = mathri_bits64(x);
+  const uint64_t ax = mathri_low64(ux, 63);
+  if (mathri_expect(ax - UINT64_C(0x3c80000000000000) < UINT64_C(0x370000000000000), 1)) {
+    const double x_1 = x;
+    const double a = mathri_double(ax);
+    // acos x: below 1/2, u = v = a, m = -x, C = pi/2; else C = 0 or pi, m = +-m0. m0 + ml0 is
+    // 2*sqrt((1 - a)/2) = sqrt(2 - 2a) with ml0 the correction of m0.
+    const double oma = 0x1p0 - a;
+    const double q = oma + oma;
+    const double m0 = mathri_sqrt(q);
+    const double ml0 = mathri_fma(-m0, m0, q) * (m0 * (0x1p-1 / q));
+    const double nm = mathri_negd_ltd(x_1, 0.0, m0);
+    const double nl = mathri_negd_ltd(x_1, 0.0, ml0);
+    const double hC = mathri_seld_ltd(x_1, 0.0, kd4, 0.0);
+    const double u = mathri_seld_ltd(a, 0x1p-1, a, oma);
+    const double v = mathri_mind(a, 0x1p-1);
+    const double m = mathri_seld_ltd(a, 0x1p-1, -x_1, nm);
+    const double ml = mathri_seld_ltd(a, 0x1p-1, 0.0, nl);
+    const double C = mathri_seld_ltd(a, 0x1p-1, kd3, hC);
+    double Cl;
+    if (a < 0x1p-1) {
+      Cl = kd1;
+    } else {
+      Cl = mathri_seld_ltd(x_1, 0.0, kd2, 0.0);
+    }
+    // f = (C + Cl) + (m + ml)*S(w), w = u*v. Row of the table: j/128 nearest to w.
+    const double s0 = mathri_fma(u, v, kd0);
+    const uint64_t j = (mathri_bits64(s0) & 63) << 3;
+    // t = w - j/128, nearly exact.
+    const double t = mathri_fma(u, v, kd0 - s0);
+    const double t2 = t * t;
+    // S(w) = arcsin(sqrt w)/sqrt w from the row: polynomial in t, degree 7.
+    const double P = mathri_fma(t2, mathri_fma(t2, mathri_fma(t, mathri_double((mathri_tab_0de6920c + (uint32_t)j)[7]), mathri_double((mathri_tab_0de6920c + (uint32_t)j)[6])), mathri_fma(t, mathri_double((mathri_tab_0de6920c + (uint32_t)j)[5]), mathri_double((mathri_tab_0de6920c + (uint32_t)j)[4]))), mathri_fma(t, mathri_double((mathri_tab_0de6920c + (uint32_t)j)[3]), mathri_double((mathri_tab_0de6920c + (uint32_t)j)[2])));
+    const double fl = mathri_fma(t, P, mathri_double((mathri_tab_0de6920c + (uint32_t)j)[1]));
+    const double c0 = mathri_double(mathri_tab_0de6920c[(uint32_t)j]);
+    // s + L = C + Cl + (m + ml)*(c0 + t*P), with s = C + ph and L the rest.
+    const double ph = m * c0;
+    const double pl = mathri_fma(m, c0, -ph);
+    const double s = C + ph;
+    const double L = mathri_fma(m, fl, Cl + (C - s + ph) + mathri_fma(ml, c0, pl));
+    const double w = mathri_double((mathri_bits64(s) & UINT64_C(0x7ff0000000000000)) - UINT64_C(0x3509b0000000000));
+    const double lo = s + (L - w);
+    const double hi = s + (L + w);
+    if ((((mathri_bits64(hi) - mathri_bits64(lo) + 1) & UINT64_C(0xfffffffffffffffd)) | ((mathri_bits64(lo) ^ mathri_bits64(hi)) >> 52)) == 0) {
+      return (struct mathri_f64_in){ lo, hi };
+    } else {
+      const struct mathri_acos_in_full_r res = mathri_acos_in_full(x);
+      return (struct mathri_f64_in){ res.r0, res.r1 };
+    }
+  } else {
+    const struct mathri_acos_in_full_r res_1 = mathri_acos_in_full(x);
+    return (struct mathri_f64_in){ res_1.r0, res_1.r1 };
   }
 }
 MATHRI_IMPL mathri_f64_in mathri_impl_acos_in_any(double x) {
@@ -437,7 +506,8 @@ MATHRI_IMPL mathri_f64_in mathri_impl_acos_in_any(double x) {
 }
 #endif
 
-/* mathri_impl_acos_in, lane by lane on 2 lanes. */
+/* mathri_impl_acos_in, lane by lane on 2 lanes.
+   Lean: Mathri.Atan.F64.IN.Inst.acos_in (axiom: Mathri.TMD.acos_in_tmd) */
 #if MATHRI_FMA
 MATHRI_IMPL mathri_f64x2_in mathri_impl_acos_in_any_x2(mathri_f64x2 x);
 MATHRI_RM_RETRYR(MATHRI_IMPL, mathri_f64x2_in, mathri_f64x2, mathri_impl_acos_in_x2)
@@ -879,7 +949,8 @@ MATHRI_IMPL mathri_f64x2_in mathri_impl_acos_in_any_x2(mathri_f64x2 x) {
 }
 #endif
 
-/* mathri_impl_acos_in, lane by lane on 4 lanes. */
+/* mathri_impl_acos_in, lane by lane on 4 lanes.
+   Lean: Mathri.Atan.F64.IN.Inst.acos_in (axiom: Mathri.TMD.acos_in_tmd) */
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
 MATHRI_IMPL mathri_f64x4_in mathri_impl_acos_in_any_x4(mathri_f64x4 x);
@@ -1275,7 +1346,8 @@ MATHRI_IMPL mathri_f64x4_in mathri_impl_acos_in_any_x4(mathri_f64x4 x) {
 #endif
 #endif
 
-/* mathri_impl_acos_in, lane by lane on 8 lanes. */
+/* mathri_impl_acos_in, lane by lane on 8 lanes.
+   Lean: Mathri.Atan.F64.IN.Inst.acos_in (axiom: Mathri.TMD.acos_in_tmd) */
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
 MATHRI_IMPL mathri_f64x8_in mathri_impl_acos_in_any_x8(mathri_f64x8 x);

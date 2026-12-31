@@ -145,7 +145,7 @@ These are the programs as printed from Lean, built without the rounding-mode gua
 
 That program runs in round-to-nearest-even. In the other modes `mathri_tanf_in` runs the CellPoly program of `mathri_tanf_cr` ([CellPoly](#cellpoly)) with ends in place of its rounding, so it keeps the interval promise in every mode with no rounding-mode guard (theorem `Mathri.Tan.F32.IN.Inst.spec`, listed in `Mathri.Registry.anyModesIn`; the mode is tested once, `Mathri.F32.dualInFn`; proofs in `Mathri/Tan/F32/IN/Cell*.lean`, under `Mathri.TMD.tanf_cell`). The ends of the kernel's binary64, strictly inside the cell of `tan x`, come from one comparison and two selects (`Mathri.F32.tail2IR`); below 2<sup>-12</sup> they are those above.
 
-A faster scalar program is proved but not registered (`Mathri.Tan.F32.IN.RowInst`), as [for `sinf`](sinf.md#interval-version): 44.2 / 13.1 against 54.2 / 19.4, but slower at x16.
+With FMA, the scalar code runs a faster program (`Mathri.Tan.F32.IN.RowInst`), as [that of `sinf`](sinf.md#interval-version): 44.2 / 13.1 against 54.2 / 19.4. The SPMD versions keep the program above, as the other is slower at x16.
 
 ## Directed rounding modes
 

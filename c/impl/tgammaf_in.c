@@ -9,13 +9,9 @@
 #include "../inline/ends32_any_x8.h"
 #include "../inline/ends32_any_x16.h"
 
-/* mathri_impl_tgammaf_in: mathri_tgammaf_in, an enclosure.
-   Lean: Mathri.Tgamma.F32.IN.Gen.certifiedFull (axiom: Mathri.TMD.tgammaf_cell)
-   Without hardware FMA: an FMA-free program, Lean: Mathri.Tgamma.F32.IN.Gen.noFma (axiom: Mathri.TMD.tgammaf_cell)
-   In every rounding mode, without the rounding-mode guard, Lean: Mathri.Tgamma.F32.IN.Gen.fullSpec
-   Without hardware FMA, in every rounding mode, without the rounding-mode guard, Lean: Mathri.Tgamma.F32.IN.Gen.specNoFma */
 #if MATHRI_FMA
-MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
+struct mathri_tgammaf_in_slow_r { float r0; float r1; };
+static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED struct mathri_tgammaf_in_slow_r mathri_tgammaf_in_slow(float x) {
   MATHRI_FP_EXCEPT
   static const double k_f64_tab[33] MATHRI_POOL_ALIGN(33 * sizeof(double)) = {0x1.fa658c23b1578p-1, 0x1.2788cfc6fb619p-1, 0x1p5, 0x1.08p5, 0x1.1p5, 0x1.18p5, 0x1.2p5, 0x1.28p5, 0x1.3p5, 0x1.38p5, 0x1.485959cf43474p-27, -0x1.4546779219022p-26, 0x1.e8eba6daa5d51p-24, 0x1.7ebbbe4cfb23ap-24, 0x1.42f6769002833p-19, 0x1.1d645eac26f88p-17, 0x1.00b447202740ep-14, 0x1.15a5de18ec7bcp-12, 0x1.6343551ae3fcp-10, 0x1.6516ec8d5441ap-8, 0x1.691f1cf9a957bp-6, 0x1.2defd42706db1p-4, 0x1.d73187d1582f1p-3, 0x1.2665a2bdcf385p-1, 0x1.3f18547938453p0, 0x1.d8773039049e7p0, 0x1.8p52, 0x1p200, 0x1.fffffff8p-1, 0x1p-160, -0x1p-160, -0x1p200, 0x1.00000004p0};
   const double *k_f64 = k_f64_tab;
@@ -59,14 +55,14 @@ MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
   if (mathri_tab_tgammaf_cr_exc_key[(ux * 0x4d827) >> 22] == ux) {
     const double z = mathri_double(mathri_tab_tgammaf_cr_exc_val[mathri_tab_tgammaf_cr_exc_idx[(ux * 0x4d827) >> 22]]);
     const struct mathri_ends32_any_r res = mathri_ends32_any(z);
-    return (struct mathri_f32_in){ res.r0, res.r1 };
+    return (struct mathri_tgammaf_in_slow_r){ res.r0, res.r1 };
   } else {
     // Special values: +-0 gives [+-inf, +-inf]; a negative integer or -inf gives [NaN, NaN];
     // +inf gives [inf, inf]; NaN gives [NaN, NaN].
     if ((ux & 0x7fffffff) < 0x7f800000) {
       if ((ux & 0x7fffffff) == 0) {
         mathri_flag_divbyzero_f(mathri_float(0));
-        return (struct mathri_f32_in){ mathri_self_eq32(ux, 0, mathri_float(0x7f800000), mathri_float(0xff800000)), mathri_self_eq32(ux, 0, mathri_float(0x7f800000), mathri_float(0xff800000)) };
+        return (struct mathri_tgammaf_in_slow_r){ mathri_self_eq32(ux, 0, mathri_float(0x7f800000), mathri_float(0xff800000)), mathri_self_eq32(ux, 0, mathri_float(0x7f800000), mathri_float(0xff800000)) };
       } else {
         int v2;
         if (0x7fffffff < ux) {
@@ -93,7 +89,7 @@ MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
         }
         if (v2) {
           mathri_flag_invalid_f(mathri_float(0));
-          return (struct mathri_f32_in){ mathri_float(0x7fc00000), mathri_float(0x7fc00000) };
+          return (struct mathri_tgammaf_in_slow_r){ mathri_float(0x7fc00000), mathri_float(0x7fc00000) };
         } else {
           const uint32_t ax = ux & 0x7fffffff;
           int v3;
@@ -129,10 +125,10 @@ MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
           double y;
           if (v7) {
             const double z_1 = mathri_f2d(mathri_float(ux));
-            double v29;
+            double v31;
             if (ax < 0x36800000) {
               // Tiny |x|: Gamma(x) = 1/x - G + A*x + O(x^2), G close to Euler's constant.
-              v29 = 0x1p0 / z_1 + (kd0 * z_1 - kd1);
+              v31 = 0x1p0 / z_1 + (kd0 * z_1 - kd1);
             } else {
               // General path: write z = k + 3 + t with an integer k and |t| <= 1/2, so that Gamma(z) =
               // Gamma(3 + t) * N/D, with N and D the products of the recurrence factors.
@@ -206,141 +202,209 @@ MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
                 // more factors.
                 const uint32_t c = mathri_sel32_lt32(63, ko_1, ko_1 - 64, 64 - ko_1);
                 const uint32_t r = c & 7;
-                const double b = mathri_seld_lt32(63, ko_1, u, zp);
-                const double rho = mathri_seld_lt32(63, ko_1, zp, u);
+                double b;
+                double rho;
+                if (63 < ko_1) {
+                  b = u;
+                  rho = zp;
+                } else {
+                  b = zp;
+                  rho = u;
+                }
                 // Balanced product: r factors rho - (i + 1), then the blocks of 8; unused ones are 1.
-                double v15;
-                if (0 < r) {
-                  v15 = rho - 0x1p0;
-                } else {
-                  v15 = 0x1p0;
-                }
-                double v16;
-                if (1 < r) {
-                  v16 = rho - 0x1p1;
-                } else {
-                  v16 = 0x1p0;
-                }
                 double v17;
-                if (2 < r) {
-                  v17 = rho - 0x1.8p1;
+                if (0 < r) {
+                  v17 = rho - 0x1p0;
                 } else {
                   v17 = 0x1p0;
                 }
                 double v18;
-                if (3 < r) {
-                  v18 = rho - 0x1p2;
+                if (1 < r) {
+                  v18 = rho - 0x1p1;
                 } else {
                   v18 = 0x1p0;
                 }
                 double v19;
-                if (4 < r) {
-                  v19 = rho - 0x1.4p2;
+                if (2 < r) {
+                  v19 = rho - 0x1.8p1;
                 } else {
                   v19 = 0x1p0;
                 }
                 double v20;
-                if (5 < r) {
-                  v20 = rho - 0x1.8p2;
+                if (3 < r) {
+                  v20 = rho - 0x1p2;
                 } else {
                   v20 = 0x1p0;
                 }
                 double v21;
-                if (6 < r) {
-                  v21 = rho - 0x1.cp2;
+                if (4 < r) {
+                  v21 = rho - 0x1.4p2;
                 } else {
                   v21 = 0x1p0;
                 }
                 double v22;
-                if (7 < c) {
-                  v22 = (b + 0.0) * (b + 0x1p0) * ((b + 0x1p1) * (b + 0x1.8p1)) * ((b + 0x1p2) * (b + 0x1.4p2) * ((b + 0x1.8p2) * (b + 0x1.cp2)));
+                if (5 < r) {
+                  v22 = rho - 0x1.8p2;
                 } else {
                   v22 = 0x1p0;
                 }
                 double v23;
-                if (15 < c) {
-                  v23 = (b + 0x1p3) * (b + 0x1.2p3) * ((b + 0x1.4p3) * (b + 0x1.6p3)) * ((b + 0x1.8p3) * (b + 0x1.ap3) * ((b + 0x1.cp3) * (b + 0x1.ep3)));
+                if (6 < r) {
+                  v23 = rho - 0x1.cp2;
                 } else {
                   v23 = 0x1p0;
                 }
                 double v24;
-                if (23 < c) {
-                  v24 = (b + 0x1p4) * (b + 0x1.1p4) * ((b + 0x1.2p4) * (b + 0x1.3p4)) * ((b + 0x1.4p4) * (b + 0x1.5p4) * ((b + 0x1.6p4) * (b + 0x1.7p4)));
+                if (7 < c) {
+                  v24 = (b + 0.0) * (b + 0x1p0) * ((b + 0x1p1) * (b + 0x1.8p1)) * ((b + 0x1p2) * (b + 0x1.4p2) * ((b + 0x1.8p2) * (b + 0x1.cp2)));
                 } else {
                   v24 = 0x1p0;
                 }
                 double v25;
-                if (31 < c) {
-                  v25 = (b + 0x1.8p4) * (b + 0x1.9p4) * ((b + 0x1.ap4) * (b + 0x1.bp4)) * ((b + 0x1.cp4) * (b + 0x1.dp4) * ((b + 0x1.ep4) * (b + 0x1.fp4)));
+                if (15 < c) {
+                  v25 = (b + 0x1p3) * (b + 0x1.2p3) * ((b + 0x1.4p3) * (b + 0x1.6p3)) * ((b + 0x1.8p3) * (b + 0x1.ap3) * ((b + 0x1.cp3) * (b + 0x1.ep3)));
                 } else {
                   v25 = 0x1p0;
                 }
                 double v26;
-                if (39 < c) {
-                  v26 = (b + kd2) * (b + kd3) * ((b + kd4) * (b + kd5)) * ((b + kd6) * (b + kd7) * ((b + kd8) * (b + kd9)));
+                if (23 < c) {
+                  v26 = (b + 0x1p4) * (b + 0x1.1p4) * ((b + 0x1.2p4) * (b + 0x1.3p4)) * ((b + 0x1.4p4) * (b + 0x1.5p4) * ((b + 0x1.6p4) * (b + 0x1.7p4)));
                 } else {
                   v26 = 0x1p0;
                 }
-                const double prod = v15 * v16 * (v17 * v18) * (v19 * v20 * (v21 * v22)) * (v23 * v24 * (v25 * v26));
+                double v27;
+                if (31 < c) {
+                  v27 = (b + 0x1.8p4) * (b + 0x1.9p4) * ((b + 0x1.ap4) * (b + 0x1.bp4)) * ((b + 0x1.cp4) * (b + 0x1.dp4) * ((b + 0x1.ep4) * (b + 0x1.fp4)));
+                } else {
+                  v27 = 0x1p0;
+                }
+                double v28;
+                if (39 < c) {
+                  v28 = (b + kd2) * (b + kd3) * ((b + kd4) * (b + kd5)) * ((b + kd6) * (b + kd7) * ((b + kd8) * (b + kd9)));
+                } else {
+                  v28 = 0x1p0;
+                }
+                const double prod = v17 * v18 * (v19 * v20) * (v21 * v22 * (v23 * v24)) * (v25 * v26 * (v27 * v28));
                 y_1 = p * mathri_seld_lt32(63, ko_1, prod, 0x1p0) / mathri_seld_lt32(63, ko_1, 0x1p0, prod);
               }
-              v29 = y_1;
+              v31 = y_1;
             }
-            y = v29;
+            y = v31;
           } else {
             // Outside the kernel: overflow (2^200), underflow (2^-160 below -42.5), tiny powers of 2.
-            double v34;
+            double v36;
             if (ux < 0x80000000) {
-              double v31;
+              double v33;
               if (ax < 0x420c2910) {
-                double v30;
+                double v32;
                 if (ax < 0x200000) {
-                  v30 = kd27;
+                  v32 = kd27;
                 } else {
                   const double z_2 = mathri_f2d(mathri_float(ux));
                   // x = +-2^-e, very small: 1/x nudged toward zero by the factor 1 -+ 2^-30.
-                  v30 = 0x1p0 / z_2 * kd28;
+                  v32 = 0x1p0 / z_2 * kd28;
                 }
-                v31 = v30;
+                v33 = v32;
               } else {
-                v31 = kd27;
+                v33 = kd27;
               }
-              v34 = v31;
+              v36 = v33;
             } else {
-              double v33;
+              double v35;
               if (0x422a0000 < ax) {
-                v33 = mathri_seld_eq32((ax >> ((150 - (ax >> 23)) & 31)) & 1, 1, kd29, kd30);
+                v35 = mathri_seld_eq32((ax >> ((150 - (ax >> 23)) & 31)) & 1, 1, kd29, kd30);
               } else {
-                double v32;
+                double v34;
                 if (ax < 0x200000) {
-                  v32 = kd31;
+                  v34 = kd31;
                 } else {
                   const double z_3 = mathri_f2d(mathri_float(ux));
                   // x = +-2^-e, very small: 1/x nudged toward zero by the factor 1 -+ 2^-30.
-                  v32 = 0x1p0 / z_3 * kd32;
+                  v34 = 0x1p0 / z_3 * kd32;
                 }
-                v33 = v32;
+                v35 = v34;
               }
-              v34 = v33;
+              v36 = v35;
             }
-            y = v34;
+            y = v36;
           }
           const struct mathri_ends32_off_r res_1 = mathri_ends32_off(y);
-          return (struct mathri_f32_in){ res_1.r0, res_1.r1 };
+          return (struct mathri_tgammaf_in_slow_r){ res_1.r0, res_1.r1 };
         }
       }
     } else {
       if (ux == 0x7f800000) {
-        return (struct mathri_f32_in){ mathri_float(0x7f800000), mathri_float(0x7f800000) };
+        return (struct mathri_tgammaf_in_slow_r){ mathri_float(0x7f800000), mathri_float(0x7f800000) };
       } else {
         if (ux == 0xff800000) {
           mathri_flag_invalid_f(mathri_float(0));
-          return (struct mathri_f32_in){ mathri_float(0x7fc00000), mathri_float(0x7fc00000) };
+          return (struct mathri_tgammaf_in_slow_r){ mathri_float(0x7fc00000), mathri_float(0x7fc00000) };
         } else {
-          return (struct mathri_f32_in){ mathri_float(0x7fc00000), mathri_float(0x7fc00000) };
+          return (struct mathri_tgammaf_in_slow_r){ mathri_float(0x7fc00000), mathri_float(0x7fc00000) };
         }
       }
     }
+  }
+}
+#endif
+
+/* mathri_impl_tgammaf_in: mathri_tgammaf_in, an enclosure.
+   Lean: Mathri.Tgamma.F32.IN.Gen.certified (axiom: Mathri.TMD.tgammaf_cell)
+   Without hardware FMA: an FMA-free program, Lean: Mathri.Tgamma.F32.IN.Gen.noFma (axiom: Mathri.TMD.tgammaf_cell)
+   In every rounding mode, without the rounding-mode guard, Lean: Mathri.Tgamma.F32.IN.Gen.spec
+   Without hardware FMA, in every rounding mode, without the rounding-mode guard, Lean: Mathri.Tgamma.F32.IN.Gen.specNoFma */
+#if MATHRI_FMA
+MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
+  MATHRI_FP_EXCEPT
+  if (mathri_expect(mathri_is_rn(), 1)) {
+    static const float k_f32_tab[5] MATHRI_POOL_ALIGN(5 * sizeof(float)) = {0x1p-18f, 0x1.8p20f, 0x1.80000ap20f, 0x1.8p23f, 0x1.bp23f};
+    const float *k_f32 = k_f32_tab;
+    MATHRI_OPAQUE(k_f32);
+    const float kf0 = k_f32[0];
+    const float kf1 = k_f32[1];
+    const float kf2 = k_f32[2];
+    const float kf3 = k_f32[3];
+    const float kf4 = k_f32[4];
+    // s holds x rounded to 1/8, i is the cell (of 44).
+    const float s = x + kf1;
+    const uint32_t i = mathri_bits(s) - 0x49bfffed;
+    if (mathri_expect(i < 44, 1)) {
+      // t = x less the nearest integer; beside a pole the slow path
+      const float t = x - (s + kf3 - kf4);
+      if (mathri_expect(kf0 < mathri_fabsf(t), 1)) {
+        // d = t next to a pole, else 1; h is the offset in the cell; the result is cell/d.
+        const float d = mathri_self_ltf(s, kf2, t, mathri_float(0x3f800000));
+        const double h = mathri_f2d(x - (s - kf1));
+        const uint32_t i_1 = i;
+        const double h_1 = h;
+
+        // Estrin's scheme with FMA for g = sum T[16*i + n] * h^n, n = 0 .. 13, over row i of the
+        // table: g is Gamma(x), or Gamma(x)*(x - n) in the cells next to a pole at x = n.
+        const uint32_t r = i_1 << 4;
+        const double h2 = h_1 * h_1;
+        const double h4 = h2 * h2;
+        const double h8 = h4 * h4;
+        const double y = mathri_fma(h8, mathri_fma(h4, mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[13]), mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[12])), mathri_fma(h2, mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[11]), mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[10])), mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[9]), mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[8])))), mathri_fma(h4, mathri_fma(h2, mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[7]), mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[6])), mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[5]), mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[4]))), mathri_fma(h2, mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[3]), mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[2])), mathri_fma(h_1, mathri_double((mathri_tab_tgammaf_cell_coef + (r & 1008))[1]), mathri_double(mathri_tab_tgammaf_cell_coef[r & 1008]))))) * (0x1p0 / mathri_f2d(d));
+        const double w = mathri_double((mathri_bits64(y) & UINT64_C(0x7ff0000000000000)) - UINT64_C(0x180000100000000));
+        const float lo = mathri_d2f(y - w);
+        const float hi = mathri_d2f(y + w);
+        if ((((mathri_bits(hi) - mathri_bits(lo) + 1) & 0xfffffffd) | ((mathri_bits(lo) ^ mathri_bits(hi)) >> 23)) == 0) {
+          return (struct mathri_f32_in){ lo, hi };
+        } else {
+          const struct mathri_tgammaf_in_slow_r res = mathri_tgammaf_in_slow(x);
+          return (struct mathri_f32_in){ res.r0, res.r1 };
+        }
+      } else {
+        const struct mathri_tgammaf_in_slow_r res_1 = mathri_tgammaf_in_slow(x);
+        return (struct mathri_f32_in){ res_1.r0, res_1.r1 };
+      }
+    } else {
+      const struct mathri_tgammaf_in_slow_r res_2 = mathri_tgammaf_in_slow(x);
+      return (struct mathri_f32_in){ res_2.r0, res_2.r1 };
+    }
+  } else {
+    const struct mathri_tgammaf_in_slow_r res_3 = mathri_tgammaf_in_slow(x);
+    return (struct mathri_f32_in){ res_3.r0, res_3.r1 };
   }
 }
 #else
@@ -674,7 +738,8 @@ MATHRI_IMPL mathri_f32_in mathri_impl_tgammaf_in(float x) {
 }
 #endif
 
-/* mathri_impl_tgammaf_in, lane by lane on 4 lanes. */
+/* mathri_impl_tgammaf_in, lane by lane on 4 lanes.
+   Lean: Mathri.Tgamma.F32.IN.Gen.certifiedFull (axiom: Mathri.TMD.tgammaf_cell) */
 #if MATHRI_FMA
 MATHRI_IMPL mathri_f32x4_in mathri_impl_tgammaf_in_x4(mathri_f32x4 x) {
   const mv_f32x4 xv = mv_in_f32x4(x);
@@ -1195,7 +1260,8 @@ MATHRI_IMPL mathri_f32x4_in mathri_impl_tgammaf_in_x4(mathri_f32x4 x) {
 }
 #endif
 
-/* mathri_impl_tgammaf_in, lane by lane on 8 lanes. */
+/* mathri_impl_tgammaf_in, lane by lane on 8 lanes.
+   Lean: Mathri.Tgamma.F32.IN.Gen.certifiedFull (axiom: Mathri.TMD.tgammaf_cell) */
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
 MATHRI_IMPL mathri_f32x8_in mathri_impl_tgammaf_in_x8(mathri_f32x8 x) {
@@ -1718,7 +1784,8 @@ MATHRI_IMPL mathri_f32x8_in mathri_impl_tgammaf_in_x8(mathri_f32x8 x) {
 #endif
 #endif
 
-/* mathri_impl_tgammaf_in, lane by lane on 16 lanes. */
+/* mathri_impl_tgammaf_in, lane by lane on 16 lanes.
+   Lean: Mathri.Tgamma.F32.IN.Gen.certifiedFull (axiom: Mathri.TMD.tgammaf_cell) */
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
 MATHRI_IMPL mathri_f32x16_in mathri_impl_tgammaf_in_x16(mathri_f32x16 x) {

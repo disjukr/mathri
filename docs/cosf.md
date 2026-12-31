@@ -162,7 +162,7 @@ On the M4 (latency / throughput in cycles, `|x| ≤ π/2`, as for `sinf`):
 
 That program runs in round-to-nearest-even. In the other modes `mathri_cosf_in` runs the CellPoly program of `mathri_cosf_cr` ([CellPoly](#cellpoly)) with ends in place of its rounding, so it keeps the interval promise in every mode with no rounding-mode guard (theorem `Mathri.Cos.F32.IN.Inst.spec`, listed in `Mathri.Registry.anyModesIn`; the mode is tested once, `Mathri.F32.dualInFn`; proofs in `Mathri/Sin/F32/IN/Cell*.lean`, shared with `sinf`, under `Mathri.TMD.cosf_cell`). The ends of the kernel's binary64, strictly inside the cell of `cos x`, come from one comparison and two selects (`Mathri.F32.cpTail2IR`); below 2<sup>-12</sup> they are those above.
 
-A faster scalar program is proved but not registered (`Mathri.Cos.F32.IN.RowInst`), as [for `sinf`](sinf.md#interval-version): 38.6 / 12.5 against 46.3 / 15.8, but slower at x8 and x16.
+With FMA, the scalar code runs a faster program (`Mathri.Cos.F32.IN.RowInst`), as [that of `sinf`](sinf.md#interval-version): 38.6 / 12.5 against 46.3 / 15.8. The SPMD versions keep the program above, as the other is slower at x8 and x16.
 
 ## Directed rounding modes
 
