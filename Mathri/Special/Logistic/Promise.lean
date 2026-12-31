@@ -108,14 +108,14 @@ def logitfIn : InFamily IR.Fn1I where
    0.5, which gives [+0, +0]); +-0 give [-inf, -inf], 1 gives [+inf, +inf], every other x gives
    [NaN, NaN]."
 
-def ofLogisticfIn (c : Certified32In DomAll logistic LogisticEnds32) : InImpl logisticfIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.logisticf_cell", c.sound, none⟩
+def ofLogisticfIn (c n : Certified32In DomAll logistic LogisticEnds32) : InImpl logisticfIn :=
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.logisticf_cell", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
-def ofLog1pexpfIn (c : Certified32In DomAll log1pexp Log1pexpEnds32) : InImpl log1pexpfIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.log1pexpf_cell", c.sound, none⟩
+def ofLog1pexpfIn (c n : Certified32In DomAll log1pexp Log1pexpEnds32) : InImpl log1pexpfIn :=
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.log1pexpf_cell", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
-def ofLogitfIn (c : Certified32In DomUnit logit LogitEnds32) : InImpl logitfIn :=
-  ⟨c.fn, c.theorem_, some "Mathri.TMD.logitf_cell", c.sound, none⟩
+def ofLogitfIn (c n : Certified32In DomUnit logit LogitEnds32) : InImpl logitfIn :=
+  ⟨c.fn, c.theorem_, some "Mathri.TMD.logitf_cell", c.sound, some ⟨n.fn, n.theorem_, n.sound⟩⟩
 
 /-! ## binary64 -/
 

@@ -99,6 +99,10 @@ def excOK (X near : List (ℕ × ℕ)) : Bool :=
 def excCover (near X : List (ℕ × ℕ)) : Bool :=
   near.all fun p => (X.map Prod.fst).contains p.1
 
+/-- No exception is a binary32 from `18` on. -/
+def excLt18 (X : List (ℕ × ℕ)) : Bool :=
+  X.all fun p => decide (p.1 < 0x41900000) || (decide (0x80000000 ≤ p.1) && decide (p.1 < 2 ^ 32))
+
 /-! ## The cells below `2^-149` -/
 
 theorem g25_le2 {n : ℕ} (h : n ≤ 2) : F32.g25 n ≤ 2 ^ (-149 : ℤ) := by

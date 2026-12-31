@@ -1,7 +1,8 @@
 /-
 Relative errors of the binary64 operations behind the family, in round-to-nearest, on values from
 `2^-1000` on: a rounding within `1.01u` (`u = 2^-53`, `round_rel`), an ulp within `2u` (`ulp_rel`), the
-sum, difference and quotient; `e^x` from any `E` within one ulp (`exp_rel`); and the quotient of
+sum, difference and quotient; `e^x` from any `E` within one ulp (`exp_rel`) or within `2^-52`
+relatively (`ExpRel`); and the quotient of
 two rounded values (`quot_real`).
 -/
 module
@@ -87,20 +88,40 @@ theorem half_spec : Fin64 (f64w 0x3fe0000000000000) ∧ val (f64w 0x3fe000000000
   obtain ⟨h1, h2⟩ := of_decodes (w := 0x3fe0000000000000) (q := 1 / 2) (by decide +kernel)
   exact ⟨h1, by rw [h2]; norm_num⟩
 
-/-- `e^y`, relatively, for `|y| ≤ 690`. -/
-theorem exp_rel {E : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0) {y : Binary64}
-    (hy : Fin64 y) (hb : |val y| ≤ 690) :
-    Fin64 (E y) ∧ |val (E y) - Real.exp (val y)| ≤ 1 / 2 ^ 52 * Real.exp (val y) ∧
-      1 / 2 ^ 1000 ≤ Real.exp (val y) ∧ Real.exp (val y) ≤ 2 ^ 1000 := by
+/-- `E` is `e^y` within `2^-52`, relatively, for `|y| ≤ R`. -/
+def ExpRel (E : Binary64 → Binary64) (R : ℝ) : Prop :=
+  ∀ y : Binary64, Fin64 y → |val y| ≤ R →
+    Fin64 (E y) ∧ |val (E y) - Real.exp (val y)| ≤ 1 / 2 ^ 52 * Real.exp (val y)
+
+/-- A kernel within one ulp is. -/
+theorem ExpRel.of_spec {E : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0) :
+    ExpRel E 690 := by
+  intro y hy hb
   obtain ⟨b1, b2⟩ := abs_le.1 hb
   have hl := Real.log_two_gt_d9
   obtain ⟨hf, he⟩ := hE.1 y hy (by linarith only [b2, hl])
   have h1 := two_pow_le_exp (x := val y) 1000 (by norm_num; linarith only [b1])
-  have h2 := exp_le_two_pow' (x := val y) 1000 (by norm_num; linarith only [b2])
   have h3 := ulp_rel (z := Real.exp (val y)) (by rwa [abs_of_pos (Real.exp_pos _)])
   rw [abs_of_pos (Real.exp_pos _)] at h3
   rw [zpow_zero, one_mul] at he
-  exact ⟨hf, he.trans h3, h1, h2⟩
+  exact ⟨hf, he.trans h3⟩
+
+/-- `e^y`, relatively, for `|y| ≤ 690`, and its range. -/
+theorem exp_rel' {E : Binary64 → Binary64} (hE : ExpRel E 690) {y : Binary64}
+    (hy : Fin64 y) (hb : |val y| ≤ 690) :
+    Fin64 (E y) ∧ |val (E y) - Real.exp (val y)| ≤ 1 / 2 ^ 52 * Real.exp (val y) ∧
+      1 / 2 ^ 1000 ≤ Real.exp (val y) ∧ Real.exp (val y) ≤ 2 ^ 1000 := by
+  obtain ⟨b1, b2⟩ := abs_le.1 hb
+  obtain ⟨hf, he⟩ := hE y hy hb
+  exact ⟨hf, he, two_pow_le_exp (x := val y) 1000 (by norm_num; linarith only [b1]),
+    exp_le_two_pow' (x := val y) 1000 (by norm_num; linarith only [b2])⟩
+
+/-- `e^y`, relatively, for `|y| ≤ 690`. -/
+theorem exp_rel {E : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0) {y : Binary64}
+    (hy : Fin64 y) (hb : |val y| ≤ 690) :
+    Fin64 (E y) ∧ |val (E y) - Real.exp (val y)| ≤ 1 / 2 ^ 52 * Real.exp (val y) ∧
+      1 / 2 ^ 1000 ≤ Real.exp (val y) ∧ Real.exp (val y) ≤ 2 ^ 1000 :=
+  exp_rel' (ExpRel.of_spec hE) hy hb
 
 /-- A finite binary64 at or above `1/4`, on the grid of `2^-54`. -/
 theorem grid_quarter {y : Binary64} (hy : Fin64 y) (h : 1 / 4 ≤ val y) :

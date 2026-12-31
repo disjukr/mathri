@@ -74,35 +74,65 @@ theorem lgG_fin {E : Binary64 → Binary64} {x : Binary32} (hx : F32.Fin32 x) :
   have hb := F32.bits32_lt x
   have h1 := fin_word.1 hx
   obtain ⟨-, -, s3, s4⟩ := F32.val_word_sign x hx
-  unfold lgG
-  simp only [F32.word_abs_toNat _ hb, show (0x7f800000#32).toNat = 0x7f800000 from rfl, h1,
-    decide_true, ite_true]
-  have hz : BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32 = 0#32 ↔ F32.val x = 0 := by
-    constructor
-    · intro h; apply s4
-      have := congrArg BitVec.toNat h
-      rwa [F32.word_abs_toNat _ hb] at this
-    · intro h; apply BitVec.eq_of_toNat_eq
-      rw [F32.word_abs_toNat _ hb]
-      by_contra h2; exact s3 h2 h
-  by_cases h : F32.val x = 0
-  · rw [ite_eq_left (decide_eq_true (hz.2 h)), ite_eq_left h]
-  · rw [ite_eq_right (by rw [decide_eq_true_eq]; exact fun h2 => h (hz.1 h2)), ite_eq_right h]
+  have ha := F32.word_abs_toNat _ hb
+  have hz : ExecFloat.Binary.toNatBits x % 2 ^ 31 = 0 ↔ F32.val x = 0 :=
+    ⟨s4, fun h => by by_contra h2; exact s3 h2 h⟩
+  unfold lgG lgV
+  by_cases hm : lgMain (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = true
+  · have h0 : F32.val x ≠ 0 := by
+      intro h
+      have m := ((lgMain_iff hx).1 hm).1
+      rw [h, abs_zero] at m
+      exact absurd m (not_le.2 (by positivity))
+    simp only [hm, ite_true, h0, ite_false]
+  · have hsub : ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32) - 1#32).toNat <
+        (0x7f7fffff#32).toNat ↔ ¬ F32.val x = 0 := by
+      rw [← hz, BitVec.toNat_sub, ha, show (1#32).toNat = 1 from rfl,
+        show (0x7f7fffff#32).toNat = 0x7f7fffff from rfl]
+      omega
+    simp only [hm, Bool.false_eq_true, ite_false, hsub, decide_eq_true_eq]
+    by_cases h : F32.val x = 0
+    · have e : BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32 = 0#32 := by
+        apply BitVec.eq_of_toNat_eq
+        rw [ha]; exact hz.2 h
+      simp only [h, not_true, ite_false, e, ite_true]
+    · simp only [h, not_false_eq_true, ite_true, ite_false]
 
 theorem lgG_nan {E : Binary64 → Binary64} {x : Binary32} (hx : ExecFloat.Binary.isNaN x = true) :
     lgG E X out c x = c 0x7fc00000#32 := by
-  obtain ⟨h1, h2, h3⟩ := nan_word hx
-  unfold lgG
-  simp only [F32.word_abs_toNat _ (F32.bits32_lt x), show (0x7f800000#32).toNat = 0x7f800000 from rfl,
-    h1, decide_false, Bool.false_eq_true, ite_false]
-  rw [ite_eq_right (by rw [decide_eq_true_eq]; exact fun h => h2 ((word_eq_iff x _ (by norm_num)).1 h)),
-    ite_eq_right (by rw [decide_eq_true_eq]; exact fun h => h3 ((word_eq_iff x _ (by norm_num)).1 h))]
+  have hb := F32.bits32_lt x
+  have ha := F32.word_abs_toNat _ hb
+  have h1 : 0x7f800000 < ExecFloat.Binary.toNatBits x % 2 ^ 31 := by
+    have := F32.nan_ax hx
+    rw [F32.ax_toNat, show (0x7f800001#32).toNat = 0x7f800001 from rfl] at this
+    omega
+  have h2 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 2 ^ 31 := Nat.mod_lt _ (by norm_num)
+  unfold lgG lgMain
+  have m : ¬ ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32) - 0x38000000#32).toNat <
+      (0x42d00000#32 - 0x38000000#32).toNat := by
+    rw [BitVec.toNat_sub, ha, show (0x38000000#32).toNat = 0x38000000 from rfl,
+      show (0x42d00000#32 - 0x38000000#32).toNat = 0x42d00000 - 0x38000000 from rfl]
+    omega
+  have f : ¬ ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32) - 1#32).toNat <
+      (0x7f7fffff#32).toNat := by
+    rw [BitVec.toNat_sub, ha, show (1#32).toNat = 1 from rfl,
+      show (0x7f7fffff#32).toNat = 0x7f7fffff from rfl]
+    omega
+  have z : ¬ BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32 = 0#32 := by
+    intro h
+    have := congrArg BitVec.toNat h
+    rw [ha, show (0#32).toNat = 0 from rfl] at this
+    omega
+  have n : (0x7f800000#32).toNat <
+      (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32).toNat := by
+    rw [ha]; exact h1
+  simp only [m, f, z, n, decide_false, decide_true, Bool.false_eq_true, ite_false, ite_true]
 
 theorem lgG_inf {E : Binary64 → Binary64} : lgG E X out c inf32 = c 0x3f800000#32 := by
-  unfold lgG inf32; simp +decide only [ite_true, ite_false]
+  unfold lgG lgMain inf32; simp +decide only [ite_true, ite_false]
 
 theorem lgG_ninf {E : Binary64 → Binary64} : lgG E X out c ninf32 = c 0#32 := by
-  unfold lgG ninf32; simp +decide only [ite_true, ite_false]
+  unfold lgG lgMain ninf32; simp +decide only [ite_false]
 
 theorem spG_fin {E L : Binary64 → Binary64} {big : BitVec 32 → β} {x : Binary32} (hx : F32.Fin32 x) :
     spG E L X out c big x = if F32.val x < 24 then
@@ -268,8 +298,8 @@ theorem grid16 {a b : ℝ} (ha : F32.OnGrid a) (hb : F32.OnGrid b) (h1 : 16 ≤ 
 section
 variable {E L : Binary64 → Binary64} {X near : List (ℕ × ℕ)}
 
-theorem lg_cr (hE : Mathri.Exp.ExpSpec64 E 0) (hax : FCell LgDom logistic near)
-    (hX : excOK X near = true) (hC : excCover near X = true) :
+theorem lg_cr (hE : ExpRel E 690) (hax : FCell LgDom logistic near)
+    (hX : excOK X near = true) (hC : excCover near X = true) (hT : excLt18 X = true) :
     Spec32CR DomAll logistic LogisticEnds32 (lgG E X (rndM .nearest) cF32) := by
   refine ⟨fun x hx _ => ?_, fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩
   · rw [lgG_fin hx]
@@ -277,15 +307,15 @@ theorem lg_cr (hE : Mathri.Exp.ExpSpec64 E 0) (hax : FCell LgDom logistic near)
     · rw [ite_eq_left h0, h0, logistic_zero]
       exact rn_val half32_val.1 half32_val.2
     · rw [ite_eq_right h0]
-      obtain ⟨n, hn⟩ := lgV_cell hE hax hX hC hx h0
+      obtain ⟨n, hn⟩ := lgV_cell hE hax hX hC hT hx h0
       exact cell_rn hn ((logistic_lt_one _).le.trans (by norm_num))
   · rw [lgG_nan hx]; exact nan32
   · rw [lgG_inf]; rfl
   · rw [lgG_ninf]; rfl
   · rw [lgG_fin hx, ite_eq_left h0]; rfl
 
-theorem lg_in (hE : Mathri.Exp.ExpSpec64 E 0) (hax : FCell LgDom logistic near)
-    (hX : excOK X near = true) (hC : excCover near X = true) :
+theorem lg_in (hE : ExpRel E 690) (hax : FCell LgDom logistic near)
+    (hX : excOK X near = true) (hC : excCover near X = true) (hT : excLt18 X = true) :
     Spec32In DomAll logistic LogisticEnds32 (fun x =>
       ((lgG E X (posEnds .nearest) cEnds x).1, (lgG E X (posEnds .nearest) cEnds x).2.1)) := by
   refine ⟨fun x hx _ => ?_, ⟨fun x hx => ?_, ?_, ?_, fun x hx h0 => ?_⟩,
@@ -296,7 +326,7 @@ theorem lg_in (hE : Mathri.Exp.ExpSpec64 E 0) (hax : FCell LgDom logistic near)
     · rw [ite_eq_left h0, h0, logistic_zero, ← half32_val.2]
       exact F32.enclX_self half32_val.1
     · rw [ite_eq_right h0]
-      obtain ⟨n, af, a1, a2, a3, v1, v2⟩ := lgV_cell hE hax hX hC hx h0
+      obtain ⟨n, af, a1, a2, a3, v1, v2⟩ := lgV_cell hE hax hX hC hT hx h0
       exact posEnds_cell .nearest af a1 a2 a3 v1 v2
   · dsimp only; rw [lgG_nan hx]; exact nan32
   · dsimp only; rw [lgG_inf]; rfl
@@ -311,7 +341,7 @@ theorem word_self (x : Binary32) :
     (ExecFloat.Binary.ofNatBits (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)).toNat : Binary32) = x := by
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (F32.bits32_lt x), ExecFloat.Binary.ofNatBits_toNatBits]
 
-theorem sp_cr (hE : Mathri.Exp.ExpSpec64 E 0) (hL : Mathri.Log1p.Log1pSpec64 L 0)
+theorem sp_cr (hE : ExpRel E 690) (hL : L1pRel L (2 ^ 1000))
     (hax : FCell SpDom log1pexp near) (hX : excOK X near = true) (hC : excCover near X = true) :
     Spec32CR DomAll log1pexp Log1pexpEnds32 (spG E L X (rndM .nearest) cF32 cF32) := by
   refine ⟨fun x hx _ => ?_, fun x hx => ?_, ?_, ?_⟩
@@ -378,7 +408,7 @@ theorem next_enclX {x : Binary32} (hx : F32.Fin32 x) (h : 24 ≤ F32.val x) :
   · have := gap z hz (by rw [hzv]; exact h1)
     rw [hzv] at this; linarith only [this, h2, e2]
 
-theorem sp_in (hE : Mathri.Exp.ExpSpec64 E 0) (hL : Mathri.Log1p.Log1pSpec64 L 0)
+theorem sp_in (hE : ExpRel E 690) (hL : L1pRel L (2 ^ 1000))
     (hax : FCell SpDom log1pexp near) (hX : excOK X near = true) (hC : excCover near X = true) :
     Spec32In DomAll log1pexp Log1pexpEnds32 (fun x =>
       ((spG E L X (posEnds .nearest) cEnds nextIn x).1,
@@ -418,7 +448,7 @@ theorem eq_half {x : Binary32} (hx : F32.Fin32 x) (h : F32.val x = 1 / 2) :
   · rw [← ExecFloat.Binary.ofNatBits_toNatBits x]; congr 1; omega
   · exact absurd (hc.2.2 h') (lt_irrefl _)
 
-theorem lt_cr (hL : Mathri.Log1p.Log1pSpec64 L 0)
+theorem lt_cr (hL : L1pRel L (2 ^ 1000))
     (hax : FCell LtDom (fun x => |logit x|) near) (hX : excOK X near = true)
     (hC : excCover near X = true) :
     Spec32CR DomUnit logit LogitEnds32 (ltG L X (rndM .nearest) cF32) := by
@@ -484,7 +514,7 @@ theorem logit_min {x : Binary32} (hx : F32.Fin32 x) (h0 : 0 < F32.val x) (h1 : F
       linarith only [this, gap]
   exact le_trans (by norm_num) fin
 
-theorem lt_in (hL : Mathri.Log1p.Log1pSpec64 L 0)
+theorem lt_in (hL : L1pRel L (2 ^ 1000))
     (hax : FCell LtDom (fun x => |logit x|) near) (hX : excOK X near = true)
     (hC : excCover near X = true) :
     Spec32In DomUnit logit LogitEnds32 (fun x =>

@@ -7,8 +7,10 @@ holds the exact value (`InCell`), so that its rounding and its ends are those of
   (`pick_cell`);
 * `logistic` for `2^-24 ≤ |x| < 2^-15`: `x/4` is a multiple of `2^-49`, and `logistic x` lies less
   than `2^-49` from `1/2 + x/4`, towards `1/2` (`edge_pos`, `edge_neg`);
-* the constants for `|x| < 2^-24`, `x < -104`, `x ≥ 18` (`lgV_cell`), and below `-104` for
-  `log1pexp` (`spV_cell`).
+* `logistic` for `|x| < 2^-24`: `(1/2 + m/4) ∓ 2^-52`, rounded, with `m` at least `2^-38` in
+  magnitude, stays in the cell next to `1/2` (`edge_tiny_pos`, `edge_tiny_neg`);
+* `logistic` for `18 ≤ x < 104`: the quotient at `18` lies in the last cell below `1`
+  (`top_cell`); the constants for `|x| ≥ 104`, and below `-104` for `log1pexp` (`spV_cell`).
 -/
 module
 
@@ -16,6 +18,7 @@ public import Mathri.Special.Logistic.F32.Fn
 public import Mathri.Special.Logistic.F32.CR.TMD
 public import Mathri.Special.Logistic.Spec
 import Mathri.F32.EFT
+import Mathri.F32.Word
 import Mathlib.Tactic
 
 @[expose] public section
@@ -125,6 +128,8 @@ theorem dHalfP : decodes wHalfP (1 / 2 + 1 / 2 ^ 40) = true := by decide +kernel
 theorem dHalfM : decodes wHalfM (1 / 2 - 1 / 2 ^ 40) = true := by decide +kernel
 theorem dOneM : decodes wOneM (1 - 1 / 2 ^ 40) = true := by decide +kernel
 theorem dTiny : decodes wTiny (1 / 2 ^ 200) = true := by decide +kernel
+theorem dP38 : decodes wP38 (1 / 2 ^ 38) = true := by decide +kernel
+theorem dM38 : decodes wM38 (-(1 / 2 ^ 38)) = true := by decide +kernel
 
 /-- A constant in the cell `n` of `v`. -/
 theorem const_cell {w : ℕ} {q : ℚ} (h : decodes w q = true) (n : ℕ) (h1 : F32.g25 n < q)
@@ -297,129 +302,457 @@ theorem exp_104 {x : ℝ} (h : x ≤ -104) : Real.exp x < 1 / 2 ^ 150 := by
 theorem g_zero : F32.g25 0 = 0 := by unfold F32.g25; norm_num
 theorem g_one : F32.g25 (0 + 1) = 1 / 2 ^ 150 := by unfold F32.g25; norm_num
 
+/-- `1/2 + m/4`, rounded, for `2^-38 ≤ |m| ≤ 2^-24`. -/
+theorem tiny_sum {m : Binary64} (fm : Fin64 m) (h1 : 1 / 2 ^ 38 ≤ |val m|)
+    (h2 : |val m| ≤ 1 / 2 ^ 24) :
+    Fin64 (f64w wHalf + f64w wQuarter * m) ∧
+      |val (f64w wHalf + f64w wQuarter * m) - (1 / 2 + val m / 4)| ≤ 103 / 100 / 2 ^ 54 := by
+  obtain ⟨hf, hh⟩ := of_decodes dHalf
+  obtain ⟨qf, qh⟩ := of_decodes dQuarter
+  push_cast at hh qh
+  have hh' : val (f64w wHalf) = 1 / 2 := hh
+  have qh' : val (f64w wQuarter) = 1 / 4 := qh
+  have big : (1 : ℝ) ≤ 2 ^ (1023 : ℤ) := by rw [two_1023]; norm_num
+  have e : val (f64w wQuarter) * val m = val m / 4 := by rw [qh']; ring
+  have a4 : |val m / 4| = |val m| / 4 := by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
+  have small : |val m| / 4 ≤ 1 / 2 ^ 26 := by
+    have : (1 : ℝ) / 2 ^ 24 / 4 = 1 / 2 ^ 26 := by norm_num
+    linarith only [h2, this]
+  have mf : Fin64 (f64w wQuarter * m) := mul_fin qf fm (by
+    rw [e, a4]; exact small.trans (le_trans (by norm_num) big))
+  have mv : |val (f64w wQuarter * m) - val m / 4| ≤ 1 / 2 ^ 78 := by
+    rw [mul_val mf, e]
+    have hlow : 1 / 2 ^ 1000 ≤ |val m / 4| := by
+      rw [a4]
+      have h3 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 40 := by
+        apply one_div_le_one_div_of_le (by positivity)
+        exact pow_le_pow_right₀ (by norm_num) (by norm_num)
+      have : (1 : ℝ) / 2 ^ 38 / 4 = 1 / 2 ^ 40 := by norm_num
+      linarith only [h1, h3, this]
+    refine (round_rel hlow).trans ?_
+    rw [a4]
+    have := mul_le_mul_of_nonneg_left small (by norm_num : (0 : ℝ) ≤ 101 / 100 / 2 ^ 53)
+    exact this.trans (by norm_num)
+  obtain ⟨q1, q2⟩ := abs_le.1 mv
+  have m4 : |val m / 4| ≤ 1 / 2 ^ 26 := by rw [a4]; exact small
+  obtain ⟨m1, m2⟩ := abs_le.1 m4
+  set q := f64w wQuarter * m
+  have e26 : (1 : ℝ) / 2 ^ 26 + 1 / 2 ^ 78 ≤ 1 / 2 ^ 25 := by norm_num
+  have e25 : (1 : ℝ) / 2 ^ 25 ≤ 1 / 4 := by norm_num
+  have s0 : 0 ≤ val (f64w wHalf) + val q := by rw [hh']; linarith only [q1, m1, e26, e25]
+  have s1 : val (f64w wHalf) + val q ≤ 1 / 2 + 1 / 2 ^ 25 := by
+    rw [hh']; linarith only [q2, m2, e26]
+  obtain ⟨af, av⟩ := add_rel hf mf (by
+      rw [abs_of_nonneg s0, hh']
+      have h3 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 4 := by
+        have : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 2 :=
+          one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+        exact this.trans (by norm_num)
+      linarith only [h3, q1, m1, e26, e25])
+    (by
+      rw [abs_of_nonneg s0]
+      exact s1.trans (le_trans (by norm_num) (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2))))
+  refine ⟨af, ?_⟩
+  rw [abs_of_nonneg s0, hh'] at av
+  rw [hh'] at s1
+  have b := av.trans (mul_le_mul_of_nonneg_left s1 (by norm_num : (0 : ℝ) ≤ 101 / 100 / 2 ^ 53))
+  obtain ⟨a1, a2⟩ := abs_le.1 b
+  have e1 : (101 : ℝ) / 100 / 2 ^ 53 * (1 / 2 + 1 / 2 ^ 25) + 1 / 2 ^ 78 ≤ 103 / 100 / 2 ^ 54 := by
+    norm_num
+  rw [abs_le]
+  constructor <;> linarith only [a1, a2, q1, q2, e1]
+
+theorem p52 : Fin64 (f64w wP52) ∧ val (f64w wP52) = 1 / 2 ^ 52 := by
+  obtain ⟨f, v⟩ := of_decodes dP52
+  push_cast at v
+  exact ⟨f, v⟩
+
+/-- **`0 < x < 2^-24`**: `(1/2 + m/4) - 2^-52` lies in the cell of `logistic x`. -/
+theorem edge_tiny_pos {m : Binary64} (fm : Fin64 m) (h1 : 1 / 2 ^ 38 ≤ val m)
+    (h2 : val m ≤ 1 / 2 ^ 24) {v : ℝ} (v1 : 1 / 2 < v) (v2 : v < 1 / 2 + 1 / 2 ^ 25) :
+    ∃ n, InCell n ((f64w wHalf + f64w wQuarter * m) - f64w wP52) v := by
+  have m0 : 0 < val m := lt_of_lt_of_le (by positivity) h1
+  obtain ⟨af, av⟩ := tiny_sum fm (by rwa [abs_of_pos m0]) (by rwa [abs_of_pos m0])
+  obtain ⟨cf, cv⟩ := p52
+  set a := f64w wHalf + f64w wQuarter * m
+  obtain ⟨a1, a2⟩ := abs_le.1 av
+  have n1 : 1 / 2 + 1 / 2 ^ 41 ≤ val a - val (f64w wP52) := by
+    have : (1 : ℝ) / 2 ^ 41 + 103 / 100 / 2 ^ 54 + 1 / 2 ^ 52 ≤ 1 / 2 ^ 38 / 4 := by norm_num
+    rw [cv]; linarith only [a1, h1, this]
+  have n2 : val a - val (f64w wP52) ≤ 1 / 2 + 1 / 2 ^ 26 := by
+    have : (1 : ℝ) / 2 ^ 24 / 4 + 103 / 100 / 2 ^ 54 - 1 / 2 ^ 52 ≤ 1 / 2 ^ 26 := by norm_num
+    rw [cv]; linarith only [a2, h2, this]
+  have k0 : (0 : ℝ) ≤ 1 / 2 ^ 41 := by positivity
+  have p0 : 0 ≤ val a - val (f64w wP52) := by linarith only [n1, k0]
+  have big : (1 : ℝ) ≤ 2 ^ 1023 := one_le_pow₀ (by norm_num)
+  have e26 : (1 : ℝ) / 2 + 1 / 2 ^ 26 ≤ 1 := by norm_num
+  obtain ⟨sf, sv⟩ := sub_rel af cf (by
+      rw [abs_of_nonneg p0]
+      have h3 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 := by
+        have : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 1 :=
+          one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+        exact this.trans (by norm_num)
+      linarith only [h3, n1, k0])
+    (by rw [abs_of_nonneg p0]; linarith only [n2, e26, big])
+  rw [abs_of_nonneg p0] at sv
+  have b := sv.trans (mul_le_mul_of_nonneg_left (n2.trans e26)
+    (by norm_num : (0 : ℝ) ≤ 101 / 100 / 2 ^ 53))
+  obtain ⟨b1, b2⟩ := abs_le.1 b
+  have g1 := g_half 0 (by norm_num)
+  have g2 := g_half 1 (by norm_num)
+  push_cast at g1 g2
+  have c1 : (101 : ℝ) / 100 / 2 ^ 53 * 1 < 1 / 2 ^ 41 := by norm_num
+  have c2 : (1 : ℝ) / 2 + 1 / 2 ^ 26 + 101 / 100 / 2 ^ 53 * 1 < 1 / 2 + 1 / 2 ^ 25 := by norm_num
+  have hm := maxR_ge
+  have h127 : (1 : ℝ) ≤ 2 ^ 127 := one_le_pow₀ (by norm_num)
+  have c3 : (1 : ℝ) / 2 + 1 / 2 ^ 25 ≤ 1 := by norm_num
+  have lo : 1 / 2 < val (a - f64w wP52) := by linarith only [b1, n1, c1]
+  have hi : val (a - f64w wP52) < 1 / 2 + 1 / 2 ^ 25 := by linarith only [b2, n2, c2]
+  have eg1 : F32.g25 (126 * 2 ^ 24) = 1 / 2 := by
+    refine g1.trans ?_; norm_num
+  have eg2 : F32.g25 (126 * 2 ^ 24 + 1) = 1 / 2 + 1 / 2 ^ 25 := by
+    refine g2.trans ?_; norm_num
+  exact ⟨126 * 2 ^ 24, sf, by rw [eg1]; exact lo, by rw [eg2]; exact hi,
+    by linarith only [hi, c3, h127, hm], by rw [eg1]; exact v1, by rw [eg2]; exact v2⟩
+
+/-- **`-2^-24 < x < 0`**: `(1/2 + m/4) + 2^-52` lies in the cell of `logistic x`. -/
+theorem edge_tiny_neg {m : Binary64} (fm : Fin64 m) (h1 : val m ≤ -(1 / 2 ^ 38))
+    (h2 : -(1 / 2 ^ 24) ≤ val m) {v : ℝ} (v1 : 1 / 2 - 1 / 2 ^ 26 < v) (v2 : v < 1 / 2) :
+    ∃ n, InCell n ((f64w wHalf + f64w wQuarter * m) + f64w wP52) v := by
+  have m0 : val m < 0 := lt_of_le_of_lt h1 (by rw [neg_lt_zero]; positivity)
+  obtain ⟨af, av⟩ := tiny_sum fm (by rw [abs_of_neg m0]; linarith only [h1])
+    (by rw [abs_of_neg m0]; linarith only [h2])
+  obtain ⟨cf, cv⟩ := p52
+  set a := f64w wHalf + f64w wQuarter * m
+  obtain ⟨a1, a2⟩ := abs_le.1 av
+  have n1 : 1 / 2 - 1 / 2 ^ 26 + 1 / 2 ^ 53 ≤ val a + val (f64w wP52) := by
+    have : (103 : ℝ) / 100 / 2 ^ 54 + 1 / 2 ^ 53 ≤ 1 / 2 ^ 52 := by norm_num
+    have e : (1 : ℝ) / 2 ^ 24 / 4 = 1 / 2 ^ 26 := by norm_num
+    rw [cv]; linarith only [a1, h2, this, e]
+  have n2 : val a + val (f64w wP52) ≤ 1 / 2 - 1 / 2 ^ 41 := by
+    have : (103 : ℝ) / 100 / 2 ^ 54 + 1 / 2 ^ 52 + 1 / 2 ^ 41 ≤ 1 / 2 ^ 38 / 4 := by norm_num
+    rw [cv]; linarith only [a2, h1, this]
+  have k0 : (0 : ℝ) ≤ 1 / 2 ^ 41 := by positivity
+  have k1 : (0 : ℝ) ≤ 1 / 2 ^ 53 := by positivity
+  have e26 : (1 : ℝ) / 4 ≤ 1 / 2 - 1 / 2 ^ 26 := by norm_num
+  have p0 : 0 ≤ val a + val (f64w wP52) := by linarith only [n1, k1, e26]
+  have p1 : val a + val (f64w wP52) ≤ 1 := by linarith only [n2, k0]
+  have big : (1 : ℝ) ≤ 2 ^ 1023 := one_le_pow₀ (by norm_num)
+  obtain ⟨sf, sv⟩ := add_rel af cf (by
+      rw [abs_of_nonneg p0]
+      have h3 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 4 := by
+        have : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 2 :=
+          one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+        exact this.trans (by norm_num)
+      linarith only [h3, n1, k1, e26])
+    (by rw [abs_of_nonneg p0]; exact p1.trans big)
+  rw [abs_of_nonneg p0] at sv
+  have half : val a + val (f64w wP52) ≤ 1 / 2 := by linarith only [n2, k0]
+  have b := sv.trans (mul_le_mul_of_nonneg_left half (by norm_num : (0 : ℝ) ≤ 101 / 100 / 2 ^ 53))
+  obtain ⟨b1, b2⟩ := abs_le.1 b
+  have g1 := g_below 0 (by norm_num)
+  have g2 := g_half 0 (by norm_num)
+  push_cast at g1 g2
+  have c1 : (101 : ℝ) / 100 / 2 ^ 53 * (1 / 2) < 1 / 2 ^ 53 := by norm_num
+  have c2 : (101 : ℝ) / 100 / 2 ^ 53 * (1 / 2) < 1 / 2 ^ 41 := by norm_num
+  have hm := maxR_ge
+  have h127 : (1 : ℝ) ≤ 2 ^ 127 := one_le_pow₀ (by norm_num)
+  have lo : 1 / 2 - 1 / 2 ^ 26 < val (a + f64w wP52) := by linarith only [b1, n1, c1]
+  have hi : val (a + f64w wP52) < 1 / 2 := by linarith only [b2, n2, c2]
+  have eg1 : F32.g25 (126 * 2 ^ 24 - 1) = 1 / 2 - 1 / 2 ^ 26 := by
+    refine g1.trans ?_; norm_num
+  have eg2 : F32.g25 (126 * 2 ^ 24 - 1 + 1) = 1 / 2 := by
+    rw [show 126 * 2 ^ 24 - 1 + 1 = 126 * 2 ^ 24 from by norm_num]
+    refine g2.trans ?_; norm_num
+  have c3 : (1 : ℝ) / 2 ≤ 1 := by norm_num
+  exact ⟨126 * 2 ^ 24 - 1, sf, by rw [eg1]; exact lo, by rw [eg2]; exact hi,
+    by linarith only [hi, c3, h127, hm], by rw [eg1]; exact v1, by rw [eg2]; exact v2⟩
+
+/-- **`x ≥ 18`**: the quotient at `18` and `logistic x` lie in the last cell below `1`. -/
+theorem top_cell {E : Binary64 → Binary64} (hE : ExpRel E 690) {t : ℝ} (ht : 18 ≤ t) :
+    ∃ n, InCell n (lgQ E (f64w w18)) (logistic t) := by
+  obtain ⟨wf, wv⟩ := of_decodes d18
+  push_cast at wv
+  have wv' : val (f64w w18) = 18 := wv
+  obtain ⟨qf, qv⟩ := lgQ_spec hE wf (by rw [wv']; norm_num)
+  rw [wv'] at qv
+  -- `2^-48 ≤ e^-18 ≤ (2/3)·2^-25`
+  have e1 := Real.exp_one_gt_d9
+  have e2 := Real.exp_one_lt_d9
+  have h18 : Real.exp 18 = Real.exp 1 ^ 18 := by rw [← Real.exp_nat_mul]; norm_num
+  have u1 : (3 / 2 * 2 ^ 25 : ℝ) ≤ Real.exp 18 := by
+    rw [h18]
+    exact le_trans (by norm_num) (pow_le_pow_left₀ (by norm_num) (show (2.7 : ℝ) ≤ Real.exp 1 by
+      linarith only [e1]) 18)
+  have u2 : Real.exp 18 ≤ 2 ^ 47 := by
+    rw [h18]
+    exact le_trans (pow_le_pow_left₀ (Real.exp_pos 1).le (show Real.exp 1 ≤ (2.72 : ℝ) by
+      linarith only [e2]) 18) (by norm_num)
+  have a1 : Real.exp (-18) ≤ 2 / 3 * (1 / 2 ^ 25) := by
+    rw [Real.exp_neg]
+    exact (inv_anti₀ (by positivity) u1).trans (by norm_num)
+  have a2 : 1 / 2 ^ 47 ≤ Real.exp (-18) := by
+    rw [Real.exp_neg, one_div]
+    exact inv_anti₀ (Real.exp_pos _) u2
+  have l1 := one_sub_lt_logistic (18 : ℝ)
+  have l2 : logistic 18 ≤ 1 - 1 / 2 ^ 49 := by
+    unfold logistic
+    have := Real.exp_pos (-18 : ℝ)
+    rw [div_le_iff₀ (by positivity)]
+    have c : (1 : ℝ) ≤ (1 - 1 / 2 ^ 49) * (1 + 1 / 2 ^ 47) := by norm_num
+    exact c.trans (mul_le_mul_of_nonneg_left (by linarith only [a2]) (by norm_num))
+  have l0 := logistic_pos (18 : ℝ)
+  have l3 := logistic_lt_one (18 : ℝ)
+  have mono : logistic 18 ≤ logistic t := by
+    unfold logistic
+    exact one_div_le_one_div_of_le (by positivity)
+      (by have := Real.exp_le_exp.2 (neg_le_neg ht); linarith only [this])
+  have l4 := logistic_lt_one t
+  have q : |val (lgQ E (f64w w18)) - logistic 18| ≤ 1 / 2 ^ 50 :=
+    qv.trans (by
+      have := mul_le_mul_of_nonneg_left l3.le (by positivity : (0 : ℝ) ≤ 1 / 2 ^ 50)
+      linarith only [this])
+  obtain ⟨q1, q2⟩ := abs_le.1 q
+  have g4 : F32.g25 (127 * 2 ^ 24 - 1) = 1 - 1 / 2 ^ 25 := by unfold F32.g25; norm_num
+  have g5 : F32.g25 (127 * 2 ^ 24 - 1 + 1) = 1 := by unfold F32.g25; norm_num
+  have c1 : (2 : ℝ) / 3 * (1 / 2 ^ 25) + 1 / 2 ^ 50 < 1 / 2 ^ 25 := by norm_num
+  have c2 : (1 : ℝ) / 2 ^ 50 < 1 / 2 ^ 49 := by norm_num
+  have c3 : (2 : ℝ) / 3 * (1 / 2 ^ 25) < 1 / 2 ^ 25 := by norm_num
+  have hm := maxR_ge
+  have h127 : (1 : ℝ) ≤ 2 ^ 127 := one_le_pow₀ (by norm_num)
+  have hi : val (lgQ E (f64w w18)) < 1 := by linarith only [q2, l2, c2]
+  refine ⟨127 * 2 ^ 24 - 1, qf, ?_, by rw [g5]; exact hi, by linarith only [hi, h127, hm],
+    ?_, by rw [g5]; exact l4⟩
+  · rw [g4]; linarith only [q1, l1, a1, c1]
+  · rw [g4]; linarith only [mono, l1, a1, c3]
+
+/-- The word test of the main range. -/
+theorem lgMain_iff {x : Binary32} (hx : F32.Fin32 x) :
+    lgMain (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = true ↔
+      1 / 2 ^ 15 ≤ |F32.val x| ∧ |F32.val x| < 104 := by
+  have hb := F32.bits32_lt x
+  have w1 : F32.wordAbs32 0x38000000 = 1 / 2 ^ 15 := by unfold F32.wordAbs32; norm_num
+  have w2 : F32.wordAbs32 0x42d00000 = 104 := by unfold F32.wordAbs32; norm_num
+  have c1 := F32.word_cmp32 hx (c := 0x38000000) (by norm_num)
+  have c2 := F32.word_cmp32 hx (c := 0x42d00000) (by norm_num)
+  rw [w1] at c1
+  rw [w2] at c2
+  unfold lgMain
+  rw [decide_eq_true_eq, BitVec.toNat_sub, F32.word_abs_toNat _ hb,
+    show (0x38000000#32).toNat = 0x38000000 from rfl,
+    show (0x42d00000#32 - 0x38000000#32).toNat = 0x42d00000 - 0x38000000 from rfl]
+  have key : (2 ^ 32 - 0x38000000 + ExecFloat.Binary.toNatBits x % 2 ^ 31) % 2 ^ 32 <
+      0x42d00000 - 0x38000000 ↔ 0x38000000 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 31 ∧
+        ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x42d00000 := by omega
+  rw [key]
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, c2.1 h2⟩
+    rcases h1.lt_or_eq with h | h
+    · exact (c1.2.2 h).le
+    · exact (c1.2.1 h.symm).ge
+  · rintro ⟨h1, h2⟩
+    constructor
+    · by_contra h
+      exact absurd h1 (not_le.2 (c1.1 (not_le.1 h)))
+    · by_contra h
+      rcases (not_lt.1 h).lt_or_eq with h | h
+      · exact absurd h2 (not_lt.2 (c2.2.2 h).le)
+      · exact absurd h2 (not_lt.2 (c2.2.1 h.symm).ge)
+
+/-- The word test of the small inputs outside it. -/
+theorem lgSmall_iff {x : Binary32} (hx : F32.Fin32 x) :
+    ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32).toNat <
+      (0x38000000#32).toNat) ↔ |F32.val x| < 1 / 2 ^ 15 := by
+  have w1 : F32.wordAbs32 0x38000000 = 1 / 2 ^ 15 := by unfold F32.wordAbs32; norm_num
+  have c1 := F32.word_cmp32 hx (c := 0x38000000) (by norm_num)
+  rw [w1] at c1
+  rw [F32.word_abs_toNat _ (F32.bits32_lt x), show (0x38000000#32).toNat = 0x38000000 from rfl]
+  refine ⟨c1.1, fun h => ?_⟩
+  by_contra hn
+  rcases (not_lt.1 hn).lt_or_eq with h' | h'
+  · exact absurd h (not_lt.2 (c1.2.2 h').le)
+  · exact absurd h (not_lt.2 (c1.2.1 h'.symm).ge)
+
+/-- No exception is at or above `18`. -/
+theorem pick_above {X : List (ℕ × ℕ)} (hT : excLt18 X = true) {x : Binary32} (hx : F32.Fin32 x)
+    (h : 18 ≤ F32.val x) (y : Binary64) :
+    pick X (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) y = y := by
+  have hw : ExecFloat.Binary.toNatBits x < 2 ^ 32 := F32.bits32_lt x
+  unfold pick
+  cases hL : cpLook X (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) with
+  | none => rfl
+  | some z =>
+    exfalso
+    obtain ⟨p, hpE, hp1, -⟩ := cpLook_some' hL
+    have hp := List.all_eq_true.1 hT p hpE
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hp
+    have hp32 : p.1 < 2 ^ 32 := by omega
+    have hpx : ExecFloat.Binary.toNatBits x = p.1 := by
+      have := congrArg BitVec.toNat hp1
+      rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp32,
+        Nat.mod_eq_of_lt hw] at this
+      exact this.symm
+    obtain ⟨-, s2, -, -⟩ := F32.val_word_sign x hx
+    have hs : ExecFloat.Binary.toNatBits x < 2 ^ 31 := by
+      by_contra hc
+      have := s2 (by omega)
+      linarith only [this, h]
+    have w1 : F32.wordAbs32 0x41900000 = 18 := by unfold F32.wordAbs32; norm_num
+    have c1 := F32.word_cmp32 hx (c := 0x41900000) (by norm_num)
+    rw [w1, abs_of_nonneg (by linarith only [h] : (0 : ℝ) ≤ F32.val x)] at c1
+    have : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x41900000 := by omega
+    exact absurd h (not_le.2 (c1.1 this))
+
 /-- **`logistic`**: for a finite nonzero `x`, `lgV` lies in the cell of `logistic x`. -/
-theorem lgV_cell {E : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0) {X near : List (ℕ × ℕ)}
+theorem lgV_cell {E : Binary64 → Binary64} (hE : ExpRel E 690) {X near : List (ℕ × ℕ)}
     (hax : FCell LgDom logistic near) (hX : excOK X near = true) (hC : excCover near X = true)
-    {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
+    (hT : excLt18 X = true) {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0) :
     ∃ n, InCell n (lgV E X (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) (extF x))
       (logistic (F32.val x)) := by
   obtain ⟨yf, yv⟩ := ext_spec hx
-  set y := extF x
-  have hxg := F32.onGrid_val hx
-  rw [← yv] at h0 hxg ⊢
-  have main : LgDom (val y) → ∃ n, InCell n
-      (pick X (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) (lgQ E y)) (logistic (val y)) := by
-    intro hd
-    obtain ⟨qf, qv⟩ := lgQ_spec hE yf (abs_le.2 ⟨by linarith only [hd.1], by linarith only [hd.2.1]⟩)
-    rw [yv] at hd qv ⊢
-    exact pick_cell hax hX hC hx hd (logistic_pos _)
-      ((logistic_lt_one _).le.trans (by norm_num)) qf qv
-  -- the grid of `x` from `2^-24` on
-  have grid : 1 / 2 ^ 24 ≤ |val y| → |val y| ≤ 1 / 2 ^ 15 →
-      ∃ k : ℤ, val y = k * (1 / 2 ^ 47) ∧ |k| ≤ 2 ^ 32 := by
-    intro h1 h2
-    obtain ⟨k, hk⟩ := F32.exists_int_of_le hxg (-24) (by norm_num at h1 ⊢; exact h1)
-    have hk' : val y = k * (1 / 2 ^ 47) := by rw [hk]; norm_num
-    refine ⟨k, hk', ?_⟩
-    rw [hk', abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / 2 ^ 47)] at h2
-    have : |(k : ℝ)| ≤ 2 ^ 32 := by linarith only [h2]
-    exact_mod_cast this
-  have c0 := lt_const yf d0
-  have cM15 := lt_const yf dM15
-  have cM104 := const_lt yf dM104
-  have cP15 := lt_const yf dP15
-  have c18 := lt_const yf d18
-  have cP24 := lt_const yf dP24
-  have cM24 := const_lt yf dM24
-  push_cast at c0 cM15 cM104 cP15 c18 cP24 cM24
-  unfold lgV lgMain lgEdge
-  simp only [c0, cM15, cM104, cP15, c18, cP24, cM24, decide_eq_true_eq]
-  -- a cube below `2^-24`
-  have cube : ∀ t : ℝ, 0 < t → t < 1 / 2 ^ 24 → t ^ 3 ≤ t := by
-    intro t t0 t1
-    have h1 := pow_le_pow_left₀ t0.le (t1.le.trans (by norm_num : (1 : ℝ) / 2 ^ 24 ≤ 1)) 2
-    calc t ^ 3 = t ^ 2 * t := by ring
-      _ ≤ 1 ^ 2 * t := mul_le_mul_of_nonneg_right h1 t0.le
-      _ = t := by ring
-  have g1 := g_below 0 (by norm_num)
-  have g2 := g_half 0 (by norm_num)
-  have g3 := g_half 1 (by norm_num)
-  push_cast at g1 g2 g3
-  by_cases hn : val y < 0
-  · simp only [hn, ite_true]
-    by_cases h15 : val y < -(1 / 2 ^ 15)
-    · by_cases h104 : -104 < val y
-      · simp only [h15, h104, ite_true]
-        exact main ⟨h104, by linarith only [hn], by rw [abs_of_neg hn]; linarith only [h15]⟩
-      · simp only [h15, h104, ite_true]
+  have hM := lgMain_iff hx
+  have hS := lgSmall_iff hx
+  unfold lgV
+  by_cases hm : lgMain (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) = true
+  · rw [ite_eq_left hm]
+    obtain ⟨m1, m2⟩ := hM.1 hm
+    obtain ⟨-, m3⟩ := abs_lt.1 m2
+    have m4 := (abs_lt.1 m2).1
+    have c18 := lt_const yf d18
+    push_cast at c18
+    unfold lgClamp
+    simp only [c18, yv, decide_eq_true_eq]
+    by_cases h18 : F32.val x < 18
+    · rw [ite_eq_left h18]
+      obtain ⟨qf, qv⟩ := lgQ_spec hE yf (by
+        rw [yv, abs_le]; constructor <;> linarith only [m3, m4])
+      rw [yv] at qv
+      exact pick_cell hax hX hC hx ⟨m4, h18, m1⟩ (logistic_pos _)
+        ((logistic_lt_one _).le.trans (one_le_pow₀ (by norm_num))) qf qv
+    · rw [ite_eq_right h18, pick_above hT hx (not_lt.1 h18)]
+      exact top_cell hE (not_lt.1 h18)
+  · rw [ite_eq_right hm]
+    have c0 := lt_const yf d0
+    have cM38 := const_lt yf dM38
+    have cP38 := lt_const yf dP38
+    push_cast at c0 cM38 cP38
+    rw [yv] at c0 cM38 cP38
+    unfold lgEdge
+    simp only [c0, cM38, cP38, hS, decide_eq_true_eq]
+    by_cases hs : |F32.val x| < 1 / 2 ^ 15
+    · simp only [hs, ite_true]
+      -- the grid of `x` from `2^-24` on
+      have grid : 1 / 2 ^ 24 ≤ |F32.val x| →
+          ∃ k : ℤ, val (extF x) = k * (1 / 2 ^ 47) ∧ |k| ≤ 2 ^ 32 := by
+        intro h1
+        obtain ⟨k, hk⟩ := F32.exists_int_of_le (F32.onGrid_val hx) (-24)
+          (by norm_num at h1 ⊢; exact h1)
+        have hk' : F32.val x = k * (1 / 2 ^ 47) := by rw [hk]; norm_num
+        refine ⟨k, by rw [yv, hk'], ?_⟩
+        have h2 := hs.le
+        rw [hk', abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / 2 ^ 47)] at h2
+        have e : (1 : ℝ) / 2 ^ 15 = 2 ^ 32 * (1 / 2 ^ 47) := by norm_num
+        rw [e] at h2
+        have : |(k : ℝ)| ≤ 2 ^ 32 := le_of_mul_le_mul_right h2 (by positivity)
+        exact_mod_cast this
+      have e38 : (1 : ℝ) / 2 ^ 38 ≤ 1 / 2 ^ 24 := by norm_num
+      -- a cube below `2^-24`
+      have cube : ∀ t : ℝ, 0 < t → t < 1 / 2 ^ 24 → t ^ 3 ≤ t := by
+        intro t t0 t1
+        have h1 := pow_le_pow_left₀ t0.le (t1.le.trans (by norm_num : (1 : ℝ) / 2 ^ 24 ≤ 1)) 2
+        calc t ^ 3 = t ^ 2 * t := by ring
+          _ ≤ 1 ^ 2 * t := mul_le_mul_of_nonneg_right h1 t0.le
+          _ = t := by ring
+      by_cases hn : F32.val x < 0
+      · simp only [hn, ite_true]
+        by_cases h24 : -(1 / 2 ^ 24) < F32.val x
+        · have t0 : 0 < -F32.val x := by linarith only [hn]
+          have t1 : -F32.val x < 1 / 2 ^ 24 := by linarith only [h24]
+          obtain ⟨n1, n2⟩ := logistic_near t0 (t1.le.trans (by norm_num))
+          rw [logistic_neg] at n1 n2
+          have hc := cube _ t0 t1
+          have e26 : (1 : ℝ) / 2 ^ 24 / 4 = 1 / 2 ^ 26 := by norm_num
+          have v1 : 1 / 2 - 1 / 2 ^ 26 < logistic (F32.val x) := by linarith only [n2, t1, e26]
+          have v2 : logistic (F32.val x) < 1 / 2 := by linarith only [n1, hc, t0]
+          by_cases h38 : -(1 / 2 ^ 38) < F32.val x
+          · rw [ite_eq_left h38]
+            obtain ⟨f, v⟩ := of_decodes dM38
+            push_cast at v
+            have v' : val (f64w wM38) = -(1 / 2 ^ 38) := v
+            exact edge_tiny_neg f v'.le (by rw [v']; exact neg_le_neg e38) v1 v2
+          · rw [ite_eq_right h38]
+            exact edge_tiny_neg yf (by rw [yv]; exact not_lt.1 h38) (by rw [yv]; exact h24.le) v1 v2
+        · have h38 : ¬ -(1 / 2 ^ 38) < F32.val x := fun h =>
+            h24 (lt_of_le_of_lt (neg_le_neg e38) h)
+          rw [ite_eq_right h38]
+          obtain ⟨k, hk, hk2⟩ := grid (by rw [abs_of_neg hn]; linarith only [not_lt.1 h24])
+          have kn : k < 0 := by
+            have : (k : ℝ) < 0 := by
+              by_contra hc
+              have : 0 ≤ (k : ℝ) * (1 / 2 ^ 47) := mul_nonneg (not_lt.1 hc) (by positivity)
+              rw [← hk, yv] at this
+              linarith only [this, hn]
+            exact_mod_cast this
+          obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = -(n : ℤ) := ⟨k.natAbs, by omega⟩
+          rw [abs_neg, Nat.abs_cast] at hk2
+          rw [← yv]
+          exact edge_neg yf (k := n) (by omega) (by exact_mod_cast hk2) (by rw [hk]; push_cast; ring)
+      · have hp : 0 < F32.val x := lt_of_le_of_ne (not_lt.1 hn) (Ne.symm h0)
+        simp only [hn, ite_false]
+        by_cases h24 : F32.val x < 1 / 2 ^ 24
+        · obtain ⟨n1, n2⟩ := logistic_near hp (h24.le.trans (by norm_num))
+          have hc := cube _ hp h24
+          have e26 : (1 : ℝ) / 2 ^ 24 / 4 ≤ 1 / 2 ^ 25 := by norm_num
+          have v1 : 1 / 2 < logistic (F32.val x) := by linarith only [n1, hc, hp]
+          have v2 : logistic (F32.val x) < 1 / 2 + 1 / 2 ^ 25 := by linarith only [n2, h24, e26]
+          by_cases h38 : F32.val x < 1 / 2 ^ 38
+          · rw [ite_eq_left h38]
+            obtain ⟨f, v⟩ := of_decodes dP38
+            push_cast at v
+            have v' : val (f64w wP38) = 1 / 2 ^ 38 := v
+            exact edge_tiny_pos f v'.ge (by rw [v']; exact e38) v1 v2
+          · rw [ite_eq_right h38]
+            exact edge_tiny_pos yf (by rw [yv]; exact not_lt.1 h38) (by rw [yv]; exact h24.le) v1 v2
+        · have h38 : ¬ F32.val x < 1 / 2 ^ 38 := fun h => h24 (lt_of_lt_of_le h e38)
+          rw [ite_eq_right h38]
+          obtain ⟨k, hk, hk2⟩ := grid (by rw [abs_of_pos hp]; exact not_lt.1 h24)
+          have kn : 0 < k := by
+            have : 0 < (k : ℝ) := by
+              by_contra hc
+              have : (k : ℝ) * (1 / 2 ^ 47) ≤ 0 :=
+                mul_nonpos_of_nonpos_of_nonneg (not_lt.1 hc) (by positivity)
+              rw [← hk, yv] at this
+              linarith only [this, hp]
+            exact_mod_cast this
+          obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = (n : ℤ) := ⟨k.natAbs, by omega⟩
+          rw [Nat.abs_cast] at hk2
+          rw [← yv]
+          exact edge_pos yf (k := n) (by omega) (by exact_mod_cast hk2) (by rw [hk]; push_cast; ring)
+    · simp only [hs, ite_false]
+      -- `|x| ≥ 104`
+      have h104 : 104 ≤ |F32.val x| := by
+        by_contra h
+        exact hm (hM.2 ⟨not_lt.1 hs, not_le.1 h⟩)
+      by_cases hn : F32.val x < 0
+      · simp only [hn, ite_true]
+        rw [abs_of_neg hn] at h104
         exact ⟨0, const_cell dTiny 0 (by rw [g_zero]; norm_num) (by rw [g_one]; norm_num)
           (by norm_num) (by rw [g_zero]; exact logistic_pos _)
-          (by rw [g_one]; exact (logistic_lt_exp _).trans (exp_104 (not_lt.1 h104)))⟩
-    · simp only [h15, ite_false, Bool.false_eq_true]
-      by_cases h24 : -(1 / 2 ^ 24) < val y
-      · simp only [h24, ite_true]
-        have t0 : 0 < -val y := by linarith only [hn]
-        have t1 : -val y < 1 / 2 ^ 24 := by linarith only [h24]
-        obtain ⟨n1, n2⟩ := logistic_near t0 (t1.le.trans (by norm_num))
-        rw [logistic_neg] at n1 n2
-        have hc := cube _ t0 t1
-        refine ⟨126 * 2 ^ 24 - 1, const_cell dHalfM _ ?_ ?_ (by norm_num) ?_ ?_⟩
-        · refine lt_of_eq_of_lt g1 ?_; norm_num
-        · refine lt_of_lt_of_eq ?_ g2.symm; norm_num
-        · refine lt_of_eq_of_lt g1 ?_; linarith only [n2, t1]
-        · refine lt_of_lt_of_eq ?_ g2.symm; linarith only [n1, hc, t0]
-      · simp only [h24, ite_false]
-        obtain ⟨k, hk, hk2⟩ := grid (by rw [abs_of_neg hn]; linarith only [not_lt.1 h24])
-          (by rw [abs_of_neg hn]; linarith only [not_lt.1 h15])
-        have kn : k < 0 := by
-          have : (k : ℝ) < 0 := by
-            by_contra hc
-            have : 0 ≤ (k : ℝ) * (1 / 2 ^ 47) := mul_nonneg (not_lt.1 hc) (by positivity)
-            linarith only [this, hn, hk]
-          exact_mod_cast this
-        obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = -(n : ℤ) := ⟨k.natAbs, by omega⟩
-        rw [abs_neg, Nat.abs_cast] at hk2
-        exact edge_neg yf (k := n) (by omega) (by exact_mod_cast hk2) (by rw [hk]; push_cast; ring)
-  · simp only [hn, ite_false]
-    have hp : 0 < val y := lt_of_le_of_ne (not_lt.1 hn) (Ne.symm h0)
-    by_cases h15 : val y < 1 / 2 ^ 15
-    · simp only [h15, ite_true, ite_false, Bool.false_eq_true]
-      by_cases h24 : val y < 1 / 2 ^ 24
-      · simp only [h24, ite_true]
-        obtain ⟨n1, n2⟩ := logistic_near hp (h24.le.trans (by norm_num))
-        have hc := cube _ hp h24
-        refine ⟨126 * 2 ^ 24, const_cell dHalfP _ ?_ ?_ (by norm_num) ?_ ?_⟩
-        · refine lt_of_eq_of_lt g2 ?_; norm_num
-        · refine lt_of_lt_of_eq ?_ g3.symm; norm_num
-        · refine lt_of_eq_of_lt g2 ?_; linarith only [n1, hc, hp]
-        · refine lt_of_lt_of_eq ?_ g3.symm; linarith only [n2, h24]
-      · simp only [h24, ite_false]
-        obtain ⟨k, hk, hk2⟩ := grid (by rw [abs_of_pos hp]; exact not_lt.1 h24)
-          (by rw [abs_of_pos hp]; exact h15.le)
-        have kn : 0 < k := by
-          have : 0 < (k : ℝ) := by
-            by_contra hc
-            have : (k : ℝ) * (1 / 2 ^ 47) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.1 hc) (by positivity)
-            linarith only [this, hp, hk]
-          exact_mod_cast this
-        obtain ⟨n, rfl⟩ : ∃ n : ℕ, k = (n : ℤ) := ⟨k.natAbs, by omega⟩
-        rw [Nat.abs_cast] at hk2
-        exact edge_pos yf (k := n) (by omega) (by exact_mod_cast hk2) (by rw [hk]; push_cast; ring)
-    · have h24 : ¬ val y < 1 / 2 ^ 24 := fun h => h15 (h.trans (by norm_num))
-      by_cases h18 : val y < 18
-      · simp only [h15, h18, ite_false]
-        exact main ⟨by linarith only [hp], h18, by rw [abs_of_pos hp]; exact not_lt.1 h15⟩
-      · simp only [h15, h18, h24, ite_false]
-        have h1 := one_sub_lt_logistic (val y)
-        have h2 := exp_le_two_pow (x := -val y) 25 (by push_cast; linarith only [not_lt.1 h18])
+          (by rw [g_one]; exact (logistic_lt_exp _).trans (exp_104 (le_neg.1 h104)))⟩
+      · simp only [hn, ite_false]
+        rw [abs_of_nonneg (not_lt.1 hn)] at h104
+        have h1 := one_sub_lt_logistic (F32.val x)
+        have e : (7 : ℝ) / 10 * (25 : ℕ) ≤ 104 := by norm_num
+        have h2 := exp_le_two_pow (x := -F32.val x) 25 (neg_le_neg (e.trans h104))
         have g4 : F32.g25 (127 * 2 ^ 24 - 1) = 1 - 1 / 2 ^ 25 := by unfold F32.g25; norm_num
         have g5 : F32.g25 (127 * 2 ^ 24 - 1 + 1) = 1 := by unfold F32.g25; norm_num
         exact ⟨127 * 2 ^ 24 - 1, const_cell dOneM _ (by rw [g4]; norm_num) (by rw [g5]; norm_num)
           (by norm_num) (by rw [g4]; linarith only [h1, h2]) (by rw [g5]; exact logistic_lt_one _)⟩
 
 /-- **`log1pexp`**: for a finite `x < 24`, `spV` lies in the cell of `log1pexp x`. -/
-theorem spV_cell {E L : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0)
-    (hL : Mathri.Log1p.Log1pSpec64 L 0) {X near : List (ℕ × ℕ)}
+theorem spV_cell {E L : Binary64 → Binary64} (hE : ExpRel E 690)
+    (hL : L1pRel L (2 ^ 1000)) {X near : List (ℕ × ℕ)}
     (hax : FCell SpDom log1pexp near) (hX : excOK X near = true) (hC : excCover near X = true)
     {x : Binary32} (hx : F32.Fin32 x) (h24 : F32.val x < 24) :
     ∃ n, InCell n (spV E L X (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) (extF x))
@@ -431,8 +764,8 @@ theorem spV_cell {E L : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0)
   simp only [cM104, decide_eq_true_eq, yv]
   by_cases h104 : -104 < F32.val x
   · simp only [h104, ite_true]
-    obtain ⟨qf, qv⟩ := spQ_spec hE hL yf (by rw [yv]; linarith only [h104])
-      (by rw [yv]; linarith only [h24])
+    obtain ⟨qf, qv⟩ := spQ_spec hE hL (pow_le_pow_right₀ (by norm_num) (by norm_num)) yf
+      (by rw [yv]; linarith only [h104]) (by rw [yv]; linarith only [h24])
     rw [yv] at qv
     have hs := (log1pexp_sub (F32.val x)).2
     have hb : log1pexp (F32.val x) ≤ 2 ^ 126 := by
@@ -449,7 +782,7 @@ theorem spV_cell {E L : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0)
       (by rw [g_one]; exact (log1pexp_lt_exp _).trans (exp_104 (not_lt.1 h104)))⟩
 
 /-- **`logit`**: for `0 < x < 1`, `x ≠ 1/2`, `|ltV|` lies in the cell of `|logit x|`, with its sign. -/
-theorem ltV_cell {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0)
+theorem ltV_cell {L : Binary64 → Binary64} (hL : L1pRel L (2 ^ 1000))
     {X near : List (ℕ × ℕ)} (hax : FCell LtDom (fun x => |logit x|) near)
     (hX : excOK X near = true) (hC : excCover near X = true)
     {x : Binary32} (hx : F32.Fin32 x) (h0 : 0 < F32.val x) (h1 : F32.val x < 1)
@@ -474,7 +807,12 @@ theorem ltV_cell {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0)
     have h2 : (2 : ℝ) ^ (-149 : ℤ) ≤ 2 ^ e := zpow_le_zpow_right₀ (by norm_num) he
     have h3 : 1 * (2 : ℝ) ^ e ≤ m * 2 ^ e := mul_le_mul_of_nonneg_right mp hg.le
     rw [hm]; norm_num at h2 ⊢; linarith only [h2, h3]
-  obtain ⟨qf, qv, s1, s2⟩ := ltQ_spec hL yf
+  have hMy : 2 ≤ (2 : ℝ) ^ 1000 * val (extF x) := by
+    have h3 := mul_le_mul (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by norm_num : 150 ≤ 1000))
+      (yv ▸ hmin) (by positivity) (by positivity)
+    have e : (2 : ℝ) ^ 150 * (1 / 2 ^ 149) = 2 := by norm_num
+    linarith only [h3, e]
+  obtain ⟨qf, qv, s1, s2⟩ := ltQ_spec hL (pow_le_pow_right₀ (by norm_num) (by norm_num)) yf hMy
     (by rw [yv]; exact le_trans (one_div_le_one_div_of_le (by positivity)
           (pow_le_pow_right₀ (by norm_num) (by norm_num))) hmin)
     (by rw [yv]; exact h1) (by rw [yv]; exact hh)

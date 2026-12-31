@@ -11,7 +11,7 @@ NaN gives NaN. ISO C has none of the three. `Mathri.Special.Logistic.logistic`, 
 | `mathri_logisticf_cr`, `_in` | correctly rounded in every mode; strict enclosure | `Mathri.TMD.logisticf_cell` |
 | `mathri_log1pexpf_cr`, `_in` | the same | `Mathri.TMD.log1pexpf_cell` |
 | `mathri_logitf_cr`, `_in` | the same | `Mathri.TMD.logitf_cell` |
-| `mathri_logistic_p2`, `mathri_log1pexp_p2`, `mathri_logit_p2` | within 2<sup>2</sup> ulp in round-to-nearest, which the guard sets in the other modes | none |
+| `mathri_logistic_p2`, `mathri_log1pexp_p2`, `mathri_logit_p2` | within 2<sup>2</sup> ulp in every mode, outside round-to-nearest by programs of the caller's mode | none |
 
 ## Timings
 
@@ -82,7 +82,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## Programs
 
-All of them are compositions of the binary64 `e^x` (`E`), `log(1 + x)` (`L`) and `log x` of `mathri_exp_p0`, `mathri_log1p_p0` and `mathri_log_p0` without FMA, each within one ulp. No program has an FMA, so each serves both ladders. The formulas are chosen so that no step cancels:
+All of them are compositions of a binary64 `e^x` (`E`), `log(1 + x)` (`L`) and `log x`. The binary64 programs run `mathri_exp_p0`, `mathri_log1p_p0` and `mathri_log_p0` without FMA, each within one ulp; they have no FMA, so each serves both ladders. The binary32 programs run the main paths alone, each with FMA and without (below). The formulas are chosen so that no step cancels:
 
     logistic x = 1/(1 + E(-x))
     log1pexp x = L(E(x))
@@ -94,15 +94,17 @@ All of them are compositions of the binary64 `e^x` (`E`), `log(1 + x)` (`L`) and
 
 `Mathri/Special/Logistic/F32/Fn.lean`. The program finds one binary64 `v` in the cell of the 25-bit grid (binary32's values and their midpoints) that holds the exact value; `_cr` returns `v` rounded, `_in` its ends (`Mathri.Special.Logistic.posEnds`, `Mathri.F32.tail2FM`). In the directed modes `_cr` runs `_in` (`dirs32`).
 
-    logistic   -104 < x < 18, |x| ≥ 2^-15   the kernel, or the value listed for x (17 inputs)
-               2^-24 ≤ |x| < 2^-15          (1/2 + x/4) ∓ 2^-52, towards 1/2
-               0 < |x| < 2^-24              1/2 ± 2^-40
-               x ≤ -104, x ≥ 18             2^-200, 1 - 2^-40
+    logistic   2^-15 ≤ |x| < 104            1/(1 + E(-min(x, 18))), or the value listed for x (17 inputs)
+               0 < |x| < 2^-15              (1/2 + m/4) ∓ 2^-52, towards 1/2, where m = x,
+                                            at least 2^-38 in magnitude
+               |x| ≥ 104                    2^-200 below, 1 - 2^-40 above
     log1pexp   -104 < x < 24                the kernel, or the value listed for x (29 inputs)
                x ≤ -104                     2^-200
                x ≥ 24                       x; the ends are x and the next binary32
     logit      0 < x < 1, x ≠ 1/2           the kernel with its sign, or the value listed for x (51 inputs)
 
+- `E` is the main path of `mathri_exp_p0`, with no range tests (`Mathri/Special/Logistic/F32/Exp.lean`): within 2<sup>-52</sup>, relatively, for `|y| ≤ 690`. `L(t)` is the main path of `mathri_log_p1` on `X = RN(1 + t)`, plus `T/X`, where `X + T = 1 + t` exactly (Fast2Sum), and `t(1 - t/2)` below `2^-30` (`Mathri/Special/Logistic/F32/Log.lean`): within 5.2·2<sup>-53</sup>, relatively, for `2^-901 ≤ t ≤ 2^1000`. It has no range tests either.
+- `logistic` tests the word of `|x|` once for its main range, clamps at `18` with a select, and computes both arms outside it. `logit` chooses the operands of its quotient with selects.
 - Near `0`, `logistic x` lies less than 2<sup>-49</sup> from `1/2 + x/4`, towards `1/2`, and `1/2 + x/4` is often on the grid itself: no search is needed there (`Mathri.Special.Logistic.edge_pos`, `edge_neg`), and a list would have hundreds of inputs.
 - From `24` on, `x < log1pexp x < x + 2^-30`, less than half an ulp above `x` (`next_enclX`).
 - The axioms (`Mathri/Special/Logistic/F32/CR/TMD.lean`): for every binary32 `x` of the ranges with a kernel, the cell of the exact value holds everything within 2<sup>-50</sup> of it, relatively, but for the listed inputs, whose cell is listed. `tools/tmd_logisticf_cell.c` decided every input with MPFR (341835776 for `logistic`, 1065353214 for `logit`, all of `(-104, 24)` for `log1pexp`), in 2 to 8 minutes per function on 4 cores of a cloud machine.
@@ -128,10 +130,10 @@ All of them are compositions of the binary64 `e^x` (`E`), `log(1 + x)` (`L`) and
 
 There is no search of the hardest cases, so no `_cr` and no `_in`. A `_p0` needs the quotients and `1 + e^x` as double-doubles, on the kernels `Mathri.Exp.efnKer64` and `Mathri.Log1p.lnAddD`.
 
-Outside round-to-nearest, the binary64 `logistic` `_p2` and `logit` `_p2` run programs of the caller's mode, within 4 ulp with no axiom ([`Mathri/Special/Logistic/F64/AnyMode/`](../Mathri/Special/Logistic/F64/AnyMode/)): `logistic` from the FMA-free kernel of `exp`, and `logit` as `log` of the quotient `x/(1 - x)` corrected for its rounding, with its series next to 1/2.
+Outside round-to-nearest, the binary64 `logistic` `_p2`, `log1pexp` `_p2` and `logit` `_p2` run programs of the caller's mode, within 4 ulp with no axiom ([`Mathri/Special/Logistic/F64/AnyMode/`](../Mathri/Special/Logistic/F64/AnyMode/)): `logistic` from the FMA-free kernel of `exp`, `log1pexp` by the steps of its program of round-to-nearest with `exp` and `log1p` of the caller's mode, and `logit` as `log` of the quotient `x/(1 - x)` corrected for its rounding, with its series next to 1/2.
 
 ## Tests
 
 `tests/ext_logistic.c` (`tools/check_ext.py`): the public names against MPFR in the four modes, scalar and SPMD, with and without FMA: 11781060 results in each build for the binary32 functions, 18936736 with the binary64 ones.
 
-Once, in round-to-nearest, `_cr` and `_in` on every binary32 `x` with `2^-28 ≤ |x| < 128` for `logisticf` and `log1pexpf` (587202560 inputs each) and with `0 < x < 1` for `logitf` (1065353215), against x87 extended precision, with MPFR where it does not decide: no difference.
+Once, in round-to-nearest, `_cr` and `_in` on every binary32 `x` with `2^-28 ≤ |x| < 128` for `logisticf` and `log1pexpf` (587202560 inputs each) and with `0 < x < 1` for `logitf` (1065353215), against x87 extended precision, with MPFR where it does not decide: no difference. The present programs give the same bits as those on all 2^32 inputs, `_cr` and `_in`, with FMA and without (round-to-nearest).

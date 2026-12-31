@@ -1,49 +1,59 @@
 /-
 `mathri_logisticf_cr`, `mathri_log1pexpf_cr` and `mathri_logitf_cr` (docs/logistic.md): correctly
-rounded in round-to-nearest under the axioms of `Mathri.Special.Logistic.F32.CR.TMD`, on the FMA-free
-binary64 `e^x` and `log(1 + x)` of `mathri_exp_p0` and `mathri_log1p_p0`. The directed modes run the
-interval versions (`Mathri.Special.Logistic.F32.IN.Inst`). No program has an FMA: each serves both ladders.
+rounded in round-to-nearest under the axioms of `Mathri.Special.Logistic.F32.CR.TMD`, each with FMA
+and without, on the main path of binary64 `e^x` (`Mathri.Special.Logistic.F32.Exp`) and of
+`log(1 + t)` (`Mathri.Special.Logistic.F32.Log`). The directed modes run the interval versions
+(`Mathri.Special.Logistic.F32.IN.Inst`).
 -/
 module
 
 public import Mathri.Special.Logistic.F32.Shell
 public import Mathri.Special.Logistic.F32.CR.Data
-public import Mathri.Exp.F64.Inst
-public import Mathri.Log1p.F64.P0.Inst
+public import Mathri.Special.Logistic.F32.Exp
+public import Mathri.Special.Logistic.F32.Log
 
 @[expose] public section
 
 namespace Mathri.Special.Logistic.F32.CR.Inst
 
-open Mathri.Special.Logistic Data
+open Mathri.Special.Logistic Mathri.Special.Logistic.F32 Data
 
-/-- The binary64 `e^x` and `log(1 + x)`. -/
-abbrev E : Mathri.IR.Fn1D := Mathri.Exp.F64.Inst.p0NoFma.fn
-abbrev L : Mathri.IR.Fn1D := Mathri.Log1p.F64.P0.Inst.log1p_p0NoFma.fn
+theorem logisticBelow : excLt18 logisticX = true := by decide +kernel
 
-/-- `mathri_logisticf_cr`. -/
-def logisticf_cr : Certified32CR DomAll logistic LogisticEnds32 where
-  fn := logisticCRFn E logisticX logisticH "mathri_logisticf_cr"
-  theorem_ := "Mathri.Special.Logistic.F32.CR.Inst.logisticf_cr"
+/-- `mathri_logisticf_cr`, with FMA (`f`) or without. -/
+def logisticfCR (f : Bool) : Certified32CR DomAll logistic LogisticEnds32 where
+  fn := logisticCRFn (expFn f) logisticX logisticH "mathri_logisticf_cr"
+  theorem_ := if f then "Mathri.Special.Logistic.F32.CR.Inst.logisticf_cr"
+    else "Mathri.Special.Logistic.F32.CR.Inst.logisticf_crNoFma"
   sound := by
-    rw [logisticCRFn_run E logisticHash]
-    exact lg_cr Mathri.Exp.F64.Inst.p0NoFma.sound Mathri.TMD.logisticf_cell logisticExc logisticCover
+    rw [logisticCRFn_run (expFn f) logisticHash]
+    exact lg_cr (expFn_rel f) Mathri.TMD.logisticf_cell logisticExc logisticCover logisticBelow
 
-/-- `mathri_log1pexpf_cr`. -/
-def log1pexpf_cr : Certified32CR DomAll log1pexp Log1pexpEnds32 where
-  fn := log1pexpCRFn E L log1pexpX log1pexpH "mathri_log1pexpf_cr"
-  theorem_ := "Mathri.Special.Logistic.F32.CR.Inst.log1pexpf_cr"
-  sound := by
-    rw [log1pexpCRFn_run E L log1pexpHash]
-    exact sp_cr Mathri.Exp.F64.Inst.p0NoFma.sound Mathri.Log1p.F64.P0.Inst.log1p_p0NoFma.sound
-      Mathri.TMD.log1pexpf_cell log1pexpExc log1pexpCover
+def logisticf_cr : Certified32CR DomAll logistic LogisticEnds32 := logisticfCR true
+def logisticf_crNoFma : Certified32CR DomAll logistic LogisticEnds32 := logisticfCR false
 
-/-- `mathri_logitf_cr`. -/
-def logitf_cr : Certified32CR DomUnit logit LogitEnds32 where
-  fn := logitCRFn L logitX logitH "mathri_logitf_cr"
-  theorem_ := "Mathri.Special.Logistic.F32.CR.Inst.logitf_cr"
+/-- `mathri_log1pexpf_cr`, with FMA (`f`) or without. -/
+def log1pexpfCR (f : Bool) : Certified32CR DomAll log1pexp Log1pexpEnds32 where
+  fn := log1pexpCRFn (expFn f) (log1pFn f) log1pexpX log1pexpH "mathri_log1pexpf_cr"
+  theorem_ := if f then "Mathri.Special.Logistic.F32.CR.Inst.log1pexpf_cr"
+    else "Mathri.Special.Logistic.F32.CR.Inst.log1pexpf_crNoFma"
   sound := by
-    rw [logitCRFn_run L logitHash]
-    exact lt_cr Mathri.Log1p.F64.P0.Inst.log1p_p0NoFma.sound Mathri.TMD.logitf_cell logitExc logitCover
+    rw [log1pexpCRFn_run (expFn f) (log1pFn f) log1pexpHash]
+    exact sp_cr (expFn_rel f) (log1pFn_rel f) Mathri.TMD.log1pexpf_cell log1pexpExc log1pexpCover
+
+def log1pexpf_cr : Certified32CR DomAll log1pexp Log1pexpEnds32 := log1pexpfCR true
+def log1pexpf_crNoFma : Certified32CR DomAll log1pexp Log1pexpEnds32 := log1pexpfCR false
+
+/-- `mathri_logitf_cr`, with FMA (`f`) or without. -/
+def logitfCR (f : Bool) : Certified32CR DomUnit logit LogitEnds32 where
+  fn := logitCRFn (log1pFn f) logitX logitH "mathri_logitf_cr"
+  theorem_ := if f then "Mathri.Special.Logistic.F32.CR.Inst.logitf_cr"
+    else "Mathri.Special.Logistic.F32.CR.Inst.logitf_crNoFma"
+  sound := by
+    rw [logitCRFn_run (log1pFn f) logitHash]
+    exact lt_cr (log1pFn_rel f) Mathri.TMD.logitf_cell logitExc logitCover
+
+def logitf_cr : Certified32CR DomUnit logit LogitEnds32 := logitfCR true
+def logitf_crNoFma : Certified32CR DomUnit logit LogitEnds32 := logitfCR false
 
 end Mathri.Special.Logistic.F32.CR.Inst

@@ -1,10 +1,10 @@
 /-
 The binary64 computations behind every program of the family, in round-to-nearest, with relative
 errors (`u = 2^-53`), from any `e^x` (`E`) and `log(1 + x)` (`L`) within one ulp
-(`Mathri.Exp.ExpSpec64`, `Mathri.Log1p.Log1pSpec64`):
+(`ExpRel`, and `L1pRel`: a relative error of `5.2u`, which `Mathri.Log1p.Log1pSpec64` gives):
 
 * `lgQ E y = 1/(1 + E(-y))`, within `2^-50` of `logistic y` for `|y| ≤ 600` (`lgQ_spec`);
-* `spQ E L y = L(E y)`, within `2^-50` of `log1pexp y` for `-600 ≤ y ≤ 690` (`spQ_spec`);
+* `spQ E L y = L(E y)`, within `2^-50` of `log1pexp y` for `-600 ≤ y ≤ 600` (`spQ_spec`);
 * `ltQ L y = L((1 - 2y)/y)` below `1/2`, `L((2y - 1)/(1 - y))` from there on, within `2^-50` of
   `|logit y|` for `2^-1000 ≤ y < 1`, `y ≠ 1/2` (`ltQ_spec`).
 
@@ -17,6 +17,7 @@ module
 public import Mathri.Special.Logistic.F64.Err
 public import Mathri.Log1p.Spec
 import Mathri.F64.EFT
+import Mathri.F64.Exact
 import Mathlib.Tactic
 
 @[expose] public section
@@ -91,11 +92,11 @@ theorem lg_real {A e s q : ℝ} (hA : 0 < A) (he : |e - A| ≤ 1 / 2 ^ 52 * A)
   constructor <;> linarith only [q1, q2, r1, r2, hB]
 
 /-- **`lgQ` is `logistic`** within `2^-50`, relatively. -/
-theorem lgQ_spec {E : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0) {y : Binary64}
+theorem lgQ_spec {E : Binary64 → Binary64} (hE : ExpRel E 690) {y : Binary64}
     (hy : Fin64 y) (hb : |val y| ≤ 600) :
     Fin64 (lgQ E y) ∧ |val (lgQ E y) - logistic (val y)| ≤ 1 / 2 ^ 50 * logistic (val y) := by
   obtain ⟨o1, o2⟩ := one_spec
-  obtain ⟨hf, he, l1, l2⟩ := exp_rel hE (y := -y) (neg_fin hy)
+  obtain ⟨hf, he, l1, l2⟩ := exp_rel' hE (y := -y) (neg_fin hy)
     (by rw [val_neg hy, abs_neg]; linarith only [hb])
   rw [val_neg hy] at he l1 l2
   replace l2 := exp_le_two_pow' (x := -val y) 900 (by
@@ -137,30 +138,27 @@ theorem lgQ_spec {E : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0) {y 
   rw [o2] at qv
   exact ⟨qf, lg_real A0 he sv qv⟩
 
-/-- `log(1 + a)` for `a` between `2^-1000` and `2^1010`: its ulp is relative, and it is at least
-`2^-1001`. -/
-theorem L_rel {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) {z : Binary64}
-    (hz : Fin64 z) {a d : ℝ} (ha : 1 / 2 ^ 900 ≤ a) (hd0 : 0 ≤ d) (hd : d ≤ 4 / 2 ^ 53)
-    (h : |val z - a| ≤ d * a) :
-    Fin64 (L z) ∧ |val (L z) - Real.log (1 + a)| ≤ (102 / 100 * d + 21 / 10 / 2 ^ 53) *
-      Real.log (1 + a) := by
-  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
-  obtain ⟨h1, h2⟩ := abs_le.1 h
-  have hda : d * a ≤ 1 / 2 * a :=
-    mul_le_mul_of_nonneg_right (hd.trans (by norm_num)) ha0.le
-  have hz0 : 1 / 2 * a ≤ val z := by linarith only [h1, hda]
-  have hz0' : 0 < val z := by linarith only [hz0, ha0]
-  obtain ⟨lf, lv⟩ := hL.1 z hz (by linarith only [hz0'])
+/-- What the kernels need of a binary64 `log(1 + z)`, for `2^-901 ≤ z ≤ M`: a relative error
+of at most `5.2u`. -/
+def L1pRel (L : Binary64 → Binary64) (M : ℝ) : Prop :=
+  ∀ z : Binary64, Fin64 z → 1 / 2 ^ 901 ≤ val z → val z ≤ M →
+    Fin64 (L z) ∧ |val (L z) - Real.log (1 + val z)| ≤ 52 / 10 / 2 ^ 53 * Real.log (1 + val z)
+
+/-- A `log(1 + z)` within one ulp is such a one, up to any `M`. -/
+theorem L1pRel.of_spec {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) (M : ℝ) :
+    L1pRel L M := by
+  intro z hz h0 _
+  have hz0 : 0 < val z := lt_of_lt_of_le (by positivity) h0
+  obtain ⟨lf, lv⟩ := hL.1 z hz (by linarith only [hz0])
   rw [zpow_zero, one_mul] at lv
-  have hr := log1p_rel ha0.le hd0 (hd.trans (by norm_num)) h
   have hlow : 1 / 2 ^ 1000 ≤ Real.log (1 + val z) := by
     have h3 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 902 := by
       apply one_div_le_one_div_of_le (by positivity)
       exact pow_le_pow_right₀ (by norm_num) (by norm_num)
-    have e : (1 : ℝ) / 2 ^ 902 = 1 / 4 * (1 / 2 ^ 900) := by norm_num
+    have e : (1 : ℝ) / 2 ^ 902 = 1 / 2 * (1 / 2 ^ 901) := by norm_num
     by_cases hz1 : val z ≤ 1
-    · have := log1p_ge hz0'.le hz1
-      linarith only [this, hz0, ha, h3, e]
+    · have := log1p_ge hz0.le hz1
+      linarith only [this, h0, h3, e]
     · push Not at hz1
       have h4 := log1p_ge (a := 1) (by norm_num) le_rfl
       have h5 : Real.log (1 + 1) ≤ Real.log (1 + val z) :=
@@ -172,57 +170,104 @@ theorem L_rel {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) {z
   have hlp : 0 < Real.log (1 + val z) := lt_of_lt_of_le (by positivity) hlow
   have hu := ulp_rel (z := Real.log (1 + val z)) (by rwa [abs_of_pos hlp])
   rw [abs_of_pos hlp] at hu
+  exact ⟨lf, (lv.trans hu).trans (mul_le_mul_of_nonneg_right (by norm_num) hlp.le)⟩
+
+/-- `log(1 + a)` for `a` from `2^-900` on, through an approximation `z` of `a`. -/
+theorem L_rel {L : Binary64 → Binary64} {M : ℝ} (hL : L1pRel L M) {z : Binary64}
+    (hz : Fin64 z) {a d : ℝ} (ha : 1 / 2 ^ 900 ≤ a) (haM : 2 * a ≤ M) (hd0 : 0 ≤ d)
+    (hd : d ≤ 23 / 10 / 2 ^ 53)
+    (h : |val z - a| ≤ d * a) :
+    Fin64 (L z) ∧ |val (L z) - Real.log (1 + a)| ≤ (102 / 100 * d + 53 / 10 / 2 ^ 53) *
+      Real.log (1 + a) := by
+  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
+  obtain ⟨h1, h2⟩ := abs_le.1 h
+  have hda : d * a ≤ 1 / 2 * a :=
+    mul_le_mul_of_nonneg_right (hd.trans (by norm_num)) ha0.le
+  have hz0 : 1 / 2 * a ≤ val z := by linarith only [h1, hda]
+  have hz901 : 1 / 2 ^ 901 ≤ val z := by
+    have e : (1 : ℝ) / 2 ^ 901 = 1 / 2 * (1 / 2 ^ 900) := by norm_num
+    linarith only [e, hz0, ha]
+  obtain ⟨lf, lv⟩ := hL z hz hz901 (by linarith only [h2, hda, haM, ha0])
+  have hr := log1p_rel ha0.le hd0 (hd.trans (by norm_num)) h
   refine ⟨lf, ?_⟩
   have hla : 0 < Real.log (1 + a) := Real.log_pos (by linarith only [ha0])
-  have hdl : d * Real.log (1 + a) ≤ 4 / 2 ^ 53 * Real.log (1 + a) :=
+  have hdl : d * Real.log (1 + a) ≤ 23 / 10 / 2 ^ 53 * Real.log (1 + a) :=
     mul_le_mul_of_nonneg_right hd hla.le
   have hdl0 : 0 ≤ d * Real.log (1 + a) := mul_nonneg hd0 hla.le
   set F := Real.log (1 + a)
   set G := Real.log (1 + val z)
   obtain ⟨g1, g2⟩ := abs_le.1 hr
-  obtain ⟨g3, g4⟩ := abs_le.1 (lv.trans hu)
+  obtain ⟨g3, g4⟩ := abs_le.1 lv
   set D := d * F
   have e1 : 101 / 100 * d * F = 101 / 100 * D := by ring
-  have e2 : (102 / 100 * d + 21 / 10 / 2 ^ 53) * F = 102 / 100 * D + 21 / 10 / 2 ^ 53 * F := by ring
+  have e2 : (102 / 100 * d + 53 / 10 / 2 ^ 53) * F = 102 / 100 * D + 53 / 10 / 2 ^ 53 * F := by ring
   rw [e1] at g1 g2
   rw [e2, abs_le]
   norm_num at g1 g2 g3 g4 hdl ⊢
   constructor <;> linarith only [g1, g2, g3, g4, hdl, hdl0, hla]
 
 /-- **`spQ` is `log1pexp`** within `2^-50`, relatively. -/
-theorem spQ_spec {E L : Binary64 → Binary64} (hE : Mathri.Exp.ExpSpec64 E 0)
-    (hL : Mathri.Log1p.Log1pSpec64 L 0) {y : Binary64} (hy : Fin64 y) (hb : -600 ≤ val y)
-    (hb' : val y ≤ 690) :
+theorem spQ_spec {E L : Binary64 → Binary64} {M : ℝ} (hE : ExpRel E 690)
+    (hL : L1pRel L M) (hM : 2 ^ 901 ≤ M) {y : Binary64} (hy : Fin64 y) (hb : -600 ≤ val y)
+    (hb' : val y ≤ 600) :
     Fin64 (spQ E L y) ∧ |val (spQ E L y) - log1pexp (val y)| ≤ 1 / 2 ^ 50 * log1pexp (val y) := by
-  obtain ⟨hf, he, -, -⟩ := exp_rel hE hy (abs_le.2 ⟨by linarith only [hb], hb'⟩)
+  obtain ⟨hf, he, -, -⟩ := exp_rel' hE hy (abs_le.2 ⟨by linarith only [hb], by linarith only [hb']⟩)
   have l1 := two_pow_le_exp (x := val y) 900 (by norm_num; linarith only [hb])
-  obtain ⟨lf, lv⟩ := L_rel hL hf l1 (by norm_num) (by norm_num) he
+  have l2 := exp_le_two_pow' (x := val y) 900 (by norm_num; linarith only [hb'])
+  have l3 : 2 * Real.exp (val y) ≤ M := by
+    have e : (2 : ℝ) ^ 901 = 2 * 2 ^ 900 := by rw [pow_succ]; ring
+    linarith only [l2, hM, e]
+  obtain ⟨lf, lv⟩ := L_rel hL hf l1 l3 (by norm_num) (by norm_num) he
   refine ⟨lf, lv.trans ?_⟩
   have := log1pexp_pos (val y)
   unfold log1pexp at this ⊢
   exact mul_le_mul_of_nonneg_right (by norm_num) this.le
 
-/-- `L(n/d)` for the rounded `n` and `d`. -/
-theorem L_quot {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) {a b : Binary64}
+/-- A quotient with a rounded numerator. -/
+private theorem quot_one {n d a q : ℝ} (hn : 0 < n) (hd : 0 < d)
+    (h1 : |a - n| ≤ 101 / 100 / 2 ^ 53 * n)
+    (hq : |q - a / d| ≤ 101 / 100 / 2 ^ 53 * |a / d|) : |q - n / d| ≤ 23 / 10 / 2 ^ 53 * (n / d) := by
+  set r := n / d with hr
+  have r0 : 0 < r := div_pos hn hd
+  have h2 : |a / d - r| ≤ 101 / 100 / 2 ^ 53 * r := by
+    rw [hr, ← sub_div, abs_div, abs_of_pos hd, ← mul_div_assoc]
+    exact div_le_div_of_nonneg_right h1 hd.le
+  obtain ⟨a1, a2⟩ := abs_le.1 h2
+  have m1 : 101 / 100 / 2 ^ 53 * r ≤ 1 / 2 ^ 40 * r :=
+    mul_le_mul_of_nonneg_right (by norm_num) r0.le
+  have p : 0 ≤ a / d := by
+    have : 1 / 2 ^ 40 * r ≤ 1 * r := mul_le_mul_of_nonneg_right (by norm_num) r0.le
+    linarith only [a1, m1, this]
+  rw [abs_of_nonneg p] at hq
+  have m2 : 101 / 100 / 2 ^ 53 * (a / d) ≤ 101 / 100 / 2 ^ 53 * ((1 + 1 / 2 ^ 40) * r) :=
+    mul_le_mul_of_nonneg_left (by linarith only [a2, m1]) (by positivity)
+  have e : 101 / 100 / 2 ^ 53 * ((1 + 1 / 2 ^ 40) * r) + 101 / 100 / 2 ^ 53 * r =
+      (101 / 100 / 2 ^ 53 * (1 + 1 / 2 ^ 40) + 101 / 100 / 2 ^ 53) * r := by ring
+  have m3 : (101 / 100 / 2 ^ 53 * (1 + 1 / 2 ^ 40) + 101 / 100 / 2 ^ 53) * r ≤
+      23 / 10 / 2 ^ 53 * r := mul_le_mul_of_nonneg_right (by norm_num) r0.le
+  have t := abs_sub_le q (a / d) r
+  linarith only [t, hq, h2, m2, m3, e]
+
+/-- `L(n/d)` for the rounded `n` and the exact `d`. -/
+theorem L_quot {L : Binary64 → Binary64} {M : ℝ} (hL : L1pRel L M) {a b : Binary64}
     (fa : Fin64 a) (fb : Fin64 b) {n d : ℝ} (hn : 1 / 2 ^ 60 ≤ n) (hn1 : n ≤ 1)
-    (hd : 1 / 2 ^ 1000 ≤ d) (hd1 : d ≤ 1)
-    (h1 : |val a - n| ≤ 101 / 100 / 2 ^ 53 * n) (h2 : |val b - d| ≤ 101 / 100 / 2 ^ 53 * d) :
+    (hd : 1 / 2 ^ 1000 ≤ d) (hd1 : d ≤ 1) (hM : 2 ≤ M * d)
+    (h1 : |val a - n| ≤ 101 / 100 / 2 ^ 53 * n) (h2 : val b = d) :
     Fin64 (L (a / b)) ∧
       |val (L (a / b)) - Real.log (1 + n / d)| ≤ 1 / 2 ^ 50 * Real.log (1 + n / d) := by
   have n0 : 0 < n := lt_of_lt_of_le (by positivity) hn
   have d0 : 0 < d := lt_of_lt_of_le (by positivity) hd
   obtain ⟨a1, a2⟩ := abs_le.1 h1
-  obtain ⟨b1, b2⟩ := abs_le.1 h2
   have m1 : 101 / 100 / 2 ^ 53 * n ≤ 1 / 2 * n := mul_le_mul_of_nonneg_right (by norm_num) n0.le
-  have m2 : 101 / 100 / 2 ^ 53 * d ≤ 1 / 2 * d := mul_le_mul_of_nonneg_right (by norm_num) d0.le
   have p1 : 1 / 2 ^ 61 ≤ val a := by
     have : (1 : ℝ) / 2 ^ 61 = 1 / 2 * (1 / 2 ^ 60) := by norm_num
     linarith only [this, a1, m1, hn]
   have p2 : val a ≤ 2 := by linarith only [a2, m1, hn1]
   have p3 : 1 / 2 ^ 1001 ≤ val b := by
-    have : (1 : ℝ) / 2 ^ 1001 = 1 / 2 * (1 / 2 ^ 1000) := by norm_num
-    linarith only [this, b1, m2, hd]
-  have p4 : val b ≤ 2 := by linarith only [b2, m2, hd1]
+    have : (1 : ℝ) / 2 ^ 1001 ≤ 1 / 2 ^ 1000 :=
+      one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
+    linarith only [this, h2, hd]
+  have p4 : val b ≤ 2 := by linarith only [h2, hd1]
   have a0 : 0 < val a := lt_of_lt_of_le (by positivity) p1
   have b0 : 0 < val b := lt_of_lt_of_le (by positivity) p3
   have q1 : 1 / 2 ^ 1000 ≤ |val a / val b| := by
@@ -238,20 +283,23 @@ theorem L_quot {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) {
     have t2 : (2 : ℝ) ≤ 2 ^ 1023 * (1 / 2 ^ 1001) := by norm_num
     linarith only [t, t2, p2]
   obtain ⟨qf, qv⟩ := div_rel fa fb b0.ne' q1 q2
-  have hq := quot_real n0 d0 h1 h2 qv
+  have hq := quot_one n0 d0 h1 (h2 ▸ qv)
+  have haM : 2 * (n / d) ≤ M := by
+    rw [← mul_div_assoc, div_le_iff₀ d0]
+    linarith only [hM, hn1]
   have hlow : 1 / 2 ^ 900 ≤ n / d := by
     rw [le_div_iff₀ d0]
     have t : (1 : ℝ) / 2 ^ 900 * d ≤ 1 / 2 ^ 900 * 1 := mul_le_mul_of_nonneg_left hd1 (by positivity)
     have t2 : (1 : ℝ) / 2 ^ 900 * 1 ≤ 1 / 2 ^ 60 := by norm_num
     linarith only [t, t2, hn]
-  obtain ⟨lf, lv⟩ := L_rel hL qf hlow (by norm_num) (by norm_num) hq
+  obtain ⟨lf, lv⟩ := L_rel hL qf hlow haM (by norm_num) (by norm_num) hq
   refine ⟨lf, lv.trans ?_⟩
   have hp : 0 < n / d := by positivity
   exact mul_le_mul_of_nonneg_right (by norm_num) (Real.log_pos (by linarith only [hp])).le
 
 /-- **`ltQ` is `|logit|`** within `2^-50`, relatively, for `2^-1000 ≤ y < 1`, `y ≠ 1/2`. -/
-theorem ltQ_spec {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) {y : Binary64}
-    (hy : Fin64 y) (h0 : 1 / 2 ^ 1000 ≤ val y) (h1 : val y < 1) (hh : val y ≠ 1 / 2) :
+theorem ltQ_spec {L : Binary64 → Binary64} {M : ℝ} (hL : L1pRel L M) (hM : 2 ^ 55 ≤ M)
+    {y : Binary64} (hy : Fin64 y) (hMy : 2 ≤ M * val y) (h0 : 1 / 2 ^ 1000 ≤ val y) (h1 : val y < 1) (hh : val y ≠ 1 / 2) :
     Fin64 (ltQ L y) ∧ |val (ltQ L y) - (|logit (val y)|)| ≤ 1 / 2 ^ 50 * |logit (val y)| ∧
       (val y < 1 / 2 → logit (val y) < 0) ∧ (1 / 2 < val y → 0 < logit (val y)) := by
   obtain ⟨o1, o2⟩ := one_spec
@@ -299,8 +347,7 @@ theorem ltQ_spec {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0)
       (by rw [o2, v2, abs_of_pos np]; exact weak.trans gap)
       (by rw [o2, v2, abs_of_pos np]; linarith only [y0, big])
     rw [o2, v2, abs_of_pos np] at nv
-    obtain ⟨lf, lv⟩ := L_quot hL nf hy gap (by linarith only [y0]) h0 h1.le nv
-      (by rw [sub_self, abs_zero]; positivity)
+    obtain ⟨lf, lv⟩ := L_quot hL nf hy gap (by linarith only [y0]) h0 h1.le hMy nv rfl
     have hneg : 0 < Real.log (1 + (1 - 2 * val y) / val y) :=
       Real.log_pos (by have : 0 < (1 - 2 * val y) / val y := by positivity
                        linarith only [this])
@@ -331,12 +378,15 @@ theorem ltQ_spec {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0)
       (by rw [o2, v2, abs_of_pos np]; exact weak.trans gap)
       (by rw [o2, v2, abs_of_pos np]; linarith only [h1, big])
     rw [o2, v2, abs_of_pos np] at nv
-    obtain ⟨df, dv⟩ := sub_rel o1 hy
-      (by rw [o2, abs_of_pos dp]; exact weak2.trans gap2)
-      (by rw [o2, abs_of_pos dp]; linarith only [y0, big])
-    rw [o2, abs_of_pos dp] at dv
+    obtain ⟨df, dv⟩ := sub_sterb o1 hy (by rw [o2]; linarith only [hgt])
+      (by rw [o2]; linarith only [h1]) (by rw [o2]; norm_num)
+    rw [o2] at dv
+    have hMd : 2 ≤ M * (1 - val y) := by
+      have h3 := mul_le_mul hM gap2 (by positivity) (le_trans (by positivity) hM)
+      have e : (2 : ℝ) ^ 55 * (1 / 2 ^ 54) = 2 := by norm_num
+      linarith only [h3, e]
     obtain ⟨lf, lv⟩ := L_quot hL nf df gap (by linarith only [h1]) (weak2.trans gap2)
-      (by linarith only [y0]) nv dv
+      (by linarith only [y0]) hMd nv dv
     have hpos : 0 < Real.log (1 + (2 * val y - 1) / (1 - val y)) :=
       Real.log_pos (by have : 0 < (2 * val y - 1) / (1 - val y) := by positivity
                        linarith only [this])

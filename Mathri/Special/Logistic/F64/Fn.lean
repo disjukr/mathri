@@ -411,7 +411,12 @@ theorem lt64_spec {L G : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L
           · exact absurd (hc.1 h') (lt_irrefl _)
           · rw [← ExecFloat.Binary.ofNatBits_toNatBits x]; congr 1; omega
           · exact absurd (hc.2.2 h') (lt_irrefl _)
-        obtain ⟨-, -, s1, s2⟩ := ltQ_spec hL hx (not_lt.1 ht) h1 hne
+        obtain ⟨-, -, s1, s2⟩ := ltQ_spec (Mathri.Special.Logistic.L1pRel.of_spec hL (2 ^ 1001))
+          (pow_le_pow_right₀ (by norm_num) (by norm_num)) hx (by
+            have h2 := mul_le_mul_of_nonneg_left (not_lt.1 ht) (by positivity : (0 : ℝ) ≤ 2 ^ 1001)
+            have e : (2 : ℝ) ^ 1001 * (1 / 2 ^ 1000) = 2 := by
+              rw [pow_succ]; field_simp
+            linarith only [h2, e]) (not_lt.1 ht) h1 hne
         obtain ⟨f, v⟩ := ltQ_ulp hL hx (not_lt.1 ht) h1 hne
         by_cases hlt : val x < 1 / 2
         · simp only [hlt, ite_true]
