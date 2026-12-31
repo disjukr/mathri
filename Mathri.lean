@@ -4336,6 +4336,7 @@ public import Mathri.Pow.F32.AnyMode.Inst
 public import Mathri.Pow.F32.AnyMode.Log
 public import Mathri.Pow.F32.AnyMode.Poly
 public import Mathri.Pow.F32.AnyMode.Pown
+public import Mathri.Pow.F32.AnyMode.Scalar
 public import Mathri.Pow.F32.CR.Acc
 public import Mathri.Pow.F32.CR.AccExp
 public import Mathri.Pow.F32.CR.AccOut
@@ -5234,6 +5235,7 @@ public import Mathri.Promise.AltHot
 public import Mathri.Promise.Far
 public import Mathri.Promise.Try
 public import Mathri.Promise.TryIn
+public import Mathri.Promise.TrySplit
 public import Mathri.Rootn.F64.CR.Acc
 public import Mathri.Rootn.F64.CR.Acc4
 public import Mathri.Rootn.F64.CR.AccMid
