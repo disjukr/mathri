@@ -20,8 +20,13 @@ namespace Mathri.Special.Softmax2.F64
 
 open Mathri.F64 Mathri.Exp2 Mathri.Log2 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 set_option exponentiation.threshold 2000
 
+omit [FmaChoice] in
 /-- `e^x/(e^x + e^y)` by the difference. -/
 private theorem value_eq (x y : ℝ) : value x y = 1 / (1 + Real.exp (y - x)) ∧
     value x y = Real.exp (x - y) / (1 + Real.exp (x - y)) := by

@@ -1,5 +1,5 @@
 /-
-The promises of the binary32 `exprel`, `log1mexp`, `log1pmx` and `sqrt1pm1` at `p0`: a binary64 value
+The promises of the binary32 `exprel`, `log1mexp` and `sqrt1pm1` at `p0`: a binary64 value
 within `2^-26` relatively, rounded to binary32, is within one ulp (`p0_rnd`); the special inputs by
 the word of `x`, the ends of the domains by the value. `exprel` at `0x1.750868p+6`, the last input
 of its domain, is below `2^128(1 - 2^-20)` (`exprel_top`), and above `2^128` past it
@@ -111,30 +111,41 @@ theorem dM1 : decodes 0xbff0000000000000 (-1) = true := by decide +kernel
 
 /-! ## `sqrt1pm1` -/
 
+/-- The two zeros. -/
+theorem eq_zero32 {x : Binary32} (hx : F32.Fin32 x) (h : F32.val x = 0) :
+    x = ExecFloat.Binary.ofNatBits 0 ∨ x = ExecFloat.Binary.ofNatBits 0x80000000 := by
+  obtain ⟨-, -, hn, -⟩ := F32.val_word_sign x hx
+  have hw : ExecFloat.Binary.toNatBits x < 2 ^ 32 := (ExecFloat.Binary.toModel x).toNatBits_lt_two_pow
+  have h0 : ExecFloat.Binary.toNatBits x % 2 ^ 31 = 0 := by
+    by_contra hc; exact hn hc h
+  rcases (by omega : ExecFloat.Binary.toNatBits x = 0 ∨ ExecFloat.Binary.toNatBits x = 0x80000000) with e | e
+  · exact .inl (by rw [← e, ExecFloat.Binary.ofNatBits_toNatBits])
+  · exact .inr (by rw [← e, ExecFloat.Binary.ofNatBits_toNatBits])
+
 theorem sq_spec : Spec32 SqDom sqrt1pm1 SqEnds (shG sqB 0x7f800000#32 0x7fc00000#32) 0 := by
   have hbody : ∀ x : Binary32, F32.Fin32 x → shG sqB 0x7f800000#32 0x7fc00000#32 x =
       if F32.val x < -1 then cF32 0x7fc00000#32 else
-        if F32.val x ≠ 0 then rndF (sqQ (extF x)) else x := by
+        rndF (sqQ (extF x)) := by
     intro x hx
     obtain ⟨yf, yv⟩ := ext_spec hx
     have c1 := lt_w yf dM1
     push_cast at c1
     rw [shG_fin hx]; unfold sqB
-    rw [nz_test yf]
     simp only [c1, yv, decide_eq_true_eq]
+  have zero : ∀ x : Binary32, F32.Fin32 x → F32.val x = 0 → rndF (sqQ (extF x)) = x := fun x hx h => by
+    rcases eq_zero32 hx h with h | h <;> rw [h] <;> decide +kernel
   refine ⟨fun x hx hd => ?_, fun x hx => shG_nan hx, fun x hx h => ?_, fun x hx h => ?_, ?_, ?_⟩
   · have hd' : -1 ≤ F32.val x := hd
     rw [hbody x hx, ite_eq_right (not_lt.2 hd')]
     obtain ⟨yf, yv⟩ := ext_spec hx
     obtain ⟨b1, b2⟩ := val_bounds hx
     by_cases h0 : F32.val x = 0
-    · rw [ite_eq_right (not_not.2 h0)]
+    · rw [zero x hx h0]
       refine ⟨hx, ?_⟩
       rw [h0, show sqrt1pm1 0 = 0 by unfold sqrt1pm1; rw [add_zero, Real.sqrt_one, sub_self],
         sub_zero, abs_zero, zpow_zero, one_mul]
       have := ulp32_ge 0; rwa [abs_zero, mul_zero] at this
-    · rw [ite_eq_left h0]
-      obtain ⟨qf, qv⟩ := sqQ_spec yf (by rw [yv]; exact F32.onGrid_val hx) (by rw [yv]; exact hd')
+    · obtain ⟨qf, qv⟩ := sqQ_spec yf (by rw [yv]; exact F32.onGrid_val hx) (by rw [yv]; exact hd')
         (by rw [yv]; exact b2 h0) (by rw [yv]; exact b1)
       rw [yv] at qv
       refine p0_rnd qf (max_of ?_ qv) qv
@@ -147,118 +158,7 @@ theorem sq_spec : Spec32 SqDom sqrt1pm1 SqEnds (shG sqB 0x7f800000#32 0x7fc00000
         linarith only [(abs_le.1 b1).2]
       rw [abs_le]; norm_num at s1 ⊢; constructor <;> linarith only [s0, s1]
   · rw [hbody x hx, ite_eq_left h]; exact nan32
-  · rw [hbody x hx, ite_eq_right (by rw [h]; norm_num), ite_eq_right (not_not.2 h)]
-  · rw [shG_inf]; rfl
-  · rw [shG_ninf]; exact nan32
-
-/-! ## `log1pmx` -/
-
-/-- `|L(x) - x| ≤ maxR` for a large `x`: `0 ≤ L(x) ≤ x ≤ maxR`. -/
-theorem lp_big {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) {x : Binary32}
-    (hx : F32.Fin32 x) (h : 2 ^ 100 ≤ F32.val x) : |val (lpQ L (extF x))| ≤ F32.maxR := by
-  obtain ⟨yf, yv⟩ := ext_spec hx
-  have hmax := (abs_le.1 (F32.abs_val_le_max hx)).2
-  have c3 := lt_w yf d16
-  push_cast at c3
-  rw [yv] at c3
-  have h1 : (1 : ℝ) ≤ F32.val x := le_trans (by norm_num) h
-  have k : ¬ F32.val x < 1 / 2 ^ 16 := by norm_num; linarith only [h1]
-  unfold lpQ
-  simp only [c3, k, decide_false, ite_self, Bool.false_eq_true, ite_false]
-  obtain ⟨lf, lv⟩ := hL.1 (extF x) yf (by rw [yv]; linarith only [h1])
-  rw [zpow_zero, one_mul, yv] at lv
-  have l1 := log1p_ge (a := 1) (by norm_num) le_rfl
-  have l2 : Real.log (1 + 1) ≤ Real.log (1 + F32.val x) :=
-    Real.log_le_log (by norm_num) (by linarith only [h1])
-  replace l1 := l1.trans l2
-  -- `log(1 + x) ≤ x/4`
-  have l3 : Real.log (1 + F32.val x) ≤ F32.val x / 4 := by
-    have h8 := Real.log_le_sub_one_of_pos (by positivity : 0 < (1 + F32.val x) / 8)
-    rw [Real.log_div (by linarith only [h1]) (by norm_num), show (8 : ℝ) = 2 ^ 3 by norm_num,
-      Real.log_pow] at h8
-    have hl := Real.log_two_lt_d9
-    push_cast at h8
-    norm_num at h; linarith only [h8, hl, h]
-  have hu := ulp_rel (z := Real.log (1 + F32.val x)) (by
-    rw [abs_of_pos (by linarith only [l1])]
-    exact le_trans (by norm_num : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2) l1)
-  rw [abs_of_pos (by linarith only [l1] : 0 < Real.log (1 + F32.val x))] at hu
-  obtain ⟨v1, v2⟩ := abs_le.1 lv
-  norm_num at hu
-  have a0 : 0 ≤ val (L (extF x)) := by linarith only [v1, hu, l1]
-  have a1 : val (L (extF x)) ≤ F32.val x / 2 := by linarith only [v2, hu, l1, l3]
-  have hz : |val (L (extF x)) - val (extF x)| ≤ F32.val x := by
-    rw [yv, abs_le]; constructor <;> linarith only [a0, a1, h1]
-  have rf : Fin64 (L (extF x) - extF x) := sub_fin lf yf (hz.trans (by
-    rw [two_1023]; exact ((abs_le.1 (val_bounds hx).1).2).trans (by norm_num)))
-  rw [sub_val rf]
-  -- rounding keeps `[-x, x]`: `x` is on the grid
-  have hr := round_nearest (g := -val (extF x)) (by
-    rw [← val_neg yf]; exact onGrid_val (neg_fin yf)) (val (L (extF x)) - val (extF x))
-  rw [yv] at hr
-  have hr2 := abs_le.1 hr
-  have e : |-F32.val x - (val (L (extF x)) - F32.val x)| = val (L (extF x)) := by
-    rw [show -F32.val x - (val (L (extF x)) - F32.val x) = -val (L (extF x)) by ring, abs_neg,
-      abs_of_nonneg a0]
-  rw [e] at hr2
-  rw [yv, abs_le]
-  constructor <;> linarith only [hr2.1, hr2.2, hmax, a0, a1, h1]
-
-theorem lp_spec {L : Binary64 → Binary64} (hL : Mathri.Log1p.Log1pSpec64 L 0) :
-    Spec32 LpDom log1pmx LpEnds (shG (lpB L) 0xff800000#32 0x7fc00000#32) 0 := by
-  have hbody : ∀ x : Binary32, F32.Fin32 x → shG (lpB L) 0xff800000#32 0x7fc00000#32 x =
-      if -1 < F32.val x then (if F32.val x ≠ 0 then rndF (lpQ L (extF x)) else cF32 0#32) else
-        if F32.val x < -1 then cF32 0x7fc00000#32 else cF32 0xff800000#32 := by
-    intro x hx
-    obtain ⟨yf, yv⟩ := ext_spec hx
-    have c1 := lt_w yf dM1
-    have c2 := w_lt yf dM1
-    push_cast at c1 c2
-    rw [shG_fin hx]; unfold lpB
-    rw [nz_test yf]
-    simp only [c1, c2, yv, decide_eq_true_eq]
-  refine ⟨fun x hx hd => ?_, fun x hx => shG_nan hx, fun x hx h => ?_, fun x hx h => ?_,
-    fun x hx h => ?_, ?_, ?_⟩
-  · have hd' : -1 < F32.val x := hd
-    rw [hbody x hx, ite_eq_left hd']
-    obtain ⟨yf, yv⟩ := ext_spec hx
-    obtain ⟨b1, b2⟩ := val_bounds hx
-    by_cases h0 : F32.val x = 0
-    · rw [ite_eq_right (not_not.2 h0), h0,
-        show log1pmx 0 = 0 by unfold log1pmx; rw [add_zero, Real.log_one, sub_self]]
-      obtain ⟨z1, z2⟩ := zero32_val
-      have z2' : F32.val (cF32 0#32) = 0 := z2
-      refine ⟨z1, ?_⟩
-      rw [z2', sub_zero, abs_zero, zpow_zero, one_mul]
-      have := ulp32_ge 0; rwa [abs_zero, mul_zero] at this
-    · rw [ite_eq_left h0]
-      have hg := gap_m1 (F32.onGrid_val hx) hd'
-      obtain ⟨qf, qv⟩ := lpQ_spec hL yf (by rw [yv]; exact hg) (by rw [yv]; exact b2 h0)
-        (by rw [yv]; exact b1)
-      rw [yv] at qv
-      -- `|F| ≤ |x| + 17 ≤ maxR(1 - 2^-26)`, by `x ≤ maxR`
-      have hF : |log1pmx (F32.val x)| ≤ 2 ^ 126 ∨ 2 ^ 100 ≤ F32.val x := by
-        by_cases hbig : 2 ^ 100 ≤ F32.val x
-        · exact .inr hbig
-        · left
-          have l1 : -(17 : ℝ) ≤ Real.log (1 + F32.val x) := by
-            have := Real.log_le_log (by positivity) hg
-            rw [one_div, Real.log_inv, Real.log_pow] at this
-            have hl := Real.log_two_lt_d9
-            push_cast at this; linarith only [this, hl]
-          have l2 := Real.log_le_sub_one_of_pos (by linarith only [hd'] : 0 < 1 + F32.val x)
-          unfold log1pmx
-          push Not at hbig
-          rw [abs_le]; norm_num at hbig ⊢
-          constructor <;> linarith only [l1, l2, hbig, hd']
-      rcases hF with hF | hbig
-      · exact p0_rnd qf (max_of hF qv) qv
-      · refine p0_rnd qf ?_ qv
-        -- `L(x) - x` with `0 ≤ L(x) ≤ x`
-        exact lp_big hL hx hbig
-  · rw [hbody x hx, ite_eq_right (by linarith only [h]), ite_eq_left h]; exact nan32
-  · rw [hbody x hx, ite_eq_right (by linarith only [h]), ite_eq_right (by linarith only [h])]; rfl
-  · rw [hbody x hx, ite_eq_left (by linarith only [h]), ite_eq_right (not_not.2 h)]; rfl
+  · rw [hbody x hx, ite_eq_right (by rw [h]; norm_num), zero x hx h]
   · rw [shG_inf]; rfl
   · rw [shG_ninf]; exact nan32
 

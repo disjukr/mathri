@@ -26,16 +26,16 @@ open Mathri.F64 Mathri.Exp FloatLib.Floats FloatLib.Floats.Formats.BinaryInterch
 set_option exponentiation.threshold 2000
 
 /-- `1/(1 + e^t)`. -/
-private noncomputable def sg (t : ℝ) : ℝ := 1 / (1 + Real.exp t)
+noncomputable def sg (t : ℝ) : ℝ := 1 / (1 + Real.exp t)
 
-private theorem sg_eq (x y : ℝ) : value x y = sg (y - x) := by
+theorem sg_eq (x y : ℝ) : value x y = sg (y - x) := by
   unfold value sg
   have := Real.exp_pos x
   have := Real.exp_pos y
   rw [Real.exp_sub]; field_simp
 
-private theorem sg_pos (t : ℝ) : 0 < sg t := by unfold sg; positivity
-private theorem sg_le (t : ℝ) : sg t ≤ 1 := by
+theorem sg_pos (t : ℝ) : 0 < sg t := by unfold sg; positivity
+theorem sg_le (t : ℝ) : sg t ≤ 1 := by
   unfold sg
   rw [div_le_one (by positivity)]; linarith only [Real.exp_pos t]
 
@@ -64,7 +64,7 @@ private theorem exp_range {t : ℝ} (h : |t| ≤ 200) :
   exact one_div_le_one_div_of_le (Real.exp_pos _) h3
 
 /-- `sg` at two near points, or at two points beyond the same clamp. -/
-private theorem sg_clamp {c D : ℝ}
+theorem sg_clamp {c D : ℝ}
     (h : |c - D| ≤ 1 / 2 ^ 44 ∨ (199 ≤ c ∧ 199 ≤ D) ∨ (c ≤ -199 ∧ D ≤ -199)) :
     |sg c - sg D| ≤ 1 / 2 ^ 43 * sg D + 1 / 2 ^ 199 := by
   have pc := Real.exp_pos c
@@ -113,8 +113,8 @@ private theorem sg_clamp {c D : ℝ}
     rw [abs_le]; constructor <;> linarith only [a, b, a1, b1, this]
 
 /-- The clamp. -/
-private theorem clamp_spec {d : Binary64} {D : ℝ} (fd : Fin64 d)
-    (hd : |val d - D| ≤ 1 / 2 ^ 53 * |D| + 1 / 2 ^ 1000) :
+theorem clamp_spec {d : Binary64} {D : ℝ} (fd : Fin64 d)
+    (hd : |val d - D| ≤ 1 / 2 ^ 52 * |D| + 1 / 2 ^ 1000) :
     Fin64 (clamp d) ∧ |val (clamp d)| ≤ 200 ∧
       (|val (clamp d) - D| ≤ 1 / 2 ^ 44 ∨ (199 ≤ val (clamp d) ∧ 199 ≤ D) ∨
         (val (clamp d) ≤ -199 ∧ D ≤ -199)) := by
@@ -123,7 +123,7 @@ private theorem clamp_spec {d : Binary64} {D : ℝ} (fd : Fin64 d)
   push_cast at v1 v2
   have t : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 60 :=
     one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
-  replace hd : |val d - D| ≤ 1 / 2 ^ 53 * |D| + 1 / 2 ^ 60 := hd.trans (by linarith only [t])
+  replace hd : |val d - D| ≤ 1 / 2 ^ 52 * |D| + 1 / 2 ^ 60 := hd.trans (by linarith only [t])
   obtain ⟨g1, g2⟩ := abs_le.1 hd
   unfold clamp
   by_cases h1 : d64 w200 < d
@@ -154,7 +154,7 @@ private theorem clamp_spec {d : Binary64} {D : ℝ} (fd : Fin64 d)
         rcases abs_cases D with ⟨a, -⟩ | ⟨a, -⟩ <;> rw [a] at g1 g2 <;>
           constructor <;> linarith only [g1, g2, h1', h2']
       refine ⟨fd, abs_le.2 ⟨h2', h1'⟩, .inl (hd.trans ?_)⟩
-      have : (1 : ℝ) / 2 ^ 53 * 201 + 1 / 2 ^ 60 ≤ 1 / 2 ^ 44 := by norm_num
+      have : (1 : ℝ) / 2 ^ 52 * 201 + 1 / 2 ^ 60 ≤ 1 / 2 ^ 44 := by norm_num
       linarith only [this, hD]
 
 /-- `exp`, the sum and the quotient. -/
@@ -254,7 +254,8 @@ theorem sm2Fn_spec (sfx : String) (exp : IR.Fn1D) (he : ExpSpec64 exp.run 1) (na
       rw [← two_mul, ← pow_succ']; exact pow_le_pow_right₀ (by norm_num) (by norm_num)
     linarith only [bx, by', this])
   rw [wx, wy] at hd
-  obtain ⟨fc, hc, hcD⟩ := clamp_spec fd hd
+  obtain ⟨fc, hc, hcD⟩ := clamp_spec fd (hd.trans (add_le_add_left
+    (mul_le_mul_of_nonneg_right (by norm_num) (abs_nonneg _)) _))
   obtain ⟨fz, hz⟩ := sm2_div he fc hc
   have hcl := sg_clamp hcD
   rw [sg_eq]

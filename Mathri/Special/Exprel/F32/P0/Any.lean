@@ -40,8 +40,7 @@ def anyIR : Exp [.f32] .f32 :=
   (.ite (.expect (.ult (.and (.bits (v# 1)) (.word 0x7fffffff#32)) (.word 0x7f800000#32)) true)
     (.ite (.lt64 (v# 0) (.f64 0xbff0000000000000))
       (.flag .invalid (v# 1) (.ofBits (.word 0x7fc00000#32)))
-      (.ite (.ite (.lt64 (v# 0) (.f64 0)) (.bconst true) (.lt64 (.f64 0) (v# 0)))
-        (.let_ "q" quotIR (F32.rndWIR (v# 0))) (v# 1)))
+      (.let_ "q" quotIR (F32.rndWIR (v# 0))))
   (.ite (.eq (.bits (v# 1)) (.word 0x7f800000#32)) (.ofBits (.word 0x7f800000#32))
   (.ite (.eq (.bits (v# 1)) (.word 0xff800000#32))
     (.flag .invalid (v# 1) (.ofBits (.word 0x7fc00000#32)))
@@ -56,15 +55,13 @@ def quotM (m : Mode) (y : Binary64) : Binary64 :=
     (ExecFloat.Binary.ofNatBits 0x3ff0000000000000)) m
 
 /-- The body in the mode `m`, a finite `x`. -/
-def bodyM (m : Mode) (x : Binary32) (y : Binary64) : Binary32 :=
+def bodyM (m : Mode) (y : Binary64) : Binary32 :=
   if decide (y < ExecFloat.Binary.ofNatBits 0xbff0000000000000) then cF32 0x7fc00000#32
-  else if (if decide (y < ExecFloat.Binary.ofNatBits 0) then true
-      else decide ((ExecFloat.Binary.ofNatBits 0 : Binary64) < y)) then F32.rndWF (quotM m y)
-  else x
+  else F32.rndWF (quotM m y)
 
 /-- The program in the mode `m`. -/
 def anyF (m : Mode) (x : Binary32) : Binary32 :=
-  shG (fun x _ => bodyM m x (extM m x)) 0x7f800000#32 0x7fc00000#32 x
+  shG (fun x _ => bodyM m (extM m x)) 0x7f800000#32 0x7fc00000#32 x
 
 theorem anyFn_runM (m : Mode) (x : Binary32) : anyFn.runM m x = anyF m x := by
   unfold anyFn Fn1.runM anyIR anyF shG bodyM quotM
@@ -210,18 +207,18 @@ theorem anyFn_spec (m : Mode) : Spec32 SqDom sqrt1pm1 SqEnds (anyFn.runM m) 0 :=
   rw [show anyFn.runM m = anyF m from funext (anyFn_runM m)]
   have hbody : ∀ x : Binary32, F32.Fin32 x → anyF m x =
       if F32.val x < -1 then cF32 0x7fc00000#32 else
-        if F32.val x ≠ 0 then F32.rndWF (quotM m (extM m x)) else x := by
+        F32.rndWF (quotM m (extM m x)) := by
     intro x hx
     obtain ⟨yf, yv⟩ := extM_spec m hx
     have c1 := lt_w yf dM1
     push_cast at c1
-    have c2 := nz_test yf
     rw [anyF, shG_fin hx]
     unfold bodyM
-    change (if decide (extM m x < f64w 0xbff0000000000000) then _ else
-      if (if decide (extM m x < f64w 0) then true else decide (f64w 0 < extM m x)) then _ else x) = _
-    rw [c2]
+    change (if decide (extM m x < f64w 0xbff0000000000000) then _ else _) = _
     simp only [c1, yv, decide_eq_true_eq]
+  have zero : ∀ x : Binary32, F32.Fin32 x → F32.val x = 0 → F32.rndWF (quotM m (extM m x)) = x :=
+    fun x hx h => by
+      rcases eq_zero32 hx h with h | h <;> rw [h] <;> cases m <;> decide +kernel
   refine ⟨fun x hx hd => ?_, fun x hx => shG_nan hx, fun x hx h => ?_, fun x hx h => ?_, ?_, ?_⟩
   · have hd' : -1 ≤ F32.val x := hd
     rw [hbody x hx, ite_eq_right (not_lt.2 hd')]
@@ -229,13 +226,12 @@ theorem anyFn_spec (m : Mode) : Spec32 SqDom sqrt1pm1 SqEnds (anyFn.runM m) 0 :=
     obtain ⟨b1, b2⟩ := val_bounds hx
     rw [zpow_zero, one_mul]
     by_cases h0 : F32.val x = 0
-    · rw [ite_eq_right (not_not.2 h0)]
+    · rw [zero x hx h0]
       refine ⟨hx, ?_⟩
       rw [h0, show sqrt1pm1 0 = 0 by unfold sqrt1pm1; rw [add_zero, Real.sqrt_one, sub_self],
         sub_zero, abs_zero]
       have := F32.ulp_ge 0; rw [abs_zero, mul_zero] at this; exact this
-    · rw [ite_eq_left h0]
-      obtain ⟨qf, qv⟩ := quot_spec m yf (by rw [yv]; exact F32.onGrid_val hx) (by rw [yv]; exact hd')
+    · obtain ⟨qf, qv⟩ := quot_spec m yf (by rw [yv]; exact F32.onGrid_val hx) (by rw [yv]; exact hd')
         (by rw [yv]; exact b2 h0) (by rw [yv]; exact b1)
       rw [yv] at qv
       refine rndW_faithful qf ?_
@@ -251,7 +247,7 @@ theorem anyFn_spec (m : Mode) : Spec32 SqDom sqrt1pm1 SqEnds (anyFn.runM m) 0 :=
       have e1 : (1 : ℝ) ≤ 2 ^ 65 := one_le_pow₀ (by norm_num)
       rw [abs_le]; constructor <;> linarith only [s0, s1, e, e1]
   · rw [hbody x hx, ite_eq_left h]; exact nan32
-  · rw [hbody x hx, ite_eq_right (by rw [h]; norm_num), ite_eq_right (not_not.2 h)]
+  · rw [hbody x hx, ite_eq_right (by rw [h]; norm_num), zero x hx h]
   · rw [anyF, shG_inf]; rfl
   · rw [anyF, shG_ninf]; exact nan32
 

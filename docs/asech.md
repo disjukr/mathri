@@ -47,7 +47,7 @@ of `asinh_p0` (`log X + c`, rounded once). Below `2^-1000` it is `acsch_p0`'s fi
 The products in the two residuals are exact (Dekker), and `log X + c` is right to about `2^-95` (relative to
 `2^-26`, the least result), so that only the last rounding counts.
 
-## `mathri_asech_p3` and `mathri_asechf_p0`
+## `mathri_asech_p3`
 
 The binary64 program (`Mathri/Special/Asech/F64/Fn.lean`) is
 
@@ -58,4 +58,6 @@ on the FMA-free `asinh_p0`. Near `1` the result is about `√(2(1 - x))`: the fa
 accuracy, which `1/x` would lose. The argument is within `5·2^-53`, relative, and `asinh` keeps that
 (`Mathri.Real.SubHom.err`).
 
-The binary32 program (`Mathri.IR.via64`) runs it on the binary32 argument and rounds once.
+## `mathri_asechf_p0`
+
+`log((1 + √((1 - x)(1 + x)))/x)` in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Gen.lean`](../Mathri/Special/Asech/F32/P0/Gen.lean)). One program, without FMA, serves every mode and every target.

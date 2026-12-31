@@ -509,7 +509,7 @@ private theorem rV_err (b : Bool) {r D : Binary64} (fr : Fin64 r) (fD : Fin64 D)
   exact key.trans (by linarith only [k])
 
 /-- `r³·U(r²)` against `sin r - r`. -/
-private theorem polyU_sin {r : ℝ} (h : |r| ≤ 31418 / 10000) :
+theorem polyU_sin {r : ℝ} (h : |r| ≤ 31418 / 10000) :
     |r * (r * r) * polyU (r * r) - sinmxR r| ≤ 101 / 100 / 2 ^ 31 * (|r| * (r * r)) := by
   have h0 := mul_self_nonneg r
   have hz : r * r ≤ 99 / 10 := (le_abs_self _).trans ((pm h h).trans (by norm_num))
@@ -527,7 +527,7 @@ private theorem polyU_sin {r : ℝ} (h : |r| ≤ 31418 / 10000) :
   exact mul_le_mul_of_nonneg_right d (mul_nonneg (abs_nonneg _) h0)
 
 /-- `|sin r - r|` against `|r|³`. -/
-private theorem sinmx_cube {r : ℝ} (h : |r| ≤ 3) : 79 / 1000 * (|r| * (r * r)) ≤ |sinmxR r| := by
+theorem sinmx_cube {r : ℝ} (h : |r| ≤ 3) : 79 / 1000 * (|r| * (r * r)) ≤ |sinmxR r| := by
   have h0 := mul_self_nonneg r
   have hz : r * r ≤ 9 := (le_abs_self _).trans ((pm h h).trans (by norm_num))
   obtain ⟨S, hS, hT⟩ := sinmx_S r

@@ -1,5 +1,5 @@
 /-
-`mathri_exprelf_p0`, `mathri_log1mexpf_p0`, `mathri_log1pmxf_p0` and `mathri_sqrt1pm1f_p0`
+`mathri_exprelf_p0`, `mathri_log1mexpf_p0` and `mathri_sqrt1pm1f_p0`
 (docs/exprel.md), on the FMA-free binary64 `mathri_exp_p0`, `mathri_log1p_p0` and `mathri_log_p0`. No
 program has an FMA: each serves both ladders.
 -/
@@ -37,13 +37,6 @@ def log1mexpf_p0 : Certified32 LmDom log1mexp LmEnds where
     rw [log1mexpFn_run]
     exact lm_spec Mathri.Exp.F64.Inst.p0NoFma.sound Mathri.Log1p.F64.P0.Inst.log1p_p0NoFma.sound
       Mathri.Log.F64.Inst.p0NoFma.sound
-
-/-- `mathri_log1pmxf_p0`. -/
-def log1pmxf_p0 : Certified32 LpDom log1pmx LpEnds where
-  fn := log1pmxFn L "mathri_log1pmxf_p0"
-  p := 0
-  theorem_ := "Mathri.Special.Exprel.F32.P0.Inst.log1pmxf_p0"
-  sound := by rw [log1pmxFn_run]; exact lp_spec Mathri.Log1p.F64.P0.Inst.log1p_p0NoFma.sound
 
 /-- `mathri_sqrt1pm1f_p0`. -/
 def sqrt1pm1f_p0 : Certified32 SqDom sqrt1pm1 SqEnds where

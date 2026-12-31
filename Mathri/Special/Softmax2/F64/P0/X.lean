@@ -18,8 +18,13 @@ namespace Mathri.Special.Softmax2.F64
 
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 set_option exponentiation.threshold 2000
 
+omit [FmaChoice] in
 /-- **`m - M`, exactly**, where it is above `-801`. -/
 theorem diff_spec {M m : Binary64} (fM : Fin64 M) (fm : Fin64 m) (h : val m ≤ val M)
     (hD : -801 ≤ val m - val M) :
@@ -83,6 +88,7 @@ theorem diff_spec {M m : Binary64} (fM : Fin64 M) (fm : Fin64 m) (h : val m ≤ 
     rw [ite_eq_right (fun k => h1 (of_decide_eq_true k))]
     exact ⟨a, z0', b, by rw [zv', add_zero, c]⟩
 
+omit [FmaChoice] in
 /-- `1/log 2` as `I1 + I2`. -/
 private theorem inv_ln2 : |(3248660424278399 / 2251799813685248 +
     1651415998432073 / 81129638414606681695789005144064 : ℝ) - 1 / Real.log 2| ≤ 1 / 2 ^ 105 := by
@@ -140,7 +146,7 @@ theorem xpart_spec {dh dl : Binary64} (f1 : Fin64 dh) (f2 : Fin64 dl) (h1 : -801
     rw [abs_mul, hta, v2', abs_of_pos (by norm_num)]
   have c1a : |val (d64 wI1)| = 3248660424278399 / 2251799813685248 := by
     rw [v1', abs_of_pos (by norm_num)]
-  obtain ⟨fp, fk, vk⟩ := dkP_spec f1 g1 (by rw [hta]; exact z484.trans hT0)
+  obtain ⟨fp, fk, vk⟩ := prodE_spec f1 g1 (by rw [hta]; exact z484.trans hT0)
     (by rw [hta]; exact hT1.trans z500) (by rw [c1a]; exact z484.trans (by norm_num))
     (by rw [c1a]; exact le_trans (by norm_num) z500)
     (by rw [a1]; exact le_trans (by linarith only [hT1, T0]) z1000)
@@ -155,7 +161,7 @@ theorem xpart_spec {dh dl : Binary64} (f1 : Fin64 dh) (f2 : Fin64 dl) (h1 : -801
     linarith only [this, T0]
   obtain ⟨fr, -, er⟩ := op_mul f2 g1 (big _ (a3.trans (by linarith only [hT1, T0])))
   set ph := dh * d64 wI1
-  set k := dkP dh (d64 wI1) ph
+  set k := prodE dh (d64 wI1) ph
   set q := dh * d64 wI2
   set r := dl * d64 wI1
   obtain ⟨e1, e2⟩ := abs_le.1 ep

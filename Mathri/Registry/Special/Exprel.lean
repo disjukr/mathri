@@ -18,6 +18,7 @@ public import Mathri.Special.Exprel.F32.IN.Inst
 public import Mathri.Special.Exprel.F64.Promise
 public import Mathri.Special.Exprel.F64.Inst
 public import Mathri.Special.Exprel.F64.AnyMode.NoFma
+public import Mathri.Special.Exprel.F64.AnyMode.Log1mexp
 
 @[expose] public section
 
@@ -39,10 +40,8 @@ def exprelEntries : Entries where
       ladderNoFma := [prog Exprel.ofLog1mexpf Exprel.F32.P0.Inst.log1mexpf_p0,
         prog Exprel.ofLog1mexpfCR Exprel.F32.CR.Inst.log1mexpf_cr] },
     { F := Exprel.log1pmxf
-      ladder := [prog Exprel.ofLog1pmxf Exprel.F32.P0.Inst.log1pmxf_p0]
-      ladderNoFma := [prog Exprel.ofLog1pmxf Exprel.F32.P0.Inst.log1pmxf_p0]
-      work := [prog Exprel.ofLog1pmxf Exprel.F32.P0.AnyLp.certified]
-      workNoFma := [prog Exprel.ofLog1pmxf Exprel.F32.P0.AnyLp.certified] },
+      ladder := [prog Exprel.ofLog1pmxf Exprel.F32.P0.AnyLp.certified]
+      ladderNoFma := [prog Exprel.ofLog1pmxf Exprel.F32.P0.AnyLp.certified] },
     { F := Exprel.sqrt1pm1f
       ladder := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Inst.sqrt1pm1f_p0]
       ladderNoFma := [prog Exprel.ofSqrt1pm1f Exprel.F32.P0.Inst.sqrt1pm1f_p0]
@@ -60,11 +59,11 @@ def exprelEntries : Entries where
       ladder := [prog Exprel.ofSqrt1pm1 Exprel.F64.Inst.sqrt1pm1_p2]
       ladderNoFma := [prog Exprel.ofSqrt1pm1 Exprel.F64.Inst.sqrt1pm1_p2]
       minP := 2 }]
-  -- what `mathri_sqrt1pm1_p2` runs outside round-to-nearest
-  altModes64 := [Exprel.F64.AnyMode.p2]
-  -- what `mathri_exprelf_p0`, `mathri_log1pmxf_p0` and `mathri_sqrt1pm1f_p0` run outside round-to-nearest
+  -- what `mathri_sqrt1pm1_p2` and `mathri_log1mexp_p3` run outside round-to-nearest
+  altModes64 := [Exprel.F64.AnyMode.p2, Exprel.F64.AnyMode.log1mexp]
+  -- `mathri_log1pmxf_p0`, and what `mathri_exprelf_p0` and `mathri_sqrt1pm1f_p0` run outside round-to-nearest
   anyModes32 := [Exprel.F32.P0.AnyEx.alt, Exprel.F32.P0.AnyLp.alt, Exprel.F32.P0.Any.alt]
-  altModes32 := [Exprel.F32.P0.AnyEx.altP0, Exprel.F32.P0.AnyLp.altP0, Exprel.F32.P0.Any.altP0]
+  altModes32 := [Exprel.F32.P0.AnyEx.altP0, Exprel.F32.P0.Any.altP0]
   inFams := [⟨Exprel.log1mexpfIn, Exprel.ofLog1mexpfIn Exprel.F32.IN.Inst.log1mexpf_in⟩]
   dirs32 := [
     ⟨"log1mexpf", .mk Exprel.log1mexp, fun v => v < 0, Exprel.log1mexpfIn,

@@ -46,7 +46,7 @@ The rounding of `q` alone would cost an ulp. Its residual `2 - q·d` is exact (D
 `e = (2 - q·d)/(d + 2)` is the first-order term of `log(1 + 2/d) - log(1 + q)`, right to about `2^-101`
 (`Mathri.Real.log1p_recip`), so that only the last rounding counts.
 
-## `mathri_acoth_p2` and `mathri_acothf_p0`
+## `mathri_acoth_p2`
 
 With `a = |x|`, the binary64 program (`Mathri/Special/Acoth/F64/Fn.lean`) is
 
@@ -58,4 +58,6 @@ of `a - 1`, only the quotient is rounded. A relative error of the argument of `l
 result (`Mathri.Real.SubHom.err`: the function is concave and `0` at `0`), so the quotient costs one ulp
 and `log1p_p0` two at most (`Mathri.F64.near_ulp`). From `2^53` up `acoth a = 1/a` to `2^-53`, relative.
 
-The binary32 program (`Mathri.IR.via64`) runs it on the binary32 argument and rounds once.
+## `mathri_acothf_p0`
+
+`log((x + 1)/(x - 1))/2` for `1 < |x| < 2^14` and `1/x` above, in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Gen.lean`](../Mathri/Special/Acoth/F32/P0/Gen.lean)). One program, without FMA, serves every mode and every target.

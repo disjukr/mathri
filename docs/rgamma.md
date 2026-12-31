@@ -38,24 +38,15 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## The binary32 program
 
-`mathri_rgammaf_p0` (`Mathri/Special/Rgamma/F32/Fn.lean`) is within an ulp on every finite input, with no axiom
-(`Mathri.Special.Rgamma.F32.rgfFn_spec`). With `X = x` in binary64 and `y = tgamma(X)`:
+`mathri_rgammaf_p0` ([`Gen.lean`](../Mathri/Special/Rgamma/F32/P0/Gen.lean)) is within an ulp on every finite input in
+every rounding mode, with no axiom (`Mathri.Special.Rgamma.F32.P0.Gen.anyFn_spec`). It computes in binary64 in the
+caller's mode and rounds to nearest on the words of the result; it has no FMA and serves every target. With `y` the
+binary64 kernel of the FMA-free `mathri_tgammaf_p0` ([tgamma.md](tgamma.md)), within `2^-26` of `Γ`, the result is
+`1/(y·p)`:
 
-    y NaN        +0, a negative integer
-    x < -64      ±∞
-    otherwise    round(1/y)
-
-* `tgamma` is the body of the FMA-free `mathri_tgamma_p0` ([tgamma.md](tgamma.md)), called as a C function of its own:
-  within an ulp, and NaN at the negative integers. Its Stirling series and its reflection are C functions of
-  their own (`Mathri.Tgamma.F64.P0.GenFree.p0Wide`), never inlined in the SPMD versions (`Mathri.Emit.Vec.isFramed`), which
-  keeps the stack frames within a page on 16 lanes.
-* From `-64` on `|Γ(x)| ≥ 2^-300` (the reflection), so the quotient is within `2^-40` relatively, and the one
-  rounding to binary32 gives one of the two neighbours, subnormal results and `±∞` included (`Mathri.F64.rnd_close`).
-  Where `tgamma` overflows, `1/Γ(x) < 2^-200` and the result is a zero.
-* Below `-64` a non-integer binary32 is `2^-17` or more from the integers and `|1/Γ(x)| ≥ 2^200`. The sign is that of
-  `x - 2M`, `M` the integer nearest to `x/2` (`Mathri/Special/Rgamma/Parity.lean`, exact in binary64).
-
-Outside round-to-nearest, `mathri_rgammaf_p0` runs `mathri_rgammaf_p0_any`: `1/(y·p)` in binary64 in the caller's mode, `y` the kernel of the FMA-free `mathri_tgammaf_p0`, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Rgamma/F32/P0/Any.lean)).
+* from `0x1.18522p5` to `44`, `y` is the kernel at `x - 9` and `p = (x - 1)…(x - 9)`; else `p = 1`;
+* for `|x| < 2^-40` the result is `x`, and from `44` on `+0`;
+* the negative integers give `+0`.
 
 ## The binary64 program
 
@@ -76,7 +67,7 @@ Outside round-to-nearest, `mathri_rgammaf_p0` runs `mathri_rgammaf_p0_any`: `1/(
 * On the right `Γ(x)` overflows before `1/Γ(x)` underflows: there the results are subnormal, and eight exact factors
   bring the argument back.
 
-Neither program has an FMA, so that both ladders run them. There is no `_cr` and no `_in` in either format: they need a
+With FMA and without, both programs are the same but for the `tgamma` they call. There is no `_cr` and no `_in` in either format: they need a
 search of the hardest cases, which has not been made.
 
 Outside round-to-nearest, `_p2` first takes, in the caller's mode, the reciprocal of the double-double of the quick kernel of [`tgamma`](tgamma.md#the-quick-kernel) on `-1.59 < x < 2.4`, with `x` itself below 2<sup>-60</sup> and `+0` from 256 on; other `x` go behind the mode switch ([`Any.lean`](../Mathri/Special/Rgamma/F64/P2/Any.lean)).

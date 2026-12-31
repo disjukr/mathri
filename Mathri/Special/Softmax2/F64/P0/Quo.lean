@@ -13,14 +13,21 @@ namespace Mathri.Special.Softmax2.F64
 
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 set_option exponentiation.threshold 2000
 
+omit [FmaChoice] in
 private theorem t120 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 120 :=
   one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
 
+omit [FmaChoice] in
 private theorem big {z : ℝ} (h : |z| ≤ 2 ^ 10) : |z| ≤ 2 ^ 1000 :=
   h.trans (pow_le_pow_right₀ (by norm_num) (by norm_num))
 
+omit [FmaChoice] in
 /-- One rounded quotient by `1 ≤ s`. -/
 private theorem op_div {a s : Binary64} (fa : Fin64 a) (fs : Fin64 s) (h1 : 1 ≤ val s)
     (ha : |val a| ≤ 2 ^ 10) :
@@ -70,7 +77,7 @@ theorem quo_spec {nh nl s sl : Binary64} (f1 : Fin64 nh) (f2 : Fin64 nl) (f3 : F
     rw [show (8 : ℝ) = 2 ^ (3 : ℤ) by norm_num]
     exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
   obtain ⟨r1, r2⟩ := abs_le.1 hρ1
-  obtain ⟨fr, vr⟩ := resN_spec true fq f3 f1 (by rw [qa]; exact lo.trans (by linarith only [q0]))
+  obtain ⟨fr, vr⟩ := resN_spec (!FmaChoice.fma) fq f3 f1 (by rw [qa]; exact lo.trans (by linarith only [q0]))
     (by rw [qa]; exact le_trans (by linarith only [q1]) hi)
     (by rw [abs_of_pos s0]; exact lo.trans (by linarith only [h3]))
     (by rw [abs_of_pos s0]; exact le_trans (by linarith only [h3']) hi)
@@ -88,7 +95,7 @@ theorem quo_spec {nh nl s sl : Binary64} (f1 : Fin64 nh) (f2 : Fin64 nl) (f3 : F
   unfold quo
   dsimp only
   set q := nh / s
-  set r := resN true q s nh
+  set r := resN (!FmaChoice.fma) q s nh
   obtain ⟨b1, b2⟩ := abs_le.1 ew
   obtain ⟨b3, b4⟩ := abs_le.1 hw
   obtain ⟨b5, b6⟩ := abs_le.1 h2

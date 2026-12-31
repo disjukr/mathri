@@ -1,5 +1,5 @@
 /-
-The binary32 `exprel`, `log1mexp`, `log1pmx` and `sqrt1pm1` within one ulp in round-to-nearest, with
+The binary32 `exprel`, `log1mexp` and `sqrt1pm1` within one ulp in round-to-nearest, with
 no axiom, as MathriIR programs and their Lean models: a binary64 value within `2^-26` relatively
 (`Mathri.Special.Exprel.F32.P0.Err`, `ErrLog`), rounded once. A shell (`shG`) sends the finite inputs, as
 `y = (double)x`, to the function's body and the others to constants.
@@ -41,17 +41,10 @@ def lmB (E L G : Binary64 → Binary64) (_ : Binary32) (y : Binary64) : Binary32
   else if decide (f64w 0 < y) then cF32 0x7fc00000#32
   else cF32 0xff800000#32
 
-/-- `log1pmx`. -/
-def lpB (L : Binary64 → Binary64) (_ : Binary32) (y : Binary64) : Binary32 :=
-  if decide (f64w 0xbff0000000000000 < y) then
-    if (if decide (y < f64w 0) then true else decide (f64w 0 < y)) then rndF (lpQ L y) else cF32 0#32
-  else if decide (y < f64w 0xbff0000000000000) then cF32 0x7fc00000#32
-  else cF32 0xff800000#32
-
 /-- `sqrt1pm1`: `±0` are themselves. -/
-def sqB (x : Binary32) (y : Binary64) : Binary32 :=
+def sqB (_ : Binary32) (y : Binary64) : Binary32 :=
   if decide (y < f64w 0xbff0000000000000) then cF32 0x7fc00000#32
-  else if (if decide (y < f64w 0) then true else decide (f64w 0 < y)) then rndF (sqQ y) else x
+  else rndF (sqQ y)
 
 /-! ## The programs -/
 
@@ -79,14 +72,8 @@ def lmQIR (E L G : Fn1D) : Exp [.f64] .f64 :=
     (call1 "exprel_log1p" .hot L.body (.neg64 (call1 "exprel_exp" .hot E.body (v# 0))))
     (.add64 (call1 "exprel_log" .cold G.body (.neg64 (v# 0))) (.mul64 (.f64 0x3fe0000000000000) (v# 0)))
 
-/-- `lpQ`, in the context `[y]`. -/
-def lpQIR (L : Fn1D) : Exp [.f64] .f64 :=
-  .ite (.ite (.lt64 (.f64 wM16) (v# 0)) (.lt64 (v# 0) (.f64 w16)) (.bconst false))
-    (.mul64 (.mul64 (v# 0) (v# 0)) (.sub64 (.mul64 (v# 0) (.f64 wThird)) (.f64 0x3fe0000000000000)))
-    (.sub64 (call1 "exprel_log1p" .hot L.body (v# 0)) (v# 0))
-
 /-- `sqQ`, in the context `[y]`. -/
-def sqQIR : Exp [.f64] .f64 :=
+def sqQIR {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .div64 (v# 0) (.add64 (.sqrt64 (.add64 (.f64 0x3ff0000000000000) (v# 0))) (.f64 0x3ff0000000000000))
 
 def exprelFn (E : Fn1D) (name : String) : Fn1 :=
@@ -102,19 +89,10 @@ def log1mexpFn (E L G : Fn1D) (name : String) : Fn1 :=
         (.flag .divByZero (v# 1) (k32 0xff800000#32))))
     (.flag .invalid (v# 1) (k32 0x7fc00000#32)) (k32 0x80000000#32)⟩
 
-def log1pmxFn (L : Fn1D) (name : String) : Fn1 :=
-  ⟨name, shIR (.ite (.lt64 (.f64 0xbff0000000000000) (v# 0))
-      (.ite (.ite (.lt64 (v# 0) (.f64 0)) (.bconst true) (.lt64 (.f64 0) (v# 0)))
-        (.rnd (call1 "log1pmxf_ker" .hot (lpQIR L) (v# 0))) (k32 0#32))
-      (.ite (.lt64 (v# 0) (.f64 0xbff0000000000000)) (.flag .invalid (v# 1) (k32 0x7fc00000#32))
-        (.flag .divByZero (v# 1) (k32 0xff800000#32))))
-    (k32 0xff800000#32) (.flag .invalid (v# 1) (k32 0x7fc00000#32))⟩
-
 def sqrt1pm1Fn (name : String) : Fn1 :=
   ⟨name, shIR (.ite (.lt64 (v# 0) (.f64 0xbff0000000000000))
       (.flag .invalid (v# 1) (k32 0x7fc00000#32))
-      (.ite (.ite (.lt64 (v# 0) (.f64 0)) (.bconst true) (.lt64 (.f64 0) (v# 0)))
-        (.rnd (call1 "sqrt1pm1f_ker" .hot sqQIR (v# 0))) (v# 1)))
+      (.rnd (.let_ "q" (.note (.rem "sqrt(1 + x) - 1 = x/(sqrt(1 + x) + 1); +-0 gives +-0/2.") sqQIR) (v# 0))))
     (k32 0x7f800000#32) (.flag .invalid (v# 1) (k32 0x7fc00000#32))⟩
 
 /-! ## They agree -/
@@ -141,13 +119,8 @@ theorem lmQIR_eval (E L G : Fn1D) (y : Binary64) :
       lmQ E.run L.run G.run y := by
   simp only [lmQIR, Exp.evalM, call1_eval, body_eval, Env.get]; rfl
 
-theorem lpQIR_eval (L : Fn1D) (y : Binary64) :
-    (lpQIR L).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons y .nil) =
-      lpQ L.run y := by
-  simp only [lpQIR, Exp.evalM, call1_eval, body_eval, Env.get]; rfl
-
-theorem sqQIR_eval (y : Binary64) :
-    sqQIR.evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons y .nil) = sqQ y := by
+theorem sqQIR_eval {Γ : List Ty} (y : Binary64) (ρ : Env Γ) :
+    sqQIR.evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons y ρ) = sqQ y := by
   simp only [sqQIR, Exp.evalM, Env.get]; rfl
 
 theorem exprelFn_run (E : Fn1D) (name : String) :
@@ -160,14 +133,9 @@ theorem log1mexpFn_run (E L G : Fn1D) (name : String) :
   shIR_run name (fun x y => by
     simp only [Exp.evalM, call1_eval, lmQIR_eval, Env.get, k32]; rfl) (fun _ => rfl) (fun _ => rfl)
 
-theorem log1pmxFn_run (L : Fn1D) (name : String) :
-    (log1pmxFn L name).run = shG (lpB L.run) 0xff800000#32 0x7fc00000#32 :=
-  shIR_run name (fun x y => by
-    simp only [Exp.evalM, call1_eval, lpQIR_eval, Env.get, k32]; rfl) (fun _ => rfl) (fun _ => rfl)
-
 theorem sqrt1pm1Fn_run (name : String) :
     (sqrt1pm1Fn name).run = shG sqB 0x7f800000#32 0x7fc00000#32 :=
   shIR_run name (fun x y => by
-    simp only [Exp.evalM, call1_eval, sqQIR_eval, Env.get, k32]; rfl) (fun _ => rfl) (fun _ => rfl)
+    simp only [Exp.evalM, sqQIR_eval, Env.get, k32]; rfl) (fun _ => rfl) (fun _ => rfl)
 
 end Mathri.Special.Exprel

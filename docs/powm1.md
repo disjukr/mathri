@@ -52,6 +52,8 @@ Within an ulp (`Mathri.Special.Powm1.F32.powm1Fn_spec`), with FMA and without, w
   binary64 in all, against the `2^29` of a binary32 ulp.
 * `x ≤ 0`, `y = 0`, the infinities and NaNs are out of line.
 
+Outside round-to-nearest, `mathri_powm1f_p0` runs `mathri_powm1f_p0_any`: `e^T - 1`, `T = y·log|x|`, from `exp`'s table of every mode, in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Powm1/F32/P0/Any.lean)).
+
 ## `mathri_powm1_p0`
 
 Within an ulp (`Mathri.Special.Powm1.F64.powm1Fn_spec`), with FMA and without, with no axiom

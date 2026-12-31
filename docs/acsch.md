@@ -46,7 +46,7 @@ The rounding of `t` alone would cost an ulp. Its residual `1 - t·a` is exact (D
 `e = (1 - t·a)/√(1 + a²)` is the first-order term of `asinh(1/a) - asinh t`, right to about `2^-101`
 (`Mathri.Real.arsinh_recip`), so that only the last rounding counts.
 
-## `mathri_acsch_p2` and `mathri_acschf_p0`
+## `mathri_acsch_p2`
 
 With `a = |x|`, the binary64 program (`Mathri/Special/Acsch/F64/Fn.lean`) is
 
@@ -58,4 +58,6 @@ on the FMA-free `asinh_p0`. `asinh` is concave on `[0, ∞)` and `0` at `0`, so 
 `1/a` is no larger in the result (`Mathri.Real.SubHom.err`). The first branch, where `1/a` can overflow, uses
 `asinh t = log(2t)` to `1/(2t)` (`Mathri/Special/Acsch/F64/Big.lean`).
 
-The binary32 program (`Mathri.IR.via64`) runs it on the binary32 argument and rounds once.
+## `mathri_acschf_p0`
+
+`log(t + √(t² + 1))`, `t = 1/|x|`, with the sign of `x`, in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Gen.lean`](../Mathri/Special/Acsch/F32/P0/Gen.lean)). One program, without FMA, serves every mode and every target.

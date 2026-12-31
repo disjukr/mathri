@@ -11,7 +11,7 @@ public import Mathri.Special.Softmax2.F64.P0.Fn
 import Mathri.Special.Softmax2.F64.P0.Quo
 import Mathri.Special.Softmax2.F64.P0.Scale
 import Mathri.Special.Softmax2.F64.P0.Fin
-import Mathri.Exp2.F64.Dd.NoFma.Spec
+import Mathri.Exp2.F64.Dd.Choice
 public import Mathri.Exp2.F64.Kernel
 import Mathri.F64.Scale
 import Mathri.F64.Exact
@@ -24,8 +24,13 @@ namespace Mathri.Special.Softmax2.F64
 
 open Mathri.F64 Mathri.Exp2 Mathri.Log2 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 set_option exponentiation.threshold 2000
 
+omit [FmaChoice] in
 /-- `2^(z + ε)` against `2^z`. -/
 private theorem rpow_near {z ε : ℝ} (h : |ε| ≤ 1 / 2 ^ 69) :
     |(2 : ℝ) ^ (z + ε) - 2 ^ z| ≤ (2 : ℝ) ^ z / 2 ^ 68 := by
@@ -46,6 +51,7 @@ private theorem rpow_near {z ε : ℝ} (h : |ε| ≤ 1 / 2 ^ 69) :
   have := mul_le_mul_of_nonneg_left h3 p.le
   rwa [mul_one_div] at this
 
+omit [FmaChoice] in
 /-- The shift of `Xh`, exact. -/
 private theorem shift_spec {Xh : Binary64} (fX : Fin64 Xh) (h1 : -1090 ≤ val Xh) (h2 : val Xh < -1000) :
     Fin64 (Xh + d64 w128) ∧ val (Xh + d64 w128) = val Xh + 128 := by
@@ -191,14 +197,14 @@ theorem core_spec {E : E64Words} {c1 c2 c3 c4 : ℚ} (hE : E64Inst E c1 c2 c3 c4
       refine ⟨_, _, rfl, rfl, ?_⟩
       simp only [h, decide_false, Bool.false_eq_true, ite_false]
       exact ⟨fX, h', h2, hx, by norm_num, fun k => k.elim⟩
-  obtain ⟨K, hK, fR, fr, hR1, hR2, hr, he⟩ := ddExp2N_spec hE hQ fX' fx (by linarith only [a1])
+  obtain ⟨K, hK, fR, fr, hR1, hR2, hr, he⟩ := ddExp2C_spec hE hQ fX' fx (by linarith only [a1])
     (by linarith only [a2]) a3
-  have hcore : core E Q Xh Xl sw = fin (ddExp2N E Q X' Xl).1 (ddExp2N E Q X' Xl).2.1
+  have hcore : core E Q Xh Xl sw = fin (ddExp2C E Q X' Xl).1 (ddExp2C E Q X' Xl).2.1
       (ExecFloat.Binary.ofNatBits (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (d64 wOne64)) +
-        (((ddExp2N E Q X' Xl).2.2 >>> 12) <<< 52)).toNat) (decide (Xh < d64 wm1000)) sw := by
+        (((ddExp2C E Q X' Xl).2.2 >>> 12) <<< 52)).toNat) (decide (Xh < d64 wm1000)) sw := by
     rw [hX']; rfl
   rw [hcore, hK]
-  generalize ddExp2N E Q X' Xl = r at *
+  generalize ddExp2C E Q X' Xl = r at *
   -- `W = 2^λ·e^D` nearly
   have hW := rpow_near (z := D / Real.log 2) hX
   rw [add_sub_cancel, ← Mathri.Real.exp_eq_two_rpow] at hW

@@ -25,6 +25,9 @@ namespace Mathri.Special.Powm1.F64
 open Mathri.F64 Mathri.F64.XLog FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange Mathri.Pow Mathri.Log
 open Mathri.Log2 (L64Words L64Inst)
 
+/- The products of the tiny path, which is cold, are Dekker's in both builds. -/
+attribute [local instance] FmaChoice.no
+
 set_option exponentiation.threshold 2000
 
 /-- `(e^t - 1)/y` for `t = y·G`. -/

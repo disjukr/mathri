@@ -138,10 +138,9 @@ theorem any_spec (m : Mode) (x : Binary64) :
     rw [show (2 : ℝ) ^ (2 : ℤ) = 4 by norm_num]
     exact b
 
-/-- **The two together** keep the promise of `p2`. -/
-theorem try_spec (m : Mode) :
-    RgammaSpec64 (Kind.runTry .f64 F64.P2.Gen.certified.fn anyFn m) 2 := by
-  set f := F64.P2.Gen.certified.fn with hf
+/-- **The two together** keep the promise of `p2`: a program `f` that does in round-to-nearest, and `anyFn`. -/
+theorem try_spec {f : Fn1D} (hs : RgammaSpec64 f.run 2) (m : Mode) :
+    RgammaSpec64 (Kind.runTry .f64 f anyFn m) 2 := by
   have key : ∀ x, Kind.runTry .f64 f anyFn m x = f.run x ∨
       (Fin64 x ∧ (∀ n : ℕ, 0 < n → val x ≠ -(n : ℝ)) ∧
         (val x = 0 → Kind.runTry .f64 f anyFn m x = x) ∧
@@ -158,7 +157,6 @@ theorem try_spec (m : Mode) :
     · rw [c] at h
       exact absurd h.2 (by decide +kernel)
     · exact .inr c
-  have hs : RgammaSpec64 f.run 2 := F64.P2.Gen.certified.sound
   obtain ⟨h1, z0, nz0, hi, hni, hpole, hnan⟩ := hs
   -- the special arguments: the fallback, or `x` itself at the zeros
   have zero : ∀ x : Binary64, Fin64 x → val x = 0 → f.run x = x →
@@ -185,12 +183,22 @@ theorem try_spec (m : Mode) :
   · rw [nonfin x (Mathri.F64.nan_not_fin hx)]
     exact hnan x hx
 
-/-- What `mathri_rgamma_p2` runs outside round-to-nearest. -/
-def alt : TryMode :=
+theorem try_impl {c : CertifiedRgamma64} (h : c.p = 2) (m : Mode) :
+    RgammaSpec64 (Kind.runTry .f64 c.fn anyFn m) c.p := by
+  have s := c.sound
+  rw [h] at s ⊢
+  exact try_spec s m
+
+/-- What `mathri_rgamma_p2`, the program `c`, runs outside round-to-nearest. -/
+def altOf (c : CertifiedRgamma64) (h : c.p = 2) : TryMode :=
   ⟨rgamma, fun g _ => fun
       | .cr => False
       | .p n => RgammaSpec64 g n,
-    fun _ a => by cases a <;> exact Iff.rfl, ofRgamma F64.P2.Gen.certified, anyFn,
-    fun m _ => try_spec m, "Mathri.Special.Rgamma.F64.P2.Any.try_spec"⟩
+    fun _ a => by cases a <;> exact Iff.rfl, ofRgamma c, anyFn,
+    fun m _ => try_impl h m, "Mathri.Special.Rgamma.F64.P2.Any.try_spec"⟩
+
+def alt : TryMode := altOf F64.P2.Gen.certified rfl
+
+def altNoFma : TryMode := altOf F64.P2.Gen.noFma rfl
 
 end Mathri.Special.Rgamma.F64.P2.Any

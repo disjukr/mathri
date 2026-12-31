@@ -2,7 +2,7 @@
 The binary64 values of the binary32 programs, in round-to-nearest, from any `e^x` (`E`)
 within one ulp, each within `2^-26` relatively of the exact value
 for a binary32 `x`, far less than the half ulp that a faithful rounding leaves
-(`log1mexp` and `log1pmx` in `Mathri.Special.Exprel.F32.P0.ErrLog`):
+(`log1mexp` in `Mathri.Special.Exprel.F32.P0.ErrLog`):
 
 * `sqQ y = y/(√(1 + y) + 1)`;
 * `exQ E y = (E(y) - 1)/y`, `-1/y` below `-64`, and `1 + y(1/2 + y/6)` for `|y| < 2^-16`.

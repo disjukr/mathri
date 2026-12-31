@@ -5930,7 +5930,6 @@ public import Mathri.Special.Logistic.F64.AnyMode.NoFmaLogitFn
 public import Mathri.Special.Ndtr.F64.AnyMode.NoFma
 public import Mathri.Special.Ndtri.F64.AnyMode.NoFma
 public import Mathri.Special.Ndtri.F64.AnyMode.NoFmaFn
-public import Mathri.Special.Rgamma.F32.P0.Any
 public import Mathri.Special.Rgamma.F64.P2.Any
 public import Mathri.Special.Rgamma.F64.P2.AnyFn
 public import Mathri.Special.Rgamma.F64.P2.AnyTiny

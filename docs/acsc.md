@@ -47,7 +47,7 @@ double-double `atan` core of `atan_p0`, below `2^27`; from there up `1/a`. The c
 (`Mathri/Special/Acsc/F64/P0/Red.lean`), and the core is within `2^-55`, relative, of `arctan S` or `arctan(1/S)`.
 Only the last rounding counts.
 
-## `mathri_acsc_p3` and `mathri_acscf_p0`
+## `mathri_acsc_p3`
 
 With `a = |x|`, the binary64 program (`Mathri/Special/Acsc/F64/Fn.lean`) is
 
@@ -58,4 +58,6 @@ on the FMA-free `atan2_p0`. Near `1` the result is about `π/2 - √(2(a - 1))`,
 relative accuracy, which `1/a` would lose. The root is within `4·2^-53`, relative (`rad_near`), and `arctan`,
 concave on `[0, ∞)` and `0` at `0`, makes that no larger (`Mathri.Real.SubHom.err`).
 
-The binary32 program (`Mathri.IR.via64`) runs it on the binary32 argument and rounds once.
+## `mathri_acscf_p0`
+
+`atan(1/√((|x| - 1)(|x| + 1)))`, with the sign of `x`, in binary64 in the caller's mode, rounded to nearest on its words (`±1` and `1/x` from `2^14` up apart), within an ulp in every mode with no axiom ([`Gen.lean`](../Mathri/Special/Acsc/F32/P0/Gen.lean)). One program, without FMA, serves every mode and every target.

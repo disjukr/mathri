@@ -40,3 +40,5 @@ With `D = y - x` the result is `s = 1/(1 + e^D)`:
 
 So `R` is within `2^-26·s + 2^-152` of `s`, less than half an ulp, and the last rounding ends within
 one (`Mathri.F32.rnd_close`), in the subnormal range too.
+
+Outside round-to-nearest, `mathri_softmax2f_p0` runs `mathri_softmax2f_p0_any`: the same program with `exp`'s table and polynomial of every mode, in binary64 in the caller's mode, rounded to nearest on its words, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Softmax2/F32/P0/Any.lean)).

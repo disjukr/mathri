@@ -14,10 +14,13 @@ open Mathri.IR Mathri.F64 Mathri.F64.XLog Mathri.NoFma FloatLib.Floats Mathri.Po
 open Mathri.Exp2 (E64Words)
 open Mathri.Log2 (L64Words wMinN w1076 w1024 w2p52 l64KerN l64KerNIR l64KerNIR_eval)
 
+/- The products of the tiny path, which is cold, are Dekker's in both builds. -/
+attribute [local instance] FmaChoice.no
+
 /-- The pool of the programs. -/
 local notation "pool" => (fun w => ExecFloat.Binary.ofNatBits w : Nat → Binary32)
 
-attribute [local irreducible] ExecFloat.Binary.ofNatBits scaled mulDd XLog.near nearS pdEK pdMA pdTP l64KerN pdMagW dkP
+attribute [local irreducible] ExecFloat.Binary.ofNatBits scaled mulDd XLog.near nearS pdEK pdMA pdTP l64KerN pdMagW dkP prodE
 
 private theorem logIR_eval (nf : Bool) (L : L64Words) {Γ : List Ty} (ax : BitVec 64) (ρ : Env Γ) :
     (logIR nf L).evalP pool (.cons ax ρ) = ((logP nf L ax).1, (logP nf L ax).2, ()) := by
@@ -33,7 +36,7 @@ private theorem nearCIR_eval (nf : Bool) {Γ : List Ty} (th tl : Binary64) (ρ :
 
 private theorem mulDd_run (x h l : Binary64) :
     mulDdIR.evalP pool (.cons l (.cons h (.cons x .nil))) = mulDd x h l := by
-  simp only [mulDdIR, mulDd, dkPCall_eval, Exp.evalP, Env.get]
+  simp only [mulDdIR, mulDd, prodECall_eval, Exp.evalP, Env.get]
 
 attribute [local irreducible] mulDdIR in
 private theorem scaled_run (nm : String) (x h l : Binary64) :

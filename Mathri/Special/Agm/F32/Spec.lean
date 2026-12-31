@@ -17,11 +17,11 @@ namespace Mathri.Special.Agm
 open Mathri.F32 Mathri.Real FloatLib.Floats
 
 /-- The bounds of the ratio after each step. -/
-private noncomputable def ch32 : List ℝ :=
+noncomputable def ch32 : List ℝ :=
   [2 ^ 138, 2 ^ 69, 2 ^ 34, 65537, 129, 6, 23 / 16, 521 / 512, 131077 / 131072]
 
 set_option exponentiation.threshold 600 in
-private theorem ch32_ok : Chain (1 / 2 ^ 30) ch32 (2 ^ 277) := by
+theorem ch32_ok : Chain (1 / 2 ^ 30) ch32 (2 ^ 277) := by
   unfold ch32
   simp only [Chain]
   norm_num

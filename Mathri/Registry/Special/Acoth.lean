@@ -27,5 +27,7 @@ def acothEntries : Entries where
       ladderNoFma := [prog Acoth.ofAcoth Acoth.F64.P0.Gen.certified]
       work := [prog Acoth.ofAcoth Acoth.F64.P2.Gen.certified]
       workNoFma := [prog Acoth.ofAcoth Acoth.F64.P2.Gen.certified] }]
+  -- `mathri_acothf_p0` is proved in every mode
+  anyModes32 := [Acoth.F32.P0.Gen.alt]
 
 end Mathri.Registry

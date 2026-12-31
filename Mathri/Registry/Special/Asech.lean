@@ -27,5 +27,7 @@ def asechEntries : Entries where
       ladderNoFma := [prog Asech.ofAsech Asech.F64.P0.Gen.certified]
       work := [prog Asech.ofAsech Asech.F64.P3.Gen.certified]
       workNoFma := [prog Asech.ofAsech Asech.F64.P3.Gen.certified] }]
+  -- `mathri_asechf_p0` is proved in every mode
+  anyModes32 := [Asech.F32.P0.Gen.alt]
 
 end Mathri.Registry

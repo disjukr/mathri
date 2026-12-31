@@ -7,6 +7,7 @@ public import Mathri.Registry.Base
 public import Mathri.Special.Sinmx.Promise
 public import Mathri.Special.Sinmx.F32.P0.Gen
 public import Mathri.Special.Sinmx.F64.P0.Gen
+public import Mathri.Special.Sinmx.F32.P0.Any
 
 @[expose] public section
 
@@ -19,6 +20,8 @@ def sinmxf : Fam where
   F := Sinmx.sinmxf
   ladder := [prog Sinmx.ofSinmxf Sinmx.F32.P0.Gen.p0]
   ladderNoFma := [prog Sinmx.ofSinmxf Sinmx.F32.P0.Gen.p0NoFma]
+  work := [prog Sinmx.ofSinmxf Sinmx.F32.P0.Any.certified]
+  workNoFma := [prog Sinmx.ofSinmxf Sinmx.F32.P0.Any.certified]
 
 /-- `mathri_sinmx_*`. -/
 def sinmx : Fam where
@@ -28,5 +31,9 @@ def sinmx : Fam where
 
 def sinmxEntries : Entries where
   fams := [sinmxf, sinmx]
+  -- what `mathri_sinmxf_p0` runs outside round-to-nearest
+  anyModes32 := [Sinmx.F32.P0.Any.alt]
+  altModes32 := [Sinmx.F32.P0.Any.altP0]
+  altModes32NoFma := [Sinmx.F32.P0.Any.altP0NoFma]
 
 end Mathri.Registry

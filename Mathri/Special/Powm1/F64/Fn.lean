@@ -26,6 +26,9 @@ open Mathri.IR Mathri.F64 Mathri.F64.XLog Mathri.NoFma FloatLib.Floats Mathri.Po
 open Mathri.Exp2 (E64Words)
 open Mathri.Log2 (L64Words wMinN w1076 w1024 w2p52 l64KerN l64KerNIR l64KerNIR_eval)
 
+/- The products of the tiny path, which is cold, are Dekker's in both builds. -/
+attribute [local instance] FmaChoice.no
+
 /-- The words of `±1`, `1/2`; of `2^-3`, `2^6`, `2^-30`, `2^64`. -/
 def wP1 : Nat := 0x3ff0000000000000
 def wM1 : Nat := 0xbff0000000000000

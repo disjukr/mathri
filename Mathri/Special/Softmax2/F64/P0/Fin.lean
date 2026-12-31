@@ -14,8 +14,13 @@ namespace Mathri.Special.Softmax2.F64
 
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 set_option exponentiation.threshold 2000
 
+omit [FmaChoice] in
 /-- A value with an exact product by `2^k` in the normal range. -/
 theorem mul_pow_exact {a c : Binary64} {k : ℤ} (fa : Fin64 a) (fc : Fin64 c)
     (hc : val c = 2 ^ k) (h1 : (2 : ℝ) ^ (-1022 : ℤ) ≤ |val a|)
@@ -25,6 +30,7 @@ theorem mul_pow_exact {a c : Binary64} {k : ℤ} (fa : Fin64 a) (fc : Fin64 c)
   refine ⟨f, ?_⟩
   rw [mul_val f, hc, roundAt_mul_two_zpow k h1 h2, roundAt_of_onGrid (onGrid_val fa)]
 
+omit [FmaChoice] in
 /-- `G/S` against `σ = g/(1 + E)`. -/
 theorem quo_near {G S g E : ℝ} (hG : |G - g| ≤ 1 / 2 ^ 61) (hg : 0 ≤ g) (hg2 : g ≤ 21 / 10)
     (hS : |S - (1 + E)| ≤ 1 / 2 ^ 62) (hE : 0 ≤ E) : |G / S - g / (1 + E)| ≤ 1 / 2 ^ 59 := by

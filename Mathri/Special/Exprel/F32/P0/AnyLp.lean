@@ -1,7 +1,6 @@
 /-
-`mathri_log1pmxf_p0_any` (`anyFn`): `log1pmxf` within an ulp in every rounding mode, without FMA and
-with no axiom, which `mathri_log1pmxf_p0` runs outside round-to-nearest, in binary64 in the caller's
-mode: `log(1 + x) - x` with the logarithm of the kernel of `mathri_log1pf_cr`
+`mathri_log1pmxf_p0` (`anyFn`): `log1pmxf` within an ulp in every rounding mode, without FMA and
+with no axiom, in binary64 in the caller's mode: `log(1 + x) - x` with the logarithm of the kernel of `mathri_log1pf_cr`
 (`Mathri.Log1p.lpKerM`), and `x^2 (x/3 - 1/2)` for `|x| < 2^-16`, rounded to nearest on its words.
 -/
 module
@@ -59,7 +58,7 @@ def anyIR (W : CPWords) : Exp [.f32] .f32 :=
     (.flag .invalid (v# 1) (.ofBits (.word 0x7fc00000#32)))
     (.ofBits (.word 0x7fc00000#32)))))
 
-def anyFn : Fn1 := ⟨"mathri_log1pmxf_p0_any", anyIR atanhfW⟩
+def anyFn : Fn1 := ⟨"mathri_log1pmxf_p0", anyIR atanhfW⟩
 
 /-- The series in the mode `m`. -/
 def serM (m : Mode) (y : Binary64) : Binary64 :=
@@ -482,21 +481,5 @@ def alt : AnyMode32 where
   impl := ofLog1pmxf certified
   anyMode := anyFn_spec
   theorem_ := "Mathri.Special.Exprel.F32.P0.AnyLp.anyFn_spec"
-
-theorem log1pmxf_alt_any (p : Certified32 LpDom log1pmx LpEnds) (hp : (0 : ℤ) = p.p) (m : Mode) :
-    Spec32 LpDom log1pmx LpEnds (p.fn.runAlt anyFn m) p.p := by
-  by_cases h : m = .nearest
-  · rw [h, Fn1.runAlt_nearest]; exact p.sound
-  · rw [Fn1.runAlt_ne _ _ h, ← hp]; exact anyFn_spec m
-
-/-- The program of both ladders. -/
-def altP0 : AltMode32 where
-  F := log1pmxf
-  onRun := alt.onRun
-  promise_iff := alt.promise_iff
-  impl := ofLog1pmxf Exprel.F32.P0.Inst.log1pmxf_p0
-  alt := alt
-  anyMode := log1pmxf_alt_any Exprel.F32.P0.Inst.log1pmxf_p0 rfl
-  theorem_ := "Mathri.Special.Exprel.F32.P0.AnyLp.log1pmxf_alt_any"
 
 end Mathri.Special.Exprel.F32.P0.AnyLp

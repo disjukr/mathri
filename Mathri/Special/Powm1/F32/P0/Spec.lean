@@ -115,13 +115,13 @@ private theorem neg_ok (he : Mathri.Expm1.Expm1Spec64 e 17) (hl : Mathri.Log.Log
     linarith only [h2, show (2 : ℝ) ^ 199 ≤ 2 ^ 200 by norm_num]
 
 /-- `u - 1 < 0x7f7fffff` on words: from 1 to the largest finite value. -/
-private theorem rangeW (u : BitVec 32) :
+theorem rangeW (u : BitVec 32) :
     (u - 1#32).toNat < (0x7f7fffff#32).toNat ↔ 1 ≤ u.toNat ∧ u.toNat < 0x7f800000 := by
   rw [BitVec.toNat_sub, show (0x7f7fffff#32).toNat = 0x7f7fffff from rfl, show (1#32).toNat = 1 from rfl]
   have := u.isLt; omega
 
 /-- `|x|` finite and nonzero, by its word. -/
-private theorem wAbs_range (x : Binary32) :
+theorem wAbs_range (x : Binary32) :
     (wAbs x - 1#32).toNat < (0x7f7fffff#32).toNat ↔ Fin32 x ∧ val x ≠ 0 := by
   rw [rangeW, fin_iff_wAbs, wAbs_toNat]
   constructor
@@ -132,7 +132,7 @@ private theorem wAbs_range (x : Binary32) :
     have := word_nonzero (fin_of_magword h1) h2; exact ⟨by omega, h1⟩
 
 /-- `x > 0` finite, by its word. -/
-private theorem wd_range (x : Binary32) :
+theorem wd_range (x : Binary32) :
     (wd x - 1#32).toNat < (0x7f7fffff#32).toNat ↔ Fin32 x ∧ 0 < val x := by
   rw [rangeW, wd_toNat]
   have hB := bits32_lt x

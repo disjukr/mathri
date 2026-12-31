@@ -57,6 +57,8 @@ The number of steps is fixed, for the worst ratio of the arguments, `2^277`. The
 In all, within `2^-29`, relative, before the one rounding. The clamp to the larger argument loses nothing and keeps
 the result finite.
 
+Outside round-to-nearest, `mathri_agmf_p0` runs `mathri_agmf_p0_any`: the same steps in binary64 in the caller's mode, the last rounding to nearest on the words, within an ulp in every mode with no axiom ([`Any.lean`](../Mathri/Special/Agm/F32/P0/Any.lean)).
+
 ## `mathri_agm_p6`
 
 `Mathri/Special/Agm/F64/Fn.lean`, on two selects of constants: `S = 2^580` where both arguments are below `2^-500`, else

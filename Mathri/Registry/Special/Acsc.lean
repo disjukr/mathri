@@ -27,5 +27,7 @@ def acscEntries : Entries where
       ladderNoFma := [prog Acsc.ofAcsc Acsc.F64.P0.Gen.certified]
       work := [prog Acsc.ofAcsc Acsc.F64.P3.Gen.certified]
       workNoFma := [prog Acsc.ofAcsc Acsc.F64.P3.Gen.certified] }]
+  -- `mathri_acscf_p0` is proved in every mode
+  anyModes32 := [Acsc.F32.P0.Gen.alt]
 
 end Mathri.Registry
