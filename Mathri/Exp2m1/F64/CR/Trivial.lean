@@ -66,7 +66,7 @@ private theorem log2_hi : Real.log 2 + 1 / 2 ^ 65 ≤
   linarith only [h]
 
 /-- `2^X - 1` against `X·log 2` for a tiny `X`. -/
-private theorem near {X : ℝ} (h : |X| < 1 / 2 ^ 64) :
+theorem exp2m1_tiny {X : ℝ} (h : |X| < 1 / 2 ^ 64) :
     |(2 : ℝ) ^ X - 1 - Real.log 2 * X| ≤ |X| * (15 / 16 / 2 ^ 65) := by
   have l1 := Real.log_two_gt_d9
   have l2 := Real.log_two_lt_d9
@@ -105,7 +105,7 @@ theorem exp2m1Lin_at {x : Binary64} (h : LinTakes exp2m1Lin x) :
     rw [wS] at h1
     have h1' : |val x| ≤ 1 := h1.le.trans (by norm_num)
     have r := linY_tiny (p := exp2m1Lin) exp2m1Lin_ok (c := Real.log 2) (v := (2 : ℝ) ^ val x - 1) vch vlo vhi
-      (by norm_num) (by norm_num) (by norm_num) log2_lo log2_hi hx t h0 h1' (near h1) h.2
+      (by norm_num) (by norm_num) (by norm_num) log2_lo log2_hi hx t h0 h1' (exp2m1_tiny h1) h.2
     refine ⟨hx, fun e => ?_, fun _ => r, fun hc => ?_⟩
     · rw [e, abs_zero] at h0; norm_num at h0
     · have := (abs_le.1 h1').2; linarith only [this, hc]

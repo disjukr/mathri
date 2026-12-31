@@ -162,6 +162,8 @@ Without FMA, outside round-to-nearest, the `pN` run that program on every finite
     x ≤ -0x1.041704c068efp4        -1 + 2^-53                    ([-1, -1 + 2^-53])
     +∞, -∞, NaN                    [+∞, +∞], [-1, -1], [NaN, NaN]
 
+The tiny inputs first take a rounding test on `c·x` for both ends, in front of the accurate path ([optimizing.md](optimizing.md#inputs-of-every-magnitude), `Mathri/Exp10m1/F64/IN/Tiny.lean`).
+
 The integers `1 … 15` take one test and two loads (`IN/Fn.lean`, `exIR`): the slot `(bits(x) - bits(1)) >> 48` modulo 128 of the table `exTabX` holds the word of the integer that lands there (`0` elsewhere), and `x` is exact when its word equals it; the same slot of `exTabY` holds `10^n - 1`.
 
 Every other branch gives a strict truncation `z` of `10^x - 1`, and `endsSF(z, bits z)` the two binary64 numbers around it (`IN/Shell.lean`, `zok_encl`). The step on `cr`'s triple `(s, l, w)`: `y = s + l`, `d = (s - y) + l`; if `|d| > w` (on the magnitude words) `y`, or the binary64 next to it toward zero when `d` has the other sign (`stepZ`). The triples of the tiny and polynomial paths meet `SmOK` (`CR/Small.lean`; `tinyP_ok`, `polyP_ok`, from which `cr`'s `crTinyF_spec` and `crPolyF_spec` now follow), and `smZS_trunc` (`IN/Step.lean`) shows the step truncates `10^x - 1` there with the slack `2^-1000`; on the exp path `expm1`'s `emExpStep_trunc` does, on `ExpOK10` (`expP_ok`, `e10ExpStep_trunc`). The integers `1 … 15` give binary64 results, which no step can truncate strictly; the exp path checks their words only after its test fails.

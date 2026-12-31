@@ -67,7 +67,7 @@ private theorem log10_hi : Real.log 10 + 1 / 2 ^ 65 ≤
   linarith only [h]
 
 /-- `10^X - 1` against `X·log 10` for a tiny `X`. -/
-private theorem near {X : ℝ} (h : |X| < 1 / 2 ^ 68) :
+theorem exp10m1_tiny {X : ℝ} (h : |X| < 1 / 2 ^ 68) :
     |e10m1 X - Real.log 10 * X| ≤ |X| * (15 / 16 / 2 ^ 65) := by
   have l1 := ln10_gt
   have l2 : Real.log 10 ≤ 2303 / 1000 := by
@@ -118,7 +118,7 @@ theorem exp10m1Lin_at {x : Binary64} (h : LinTakes exp10m1Lin x) :
     rw [wS] at h1
     have h1' : |val x| ≤ 1 := h1.le.trans (by norm_num)
     have r := linY_tiny (p := exp10m1Lin) exp10m1Lin_ok (c := Real.log 10) (v := e10m1 (val x)) vch vlo vhi
-      (by norm_num) (by norm_num) (by norm_num) log10_lo log10_hi hx t h0 h1' (near h1) h.2
+      (by norm_num) (by norm_num) (by norm_num) log10_lo log10_hi hx t h0 h1' (exp10m1_tiny h1) h.2
     refine ⟨hx, fun e => ?_, fun _ => r, fun hc => ?_⟩
     · rw [e, abs_zero] at h0; norm_num at h0
     · exact absurd hc (small _ (abs_le.1 h1').2)

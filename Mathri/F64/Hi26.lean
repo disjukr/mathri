@@ -37,7 +37,7 @@ def hi26IR {Γ : List Ty} (a : Exp Γ .f64) : Exp Γ .f64 :=
 
 /-! ## The halves -/
 
-private theorem and_half (w : BitVec 64) : (w &&& wHalf26).toNat = w.toNat / 2 ^ 27 * 2 ^ 27 := by
+theorem and_half26 (w : BitVec 64) : (w &&& wHalf26).toNat = w.toNat / 2 ^ 27 * 2 ^ 27 := by
   have hm : ∀ i : Fin 64, wHalf26.getLsbD i.val = decide (27 ≤ i.val) := by decide
   have e : w &&& wHalf26 = (w >>> 27) <<< 27 := by
     refine BitVec.eq_of_getLsbD_eq fun i hi => ?_
@@ -76,7 +76,7 @@ theorem hi26_spec {x : Binary64} (fx : Fin64 x) (h0 : (2 : ℝ) ^ (-1000 : ℤ) 
     have c : (2 : ℝ) ^ (-1022 : ℤ) < 2 ^ (-1000 : ℤ) := zpow_lt_zpow_right₀ (by norm_num) (by norm_num)
     linarith only [this, c, h0]
   have ht : (BitVec.ofNat 64 w &&& wHalf26).toNat = w / 2 ^ 27 * 2 ^ 27 := by
-    rw [and_half, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hw]
+    rw [and_half26, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hw]
   have vh : hi26 x = ExecFloat.Binary.ofNatBits (w / 2 ^ 27 * 2 ^ 27) := by
     unfold hi26; rw [← hwd, ht]
   have tb := toNatBits_ofNatBits64 (w / 2 ^ 27 * 2 ^ 27) (by omega)
@@ -176,7 +176,7 @@ theorem hi26_mono {a b : Binary64} (fa : Fin64 a) (fb : Fin64 b) (hb : (2 : ℝ)
     have hfin := sp64_fin_lt fx
     have ht : (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& wHalf26).toNat =
         ExecFloat.Binary.toNatBits x / 2 ^ 27 * 2 ^ 27 := by
-      rw [and_half, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hw]
+      rw [and_half26, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hw]
     have vh : hi26 x = ExecFloat.Binary.ofNatBits (ExecFloat.Binary.toNatBits x / 2 ^ 27 * 2 ^ 27) := by
       unfold hi26; rw [ht]
     have tb := toNatBits_ofNatBits64 (ExecFloat.Binary.toNatBits x / 2 ^ 27 * 2 ^ 27) (by omega)

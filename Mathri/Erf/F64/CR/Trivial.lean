@@ -76,7 +76,7 @@ private theorem k_bounds : 1128 / 1000 ≤ 2 / √Real.pi ∧ 2 / √Real.pi ≤
   constructor <;> linarith only [h1, h2]
 
 /-- `erf X` against `2/√π·X` for a tiny `X`, and it is no smaller than `X`. -/
-private theorem near {X : ℝ} (h : |X| < 1 / 2 ^ 32) :
+theorem erf_tiny {X : ℝ} (h : |X| < 1 / 2 ^ 32) :
     |erf X - 2 / √Real.pi * X| ≤ |X| * (15 / 16 / 2 ^ 65) ∧ |X| ≤ |erf X| := by
   have key : ∀ a : ℝ, 0 ≤ a → a < 1 / 2 ^ 32 →
       |erf a - 2 / √Real.pi * a| ≤ a * (15 / 16 / 2 ^ 65) := by
@@ -127,7 +127,7 @@ theorem erfLin_at {x : Binary64} (h : LinTakes erfLin x) :
   · rw [wL] at h0
     rw [wS] at h1
     have h1' : |val x| ≤ 1 := h1.le.trans (by norm_num)
-    obtain ⟨n1, n2⟩ := near h1
+    obtain ⟨n1, n2⟩ := erf_tiny h1
     obtain ⟨fy, vy⟩ := linY_tiny (p := erfLin) erfLin_ok (c := 2 / √Real.pi) (v := erf (val x)) vch vlo vhi
       (by norm_num) (by norm_num) (by norm_num) k_encl.1 k_encl.2 hx t h0 h1' n1 h.2
     have hx0 : val x ≠ 0 := fun e => by rw [e, abs_zero] at h0; norm_num at h0
