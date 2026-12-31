@@ -191,8 +191,8 @@ def printVec : {Fn : Type} → Kind Fn → Fn → Nat → Code
   | _, .f64x3, f, L => fun fs => Vec.fn3d L { f with name := implName f.name } fs tabNames
 
 /-- The SPMD versions of a ladder entry named `name`: their code, and their program's theorem and
-axiom when it is not the scalar one, checked to have the name and the promise of the scalar one, and
-FMA only if that has it: the targets it is printed for are the scalar one's. -/
+axiom when it is not the scalar one, checked to have the name and the promise of the scalar one. Either
+may be the one with FMA (`progOf` counts both). -/
 def spmdOf {Fn : Type} (F : Family Fn) (name : String) (m : Registry.Rung F) :
     Except String ((Nat → Code) × Option String × Option String) := do
   let k := F.progs
@@ -201,8 +201,6 @@ def spmdOf {Fn : Type} (F : Family Fn) (name : String) (m : Registry.Rung F) :
   | some v =>
     if k.name v.fn != name then throw s!"{name}: its SPMD program is named {k.name v.fn}"
     if v.acc != m.impl.acc then throw s!"{name}: its SPMD program promises something else"
-    if k.hasFma v.fn && !k.hasFma m.impl.fn then
-      throw s!"{name}: its SPMD program has FMA, the scalar one has not"
     pure (printVec k v.fn, some v.theorem_, v.axiom_)
 
 /-- Whether two codes print the same C, each from no functions printed yet. -/
@@ -244,7 +242,7 @@ def progOf {Fn : Type} (F : Family Fn) (work nwork : Bool) (m? n? : Option (Regi
   let base : Prog :=
     { name, func := F.name, is64 := k.is64, acc := e.impl.acc, work, nwork,
       sig := sigOf F, theorem_ := e.impl.theorem_, axiom_ := e.impl.axiom_,
-      fma := k.hasFma e.impl.fn, fails, code := printFn k e.impl.fn, vcode, vtheorem, vaxiom,
+      fma := k.hasFma e.impl.fn || e.spmd.any (k.hasFma ·.fn), fails, code := printFn k e.impl.fn, vcode, vtheorem, vaxiom,
       nf := none,
       bodies :=
         let rs := m?.toList ++ n?.toList
@@ -863,10 +861,17 @@ rounded program that rounds in every mode itself (`crModes32`, `crModes32NoFma`,
 theorem): correct rounding in every mode is the weaker promise in every mode too. A program of both
 ladders alike takes the entry of `altModes32` in both. A program whose SPMD versions run a program
 of their own (`Registry.progV`) needs an entry for that one too, with the same fallback (`altSpmd`): else those
-would keep the guard and, outside round-to-nearest, return other results than the scalar function. -/
+would keep the guard and, outside round-to-nearest, return other results than the scalar function. Where the
+scalar program is proved in every mode itself (`withAny`) and the SPMD versions run another, the entry is for that
+other program, and its fallback, the scalar program again under a name of its own, serves them alone. -/
 def withAlt (p : Prog) : Except String Prog := do
-  let a? := if p.when == .nofma then none else altRefFor altRefs p.name p.theorem_
-  let n? := altRefFor altNfRefs p.name (if p.when == .nofma then p.theorem_ else (p.nf.map (·.2.2)).getD p.theorem_)
+  -- the program an entry is for: that of the SPMD versions alone, where the scalar one needs no fallback
+  let vOnly := p.anyMode.isSome && p.vtheorem.isSome
+  let thm := if vOnly then p.vtheorem.getD p.theorem_ else p.theorem_
+  let nvOnly := p.nfAnyMode.isSome && p.nvtheorem.isSome
+  let nthm := if nvOnly then p.nvtheorem.getD "" else (p.nf.map (·.2.2)).getD p.theorem_
+  let a? := if p.when == .nofma then none else altRefFor altRefs p.name thm
+  let n? := altRefFor altNfRefs p.name (if p.when == .nofma then thm else nthm)
   if a?.isNone && n?.isNone then return p
   let two := (a?.map (·.two)).getD false || (n?.map (·.two)).getD false
   if p.is64 || p.sig != (if two then .two else .one) || p.ival || p.dir.isSome || p.crMode.isSome then
@@ -874,9 +879,10 @@ def withAlt (p : Prog) : Except String Prog := do
       altModes32Of2)"
   let mut q := p
   if let some a := a? then
-    if a.implThm != p.theorem_ || a.acc != p.acc then
+    if a.implThm != thm || a.acc != p.acc then
       throw s!"{p.name}: the program proved in every mode is not the one printed"
-    if p.anyMode.isSome then throw s!"{p.name}: a fallback for a program proved in every mode"
+    if p.anyMode.isSome && !vOnly then
+      throw s!"{p.name}: a fallback for a program proved in every mode"
     if !anyRefs.any (fun r => r.name == a.alt.name && r.theorem_ == a.alt.theorem_) &&
         !crRefs.any (fun r => r.1 == a.alt.name && r.2.1 == a.alt.implThm) then
       throw s!"{p.name}: its fallback {a.alt.name} is in neither Registry.anyModes32 nor \
@@ -884,7 +890,7 @@ def withAlt (p : Prog) : Except String Prog := do
     if !altSpmd altRefs a p.vtheorem then
       throw s!"{p.name}: a fallback, but none for the program of its SPMD versions"
     let g := implName a.alt.name
-    q := { q with code := altCode p.name g p.code two,
+    q := { q with code := if vOnly then p.code else altCode p.name g p.code two,
                   vcode := fun L => altCode p.name s!"{g}_x{L}" (p.vcode L) two,
                   alt := some (a.alt.name, a.theorem_) }
   if let some n := n? then
@@ -897,22 +903,23 @@ def withAlt (p : Prog) : Except String Prog := do
     let g := implName n.alt.name
     match p.when, p.nf with
     | .nofma, _ =>
-      if n.implThm != p.theorem_ then
+      if n.implThm != thm then
         throw s!"{p.name}: the FMA-free program proved in every mode is not the one printed"
-      if p.anyMode.isSome then throw s!"{p.name}: a fallback for a program proved in every mode"
+      if p.anyMode.isSome && !vOnly then
+        throw s!"{p.name}: a fallback for a program proved in every mode"
       if !altSpmd altNfRefs n p.vtheorem then
         throw s!"{p.name}: an FMA-free fallback, but none for the program of its SPMD versions"
-      q := { q with code := altCode p.name g p.code two,
+      q := { q with code := if vOnly then p.code else altCode p.name g p.code two,
                     vcode := fun L => altCode p.name s!"{g}_x{L}" (p.vcode L) two,
                     alt := some (n.alt.name, n.theorem_) }
     | _, some (c, v, t) =>
-      if n.implThm != t then
+      if n.implThm != nthm then
         throw s!"{p.name}: the FMA-free program proved in every mode is not the one printed"
-      if p.nfAnyMode.isSome then
+      if p.nfAnyMode.isSome && !nvOnly then
         throw s!"{p.name}: a fallback for an FMA-free program proved in every mode"
       if !altSpmd altNfRefs n p.nvtheorem then
         throw s!"{p.name}: an FMA-free fallback, but none for the program of its SPMD versions"
-      q := { q with nf := some (altCode p.name g c two, fun L => altCode p.name s!"{g}_x{L}" (v L) two, t),
+      q := { q with nf := some (if nvOnly then c else altCode p.name g c two, fun L => altCode p.name s!"{g}_x{L}" (v L) two, t),
                     nfAlt := some (n.alt.name, n.theorem_) }
     | _, none =>
       throw s!"{p.name}: in Registry.altModes32NoFma, but the same program in both ladders: \
@@ -2266,10 +2273,10 @@ def emit (base : System.FilePath) : IO UInt32 := do
        | some t => s!"\n   Without hardware FMA, in every rounding mode, without the rounding-mode guard, Lean: {t}"
        | none => "") ++
       (match p.alt with
-       | some (g, t) => s!"\n   In every rounding mode, without the rounding-mode guard{if p.nf.isSome && p.nfAlt.isNone then " (with hardware FMA; the FMA-free program keeps it)" else if p.nf.isSome then " (with hardware FMA)" else ""}: {g} outside round-to-nearest, Lean: {t}"
+       | some (g, t) => s!"\n   {if p.anyMode.isSome && p.vtheorem.isSome then "The SPMD versions" else "In every rounding mode, without the rounding-mode guard"}{if p.nf.isSome && p.nfAlt.isNone then " (with hardware FMA; the FMA-free program keeps it)" else if p.nf.isSome then " (with hardware FMA)" else ""}: {g} outside round-to-nearest, Lean: {t}"
        | none => "") ++
       (match p.nfAlt with
-       | some (g, t) => s!"\n   Without hardware FMA, in every rounding mode, without the rounding-mode guard: {g} outside round-to-nearest, Lean: {t}"
+       | some (g, t) => s!"\n   Without hardware FMA, {if p.nfAnyMode.isSome && p.nvtheorem.isSome then "the SPMD versions" else "in every rounding mode, without the rounding-mode guard"}: {g} outside round-to-nearest, Lean: {t}"
        | none => "") ++
       (match p.alt64 with
        | some (g, t) => s!"\n   In the directed rounding modes{if p.nf.isSome then " (with hardware FMA)" else ""}: {g}, without a change of mode, on the inputs it covers, Lean: {t}"
