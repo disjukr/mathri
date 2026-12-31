@@ -15,6 +15,7 @@ public import Mathri.Special.BesselI.F32.Far
 public import Mathri.Special.BesselIn.F32.Data
 public import Mathri.Exp.F64.AnyMode.Sum
 public import Mathri.Exp2.F64.AnyMode.Data
+public import Mathri.F64.Mode
 
 @[expose] public section
 
@@ -49,6 +50,21 @@ def ker (fma : Bool) (n : ℕ) (a : Binary64) (ax : BitVec 32) : Binary64 :=
     let y := farP fma (fw n) t / ExecFloat.Binary.sqrt a
     if n = 1 then t * y else y
 
+/-- `ker` in the mode `m`. -/
+def kerM (m : Mode) (fma : Bool) (n : ℕ) (a : Binary64) (ax : BitVec 32) : Binary64 :=
+  if ax.toNat < (0x41f80000#32).toNat then
+    let y := rowVM m fma (tb n) (rowIx 8184 (add64M m (d64 wOne) a)) a
+    if n = 2 then mul64M m (mul64M m a a) y else y
+  else
+    let t := div64M m (d64 wOne) a
+    let y := div64M m (farPM m fma (fw n) t) (sqrt64M m a)
+    if n = 1 then mul64M m t y else y
+
+theorem kerM_nearest (fma : Bool) (n : ℕ) (a : Binary64) (ax : BitVec 32) : kerM .nearest fma n a ax = ker fma n a ax := by
+  unfold kerM ker
+  simp only [rowVM_nearest, farPM_nearest]
+  rfl
+
 /-- `ker`, on `[a, ax, …]`. -/
 def kerIR (fma : Bool) (n : ℕ) {Γ : List Ty} : Exp (.f64 :: .u32 :: Γ) .f64 :=
   .ite (.ult (v# 1) (.word 0x41f80000#32))
@@ -60,11 +76,15 @@ def kerIR (fma : Bool) (n : ℕ) {Γ : List Ty} : Exp (.f64 :: .u32 :: Γ) .f64 
      .let_ "y" (.div64 (farPIR fma (fw n)) (.sqrt64 (v# 1))) <|
       if n = 1 then .mul64 (v# 1) (v# 0) else v# 0)
 
+theorem kerIR_evalM (m : Mode) (fma : Bool) (n : ℕ) {Γ : List Ty} (a : Binary64) (ax : BitVec 32) (ρ : Env Γ) :
+    (kerIR fma n).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ax ρ)) = kerM m fma n a ax := by
+  unfold kerIR kerM
+  simp only [Exp.evalM, Env.get, rowIxIR_evalM, rowIR_evalM, farPIR_evalM, decide_eq_true_eq]
+  split_ifs <;> simp only [Exp.evalM, Env.get]
+
 theorem kerIR_eval (fma : Bool) (n : ℕ) {Γ : List Ty} (a : Binary64) (ax : BitVec 32) (ρ : Env Γ) :
-    (kerIR fma n).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ax ρ)) = ker fma n a ax := by
-  unfold kerIR ker
-  simp only [Exp.evalM, Env.get, rowIxIR_eval, rowIR_eval, farPIR_eval, decide_eq_true_eq]
-  split_ifs <;> simp only [Exp.evalM, Env.get] <;> rfl
+    (kerIR fma n).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ax ρ)) = ker fma n a ax :=
+  (kerIR_evalM _ _ _ _ _ _).trans (kerM_nearest _ _ _ _)
 
 /-- The first word of `|x|` that `coldI` takes. -/
 def cut (n : ℕ) : BitVec 32 := if n = 2 then 0x42c00000#32 else 0x7f800000#32

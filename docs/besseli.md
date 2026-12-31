@@ -67,11 +67,26 @@ below the smallest normal number and an error of many ulps.
 
 ## Programs
 
-With `h = x/2` and `t = h²`, both exact in binary64, the series by Horner's scheme
+With `h = x/2` and `t = h²`, both exact in binary64, the series
 
     I₀(x) = Σ t^k/k!²            I₁(x) = h·Σ t^k/(k!·(k+1)!)
 
-then one rounding to binary32. The number of terms depends on `|x|`:
+then one rounding to binary32. `_cr` evaluates it by Horner's scheme in `t`. `_p0` and `_in` take four
+coefficients at a time, a step of Horner's scheme in `t⁴`:
+
+    r ← r·t⁴ + ((c₃·t + c₂)·t² + (c₁·t + c₀))
+
+which is a shorter chain of dependent operations. Where the coefficients above the point at which a row enters
+the chain (below) are not a multiple of four, the top ones are taken by Horner's scheme in `t`. `_cr` keeps
+Horner's scheme, as four at a time costs it throughput.
+
+The SPMD versions of `_p0`, and with hardware FMA those of `_in`, run Horner's scheme in `t` as well
+(`…P0.Inst.i0f_p0Spmd`, `…IN.Inst.i0f_inSpmd`). Four at a time keeps `t`, `t²`, `t⁴` and the parts of a group
+live at once, which for the 8 and 16 lanes of NEON (4 and 8 registers a value) is more than the registers hold:
+the throughput of `_p0` would be up to 58% worse on 16 lanes. Without FMA the lanes of `_in` run the scalar
+program, which is faster there.
+
+The number of terms depends on `|x|`:
 
 | `\|x\| <`    | 2  | 8  | 16 | 32 | 64 | overflow |
 |--------------|----|----|----|----|----|----------|
@@ -82,7 +97,7 @@ then one rounding to binary32. The number of terms depends on `|x|`:
 
 One chain serves every row (`Mathri.Special.BesselI.segIR`): a row enters it at the coefficient where its own polynomial
 starts, and the tests are nested in it, the longest polynomial innermost. The value is that of a chain per row
-(`segIR_eval`). A chain per row evaluates several of them where the lanes of a vector disagree, and takes a stack
+(`segIR_eval`). The groups of four of `_p0` and `_in` start at the coefficient where the row enters. A chain per row evaluates several of them where the lanes of a vector disagree, and takes a stack
 frame past a page on 16 lanes.
 
 The scheme is a chain, so the time grows with `|x|`. An asymptotic form for large `|x|`,
@@ -100,9 +115,11 @@ Outside round-to-nearest, `mathri_i0f_p0` and `mathri_i1f_p0` run `…_p0_any`: 
 
 ## Proof
 
-- **Rounding** (`Mathri.Special.BesselI.horn_err`). All the coefficients and `t` are positive, so nothing cancels:
-  a step takes a relative error `ε` to at most `ε + 17/8·2^-53`, with an FMA or with a product and a sum. No
-  interval certificate is needed.
+- **Rounding** (`Mathri.Special.BesselI.horn_err`, `segGoQ_err`). All the coefficients and `t` are positive, so
+  nothing cancels: a step of Horner's scheme takes a relative error `ε` to at most `ε + 17/8·2^-53`, with an FMA
+  or with a product and a sum. A step in `t⁴`, with `t²` and `t⁴` rounded, adds less than the four steps in `t`
+  that it replaces, so both schemes have the bound `(n + 1)·17/8·2^-53` for `n + 1` terms. No interval
+  certificate is needed.
 - **Truncation** (`Mathri.Special.BesselI.ser_tail`). The first term left out, against a term `m` that is kept, grows with
   `t`, so its bound is needed at the end of the range only, a comparison of integers (`tailOK`). The later
   terms at least halve. What is left out is below `2^-30` (`_p0`) or `2^-50` (`_cr`) of the sum.

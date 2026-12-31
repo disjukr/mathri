@@ -1,11 +1,13 @@
 /-
-The registration of `i0ef`, `i1ef`, `i2f` and, in binary64, of `i0`, `i1`, `i2`, `i0e`, `i1e` (docs/besselin.md).
+The registration of `i0ef`, `i1ef`, `i2f` and, in binary64, of `i0`, `i1`, `i2`, `i0e`, `i1e` (docs/besselin.md). Outside round-to-nearest
+the binary32 ones run the faithful program in the caller's mode.
 -/
 module
 
 public import Mathri.Registry.Base
 public import Mathri.Special.BesselIn.Promise
 public import Mathri.Special.BesselIn.F32.P0.Inst
+public import Mathri.Special.BesselIn.F32.P0.Any
 public import Mathri.Special.BesselIn.F64.Promise
 public import Mathri.Special.BesselIn.F64.P0.Inst
 
@@ -20,18 +22,24 @@ def i0ef : Fam where
   F := BesselIn.i0ef
   ladder := [prog BesselIn.ofI0ef BesselIn.F32.P0.Inst.i0ef_p0]
   ladderNoFma := [prog BesselIn.ofI0ef BesselIn.F32.P0.Inst.i0ef_p0NoFma]
+  work := [prog BesselIn.ofI0ef (BesselIn.F32.P0.Any.i0Cert true)]
+  workNoFma := [prog BesselIn.ofI0ef (BesselIn.F32.P0.Any.i0Cert false)]
 
 /-- `mathri_i1ef_*`. -/
 def i1ef : Fam where
   F := BesselIn.i1ef
   ladder := [prog BesselIn.ofI1ef BesselIn.F32.P0.Inst.i1ef_p0]
   ladderNoFma := [prog BesselIn.ofI1ef BesselIn.F32.P0.Inst.i1ef_p0NoFma]
+  work := [prog BesselIn.ofI1ef (BesselIn.F32.P0.Any.i1Cert true)]
+  workNoFma := [prog BesselIn.ofI1ef (BesselIn.F32.P0.Any.i1Cert false)]
 
 /-- `mathri_i2f_*`. -/
 def i2f : Fam where
   F := BesselIn.i2f
   ladder := [prog BesselIn.ofI2f BesselIn.F32.P0.Inst.i2f_p0]
   ladderNoFma := [prog BesselIn.ofI2f BesselIn.F32.P0.Inst.i2f_p0NoFma]
+  work := [prog BesselIn.ofI2f (BesselIn.F32.P0.Any.i2Cert true)]
+  workNoFma := [prog BesselIn.ofI2f (BesselIn.F32.P0.Any.i2Cert false)]
 
 /-- `mathri_i0_*`. -/
 def i0 : Fam where
@@ -65,5 +73,12 @@ def i1e : Fam where
 
 def besselInEntries : Entries where
   fams := [i0ef, i1ef, i2f, i0, i1, i2, i0e, i1e]
+  -- what `mathri_i0ef_p0`, `mathri_i1ef_p0` and `mathri_i2f_p0` run outside round-to-nearest
+  anyModes32 := [BesselIn.F32.P0.Any.i0Alt true, BesselIn.F32.P0.Any.i1Alt true, BesselIn.F32.P0.Any.i2Alt true]
+  anyModes32NoFma := [BesselIn.F32.P0.Any.i0Alt false, BesselIn.F32.P0.Any.i1Alt false,
+    BesselIn.F32.P0.Any.i2Alt false]
+  altModes32 := [BesselIn.F32.P0.Any.i0AltFma, BesselIn.F32.P0.Any.i1AltFma, BesselIn.F32.P0.Any.i2AltFma]
+  altModes32NoFma := [BesselIn.F32.P0.Any.i0AltNoFma, BesselIn.F32.P0.Any.i1AltNoFma,
+    BesselIn.F32.P0.Any.i2AltNoFma]
 
 end Mathri.Registry

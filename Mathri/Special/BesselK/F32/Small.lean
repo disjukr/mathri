@@ -5,7 +5,8 @@ polynomials `a`, `b` of degree 4,
     K₀ = L·a(s) + b(s),   K₁ = q + x·(L·a(s) + b(s)),   K₂ = 2q² + (L·a(s) + b(s))
 
 (`smV`, `smIR`). `smOK` checks the coefficients, and `sm_spec` gives the value within `2^-27` relatively. The logarithms
-are the kernels of `log_p20` with FMA and without (`lg`).
+are the kernels of `log_p20` with FMA and without (`lg`). `smVM` is the scheme in any rounding mode around a logarithm
+of the mode (`sm_specM`), which `mathri_k0f_p0_any` and its family run (`Mathri.Special.BesselK.F32.P0.Any`).
 -/
 module
 
@@ -14,6 +15,10 @@ public import Mathri.Special.BesselI.F32.Rel
 public import Mathri.Special.BesselI.F32.Far
 public import Mathri.Log.F64.P20.Data
 public import Mathri.Log.F64.NoFma.PnData
+public import Mathri.F64.Mode
+public import Mathri.F64.MulAddM
+import Mathri.F64.ModeDiv
+import Mathri.F64.ModeDD
 import Mathri.Log.F64.NoFma.PnKer
 import Mathri.F64.Exact
 import Mathri.F64.EFT
@@ -128,6 +133,52 @@ theorem ma_ok (fma : Bool) {a b c : Binary64} (fa : Fin64 a) (fb : Fin64 b) (fc 
     norm_num [-abs_mul] at t e1 e2 k1 k2 h ⊢
     linarith only [t, e1, e2, k1, k2, h, c0, p0]
 
+/-- `a·b + c`, fused or not, in any mode. -/
+theorem ma_okM (m : Mode) (fma : Bool) {a b c : Binary64} (fa : Fin64 a) (fb : Fin64 b) (fc : Fin64 c) {M : ℝ}
+    (h : |val a * val b| + |val c| ≤ M) (hM : M ≤ 2 ^ 900) : Fin64 (maM m fma a b c) ∧
+      |val (maM m fma a b c) - (val a * val b + val c)| ≤ 1 / 2 ^ 50 * M + 1 / 2 ^ 197 := by
+  have hb : (2 : ℝ) ^ 902 ≤ 2 ^ (1023 : ℤ) := by
+    rw [← zpow_natCast]; exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
+  have e9 : (2 : ℝ) ^ 902 = 4 * 2 ^ 900 := by rw [show 902 = 900 + 2 from rfl, pow_add]; ring
+  have o1 : (1 : ℝ) ≤ 2 ^ 900 := one_le_pow₀ (by norm_num)
+  have c0 := abs_nonneg (val c)
+  have p0 := abs_nonneg (val a * val b)
+  have hu : u = 1 / 2 ^ 53 := u_val
+  have hη : 2 * η ≤ 1 / 2 ^ 200 := by norm_num [η]
+  have t2 : (1 : ℝ) / 2 ^ 200 ≤ 1 := by norm_num
+  cases fma with
+  | true =>
+    have hz := abs_add_le (val a * val b) (val c)
+    have hr : |val a * val b + val c| ≤ 2 ^ (1023 : ℤ) := by linarith only [hz, h, hM, hb, e9, o1]
+    obtain ⟨f, v⟩ := fmaM_val m fa fb fc hr
+    change Fin64 (maM m true a b c) at f
+    refine ⟨f, ?_⟩
+    change |val (ExecFloat.Binary.fma a b c m) - _| ≤ _
+    rw [v]
+    have := roundAtM_err m (val a * val b + val c)
+    rw [hu] at this
+    norm_num [-abs_mul] at this hz h hη ⊢; linarith only [this, hz, h, c0, p0, hη]
+  | false =>
+    obtain ⟨f1, e1⟩ := mulM_err m fa fb (by linarith only [h, hM, hb, e9, o1, c0])
+    rw [hu] at e1
+    change Fin64 (mul64M m a b) at f1
+    change |val (mul64M m a b) - val a * val b| ≤ _ at e1
+    have q1 : |val (mul64M m a b) - val a * val b| ≤ 1 / 2 ^ 52 * |val a * val b| + 1 / 2 ^ 200 := by
+      norm_num [-abs_mul] at e1 hη ⊢; linarith only [e1, hη]
+    have q2 : |val (mul64M m a b)| ≤ 3 / 2 * |val a * val b| + 1 / 2 ^ 200 := by
+      have := abs_le_of_sub q1
+      norm_num [-abs_mul] at this ⊢; linarith only [this, p0]
+    have q3 := abs_add_le (val (mul64M m a b)) (val c)
+    obtain ⟨f2, e2⟩ := addM_err m f1 fc (by linarith only [q2, q3, t2, h, hM, hb, e9, o1, c0, p0])
+    rw [hu] at e2
+    refine ⟨f2, ?_⟩
+    change |val (add64M m (mul64M m a b) c) - _| ≤ _
+    change |val (add64M m (mul64M m a b) c) - (val (mul64M m a b) + val c)| ≤ _ at e2
+    have t := abs_sub_le (val (add64M m (mul64M m a b) c)) (val (mul64M m a b) + val c) (val a * val b + val c)
+    rw [show val (mul64M m a b) + val c - (val a * val b + val c) = val (mul64M m a b) - val a * val b by ring] at t
+    norm_num [-abs_mul] at t e2 q1 q2 q3 h hη ⊢
+    linarith only [t, e2, q1, q2, q3, h, c0, p0, hη]
+
 /-! ## The program -/
 
 /-- The value, `x > 0`: `G` is the word of `gK`, `A`, `B` those of the polynomials. -/
@@ -142,13 +193,32 @@ def smV (fma : Bool) (n G : ℕ) (A B : List ℕ) (x : Binary64) : Binary64 :=
     let q := (ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) / x
     if n = 1 then maM .nearest fma x w q else maM .nearest fma (q + q) q w
 
-/-- `smV` as a program, on `[x, …]`. -/
-def smIR (fma : Bool) (n G : ℕ) (A B : List ℕ) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+/-- `smV` in the mode `m`, around the logarithm `l` of `x`. -/
+def smVM (m : Mode) (fma : Bool) (n G : ℕ) (A B : List ℕ) (l x : Binary64) : Binary64 :=
+  let s := mul64M m x x
+  let L := sub64M m l (ExecFloat.Binary.ofNatBits G)
+  let a := farPM m fma A s
+  let b := farPM m fma B s
+  let w := maM m fma L a b
+  if n = 0 then w
+  else
+    let q := div64M m (ExecFloat.Binary.ofNatBits 0x3ff0000000000000) x
+    if n = 1 then maM m fma x w q else maM m fma (add64M m q q) q w
+
+theorem smVM_nearest (fma : Bool) (n G : ℕ) (A B : List ℕ) (x : Binary64) :
+    smVM .nearest fma n G A B (lg fma x) x = smV fma n G A B x := by
+  unfold smVM smV
+  simp only [farPM_nearest]
+  rfl
+
+/-- `smV` as a program, on `[x, …]`, around the logarithm `lx` of `x` (which finds `[s, x, …]`). -/
+def smIRW (fma : Bool) (n G : ℕ) (A B : List ℕ) {Γ : List Ty} (lx : Exp (.f64 :: .f64 :: Γ) .f64) :
+    Exp (.f64 :: Γ) .f64 :=
   .note (.rem "w = L*a(s) + b(s), s = x^2, L = log(x) - (log(2) - Euler's constant)") <|
   -- [s, x, …]
   .let_ "s" (.mul64 (v# 0) (v# 0)) <|
   -- [L, s, x, …]
-  .let_ "l" (.sub64 (.let_ "xl" (v# 1) (lgIR fma)) (.f64 G)) <|
+  .let_ "l" (.sub64 lx (.f64 G)) <|
   -- [a, L, s, x, …]
   .let_ "pa" (.let_ "sa" (v# 1) (farPIR fma A)) <|
   -- [b, a, L, s, x, …]
@@ -160,14 +230,32 @@ def smIR (fma : Bool) (n G : ℕ) (A B : List ℕ) {Γ : List Ty} : Exp (.f64 ::
     .let_ "q" (.div64 (.f64 0x3ff0000000000000) (v# 5)) <|
     if n = 1 then maIR fma (v# 6) (v# 1) (v# 0) else maIR fma (.add64 (v# 0) (v# 0)) (v# 0) (v# 1)
 
+/-- `smV` as a program, on `[x, …]`. -/
+def smIR (fma : Bool) (n G : ℕ) (A B : List ℕ) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
+  smIRW fma n G A B (.let_ "xl" (v# 1) (lgIR fma))
+
+theorem smIRW_evalM (m : Mode) (fma : Bool) (n G : ℕ) (A B : List ℕ) {Γ : List Ty}
+    (lx : Exp (.f64 :: .f64 :: Γ) .f64) (x l : Binary64) (ρ : Env Γ)
+    (h : lx.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons (mul64M m x x) (.cons x ρ)) = l) :
+    (smIRW fma n G A B lx).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) = smVM m fma n G A B l x := by
+  have e : ∀ c : Binary64, ∀ {Δ : List Ty} (a b d : Exp Δ .f64) (ρ' : Env Δ),
+      (maIR fma a b d).evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ' =
+        maM m fma (a.evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ')
+          (b.evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ')
+          (d.evalM m (fun w => ExecFloat.Binary.ofNatBits w) ρ') := by
+    intro _ Δ a b d ρ'; cases fma <;> rfl
+  unfold smIRW smVM
+  simp only [Exp.evalM, Env.get, farPIR_evalM, e 0, h]
+  split_ifs with h0 h1
+  · simp only [Exp.evalM, Env.get]
+  · simp only [Exp.evalM, Env.get, e 0]
+  · simp only [Exp.evalM, Env.get, e 0]
+
 theorem smIR_eval (fma : Bool) (n G : ℕ) (A B : List ℕ) {Γ : List Ty} (x : Binary64) (ρ : Env Γ) :
     (smIR fma n G A B).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons x ρ) = smV fma n G A B x := by
-  unfold smIR smV
-  simp only [Exp.evalM, Env.get, lgIR_eval, farPIR_eval, maIR_evalM]
-  split_ifs with h0 h1
-  · simp only [Exp.evalM, Env.get]; rfl
-  · simp only [Exp.evalM, Env.get, maIR_evalM]; rfl
-  · simp only [Exp.evalM, Env.get, maIR_evalM]; rfl
+  rw [← smVM_nearest]
+  refine smIRW_evalM _ _ _ _ _ _ _ _ _ _ ?_
+  simp only [Exp.evalM, Env.get, lgIR_eval]
 
 /-! ## The check -/
 
@@ -197,7 +285,7 @@ def smOK (n G : ℕ) (A B : List ℕ) (g : Mathri.Special.Ball.B) : Bool :=
   decide (pabs (padd (if n = 0 then rl B else (n : ℚ) :: rl B) (psmul (-1) (sC n))) (1 / 4) ≤ 1 / 2 ^ 30)
 
 /-- The errors of `w`. -/
-private theorem w_err {v L a b l A Bb M : ℝ} (hv : |v - (L * a + b)| ≤ 1 / 2 ^ 51 * M + 1 / 2 ^ 198)
+private theorem w_err {v L a b l A Bb M : ℝ} (hv : |v - (L * a + b)| ≤ 1 / 2 ^ 50 * M + 1 / 2 ^ 197)
     (hM : M = 3 * |l| + 3) (hL : |L - l| ≤ 1 / 2 ^ 31 * |l|) (ha : |a - A| ≤ 1 / 2 ^ 44) (hb : |b - Bb| ≤ 1 / 2 ^ 44)
     (hA : |A| ≤ 2) (hl : 4 / 5 ≤ |l|) : |v - (l * A + Bb)| ≤ 1 / 2 ^ 29 * |l| := by
   have e : v - (l * A + Bb) = (v - (L * a + b)) + ((L - l) * (a - A) + (L - l) * A + l * (a - A) + (b - Bb)) := by ring
@@ -214,10 +302,10 @@ private theorem w_err {v L a b l A Bb M : ℝ} (hv : |v - (L * a + b)| ≤ 1 / 2
   norm_num at h1 h2 h3 hb ⊢
   linarith only [h1, h2, h3, hb, hl]
 
-private theorem poly_ok (fma : Bool) {W : List ℕ} (hW : wordsOK 120 W (W.map (wz 120)) = true) (hl : W.length ≤ 8)
+private theorem poly_ok (m : Mode) (fma : Bool) {W : List ℕ} (hW : wordsOK 120 W (W.map (wz 120)) = true) (hl : W.length ≤ 8)
     (h1 : l1 (W.map (wz 120)) ≤ 2 ^ 121) {s : Binary64} {t : ℝ} (fs : Fin64 s) (hs : |val s| ≤ 1) (ht : |t| ≤ 1)
     (e : |val s - t| ≤ 1 / 2 ^ 52) :
-    Fin64 (farP fma W s) ∧ |val (farP fma W s) - pvF (fls W) t| ≤ 1 / 2 ^ 44 ∧ |pvF (fls W) t| ≤ 2 := by
+    Fin64 (farPM m fma W s) ∧ |val (farPM m fma W s) - pvF (fls W) t| ≤ 1 / 2 ^ 44 ∧ |pvF (fls W) t| ≤ 2 := by
   obtain ⟨w1, -, w3⟩ := wordsOK_spec hW
   have hK : (0 : ℝ) < 2 ^ 120 := by positivity
   have hA : absF (fls W) ≤ 2 := by
@@ -225,20 +313,21 @@ private theorem poly_ok (fma : Bool) {W : List ℕ} (hW : wordsOK 120 W (W.map (
     rw [w3]
     have : (l1 (W.map (wz 120)) : ℝ) ≤ 2 ^ 121 := by exact_mod_cast h1
     exact this.trans (by norm_num)
-  obtain ⟨fe, h⟩ := est_spec .nearest fma ht 3 (by norm_num) (pw3_ok fs hs ht e) (fls W) w1 (by simpa [fls] using hl)
+  obtain ⟨fe, h⟩ := est_spec m fma ht 3 (by norm_num)
+    (pw3M_ok m fs hs ht (e.trans (le_add_of_nonneg_right (by positivity)))) (fls W) w1 (by simpa [fls] using hl)
     (hA.trans (by norm_num))
   refine ⟨fe, h.trans ?_, (abs_pvF_le ht _).trans hA⟩
   have : (4 : ℝ) ^ 3 * (1 / 2 ^ 998) ≤ 1 / 2 ^ 46 := by norm_num
   push_cast; linarith only [hA, this]
 
 /-- `log x - gK` in binary64. -/
-private theorem l_ok (fma : Bool) {x : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2)
+private theorem l_ok (m : Mode) {x y : Binary64} (f : Fin64 y)
+    (e : |val y - Real.log (val x)| ≤ 1 / 2 ^ 32 * |Real.log (val x)|) (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2)
     {G : Binary64} (fG : Fin64 G) (hG : |val G - gK| ≤ 1 / 2 ^ 50) (g0 : 11 / 100 ≤ gK) (g1 : gK ≤ 12 / 100) :
-    Fin64 (lg fma x - G) ∧ |val (lg fma x - G) - (Real.log (val x) - gK)| ≤ 1 / 2 ^ 31 * |Real.log (val x) - gK| ∧
+    Fin64 (sub64M m y G) ∧ |val (sub64M m y G) - (Real.log (val x) - gK)| ≤ 1 / 2 ^ 31 * |Real.log (val x) - gK| ∧
       |Real.log (val x) - gK| ≤ 106 := by
   have hx0 : 0 < val x := lt_of_lt_of_le (by positivity) h0
   obtain ⟨s1, -, s3, -⟩ := size_ok hx0 h1 g0 g1
-  obtain ⟨f, e⟩ := lg_spec fma fx h0 h1
   have hl : |Real.log (val x)| ≤ 105 := by
     have a := Real.log_le_log (by positivity) h0
     rw [one_div, Real.log_inv, Real.log_pow] at a
@@ -248,20 +337,24 @@ private theorem l_ok (fma : Bool) {x : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 15
   have k1 := abs_le_of_sub e
   have k2 := abs_le_of_sub hG
   rw [abs_of_pos (by linarith only [g0] : 0 < gK)] at k2
-  have k3 : |val (lg fma x) - val G| ≤ |Real.log (val x)| * 2 + 1 := by
+  have k3 : |val y - val G| ≤ |Real.log (val x)| * 2 + 1 := by
     refine (abs_sub _ _).trans ?_
     have := abs_nonneg (Real.log (val x))
     norm_num at k1 k2 ⊢; linarith only [k1, k2, g1, this]
-  obtain ⟨f2, v2⟩ := sub_ok f fG (k3.trans (by norm_num; linarith only [hl]))
-  have e2 := rn_err (val (lg fma x) - val G)
-  rw [← v2] at e2
+  obtain ⟨f2, e2⟩ := subM_err m f fG (k3.trans (by
+    refine le_trans (by linarith only [hl] : _ ≤ (2 : ℝ) ^ (8 : ℤ)) (zpow_le_zpow_right₀ (by norm_num) (by norm_num))))
+  have hu : u = 1 / 2 ^ 53 := u_val
+  have hη : 2 * η ≤ 1 / 2 ^ 200 := by norm_num [η]
+  rw [hu] at e2
+  change Fin64 (sub64M m y G) at f2
+  change |val (sub64M m y G) - (val y - val G)| ≤ _ at e2
   refine ⟨f2, ?_, by rw [s3]; linarith only [hl, g1]⟩
   rw [s3] at s1 ⊢
-  rw [show val (lg fma x - G) - (Real.log (val x) - gK) = (val (lg fma x - G) - (val (lg fma x) - val G)) +
-    ((val (lg fma x) - Real.log (val x)) - (val G - gK)) by ring]
+  rw [show val (sub64M m y G) - (Real.log (val x) - gK) = (val (sub64M m y G) - (val y - val G)) +
+    ((val y - Real.log (val x)) - (val G - gK)) by ring]
   refine (abs_add_le _ _).trans ((add_le_add e2 (abs_sub _ _)).trans ?_)
-  norm_num at e hG k3 ⊢
-  linarith only [e, hG, k3, g0, g1, s1]
+  norm_num at e hG k3 hη ⊢
+  linarith only [e, hG, k3, g0, g1, s1, hη]
 
 /-- The last step for `n > 0`, multiplied by `x^n`. -/
 private theorem fin_err {X Z v w W A' C' l c K : ℝ} (hv : |Z * v - (c + X ^ 2 * w)| ≤ 1 / 2 ^ 45)
@@ -290,9 +383,9 @@ private theorem fin_err {X Z v w W A' C' l c K : ℝ} (hv : |Z * v - (c + X ^ 2 
   norm_num at t ⊢; linarith only [t, h2]
 
 /-- The quotient. -/
-private theorem q_ok {x : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2) :
-    Fin64 ((ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) / x) ∧
-      |val x * val ((ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) / x) - 1| ≤ 1 / 2 ^ 50 := by
+private theorem q_ok (m : Mode) {x : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2) :
+    Fin64 (div64M m (ExecFloat.Binary.ofNatBits 0x3ff0000000000000) x) ∧
+      |val x * val (div64M m (ExecFloat.Binary.ofNatBits 0x3ff0000000000000) x) - 1| ≤ 1 / 2 ^ 50 := by
   obtain ⟨f1, v1⟩ := of_decodes (w := 0x3ff0000000000000) (q := 1) (by decide +kernel)
   rw [Rat.cast_one] at v1
   have hx0 : 0 < val x := lt_of_lt_of_le (by positivity) h0
@@ -300,17 +393,21 @@ private theorem q_ok {x : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 150 ≤ val x) 
     rw [v1, abs_of_pos (by positivity)]
     refine (one_div_le_one_div_of_le (by positivity) h0).trans ?_
     rw [one_div_one_div, ← zpow_natCast]; exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
-  have f := div_fin f1 fx hx0.ne' hb
-  have e := rn_err (val (ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) / val x)
-  rw [← div_val fx f, v1, abs_of_pos (by positivity : 0 < 1 / val x)] at e
+  obtain ⟨f, e⟩ := divM_err m f1 fx hx0.ne' hb
+  have hu : u = 1 / 2 ^ 53 := u_val
+  have hη : 2 * η ≤ 1 / 2 ^ 200 := by norm_num [η]
+  rw [v1, hu, abs_of_pos (by positivity : 0 < 1 / val x)] at e
+  change Fin64 (div64M m (ExecFloat.Binary.ofNatBits 0x3ff0000000000000) x) at f
+  change |val (div64M m (ExecFloat.Binary.ofNatBits 0x3ff0000000000000) x) - 1 / val x| ≤ _ at e
   refine ⟨f, ?_⟩
   have h := mul_le_mul_of_nonneg_left e hx0.le
   rw [← abs_of_pos hx0, ← abs_mul, abs_of_pos hx0, mul_sub, mul_one_div_cancel hx0.ne', mul_add] at h
-  rw [show val x * (1 / val x / 2 ^ 53) = 1 / 2 ^ 53 by field_simp] at h
-  norm_num [-abs_mul] at h ⊢; linarith only [h, h1]
+  rw [show val x * (2 * (1 / 2 ^ 53) * (1 / val x)) = 2 / 2 ^ 53 by field_simp] at h
+  have k := mul_le_mul_of_nonneg_left hη hx0.le
+  norm_num [-abs_mul] at h k ⊢; linarith only [h, h1, k]
 
 private theorem last1 {X q w v : ℝ} (hX : 0 < X) (h1 : X ≤ 1 / 2) (hq : |X * q - 1| ≤ 1 / 2 ^ 50) (hw : X * |w| ≤ 6) :
-    |X * w| + |q| ≤ 8 / X ∧ (|v - (X * w + q)| ≤ 1 / 2 ^ 51 * (8 / X) + 1 / 2 ^ 198 →
+    |X * w| + |q| ≤ 8 / X ∧ (|v - (X * w + q)| ≤ 1 / 2 ^ 50 * (8 / X) + 1 / 2 ^ 197 →
       |X * v - (1 + X ^ 2 * w)| ≤ 1 / 2 ^ 45) := by
   have p := abs_le_of_sub hq
   rw [abs_mul, abs_of_pos hX, abs_one] at p
@@ -320,22 +417,22 @@ private theorem last1 {X q w v : ℝ} (hX : 0 < X) (h1 : X ≤ 1 / 2) (hq : |X *
     norm_num at p; linarith only [this, h1, p]
   · intro hv
     have a := mul_le_mul_of_nonneg_left hv hX.le
-    rw [mul_add, show X * (1 / 2 ^ 51 * (8 / X)) = 8 / 2 ^ 51 by field_simp] at a
+    rw [mul_add, show X * (1 / 2 ^ 50 * (8 / X)) = 8 / 2 ^ 50 by field_simp] at a
     rw [show X * v - (1 + X ^ 2 * w) = X * (v - (X * w + q)) + (X * q - 1) by ring]
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul, abs_of_pos hX]
     norm_num [-abs_mul] at a hq ⊢; linarith only [a, hq, h1]
 
 private theorem last2 {X q d w v : ℝ} (hX : 0 < X) (h1 : X ≤ 1 / 2) (hq : |X * q - 1| ≤ 1 / 2 ^ 50) (hw : X * |w| ≤ 6)
-    (hd : |d - (q + q)| ≤ |q + q| / 2 ^ 53 + 1 / 2 ^ 200) :
-    |d * q| + |w| ≤ 16 / X ^ 2 ∧ (|v - (d * q + w)| ≤ 1 / 2 ^ 51 * (16 / X ^ 2) + 1 / 2 ^ 198 →
+    (hd : |d - (q + q)| ≤ |q + q| / 2 ^ 52 + 1 / 2 ^ 199) :
+    |d * q| + |w| ≤ 16 / X ^ 2 ∧ (|v - (d * q + w)| ≤ 1 / 2 ^ 50 * (16 / X ^ 2) + 1 / 2 ^ 197 →
       |X ^ 2 * v - (2 + X ^ 2 * w)| ≤ 1 / 2 ^ 45) := by
   have p := abs_le_of_sub hq
   rw [abs_one] at p
   have e1 : |X * d - 2 * (X * q)| ≤ 1 / 2 ^ 50 := by
     have a := mul_le_mul_of_nonneg_left hd hX.le
     rw [← abs_of_pos hX, ← abs_mul, abs_of_pos hX, show X * (d - (q + q)) = X * d - 2 * (X * q) by ring, mul_add,
-      show X * (|q + q| / 2 ^ 53) = |X * q| * (2 / 2 ^ 53) by
+      show X * (|q + q| / 2 ^ 52) = |X * q| * (2 / 2 ^ 52) by
         rw [abs_mul, abs_of_pos hX, ← two_mul, abs_mul, abs_two]; ring] at a
     norm_num [-abs_mul] at a p ⊢; linarith only [a, p, h1]
   have p2 := abs_le_of_sub e1
@@ -354,7 +451,7 @@ private theorem last2 {X q d w v : ℝ} (hX : 0 < X) (h1 : X ≤ 1 / 2) (hq : |X
     linarith only [a, b, h1]
   · intro hv
     have a := mul_le_mul_of_nonneg_left hv hX2.le
-    rw [mul_add, show X ^ 2 * (1 / 2 ^ 51 * (16 / X ^ 2)) = 16 / 2 ^ 51 by field_simp] at a
+    rw [mul_add, show X ^ 2 * (1 / 2 ^ 50 * (16 / X ^ 2)) = 16 / 2 ^ 50 by field_simp] at a
     have x2 : X ^ 2 ≤ 1 := by have := pow_le_pow_left₀ hX.le h1 2; norm_num at this; linarith only [this]
     have e2 : |(X * d - 2 * (X * q)) * (X * q)| ≤ 1 / 2 ^ 50 * 2 := by
       rw [abs_mul]; exact mul_le_mul e1 p1 (abs_nonneg _) (by positivity)
@@ -424,10 +521,11 @@ theorem sm_size {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
     have q0 : 0 < 1 / x ^ 2 := by positivity
     linarith only [this, i2, q0]
 
-/-- **Below `1/2`.** -/
-theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : smOK n G A B g = true) (hg : Mathri.Special.Ball.In 280 g gK) (hn : n ≤ 2)
-    (fma : Bool) {x : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2) :
-    Rl (smV fma n G A B x) (kR n (val x)) (1 / 2 ^ 27) := by
+/-- **Below `1/2`**, in any mode, around a logarithm of the mode. -/
+theorem sm_specM (m : Mode) {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : smOK n G A B g = true) (hg : Mathri.Special.Ball.In 280 g gK) (hn : n ≤ 2)
+    (fma : Bool) {x y : Binary64} (fx : Fin64 x) (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2) (fy : Fin64 y)
+    (ey : |val y - Real.log (val x)| ≤ 1 / 2 ^ 32 * |Real.log (val x)|) :
+    Rl (smVM m fma n G A B y x) (kR n (val x)) (1 / 2 ^ 27) := by
   simp only [smOK, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hA, hB⟩, hG⟩, lA⟩, lB⟩, nA⟩, nB⟩, eG⟩, g0⟩, g1⟩, pA⟩, pB⟩ := h
   have hx0 : 0 < val x := lt_of_lt_of_le (by positivity) h0
@@ -448,22 +546,25 @@ theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
     refine (abs_sub _ _).trans ((add_le_add le_rfl hg).trans (b.trans ?_))
     norm_num
   obtain ⟨z1, z2, -, z4, z5, -, z7, -⟩ := size_ok hx0 h1 g0' g1'
-  obtain ⟨fL, eL, l2⟩ := l_ok fma fx h0 h1 fG vG g0' g1'
+  obtain ⟨fL, eL, l2⟩ := l_ok m fy ey h0 h1 fG vG g0' g1'
   -- the square
   have t0 : 0 ≤ val x ^ 2 := sq_nonneg _
   have t1 : val x ^ 2 ≤ 1 / 4 := by
     have := pow_le_pow_left₀ hx0.le h1 2; norm_num at this ⊢; exact this
   have ht : |val x ^ 2| ≤ 1 := by rw [abs_of_nonneg t0]; linarith only [t1]
-  obtain ⟨fs, vs⟩ := mul_ok fx fx (by rw [← sq]; exact ht.trans (by norm_num))
-  have es : |val (x * x) - val x ^ 2| ≤ 1 / 2 ^ 52 := by
-    have := rn_err (val x * val x)
-    rw [← vs, ← sq, abs_of_nonneg t0] at this
-    norm_num at this ⊢; linarith only [this, t1]
-  have hs1 : |val (x * x)| ≤ 1 := by
+  obtain ⟨fs, es⟩ := mulM_err m fx fx (by rw [← sq]; exact ht.trans (one_le_zpow₀ (by norm_num) (by norm_num)))
+  have es : |val (mul64M m x x) - val x ^ 2| ≤ 1 / 2 ^ 52 := by
+    have hu : u = 1 / 2 ^ 53 := u_val
+    have hη : 2 * η ≤ 1 / 2 ^ 200 := by norm_num [η]
+    rw [hu, ← sq, abs_of_nonneg t0] at es
+    change |val (mul64M m x x) - val x ^ 2| ≤ _ at es
+    norm_num at es hη ⊢; linarith only [es, t1, hη]
+  change Fin64 (mul64M m x x) at fs
+  have hs1 : |val (mul64M m x x)| ≤ 1 := by
     have := abs_le_of_sub es; rw [abs_of_nonneg t0] at this; norm_num at this; linarith only [this, t1]
   -- the polynomials
-  obtain ⟨fa, ea, ba⟩ := poly_ok fma hA lA nA fs hs1 ht es
-  obtain ⟨fb, eb, bb⟩ := poly_ok fma hB lB nB fs hs1 ht es
+  obtain ⟨fa, ea, ba⟩ := poly_ok m fma hA lA nA fs hs1 ht es
+  obtain ⟨fb, eb, bb⟩ := poly_ok m fma hB lB nB fs hs1 ht es
   have small := small_ok hx0 h1 hn
   have sq4 : |val x ^ 2| ≤ ((1 / 4 : ℚ) : ℝ) := by rw [abs_of_nonneg t0]; push_cast; exact t1
   have dA := (abs_pv_le sq4 _).trans ((Rat.cast_le (K := ℝ)).2 pA)
@@ -475,7 +576,7 @@ theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
   set pa := pvF (fls A) t
   set pb := pvF (fls B) t
   -- `w`
-  have M1 : |val (lg fma x - ExecFloat.Binary.ofNatBits G) * val (farP fma A (x * x))| + |val (farP fma B (x * x))| ≤
+  have M1 : |val (sub64M m y (ExecFloat.Binary.ofNatBits G)) * val (farPM m fma A (mul64M m x x))| + |val (farPM m fma B (mul64M m x x))| ≤
       3 * |l| + 3 := by
     have a1 := abs_le_of_sub eL
     have a2 := abs_le_of_sub ea
@@ -483,15 +584,15 @@ theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
     rw [abs_mul]
     have a4 := mul_le_mul a1 (a2.trans (add_le_add ba le_rfl)) (abs_nonneg _) (by positivity)
     norm_num at a3 a4 ⊢; linarith only [a3, a4, bb, z1]
-  obtain ⟨fw, ew⟩ := ma_ok fma fL fa fb M1 (by
+  obtain ⟨fw, ew⟩ := ma_okM m fma fL fa fb M1 (by
     have : (321 : ℝ) ≤ 2 ^ 900 := by norm_num
     linarith only [l2, this])
   have hw := w_err ew rfl eL ea eb ba z1
-  set w := maM .nearest fma (lg fma x - ExecFloat.Binary.ofNatBits G) (farP fma A (x * x)) (farP fma B (x * x))
+  set w := maM m fma (sub64M m y (ExecFloat.Binary.ofNatBits G)) (farPM m fma A (mul64M m x x)) (farPM m fma B (mul64M m x x))
   have dA' : |pa - pv (sA' n) t| ≤ 1 / 2 ^ 30 := sub_form dA
   by_cases n0 : n = 0
   · subst n0
-    have e : smV fma 0 G A B x = w := by simp only [smV, ite_true]; rfl
+    have e : smVM m fma 0 G A B y x = w := by simp only [smVM, ite_true]; rfl
     rw [e]
     refine ⟨fw, ?_⟩
     simp only [ite_true, pow_zero, one_mul] at small dC
@@ -519,8 +620,8 @@ theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
       norm_num at a1; linarith only [a1, a2, z1]
     have hxw : val x * |val w| ≤ 6 := by
       have := mul_le_mul_of_nonneg_left hwb hx0.le; linarith only [this, z2]
-    obtain ⟨fq, eq⟩ := q_ok fx h0 h1
-    set q := (ExecFloat.Binary.ofNatBits 0x3ff0000000000000 : Binary64) / x
+    obtain ⟨fq, eq⟩ := q_ok m fx h0 h1
+    set q := div64M m (ExecFloat.Binary.ofNatBits 0x3ff0000000000000) x
     have big : 1 / val x ≤ 2 ^ 150 := by
       refine (one_div_le_one_div_of_le (by positivity) h0).trans (le_of_eq (by rw [one_div_one_div]))
     have fin : ∀ {v : Binary64}, Fin64 v → |val x ^ n * val v - (n + val x ^ 2 * val w)| ≤ 1 / 2 ^ 45 →
@@ -529,18 +630,18 @@ theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
     have x9 : (2 : ℝ) ^ 154 ≤ 2 ^ 900 ∧ (16 : ℝ) * (2 ^ 150) ^ 2 ≤ 2 ^ 900 := by constructor <;> norm_num
     by_cases n1 : n = 1
     · subst n1
-      have e : smV fma 1 G A B x = maM .nearest fma x w q := by simp only [smV, one_ne_zero, ite_false, ite_true]; rfl
+      have e : smVM m fma 1 G A B y x = maM m fma x w q := by simp only [smVM, one_ne_zero, ite_false, ite_true]; rfl
       rw [e]
       have m1 := (last1 (v := 0) hx0 h1 eq hxw).1
-      obtain ⟨fv, ev⟩ := ma_ok fma fx fw fq m1 (by
+      obtain ⟨fv, ev⟩ := ma_okM m fma fx fw fq m1 (by
         rw [show 8 / val x = 8 * (1 / val x) by ring]; refine le_trans ?_ x9.1; norm_num at big ⊢; linarith only [big])
       refine fin fv ?_ (by rw [pow_one]; exact z5)
       rw [pow_one, Nat.cast_one]
       exact (last1 hx0 h1 eq hxw).2 ev
     · have n2 : n = 2 := by omega
       subst n2
-      have e : smV fma 2 G A B x = maM .nearest fma (q + q) q w := by
-        simp only [smV, two_ne_zero, ite_false, OfNat.ofNat_ne_one]; rfl
+      have e : smVM m fma 2 G A B y x = maM m fma (add64M m q q) q w := by
+        simp only [smVM, two_ne_zero, ite_false, OfNat.ofNat_ne_one]; rfl
       rw [e]
       have q1 : |val q| ≤ 2 ^ 152 := by
         have a := abs_le_of_sub eq
@@ -552,15 +653,29 @@ theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : sm
       have q2 : |val q + val q| ≤ 2 ^ (1023 : ℤ) := by
         refine ((abs_add_le _ _).trans (add_le_add q1 q1)).trans ?_
         rw [← two_mul, ← pow_succ', ← zpow_natCast]; exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
-      have fd := add_fin fq fq q2
-      have ed := rn_err (val q + val q)
-      rw [← add_val fd] at ed
+      obtain ⟨fd, ed⟩ := addM_err m fq fq q2
+      have ed : |val (add64M m q q) - (val q + val q)| ≤ |val q + val q| / 2 ^ 52 + 1 / 2 ^ 199 := by
+        have hu : u = 1 / 2 ^ 53 := u_val
+        have hη : 2 * η ≤ 1 / 2 ^ 199 := by norm_num [η]
+        rw [hu] at ed
+        change |val (add64M m q q) - (val q + val q)| ≤ _ at ed
+        have := abs_nonneg (val q + val q)
+        norm_num [-abs_mul] at ed hη ⊢; linarith only [ed, hη, this]
+      change Fin64 (add64M m q q) at fd
       have m1 := (last2 (v := 0) hx0 h1 eq hxw ed).1
-      obtain ⟨fv, ev⟩ := ma_ok fma fd fq fw m1 (by
+      obtain ⟨fv, ev⟩ := ma_okM m fma fd fq fw m1 (by
         rw [show 16 / val x ^ 2 = 16 * (1 / val x) ^ 2 by ring]
         exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) big 2) (by norm_num)).trans x9.2)
       refine fin fv ?_ (by linarith only [z7])
       rw [Nat.cast_ofNat]
       exact (last2 hx0 h1 eq hxw ed).2 ev
+
+/-- **Below `1/2`.** -/
+theorem sm_spec {n G : ℕ} {A B : List ℕ} {g : Mathri.Special.Ball.B} (h : smOK n G A B g = true)
+    (hg : Mathri.Special.Ball.In 280 g gK) (hn : n ≤ 2) (fma : Bool) {x : Binary64} (fx : Fin64 x)
+    (h0 : 1 / 2 ^ 150 ≤ val x) (h1 : val x ≤ 1 / 2) : Rl (smV fma n G A B x) (kR n (val x)) (1 / 2 ^ 27) := by
+  obtain ⟨f, e⟩ := lg_spec fma fx h0 h1
+  rw [← smVM_nearest]
+  exact sm_specM .nearest h hg hn fma fx h0 h1 f e
 
 end Mathri.Special.BesselK.F32

@@ -1,7 +1,7 @@
 /-
 The rounding error of Horner's scheme on the coefficients of `Mathri.Special.BesselI.serF`: they and `t ≥ 0` are
 positive, so a step takes a relative error `ε` to at most `ε + 17/8·u`, `u = 2^-53`, with an
-FMA or without (`step_err`), and `n + 1` terms are within `(n + 1)·17/8·u` (`horn_err`).
+FMA or without (`step_core`, `step_err`), and `n + 1` terms are within `(n + 1)·17/8·u` (`horn_err`).
 -/
 module
 
@@ -40,13 +40,62 @@ private theorem big : (2 : ℝ) ^ 202 ≤ 2 ^ (1023 : ℤ) := by
   rw [show (1023 : ℤ) = ((1023 : ℕ) : ℤ) by norm_num, zpow_natCast]
   exact pow_le_pow_right₀ (by norm_num) (by norm_num)
 
-/-- The exact sum of a step. -/
-private theorem sum_bd {p w P c ε : ℝ} (p0 : 0 ≤ P) (c0 : 0 < c) (k1 : 1 / 2 ^ 53 * c ≤ ε * c)
-    (k2 : ε * P ≤ 1 / 64 * P) (_ : ε * c ≤ 1 / 64 * c) (a1 : -(ε * P) ≤ p - P ∧ p - P ≤ ε * P)
-    (a2 : -(1 / 2 ^ 53 * c) ≤ w - c ∧ w - c ≤ 1 / 2 ^ 53 * c) :
-    |p + w - (P + c)| ≤ ε * (P + c) ∧ |p + w| ≤ 65 / 64 * (P + c) := by
-  constructor <;> rw [abs_le] <;> constructor <;>
-    linarith only [p0, c0, k1, k2, a1.1, a1.2, a2.1, a2.2]
+/-- One step `h·m + w` of either scheme, from the error of the exact `h·m + w`. -/
+theorem step_core (fm : Bool) {h m w : Binary64} {P c ε : ℝ} (fh : Fin64 h) (fm' : Fin64 m)
+    (fw : Fin64 w) (p0 : 0 ≤ P) (hc : 1 / 2 ^ 1000 ≤ c) (hε1 : ε ≤ 1 / 64)
+    (e : |val h * val m - P| + |val w - c| ≤ ε * (P + c)) (hS : P + c ≤ 2 ^ 200) :
+    Fin64 (maF fm h m w) ∧ |val (maF fm h m w) - (P + c)| ≤ (ε + 17 / 2 ^ 56) * (P + c) := by
+  have c0 : 0 < c := lt_of_lt_of_le (by positivity) hc
+  have hη := η_le_c hc
+  have s0 : 0 ≤ P + c := add_nonneg p0 c0.le
+  have k : ε * (P + c) ≤ 1 / 64 * (P + c) := mul_le_mul_of_nonneg_right hε1 s0
+  have hb := big
+  rw [show (2 : ℝ) ^ 202 = 4 * 2 ^ 200 by norm_num] at hb
+  have h200 : (0 : ℝ) ≤ 2 ^ 200 := by positivity
+  have ea := abs_nonneg (val w - c)
+  have eb := abs_nonneg (val h * val m - P)
+  have a1 := abs_le.1 (le_refl |val h * val m - P|)
+  have a2 := abs_le.1 (le_refl |val w - c|)
+  have q0 : |val h * val m + val w - (P + c)| ≤ ε * (P + c) := by
+    refine le_trans ?_ e
+    rw [show val h * val m + val w - (P + c) = (val h * val m - P) + (val w - c) by ring]
+    exact abs_add_le _ _
+  have q0' := abs_le.1 q0
+  have hη0 : 0 ≤ η := by unfold η; positivity
+  cases fm with
+  | true =>
+    unfold maF
+    rw [ite_eq_left rfl]
+    have b2 : |val h * val m + val w| ≤ 65 / 64 * (P + c) := by
+      rw [abs_le]; constructor <;> linarith only [q0'.1, q0'.2, k, s0]
+    have ff := fma_fin fh fm' fw (b2.trans (by linarith only [hS, hb, h200]))
+    refine ⟨ff, ?_⟩
+    rw [fma_val ff]
+    have r := rn (val h * val m + val w)
+    have := abs_sub_le (Model.roundAt fmt (val h * val m + val w)) (val h * val m + val w) (P + c)
+    linarith only [this, r, q0, b2, hη, p0, c0]
+  | false =>
+    unfold maF
+    rw [ite_eq_right (by decide)]
+    have q1 : |val h * val m| ≤ 65 / 64 * (P + c) := by
+      rw [abs_le]
+      constructor <;> linarith only [a1.1, a1.2, a2.1, a2.2, ea, e, k, p0, c0]
+    have fm2 := mul_fin fh fm' (q1.trans (by linarith only [hS, hb, h200]))
+    have r1 := rn (val h * val m)
+    rw [← mul_val fm2] at r1
+    have r1' := abs_le.1 r1
+    have q2 : |val (h * m) + val w - (P + c)| ≤ (ε + 33 / 2 ^ 58) * (P + c) := by
+      rw [abs_le]
+      constructor <;> linarith only [r1'.1, r1'.2, q1, q0'.1, q0'.2, hη, p0, c0]
+    have q3 : |val (h * m) + val w| ≤ 33 / 32 * (P + c) := by
+      have := abs_le.1 q2
+      rw [abs_le]; constructor <;> linarith only [this.1, this.2, k, s0]
+    have ff := add_fin fm2 fw (q3.trans (by linarith only [hS, hb, h200]))
+    refine ⟨ff, ?_⟩
+    rw [add_val ff]
+    have r := rn (val (h * m) + val w)
+    have := abs_sub_le (Model.roundAt fmt (val (h * m) + val w)) (val (h * m) + val w) (P + c)
+    linarith only [this, r, q2, q3, hη, p0, c0]
 
 /-- One step. -/
 theorem step_err (fm : Bool) {h t w : Binary64} {H c ε : ℝ} (fh : Fin64 h) (ft : Fin64 t)
@@ -56,53 +105,12 @@ theorem step_err (fm : Bool) {h t w : Binary64} {H c ε : ℝ} (fh : Fin64 h) (f
     Fin64 (maF fm h t w) ∧
       |val (maF fm h t w) - (H * val t + c)| ≤ (ε + 17 / 2 ^ 56) * (H * val t + c) := by
   have c0 : 0 < c := lt_of_lt_of_le (by positivity) hc
-  have hη := η_le_c hc
   have p0 := mul_nonneg H0 t0
   have e1 : |val h * val t - H * val t| ≤ ε * (H * val t) := by
     rw [← sub_mul, abs_mul, abs_of_nonneg t0, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right eh t0
   have k1 : 1 / 2 ^ 53 * c ≤ ε * c := mul_le_mul_of_nonneg_right hε c0.le
-  have k2 : ε * (H * val t) ≤ 1 / 64 * (H * val t) := mul_le_mul_of_nonneg_right hε1 p0
-  have k3 : ε * c ≤ 1 / 64 * c := mul_le_mul_of_nonneg_right hε1 c0.le
-  have a1 := abs_le.1 e1
-  have a2 := abs_le.1 ew
-  have hb := big
-  rw [show (2 : ℝ) ^ 202 = 4 * 2 ^ 200 by norm_num] at hb
-  have hη0 : 0 ≤ η := by unfold η; positivity
-  cases fm with
-  | true =>
-    unfold maF
-    rw [ite_eq_left rfl]
-    obtain ⟨b1, b2⟩ := sum_bd p0 c0 k1 k2 k3 a1 a2
-    have ff := fma_fin fh ft fw (b2.trans (by linarith only [hS, hb, p0, c0]))
-    refine ⟨ff, ?_⟩
-    rw [fma_val ff]
-    have r := rn (val h * val t + val w)
-    have := abs_sub_le (Model.roundAt fmt (val h * val t + val w)) (val h * val t + val w)
-      (H * val t + c)
-    linarith only [this, r, b1, b2, hη, p0, c0]
-  | false =>
-    unfold maF
-    rw [ite_eq_right (by decide)]
-    have q1 : |val h * val t| ≤ 65 / 64 * (H * val t) := by
-      rw [abs_le]; constructor <;> linarith only [a1.1, a1.2, k2, p0]
-    have fm := mul_fin fh ft (q1.trans (by linarith only [hS, hb, p0, c0]))
-    have r1 := rn (val h * val t)
-    rw [← mul_val fm] at r1
-    have r1' := abs_le.1 r1
-    have q2 : |val (h * t) + val w - (H * val t + c)| ≤ (ε + 33 / 2 ^ 58) * (H * val t + c) := by
-      rw [abs_le]
-      constructor <;> linarith only [r1'.1, r1'.2, q1, a1.1, a1.2, a2.1, a2.2, k1, hη, p0, c0]
-    have q3 : |val (h * t) + val w| ≤ 33 / 32 * (H * val t + c) := by
-      have := abs_le.1 q2
-      rw [abs_le]; constructor <;> linarith only [this.1, this.2, k2, k3, p0, c0]
-    have ff := add_fin fm fw (q3.trans (by linarith only [hS, hb, p0, c0]))
-    refine ⟨ff, ?_⟩
-    rw [add_val ff]
-    have r := rn (val (h * t) + val w)
-    have := abs_sub_le (Model.roundAt fmt (val (h * t) + val w)) (val (h * t) + val w)
-      (H * val t + c)
-    linarith only [this, r, q2, q3, hη, p0, c0]
+  exact step_core fm fh ft fw p0 hc hε1 (by linarith only [e1, ew, k1]) hS
 
 /-- The check of the coefficients from the `j`-th on. -/
 def wordsOK (ν : ℕ) : ℕ → List ℕ → Bool

@@ -17,18 +17,21 @@ import Mathri.F32.Grid
 
 namespace Mathri.Special.BesselI.F32
 
+set_option exponentiation.threshold 2000
+
+open Mathri.IR (Mode)
 open Mathri.F64 Mathri.Special.F64.LogRow Mathri.Special.F64.TayRow FloatLib.Floats
 
 /-- Each of the `N` rows is checked. -/
 def RowsOK (T : List (BitVec 64)) (base δ N : ℕ) (F : ℝ → ℝ) : Prop :=
   T.length = 512 ∧ ∀ j < N, ∃ a t q E, ∃ C : RowC, cellOK T base δ j a t q E C = true ∧ Tay F ((a : ℝ) / 2 ^ t) C
 
-theorem RowsOK.row {T : List (BitVec 64)} {base δ N : ℕ} {F : ℝ → ℝ} (h : RowsOK T base δ N F) (hN : N ≤ 64) {j : ℕ}
+theorem RowsOK.rowM (m : Mode) {T : List (BitVec 64)} {base δ N : ℕ} {F : ℝ → ℝ} (h : RowsOK T base δ N F) (hN : N ≤ 64) {j : ℕ}
     (hj : j < N) {r : BitVec 32} (hr : r.toNat = 8 * j) {x : Binary64} (fx : Fin64 x)
     (h0 : wordAbs ((base + j) * 2 ^ 49) ≤ val x + δ) (h1 : val x + δ ≤ wordAbs ((base + j + 1) * 2 ^ 49)) (fma : Bool) :
-    Rl (rowV fma T r x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
+    Rl (rowVM m fma T r x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
   obtain ⟨a, t, q, E, C, hc, hF⟩ := h.2 j hj
-  obtain ⟨f, e, b⟩ := cell_spec h.1 (hj.trans_le hN) hc hF hr fx h0 h1 fma
+  obtain ⟨f, e, b⟩ := cell_specM m h.1 (hj.trans_le hN) hc hF hr fx h0 h1 fma
   exact ⟨⟨f, e⟩, b⟩
 
 private theorem w1 : wordAbs (8184 * 2 ^ 49) = 1 := by unfold wordAbs; norm_num
@@ -59,13 +62,13 @@ private theorem bits_lt' {y : Binary64} (fy : Fin64 y) (hy : 0 < val y) {c : ℕ
   · linarith only [h2 e, h]
 
 /-- **The rows of `K`**, for `1/2 ≤ x < 32`. -/
-theorem rowK {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8176 0 48 F) {x : Binary64} (fx : Fin64 x)
+theorem rowKM (m : Mode) {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8176 0 48 F) {x : Binary64} (fx : Fin64 x)
     (h0 : 1 / 2 ≤ val x) (h1 : val x < 32) (fma : Bool) :
-    Rl (rowV fma T (rowIx 8176 x) x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
+    Rl (rowVM m fma T (rowIx 8176 x) x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
   have hp : 0 < val x := by linarith only [h0]
   obtain ⟨j, hj, hr, b0, b1⟩ := rowIx_spec (base := 8176) (N := 48) (by norm_num) (by norm_num) fx hp
     (bits_ge fx hp (by norm_num) (by rw [wh]; exact h0)) (bits_lt' fx hp (by norm_num) (by rw [show (8176 + 48) = 8224 from rfl, w32]; exact h1))
-  exact h.row (by norm_num) hj hr fx (by rw [Nat.cast_zero, add_zero]; exact b0) (by rw [Nat.cast_zero, add_zero]; exact b1) fma
+  exact h.rowM m (by norm_num) hj hr fx (by rw [Nat.cast_zero, add_zero]; exact b0) (by rw [Nat.cast_zero, add_zero]; exact b1) fma
 
 /-- `1 + x` is exact for a binary32 `x` between `2^-28` and `2^23`. -/
 private theorem one_add_grid {a : ℝ} (hg : F32.OnGrid a) (h0 : 1 / 2 ^ 28 ≤ a) (h1 : a < 32) : OnGrid (1 + a) := by
@@ -103,27 +106,32 @@ private theorem one_add_grid {a : ℝ} (hg : F32.OnGrid a) (h0 : 1 / 2 ^ 28 ≤ 
     exact_mod_cast this
 
 /-- **The rows of `I`**, for a binary32 `0 ≤ x < 31`, by the top bits of `1 + x`. -/
-theorem rowI {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8184 1 40 F) {o x : Binary64} (fo : Fin64 o) (vo : val o = 1)
+theorem rowIM (m : Mode) {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8184 1 40 F) {o x : Binary64} (fo : Fin64 o) (vo : val o = 1)
     (fx : Fin64 x) (hg : F32.OnGrid (val x)) (h0 : 0 ≤ val x) (h1 : val x < 31) (fma : Bool) :
-    Rl (rowV fma T (rowIx 8184 (o + x)) x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
-  obtain ⟨fy, vy⟩ := add_ok fo fx (by rw [vo, abs_of_nonneg (by linarith only [h0])]; norm_num; linarith only [h1])
+    Rl (rowVM m fma T (rowIx 8184 (add64M m o x)) x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
+  obtain ⟨fy, vy⟩ := addM_spec m fo fx (by
+    rw [vo, abs_of_nonneg (by linarith only [h0])]
+    refine le_trans (by linarith only [h1] : 1 + val x ≤ 2 ^ (5 : ℤ)) (zpow_le_zpow_right₀ (by norm_num) (by norm_num)))
   rw [vo] at vy
-  have y1 : 1 ≤ val (o + x) := by rw [vy]; exact rn_ge onGrid_one (by linarith only [h0])
-  have hp : 0 < val (o + x) := by linarith only [y1]
-  have key : val (o + x) < 32 ∧ ∀ j < 40, wordAbs ((8184 + j) * 2 ^ 49) ≤ val (o + x) →
-      val (o + x) ≤ wordAbs ((8184 + j + 1) * 2 ^ 49) → (rowIx 8184 (o + x)).toNat = 8 * j →
+  have y1 : 1 ≤ val (add64M m o x) := by rw [vy]; exact (roundAtM_between m (z := 1 + val x) onGrid_one (onGrid_int 32 (by norm_num))
+    (by linarith only [h0]) (by push_cast; linarith only [h1])).1
+  have hp : 0 < val (add64M m o x) := by linarith only [y1]
+  have key : val (add64M m o x) < 32 ∧ ∀ j < 40, wordAbs ((8184 + j) * 2 ^ 49) ≤ val (add64M m o x) →
+      val (add64M m o x) ≤ wordAbs ((8184 + j + 1) * 2 ^ 49) → (rowIx 8184 (add64M m o x)).toNat = 8 * j →
       wordAbs ((8184 + j) * 2 ^ 49) ≤ val x + (1 : ℕ) ∧ val x + (1 : ℕ) ≤ wordAbs ((8184 + j + 1) * 2 ^ 49) := by
     by_cases hx : 1 / 2 ^ 28 ≤ val x
-    · rw [roundAt_of_onGrid (one_add_grid hg hx (by linarith only [h1]))] at vy
+    · rw [roundAtM_of_onGrid m (one_add_grid hg hx (by linarith only [h1]))] at vy
       rw [vy, Nat.cast_one, add_comm (val x) 1]
       exact ⟨by linarith only [h1], fun j _ a b _ => ⟨a, b⟩⟩
     · have hx' := (not_le.1 hx).le
-      have y2 : val (o + x) ≤ 1 + 1 / 2 ^ 27 := by
+      have y2 : val (add64M m o x) ≤ 1 + 1 / 2 ^ 27 := by
         rw [vy]
-        have := rn_err (1 + val x)
-        rw [abs_of_nonneg (by linarith only [h0] : 0 ≤ 1 + val x)] at this
+        have := roundAtM_err m (1 + val x)
+        have hu : u = 1 / 2 ^ 53 := u_val
+        have he : 2 * η ≤ 1 / 2 ^ 200 := by norm_num [η]
+        rw [hu, abs_of_nonneg (by linarith only [h0] : 0 ≤ 1 + val x)] at this
         have := (abs_le.1 this).2
-        norm_num at this hx' ⊢; linarith only [this, hx']
+        norm_num at this hx' he ⊢; linarith only [this, hx', he]
       refine ⟨by norm_num at y2 ⊢; linarith only [y2], fun j hj a _ hr => ?_⟩
       have hj0 : j = 0 := by
         by_contra hc
@@ -142,6 +150,28 @@ theorem rowI {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8184 1 40 F)
     (bits_ge fy hp (by norm_num) (by rw [w1]; exact y1))
     (bits_lt' fy hp (by norm_num) (by rw [show (8184 + 40) = 8224 from rfl, w32]; exact key.1))
   obtain ⟨c0, c1⟩ := key.2 j hj b0 b1 hr
-  exact h.row (by norm_num) hj hr fx c0 c1 fma
+  exact h.rowM m (by norm_num) hj hr fx c0 c1 fma
+
+/-! ## In round-to-nearest -/
+
+theorem RowsOK.row {T : List (BitVec 64)} {base δ N : ℕ} {F : ℝ → ℝ} (h : RowsOK T base δ N F) (hN : N ≤ 64) {j : ℕ}
+    (hj : j < N) {r : BitVec 32} (hr : r.toNat = 8 * j) {x : Binary64} (fx : Fin64 x)
+    (h0 : wordAbs ((base + j) * 2 ^ 49) ≤ val x + δ) (h1 : val x + δ ≤ wordAbs ((base + j + 1) * 2 ^ 49)) (fma : Bool) :
+    Rl (rowV fma T r x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
+  rw [← rowVM_nearest]
+  exact h.rowM .nearest hN hj hr fx h0 h1 fma
+
+theorem rowK {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8176 0 48 F) {x : Binary64} (fx : Fin64 x)
+    (h0 : 1 / 2 ≤ val x) (h1 : val x < 32) (fma : Bool) :
+    Rl (rowV fma T (rowIx 8176 x) x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
+  rw [← rowVM_nearest]
+  exact rowKM .nearest h fx h0 h1 fma
+
+/-- **The rows of `I`** in round-to-nearest. -/
+theorem rowI {T : List (BitVec 64)} {F : ℝ → ℝ} (h : RowsOK T 8184 1 40 F) {o x : Binary64} (fo : Fin64 o) (vo : val o = 1)
+    (fx : Fin64 x) (hg : F32.OnGrid (val x)) (h0 : 0 ≤ val x) (h1 : val x < 31) (fma : Bool) :
+    Rl (rowV fma T (rowIx 8184 (o + x)) x) (F (val x)) (1 / 2 ^ 27) ∧ 1 / 2 ^ 31 ≤ F (val x) ∧ F (val x) ≤ 2 ^ 16 := by
+  rw [← rowVM_nearest]
+  exact rowIM .nearest h fo vo fx hg h0 h1 fma
 
 end Mathri.Special.BesselI.F32

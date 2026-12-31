@@ -16,6 +16,7 @@ public import Mathri.Special.BesselK.F32.Data
 public import Mathri.Special.BesselI.F32.Row
 public import Mathri.Exp.F64.AnyMode.Sum
 public import Mathri.Exp2.F64.AnyMode.Data
+public import Mathri.F64.Mode
 
 @[expose] public section
 
@@ -55,6 +56,16 @@ def ker (fma : Bool) (n : ℕ) (a : Binary64) (ux : BitVec 32) : Binary64 :=
   if ux.toNat < (0x42000000#32).toNat then rowV fma (tb n) (rowIx 8176 a) a
   else farP fma (fw n) (d64 wOne / a) / ExecFloat.Binary.sqrt a
 
+/-- `ker` in the mode `m`. -/
+def kerM (m : Mode) (fma : Bool) (n : ℕ) (a : Binary64) (ux : BitVec 32) : Binary64 :=
+  if ux.toNat < (0x42000000#32).toNat then rowVM m fma (tb n) (rowIx 8176 a) a
+  else div64M m (farPM m fma (fw n) (div64M m (d64 wOne) a)) (sqrt64M m a)
+
+theorem kerM_nearest (fma : Bool) (n : ℕ) (a : Binary64) (ux : BitVec 32) : kerM .nearest fma n a ux = ker fma n a ux := by
+  unfold kerM ker
+  simp only [rowVM_nearest, farPM_nearest]
+  rfl
+
 /-- `ker`, on `[a, ux, …]`. -/
 def kerIR (fma : Bool) (n : ℕ) {Γ : List Ty} : Exp (.f64 :: .u32 :: Γ) .f64 :=
   .ite (.ult (v# 1) (.word 0x42000000#32))
@@ -63,11 +74,14 @@ def kerIR (fma : Bool) (n : ℕ) {Γ : List Ty} : Exp (.f64 :: .u32 :: Γ) .f64 
     (.note (.rem "x >= 32: a polynomial in t = 1/x, over sqrt(x)") <|
      .div64 (.let_ "t" (.div64 (.f64 wOne) (v# 0)) (farPIR fma (fw n))) (.sqrt64 (v# 0)))
 
+theorem kerIR_evalM (m : Mode) (fma : Bool) (n : ℕ) {Γ : List Ty} (a : Binary64) (ux : BitVec 32) (ρ : Env Γ) :
+    (kerIR fma n).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ux ρ)) = kerM m fma n a ux := by
+  unfold kerIR kerM
+  simp only [Exp.evalM, Env.get, rowIxIR_evalM, rowIR_evalM, farPIR_evalM, decide_eq_true_eq]
+
 theorem kerIR_eval (fma : Bool) (n : ℕ) {Γ : List Ty} (a : Binary64) (ux : BitVec 32) (ρ : Env Γ) :
-    (kerIR fma n).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ux ρ)) = ker fma n a ux := by
-  unfold kerIR ker
-  simp only [Exp.evalM, Env.get, rowIxIR_eval, rowIR_eval, farPIR_eval, decide_eq_true_eq]
-  rfl
+    (kerIR fma n).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons a (.cons ux ρ)) = ker fma n a ux :=
+  (kerIR_evalM _ _ _ _ _ _).trans (kerM_nearest _ _ _ _)
 
 /-- The value on finite `x > 0`, `sc` for the scaled function. -/
 noncomputable def valF (fma sc : Bool) (n : ℕ) (a : Binary64) (ux : BitVec 32) : Binary64 :=

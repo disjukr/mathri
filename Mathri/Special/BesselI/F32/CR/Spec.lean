@@ -30,16 +30,16 @@ set_option exponentiation.threshold 2000
 
 section
 
-variable {fm odd : Bool} {T : BitVec 32} {w : ℕ} {ws : List ℕ} {S : List (BitVec 32 × ℕ)}
+variable {q fm odd : Bool} {T : BitVec 32} {w : ℕ} {ws : List ℕ} {S : List (BitVec 32 × ℕ)}
   {X : List (ℕ × ℕ)}
 
 /-- What `bes_cell` gives, and the size of the function from the threshold on. -/
-structure CellOK (fm odd : Bool) (T : BitVec 32) (w : ℕ) (ws : List ℕ) (S : List (BitVec 32 × ℕ))
+structure CellOK (q fm odd : Bool) (T : BitVec 32) (w : ℕ) (ws : List ℕ) (S : List (BitVec 32 × ℕ))
     (X : List (ℕ × ℕ)) : Prop where
   hT : 2 ^ 23 < T.toNat ∧ T.toNat < 0x7f800000
   cell : ∀ x : Binary32, F32.Fin32 x → F32.val x ≠ 0 →
     ExecFloat.Binary.toNatBits x % 2 ^ 31 < T.toNat →
-    CellOf (besG odd.toNat (F32.val x)) (zOf X (wordOf x) (besK fm odd w ws S x))
+    CellOf (besG odd.toNat (F32.val x)) (zOf X (wordOf x) (besK q fm odd w ws S x))
   big : ∀ x : Binary32, F32.Fin32 x → T.toNat ≤ ExecFloat.Binary.toNatBits x % 2 ^ 31 →
     2 ^ 128 ≤ |besG odd.toNat (F32.val x)|
   small : ∀ x : Binary32, F32.Fin32 x → ExecFloat.Binary.toNatBits x % 2 ^ 31 < T.toNat →
@@ -48,9 +48,9 @@ structure CellOK (fm odd : Bool) (T : BitVec 32) (w : ℕ) (ws : List ℕ) (S : 
 theorem cellOK {S1 S2 : List (BitVec 32 × ℕ)} {C1 C : List (ℕ × ℕ)} {c : ℕ × ℕ}
     (ok : BesCROK odd.toNat T w ws S1 S2 C1 C c) {K : Sech.Ker} (hK : K.lo = 0x39800000#32)
     {near : List (ℕ × ℕ)} (okX : RecipOK odd K X near) {hi : ℝ} (hhi : hi = wordAbs32 T.toNat)
-    (hax : BesCell (besG odd.toNat) hi near) : CellOK fm odd T w ws (S1 ++ S2) X where
+    (hax : BesCell (besG odd.toNat) hi near) : CellOK q fm odd T w ws (S1 ++ S2) X where
   hT := ok.all.hT
-  cell := fun _ hx h0 h => bes_cell fm odd ok hK okX hhi hax hx h0 h
+  cell := fun _ hx h0 h => bes_cell q fm odd ok hK okX hhi hax hx h0 h
   big := fun x hx h => by
     rw [abs_besG]
     refine ok.all.big ?_
@@ -76,13 +76,13 @@ private theorem one_word : F32.Fin32 (fw 0x3f800000#32) ∧ F32.val (fw 0x3f8000
   push_cast at v1; exact ⟨f1, v1⟩
 
 /-- **The finite inputs of the correctly rounded programs.** -/
-theorem besCRF_fin (ok : CellOK fm odd T w ws S X) (hz : zOf X (0#32) (f64w 0x3ff0000000001000) =
+theorem besCRF_fin (ok : CellOK q fm odd T w ws S X) (hz : zOf X (0#32) (f64w 0x3ff0000000001000) =
       f64w 0x3ff0000000001000) (hz' : zOf X (0x80000000#32) (f64w 0x3ff0000000001000) =
       f64w 0x3ff0000000001000) {x : Binary32} (hx : F32.Fin32 x) :
-    (|besG odd.toNat (F32.val x)| < 2 ^ 128 → F32.Fin32 (besCRF fm odd T w ws S X x) ∧
-      F32.val (besCRF fm odd T w ws S X x) =
+    (|besG odd.toNat (F32.val x)| < 2 ^ 128 → F32.Fin32 (besCRF q fm odd T w ws S X x) ∧
+      F32.val (besCRF q fm odd T w ws S X x) =
         Model.roundAt F32.fmt (besG odd.toNat (F32.val x))) ∧
-    (2 ^ 128 ≤ |besG odd.toNat (F32.val x)| → besCRF fm odd T w ws S X x = infF odd (wordOf x)) := by
+    (2 ^ 128 ≤ |besG odd.toNat (F32.val x)| → besCRF q fm odd T w ws S X x = infF odd (wordOf x)) := by
   unfold besCRF
   rw [F32.ax_toNat]
   by_cases h1 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < T.toNat
@@ -100,7 +100,7 @@ theorem besCRF_fin (ok : CellOK fm odd T w ws S X) (hz : zOf X (0#32) (f64w 0x3f
         rw [h0] at this; exact this.symm
       | false =>
         rw [ite_eq_right (by simp), h0, Bool.toNat_false, besG_zero0]
-        have hk : besK fm false w ws S x = f64w 0x3ff0000000001000 := by
+        have hk : besK q fm false w ws S x = f64w 0x3ff0000000001000 := by
           unfold besK; rw [hax, ite_eq_left (by decide), ite_eq_right (by decide)]
         have hx2 : wordOf x = 0#32 ∨ wordOf x = 0x80000000#32 := by
           have := F32.bits32_lt x
@@ -109,7 +109,7 @@ theorem besCRF_fin (ok : CellOK fm odd T w ws S X) (hz : zOf X (0#32) (f64w 0x3f
           · left; unfold F32.wordOf; rw [h]
           · right; unfold F32.wordOf; rw [h]
         have e : rndM .nearest (f64w 0x3ff0000000001000) = fw 0x3f800000#32 := by decide +kernel
-        have hz2 : zOf X (wordOf x) (besK fm false w ws S x) = f64w 0x3ff0000000001000 := by
+        have hz2 : zOf X (wordOf x) (besK q fm false w ws S x) = f64w 0x3ff0000000001000 := by
           rw [hk]; rcases hx2 with h | h <;> rw [h] <;> assumption
         rw [hz2, e]
         obtain ⟨f1, v1⟩ := one_word
@@ -125,7 +125,7 @@ theorem besCRF_fin (ok : CellOK fm odd T w ws S X) (hz : zOf X (0#32) (f64w 0x3f
 /-- Past the finite numbers the programs agree with those of `_p0`. -/
 theorem besCRF_ends (hT : T.toNat < 0x7f800000) {x : Binary32}
     (h : 0x7f800000 ≤ ExecFloat.Binary.toNatBits x % 2 ^ 31) :
-    besCRF fm odd T w ws S X x = besF fm odd T w ws S x := by
+    besCRF q fm odd T w ws S X x = besF q fm odd T w ws S x := by
   have e0 : (0x7f800000#32).toNat = 0x7f800000 := rfl
   unfold besCRF besF
   rw [F32.ax_toNat, e0]
@@ -149,10 +149,10 @@ theorem infF_sign {x : Binary32} (hx : F32.Fin32 x) :
     have h2 := mul_nonneg (by linarith only [h1] : 0 ≤ F32.val x / 2) hF
     exact absurd (h2.trans h) (by norm_num)
 
-theorem i0CR_spec (ok : CellOK fm false T w ws S X) (hz : zOf X (0#32) (f64w 0x3ff0000000001000) =
+theorem i0CR_spec (ok : CellOK q fm false T w ws S X) (hz : zOf X (0#32) (f64w 0x3ff0000000001000) =
       f64w 0x3ff0000000001000) (hz' : zOf X (0x80000000#32) (f64w 0x3ff0000000001000) =
-      f64w 0x3ff0000000001000) : I0Spec32CR (besCRF fm false T w ws S X) := by
-  obtain ⟨e1, e2, e3⟩ := besF_ends fm false ok.hT.2 w ws S
+      f64w 0x3ff0000000001000) : I0Spec32CR (besCRF q fm false T w ws S X) := by
+  obtain ⟨e1, e2, e3⟩ := besF_ends q fm false ok.hT.2 w ws S
   have hp : ∀ v, |besG 0 v| = besG 0 v := fun v => abs_of_pos (by
     rw [besG, pow_zero, one_mul]; exact serF_pos 0 (sq_nonneg _))
   refine ⟨fun x hx h => ?_, fun x hx h => ?_, fun x hx => ?_, ?_, ?_⟩
@@ -164,10 +164,10 @@ theorem i0CR_spec (ok : CellOK fm false T w ws S X) (hz : zOf X (0#32) (f64w 0x3
   · rw [besCRF_ends ok.hT.2 (by decide)]; exact e1
   · rw [besCRF_ends ok.hT.2 (by decide)]; exact e2
 
-theorem i1CR_spec (ok : CellOK fm true T w ws S X) (hz : zOf X (0#32) (f64w 0x3ff0000000001000) =
+theorem i1CR_spec (ok : CellOK q fm true T w ws S X) (hz : zOf X (0#32) (f64w 0x3ff0000000001000) =
       f64w 0x3ff0000000001000) (hz' : zOf X (0x80000000#32) (f64w 0x3ff0000000001000) =
-      f64w 0x3ff0000000001000) : I1Spec32CR (besCRF fm true T w ws S X) := by
-  obtain ⟨e1, e2, e3⟩ := besF_ends fm true ok.hT.2 w ws S
+      f64w 0x3ff0000000001000) : I1Spec32CR (besCRF q fm true T w ws S X) := by
+  obtain ⟨e1, e2, e3⟩ := besF_ends q fm true ok.hT.2 w ws S
   refine ⟨fun x hx h => ?_, fun x hx h => ?_, fun x hx h => ?_, fun x hx => ?_, ?_, ?_,
     fun x hx h0 => ?_⟩
   · rw [i1R_besG] at h ⊢
@@ -189,11 +189,11 @@ theorem i1CR_spec (ok : CellOK fm true T w ws S X) (hz : zOf X (0#32) (f64w 0x3f
 
 /-- Past the finite numbers. -/
 theorem besInF_ends (hT : T.toNat < 0x7f800000) :
-    besInF fm odd T w ws S X inf32 = (inf32, inf32, ()) ∧
-      besInF fm odd T w ws S X ninf32 =
+    besInF q fm odd T w ws S X inf32 = (inf32, inf32, ()) ∧
+      besInF q fm odd T w ws S X ninf32 =
         (if odd then ninf32 else inf32, if odd then ninf32 else inf32, ()) ∧
       ∀ x : Binary32, ExecFloat.Binary.isNaN x = true →
-        besInF fm odd T w ws S X x = (fw 0x7fc00000#32, fw 0x7fc00000#32, ()) := by
+        besInF q fm odd T w ws S X x = (fw 0x7fc00000#32, fw 0x7fc00000#32, ()) := by
   have e0 : (0x7f800000#32).toNat = 0x7f800000 := rfl
   refine ⟨?_, ?_, fun x hx => ?_⟩
   · have h1 : wordOf inf32 = 0x7f800000#32 := by decide
@@ -228,9 +228,9 @@ theorem besG_ge {x : Binary32} (h0 : F32.val x ≠ 0) :
     exact lt_mul_of_one_lt_right h1 (by linarith only [h, this])
 
 /-- **The finite inputs of the interval programs**, `x ≠ 0`. -/
-theorem besInF_fin (ok : CellOK fm odd T w ws S X) {x : Binary32} (hx : F32.Fin32 x)
+theorem besInF_fin (ok : CellOK q fm odd T w ws S X) {x : Binary32} (hx : F32.Fin32 x)
     (h0 : F32.val x ≠ 0) :
-    EnclX (besInF fm odd T w ws S X x).1 (besInF fm odd T w ws S X x).2.1
+    EnclX (besInF q fm odd T w ws S X x).1 (besInF q fm odd T w ws S X x).2.1
       (besG odd.toNat (F32.val x)) := by
   have hF := serF_pos odd.toNat (sq_nonneg (F32.val x / 2))
   have hpos : (odd = true ∧ ¬ (wordOf x).toNat < (0x80000000#32).toNat) ∧
@@ -317,9 +317,9 @@ theorem besInF_fin (ok : CellOK fm odd T w ws S X) {x : Binary32} (hx : F32.Fin3
       rw [abs_of_pos hp] at hb
       exact enclX_max (h3.trans hb)
 
-theorem i0In_spec (ok : CellOK fm false T w ws S X) :
-    I0Spec32In (fun x => ((besInF fm false T w ws S X x).1, (besInF fm false T w ws S X x).2.1)) := by
-  obtain ⟨e1, e2, e3⟩ := besInF_ends (fm := fm) (odd := false) (w := w) (ws := ws) (S := S) (X := X) ok.hT.2
+theorem i0In_spec (ok : CellOK q fm false T w ws S X) :
+    I0Spec32In (fun x => ((besInF q fm false T w ws S X x).1, (besInF q fm false T w ws S X x).2.1)) := by
+  obtain ⟨e1, e2, e3⟩ := besInF_ends (q := q) (fm := fm) (odd := false) (w := w) (ws := ws) (S := S) (X := X) ok.hT.2
   refine ⟨fun x hx => ?_, ?_, ?_, fun x hx => ?_⟩
   · rw [i0R_besG]
     by_cases h0 : F32.val x = 0
@@ -336,11 +336,11 @@ theorem i0In_spec (ok : CellOK fm false T w ws S X) :
   · dsimp only; rw [e2]; rfl
   · dsimp only; rw [e3 x hx]; exact ⟨F32.nan32_isNaN, F32.nan32_isNaN⟩
 
-theorem i1In_spec (ok : CellOK fm true T w ws S X) :
-    I1Spec32In (fun x => ((besInF fm true T w ws S X x).1, (besInF fm true T w ws S X x).2.1)) := by
-  obtain ⟨e1, e2, e3⟩ := besInF_ends (fm := fm) (odd := true) (w := w) (ws := ws) (S := S) (X := X) ok.hT.2
+theorem i1In_spec (ok : CellOK q fm true T w ws S X) :
+    I1Spec32In (fun x => ((besInF q fm true T w ws S X x).1, (besInF q fm true T w ws S X x).2.1)) := by
+  obtain ⟨e1, e2, e3⟩ := besInF_ends (q := q) (fm := fm) (odd := true) (w := w) (ws := ws) (S := S) (X := X) ok.hT.2
   have hz : ∀ x : Binary32, F32.Fin32 x → F32.val x = 0 →
-      besInF fm true T w ws S X x = (x, x, ()) := fun x hx h0 => by
+      besInF q fm true T w ws S X x = (x, x, ()) := fun x hx h0 => by
     have hw := F32.word_zero hx h0
     unfold besInF
     rw [F32.ax_toNat, hw, ite_eq_left (by have := ok.hT.1; omega), ite_eq_left (ax_eq.2 hw),

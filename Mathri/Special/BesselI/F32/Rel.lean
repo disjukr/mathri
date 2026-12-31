@@ -1,24 +1,31 @@
 /-
 Relative errors of binary64 values of positive reals, for the binary32 programs of the modified Bessel functions:
 `Rl x X e` says that `x` is finite and within `e·X` of `X`. A product, a quotient, a square root and a sum of positive
-terms add at most `2^-38` to the errors of their operands (`Rl.mul`, `Rl.div`, `Rl.sqrt`, `Rl.add`); within `2^-26` the
-rounding to binary32 is within an ulp (`Rl.rnd`).
+terms add at most `2^-38` to the errors of their operands, in every rounding mode (`Rl.mulM`, `Rl.divM`, `Rl.sqrtM`,
+`Rl.addM`; `Rl.mul` … in round-to-nearest); within `2^-26` the rounding to binary32 is within an ulp (`Rl.rnd`, and
+`Rl.rndW` for the rounding on the words).
 -/
 module
 
 public import Mathri.Pow.Spec
 public import Mathri.F64.Cvt
+public import Mathri.F64.Mode
+public import Mathri.F32.RndW
+import Mathri.F64.ModeDiv
+import Mathri.F64.ModeSqrt
 import Mathri.F64.Exact
 import Mathri.F64.Sqrt
 import Mathri.F64.Err
 import Mathri.F64.EFT
 import Mathri.Special.F32.RndClose26
+import Mathri.Special.F32.AnyRnd
 
 @[expose] public section
 
 namespace Mathri.Special.BesselI.F32
 
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+open Mathri.IR (Mode)
 
 set_option exponentiation.threshold 2000
 
@@ -40,8 +47,8 @@ private theorem tiny {Z : ℝ} (h : 1 / 2 ^ 900 ≤ Z) : η ≤ 1 / 2 ^ 60 * Z :
   linarith only [this, h]
 
 /-- One rounding of `z` near `Z`. -/
-private theorem step {r z Z d : ℝ} (hr : |r - z| ≤ u * |z| + η) (hz : |z - Z| ≤ d * Z) (hd : d ≤ 1)
-    (h0 : 1 / 2 ^ 900 ≤ Z) : |r - Z| ≤ (d + 1 / 2 ^ 51) * Z := by
+private theorem step {r z Z d : ℝ} (hr : |r - z| ≤ 2 * u * |z| + 2 * η) (hz : |z - Z| ≤ d * Z) (hd : d ≤ 1)
+    (h0 : 1 / 2 ^ 900 ≤ Z) : |r - Z| ≤ (d + 1 / 2 ^ 50) * Z := by
   have hZ : 0 < Z := lt_of_lt_of_le (by positivity) h0
   have h1 := tiny h0
   have h2 : |z| ≤ 2 * Z := by
@@ -54,9 +61,9 @@ private theorem step {r z Z d : ℝ} (hr : |r - z| ≤ u * |z| + η) (hz : |z - 
   have t := abs_sub_le r z Z
   linarith only [hr, hz, h1, h2, t, hZ]
 
-theorem Rl.mul (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ 1 / 2 ^ 20)
+theorem Rl.mulM (m : Mode) (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ 1 / 2 ^ 20)
     (hX : 0 < X) (hY : 0 < Y) (h0 : 1 / 2 ^ 900 ≤ X * Y) (h1 : X * Y ≤ 2 ^ 900) :
-    Rl (x * y) (X * Y) (e + f + 1 / 2 ^ 38) := by
+    Rl (mul64M m x y) (X * Y) (e + f + 1 / 2 ^ 38) := by
   have hz : |val x * val y - X * Y| ≤ (e + f + 1 / 2 ^ 40) * (X * Y) := by
     have e1 : val x * val y - X * Y = (val x - X) * (val y - Y) + (X * (val y - Y) + (val x - X) * Y) := by ring
     rw [e1]
@@ -77,12 +84,10 @@ theorem Rl.mul (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (
     have h3 := mul_le_mul_of_nonneg_right hd hP.le
     rw [show (2 : ℝ) ^ 901 = 2 * 2 ^ 900 by rw [pow_succ]; ring]
     linarith only [h1, h2, h3]
-  have fm := mul_fin hx.1 hy.1 hb
+  obtain ⟨fm, hr⟩ := mulM_err m hx.1 hy.1 hb
   refine ⟨fm, ?_⟩
-  have hr := roundAt_err (val x * val y)
-  rw [← mul_val fm] at hr
   refine (step hr hz hd h0).trans (mul_le_mul_of_nonneg_right ?_ hP.le)
-  have : (1 : ℝ) / 2 ^ 40 + 1 / 2 ^ 51 ≤ 1 / 2 ^ 38 := by norm_num
+  have : (1 : ℝ) / 2 ^ 40 + 1 / 2 ^ 50 ≤ 1 / 2 ^ 38 := by norm_num
   linarith only [this]
 
 theorem Rl.pos (hx : Rl x X e) (he : e ≤ 1 / 2 ^ 20) (hX : 0 < X) : X / 2 ≤ val x ∧ val x ≤ 2 * X := by
@@ -92,9 +97,9 @@ theorem Rl.pos (hx : Rl x X e) (he : e ≤ 1 / 2 ^ 20) (hX : 0 < X) : X / 2 ≤ 
   have := mul_le_mul_of_nonneg_right h hX.le
   constructor <;> linarith only [a, b, this, ‹e * X ≤ 1 / 2 ^ 20 * X›]
 
-theorem Rl.div (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ 1 / 2 ^ 20)
+theorem Rl.divM (m : Mode) (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ 1 / 2 ^ 20)
     (hX : 0 < X) (hY : 0 < Y) (h0 : 1 / 2 ^ 900 ≤ X / Y) (h1 : X / Y ≤ 2 ^ 900) :
-    Rl (x / y) (X / Y) (e + f + 1 / 2 ^ 38) := by
+    Rl (div64M m x y) (X / Y) (e + f + 1 / 2 ^ 38) := by
   obtain ⟨p1, -⟩ := hy.pos hf hY
   have hy0 : 0 < val y := by linarith only [p1, hY]
   have hP : 0 < X / Y := by positivity
@@ -127,25 +132,24 @@ theorem Rl.div (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (
     have h3 := mul_le_mul_of_nonneg_right hd hP.le
     rw [show (2 : ℝ) ^ 901 = 2 * 2 ^ 900 by rw [pow_succ]; ring]
     linarith only [h1, h2, h3]
-  have fm := div_fin hx.1 hy.1 hy0.ne' hb
+  obtain ⟨fm, hr⟩ := divM_err m hx.1 hy.1 hy0.ne' hb
   refine ⟨fm, ?_⟩
-  have hr := roundAt_err (val x / val y)
-  rw [← div_val hy.1 fm] at hr
   refine (step hr hz hd h0).trans (mul_le_mul_of_nonneg_right ?_ hP.le)
-  have : (3 : ℝ) / 2 ^ 40 + 1 / 2 ^ 51 ≤ 1 / 2 ^ 38 := by norm_num
+  have : (3 : ℝ) / 2 ^ 40 + 1 / 2 ^ 50 ≤ 1 / 2 ^ 38 := by norm_num
   linarith only [this]
 
-theorem Rl.sqrt (fx : Fin64 x) (h : 1 ≤ val x) : Rl (ExecFloat.Binary.sqrt x) (√(val x)) (1 / 2 ^ 38) := by
-  refine ⟨sqrt_fin fx (by linarith only [h]), ?_⟩
-  have h1 := sqrt_err fx (by linarith only [h])
+theorem Rl.sqrtM (m : Mode) (fx : Fin64 x) (h : 1 ≤ val x) :
+    Rl (sqrt64M m x) (√(val x)) (1 / 2 ^ 38) := by
+  obtain ⟨f, h1⟩ := sqrtM_err m fx (by linarith only [h])
+  refine ⟨f, ?_⟩
   have h2 : 1 ≤ √(val x) := Real.one_le_sqrt.2 h
   have h3 := tiny (Z := √(val x)) (le_trans (by norm_num) h2)
-  rw [u_val] at h1
+  rw [u_val, abs_of_nonneg (by linarith only [h2] : 0 ≤ √(val x))] at h1
   linarith only [h1, h2, h3]
 
-theorem Rl.add (hx : Rl x X e) (hy : Rl y Y f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ e)
+theorem Rl.addM (m : Mode) (hx : Rl x X e) (hy : Rl y Y f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ e)
     (hX : 0 < X) (hY : 0 < Y) (h0 : 1 / 2 ^ 900 ≤ X + Y) (h1 : X + Y ≤ 2 ^ 900) :
-    Rl (x + y) (X + Y) (e + 1 / 2 ^ 38) := by
+    Rl (add64M m x y) (X + Y) (e + 1 / 2 ^ 38) := by
   have hP : 0 < X + Y := by positivity
   have hz : |val x + val y - (X + Y)| ≤ e * (X + Y) := by
     rw [show val x + val y - (X + Y) = (val x - X) + (val y - Y) by ring]
@@ -160,13 +164,31 @@ theorem Rl.add (hx : Rl x X e) (hy : Rl y Y f) (he : e ≤ 1 / 2 ^ 20) (hf : f �
     have h3 := mul_le_mul_of_nonneg_right hd hP.le
     rw [show (2 : ℝ) ^ 901 = 2 * 2 ^ 900 by rw [pow_succ]; ring]
     linarith only [h1, h2, h3]
-  have fm := add_fin hx.1 hy.1 hb
+  obtain ⟨fm, hr⟩ := addM_err m hx.1 hy.1 hb
   refine ⟨fm, ?_⟩
-  have hr := roundAt_err (val x + val y)
-  rw [← add_val fm] at hr
   refine (step hr hz hd h0).trans (mul_le_mul_of_nonneg_right ?_ hP.le)
-  have : (1 : ℝ) / 2 ^ 51 ≤ 1 / 2 ^ 38 := by norm_num
+  have : (1 : ℝ) / 2 ^ 50 ≤ 1 / 2 ^ 38 := by norm_num
   linarith only [this]
+
+/-! ### In round-to-nearest -/
+
+theorem Rl.mul (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ 1 / 2 ^ 20)
+    (hX : 0 < X) (hY : 0 < Y) (h0 : 1 / 2 ^ 900 ≤ X * Y) (h1 : X * Y ≤ 2 ^ 900) :
+    Rl (x * y) (X * Y) (e + f + 1 / 2 ^ 38) :=
+  hx.mulM .nearest hy he0 hf0 he hf hX hY h0 h1
+
+theorem Rl.div (hx : Rl x X e) (hy : Rl y Y f) (he0 : 0 ≤ e) (hf0 : 0 ≤ f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ 1 / 2 ^ 20)
+    (hX : 0 < X) (hY : 0 < Y) (h0 : 1 / 2 ^ 900 ≤ X / Y) (h1 : X / Y ≤ 2 ^ 900) :
+    Rl (x / y) (X / Y) (e + f + 1 / 2 ^ 38) :=
+  hx.divM .nearest hy he0 hf0 he hf hX hY h0 h1
+
+theorem Rl.sqrt (fx : Fin64 x) (h : 1 ≤ val x) : Rl (ExecFloat.Binary.sqrt x) (√(val x)) (1 / 2 ^ 38) :=
+  Rl.sqrtM .nearest fx h
+
+theorem Rl.add (hx : Rl x X e) (hy : Rl y Y f) (he : e ≤ 1 / 2 ^ 20) (hf : f ≤ e)
+    (hX : 0 < X) (hY : 0 < Y) (h0 : 1 / 2 ^ 900 ≤ X + Y) (h1 : X + Y ≤ 2 ^ 900) :
+    Rl (x + y) (X + Y) (e + 1 / 2 ^ 38) :=
+  hx.addM .nearest hy he hf hX hY h0 h1
 
 /-- **The last rounding.** -/
 theorem Rl.rnd (hx : Rl x X e) (hX : 0 ≤ X) (he : e ≤ 1 / 2 ^ 26) : Pow.Close32 (rndF x) X 0 := by
@@ -175,5 +197,14 @@ theorem Rl.rnd (hx : Rl x X e) (hX : 0 ≤ X) (he : e ≤ 1 / 2 ^ 26) : Pow.Clos
   have := mul_le_mul_of_nonneg_right he hX
   have h2 : (0 : ℝ) ≤ 1 / 2 ^ 152 := by positivity
   linarith only [this, h2]
+
+/-- The last rounding on the words, in any mode, below the largest finite binary32. -/
+theorem Rl.rndW (hx : Rl x X e) (he : e ≤ 1 / 2 ^ 26) (h : |val x| ≤ 16777215 * 2 ^ (104 : ℤ))
+    (hX : 0 ≤ X) : Pow.Close32 (F32.rndWF x) X 0 := by
+  left
+  rw [zpow_zero, one_mul]
+  refine Mathri.Special.F32.rndW_faithful_max hx.1 h (hx.2.trans ?_)
+  rw [abs_of_nonneg hX]
+  exact mul_le_mul_of_nonneg_right (he.trans (by norm_num)) hX
 
 end Mathri.Special.BesselI.F32

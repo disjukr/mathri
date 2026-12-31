@@ -1,7 +1,7 @@
 /-
 The binary64 value of the binary32 `k0`, `k1`, `k2`, `k0e` and `k1e` (`valF`) is within `2^-26` relatively of `K_n(x)` or
 `e^x·K_n(x)` at every finite `x > 0`, but for the plain functions from 128 on, where it is 0 and `K_n(x)` below `2^-152`
-(`val_spec`).
+(`val_spec`); so is the same in every rounding mode around a logarithm of the mode (`valM`, `val_specM`).
 -/
 module
 
@@ -17,6 +17,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 namespace Mathri.Special.BesselK.F32
 
+open Mathri.IR (Mode)
 open Mathri.F64 Mathri.Special.BesselI Mathri.Special.BesselI.F32 FloatLib.Floats
 open Mathri.Exp2.F64.AnyMode.Data (T512 tab512OK)
 
@@ -41,26 +42,26 @@ private theorem small_ok' {n : ℕ} (hn : n ≤ 2) : smOK n Data.wG (aw n) (bw n
   · exact Cert.small1
   · exact Cert.small2
 
-/-- **The kernel of `e^x·K_n(x)` from `1/2` on.** -/
-theorem ker_spec (fma : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ≤ val a) (h1 : val a ≤ 2 ^ 128)
+/-- **The kernel of `e^x·K_n(x)` from `1/2` on**, in any mode. -/
+theorem ker_specM (m : Mode) (fma : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ≤ val a) (h1 : val a ≤ 2 ^ 128)
     {ux : BitVec 32} (hx1 : ux.toNat < (0x42000000#32).toNat → val a < 32)
     (hx2 : ¬ ux.toNat < (0x42000000#32).toNat → 32 ≤ val a) :
-    Rl (ker fma n a ux) (lapK n 0 (val a)) (1 / 2 ^ 27 + 1 / 2 ^ 35) ∧ 1 / 2 ^ 131 ≤ lapK n 0 (val a) ∧
+    Rl (kerM m fma n a ux) (lapK n 0 (val a)) (1 / 2 ^ 27 + 1 / 2 ^ 35) ∧ 1 / 2 ^ 131 ≤ lapK n 0 (val a) ∧
       lapK n 0 (val a) ≤ 2 ^ 16 := by
-  unfold ker
+  unfold kerM
   by_cases c : ux.toNat < (0x42000000#32).toNat
   · rw [ite_eq_left c]
-    obtain ⟨hy, y0, y1⟩ := rowK (rows_ok hn) fa h0 (hx1 c) fma
+    obtain ⟨hy, y0, y1⟩ := rowKM m (rows_ok hn) fa h0 (hx1 c) fma
     exact ⟨hy.mono (le_trans (by positivity) y0) (by norm_num), le_trans (by norm_num) y0, y1⟩
   · rw [ite_eq_right c]
     have ha : 31 ≤ val a := by linarith only [hx2 c]
     have a0 : 0 < val a := by linarith only [ha]
     have r0 : √(val a) ≠ 0 := (Real.sqrt_pos.2 a0).ne'
     obtain ⟨E, hE⟩ := far_ok hn
-    obtain ⟨t1, t2⟩ := inv_ok fa ha h1
-    obtain ⟨p1, p2, p3⟩ := farOK_spec hE fma kK_ok (by norm_num) (by positivity)
+    obtain ⟨t1, t2⟩ := inv_okM m fa ha h1
+    obtain ⟨p1, p2, p3⟩ := farOK_specM m hE fma kK_ok (by norm_num) (by positivity)
       (one_div_le_one_div_of_le (by norm_num) ha) t1 t2 (serK ha hn)
-    obtain ⟨d1, d2, d3⟩ := far_div fa ha h1 p1 p2 p3
+    obtain ⟨d1, d2, d3⟩ := far_divM m fa ha h1 p1 p2 p3
     rw [mul_div_cancel_left₀ _ r0] at d1 d2 d3
     exact ⟨d1.mono (le_trans (by positivity) d2) (by norm_num), d2, d3.trans (by norm_num)⟩
 
@@ -76,22 +77,33 @@ private theorem exp128 : 1 / 2 ^ 192 ≤ Real.exp (-128) ∧ Real.exp (-128) ≤
   · exact one_div_le_one_div_of_le (Real.exp_pos _) (le_trans (le_of_eq (by norm_num)) (a1.trans (by norm_num)))
   · exact one_div_le_one_div_of_le (by positivity) (le_trans (by norm_num) (a2.trans (le_of_eq (by norm_num))))
 
-/-- **The value.** -/
-theorem val_spec (fma sc : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ^ 149 ≤ val a)
+/-- `valF` in the mode `m`, around the logarithm `l` of `a`. -/
+noncomputable def valM (m : Mode) (fma sc : Bool) (n : ℕ) (l a : Binary64) (ux : BitVec 32) : Binary64 :=
+  if ux.toNat < (0x3f000000#32).toNat then
+    let v := smVM m fma n Data.wG (aw n) (bw n) l a
+    if sc then mul64M m v (Mathri.Exp.expE T512 m a) else v
+  else if sc then kerM m fma n a ux
+  else if ux.toNat < (0x43000000#32).toNat then mul64M m (kerM m fma n a ux) (Mathri.Exp.expE T512 m (-a))
+  else d64 0
+
+/-- **The value**, in any mode. -/
+theorem val_specM (m : Mode) (fma sc : Bool) {n : ℕ} (hn : n ≤ 2) {a l : Binary64}
+    (hl : 1 / 2 ^ 150 ≤ val a → val a ≤ 1 / 2 → Fin64 l ∧ |val l - Real.log (val a)| ≤ 1 / 2 ^ 32 * |Real.log (val a)|)
+    (fa : Fin64 a) (h0 : 1 / 2 ^ 149 ≤ val a)
     (h1 : val a ≤ 2 ^ 128) {ux : BitVec 32}
     (hx1 : ux.toNat < (0x42000000#32).toNat → val a < 32) (hx2 : ¬ ux.toNat < (0x42000000#32).toNat → 32 ≤ val a)
     (hh1 : ux.toNat < (0x3f000000#32).toNat → val a < 1 / 2) (hh2 : ¬ ux.toNat < (0x3f000000#32).toNat → 1 / 2 ≤ val a)
     (he1 : ux.toNat < (0x43000000#32).toNat → val a < 128) (he2 : ¬ ux.toNat < (0x43000000#32).toNat → 128 ≤ val a) :
     0 ≤ (if sc then keR n else kR n) (val a) ∧
-      (Rl (valF fma sc n a ux) ((if sc then keR n else kR n) (val a)) (1 / 2 ^ 26) ∨
-      (valF fma sc n a ux = d64 0 ∧ (if sc then keR n else kR n) (val a) ≤ 1 / 2 ^ 152)) := by
+      (Rl (valM m fma sc n l a ux) ((if sc then keR n else kR n) (val a)) (1 / 2 ^ 26) ∨
+      (valM m fma sc n l a ux = d64 0 ∧ (if sc then keR n else kR n) (val a) ≤ 1 / 2 ^ 152)) := by
   have a0 : 0 < val a := lt_of_lt_of_le (by positivity) h0
-  unfold valF
+  unfold valM
   by_cases c : ux.toNat < (0x3f000000#32).toNat
   · rw [ite_eq_left c]
     have h2 := (hh1 c).le
     have h0' : 1 / 2 ^ 150 ≤ val a := le_trans (by norm_num) h0
-    have hv := sm_spec (small_ok' hn) Const.G_ok hn fma fa h0' h2
+    have hv := sm_specM m (small_ok' hn) Const.G_ok hn fma fa h0' h2 (hl h0' h2).1 (hl h0' h2).2
     obtain ⟨k0, k1⟩ := sm_size (small_ok' hn) Const.G_ok hn h0' h2
     cases sc with
     | false =>
@@ -100,18 +112,18 @@ theorem val_spec (fma sc : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : F
     | true =>
       simp only [ite_true]
       have kp : 0 < kR n (val a) := by linarith only [k0]
-      obtain ⟨fe, ee, -⟩ := Mathri.Exp.expE_spec tab512OK .nearest fa (by rw [abs_of_pos a0]; linarith only [h2])
+      obtain ⟨fe, ee, -⟩ := Mathri.Exp.expE_spec tab512OK m fa (by rw [abs_of_pos a0]; linarith only [h2])
       have e0 : 1 ≤ Real.exp (val a) := Real.one_le_exp a0.le
       have e1 : Real.exp (val a) ≤ 3 :=
         (Real.exp_le_exp.2 (h2.trans (by norm_num : (1 : ℝ) / 2 ≤ 1))).trans (Real.exp_one_lt_d9.le.trans (by norm_num))
-      have m := hv.mul (show Rl _ _ (5 / 2 ^ 54) from ⟨fe, ee⟩) (by positivity) (by positivity) (by norm_num) (by norm_num) kp
+      have q := hv.mulM m (show Rl _ _ (5 / 2 ^ 54) from ⟨fe, ee⟩) (by positivity) (by positivity) (by norm_num) (by norm_num) kp
         (Real.exp_pos _) (le_trans (by norm_num) (mul_le_mul k0 e0 (by norm_num) kp.le))
         ((mul_le_mul k1 e1 (Real.exp_pos _).le (by positivity)).trans (by norm_num))
-      rw [mul_comm (kR n (val a))] at m
+      rw [mul_comm (kR n (val a))] at q
       have kp2 : 0 ≤ keR n (val a) := mul_nonneg (Real.exp_pos _).le kp.le
-      exact ⟨kp2, .inl (m.mono kp2 (by norm_num))⟩
+      exact ⟨kp2, .inl (q.mono kp2 (by norm_num))⟩
   · rw [ite_eq_right c]
-    obtain ⟨k, k0, k1⟩ := ker_spec fma hn fa (hh2 c) h1 hx1 hx2
+    obtain ⟨k, k0, k1⟩ := ker_specM m fma hn fa (hh2 c) h1 hx1 hx2
     have kp : 0 < lapK n 0 (val a) := lt_of_lt_of_le (by positivity) k0
     cases sc with
     | true =>
@@ -126,21 +138,48 @@ theorem val_spec (fma sc : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : F
       · left
         rw [ite_eq_left d]
         have h9 := he1 d
-        obtain ⟨fe, ee, -⟩ := Mathri.Exp.expE_spec tab512OK .nearest (neg_fin fa)
+        obtain ⟨fe, ee, -⟩ := Mathri.Exp.expE_spec tab512OK m (neg_fin fa)
           (by rw [val_neg fa, abs_neg, abs_of_pos a0]; linarith only [h9])
         rw [val_neg fa] at ee
         have e0 : 1 / 2 ^ 192 ≤ Real.exp (-val a) := exp128.1.trans (Real.exp_le_exp.2 (by linarith only [h9]))
         have e1 : Real.exp (-val a) ≤ 1 := Real.exp_le_one_iff.2 (by linarith only [a0])
-        have m := k.mul (show Rl _ _ (5 / 2 ^ 54) from ⟨fe, ee⟩) (by positivity) (by positivity) (by norm_num) (by norm_num) kp
+        have q := k.mulM m (show Rl _ _ (5 / 2 ^ 54) from ⟨fe, ee⟩) (by positivity) (by positivity) (by norm_num) (by norm_num) kp
           (Real.exp_pos _) (le_trans (by norm_num) (mul_le_mul k0 e0 (by positivity) kp.le))
           ((mul_le_mul k1 e1 (Real.exp_pos _).le (by positivity)).trans (by norm_num))
-        rw [mul_comm (lapK n 0 (val a))] at m
-        exact m.mono (mul_nonneg (Real.exp_pos _).le kp.le) (by norm_num)
+        rw [mul_comm (lapK n 0 (val a))] at q
+        exact q.mono (mul_nonneg (Real.exp_pos _).le kp.le) (by norm_num)
       · right
         rw [ite_eq_right d]
         refine ⟨rfl, ?_⟩
         have e1 : Real.exp (-val a) ≤ 1 / 2 ^ 160 := (Real.exp_le_exp.2 (by linarith only [he2 d])).trans exp128.2
         have l := (lapK_le hn (by linarith only [he2 d] : 1 / 8 ≤ val a)).2
         exact (mul_le_mul e1 l kp.le (by positivity)).trans (by norm_num)
+
+/-- **The kernel** in round-to-nearest. -/
+theorem ker_spec (fma : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ≤ val a) (h1 : val a ≤ 2 ^ 128)
+    {ux : BitVec 32} (hx1 : ux.toNat < (0x42000000#32).toNat → val a < 32)
+    (hx2 : ¬ ux.toNat < (0x42000000#32).toNat → 32 ≤ val a) :
+    Rl (ker fma n a ux) (lapK n 0 (val a)) (1 / 2 ^ 27 + 1 / 2 ^ 35) ∧ 1 / 2 ^ 131 ≤ lapK n 0 (val a) ∧
+      lapK n 0 (val a) ≤ 2 ^ 16 := by
+  rw [← kerM_nearest]
+  exact ker_specM .nearest fma hn fa h0 h1 hx1 hx2
+
+theorem valM_nearest (fma sc : Bool) (n : ℕ) (a : Binary64) (ux : BitVec 32) :
+    valM .nearest fma sc n (lg fma a) a ux = valF fma sc n a ux := by
+  unfold valM valF
+  simp only [smVM_nearest, kerM_nearest]
+  rfl
+
+/-- **The value** in round-to-nearest. -/
+theorem val_spec (fma sc : Bool) {n : ℕ} (hn : n ≤ 2) {a : Binary64} (fa : Fin64 a) (h0 : 1 / 2 ^ 149 ≤ val a)
+    (h1 : val a ≤ 2 ^ 128) {ux : BitVec 32}
+    (hx1 : ux.toNat < (0x42000000#32).toNat → val a < 32) (hx2 : ¬ ux.toNat < (0x42000000#32).toNat → 32 ≤ val a)
+    (hh1 : ux.toNat < (0x3f000000#32).toNat → val a < 1 / 2) (hh2 : ¬ ux.toNat < (0x3f000000#32).toNat → 1 / 2 ≤ val a)
+    (he1 : ux.toNat < (0x43000000#32).toNat → val a < 128) (he2 : ¬ ux.toNat < (0x43000000#32).toNat → 128 ≤ val a) :
+    0 ≤ (if sc then keR n else kR n) (val a) ∧
+      (Rl (valF fma sc n a ux) ((if sc then keR n else kR n) (val a)) (1 / 2 ^ 26) ∨
+      (valF fma sc n a ux = d64 0 ∧ (if sc then keR n else kR n) (val a) ≤ 1 / 2 ^ 152)) := by
+  rw [← valM_nearest]
+  exact val_specM .nearest fma sc hn (fun h h' => lg_spec fma fa h h') fa h0 h1 hx1 hx2 hh1 hh2 he1 he2
 
 end Mathri.Special.BesselK.F32

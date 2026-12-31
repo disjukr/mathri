@@ -10,6 +10,9 @@ public import Mathri.Special.BesselI.F32.Rel
 public import Mathri.Special.BesselI.Asy
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathri.F64.Mode
+import Mathri.F64.ModeDiv
+import Mathri.F64.ModeSqrt
 import Mathri.F64.Exact
 import Mathri.F64.EFT
 import Mathri.F64.Err
@@ -34,13 +37,23 @@ def farPIR (fma : Bool) (W : List ℕ) {Γ : List Ty} : Exp (.f64 :: Γ) .f64 :=
   .let_ "t4" (.mul64 (v# 0) (v# 0)) <|
   estIR fma pw3IR 3 (W.map fun w => .f64 w)
 
-theorem farPIR_eval (fma : Bool) (W : List ℕ) {Γ : List Ty} (t : Binary64) (ρ : Env Γ) :
-    (farPIR fma W).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons t ρ) = farP fma W t := by
+/-- `farP` in the mode `m`. -/
+def farPM (m : Mode) (fma : Bool) (W : List ℕ) (t : Binary64) : Binary64 := est m fma (pw3M m t) 3 (fls W)
+
+theorem farPM_nearest (fma : Bool) (W : List ℕ) (t : Binary64) : farPM .nearest fma W t = farP fma W t := by
+  unfold farPM farP; rw [pw3M_nearest]
+
+theorem farPIR_evalM (m : Mode) (fma : Bool) (W : List ℕ) {Γ : List Ty} (t : Binary64) (ρ : Env Γ) :
+    (farPIR fma W).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons t ρ) = farPM m fma W t := by
   simp only [farPIR, Exp.evalM, Env.get, estIR_evalM, List.map_map]
-  unfold farP fls
+  unfold farPM fls
   congr 1
   funext j
   rcases j with _ | _ | j <;> rfl
+
+theorem farPIR_eval (fma : Bool) (W : List ℕ) {Γ : List Ty} (t : Binary64) (ρ : Env Γ) :
+    (farPIR fma W).evalM .nearest (fun w => ExecFloat.Binary.ofNatBits w) (.cons t ρ) = farP fma W t :=
+  (farPIR_evalM _ _ _ _ _).trans (farPM_nearest _ _ _)
 
 /-! ## The check -/
 
@@ -95,10 +108,10 @@ private theorem far_total {p V κ k g m e v : ℝ} (h1 : |v - p| ≤ 1 / 2 ^ 43)
   refine ⟨?_, ?_, ?_⟩ <;> linarith only [h1, h7, b1, b2, t, p0, p1]
 
 /-- What it gives. -/
-theorem farOK_spec {W : List ℕ} {m kz E : ℕ} {g : List ℚ} (h : farOK W m kz g E = true) (fma : Bool) {κ : ℝ}
+theorem farOK_specM (md : Mode) {W : List ℕ} {m kz E : ℕ} {g : List ℚ} (h : farOK W m kz g E = true) (fma : Bool) {κ : ℝ}
     (hκ : |κ - kz / 2 ^ 60| ≤ 1 / 2 ^ 58) (hm : m ≤ 3) {t : ℝ} (t0 : 0 < t) (t1 : t ≤ 1 / 31) {x : Binary64}
     (hx : Rl x t (1 / 2 ^ 38)) (hx2 : |val x - t| ≤ 1 / 2 ^ 52) {V : ℝ}
-    (hV : |m * V - κ * pv g t| ≤ 1 / 2 ^ 32) : Rl (farP fma W x) V (1 / 2 ^ 28) ∧ 1 / 8 ≤ V ∧ V ≤ 9 := by
+    (hV : |m * V - κ * pv g t| ≤ 1 / 2 ^ 32) : Rl (farPM md fma W x) V (1 / 2 ^ 28) ∧ 1 / 8 ≤ V ∧ V ≤ 9 := by
   simp only [farOK, force_eq, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hl, hW⟩, hg⟩, hP⟩, h0⟩, m1⟩, k0⟩, hS⟩, hE⟩ := h
   obtain ⟨w1, w2, w3⟩ := wordsOK_spec hW
@@ -115,9 +128,10 @@ theorem farOK_spec {W : List ℕ} {m kz E : ℕ} {g : List ℚ} (h : farOK W m k
     rw [w3]
     have : (l1 P : ℝ) ≤ 2 ^ 123 := by exact_mod_cast hP
     exact this.trans (by norm_num)
-  obtain ⟨fe, e⟩ := est_spec .nearest fma ht1 3 (by norm_num) (pw3_ok hx.1 hx1 ht1 hx2) (fls W) w1 (by simp [fls, hl])
+  obtain ⟨fe, e⟩ := est_spec md fma ht1 3 (by norm_num)
+    (pw3M_ok md hx.1 hx1 ht1 (hx2.trans (le_add_of_nonneg_right (by positivity)))) (fls W) w1 (by simp [fls, hl])
     (hA.trans (by norm_num))
-  have k1 : |val (farP fma W x) - pvF (fls W) t| ≤ 1 / 2 ^ 43 := by
+  have k1 : |val (farPM md fma W x) - pvF (fls W) t| ≤ 1 / 2 ^ 43 := by
     refine e.trans ?_
     have : (4 : ℝ) ^ 3 * (1 / 2 ^ 998) ≤ 1 / 2 ^ 46 := by norm_num
     push_cast; linarith only [hA, this]
@@ -262,25 +276,28 @@ theorem one_spec : Fin64 (d64 wOne) ∧ val (d64 wOne) = 1 := by
   exact_mod_cast this
 
 /-- `1/a` for `a ≥ 31`. -/
-theorem inv_ok {a : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a ≤ 2 ^ 128) :
-    Rl (d64 wOne / a) (1 / val a) (1 / 2 ^ 38) ∧ |val (d64 wOne / a) - 1 / val a| ≤ 1 / 2 ^ 52 := by
+theorem inv_okM (m : Mode) {a : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a ≤ 2 ^ 128) :
+    Rl (div64M m (d64 wOne) a) (1 / val a) (1 / 2 ^ 38) ∧
+      |val (div64M m (d64 wOne) a) - 1 / val a| ≤ 1 / 2 ^ 52 := by
   obtain ⟨fo, vo⟩ := one_spec
   have a0 : 0 < val a := by linarith only [h]
   have hi : 1 / val a ≤ 1 / 31 := one_div_le_one_div_of_le (by norm_num) h
   have lo : 1 / 2 ^ 128 ≤ 1 / val a := one_div_le_one_div_of_le a0 h1
-  obtain ⟨f, v⟩ := div_ok fo fa a0.ne' (by rw [vo, abs_of_pos (by positivity)]; exact hi.trans (by norm_num))
-  have e := rn_err (1 / val a)
-  rw [vo] at v
-  rw [← v, abs_of_pos (by positivity : 0 < 1 / val a)] at e
+  obtain ⟨f, e⟩ := divM_err m fo fa a0.ne' (by rw [vo, abs_of_pos (by positivity)]; exact hi.trans (by norm_num))
+  have hu : u = 1 / 2 ^ 53 := u_val
+  have he : 2 * η ≤ 1 / 2 ^ 200 := by norm_num [η]
+  rw [vo, hu, abs_of_pos (by positivity : 0 < 1 / val a)] at e
+  change Fin64 (div64M m (d64 wOne) a) at f
+  change |val (div64M m (d64 wOne) a) - 1 / val a| ≤ _ at e
   generalize 1 / val a = i at *
   refine ⟨⟨f, ?_⟩, ?_⟩
-  · norm_num at e lo ⊢; linarith only [e, lo]
-  · norm_num at e hi ⊢; linarith only [e, hi]
+  · norm_num at e lo he ⊢; linarith only [e, lo, he]
+  · norm_num at e hi he ⊢; linarith only [e, hi, he]
 
 /-- `v/√a` for `a ≥ 31`. -/
-theorem far_div {a y : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a ≤ 2 ^ 128) {V : ℝ}
+theorem far_divM (m : Mode) {a y : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a ≤ 2 ^ 128) {V : ℝ}
     (hy : Rl y V (1 / 2 ^ 28)) (v0 : 1 / 8 ≤ V) (v1 : V ≤ 9) :
-    Rl (y / ExecFloat.Binary.sqrt a) (V / √(val a)) (1 / 2 ^ 28 + 1 / 2 ^ 37) ∧ 1 / 2 ^ 131 ≤ V / √(val a) ∧
+    Rl (div64M m y (sqrt64M m a)) (V / √(val a)) (1 / 2 ^ 28 + 1 / 2 ^ 37) ∧ 1 / 2 ^ 131 ≤ V / √(val a) ∧
       V / √(val a) ≤ 9 := by
   have s1 : 1 ≤ √(val a) := Real.one_le_sqrt.2 (by linarith only [h])
   have s2 : √(val a) ≤ 2 ^ 128 := by
@@ -290,8 +307,28 @@ theorem far_div {a y : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a �
     rw [le_div_iff₀ (by linarith only [s1])]; norm_num at s2 ⊢; linarith only [s2, v0]
   have hi : V / √(val a) ≤ 9 := (div_le_self (by linarith only [v0]) s1).trans v1
   refine ⟨?_, lo, hi⟩
-  refine (hy.div (Rl.sqrt fa (by linarith only [h])) (by positivity) (by positivity) (by norm_num) (by norm_num)
+  refine (hy.divM m (Rl.sqrtM m fa (by linarith only [h])) (by positivity) (by positivity) (by norm_num) (by norm_num)
     (by linarith only [v0]) (by linarith only [s1]) (le_trans (by norm_num) lo) (hi.trans (by norm_num))).mono
     (by linarith only [lo, (by positivity : (0 : ℝ) < 1 / 2 ^ 131)]) (by norm_num)
+
+/-! ## In round-to-nearest -/
+
+/-- What `farOK` gives in round-to-nearest. -/
+theorem farOK_spec {W : List ℕ} {m kz E : ℕ} {g : List ℚ} (h : farOK W m kz g E = true) (fma : Bool) {κ : ℝ}
+    (hκ : |κ - kz / 2 ^ 60| ≤ 1 / 2 ^ 58) (hm : m ≤ 3) {t : ℝ} (t0 : 0 < t) (t1 : t ≤ 1 / 31) {x : Binary64}
+    (hx : Rl x t (1 / 2 ^ 38)) (hx2 : |val x - t| ≤ 1 / 2 ^ 52) {V : ℝ}
+    (hV : |m * V - κ * pv g t| ≤ 1 / 2 ^ 32) : Rl (farP fma W x) V (1 / 2 ^ 28) ∧ 1 / 8 ≤ V ∧ V ≤ 9 := by
+  rw [← farPM_nearest]
+  exact farOK_specM .nearest h fma hκ hm t0 t1 hx hx2 hV
+
+theorem inv_ok {a : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a ≤ 2 ^ 128) :
+    Rl (d64 wOne / a) (1 / val a) (1 / 2 ^ 38) ∧ |val (d64 wOne / a) - 1 / val a| ≤ 1 / 2 ^ 52 :=
+  inv_okM .nearest fa h h1
+
+theorem far_div {a y : Binary64} (fa : Fin64 a) (h : 31 ≤ val a) (h1 : val a ≤ 2 ^ 128) {V : ℝ}
+    (hy : Rl y V (1 / 2 ^ 28)) (v0 : 1 / 8 ≤ V) (v1 : V ≤ 9) :
+    Rl (y / ExecFloat.Binary.sqrt a) (V / √(val a)) (1 / 2 ^ 28 + 1 / 2 ^ 37) ∧ 1 / 2 ^ 131 ≤ V / √(val a) ∧
+      V / √(val a) ≤ 9 :=
+  far_divM .nearest fa h h1 hy v0 v1
 
 end Mathri.Special.BesselI.F32

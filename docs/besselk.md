@@ -176,6 +176,14 @@ The scaled functions multiply the first by `e^x`, the plain ones the other two b
 below `2^-152` and give `+0` at once. `K₂` has rows of its own; `K₂ = K₀ + (2/x)·K₁` would be as accurate but takes two rows. One
 rounding to binary32 ends each program.
 
+#### Outside round-to-nearest
+
+`mathri_k0f_p0`, `mathri_k1f_p0`, `mathri_k2f_p0`, `mathri_k0ef_p0` and `mathri_k1ef_p0` run their `_p0_any` programs
+there, without a change of the rounding mode (`Mathri/Special/BesselK/F32/P0/Any.lean`): the same scheme in binary64 in
+the caller's mode, around the `log` of that mode, and the rounding to binary32 on the words of the binary64, to nearest
+in every mode. `k1f`, `k2f`, `k0ef` and `k1ef` give `+∞` where the binary64 reaches the largest finite binary32. They are
+within an ulp in all modes, with no axiom (`any_spec`).
+
 ### binary64
 
 `Mathri/Special/BesselK/F64/Fn.lean`, on pairs of binary64, with the same three forms:

@@ -22,15 +22,15 @@ open Mathri.F64 Mathri.Special.BesselI.F32 FloatLib.Floats
 set_option exponentiation.threshold 2000
 set_option maxRecDepth 2000
 
-private theorem wh : F32.wordAbs32 (0x3f000000#32).toNat = 1 / 2 := by
+theorem wh : F32.wordAbs32 (0x3f000000#32).toNat = 1 / 2 := by
   rw [show (0x3f000000#32).toNat = 0x3f000000 from rfl]; unfold F32.wordAbs32; norm_num
-private theorem w32 : F32.wordAbs32 (0x42000000#32).toNat = 32 := by
+theorem w32 : F32.wordAbs32 (0x42000000#32).toNat = 32 := by
   rw [show (0x42000000#32).toNat = 0x42000000 from rfl]; unfold F32.wordAbs32; norm_num
-private theorem w128 : F32.wordAbs32 (0x43000000#32).toNat = 128 := by
+theorem w128 : F32.wordAbs32 (0x43000000#32).toNat = 128 := by
   rw [show (0x43000000#32).toNat = 0x43000000 from rfl]; unfold F32.wordAbs32; norm_num
 
 /-- The word of a finite `x > 0`. -/
-private theorem pos_word {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) :
+theorem pos_word {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) :
     let ux := BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)
     (ux - 1#32).toNat < (0x7f7fffff#32).toNat ∧
       ∀ c : ℕ, 2 ^ 23 ≤ c → (ux.toNat < c → F32.val x < F32.wordAbs32 c) ∧ (¬ ux.toNat < c → F32.wordAbs32 c ≤ F32.val x) := by
@@ -53,7 +53,7 @@ private theorem pos_word {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) 
     · exact (h.2.1 e.symm).ge
     · exact (h.2.2 e).le
 
-private theorem least {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) : 1 / 2 ^ 149 ≤ F32.val x := by
+theorem least {x : Binary32} (hx : F32.Fin32 x) (hp : 0 < F32.val x) : 1 / 2 ^ 149 ≤ F32.val x := by
   obtain ⟨m, e, hv, -, he⟩ := F32.onGrid_val hx
   have e0 : (0 : ℝ) < 2 ^ e := by positivity
   have hm : 0 < (m : ℝ) := by
@@ -93,14 +93,14 @@ theorem kF_near (fma sc : Bool) {n : ℕ} (hn : n ≤ 2) {x : Binary32} (hx : F3
     have := mul_nonneg (by positivity : (0 : ℝ) ≤ 1 / 2 ^ 26) h0
     linarith only [this, ht]
 
-theorem kF_ends (fma sc : Bool) (n : ℕ) : Ends32 (kF fma sc n) := by
-  have go : ∀ x : Binary32, ¬ ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) - 1#32).toNat < (0x7f7fffff#32).toNat →
-      kF fma sc n x = ExecFloat.Binary.ofNatBits (coldK (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))).toNat := by
-    intro x h; unfold kF; dsimp only; rw [ite_eq_right h]
+/-- The ends of any function that gives `coldK` outside the finite `x > 0`. -/
+theorem cold_ends {f : Binary32 → Binary32}
+    (go : ∀ x : Binary32, ¬ ((BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)) - 1#32).toNat < (0x7f7fffff#32).toNat →
+      f x = ExecFloat.Binary.ofNatBits (coldK (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))).toNat) : Ends32 f := by
   have e1 : (1#32).toNat = 1 := rfl
   have e2 : (0x7f7fffff#32).toNat = 0x7f7fffff := rfl
   have nan : ∀ x : Binary32, (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32).toNat ≠ 0 →
-      0x7f800000 < ExecFloat.Binary.toNatBits x → ExecFloat.Binary.isNaN (kF fma sc n x) = true := by
+      0x7f800000 < ExecFloat.Binary.toNatBits x → ExecFloat.Binary.isNaN (f x) = true := by
     intro x h0 h
     have hw := F32.bits32_lt x
     have hU : (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x)).toNat = ExecFloat.Binary.toNatBits x := by
@@ -132,6 +132,9 @@ theorem kF_ends (fma sc : Bool) (n : ℕ) : Ends32 (kF fma sc n) := by
     refine nan x (fun e => ?_) (by omega)
     rw [F32.word_abs_toNat _ hw] at e
     exact h0.ne (s4 e)
+
+theorem kF_ends (fma sc : Bool) (n : ℕ) : Ends32 (kF fma sc n) :=
+  cold_ends fun x h => by unfold kF; dsimp only; rw [ite_eq_right h]
 
 /-- **The plain functions.** -/
 theorem k_spec (fma : Bool) {n : ℕ} (hn : n ≤ 2) (name : String) : Spec32 (kR n) (kFn fma false n name).run 0 := by

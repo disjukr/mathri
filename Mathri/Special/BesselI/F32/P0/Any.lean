@@ -759,4 +759,44 @@ def i1AltNoFma : AltMode32 where
   anyMode := i1f_alt_any i1f_p0NoFma false rfl
   theorem_ := "Mathri.Special.BesselI.F32.P0.Any.i1f_alt_any"
 
+/-- As `i0AltFma`, for the program of the SPMD versions. -/
+def i0AltSpmd : AltMode32 where
+  F := i0f
+  onRun := (i0Alt true).onRun
+  promise_iff := (i0Alt true).promise_iff
+  impl := ofI0f i0f_p0Spmd
+  alt := i0Alt true
+  anyMode := i0f_alt_any i0f_p0Spmd true rfl
+  theorem_ := "Mathri.Special.BesselI.F32.P0.Any.i0f_alt_any"
+
+/-- As `i0AltNoFma`, for the program of the SPMD versions. -/
+def i0AltSpmdNoFma : AltMode32 where
+  F := i0f
+  onRun := (i0Alt false).onRun
+  promise_iff := (i0Alt false).promise_iff
+  impl := ofI0f i0f_p0SpmdNoFma
+  alt := i0Alt false
+  anyMode := i0f_alt_any i0f_p0SpmdNoFma false rfl
+  theorem_ := "Mathri.Special.BesselI.F32.P0.Any.i0f_alt_any"
+
+/-- As `i1AltFma`, for the program of the SPMD versions. -/
+def i1AltSpmd : AltMode32 where
+  F := i1f
+  onRun := (i1Alt true).onRun
+  promise_iff := (i1Alt true).promise_iff
+  impl := ofI1f i1f_p0Spmd
+  alt := i1Alt true
+  anyMode := i1f_alt_any i1f_p0Spmd true rfl
+  theorem_ := "Mathri.Special.BesselI.F32.P0.Any.i1f_alt_any"
+
+/-- As `i1AltNoFma`, for the program of the SPMD versions. -/
+def i1AltSpmdNoFma : AltMode32 where
+  F := i1f
+  onRun := (i1Alt false).onRun
+  promise_iff := (i1Alt false).promise_iff
+  impl := ofI1f i1f_p0SpmdNoFma
+  alt := i1Alt false
+  anyMode := i1f_alt_any i1f_p0SpmdNoFma false rfl
+  theorem_ := "Mathri.Special.BesselI.F32.P0.Any.i1f_alt_any"
+
 end Mathri.Special.BesselI.F32.P0.Any

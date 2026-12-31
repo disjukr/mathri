@@ -153,6 +153,15 @@ serves the small arguments as well. `f_n` decreases slowly and has no zero, so t
 is `x·f₁(a)` and `i2f` is `a²·f₂(a)·e^a`. In particular `I₂ = I₀ - (2/x)·I₁`, which cancels for small `x`, is not used. The
 scaled functions call no exponential. One rounding to binary32 ends each program.
 
+#### Outside round-to-nearest
+
+`mathri_i0ef_p0`, `mathri_i1ef_p0` and `mathri_i2f_p0` run `mathri_i0ef_p0_any`, `mathri_i1ef_p0_any` and
+`mathri_i2f_p0_any` there, without a change of the rounding mode (`Mathri/Special/BesselIn/F32/P0/Any.lean`): the same
+kernel in binary64 in the caller's mode, and the rounding to binary32 on the words of the binary64, to nearest in every
+mode. `i2f` gives `+∞` where the binary64 reaches the largest finite binary32, and `i1ef` and `i2f` return at once at
+`±0`, so that no underflow is raised there. They are within an ulp in all modes, with no axiom (`i0_specM`,
+`i1_specM`, `i2_specM`).
+
 ### binary64
 
 `Mathri/Special/BesselIn/F64/Fn.lean`, on pairs of binary64, with the same two forms:
