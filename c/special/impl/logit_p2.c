@@ -2,9 +2,9 @@
 #include "../internal.h"
 #include "../../inline/log2_hl_nofma.h"
 #include "../inline/logistic_log1p.h"
+#include "../inline/logistic_log1p_x2.h"
 #include "../inline/logistic_log1p_x4.h"
 #include "../inline/logistic_log1p_x8.h"
-#include "../inline/logistic_log1p_x2.h"
 
 static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED double mathri_logistic_log(double x) {
   MATHRI_FP_EXCEPT

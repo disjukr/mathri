@@ -6,8 +6,6 @@
 #include "../../inline/a64_ker_x4.h"
 #include "../../inline/a64_divs_x8.h"
 #include "../../inline/a64_ker_x8.h"
-#include "../inline/a64_divs_x16.h"
-#include "../inline/a64_ker_x16.h"
 #include "../../inline/a64_wlo.h"
 #include "../../inline/a64_sqrt.h"
 #include "../../inline/a64_diva.h"
@@ -23,7 +21,9 @@
 #include "../inline/a64_wlo_x16.h"
 #include "../inline/a64_sqrt_x16.h"
 #include "../inline/a64_diva_x16.h"
+#include "../inline/a64_ker_x16.h"
 #include "../inline/a64_whi_x16.h"
+#include "../inline/a64_divs_x16.h"
 
 static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED double mathri_asin_p0_kernel(double x) {
   MATHRI_FP_EXCEPT

@@ -5,9 +5,9 @@
 #include "../../inline/a64_ker_x4.h"
 #include "../../inline/a64_ker_x8.h"
 #include "../../inline/two_prod_err.h"
+#include "../../inline/two_prod_err_x2.h"
 #include "../../inline/two_prod_err_x4.h"
 #include "../../inline/two_prod_err_x8.h"
-#include "../../inline/two_prod_err_x2.h"
 
 /* mathri_impl_acsc_p0: mathri_acsc_p0, within 2^0 ulp.
    Lean: Mathri.Special.Acsc.F64.P0.Gen.certified */
