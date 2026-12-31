@@ -1,5 +1,5 @@
 /-
-`mathri_ci_p0` (docs/ci.md): `Ci(x)` in binary64 within `tol64` (an ulp, or `2^-55/x` if that is larger and `x ≥ 8`) with no
+`mathri_ci_p0a` (docs/ci.md): `Ci(x)` in binary64 within an ulp, or `2^-53/x` if that is larger and `8 ≤ x < 2^120`, and within `tol64` (`sound`), with no
 axiom, `p0` with FMA and `p0NoFma` without.
 -/
 module
@@ -10,13 +10,13 @@ public import Mathri.Log2.F64.Inst
 
 @[expose] public section
 
-namespace Mathri.Special.Ci.F64.P0.Gen
+namespace Mathri.Special.Ci.F64.P0A.Gen
 
 open Mathri.IR Mathri.F64 FloatLib.Floats
 open Mathri.Special.Expint.F64 (bw ofW wMin wInf wSgn)
 
-/-- The program keeps the promise. -/
-theorem sound (b : Bool) (name : String) : Spec64 (ciFn b Ci.F64.Table.T Mathri.Log2.F64.Data.W name).run 0 := by
+/-- Within `tol64`, which is stronger than the promise. -/
+theorem sound (b : Bool) (name : String) : Strong64 (ciFn b Ci.F64.Table.T Mathri.Log2.F64.Data.W name).run 0 := by
   rw [show (ciFn b Ci.F64.Table.T Mathri.Log2.F64.Data.W name).run = ciF b Ci.F64.Table.T Mathri.Log2.F64.Data.W from
     funext (ciFn_run b _ _ name)]
   have hh : ∀ x : Binary64, (0x7ff0000000000000 ≤ ExecFloat.Binary.toNatBits x ∨ ExecFloat.Binary.toNatBits x < 0x0010000000000000) →
@@ -58,18 +58,18 @@ theorem sound (b : Bool) (name : String) : Spec64 (ciFn b Ci.F64.Table.T Mathri.
     have hz : ExecFloat.Binary.toNatBits x % 2 ^ 63 ≠ 0 := fun hc => h0.ne ((val_word_sign x fx).2.2.2 hc)
     exact hnan x (by omega) (by intro h; rw [h] at hz; exact hz (by norm_num))
 
-/-- Within `tol64`. -/
+/-- With FMA. -/
 def p0 : Certified64 where
-  fn := ciFn true Ci.F64.Table.T Mathri.Log2.F64.Data.W "mathri_ci_p0"
+  fn := ciFn true Ci.F64.Table.T Mathri.Log2.F64.Data.W "mathri_ci_p0a"
   p := 0
-  theorem_ := "Mathri.Special.Ci.F64.P0.Gen.p0"
-  sound := sound true _
+  theorem_ := "Mathri.Special.Ci.F64.P0A.Gen.p0"
+  sound := (sound true _).spec
 
-/-- Within `tol64`, without FMA. -/
+/-- Without FMA. -/
 def p0NoFma : Certified64 where
-  fn := ciFn false Ci.F64.Table.T Mathri.Log2.F64.Data.W "mathri_ci_p0"
+  fn := ciFn false Ci.F64.Table.T Mathri.Log2.F64.Data.W "mathri_ci_p0a"
   p := 0
-  theorem_ := "Mathri.Special.Ci.F64.P0.Gen.p0NoFma"
-  sound := sound false _
+  theorem_ := "Mathri.Special.Ci.F64.P0A.Gen.p0NoFma"
+  sound := (sound false _).spec
 
-end Mathri.Special.Ci.F64.P0.Gen
+end Mathri.Special.Ci.F64.P0A.Gen

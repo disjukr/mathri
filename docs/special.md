@@ -42,7 +42,13 @@ A function has its ISO C or C++ name where there is one, otherwise the usual nam
 
 A name that ends in `_pNk` promises an error of at most 2<sup>N</sup>(1 + κ) ulp, where κ = Σ|*x*<sub>i</sub> ∂f/∂*x*<sub>i</sub>| / |f| is the condition number of the function at its arguments *x*<sub>i</sub>: how many times larger than their relative errors the relative error of the result is. Such a result is as good as the exact result for arguments that are off by about 2<sup>N</sup> ulp.
 
-Functions have it whose zeros or poles the arguments can come near without a known bound: next to one, κ grows without limit, and a plain `_pN` would have to state how near. Away from them κ is mostly small, and the promise is nearly that of `_pN`. An integer argument is exact and is not in κ. The complex functions' `_pnNk` ([complex.md](complex.md#accuracy)) is alike, with a κ given for each function.
+Functions have it whose zeros or poles the arguments can come near without a known bound: next to one, κ grows without limit, and a plain `_pN` would have to state how near. Away from them κ is mostly small for `ellint_3`, `lbeta` and `logaddexp`, and the promise is nearly that of `_pN`. It is not small for the Bessel functions at a large argument or order: κ is about |*x*| for `jn` at a large *x*. An integer argument is exact and is not in κ. The complex functions' `_pnNk` ([complex.md](complex.md#accuracy)) is alike, with a κ given for each function.
+
+## The accuracy `_pNa`
+
+A name that ends in `_pNa` promises an error of at most 2<sup>N</sup> ulp or 2<sup>N</sup> *u* *A*(*x*), whichever is larger, where *A* is the amplitude of the function and *u* is 2<sup>−24</sup> in binary32 and 2<sup>−53</sup> in binary64. It is for functions that oscillate about zero, whose zeros the arguments can come near without a known bound. The second term is about an ulp of the values between two zeros, so that the promise is weaker than that of `_pN` only next to a zero, where the error is still small beside the function's swings. Unlike `_pNk` it does not grow with the argument.
+
+Only `ci` has it, with *A* = 1/*x* for 8 ≤ *x* < 2<sup>120</sup>; for every other *x* its promise is in ulps alone ([ci.md](ci.md)).
 
 ## The functions
 
@@ -80,8 +86,8 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`cathetusf`](cathetus.md)** | √(x²-y²) | 28.0ᵖ / 5.0ᵖ | 32.0 / 5.0 | `_p0`: 32.0 / 5.0 | 49.1 / 10.1 | — |
 | **[`chi`](chi.md)** | Chi(x) | 254ᵏ / 174ˢ | — | `_p0`: 52.0 / 14.0 | — |  |
 | **[`chif`](chi.md)** | Chi(x) | 191ᵏ / 116ᵏ | — | `_p0`: 58.6 / 16.0 | — |  |
-| **[`ci`](ci.md)** | Ci(x) | 99.2ᵏ / 49.0ˢ | — | `_p0` (8 ≤ x < 2<sup>120</sup>: 1 ulp or 2<sup>-55</sup>/x): 49.9 / 13.4 | — |  |
-| **[`cif`](ci.md)** | Ci(x) | 110ᵏ / 52.5ˢ | — | `_p0` (8 ≤ x < 2<sup>120</sup>: 1 ulp or 2<sup>-52</sup>/x): 55.9 / 13.8 | — |  |
+| **[`ci`](ci.md)** | Ci(x) | 99.2ᵏ / 49.0ˢ | — | `_p0a`: 49.9 / 13.4 | — |  |
+| **[`cif`](ci.md)** | Ci(x) | 110ᵏ / 52.5ˢ | — | `_p0a`: 55.9 / 13.8 | — |  |
 | **[`comp_ellint_1`](comp_ellint_1.md)** | K(k), modulus k | 104ᵏ / 68.0ᵏ | — | `_p5`: 159 / 31.0 | — |  |
 | **[`comp_ellint_1f`](comp_ellint_1.md)** | K(k), modulus k | 104ᵏ / 57.1ᵏ | — | `_p0`: 166 / 32.8 | — |  |
 | **[`comp_ellint_2`](comp_ellint_2.md)** | E(k), modulus k | 104ᵏ / 68.3ᵏ | — | `_p16`: 170 / 35.6 | — |  |
@@ -189,8 +195,8 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`lambertw0f`](lambertw0f.md)** | W₀(x) | 586ˢ / 407ˢ | — | `_p0`: 166 / 37.1 | — |  |
 | **[`lambertwm1`](lambertwm1.md)** | W<sub>-1</sub>(x) | 318ˢ / 197ˢ | — | `_p0`: 93.5 / 27.2 | — |  |
 | **[`lambertwm1f`](lambertwm1f.md)** | W<sub>-1</sub>(x) | 326ˢ / 200ˢ | — | `_p0`: 165 / 34.9 | — |  |
-| **[`lbeta`](lbeta.md)** | log B(a, b), a, b > 0 | 196ᵖ / 110ᵖ | — | `_p0` (1 ulp or 2<sup>-53</sup>): 97.3 / 56.4 | — |  |
-| **[`lbetaf`](lbeta.md)** | log B(a, b), a, b > 0 | 86.1ᵖ / 63.8ᵖ | — | `_p0` (1 ulp or 2<sup>-51</sup>): 103 / 57.2 | — |  |
+| **[`lbeta`](lbeta.md)** | log B(a, b), a, b > 0 | 196ᵖ / 110ᵖ | — | `_p0k`: 97.3 / 56.4 | — |  |
+| **[`lbetaf`](lbeta.md)** | log B(a, b), a, b > 0 | 86.1ᵖ / 63.8ᵖ | — | `_p0k`: 103 / 57.2 | — |  |
 | **[`log1mexp`](exprel.md)** | log(1-e<sup>x</sup>) | — | — | `_p3`: 155 / 49.6 | — |  |
 | **[`log1mexpf`](exprel.md)** | log(1-e<sup>x</sup>) | — | 169 / 53.6 | `_p0`: 168 / 55.4 | 185 / 56.8 | [`log1mexpf_cell`](../Mathri/Special/Exprel/F32/CR/TMD.lean#L152) |
 | **[`log1pexp`](logistic.md)** | log(1+e<sup>x</sup>) | 113ˢ / 42.5ˢ | — | `_p2`: 163 / 53.9 | — |  |
@@ -199,7 +205,7 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`log1pmxf`](exprel.md)** | log(1+x)-x | 48.2ᵖ / 7.7ᵖ | — | `_p0`: 120 / 38.5 | — |  |
 | **[`log_ndtr`](log_ndtr.md)** | log Φ(x) | — | — | `_p5`: 234 / 96.4 | — |  |
 | **[`log_ndtrf`](log_ndtrf.md)** | log Φ(x) | — | — | `_p0`: 205 / 69.6 | — |  |
-| **[`logaddexp`](logaddexp64.md)** | log(e<sup>x</sup>+e<sup>y</sup>) | — | — | `_p0` (1 ulp + 2<sup>-183</sup>·\|max(x, y)\|): 141 / 73.7 | — |  |
+| **[`logaddexp`](logaddexp64.md)** | log(e<sup>x</sup>+e<sup>y</sup>) | — | — | `_p0k`: 141 / 73.7 | — |  |
 | **[`logaddexpf`](logaddexpf.md)** | log(e<sup>x</sup>+e<sup>y</sup>) | — | — | `_p0`: 120 / 43.0 | — | [`logaddexpf_zero`](../Mathri/Special/Logaddexp/F32/P0/TMD.lean#L27) (for `_p0`) |
 | **[`logcosh`](logcosh64.md)** | log(cosh(x)) | 125ˢ / 32.4ˢ | — | `_p0`: 87.5 / 26.5 | — |  |
 | **[`logcoshf`](logcosh.md)** | log(cosh(x)) | 131ˢ / 34.2ˢ | — | `_p0`: 132 / 37.6 | — |  |

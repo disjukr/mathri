@@ -74,7 +74,7 @@ private theorem rn_abs {v w δ : ℝ} (h : |w - v| ≤ 1 / 2 ^ 52 * |v| + 1 / 2 
     norm_num at t e b h h1 h2 hu ⊢; linarith only [t, e, b, h, h1, h2, hu, v0]
 
 /-- **The promise.** -/
-theorem cifFn_spec (k : String) {f : Fn1D} (h : Spec64 f.run 0) (name : String) : Spec32 (via64 k f name).run 0 := by
+theorem cifFn_spec (k : String) {f : Fn1D} (h : Strong64 f.run 0) (name : String) : Strong32 (via64 k f name).run 0 := by
   rw [show (via64 k f name).run = fun x => rndF (f.run (extF x)) from funext (via64_run k f name)]
   generalize f.run = g at h
   obtain ⟨p, na, i1, i2, z, n⟩ := h

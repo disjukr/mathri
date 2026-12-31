@@ -1,6 +1,6 @@
-/* cif and ci, Ci(x) = γ + ln x + ∫₀ˣ (cos(t) - 1)/t dt, against tests/ref_sici.h. The promise (docs/ci.md) is an ulp of
- * Ci(x) or, for 8 ≤ x < 2^120, 2^-55/x (binary64) or 2^-52/x (binary32) if that is larger, which it is only close to the
- * zeros of Ci: `ci_one` accepts such an error, and `ext_one` judges the rest. */
+/* cif and ci, Ci(x) = γ + ln x + ∫₀ˣ (cos(t) - 1)/t dt, against tests/ref_sici.h. The programs keep more than their promise
+ * (docs/ci.md): an ulp of Ci(x) or, for 8 ≤ x < 2^120, 2^-55/x (binary64) or 2^-52/x (binary32) if that is larger, which it is only
+ * close to the zeros of Ci: `ci_one` accepts such an error, and `ext_one` judges the rest. */
 #include "ext.h"
 #include "ref_sici.h"
 
@@ -38,43 +38,43 @@ static const double zeros[] = {
   0x1.3a299635fb19bp+8, 0x1.88b2f9a0347aap+11, 0x1.32cbd0fbb1945p+18};
 
 int main(void) {
-  EXT1V(64, mathri_ci_p0, ref_ci, 0, -1, MAXD, N);
-  EXT1V(64, mathri_ci_p0, ref_ci, 0, 0, 1, N);
-  EXT1V(64, mathri_ci_p0, ref_ci, 0, 0, 9, 2 * N);
-  EXT1V(64, mathri_ci_p0, ref_ci, 0, 7, 60, 2 * N);
-  EXT1V(64, mathri_ci_p0, ref_ci, 0, 8, 1000, N);
-  EXT1V(64, mathri_ci_p0, ref_ci, 0, 8, 0x1p60, 2 * N);
-  EXT1V(64, mathri_ci_p1, ref_ci, 1, 0, 10, 5000);
-  EXT1V(32, mathri_cif_p0, ref_ci, 0, -1, 0x1.fffffep127f, N);
-  EXT1V(32, mathri_cif_p0, ref_ci, 0, 0, 1, N);
-  EXT1V(32, mathri_cif_p0, ref_ci, 0, 0, 100, N);
-  EXT1(32, mathri_cif_p1, ref_ci, 1, 0, 10, 5000);
+  EXT1V(64, mathri_ci_p0a, ref_ci, 0, -1, MAXD, N);
+  EXT1V(64, mathri_ci_p0a, ref_ci, 0, 0, 1, N);
+  EXT1V(64, mathri_ci_p0a, ref_ci, 0, 0, 9, 2 * N);
+  EXT1V(64, mathri_ci_p0a, ref_ci, 0, 7, 60, 2 * N);
+  EXT1V(64, mathri_ci_p0a, ref_ci, 0, 8, 1000, N);
+  EXT1V(64, mathri_ci_p0a, ref_ci, 0, 8, 0x1p60, 2 * N);
+  EXT1V(64, mathri_ci_p1a, ref_ci, 1, 0, 10, 5000);
+  EXT1V(32, mathri_cif_p0a, ref_ci, 0, -1, 0x1.fffffep127f, N);
+  EXT1V(32, mathri_cif_p0a, ref_ci, 0, 0, 1, N);
+  EXT1V(32, mathri_cif_p0a, ref_ci, 0, 0, 100, N);
+  EXT1(32, mathri_cif_p1a, ref_ci, 1, 0, 10, 5000);
   for (unsigned i = 0; i < sizeof zeros / sizeof *zeros; i++) {
     double z = zeros[i], e = nextafter(z, 1e9) - z;
-    EXT1V(64, mathri_ci_p0, ref_ci, 0, z - 0x1p-6, z + 0x1p-6, 1000);
-    EXT1V(64, mathri_ci_p0, ref_ci, 0, z - 0x1p-24, z + 0x1p-24, 1000);
-    EXT1(64, mathri_ci_p0, ref_ci, 0, z - 40 * e, z + 40 * e, 200);
-    EXT1(32, mathri_cif_p0, ref_ci, 0, z - 0x1p-18, z + 0x1p-18, 100);
+    EXT1V(64, mathri_ci_p0a, ref_ci, 0, z - 0x1p-6, z + 0x1p-6, 1000);
+    EXT1V(64, mathri_ci_p0a, ref_ci, 0, z - 0x1p-24, z + 0x1p-24, 1000);
+    EXT1(64, mathri_ci_p0a, ref_ci, 0, z - 40 * e, z + 40 * e, 200);
+    EXT1(32, mathri_cif_p0a, ref_ci, 0, z - 0x1p-18, z + 0x1p-18, 100);
   }
   /* the ends of the intervals and of the ranges */
   for (int j = 0; j <= 80; j++) {
     double w = ldexp(16 + (j & 15), (j >> 4) - 6);
-    EXT1(64, mathri_ci_p0, ref_ci, 0, nextafter(w, 0), nextafter(w, INFINITY), 6);
+    EXT1(64, mathri_ci_p0a, ref_ci, 0, nextafter(w, 0), nextafter(w, INFINITY), 6);
   }
   static const double w[] = {0x1p-1074, 0x1p-1022, 0x1p-27, 0x1p30, 0x1p53, 0x1p59, 0x1p120, 0x1p1023};
   for (unsigned i = 0; i < sizeof w / sizeof *w; i++)
-    EXT1(64, mathri_ci_p0, ref_ci, 0, nextafter(w[i], 0), nextafter(w[i], INFINITY), 6);
-  EXT_BITS(mathri_ci_p0(NAN), NAN);
-  EXT_BITS(mathri_ci_p0(INFINITY), 0.0);
-  EXT_BITS(mathri_ci_p0(-INFINITY), NAN);
-  EXT_BITS(mathri_ci_p0(0.0), -INFINITY);
-  EXT_BITS(mathri_ci_p0(-0.0), -INFINITY);
-  EXT_BITS(mathri_ci_p0(-2.5), NAN);
-  EXT_BITS(mathri_cif_p0(NAN), NAN);
-  EXT_BITS(mathri_cif_p0(INFINITY), 0.0f);
-  EXT_BITS(mathri_cif_p0(-INFINITY), NAN);
-  EXT_BITS(mathri_cif_p0(0.0f), -INFINITY);
-  EXT_BITS(mathri_cif_p0(-0.0f), -INFINITY);
-  EXT_BITS(mathri_cif_p0(-2.5f), NAN);
+    EXT1(64, mathri_ci_p0a, ref_ci, 0, nextafter(w[i], 0), nextafter(w[i], INFINITY), 6);
+  EXT_BITS(mathri_ci_p0a(NAN), NAN);
+  EXT_BITS(mathri_ci_p0a(INFINITY), 0.0);
+  EXT_BITS(mathri_ci_p0a(-INFINITY), NAN);
+  EXT_BITS(mathri_ci_p0a(0.0), -INFINITY);
+  EXT_BITS(mathri_ci_p0a(-0.0), -INFINITY);
+  EXT_BITS(mathri_ci_p0a(-2.5), NAN);
+  EXT_BITS(mathri_cif_p0a(NAN), NAN);
+  EXT_BITS(mathri_cif_p0a(INFINITY), 0.0f);
+  EXT_BITS(mathri_cif_p0a(-INFINITY), NAN);
+  EXT_BITS(mathri_cif_p0a(0.0f), -INFINITY);
+  EXT_BITS(mathri_cif_p0a(-0.0f), -INFINITY);
+  EXT_BITS(mathri_cif_p0a(-2.5f), NAN);
   return ext_done();
 }
