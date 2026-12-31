@@ -1,11 +1,11 @@
-# Publishes site/ on GitHub Pages (Settings > Pages > Source: GitHub Actions). The data of site/speed/ is
-# written here, from docs/timings/.
+# Publishes site/ on GitHub Pages (Settings > Pages > Source: GitHub Actions). The data of site/speed/, and the
+# graphs that README.md and docs/ show (site/speed/inserts/), are written here, from docs/timings/.
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/timings/**', 'tools/site_speed.py', 'tools/doc_tables.py', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/timings/**', 'tools/site_speed.py', 'tools/speed_svg.py', 'tools/doc_tables.py', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

@@ -8,3 +8,4 @@ __pycache__/
 /c/build/
 # written by tools/site_speed.py
 /site/speed/data.js
+/site/speed/inserts/

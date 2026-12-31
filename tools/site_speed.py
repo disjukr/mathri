@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Write site/speed/data.js, the data of the speed page, from docs/timings/*.tsv.
+"""Write site/speed/data.js, the data of the speed page, and the graphs beside it from docs/timings/*.tsv.
 
     tools/site_speed.py [-o FILE]
 
-The file is not committed: .github/workflows/pages.yml makes it before it publishes site/. It is a script,
+The graphs, inserts/<function>.<arch>.svg in the directory of FILE, are those of tools/speed_svg.py. Neither they nor
+the data are committed: .github/workflows/pages.yml makes them before it publishes site/. The data is a script,
 not JSON, so that site/speed/index.html also opens from the disk. It holds
 
     SPEED = {cpus: [{arch, name, errors, functions: [{name, group, bits, sets, norm, programs, libs}]}]}
@@ -25,6 +26,7 @@ import re
 import sys
 
 import doc_tables as t
+import speed_svg
 
 CASES = [(d, m) for d in t.DOMAINS for m in t.MODES]
 CPUS = {'apple-m4': 'Apple M4', 'ryzen-9700x': 'AMD Ryzen 7 9700X'}  # the names of the machines
@@ -117,6 +119,8 @@ def main():
         f.write(';\n')
     counts = ', '.join(f'{len(c["functions"])} functions on the {c["name"]}' for c in data['cpus'])
     print(f'{a.o}: {counts}, {os.path.getsize(a.o) / 1e6:.1f} MB')
+    inserts = os.path.join(os.path.dirname(os.path.abspath(a.o)), 'inserts')
+    print(f'{inserts}: {speed_svg.write_all(data["cpus"], inserts)} graphs')
 
 
 if __name__ == '__main__':
