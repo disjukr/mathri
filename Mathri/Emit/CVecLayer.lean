@@ -365,6 +365,9 @@ def neonRegs (isa : Isa) (R : Nat) : String := Id.run do
     o := o ++ s!"{fn} {u} mr_eq_u32_{R}({u} a, {u} b) \{ return ({u})vceq{q}_u32(({U})a, ({U})b); }\n"
     o := o ++ s!"{fn} {u} mr_lt_f32_{R}({rt .f32 R} a, {rt .f32 R} b) \{ return ({u})vclt{q}_f32(({nt .f32 R})a, ({nt .f32 R})b); }\n"
     o := o ++ s!"{fn} int mr_any_{R}({u} m) \{ return vmaxv{q}_u32(({U})m) != 0; }\n"
+    -- nonzero when a or b is, for `mv_any_…`. An `orr` of two comparisons `x < k` clang makes a
+    -- comparison of their `fminnm`, which is false for both when one `x` is a signaling NaN.
+    o := o ++ s!"{fn} {u} mr_orm_{R}({u} a, {u} b) \{ return ({u})vpmax{q}_u32(({U})a, ({U})b); }\n"
     o := o ++ s!"{fn} {u} mr_not_u32_{R}({u} a) \{ return ({u})vmvn{q}_u32(({U})a); }\n"
   for e in es do
     if !(regs isa e).contains R then continue
@@ -426,6 +429,13 @@ def poolEntry (isa : Isa) (e : E) (L : Nat) : String :=
   else if P = 1 then poolWhole ty
   else s!"typedef {rt e R} mk_{ty};\n#define MK_K_{ty}(x) {splat "x"}\n" ++
     s!"{fn} mv_{ty} mv_k_{ty}(mk_{ty} a) \{ {fill "a"} }\n"
+
+/-- `mr_orm_R` of all the masks `xs`, in pairs. -/
+def ormTree (R : Nat) (xs : List String) : String :=
+  let rec pairs : List String → List String
+    | a :: b :: r => s!"mr_orm_{R}({a}, {b})" :: pairs r
+    | r => r
+  (List.range xs.length).foldl (fun l _ => pairs l) xs |>.headD ""
 
 /-- The types, constants and operations of `L` lanes. -/
 def typeLevel (isa : Isa) (L : Nat) : String := Id.run do
@@ -590,8 +600,11 @@ def typeLevel (isa : Isa) (L : Nat) : String := Id.run do
     o := o ++ s!"{fn} {md} mv_sel_mdx{L}({md} k, {md} a, {md} b) \{ return mv_seld_u64x{L}(k, a, b); }\n"
     let anyd := if P64 = 1 then s!"return mr_any_{R64}(({rt .u32 R64})a);"
       else
-        let ors := (List.range (P64 - 1)).foldl (fun acc j => s!"mr_or_u64_{R64}({acc}, a.p[{j + 1}])") "a.p[0]"
-        s!"return mr_any_{R64}(({rt .u32 R64}){ors});"
+        if !isa.x86 then
+          s!"return mr_any_{R64}({ormTree R64 ((List.range P64).map fun j => s!"({rt .u32 R64})a.p[{j}]")});"
+        else
+          let ors := (List.range (P64 - 1)).foldl (fun acc j => s!"mr_or_u64_{R64}({acc}, a.p[{j + 1}])") "a.p[0]"
+          s!"return mr_any_{R64}(({rt .u32 R64}){ors});"
     o := o ++ s!"{fn} int mv_any_mdx{L}({md} a) \{ {anyd} }\n"
     for e in es do
       let (R, P) := rep isa e L
@@ -614,8 +627,11 @@ def typeLevel (isa : Isa) (L : Nat) : String := Id.run do
         s!"return mr_any_{R32}(mr_and_u32_{R32}(a, ({rt .u32 R32}){ms}));"
       else if P32 = 1 then s!"return mr_any_{R32}(a);"
       else
-        let ors := (List.range (P32 - 1)).foldl (fun acc j => s!"mr_or_u32_{R32}({acc}, a.p[{j + 1}])") "a.p[0]"
-        s!"return mr_any_{R32}({ors});"
+        if !isa.x86 then
+          s!"return mr_any_{R32}({ormTree R32 ((List.range P32).map fun j => s!"a.p[{j}]")});"
+        else
+          let ors := (List.range (P32 - 1)).foldl (fun acc j => s!"mr_or_u32_{R32}({acc}, a.p[{j + 1}])") "a.p[0]"
+          s!"return mr_any_{R32}({ors});"
     o := o ++ s!"{fn} int mv_any_mx{L}({m} a) \{ {any} }\n"
     o := o ++ s!"{fn} void mv_store_mx{L}(int32_t *p, {m} a) \{ mv_store_u32x{L}(p, a); }\n"
     o := o ++ s!"{fn} {m} mv_load_mx{L}(const int32_t *p) \{ return mv_load_u32x{L}(p); }\n"
