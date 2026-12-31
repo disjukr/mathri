@@ -323,7 +323,7 @@ private theorem int_spec (b : Bool) (D : Tabs) {x : Binary64} (fx : Fin64 x) (h0
   · rw [dgF_slow b D ⟨.inr hs, not_lt.1 a4⟩, ite_eq_right (ne_inf (by intro h; rw [h] at hs; norm_num at hs))]
 
 /-- **The binary64 `digamma`.** -/
-theorem dgFn_spec (b : Bool) {D : Tabs} (hD : TabsOK D) (name : String) : Spec64 (dgFn b D name).run 0 := by
+theorem dgFn_spec (b : Bool) {D : Tabs} (hD : TabsOK D) (name : String) : Signs64 (dgFn b D name).run 0 := by
   rw [show (dgFn b D name).run = dgF b D from funext (dgFn_run b D name)]
   refine ⟨fun x fx h0 => pos_spec b hD fx h0, fun x fx h0 hn => neg_spec b hD fx h0 hn, ?_, ?_, fun x fx h0 hn => ?_, ?_, ?_,
     fun x hx => ?_⟩

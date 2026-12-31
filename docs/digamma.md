@@ -2,12 +2,12 @@
 
 `ψ(x)`, the derivative of `log Γ`, defined here by `ψ(x) = -γ + ∑ (1/(n + 1) - 1/(n + x))` over `n ≥ 0`. It has a pole at `0` and at every negative integer, one positive zero (1.4616…) and one zero between each two neighbouring poles.
 
-| | promise of `_p0` |
+| | promise |
 |---|---|
 | `mathri_digammaf_p0` | within an ulp at every finite `x` that is not a pole |
-| `mathri_digamma_p0` | `x > 0`: within an ulp; `x < 0`, not a pole: within an ulp or within `2^-53`, whichever is larger |
+| `mathri_digamma_p0a` | `x > 0`: within an ulp; `x < 0`, not a pole: within an ulp or within `2^-53`, whichever is larger |
 
-An ulp of `ψ(x)` is `2^-53` or more where `|ψ(x)| ≥ 1/2`, so that the second promise is weaker than the first only next to the zeros of the negative axis. Binary32 has no such exception: `|ψ(x)| ≥ 2^-28` at each negative binary32 number (`Mathri.Special.Digamma.F32.neg_low`; the smallest is about `2^-27.16`, at `-0x1.0b2f02p+6`).
+The binary64 one is the accuracy `_pNa` ([special.md](special.md#the-accuracy-_pna)) with the amplitude 1 at `x < 0`; `mathri_digamma_pNa` promises `2^N` times as much. An ulp of `ψ(x)` is `2^-53` or more where `|ψ(x)| ≥ 1/2`, so that the second promise is weaker than the first only next to the zeros of the negative axis. Binary32 has no such exception: `|ψ(x)| ≥ 2^-28` at each negative binary32 number (`Mathri.Special.Digamma.F32.neg_low`; the smallest is about `2^-27.16`, at `-0x1.0b2f02p+6`).
 
 `+0` gives `-∞` and `-0` gives `+∞`, as `-1/x` does (divide-by-zero), `+∞` gives `+∞`, and the negative integers, `-∞` and NaN give NaN. The C standard has no such function. A negative finite `x` with `|x| ≥ 2^52` in binary64, or `2^23` in binary32, is an integer.
 
@@ -40,7 +40,7 @@ Measured as in [timings.md](timings.md). Black dots are the programs of Mathri, 
 * **The positive zero.** The row of `[23/16, 3/2)` is centered on the double next to the zero, and its constant term is `ψ(c)` as a pair. The result is then relatively accurate on both sides of the zero.
 * **The asymptotic series** is `log x - 1/(2x) - 1/(12x²) + …`: the pair of `log` from the kernel of the binary64 `log2` and its table.
 * **The cotangent** is `-tan(π(v + 1/2))` for `v = a - n`, `n` the nearest integer (exact), by the kernel of the binary64 `tanpi`, as a pair. At `v = 0` there is a pole: NaN.
-* **The sum** of the two pairs is made by TwoSum, so that the error is that of the pairs. Next to a zero at negative `x` the two pairs cancel, and the error of each, below `2^-54` in absolute value there, is what remains: this is why the promise is not relative. A relative one would need the zeros themselves to twice the precision, and there are about `2^52` of them.
+* **The sum** of the two pairs is made by TwoSum, so that the error is that of the pairs. Next to a zero at negative `x` the two pairs cancel, and the error of each, below `2^-54` in absolute value there, is what remains: this is why the promise is not relative. A relative one would need about `2^-110` there: a search, not used by any proof, found `|ψ(x)|` as small as `2^-54.41`, at `x = -0x1.6ab2ca18e6ce3p+2`.
 
 ## The binary32 program
 

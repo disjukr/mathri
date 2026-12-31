@@ -46,9 +46,9 @@ Functions have it whose zeros or poles the arguments can come near without a kno
 
 ## The accuracy `_pNa`
 
-A name that ends in `_pNa` promises an error of at most 2<sup>N</sup> ulp or 2<sup>N</sup> *u* *A*(*x*), whichever is larger, where *A* is the amplitude of the function and *u* is 2<sup>−24</sup> in binary32 and 2<sup>−53</sup> in binary64. It is for functions that oscillate about zero, whose zeros the arguments can come near without a known bound. The second term is about an ulp of the values between two zeros, so that the promise is weaker than that of `_pN` only next to a zero, where the error is still small beside the function's swings. Unlike `_pNk` it does not grow with the argument.
+A name that ends in `_pNa` promises an error of at most 2<sup>N</sup> ulp or 2<sup>N</sup> *u* *A*(*x*), whichever is larger, where *A* is the amplitude of the function and *u* is 2<sup>−24</sup> in binary32 and 2<sup>−53</sup> in binary64. It is for functions that change sign again and again, whose zeros the arguments can come near without a known bound. The second term is about an ulp of the usual values between two zeros, so that the promise is weaker than that of `_pN` only next to a zero, where the error is still small beside the function's swings. Unlike `_pNk` it does not grow with the argument.
 
-Only `ci` has it, with *A* = 1/*x* for 8 ≤ *x* < 2<sup>120</sup>; for every other *x* its promise is in ulps alone ([ci.md](ci.md)).
+`ci` has it, with *A* = 1/*x* for 8 ≤ *x* < 2<sup>120</sup> ([ci.md](ci.md)), and so has the binary64 `digamma`, with *A* = 1 for *x* < 0, where it goes from one infinity to the other between two poles ([digamma.md](digamma.md)). For every other *x* their promises are in ulps alone.
 
 ## The functions
 
@@ -110,7 +110,7 @@ Most of these functions are not in ISO C. Their timings are on each function's p
 | **[`cschf`](sech.md)** | 1/sinh(x) | yes | `_p0` | yes | [`cschf_cell`](../Mathri/Special/Sech/F32/CR/TMD.lean#L94) |
 | **[`dawson`](dawson.md)** | e<sup>-x²</sup>·∫₀ˣ e<sup>t²</sup> dt | — | `_p4` | — |  |
 | **[`dawsonf`](dawsonf.md)** | e<sup>-x²</sup>·∫₀ˣ e<sup>t²</sup> dt | yes | `_p0` | yes | [`dawsonf_cell`](../Mathri/Special/Dawson/F32/CR/TMD.lean#L74) |
-| **[`digamma`](digamma.md)** | Γ′(x)/Γ(x) | — | `_p0` (x < 0: 1 ulp or 2<sup>-53</sup>) | — |  |
+| **[`digamma`](digamma.md)** | Γ′(x)/Γ(x) | — | `_p0a` | — |  |
 | **[`digammaf`](digamma.md)** | Γ′(x)/Γ(x) | — | `_p0` | — |  |
 | **[`dilog`](dilog.md)** | Re Li₂(x) | — | `_p0` | — |  |
 | **[`dilogf`](dilogf.md)** | Re Li₂(x) | — | `_p0` | — |  |

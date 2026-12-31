@@ -5,7 +5,7 @@ within a binary64 ulp. For `x < 0` it is within a binary64 ulp or `2^-53`, and `
 -/
 module
 
-public import Mathri.Special.Digamma.F64.P0.Spec
+public import Mathri.Special.Digamma.F64.P0A.Spec
 public import Mathri.Special.Digamma.F32.Neg
 public import Mathri.Special.IR.Call1
 import Mathri.Special.F32.RndClose26

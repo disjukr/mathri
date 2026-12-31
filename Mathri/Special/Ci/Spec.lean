@@ -42,9 +42,10 @@ def Ends64 (f : Binary64 → Binary64) : Prop :=
   (∀ x : Binary64, F64.Fin64 x → F64.val x = 0 → f x = F64.ninf64) ∧
   (∀ x : Binary64, F64.Fin64 x → F64.val x < 0 → ExecFloat.Binary.isNaN (f x) = true)
 
-/-- Within `2^p` ulp of `Ci(x)`, or `2^p` units of its amplitude, at every finite `x > 0`, and the ends. -/
+/-- Finite, and within `2^p` ulp of `Ci(x)`, or `2^p` units of its amplitude, at every finite `x > 0`, and the ends. -/
 def Spec64 (f : Binary64 → Binary64) (p : ℤ) : Prop :=
-  (∀ x : Binary64, F64.Fin64 x → 0 < F64.val x → F64.AmpClose (f x) (ciR (F64.val x)) (amp (F64.val x)) p) ∧ Ends64 f
+  (∀ x : Binary64, F64.Fin64 x → 0 < F64.val x →
+    F64.Fin64 (f x) ∧ F64.AmpClose (f x) (ciR (F64.val x)) (amp (F64.val x)) p) ∧ Ends64 f
 
 /-- Within `2^p` times `tol64 x` of `Ci(x)` at every finite `x > 0`, and the ends. -/
 def Strong64 (f : Binary64 → Binary64) (p : ℤ) : Prop :=
@@ -58,9 +59,10 @@ def Ends32 (f : Binary32 → Binary32) : Prop :=
   (∀ x : Binary32, F32.Fin32 x → F32.val x = 0 → f x = F32.ninf32) ∧
   (∀ x : Binary32, F32.Fin32 x → F32.val x < 0 → ExecFloat.Binary.isNaN (f x) = true)
 
-/-- Within `2^p` ulp of `Ci(x)`, or `2^p` units of its amplitude, at every finite `x > 0`, and the ends. -/
+/-- Finite, and within `2^p` ulp of `Ci(x)`, or `2^p` units of its amplitude, at every finite `x > 0`, and the ends. -/
 def Spec32 (f : Binary32 → Binary32) (p : ℤ) : Prop :=
-  (∀ x : Binary32, F32.Fin32 x → 0 < F32.val x → F32.AmpClose (f x) (ciR (F32.val x)) (amp (F32.val x)) p) ∧ Ends32 f
+  (∀ x : Binary32, F32.Fin32 x → 0 < F32.val x →
+    F32.Fin32 (f x) ∧ F32.AmpClose (f x) (ciR (F32.val x)) (amp (F32.val x)) p) ∧ Ends32 f
 
 /-- Within `2^p` times `tol32 x` of `Ci(x)` at every finite `x > 0`, and the ends. -/
 def Strong32 (f : Binary32 → Binary32) (p : ℤ) : Prop :=
@@ -70,7 +72,7 @@ def Strong32 (f : Binary32 → Binary32) (p : ℤ) : Prop :=
 theorem Strong64.spec {f : Binary64 → Binary64} {p : ℤ} (h : Strong64 f p) : Spec64 f p := by
   refine ⟨fun x fx h0 => ?_, h.2⟩
   obtain ⟨a, b⟩ := h.1 x fx h0
-  refine ⟨a, b.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))⟩
+  refine ⟨a, .inl ⟨a, b.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))⟩⟩
   unfold tol64 amp
   split_ifs
   · refine max_le_max le_rfl ?_
@@ -81,7 +83,7 @@ theorem Strong64.spec {f : Binary64 → Binary64} {p : ℤ} (h : Strong64 f p) :
 theorem Strong32.spec {f : Binary32 → Binary32} {p : ℤ} (h : Strong32 f p) : Spec32 f p := by
   refine ⟨fun x fx h0 => ?_, h.2⟩
   obtain ⟨a, b⟩ := h.1 x fx h0
-  refine ⟨a, b.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))⟩
+  refine ⟨a, .inl ⟨a, b.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))⟩⟩
   unfold tol32 amp
   split_ifs
   · refine max_le_max le_rfl ?_

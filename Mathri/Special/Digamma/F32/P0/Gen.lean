@@ -5,13 +5,13 @@ axiom; `p0` with FMA and `p0NoFma` without.
 module
 
 public import Mathri.Special.Digamma.F32.P0.Spec
-public import Mathri.Special.Digamma.F64.P0.Gen
+public import Mathri.Special.Digamma.F64.P0A.Gen
 
 @[expose] public section
 
 namespace Mathri.Special.Digamma.F32.P0.Gen
 
-open Mathri.Special.Digamma.F64.P0.Gen (tabs tabs_ok)
+open Mathri.Special.Digamma.F64.P0A.Gen (tabs tabs_ok)
 
 /-- Within one ulp. -/
 def p0 : Certified32 where

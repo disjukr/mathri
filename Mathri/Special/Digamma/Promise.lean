@@ -46,16 +46,14 @@ def digammaf : Family IR.Fn1 where
 
 def ofDigammaf (c : Certified32) : Impl digammaf := ⟨c.fn, .p c.p, c.theorem_, none, c.sound, none⟩
 
-/-- The promise of `mathri_digamma_<acc>`. -/
+/-- The promise of `mathri_digamma_<acc>a`. -/
 def digammaPromise (f : IR.Fn1D) : Acc → Prop
   | .cr => False
   | .p n => Spec64 f.run n
 
 theorem digammaPromise_weaken {f : IR.Fn1D} :
     ∀ {a b : Acc}, digammaPromise f a → a.le b → digammaPromise f b
-  | .p _, .p _, h, hmn => ⟨fun x hx h0 => (h.1 x hx h0).mono hmn, fun x hx h0 hn => (h.2.1 x hx h0 hn).imp (·.mono hmn)
-      fun ⟨h1, h2⟩ => ⟨h1, h2.trans (mul_le_mul_of_nonneg_right (zpow_le_zpow_right₀ (by norm_num) hmn) (by positivity))⟩,
-      h.2.2⟩
+  | .p _, .p _, h, hmn => ⟨fun x hx h0 hn => (h.1 x hx h0 hn).mono hmn, h.2⟩
   | .cr, _, h, _ => h.elim
   | .p _, .cr, _, h => h.elim
 
@@ -64,7 +62,7 @@ def digamma : Family IR.Fn1D where
   progs := .f64
   promise := digammaPromise
   weaken := digammaPromise_weaken
-  doc := "for every finite binary64 x > 0, mathri_digamma_pN(x) is within 2^N ulp of digamma(x) = Gamma'(x)/Gamma(x);
+  doc := "for every finite binary64 x > 0, mathri_digamma_pNa(x) is within 2^N ulp of digamma(x) = Gamma'(x)/Gamma(x);
    for every other finite x but 0 and the negative integers, within 2^N ulp or within 2^(N-53), whichever is
    larger (next to the zeros between the poles an ulp is smaller than 2^-53); +-inf only where digamma(x)
    reaches beyond the largest finite value; +-0 give -+inf, +inf gives +inf, the negative integers, -inf and

@@ -19,7 +19,7 @@ def cifPromise (f : IR.Fn1) : Acc → Prop
 
 theorem cifPromise_weaken {f : IR.Fn1} :
     ∀ {a b : Acc}, cifPromise f a → a.le b → cifPromise f b
-  | .p _, .p _, h, hmn => ⟨fun x hx h0 => (h.1 x hx h0).mono hmn, h.2⟩
+  | .p _, .p _, h, hmn => ⟨fun x hx h0 => ⟨(h.1 x hx h0).1, (h.1 x hx h0).2.mono hmn⟩, h.2⟩
   | .cr, _, h, _ => h.elim
   | .p _, .cr, _, h => h.elim
 
@@ -43,7 +43,7 @@ def ciPromise (f : IR.Fn1D) : Acc → Prop
 
 theorem ciPromise_weaken {f : IR.Fn1D} :
     ∀ {a b : Acc}, ciPromise f a → a.le b → ciPromise f b
-  | .p _, .p _, h, hmn => ⟨fun x hx h0 => (h.1 x hx h0).mono hmn, h.2⟩
+  | .p _, .p _, h, hmn => ⟨fun x hx h0 => ⟨(h.1 x hx h0).1, (h.1 x hx h0).2.mono hmn⟩, h.2⟩
   | .cr, _, h, _ => h.elim
   | .p _, .cr, _, h => h.elim
 

@@ -6,7 +6,7 @@ module
 public import Mathri.Registry.Base
 public import Mathri.Special.Digamma.Promise
 public import Mathri.Special.Digamma.F32.P0.Gen
-public import Mathri.Special.Digamma.F64.P0.Gen
+public import Mathri.Special.Digamma.F64.P0A.Gen
 
 @[expose] public section
 
@@ -20,11 +20,12 @@ def digammaf : Fam where
   ladder := [prog Digamma.ofDigammaf Digamma.F32.P0.Gen.p0]
   ladderNoFma := [prog Digamma.ofDigammaf Digamma.F32.P0.Gen.p0NoFma]
 
-/-- `mathri_digamma_*`. -/
+/-- `mathri_digamma_*a`. -/
 def digamma : Fam where
   F := Digamma.digamma
-  ladder := [prog Digamma.ofDigamma Digamma.F64.P0.Gen.p0]
-  ladderNoFma := [prog Digamma.ofDigamma Digamma.F64.P0.Gen.p0NoFma]
+  ladder := [prog Digamma.ofDigamma Digamma.F64.P0A.Gen.p0]
+  ladderNoFma := [prog Digamma.ofDigamma Digamma.F64.P0A.Gen.p0NoFma]
+  unit := .amp
 
 def digammaEntries : Entries where
   fams := [digammaf, digamma]
