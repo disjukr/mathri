@@ -4,12 +4,12 @@
 and with it the whole product (`dcore_spec`).
 
 Near 0 the pair is `t` and a series; elsewhere `log2` of the double-double kernel
-(`Mathri.Log2.ddLog2N_spec`: `2^-100` relative and `2^-94`), at least `2^-31`, times `log 2`.
+(`Mathri.Log2.ddLog2C_spec`: `2^-100` relative and `2^-94`), at least `2^-31`, times `log 2`.
 -/
 module
 
 public import Mathri.Special.F64.XLogDdSpec
-public import Mathri.Log2.F64.Dd.NoFma.Spec
+public import Mathri.Log2.F64.Dd.Choice
 import Mathri.Special.F64.XLogSpec
 import Mathri.F64.Ovf
 import Mathri.F64.Err
@@ -25,18 +25,25 @@ namespace Mathri.F64.XLog
 
 open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 open Mathri.Log (wLnH wLnL lnw64_spec)
-open Mathri.Log2 (L64Words L64Inst DdWords ddLog2N ddLog2N_spec ddQOK l2TabOKG w1024 w1076)
+open Mathri.Log2 (L64Words L64Inst DdWords ddLog2C ddLog2C_spec ddQOK l2TabOKG w1024 w1076)
 
 set_option exponentiation.threshold 2000
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
+omit [FmaChoice] in
 private theorem tiny1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 200 :=
   one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ (by norm_num) (by norm_num))
 
+omit [FmaChoice] in
 private theorem big1000 {v : ℝ} (h : |v| ≤ 2 ^ 20) : |v| ≤ 2 ^ 1000 :=
   h.trans (pow_le_pow_right₀ (by norm_num) (by norm_num))
 
 /-! ## Near 0 -/
 
+omit [FmaChoice] in
 /-- `log(1 + t)` by its first three terms. -/
 private theorem log1p_three {t : ℝ} (h : |t| ≤ 1 / 2 ^ 30) :
     |Real.log (1 + t) - (t + t ^ 2 * (t / 3 - 1 / 2))| ≤ |t| / 2 ^ 80 := by
@@ -61,6 +68,7 @@ private theorem log1p_three {t : ℝ} (h : |t| ≤ 1 / 2 ^ 30) :
   rw [e3]
   linarith only [s2, s3, p]
 
+omit [FmaChoice] in
 theorem lnNear_spec {t : Binary64} (ft : Fin64 t) (h1 : 1 / 2 ^ 58 ≤ |val t|)
     (h2 : |val t| ≤ 1 / 2 ^ 30) : Pair61 (lnNear t).1 (lnNear t).2 (Real.log (1 + val t)) := by
   obtain ⟨fq, vq⟩ := of_decodes (w := wThird) (q := 6004799503160661 / 2 ^ 54) (by decide +kernel)
@@ -160,12 +168,12 @@ theorem lnFar_spec {W : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     (hG : |Real.log 2 * (Real.logb 2 (val ah + val al) + 1024 - val a) - G| ≤ 1 / 2 ^ 99)
     (g1 : 1 / 2 ^ 31 ≤ |G|) (g2 : |G| ≤ 750) :
     Pair61 (lnFar W Q ah al a).1 (lnFar W Q ah al a).2 G := by
-  obtain ⟨fH, fL, hLH, hHL⟩ := ddLog2N_spec hI htab hQ fah fal hn hal ha
+  obtain ⟨fH, fL, hLH, hHL⟩ := ddLog2C_spec hI htab hQ fah fal hn hal ha
   unfold lnFar
   dsimp only
   generalize Real.logb 2 (val ah + val al) + 1024 - val a = y at *
-  generalize (ddLog2N W Q ah al a).1 = H at *
-  generalize (ddLog2N W Q ah al a).2 = L at *
+  generalize (ddLog2C W Q ah al a).1 = H at *
+  generalize (ddLog2C W Q ah al a).2 = L at *
   obtain ⟨fA, fB, hAB, hB, hA1, hA2⟩ := lnw64_spec
   have l1 := Real.log_two_gt_d9
   have l2 := Real.log_two_lt_d9
@@ -217,7 +225,7 @@ theorem lnFar_spec {W : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
     rw [show (2 : ℝ) ^ 20 = 2 ^ (20 : ℤ) by norm_num]
     exact zpow_le_zpow_right₀ (by norm_num) hk
   have aA : |val (d64 wLnH)| = val (d64 wLnH) := abs_of_pos (by linarith only [hA1])
-  obtain ⟨fP, fE, vE⟩ := dkP_spec fH fA (lo (by linarith only [H2, y2])) (hi (by linarith only [H3])
+  obtain ⟨fP, fE, vE⟩ := prodE_spec fH fA (lo (by linarith only [H2, y2])) (hi (by linarith only [H3])
       (by norm_num))
     (lo (by rw [aA]; linarith only [hA1])) (hi (by rw [aA]; linarith only [hA2]) (by norm_num))
     (hi (by rw [eHA]; linarith only [HA2, H3]) (by norm_num))
@@ -244,10 +252,10 @@ theorem lnFar_spec {W : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
   obtain ⟨m1, m2⟩ := abs_le.1 hM
   obtain ⟨m3, m4⟩ := abs_le.1 e3
   obtain ⟨m5, m6⟩ := abs_le.1 eP
-  have hS : |val (dkP H (d64 wLnH) P) + val M| ≤ |val H| / 2 ^ 50 := by
+  have hS : |val (prodE H (d64 wLnH) P) + val M| ≤ |val H| / 2 ^ 50 := by
     rw [vE, abs_le]; constructor <;> linarith only [m1, m2, m3, m4, m5, m6, hM, HA2, tH, H0]
   obtain ⟨f4, -, e4⟩ := op_add fE f3 (big1000 (by linarith only [hS, H3]))
-  generalize hK : dkP H (d64 wLnH) P = K at *
+  generalize hK : prodE H (d64 wLnH) P = K at *
   generalize K + M = l at *
   obtain ⟨m7, m8⟩ := abs_le.1 e4
   obtain ⟨s1, s2⟩ := abs_le.1 hS
@@ -298,9 +306,11 @@ theorem lnFar_spec {W : L64Words} {c1h c1l c2h c2l c3 c4 c5 c6 c7 c8 c9 : ℚ}
 
 /-! ## The product -/
 
+omit [FmaChoice] in
 private theorem max_eq : max64 = (Model.posMaxFinite fmt).toReal := by
   rw [max64_def, posMax_eq, show ((2 : ℝ) ^ (971 : ℤ)) = 2 ^ 971 from zpow_natCast 2 971]; norm_num
 
+omit [FmaChoice] in
 /-- The product of two magnitudes, around a factor within `2^-55` relative. -/
 private theorem prod_pos0 {a b : Binary64} {G : ℝ} (fa : Fin64 a) (fb : Fin64 b) (ha : 0 < val a)
     (hb : 0 ≤ val b) (hG : 0 ≤ G) (h : |val b - G| ≤ 1 / 2 ^ 55 * G) :
@@ -327,6 +337,7 @@ private theorem prod_pos0 {a b : Binary64} {G : ℝ} (fa : Fin64 a) (fb : Fin64 
       rw [max_eq]
       linarith only [hm, (abs_le.1 e1).2, hu, s0]
 
+omit [FmaChoice] in
 /-- `t` itself for `log(1 + t)`. -/
 private theorem log1p_one {t : ℝ} (h : |t| < 1 / 2 ^ 58) :
     |t - Real.log (1 + t)| ≤ 1 / 2 ^ 55 * |Real.log (1 + t)| := by

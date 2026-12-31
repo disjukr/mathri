@@ -120,7 +120,7 @@ private theorem kerIR_eval (nm : String) (l : Fn1D) (x y : Binary32) :
     d64]
   rfl
 
-private theorem coldIR_eval (lo pt : Nat) (x y : Binary32) :
+theorem coldIR_eval (lo pt : Nat) (x y : Binary32) :
     (coldIR lo pt).eval (.cons y (.cons x .nil)) =
       cold (ExecFloat.Binary.ofNatBits lo) (ExecFloat.Binary.ofNatBits pt) x y := by
   generalize hlo : (ExecFloat.Binary.ofNatBits lo : Binary32) = lo'

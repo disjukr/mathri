@@ -42,6 +42,11 @@ every binary32 is normal and no quotient or product leaves the range, and rounds
   cancels however near `x` and `y` are.
 * Away from there `|log(x/y)| ≥ 1/17`, and an absolute error of the quotient's logarithm stays a relative one.
 
+Outside round-to-nearest a program of the caller's mode runs, within an ulp too, with no change of the mode
+(`Mathri/Special/RelEntr/F32/P0/Any.lean`): `x·log(x/y)` in binary64 in that mode for all arguments, rounded to
+nearest on its words. The logarithm of the rounded quotient serves, as `|log(x/y)| ≥ 2^-25` for two different
+binary32 numbers.
+
 ## The binary64 program
 
 `mathri_rel_entr_p0` (`Mathri/Special/RelEntr/F64/Fn.lean`) has the same promise in binary64, with no axiom:

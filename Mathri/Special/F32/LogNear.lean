@@ -65,9 +65,12 @@ private theorem fixR_near (m : Mode) {V v : ℝ} (hv : 1 / 2 ^ 500 ≤ |v|) (hV 
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   linarith only [t, h3, s, d1, eb, hV, htiny, v0]
 
-/-- **The `log` of every mode**, on normal arguments. -/
-theorem logAt_any (name : String) (m : Mode) :
-    LogAt ((Mathri.Log.F64.AnyMode.NoFma.Inst.any name).runM m) := by
+/-- **The `log` of every mode**, from `2^-1000` up. -/
+theorem log_any_norm (name : String) (m : Mode) :
+    ∀ z : Binary64, Fin64 z → 1 / 2 ^ 1000 ≤ val z →
+      Fin64 ((Mathri.Log.F64.AnyMode.NoFma.Inst.any name).runM m z) ∧
+        |val ((Mathri.Log.F64.AnyMode.NoFma.Inst.any name).runM m z) - Real.log (val z)| ≤
+          2 ^ 4 * ulp (Real.log (val z)) := by
   by_cases hd : m = .down ∨ m = .up ∨ m = .towardZero
   · have h := Mathri.Log.F64.AnyMode.NoFma.Inst.any_spec name hd
     intro z fz hz
@@ -79,8 +82,8 @@ theorem logAt_any (name : String) (m : Mode) :
   have hz0 : 0 < val z := lt_of_lt_of_le (by positivity) hz
   have u0 : 0 ≤ ulp (Real.log (val z)) := (mul_nonneg (by positivity) (abs_nonneg _)).trans (ulp_ge _)
   have hnorm : (2 : ℝ) ^ (-1022 : ℤ) ≤ val z := by
-    have h1 : (2 : ℝ) ^ (-1022 : ℤ) ≤ 2 ^ (-149 : ℤ) := zpow_le_zpow_right₀ (by norm_num) (by norm_num)
-    have h2 : (2 : ℝ) ^ (-149 : ℤ) = 1 / 2 ^ 149 := by norm_num
+    have h1 : (2 : ℝ) ^ (-1022 : ℤ) ≤ 2 ^ (-1000 : ℤ) := zpow_le_zpow_right₀ (by norm_num) (by norm_num)
+    have h2 : (2 : ℝ) ^ (-1000 : ℤ) = 1 / 2 ^ 1000 := by rw [zpow_neg, one_div]; norm_cast
     exact h1.trans (h2.le.trans hz)
   have hN : LnaNorm z := by
     have hs : ExecFloat.Binary.toNatBits z < 2 ^ 63 := by
@@ -145,5 +148,11 @@ theorem logAt_any (name : String) (m : Mode) :
   have := ulp_ge (Real.log (val z))
   norm_num only at this ⊢
   linarith only [this, abs_nonneg (Real.log (val z))]
+
+/-- **The `log` of every mode**, on the arguments of a binary32 program. -/
+theorem logAt_any (name : String) (m : Mode) :
+    LogAt ((Mathri.Log.F64.AnyMode.NoFma.Inst.any name).runM m) := fun z fz hz =>
+  log_any_norm name m z fz (le_trans (one_div_le_one_div_of_le (by positivity)
+    (pow_le_pow_right₀ (by norm_num) (by norm_num))) hz)
 
 end Mathri.Special.F32

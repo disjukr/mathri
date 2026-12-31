@@ -132,7 +132,7 @@ private theorem ite_eval {Γ : List Ty} {t : Ty} (c : Exp Γ .bool) (a b : Exp �
     (Exp.ite c a b).eval ρ = if c' then a' else b' := by
   subst hc ha hb; rfl
 
-private theorem coldIR_eval (lo pt : Nat) (x y : Binary64) :
+theorem coldIR_eval (lo pt : Nat) (x y : Binary64) :
     (coldIR lo pt).eval (.cons y (.cons x .nil)) =
       cold (ExecFloat.Binary.ofNatBits lo) (ExecFloat.Binary.ofNatBits pt) x y := by
   generalize hlo : (ExecFloat.Binary.ofNatBits lo : Binary64) = lo'

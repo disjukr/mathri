@@ -75,7 +75,7 @@ def shellIR (nm : String) (k : Bool) (kr : Exp [.f32, .f32] .f32) : Exp [.f32, .
   .ite (.expect (.ult (.isub (.bits (v# 1)) (.word 1#32)) (.word 0x7f7fffff#32)) true)
     (.ite (.expect (.ult (.isub (.bits (v# 0)) (.word 1#32)) (.word 0x7f7fffff#32)) true) kr c) c
 
-private theorem coldIR_eval (k : Bool) (pool : Nat → Binary32) (x y : Binary32) :
+theorem coldIR_eval (k : Bool) (pool : Nat → Binary32) (x y : Binary32) :
     (coldIR k).evalP pool (.cons y (.cons x .nil)) = cold k x y := by
   unfold coldIR cold
   cases k <;> simp only [Exp.evalP, Env.get, decide_eq_true_eq, ite_true, ite_false, Bool.false_eq_true]

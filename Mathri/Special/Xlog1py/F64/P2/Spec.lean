@@ -18,7 +18,7 @@ open Mathri.IR Mathri.F64 Mathri.F64.XLog FloatLib.Floats FloatLib.Floats.Format
 set_option exponentiation.threshold 2000
 
 /-- `2^-1000 ≤ |v|` from `2^-60 ≤ |v|`. -/
-private theorem norm_of {v : ℝ} (h : 1 / 2 ^ 60 ≤ |v|) : (2 : ℝ) ^ (-1000 : ℤ) ≤ |v| := by
+theorem norm_of {v : ℝ} (h : 1 / 2 ^ 60 ≤ |v|) : (2 : ℝ) ^ (-1000 : ℤ) ≤ |v| := by
   refine le_trans ?_ h
   rw [show (1 : ℝ) / 2 ^ 60 = 2 ^ (-60 : ℤ) by norm_num]
   exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
@@ -39,7 +39,7 @@ private theorem lnIR_eval (nm : String) (l : Fn1D) (y : Binary64) :
       if decide (y < d64 wP54) then (if decide (d64 wM54 < y) then y else l.run y) else l.run y := rfl
 
 /-- `log(1 + t)` between `t - 2t²` and `t`, for `|t| ≤ 1/2`. -/
-private theorem log1p_near {t : ℝ} (h : |t| ≤ 1 / 2) :
+theorem log1p_near {t : ℝ} (h : |t| ≤ 1 / 2) :
     t - 2 * t ^ 2 ≤ Real.log (1 + t) ∧ Real.log (1 + t) ≤ t := by
   obtain ⟨h1, h2⟩ := abs_le.1 h
   have p : 0 < 1 + t := by linarith only [h1]
@@ -52,7 +52,7 @@ private theorem log1p_near {t : ℝ} (h : |t| ≤ 1 / 2) :
     linarith only [this]
   · have := Real.log_le_sub_one_of_pos p; linarith only [this]
 
-private theorem log1p_ge {t : ℝ} (h0 : -1 < t) (h : 1 / 2 ^ 54 ≤ |t|) :
+theorem log1p_ge {t : ℝ} (h0 : -1 < t) (h : 1 / 2 ^ 54 ≤ |t|) :
     1 / 2 ^ 60 ≤ |Real.log (1 + t)| := by
   have p : 0 < 1 + t := by linarith only [h0]
   rcases le_total 0 t with k | k

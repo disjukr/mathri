@@ -225,7 +225,7 @@ private theorem shell_cold {lo pt x y : Binary32} (kr : Binary32 → Binary32 �
       omega
   all_goals rfl
 
-private theorem shell_main {lo pt x y : Binary32} (kr : Binary32 → Binary32 → Binary32) (fx : Fin32 x)
+theorem shell_main {lo pt x y : Binary32} (kr : Binary32 → Binary32 → Binary32) (fx : Fin32 x)
     (hx : val x ≠ 0) (fy : Fin32 y) (hy : lo < y) : shell lo pt kr x y = kr x y := by
   unfold shell
   have h0 : (wAbs y).toNat < (0x7f800000#32).toNat := (fin_iff_wAbs y).1 fy

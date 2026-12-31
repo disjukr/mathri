@@ -35,3 +35,10 @@ logarithm is the body of `mathri_log_p0`, within one ulp, or without FMA that of
 within `2^-50` relative, on the binary32 `y` near `1` too, where `log(y)` is small; the product adds `2^-53`.
 The one test in front lets through the finite `x ≠ 0` with a finite `y > 0`; every other input goes to
 a cold function (`cold`).
+
+That is the program of the SPMD versions in round-to-nearest. The scalar function, in every mode, and the SPMD
+versions outside round-to-nearest run a program of the caller's mode, within an ulp too, with no change of the mode
+(`Mathri/Special/Xlogy/F32/P0/Any.lean`): the same product in binary64 in that mode, the logarithm that of the
+FMA-free binary64 `log` of any mode, rounded to nearest on its words (`Mathri/Special/F32/XLogAny32.lean`).
+Its logarithm is less accurate, and in scalar code that is up to three times faster; over lanes the first program is
+the faster one.

@@ -26,3 +26,10 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 Within one ulp, with no axiom, or `-∞` where that leaves the finite range (`Mathri/Special/Entr/F32/P0/Fn.lean`,
 proof `Spec.lean`): `-(x·log(x))` in binary64, rounded once to binary32 as in [`xlogyf`](xlogyf.md), around
 the body of `mathri_log_p0`, or without FMA of its FMA-free variant.
+
+That is the program of the SPMD versions in round-to-nearest. The scalar function, in every mode, and the SPMD
+versions outside round-to-nearest run a program of the caller's mode, within an ulp too, with no change of the mode
+(`Mathri/Special/Entr/F32/P0/Any.lean`): `-(x·log(x))` in binary64 in that mode, rounded to nearest on its words
+as that of [`xlogyf`](xlogyf.md).
+Its logarithm is less accurate, and in scalar code that is up to three times faster; over lanes the first program is
+the faster one.

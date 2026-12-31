@@ -31,16 +31,24 @@ open Mathri.F64 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
 set_option exponentiation.threshold 2000
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
+omit [FmaChoice] in
 private theorem ulp_nonneg (v : ℝ) : 0 ≤ ulp v := by
   obtain ⟨c, -, hc, -⟩ := ulp_spec v
   exact hc ▸ (zpow_pos (by norm_num) c).le
 
+omit [FmaChoice] in
 private theorem round_neg (v : ℝ) : Model.roundAt fmt (-v) = -Model.roundAt fmt v :=
   Model.roundAt_neg_nearest fmt v
 
+omit [FmaChoice] in
 private theorem zl {a b : ℤ} (h : a ≤ b) : (2 : ℝ) ^ a ≤ 2 ^ b := zpow_le_zpow_right₀ (by norm_num)
     h
 
+omit [FmaChoice] in
 /-- `round_scaled` for a positive value. -/
 private theorem round_scaled_pos {σ z : ℝ} {k : ℤ} (h1 : (2 : ℝ) ^ (-900 : ℤ) ≤ σ)
     (h2 : |z - σ| ≤ σ / 2 ^ 59) :
@@ -129,6 +137,7 @@ private theorem round_scaled_pos {σ z : ℝ} {k : ℤ} (h1 : (2 : ℝ) ^ (-900 
       have := mul_le_mul_of_nonneg_right hRl pk.le
       exact n6.trans (by linarith only [this, hσk])
 
+omit [FmaChoice] in
 /-- **A rounded value times `2^k`**, rounded again. -/
 theorem round_scaled {σ z : ℝ} {k : ℤ} (h1 : (2 : ℝ) ^ (-900 : ℤ) ≤ |σ|) (h2 : |z - σ| ≤
     |σ| / 2 ^ 59) :
@@ -146,12 +155,15 @@ theorem round_scaled {σ z : ℝ} {k : ℤ} (h1 : (2 : ℝ) ^ (-900 : ℤ) ≤ |
     · rwa [show -Model.roundAt fmt z - -σ = -(Model.roundAt fmt z - σ) by ring, abs_neg] at a
     · rwa [show ∀ u v : ℝ, -u - -v = -(u - v) from fun u v => by ring, abs_neg] at b
 
+omit [FmaChoice] in
 private theorem max_eq : max64 = (Model.posMaxFinite fmt).toReal := by
   rw [max64_def, posMax_eq, show ((2 : ℝ) ^ (971 : ℤ)) = 2 ^ 971 from zpow_natCast 2 971]; norm_num
 
+omit [FmaChoice] in
 private theorem inf_neg : -(ExecFloat.Binary.ofNatBits 0x7ff0000000000000 : Binary64) =
     ExecFloat.Binary.ofNatBits 0xfff0000000000000 := by decide
 
+omit [FmaChoice] in
 /-- A positive value times `2^±600`. -/
 private theorem scale_pos {R C : Binary64} {σ z : ℝ} {k : ℤ} (fR : Fin64 R) (fC : Fin64 C)
     (vC : val C = 2 ^ k) (vR : val R = Model.roundAt fmt z) (hσ : 0 < σ)
@@ -188,9 +200,11 @@ private theorem scale_pos {R C : Binary64} {σ z : ℝ} {k : ℤ} (fR : Fin64 R)
     rw [vR] at hm
     linarith only [h3, hm]
 
+omit [FmaChoice] in
 private theorem z0 : Fin64 (d64 0) ∧ val (d64 0) = 0 := by
   have := of_decodes (w := 0) (q := 0) (by decide +kernel); exact_mod_cast this
 
+omit [FmaChoice] in
 /-- **`sscale`**: a rounding of `σ` times `2^k`. -/
 theorem sscale_spec {R C : Binary64} {σ z : ℝ} {k : ℤ} (fR : Fin64 R) (fC : Fin64 C)
     (vC : val C = 2 ^ k) (vR : val R = Model.roundAt fmt z) (h1 : (2 : ℝ) ^ (-900 : ℤ) ≤ |σ|)
@@ -287,7 +301,7 @@ theorem mulDd_spec {x h l : Binary64} {g : ℝ} (hp : Pair61 h l g) (fx : Fin64 
     rw [show (1 : ℝ) / 2 ^ 58 = 2 ^ (-58 : ℤ) by norm_num]; exact zl (by norm_num)
   have hi500 : (2 : ℝ) ^ 11 ≤ 2 ^ (500 : ℤ) := by
     rw [show (2 : ℝ) ^ 11 = 2 ^ (11 : ℤ) by norm_num]; exact zl (by norm_num)
-  obtain ⟨fP, fE, vE⟩ := dkP_spec fx fh ((zl (by norm_num)).trans h1) (h2.trans (zl (by norm_num)))
+  obtain ⟨fP, fE, vE⟩ := prodE_spec fx fh ((zl (by norm_num)).trans h1) (h2.trans (zl (by norm_num)))
     (lo484.trans lo) (hi.trans hi500) (Zhi.trans (zl (by norm_num)))
   have tiny : (1 : ℝ) / 2 ^ 1000 ≤ |val x * val h| / 2 ^ 200 := by
     have e : (1 : ℝ) / 2 ^ 1000 = 2 ^ (-1000 : ℤ) := by rw [zpow_neg, one_div]; rfl
@@ -308,19 +322,19 @@ theorem mulDd_spec {x h l : Binary64} {g : ℝ} (hp : Pair61 h l g) (fx : Fin64 
   dsimp only
   set P := x * h
   set w := x * l
-  have hE : |val (dkP x h P)| ≤ |val x * val h| / 2 ^ 52 := by
+  have hE : |val (prodE x h P)| ≤ |val x * val h| / 2 ^ 52 := by
     rw [vE, abs_sub_comm]; linarith only [eP, tiny, p0]
   obtain ⟨a1, a2⟩ := abs_le.1 hE
   obtain ⟨a3, a4⟩ := abs_le.1 ew
   obtain ⟨a5, a6⟩ := abs_le.1 hw
-  have ht : |val (dkP x h P) + val w| ≤ |val x * val h| / 2 ^ 19 := by
+  have ht : |val (prodE x h P) + val w| ≤ |val x * val h| / 2 ^ 19 := by
     rw [abs_le]; constructor <;> linarith only [a1, a2, a3, a4, a5, a6, hw, tiny, p0]
   obtain ⟨fT, -, eT⟩ := op_add fE fw (ht.trans (by linarith only [Zhi, big, p0]))
   obtain ⟨a7, a8⟩ := abs_le.1 eT
   obtain ⟨a9, a10⟩ := abs_le.1 ht
   obtain ⟨b1, b2⟩ := abs_le.1 eP
   obtain ⟨b3, b4⟩ := abs_le.1 (le_refl |val x * val h|)
-  have hz : |val P + val (dkP x h P + w)| ≤ 2 * |val x * val h| := by
+  have hz : |val P + val (prodE x h P + w)| ≤ 2 * |val x * val h| := by
     rw [abs_le]
     constructor <;> linarith only [a7, a8, a9, a10, ht, b1, b2, b3, b4, tiny, p0]
   obtain ⟨fR, vR, -⟩ := op_add fP fT (hz.trans (by linarith only [Zhi, big, p0]))
@@ -336,6 +350,7 @@ theorem mulDd_spec {x h l : Binary64} {g : ℝ} (hp : Pair61 h l g) (fx : Fin64 
     rw [abs_le]
     constructor <;> linarith only [a3, a4, hw, a7, a8, ht, vE, b5, b6, sg, tiny, p0]
 
+omit [FmaChoice] in
 /-- `near` by values. -/
 theorem near_iff {p m : Nat} {q : ℝ} (hp : Fin64 (d64 p) ∧ val (d64 p) = q)
     (hm : Fin64 (d64 m) ∧ val (d64 m) = -q) {t : Binary64} (ft : Fin64 t) :
@@ -351,10 +366,12 @@ theorem near_iff {p m : Nat} {q : ℝ} (hp : Fin64 (d64 p) ∧ val (d64 p) = q)
     refine ⟨fun j => absurd j (by decide), fun j => absurd ((lt_iff ft hp.1).2 ?_) h⟩
     rw [hp.2]; exact j.2
 
+omit [FmaChoice] in
 private theorem dec {w : Nat} {e : ℤ} {q : ℚ} (h : decodes w q = true) (hq : (q : ℝ) = 2 ^ e) :
     Fin64 (d64 w) ∧ val (d64 w) = 2 ^ e := by
   have := of_decodes h; exact ⟨this.1, this.2.trans hq⟩
 
+omit [FmaChoice] in
 private theorem decn {w : Nat} {e : ℤ} {q : ℚ} (h : decodes w (-q) = true) (hq : (q : ℝ) = 2 ^ e) :
     Fin64 (d64 w) ∧ val (d64 w) = -2 ^ e := by
   have := of_decodes h; exact ⟨this.1, this.2.trans (by rw [Rat.cast_neg, hq])⟩

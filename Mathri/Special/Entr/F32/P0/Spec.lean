@@ -74,7 +74,7 @@ private theorem eker_spec {l : Binary64 → Binary64} (hb : IsLog l Real.log 0)
   linarith only [tri, hP, e1, e3, t200, t1000, abs_nonneg (X * G)]
 
 /-- The main path is on the finite `x > 0`. -/
-private theorem main_iff' (x : Binary32) :
+theorem main_iff' (x : Binary32) :
     (wd x - 1#32).toNat < (0x7f7fffff#32).toNat ↔ Fin32 x ∧ 0 < val x := by
   have hw := bits32_lt x
   have e : (wd x - 1#32).toNat < (0x7f7fffff#32).toNat ↔
@@ -105,7 +105,7 @@ private theorem shell_off {x : Binary32} (kr : Binary32 → Binary32) (h : ¬ (F
   simp only [decide_eq_true_eq]
   rfl
 
-private theorem shell_ends (kr : Binary32 → Binary32) : EntrEnds32 (shell kr) := by
+theorem shell_ends (kr : Binary32 → Binary32) : EntrEnds32 (shell kr) := by
   refine ⟨fun x h => ?_, fun x f h => ?_, fun x f h => ?_, ?_, ?_⟩
   · unfold shell
     rw [ite_eq_right (fun k => nan_not_fin h ((main_iff' x).1 (of_decide_eq_true k)).1),

@@ -26,6 +26,10 @@ open Mathri.Log2 (w1024 w1076 w2p52)
 
 set_option exponentiation.threshold 2000
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 /-! ## The programs -/
 
 /-- `y - 1`, and `y` itself from 2 on. -/
@@ -47,21 +51,27 @@ noncomputable def lnY1 (y : Binary64) : Binary64 × Binary64 :=
 
 /-! ## The values -/
 
+omit [FmaChoice] in
 private theorem zl {a b : ℤ} (h : a ≤ b) : (2 : ℝ) ^ a ≤ 2 ^ b := zpow_le_zpow_right₀ (by norm_num)
     h
 
+omit [FmaChoice] in
 private theorem z0 : Fin64 (d64 0) ∧ val (d64 0) = 0 := by
   have := of_decodes (w := 0) (q := 0) (by decide +kernel); exact_mod_cast this
+omit [FmaChoice] in
 private theorem v1024 : val (d64 w1024) = 1024 := by
   have := (of_decodes (w := w1024) (q := 1024) (by decide +kernel)).2; exact_mod_cast this
+omit [FmaChoice] in
 private theorem v1076 : val (d64 w1076) = 1076 := by
   have := (of_decodes (w := w1076) (q := 1076) (by decide +kernel)).2; exact_mod_cast this
+omit [FmaChoice] in
 private theorem minN : Fin64 (d64 0x0010000000000000) ∧ val (d64 0x0010000000000000) = 2 ^ (-1022 :
     ℤ) := by
   have := of_decodes (w := 0x0010000000000000) (q := (2 ^ 1022)⁻¹) (by decide +kernel)
   refine ⟨this.1, this.2.trans ?_⟩
   push_cast; rw [zpow_neg]; rfl
 
+omit [FmaChoice] in
 /-- `|log u| ≤ 750` in the range of binary64. -/
 private theorem log_le {u : ℝ} (h1 : (2 : ℝ) ^ (-1074 : ℤ) ≤ u) (h2 : u ≤ 2 ^ (1025 : ℤ)) :
     |Real.log u| ≤ 750 := by
@@ -73,6 +83,7 @@ private theorem log_le {u : ℝ} (h1 : (2 : ℝ) ^ (-1074 : ℤ) ≤ u) (h2 : u 
   have := Real.log_two_lt_d9
   rw [abs_le]; constructor <;> linarith only [k1, k2, this]
 
+omit [FmaChoice] in
 /-- `|log u| ≥ 2^-31` off 1. -/
 private theorem log_ge {u : ℝ} (hu : 0 < u) (h : 1 / 2 ^ 30 ≤ |u - 1|) : 1 / 2 ^ 31 ≤
     |Real.log u| := by
@@ -88,9 +99,11 @@ private theorem log_ge {u : ℝ} (hu : 0 < u) (h : 1 / 2 ^ 30 ≤ |u - 1|) : 1 /
     refine le_trans ?_ ((k1.trans k2).trans (le_abs_self _))
     norm_num
 
+omit [FmaChoice] in
 private theorem ln2_logb (v : ℝ) : Real.log 2 * Real.logb 2 v = Real.log v := by
   rw [Real.logb, mul_div_cancel₀]; exact (Real.log_pos (by norm_num)).ne'
 
+omit [FmaChoice] in
 private theorem minN' : (2 : ℝ)⁻¹ ^ 1022 = 2 ^ (-1022 : ℤ) := by rw [inv_pow, zpow_neg]; rfl
 
 /-- `lnFar` at `(y, 0)`, `y` normal. -/
@@ -105,11 +118,13 @@ private theorem far1 {y : Binary64} {G : ℝ} (fy : Fin64 y) (hy : (2 : ℝ) ^ (
     exact div_nonneg ((two_zpow_pos _).le.trans hy) (by positivity)
   · rwa [z0.2, v1024, add_zero, add_sub_cancel_right, ln2_logb]
 
+omit [FmaChoice] in
 private theorem val_hi {y : Binary64} (fy : Fin64 y) : val y ≤ 2 ^ (1024 : ℤ) := by
   refine ((le_abs_self _).trans (abs_val_le_max fy)).trans ?_
   rw [posMax_eq, show (1024 : ℤ) = 53 + 971 by norm_num, zpow_add₀ (by norm_num)]
   exact mul_le_mul_of_nonneg_right (by norm_num) (two_zpow_pos _).le
 
+omit [FmaChoice] in
 private theorem val_lo {y : Binary64} (fy : Fin64 y) (hy : 0 < val y) : (2 : ℝ) ^ (-1074 : ℤ) ≤
     val y := by
   obtain ⟨n, e, hn, -, he⟩ := onGrid_val fy
@@ -219,6 +234,7 @@ theorem lnY1_spec {y : Binary64} (fy : Fin64 y) (hy : -1 < val y) (h : 1 / 2 ^ 3
       rw [abs_of_nonpos (by linarith only [a1])]
       linarith only [a2, a3, a4]
 
+omit [FmaChoice] in
 theorem tOf_spec {y : Binary64} (fy : Fin64 y) (hy : 0 < val y) :
     Fin64 (tOf y) ∧ (|val (tOf y)| < 1 / 2 ^ 30 → val (tOf y) = val y - 1) ∧
       (1 / 2 ^ 30 ≤ |val (tOf y)| → 1 / 2 ^ 30 ≤ |val y - 1|) := by

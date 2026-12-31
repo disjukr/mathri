@@ -1,7 +1,8 @@
 /-
 `mathri_entr_p0`: the binary64 `entr` within one ulp, with no axiom (`Mathri.F64.XLog.xl_spec`): the
 kernel of
-`mathri_xlogy_p0` at `(-x, x)`. No FMA is used, so both builds run it.
+`mathri_xlogy_p0` at `(-x, x)`. The products are fused in the build with FMA
+(`Mathri.F64.FmaChoice`).
 -/
 module
 
@@ -14,18 +15,22 @@ namespace Mathri.Special.Entr.F64.P0
 
 open Mathri.IR Mathri.Special.Entr Mathri.F64 Mathri.F64.XLog FloatLib.Floats
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 /-- `(-x)·log(x)` on `[x]`. -/
 def kerIR : Exp [.f64] .f64 :=
-  .call (ps := [.f64, .f64]) "entr_dd_xlogy" .hot (xlKerIR "entr_dd")
+  .call (ps := [.f64, .f64]) ("entr_dd" ++ nfSfx ++ "_xlogy") .hot (xlKerIR ("entr_dd" ++ nfSfx))
     (.tcons (.neg64 (v# 0)) (.tcons (v# 0) .tnil))
 
 private theorem kerIR_eval (x : Binary64) : kerIR.eval (.cons x .nil) = xlKer (-x) x := by
-  rw [← xlKerIR_eval "entr_dd"]; rfl
+  rw [← xlKerIR_eval ("entr_dd" ++ nfSfx)]; rfl
 
 /-- **The program is within one ulp.** -/
-theorem entr_spec (name : String) : EntrSpec64 (krFn "_dd" kerIR name).run 0 := by
-  rw [show (krFn "_dd" kerIR name).run = shell (fun x => xlKer (-x) x) from
-    funext fun x => krFn_run "_dd" name x (kerIR_eval x)]
+theorem entr_spec (name : String) : EntrSpec64 (krFn ("_dd" ++ nfSfx) kerIR name).run 0 := by
+  rw [show (krFn ("_dd" ++ nfSfx) kerIR name).run = shell (fun x => xlKer (-x) x) from
+    funext fun x => krFn_run ("_dd" ++ nfSfx) name x (kerIR_eval x)]
   refine ⟨fun x fx hx => ?_, shell_ends _⟩
   unfold shell
   rw [ite_eq_left (decide_eq_true ((main_iff' x).2 ⟨fx, hx⟩))]
@@ -34,12 +39,18 @@ theorem entr_spec (name : String) : EntrSpec64 (krFn "_dd" kerIR name).run 0 := 
 
 namespace Gen
 
-/-- With and without FMA. -/
-def certified : CertifiedEntr where
-  fn := krFn "_dd" kerIR "mathri_entr_p0"
+/-- The program, for both builds. -/
+def gen (thm : String) : CertifiedEntr where
+  fn := krFn ("_dd" ++ nfSfx) kerIR "mathri_entr_p0"
   p := 0
-  theorem_ := "Mathri.Special.Entr.F64.P0.Gen.certified"
+  theorem_ := "Mathri.Special.Entr.F64.P0.Gen." ++ thm
   sound := entr_spec _
+
+/-- With FMA. -/
+def certified : CertifiedEntr := @gen .yes "certified"
+
+/-- Without FMA. -/
+def noFma : CertifiedEntr := @gen .no "noFma"
 
 end Gen
 

@@ -22,7 +22,7 @@ open Mathri.IR Mathri.F64 Mathri.F64.XLog FloatLib.Floats FloatLib.Floats.Format
 set_option exponentiation.threshold 2000
 
 /-- `2^-1000 ≤ |v|` from `2^-60 ≤ |v|`. -/
-private theorem norm_of {v : ℝ} (h : 1 / 2 ^ 60 ≤ |v|) : (2 : ℝ) ^ (-1000 : ℤ) ≤ |v| := by
+theorem norm_of {v : ℝ} (h : 1 / 2 ^ 60 ≤ |v|) : (2 : ℝ) ^ (-1000 : ℤ) ≤ |v| := by
   refine le_trans ?_ h
   rw [show (1 : ℝ) / 2 ^ 60 = 2 ^ (-60 : ℤ) by norm_num]
   exact zpow_le_zpow_right₀ (by norm_num) (by norm_num)
@@ -37,7 +37,7 @@ private theorem lnIR_eval (nm : String) (l : Fn1D) (y : Binary64) :
       if decide (Pair.wd y = 0x3ff0000000000000#64) then d64 0 else l.run y := rfl
 
 /-- `|log y| ≥ 2^-60` at a binary64 `y ≠ 1`. -/
-private theorem log_ge {y : Binary64} (fy : Fin64 y) (hy : 0 < val y) (h1 : val y ≠ 1) :
+theorem log_ge {y : Binary64} (fy : Fin64 y) (hy : 0 < val y) (h1 : val y ≠ 1) :
     1 / 2 ^ 60 ≤ |Real.log (val y)| := by
   -- `y` is at least `2^-53` from 1
   have far : 1 / 2 ^ 53 ≤ |val y - 1| := by
@@ -76,7 +76,7 @@ private theorem log_ge {y : Binary64} (fy : Fin64 y) (hy : 0 < val y) (h1 : val 
       linarith only [‹Real.log 2 ≤ _›, this]
 
 /-- 1 has one binary64 word. -/
-private theorem eq_one {y : Binary64} (fy : Fin64 y) (h : val y = 1) : y = d64 wOne64 := by
+theorem eq_one {y : Binary64} (fy : Fin64 y) (h : val y = 1) : y = d64 wOne64 := by
   have o := wOne64_spec
   have w1 : ExecFloat.Binary.toNatBits (d64 wOne64) = 0x3ff0000000000000 := by decide
   have c1 := (word_cmp o.1 (c := 0x3ff0000000000000) (by norm_num)).2.1 (by rw [w1]; norm_num)

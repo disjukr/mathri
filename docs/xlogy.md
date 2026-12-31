@@ -45,7 +45,8 @@ result: within one ulp. The scaling back is exact, or rounds once more in the su
 one ulp still holds (`round_scaled`); its overflow is the infinity asked for. A subnormal `y` is
 scaled by `2^52` first.
 
-There is no FMA in it (the exact products are Dekker's), so both builds run the same program.
+With FMA and without, the program is the same but for the kernel of `log2` and the exact products, by an
+FMA or Dekker's (`Mathri.F64.FmaChoice`).
 
 ## `mathri_xlogy_p2`
 
@@ -59,6 +60,10 @@ Within 4 ulp, with no axiom, or an infinity where the largest finite value is wi
 The error is at most 2 ulp of the result from `L`, one from the product, and half of one in the
 subnormal range. An overflow of the product is the infinity asked for. Without FMA it runs the FMA-free
 variant of `mathri_log_p0`.
+
+Outside round-to-nearest a program of the caller's mode runs, within 4 ulp too (`Mathri/Special/Xlogy/F64/AnyMode.lean`,
+`Mathri/Special/F64/XLogAny.lean`): the same two steps, with a `log` of that mode within one ulp. From `|x| = 2^1000`
+up it gives way to the program of round-to-nearest, which the guard runs with the mode set.
 
 `L` is exactly 0 at `y = 1`, where one ulp of 0 times a large `x` would be too much. Elsewhere
 `|log(y)| ≥ 2^-60` on binary64, so the ulp of `L` is at most `2^-52` of it (`log_ge`).

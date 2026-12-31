@@ -40,6 +40,12 @@ spoil the result. The binary32 program computes, in binary64,
     16·|d| ≤ x    w = d/x,  (d·w)·q(w)            q(w) = (-log(1 - w) - w)/w², a polynomial
     otherwise     x·log(x/y) - d
 
+Outside round-to-nearest a program of the caller's mode runs, within an ulp too, with no change of the mode
+(`Mathri/Special/RelEntr/F32/P0/Any.lean`): in binary64 in that mode, rounded to nearest on its words,
+
+    1024·|d| > x    x·log(x/y) - d
+    otherwise       w = d/x,  (d·w)·(1/2 + w/3 + w²/4)
+
 and the binary64 program
 
     32·|d| ≤ x    w = d/x, p = d·w:   p/2 + (p·w·q(w) + (e - w·r)/2)    e = d·w - p, r = w·x - d

@@ -4,21 +4,22 @@ The faithful programs of `x·g(y)` in binary64, `g` a logarithm (`Mathri.Special
 
     |t| < 2^-58:           x·t, rounded once
     2^-58 ≤ |t| < 2^-30:   (h, l) = (t, t²·(t/3 - 1/2))
-    else:                  (h, l) = log 2·log2(ah + al), by the double-double kernel `ddLog2N` of
+    else:                  (h, l) = log 2·log2(ah + al), by the double-double kernel `ddLog2C` of
     the binary64
                            `log2`, for ah + al ≈ 1 + t (`Arg`)
     x' = x·2^∓600 for |x| ≥ 2^400 or |x| < 2^-400
     P + e = x'·h exactly;  R = P + (e + x'·l)       one rounding of x'·g(y)
     the result is R·2^±600.
 
-No FMA: the products `H·LH` and `x'·h` are Dekker's.
+The products `H·LH` and `x'·h` are fused or Dekker's (`Mathri.F64.FmaChoice`), and `log2`'s kernel is chosen with
+them.
 -/
 module
 
 public import Mathri.Special.F64.XLogFn
-public import Mathri.F64.TwoProd
+public import Mathri.F64.ProdE
 public import Mathri.F64.TwoSum
-public import Mathri.Log2.F64.Dd.NoFma
+public import Mathri.Log2.F64.Dd.Choice
 public import Mathri.Log.F64.Fn
 
 @[expose] public section
@@ -27,7 +28,11 @@ namespace Mathri.F64.XLog
 
 open Mathri.IR Mathri.F64 Mathri.F64.Pair FloatLib.Floats
 open Mathri.Log (wLnH wLnL)
-open Mathri.Log2 (L64Words DdWords ddLog2N ddLog2NIR ddLog2NIR_eval w1024 w1076)
+open Mathri.Log2 (L64Words DdWords ddLog2C ddLog2CIR ddLog2CIR_eval w1024 w1076)
+
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
 
 /-- The words of `2^-58`, `-2^-58`, `2^-30`, `-2^-30`, `1/3`, `1/2`. -/
 def wP58 : Nat := 0x3c50000000000000
@@ -52,9 +57,9 @@ def lnNear (t : Binary64) : Binary64 × Binary64 := (t, (t * t) * (t * d64 wThir
 
 /-- `log 2·(log2(ah + al) + 1024 - a)`. -/
 noncomputable def lnFar (W : L64Words) (Q : DdWords) (ah al a : Binary64) : Binary64 × Binary64 :=
-  let r := ddLog2N W Q ah al a
+  let r := ddLog2C W Q ah al a
   let p := r.1 * d64 wLnH
-  (p, dkP r.1 (d64 wLnH) p + (r.1 * d64 wLnL + r.2 * d64 wLnH))
+  (p, prodE r.1 (d64 wLnH) p + (r.1 * d64 wLnL + r.2 * d64 wLnH))
 
 /-- `|t|` below the constant of words `p`, `m = -p`. -/
 def near (p m : Nat) (t : Binary64) : Bool :=
@@ -67,7 +72,7 @@ def sscale (R C : Binary64) : Binary64 :=
 /-- `x·(h + l)`, rounded once. -/
 def mulDd (x h l : Binary64) : Binary64 :=
   let P := x * h
-  P + (dkP x h P + x * l)
+  P + (prodE x h P + x * l)
 
 /-- `x·(h + l)` for every `x`. -/
 def scaled (x h l : Binary64) : Binary64 :=
@@ -95,10 +100,10 @@ def lnFarIR (W : L64Words) (Q : DdWords) : Exp [.f64, .f64, .f64] (.tup [.f64, .
   .let_ "ah" (v# 1)
   (.let_ "" (v# 3)
   -- [L, H, ah, al, a, al, ah]
-  (.unpack (ddLog2NIR W Q)
+  (.unpack (ddLog2CIR W Q)
   -- p: [p, L, H, …]
   (.let_ "p" (.mul64 (v# 1) (.f64 wLnH))
-    (.tcons (v# 0) (.tcons (.add64 (dkPCall (v# 2) (.f64 wLnH) (v# 0))
+    (.tcons (v# 0) (.tcons (.add64 (prodECall (v# 2) (.f64 wLnH) (v# 0))
       (.add64 (.mul64 (v# 2) (.f64 wLnL)) (.mul64 (v# 1) (.f64 wLnH)))) .tnil)))))
 
 def nearIR (p m : Nat) {Γ : List Ty} (t : Exp Γ .f64) : Exp Γ .bool :=
@@ -112,7 +117,7 @@ def sscaleIR (c : Nat) {Γ : List Ty} (R : Exp Γ .f64) : Exp Γ .f64 :=
 /-- `mulDd` on `[l, h, x]`. -/
 def mulDdIR : Exp [.f64, .f64, .f64] .f64 :=
   .let_ "" (.mul64 (v# 2) (v# 1))
-    (.add64 (v# 0) (.add64 (dkPCall (v# 3) (v# 2) (v# 0)) (.mul64 (v# 3) (v# 1))))
+    (.add64 (v# 0) (.add64 (prodECall (v# 3) (v# 2) (v# 0)) (.mul64 (v# 3) (v# 1))))
 
 /-- `scaled` on `[l, h, x]`; `nm` begins the names of its C functions. -/
 def scaledIR (nm : String) : Exp [.f64, .f64, .f64] .f64 :=
@@ -135,21 +140,22 @@ def dcoreIR (nm : String) (far : Exp [.f64] (.tup [.f64, .f64])) : Exp [.f64, .f
       (.call (ps := [.f64, .f64, .f64]) (nm ++ "_scaled") .hot (scaledIR nm)
         (.tcons (v# 4) (.tcons (v# 1) (.tcons (v# 0) .tnil)))))
 
+omit [FmaChoice] in
 theorem nearIR_eval (p m : Nat) {Γ : List Ty} (t : Exp Γ .f64) (pool : Nat → Binary32) (ρ : Env Γ) :
     (nearIR p m t).evalP pool ρ = near p m (t.evalP pool ρ) := by
   simp only [nearIR, near, Exp.evalP, d64]
   rfl
 
-attribute [local irreducible] ddLog2N ddLog2NIR ExecFloat.Binary.ofNatBits in
+attribute [local irreducible] ddLog2C ddLog2CIR ExecFloat.Binary.ofNatBits in
 theorem lnFarIR_eval (W : L64Words) (Q : DdWords) (pool : Nat → Binary32) (ah al a : Binary64) :
     (lnFarIR W Q).evalP pool (.cons a (.cons al (.cons ah .nil))) =
       ((lnFar W Q ah al a).1, (lnFar W Q ah al a).2, ()) := by
-  simp only [lnFarIR, lnFar, ddLog2NIR_eval, dkPCall_eval, Exp.evalP, Env.get, Env.pushT,
+  simp only [lnFarIR, lnFar, ddLog2CIR_eval, prodECall_eval, Exp.evalP, Env.get, Env.pushT,
     List.reverseAux, d64]
 
 private theorem mulDdIR_eval (pool : Nat → Binary32) (x h l : Binary64) :
     mulDdIR.evalP pool (.cons l (.cons h (.cons x .nil))) = mulDd x h l := by
-  simp only [mulDdIR, mulDd, dkPCall_eval, Exp.evalP, Env.get]
+  simp only [mulDdIR, mulDd, prodECall_eval, Exp.evalP, Env.get]
 
 attribute [local irreducible] mulDd mulDdIR near ExecFloat.Binary.ofNatBits in
 private theorem scaledIR_eval (nm : String) (pool : Nat → Binary32) (x h l : Binary64) :

@@ -18,6 +18,10 @@ namespace Mathri.F64.XLog
 open Mathri.IR Mathri.F64 FloatLib.Floats
 open Mathri.Log2 (w1024 w1076 w2p52)
 
+set_option linter.concreteInstances false
+
+variable [FmaChoice]
+
 def tOfIR {Γ : List Ty} (y : Exp Γ .f64) : Exp Γ .f64 :=
   .ite (.lt64 y (.f64 0x4000000000000000)) (.sub64 y (.f64 wOne64)) y
 
@@ -95,6 +99,7 @@ theorem xl1_spec {x y : Binary64} (fx : Fin64 x) (hx : val x ≠ 0) (fy : Fin64 
     Close64 (xl1Ker x y) (val x * Real.log (1 + val y)) 0 :=
   dcore_spec fx hx fy (fun _ => rfl) (fun h => lnY1_spec fy hy h)
 
+omit [FmaChoice] in
 /-- **The program around a faithful kernel is within one ulp.** -/
 theorem krFn_spec (nm sfx : String) {lo pt : Nat} {qlo qpt : ℝ}
     (hlo : Fin64 (ExecFloat.Binary.ofNatBits lo : Binary64) ∧
