@@ -16,11 +16,11 @@
 #include "../inline/sq_cr_tail_x4.h"
 #include "../inline/sq_cr_tail_fma_x8.h"
 #include "../inline/sq_cr_tail_x8.h"
-#include "../inline/acos_hl_any.h"
 #include "../inline/acos_hl_any_nf.h"
 #include "../inline/acos_hl_any_x2.h"
 #include "../inline/acos_hl_any_x4.h"
 #include "../inline/acos_hl_any_x8.h"
+#include "../inline/acos_hl_any.h"
 #include "../inline/acos_hl_any_nf_x2.h"
 #include "../inline/acos_hl_any_nf_x4.h"
 #include "../inline/acos_hl_any_nf_x8.h"
@@ -303,8 +303,8 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x8 mathri_acos_accurate_l
    Before it, without hardware FMA: mathri_impl_acos_cr_any in the caller's mode, on the inputs it covers, unless it returns NaN, Lean: Mathri.Atan.F64.AnyMode.NoFma.ArcInst.acosDir */
 #if MATHRI_FMA
 MATHRI_IMPL_TRY double mathri_impl_acos_cr_any(double x);
-MATHRI_RM_DIR(MATHRI_IMPL, double, mathri_impl_acos_cr, mathri_acos_in, mathri_f64_in, 0)
-MATHRI_RM_ALTDIR64(mathri_impl_acos_cr, mathri_impl_acos_cr_any, UINT64_C(0x0), UINT64_C(0x3ff0000000000000))
+MATHRI_RM_DIRE(MATHRI_IMPL, double, mathri_impl_acos_cr, mathri_acos_in, mathri_f64_in, 0)
+MATHRI_RM_ALTDIR64E(mathri_impl_acos_cr, mathri_impl_acos_cr_any, UINT64_C(0x0), UINT64_C(0x3ff0000000000000))
 MATHRI_IMPL double mathri_impl_acos_cr(double x) {
   MATHRI_FP_EXCEPT
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr, x);
@@ -393,8 +393,8 @@ MATHRI_IMPL_TRY double mathri_impl_acos_cr_any(double x) {
 }
 #else
 MATHRI_IMPL_TRY double mathri_impl_acos_cr_any(double x);
-MATHRI_RM_DIRA(MATHRI_IMPL, double, mathri_impl_acos_cr, mathri_acos_in, mathri_f64_in, 0)
-MATHRI_RM_ALTDIR64(mathri_impl_acos_cr, mathri_impl_acos_cr_any, UINT64_C(0x0), UINT64_C(0x3ff0000000000000))
+MATHRI_RM_DIRE(MATHRI_IMPL, double, mathri_impl_acos_cr, mathri_acos_in, mathri_f64_in, 0)
+MATHRI_RM_ALTDIR64E(mathri_impl_acos_cr, mathri_impl_acos_cr_any, UINT64_C(0x0), UINT64_C(0x3ff0000000000000))
 MATHRI_IMPL double mathri_impl_acos_cr(double x) {
   MATHRI_FP_EXCEPT
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr, x);
@@ -528,8 +528,8 @@ MATHRI_IMPL_TRY double mathri_impl_acos_cr_any(double x) {
    Without hardware FMA, Lean: Mathri.Atan.F64.CR.Inst.acos_crNoFma_spmd (axiom: Mathri.TMD.acos_tmd) */
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_acos_cr_any_x2(mathri_f64x2 x);
-MATHRI_RM_DIRV(MATHRI_IMPL, mathri_f64x2, mathri_i64x2, mathri_impl_acos_cr_x2, mathri_acos_in_x2, mathri_f64x2_in)
-MATHRI_RM_ALTDIR64V(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x2, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 2)
+MATHRI_RM_DIRVA(MATHRI_IMPL, mathri_f64x2, mathri_i64x2, mathri_impl_acos_cr_x2, mathri_acos_in_x2, mathri_f64x2_in)
+MATHRI_RM_ALTDIR64VE(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x2, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_acos_cr_x2(mathri_f64x2 x) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr_x2, x);
   const mv_f64x2 xv = mv_in_f64x2(x);
@@ -646,7 +646,7 @@ MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_acos_cr_any_x2(mathri_f64x2 x) {
 #else
 MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_acos_cr_any_x2(mathri_f64x2 x);
 MATHRI_RM_DIRVA(MATHRI_IMPL, mathri_f64x2, mathri_i64x2, mathri_impl_acos_cr_x2, mathri_acos_in_x2, mathri_f64x2_in)
-MATHRI_RM_ALTDIR64V(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x2, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 2)
+MATHRI_RM_ALTDIR64VE(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x2, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 2)
 MATHRI_IMPL mathri_f64x2 mathri_impl_acos_cr_x2(mathri_f64x2 x) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr_x2, x);
   const mv_f64x2 xv = mv_in_f64x2(x);
@@ -797,8 +797,8 @@ MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_acos_cr_any_x2(mathri_f64x2 x) {
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_acos_cr_any_x4(mathri_f64x4 x);
-MATHRI_RM_DIRV(MATHRI_IMPL, mathri_f64x4, mathri_i64x4, mathri_impl_acos_cr_x4, mathri_acos_in_x4, mathri_f64x4_in)
-MATHRI_RM_ALTDIR64V(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x4, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 4)
+MATHRI_RM_DIRVA(MATHRI_IMPL, mathri_f64x4, mathri_i64x4, mathri_impl_acos_cr_x4, mathri_acos_in_x4, mathri_f64x4_in)
+MATHRI_RM_ALTDIR64VE(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x4, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_acos_cr_x4(mathri_f64x4 x) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr_x4, x);
   const mv_f64x4 xv = mv_in_f64x4(x);
@@ -903,7 +903,7 @@ MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_acos_cr_any_x4(mathri_f64x4 x) {
 #else
 MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_acos_cr_any_x4(mathri_f64x4 x);
 MATHRI_RM_DIRVA(MATHRI_IMPL, mathri_f64x4, mathri_i64x4, mathri_impl_acos_cr_x4, mathri_acos_in_x4, mathri_f64x4_in)
-MATHRI_RM_ALTDIR64V(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x4, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 4)
+MATHRI_RM_ALTDIR64VE(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x4, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 4)
 MATHRI_IMPL mathri_f64x4 mathri_impl_acos_cr_x4(mathri_f64x4 x) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr_x4, x);
   const mv_f64x4 xv = mv_in_f64x4(x);
@@ -1043,8 +1043,8 @@ MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_acos_cr_any_x4(mathri_f64x4 x) {
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_acos_cr_any_x8(mathri_f64x8 x);
-MATHRI_RM_DIRV(MATHRI_IMPL, mathri_f64x8, mathri_i64x8, mathri_impl_acos_cr_x8, mathri_acos_in_x8, mathri_f64x8_in)
-MATHRI_RM_ALTDIR64V(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x8, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 8)
+MATHRI_RM_DIRVA(MATHRI_IMPL, mathri_f64x8, mathri_i64x8, mathri_impl_acos_cr_x8, mathri_acos_in_x8, mathri_f64x8_in)
+MATHRI_RM_ALTDIR64VE(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x8, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_acos_cr_x8(mathri_f64x8 x) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr_x8, x);
   const mv_f64x8 xv = mv_in_f64x8(x);
@@ -1149,7 +1149,7 @@ MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_acos_cr_any_x8(mathri_f64x8 x) {
 #else
 MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_acos_cr_any_x8(mathri_f64x8 x);
 MATHRI_RM_DIRVA(MATHRI_IMPL, mathri_f64x8, mathri_i64x8, mathri_impl_acos_cr_x8, mathri_acos_in_x8, mathri_f64x8_in)
-MATHRI_RM_ALTDIR64V(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x8, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 8)
+MATHRI_RM_ALTDIR64VE(mathri_impl_acos_cr, mathri_impl_acos_cr_any_x8, UINT64_C(0x0), UINT64_C(0x3ff0000000000000), 8)
 MATHRI_IMPL mathri_f64x8 mathri_impl_acos_cr_x8(mathri_f64x8 x) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_acos_cr_x8, x);
   const mv_f64x8 xv = mv_in_f64x8(x);

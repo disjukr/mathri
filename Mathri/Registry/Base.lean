@@ -127,6 +127,16 @@ structure InFam where
   F : InFamily Fn
   impl : InImpl F
 
+/-- On which lanes (1: scalar code) a program with hardware FMA runs, outside round-to-nearest, the FMA-free
+program of the caller's mode: on the Apple M4 (`MATHRI_M4`) and on the others. On the others it does what it
+did without. Changing the mode costs the more the fewer lanes share it, and more on the M4 than on x86. -/
+structure Reach where
+  m4 : List Nat
+  other : List Nat
+
+/-- The same lanes on every target. -/
+def Reach.both (l : List Nat) : Reach := ⟨l, l⟩
+
 /-- What one module registers, or a whole library: its families, their interval versions, and the
 lists of the directed modes and of the programs proved in every rounding mode. `Mathri.Registry`
 says what each is, at its list of the same name. -/
@@ -172,6 +182,16 @@ structure Entries where
   the Apple M4 (`MATHRI_M4`) in place of running the program of the caller's mode: one change, shared by the lanes, costs less
   there than what that program costs more. By C name, without `mathri_`. -/
   switchLanesNoFma : List (String × Nat) := []
+  /-- The interval versions with FMA, by C name without `mathri_`, that run their entry of `altInsNoFma`,
+  `tryInsNoFma` or `tryInsNoFmaF` outside round-to-nearest, and where. -/
+  altInsFma : List (String × Reach) := []
+  /-- The `_cr` with FMA, by family, that first try their entry of `altDirs64NoFma` or `tryDirsNoFma` in the
+  directed modes, and where. -/
+  altDirsFma : List (String × Reach) := []
+  /-- As `altModes64`, but only where the `Reach` says; elsewhere the entry of `altModes64` runs, if any. -/
+  altModes64On : List (AltMode64 × Reach) := []
+  /-- The same as `tryModes`. -/
+  tryModesOn : List (TryMode × Reach) := []
 
 /-- The registrations of several modules, in order. -/
 def Entries.join (l : List Entries) : Entries where
@@ -212,5 +232,9 @@ def Entries.join (l : List Entries) : Entries where
   tryDirs := l.flatMap (·.tryDirs)
   tryDirsNoFma := l.flatMap (·.tryDirsNoFma)
   switchLanesNoFma := l.flatMap (·.switchLanesNoFma)
+  altInsFma := l.flatMap (·.altInsFma)
+  altDirsFma := l.flatMap (·.altDirsFma)
+  altModes64On := l.flatMap (·.altModes64On)
+  tryModesOn := l.flatMap (·.tryModesOn)
 
 end Mathri.Registry

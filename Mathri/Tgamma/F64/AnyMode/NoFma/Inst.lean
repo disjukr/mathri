@@ -412,6 +412,14 @@ def altP3 : TryMode := alt Tgamma.F64.P3.Gen.p3NoFma (by decide)
 def altP0 : TryMode := alt Tgamma.F64.P0.Gen.p0NoFma (by decide)
   "Mathri.Tgamma.F64.AnyMode.NoFma.Inst.altP0"
 
+/-- `mathri_tgamma_p3` with FMA in the directed modes. -/
+def altP3Fma : TryMode := alt Tgamma.F64.P3.Gen.p3 (by decide)
+  "Mathri.Tgamma.F64.AnyMode.NoFma.Inst.altP3Fma"
+
+/-- `mathri_tgamma_p0` with FMA in the directed modes. -/
+def altP0Fma : TryMode := alt Tgamma.F64.P0.Gen.p0 (by decide)
+  "Mathri.Tgamma.F64.AnyMode.NoFma.Inst.altP0Fma"
+
 private theorem over_encl {G : ℝ} (hG : (2 : ℝ) ^ 1024 ≤ G) : EnclX max64w pinf G := by
   obtain ⟨fm, vm⟩ : Fin64 max64w ∧ val max64w = max64 := by
     obtain ⟨f, v⟩ := of_decodes (w := 0x7fefffffffffffff) (q := 9007199254740991 * 2 ^ 971)

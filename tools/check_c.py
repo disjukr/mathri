@@ -193,7 +193,7 @@ def main():
         # a correctly rounded function in every mode: its C takes the directed modes from an
         # interval version (MATHRI_RM_DIR), or its program rounds in every mode itself
         # (Mathri.Registry.crModes32, mathri-emit's comment)
-        dirm = p == 'cr' and (re.search(r'MATHRI_RM_DIRA?\(', ctext) is not None or
+        dirm = p == 'cr' and (re.search(r'MATHRI_RM_DIR[AE]?\(', ctext) is not None or
                               'by the same program without the rounding-mode guard' in ctext)
         # a program proved in every rounding mode, printed without the guard (in the FMA-free build
         # the guard stays where the FMA-free program has its own, unless the variant is proved in
@@ -225,7 +225,7 @@ def main():
         words = c.o(f'words_{t.name}.txt')
         words.write_text(c.words(t.name), encoding='utf-8')
         jobs += [Job(o, 'spmd', t.name, {'n': nrandom, 'list': words, **c.spmd_opts(t.name, t.p)}) for o, _ in LAYERS]
-        jobs += c.modes_jobs(t.name, t.p, {'n': 65536, **modes_opts(t.dirm, t.anym, 0)})
+        jobs += c.modes_jobs(t.name, t.p, {'n': 65536, **modes_opts(t.dirm, t.anym, 0, 0)})
     failed = c.drive(jobs)
     for t in todo:
         if t.name not in failed:

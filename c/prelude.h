@@ -605,6 +605,12 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
   }
 #define MATHRI_RM_DIR(S, T, f, g, R, O) MATHRI_RM_DIR_(MATHRI_RM_DIR_RUN, S, T, f, g, R, O)
 #define MATHRI_RM_DIRA(S, T, f, g, R, O) MATHRI_RM_DIR_(MATHRI_RM_DIR_RUNA, S, T, f, g, R, O)
+/* MATHRI_RM_DIR, and MATHRI_RM_DIRA's f__any beside it, for MATHRI_RM_ALTDIR64E */
+#define MATHRI_RM_DIRE(S, T, f, g, R, O) MATHRI_RM_DIR(S, T, f, g, R, O) \
+  static MATHRI_NOINLINE MATHRI_COLD T f##__any(T x) { \
+    MATHRI_RM_DIR_RUNA(g, R, (x), O, MATHRI_SPILL(x);) \
+    MATHRI_RM_DIR_SEL(T, MATHRI_RM_DIR_NAN(T, x), MATHRI_RM_DIR_FIN(T, x)) \
+  }
 #define MATHRI_RM_DIRV(S, T, I, f, g, R) MATHRI_RM_DIRV_(MATHRI_RM_DIR_RUNV, S, T, I, f, g, R)
 #define MATHRI_RM_DIRVA(S, T, I, f, g, R) MATHRI_RM_DIRV_(MATHRI_RM_DIR_RUNVA, S, T, I, f, g, R)
 #define MATHRI_RM_DIR2(S, T, f, g, R, O) MATHRI_RM_DIR2_(MATHRI_RM_DIR_RUN, S, T, f, g, R, O)
@@ -636,9 +642,13 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #if MATHRI_M4
 #define MATHRI_RM_ENTRY_SWITCH(f, g, ...) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 1 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
+#define MATHRI_RM_ENTRY_M4(f, g, ...) \
+  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 0 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
 #else
 #define MATHRI_RM_ENTRY_SWITCH(f, g, ...) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 0 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
+#define MATHRI_RM_ENTRY_M4(f, g, ...) \
+  if (mathri_expect(MATHRI_RM_NOT_RN(), 0)) return 1 ? f##__rn(__VA_ARGS__) : g(__VA_ARGS__)
 #endif
 #define MATHRI_RM_FIRST64(g, lo, b, x) \
   if (mathri_expect(MATHRI_RM_NOT_RN(), 0) && mathri_low64(mathri_bits64(x), 63) - (lo) < (b) - (lo)) { \
@@ -659,14 +669,18 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
       if (mathri_expect(mathri_in, 1)) return mathri_y; \
     } \
   } (void)0
-#define MATHRI_RM_ALTDIR64(f, g, lo, b) \
+/* Outside [lo, b) `out` decides, and where g returns NaN f__rn: in round-to-nearest, as the interval
+   version without a change of mode has the kernel of g, which has just failed there. */
+#define MATHRI_RM_ALTDIR64_(f, g, lo, b, out) \
   static MATHRI_NOINLINE double f##__try(double x) { \
     if (mathri_low64(mathri_bits64(x), 63) - (lo) < (b) - (lo)) { \
       const double y = g(x); \
-      if (mathri_expect(y == y, 1)) return y; \
+      return mathri_expect(y == y, 1) ? y : f##__rn(x); \
     } \
-    return f##__rn(x); \
+    return out(x); \
   }
+#define MATHRI_RM_ALTDIR64(f, g, lo, b) MATHRI_RM_ALTDIR64_(f, g, lo, b, f##__rn)
+#define MATHRI_RM_ALTDIR64E(f, g, lo, b) MATHRI_RM_ALTDIR64_(f, g, lo, b, f##__any)
 #define MATHRI_RM_ALT64V(f, g, b, L) \
   static MATHRI_NOINLINE mathri_f64x##L f##_x##L##__try(mathri_f64x##L x) { \
     int in = 1, out = 1; \
@@ -684,7 +698,9 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
     return y; \
   }
 #define MATHRI_RM_FEW(n, L) ((n) <= ((L) < 8 ? 1 : 2))
-#define MATHRI_RM_ALTDIR64V(f, g, lo, b, L) \
+#define MATHRI_RM_ALTDIR64V(f, g, lo, b, L) MATHRI_RM_ALTDIR64V_(f, g, lo, b, L, f##__rn)
+#define MATHRI_RM_ALTDIR64VE(f, g, lo, b, L) MATHRI_RM_ALTDIR64V_(f, g, lo, b, L, f##__any)
+#define MATHRI_RM_ALTDIR64V_(f, g, lo, b, L, far) \
   static MATHRI_NOINLINE mathri_f64x##L f##_x##L##__try(mathri_f64x##L x) { \
     mathri_f64x##L y = g(x); \
     unsigned out = 0, n = 0; \
@@ -696,7 +712,7 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
     if (mathri_expect(n == 0, 1)) return y; \
     if (!MATHRI_RM_FEW(n, L)) return f##_x##L##__rn(x); \
     for (int i = 0; i < (L); i++) \
-      if (out >> i & 1) y[i] = f##__rn(x[i]); \
+      if (out >> i & 1) y[i] = y[i] == y[i] ? far(x[i]) : f##__rn(x[i]); \
     return y; \
   }
 #define MATHRI_RM_TRY(T, f, params, args, g, gargs) \
@@ -774,6 +790,7 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_RETRYRI3(S, R, T, I, f)
 #define MATHRI_RM_DIR(S, T, f, g, R, O)
 #define MATHRI_RM_DIRA(S, T, f, g, R, O)
+#define MATHRI_RM_DIRE(S, T, f, g, R, O)
 #define MATHRI_RM_DIRV(S, T, I, f, g, R)
 #define MATHRI_RM_DIRVA(S, T, I, f, g, R)
 #define MATHRI_RM_DIR2(S, T, f, g, R, O)
@@ -801,11 +818,14 @@ static inline int mathri_rm_dir(mathri_rm_t c) { return (int)(c >> 13) & 3; }
 #define MATHRI_RM_ALT64(f, g, b, x) (void)0
 #define MATHRI_RM_ENTRY_TRY(f, ...) (void)0
 #define MATHRI_RM_ENTRY_SWITCH(f, g, ...) (void)0
+#define MATHRI_RM_ENTRY_M4(f, g, ...) (void)0
 #define MATHRI_RM_FIRST64(g, lo, b, x) (void)0
 #define MATHRI_RM_FIRST64V(g, lo, b, w, L, x) (void)0
 #define MATHRI_RM_ALTDIR64(f, g, lo, b)
+#define MATHRI_RM_ALTDIR64E(f, g, lo, b)
 #define MATHRI_RM_ALT64V(f, g, b, L)
 #define MATHRI_RM_ALTDIR64V(f, g, lo, b, L)
+#define MATHRI_RM_ALTDIR64VE(f, g, lo, b, L)
 #define MATHRI_RM_TRY(T, f, params, args, g, gargs)
 #define MATHRI_RM_TRYV(T, L, f, params, args, g, gargs, f1, args1)
 #define MATHRI_RM_TRYI(T, f, params, args, g, gargs)

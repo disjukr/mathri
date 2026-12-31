@@ -782,6 +782,10 @@ def alt (c : CertifiedLgamma) (hp : 0 ≤ c.p) (thm : String) : TryMode :=
 def altP0 : TryMode := alt Lgamma.F64.P0.Gen.p0NoFma (by decide)
   "Mathri.Lgamma.F64.AnyMode.NoFma.Inst.altP0"
 
+/-- `mathri_lgamma_p0` with FMA in the directed modes. -/
+def altP0Fma : TryMode := alt Lgamma.F64.P0.Gen.p0 (by decide)
+  "Mathri.Lgamma.F64.AnyMode.NoFma.Inst.altP0Fma"
+
 theorem in_orElse (m : Mode) (f : Binary64 → Binary64 × Binary64) (hf : LgammaSpec64In f) :
     LgammaSpec64In (InKind.orElse .f64 (inFn.runM m) f) := by
   have nan : ExecFloat.Binary.isNaN altNaN64 = true := by decide +kernel

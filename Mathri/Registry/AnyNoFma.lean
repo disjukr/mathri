@@ -2,6 +2,8 @@
 The FMA-free programs of binary64 that run outside round-to-nearest in the caller's mode, for
 `Mathri.Registry`: those of the interval versions (`altInsNoFma`), of the correctly rounded programs
 (`altDirs64NoFma`) and of the `_pN` (`altModes64NoFma`). In round-to-nearest the entries keep their programs.
+Some programs with FMA run them as well, where they are faster than a change of the mode (`insFma`, `dirsFma`,
+`modesOn`, `tryModesOn`).
 -/
 module
 
@@ -190,7 +192,6 @@ def modes : List AltMode64 :=
 def tryModes : List TryMode :=
   [Hypot.F64.AnyMode.NoFma.Inst.p0, Hypot.F64.AnyMode.NoFma.Inst.p0Scalar,
     Hypot.F64.AnyMode.NoFma.Inst.p1, Hypot.F64.AnyMode.NoFma.Inst.p1Scalar,
-    Hypot.F64.AnyMode.NoFma.Inst.p45, Hypot.F64.AnyMode.NoFma.Inst.p49,
     Pow.F64.AnyMode.NoFma.Inst.pow_p0, Pow.F64.AnyMode.NoFma.Inst.pow_p12,
     Pow.F64.AnyMode.NoFma.Inst.pow_p25, Pow.F64.AnyMode.NoFma.Inst.powr_p0,
     Pow.F64.AnyMode.NoFma.Inst.powr_p12, Pow.F64.AnyMode.NoFma.Inst.powr_p25,
@@ -210,5 +211,52 @@ def switchLanes : List (String × Nat) :=
   [("tanpi_p2", 8), ("tanpi_p19", 8), ("rootn_p12", 8), ("rootn_p25", 8),
     ("rootn_p0", 8), ("rootn_cr", 8), ("tgamma_p0", 8), ("tgamma_p3", 8),
     ("atan2pi_in", 8)]
+
+/-- Which interval versions with FMA run these programs too (`Mathri.Registry.Entries.altInsFma`), by the
+timings of docs/timings.md in the directed modes: where the latency grows by no more than a tenth, or by up
+to a quarter for half the time in throughput. -/
+def insFma : List (String × Reach) :=
+  let at_ (r : Reach) (l : List String) := l.map (·, r)
+  at_ (.both [1, 2, 4, 8])
+    ["atan_in", "log_in", "log2_in", "log10_in"] ++
+  at_ ⟨[1, 2, 4, 8], [1, 2, 4]⟩
+    ["log1p_in"] ++
+  at_ ⟨[1, 2, 4, 8], [1, 2]⟩
+    ["exp2m1_in", "exp10m1_in", "log2p1_in"] ++
+  at_ ⟨[1, 2, 4], [1, 2]⟩
+    ["exp_in", "exp2_in", "exp10_in"] ++
+  at_ ⟨[1, 2, 4, 8], [1]⟩
+    ["cos_in", "sin_in", "cosh_in", "erf_in", "erfc_in", "expm1_in"] ++
+  at_ ⟨[1, 2, 4], [1]⟩
+    ["log10p1_in"] ++
+  at_ ⟨[1, 2, 4, 8], []⟩
+    ["acos_in", "asin_in", "acosh_in", "asinh_in", "atanh_in", "atan2_in", "cospi_in", "sinpi_in",
+     "sinh_in", "tanh_in", "hypot_in"] ++
+  at_ ⟨[1, 4, 8, 16], []⟩
+    ["atan2f_in", "atan2pif_in", "acosf_in", "asinf_in"] ++
+  at_ ⟨[1, 2, 4], []⟩
+    ["acospi_in", "asinpi_in", "pow_in", "powr_in", "pown_in", "compoundn_in"] ++
+  at_ ⟨[1, 4, 8], []⟩
+    ["powf_in", "powrf_in"] ++
+  at_ ⟨[1, 2], []⟩
+    ["atanpi_in", "atan2pi_in", "tan_in", "tanpi_in", "tgamma_in"] ++
+  at_ ⟨[1], []⟩
+    ["lgamma_in"]
+
+/-- The same for the first try of `_cr` (`Mathri.Registry.Entries.altDirsFma`). -/
+def dirsFma : List (String × Reach) := [("tgamma", ⟨[1, 2], [1]⟩), ("lgamma", ⟨[1], []⟩)]
+
+/-- The `_pN` with FMA that run these programs outside round-to-nearest in scalar code, or on few lanes, in
+place of those of `altModes64`. -/
+def modesOn : List (AltMode64 × Reach) :=
+  [(Atan.F64.AnyMode.NoFma.Pn.asin_p0Fma, .both [1]), (Atan.F64.AnyMode.NoFma.Pn.acos_p0Fma, .both [1]),
+    (Atan.F64.AnyMode.NoFma.Pn.acos_p19Fma, .both [1]),
+    (Atanpi.F64.AnyMode.NoFma.Pn.asinpi_p0Fma, .both [1, 2, 4]),
+    (Atanpi.F64.AnyMode.NoFma.Pn.acospi_p0Fma, .both [1])]
+
+/-- The same where a program of `tryModes` would stand. -/
+def tryModesOn : List (TryMode × Reach) :=
+  [(Tgamma.F64.AnyMode.NoFma.Inst.altP3Fma, ⟨[1, 2], [1]⟩), (Tgamma.F64.AnyMode.NoFma.Inst.altP0Fma, ⟨[1, 2], [1]⟩),
+    (Lgamma.F64.AnyMode.NoFma.Inst.altP0Fma, ⟨[1, 2, 4], []⟩)]
 
 end Mathri.Registry.AnyNoFma

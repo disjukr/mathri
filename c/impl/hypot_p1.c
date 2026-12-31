@@ -3,12 +3,12 @@
 #if (MATHRI_FMA ? 1 : MATHRI_M4) || MATHRI_IMPLS
 #include "../internal.h"
 #include "../inline/hypot_any_ker.h"
-#include "../inline/hypot_any_ker_x2.h"
-#include "../inline/hypot_any_ker_x4.h"
-#include "../inline/hypot_any_ker_x8.h"
 #include "../inline/hypot_any_nf_ker.h"
+#include "../inline/hypot_any_ker_x2.h"
 #include "../inline/hypot_any_nf_ker_x2.h"
+#include "../inline/hypot_any_ker_x4.h"
 #include "../inline/hypot_any_nf_ker_x4.h"
+#include "../inline/hypot_any_ker_x8.h"
 #include "../inline/hypot_any_nf_ker_x8.h"
 
 static MATHRI_UNUSED double mathri_hypot_p1_far(double x, double y) {

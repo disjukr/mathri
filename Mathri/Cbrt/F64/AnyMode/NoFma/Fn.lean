@@ -330,4 +330,10 @@ def p24 : AltMode64 := alt P24.Gen.p24NoFma (by decide) "Mathri.Cbrt.F64.AnyMode
 /-- For `mathri_cbrt_p15` without FMA, in place of `Mathri.Cbrt.F64.P15.Gen.altNoFma`. -/
 def p15 : AltMode64 := alt P15.Gen.p15NoFma (by decide) "Mathri.Cbrt.F64.AnyMode.NoFma.p15"
 
+/-- For `mathri_cbrt_p24` with FMA. -/
+def p24Fma : AltMode64 := alt P24.Gen.p24 (by decide) "Mathri.Cbrt.F64.AnyMode.NoFma.p24Fma"
+
+/-- For `mathri_cbrt_p15` with FMA. -/
+def p15Fma : AltMode64 := alt P15.Gen.p15 (by decide) "Mathri.Cbrt.F64.AnyMode.NoFma.p15Fma"
+
 end Mathri.Cbrt.F64.AnyMode.NoFma

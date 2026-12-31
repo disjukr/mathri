@@ -600,7 +600,7 @@ public import Mathri.Tgamma.F64.IN.Gen
 public import Mathri.Tgamma.F64.P3.Gen
 public import Mathri.Lgamma.Promise
 public import Mathri.Lgamma.F32.CR.Gen
-public import Mathri.Lgamma.F32.CR.Estrin.Gen
+public import Mathri.Lgamma.F32.CR.Estrin.GenDual
 public import Mathri.Lgamma.F32.CR.Estrin.NoFma
 public import Mathri.Lgamma.F32.CR.GenAll
 public import Mathri.Lgamma.F32.IN.Gen
@@ -1922,7 +1922,7 @@ same axiom), which has fewer exceptions than `cr`. Without FMA `p0` and `cr` are
 (`Estrin.NoFma`), before the program of `Gen`. -/
 def lgammaf : Fam where
   F := Lgamma.lgammaf
-  ladder := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.Gen.cr]
+  ladder := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.GenDual.cr]
   ladderNoFma := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.NoFma.cr]
   work := [prog Lgamma.ofLgammafCR Lgamma.F32.CR.GenAll.cr,
     prog Lgamma.ofLgammaf Lgamma.F32.P0.GenFast.fast,
@@ -3357,11 +3357,11 @@ def crModes32 : List CRMode32 :=
      fun {m} _ x hx hd _ => by
        rw [Erased.out_mk]; exact (Tgamma.F32.CR.Estrin.Gen.spec m).1 x hx hd,
      "Mathri.Tgamma.F32.CR.Estrin.Gen.spec"⟩,
-   ⟨Lgamma.lgammaf, .mk Lgamma.lgam, Tgamma.Reg, Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.Gen.cr,
+   ⟨Lgamma.lgammaf, .mk Lgamma.lgam, Tgamma.Reg, Lgamma.ofLgammafCR Lgamma.F32.CR.Estrin.GenDual.cr,
      rfl,
-     fun {m} _ x hx hd _ => by
-       rw [Erased.out_mk]; exact (Lgamma.F32.CR.Estrin.Gen.spec m).1 x hx hd,
-     "Mathri.Lgamma.F32.CR.Estrin.Gen.spec"⟩]
+     fun {m} hm x hx hd _ => by
+       rw [Erased.out_mk]; exact (Lgamma.F32.CR.Estrin.GenDual.spec m (Or.inr hm)).1 x hx hd,
+     "Mathri.Lgamma.F32.CR.Estrin.GenDual.spec"⟩]
 
 /-- The FMA-free variants of entries of `crModes32` (their programs in `ladderNoFma`, under the same
 name) that round in every mode themselves (`Mathri.CRMode32`): printed without the guard as well. -/
@@ -5399,7 +5399,7 @@ def altModes64 : List AltMode64 :=
     Rsqrt.F64.AnyMode.NoFma.p43,
     Cbrt.F64.P40.Gen.alt, Cbrt.F64.P31.Gen.alt, Cbrt.F64.P21.Gen.alt,
     Cbrt.F64.P12.Gen.alt, Cbrt.F64.P5.Gen.alt,
-    Cbrt.F64.P24.Gen.alt, Cbrt.F64.P15.Gen.alt, Cbrt.F64.P0.Gen.alt,
+    Cbrt.F64.AnyMode.NoFma.p24Fma, Cbrt.F64.AnyMode.NoFma.p15Fma, Cbrt.F64.P0.Gen.alt,
     Sin.F64.AnyMode.Inst.p0, Sin.F64.AnyMode.Inst.p2, Sin.F64.AnyMode.Inst.p9,
     Sin.F64.AnyMode.Inst.p26, Sin.F64.AnyMode.Inst.p29,
     Cos.F64.AnyMode.Inst.p0, Cos.F64.AnyMode.Inst.p2, Cos.F64.AnyMode.Inst.p9,
@@ -5415,7 +5415,7 @@ def altModes64 : List AltMode64 :=
     Log10p1.F64.AnyMode.Inst.p0, Log10p1.F64.AnyMode.Inst.p4, Log10p1.F64.AnyMode.Inst.p5,
     Log10p1.F64.AnyMode.Inst.p12, Log10p1.F64.AnyMode.Inst.p28,
     Atan.F64.AnyMode.Inst.atan_p0, Atan.F64.AnyMode.Inst.atan_p22, Atan.F64.AnyMode.Inst.asin_p0,
-    Atan.F64.AnyMode.Inst.asin_p18, Atan.F64.AnyMode.Inst.acos_p0, Atan.F64.AnyMode.Inst.acos_p19,
+    Atan.F64.AnyMode.NoFma.Pn.asin_p18Fma, Atan.F64.AnyMode.Inst.acos_p0, Atan.F64.AnyMode.Inst.acos_p19,
     Expm1.F64.AnyMode.Inst.p0, Expm1.F64.AnyMode.Inst.p9, Expm1.F64.AnyMode.Inst.p17,
     Exp2m1.F64.AnyMode.Inst.p0, Exp2m1.F64.AnyMode.Inst.p9, Exp2m1.F64.AnyMode.Inst.p10,
     Exp10m1.F64.AnyMode.Inst.p0, Exp10m1.F64.AnyMode.Inst.p8, Exp10m1.F64.AnyMode.Inst.p9,
@@ -5437,7 +5437,7 @@ def altModes64NoFma : List AltMode64 :=
 in the caller's mode (`Mathri.TryMode`, `MATHRI_RM_TRY`). -/
 def tryModes : List TryMode :=
   [Hypot.F64.AnyMode.Inst.p0, Hypot.F64.AnyMode.Inst.p0Scalar, Hypot.F64.AnyMode.Inst.p1,
-    Hypot.F64.AnyMode.Inst.p1Scalar, Hypot.F64.AnyMode.Inst.p45, Hypot.F64.AnyMode.Inst.p49,
+    Hypot.F64.AnyMode.Inst.p1Scalar, Hypot.F64.AnyMode.NoFma.Inst.p45, Hypot.F64.AnyMode.NoFma.Inst.p49,
     Hypot.F32.AnyMode.Inst.p1, Hypot.F32.AnyMode.Inst.p20,
     Pow.F32.Any.powf_p0, Pow.F32.Any.powf_p7, Pow.F32.Any.powf_p9, Pow.F32.Any.powf_p14,
     Pow.F32.Any.powf_p14_f64, Pow.F32.Any.powrf_p0, Pow.F32.Any.powrf_p7, Pow.F32.Any.powrf_p9,
@@ -5575,5 +5575,9 @@ def library : Entries where
   tryModesNoFma := tryModesNoFma ++ Registry.AnyNoFma.tryModes
   tryDirs := tryDirs
   switchLanesNoFma := Registry.AnyNoFma.switchLanes
+  altInsFma := Registry.AnyNoFma.insFma
+  altDirsFma := Registry.AnyNoFma.dirsFma
+  altModes64On := Registry.AnyNoFma.modesOn
+  tryModesOn := Registry.AnyNoFma.tryModesOn
 
 end Mathri.Registry

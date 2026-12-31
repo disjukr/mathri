@@ -120,22 +120,24 @@ static void N(eval)(const job_t *j, int v, const W *x, const uint64_t *y, long n
   N(evals)[v][j->in][j->args - 1](j->fn[v], x, y, n, lo, hi);
 }
 
-/* The reference of the SPMD versions: the scalar function, or, where it runs a program of its own
- * (splat), the first lane of the narrowest version with the input in every lane. */
-static void N(eval_ref)(const job_t *j, const W *x, const uint64_t *y, long n, W *lo, W *hi) {
-  if (!j->splat) {
-    N(eval)(j, 0, x, y, n, lo, hi);
-    return;
-  }
-  enum { L = LANES(1) };
+/* The first lane of the version `v` with the input in every lane. */
+static void N(eval_splat)(const job_t *j, int v, const W *x, const uint64_t *y, long n, W *lo, W *hi) {
+  int L = LANES(v);
   for (long i = 0; i < n; i++) {
-    W a[L], r[L], h[L];
-    uint64_t b[L];
+    W a[LANES(NV - 1)], r[LANES(NV - 1)], h[LANES(NV - 1)];
+    uint64_t b[LANES(NV - 1)];
     for (int l = 0; l < L; l++) a[l] = x[i], b[l] = y[i];
-    N(eval)(j, 1, a, b, L, r, h);
+    N(eval)(j, v, a, b, L, r, h);
     lo[i] = r[0];
     if (j->in) hi[i] = h[0];
   }
+}
+
+/* The reference of the SPMD versions: the scalar function, or, where it runs a program of its own
+ * (splat), the narrowest version. */
+static void N(eval_ref)(const job_t *j, const W *x, const uint64_t *y, long n, W *lo, W *hi) {
+  if (!j->splat) N(eval)(j, 0, x, y, n, lo, hi);
+  else N(eval_splat)(j, 1, x, y, n, lo, hi);
 }
 
 static void N(say_input)(char *s, size_t n, const job_t *j, W x, uint64_t y) {
@@ -286,12 +288,13 @@ static void N(spmd)(job_t *j, uint64_t glo, uint64_t ghi, int chunk) {
  * give in RN, and leave the caller's rounding mode as it was. With `dir` (a function correctly rounded
  * in every mode) the versions give in each mode the bits of the scalar function in that mode, which
  * differ from RN's on some words; with `any` too (a function proved in every mode, without the guard) they
- * may not. With `switch` L (MATHRI_RM_ENTRY_SWITCH), the versions of L lanes and more give the bits of RN
- * on AArch64, where they change the mode. With `alone`, the scalar function only. */
+ * may not. With `switch` L (tools/checklib.py, switch_lanes), the versions of L lanes and more give the bits
+ * of RN, as they change the mode; with `apart` L (checklib.py, apart), they give those of the version of L
+ * lanes, as they run another program in the caller's mode than the scalar function. With `alone`, the scalar function only. */
 static void N(modes)(job_t *j) {
   long n = (j->n + 15) / 16 * 16;
   size_t nz = (size_t)n;
-  W *x = grab(nz * sizeof *x), *r = grab(2 * nz * sizeof *r), *z = grab(2 * nz * sizeof *z), *rm[3];
+  W *x = grab(nz * sizeof *x), *r = grab(2 * nz * sizeof *r), *z = grab(2 * nz * sizeof *z), *rm[3], *ap[3];
   uint64_t *y = grab(nz * sizeof *y), s = 1;
   int ne = j->in ? 2 : 1;
   for (int a = 0; a < 2; a++)
@@ -308,9 +311,12 @@ static void N(modes)(job_t *j) {
   N(eval_ref)(j, x, y, n, r, r + n);
   for (int m = 0; m < 3; m++) {
     rm[m] = grab(2 * nz * sizeof(W));
+    ap[m] = grab(2 * nz * sizeof(W));
     if (!j->dir) continue;
     fesetround(dir_mode[m]);
     N(eval_ref)(j, x, y, n, rm[m], rm[m] + n);
+    for (int v = 1; v < NV && !j->alone; v++)
+      if (LANES(v) == j->apart) N(eval_splat)(j, v, x, y, n, ap[m], ap[m] + n);
     fesetround(FE_TONEAREST);
     if (!j->any && memcmp(rm[m], r, (size_t)ne * nz * sizeof(W)) == 0) {
       j->bad = 1;
@@ -321,9 +327,8 @@ static void N(modes)(job_t *j) {
     for (int m = 0; m < 3; m++) {
       const W *ref = j->dir ? rm[m] : r;
       const char *of = j->dir ? "the scalar function's" : "RN";
-#ifdef __aarch64__
-      if (j->sw && LANES(v) >= j->sw) ref = r, of = "RN";
-#endif
+      if (v && j->sw && LANES(v) >= j->sw) ref = r, of = "RN";
+      else if (v && j->dir && j->apart && LANES(v) >= j->apart) ref = ap[m], of = "the narrower version's";
       fesetround(dir_mode[m]);
       if (v) N(eval)(j, v, x, y, n, z, z + n);
       else N(eval_ref)(j, x, y, n, z, z + n);
@@ -344,7 +349,7 @@ static void N(modes)(job_t *j) {
   if (!j->bad)
     say(j, "%s: RU, RD, RZ %s on %ld words%s\n", j->name,
         j->any ? "without the guard" : j->dir ? "directed" : "as RN", n, j->alone ? ", the scalar function" : "");
-  for (int m = 0; m < 3; m++) free(rm[m]);
+  for (int m = 0; m < 3; m++) free(rm[m]), free(ap[m]);
   free(x), free(y), free(r), free(z);
 }
 

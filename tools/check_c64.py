@@ -45,7 +45,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from checklib import (DRIVER, LAYERS, ROOT, Check, Job, Onepass, Program, alt_mode, check2, fail,  # noqa: E402
+from checklib import (DRIVER, LAYERS, ROOT, Check, Job, Onepass, Program, alt_mode, apart, check2, fail,  # noqa: E402
                       file_hash, flag_opts, modes_opts, of_build, rows2, run, say, switch_lanes, try_mode)
 
 PI = re.compile(r'mathri_(sin|cos|tan)pi_')
@@ -126,7 +126,13 @@ def main():
         """Whether a function runs, outside round-to-nearest, a program proved in the caller's mode
         (MATHRI_RM_ALT, MATHRI_RM_ALT64, MATHRI_RM_TRY): its random test runs in each directed mode too."""
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
-        return name.split('_')[2] not in ('cr', 'in') and (alt_mode(ctext, c.nofma) or try_mode(ctext, c.nofma))
+        return name.split('_')[2] not in ('cr', 'in') and (alt_mode(ctext, c.nofma, c.impl(name)) or
+                                                         try_mode(ctext, c.nofma, c.impl(name)))
+
+    def ap(name):
+        """The lanes from which the versions run another program than the scalar function (apart)."""
+        ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
+        return apart(ctext, c.impl(name), c.nofma) if altm(name) else 0
 
     def key64(name, p, req):
         """The key of a function's checks but the random test: it covers its file of hard cases."""
@@ -164,7 +170,7 @@ def main():
         modes from an interval version (MATHRI_RM_DIR), or its program rounds in every mode itself
         (Mathri.Registry.crModes64, mathri-emit's comment)."""
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
-        return p == 'cr' and (re.search(r'MATHRI_RM_DIRA?\(', of_build(ctext, c.nofma)) is not None or
+        return p == 'cr' and (re.search(r'MATHRI_RM_DIR[AE]?\(', of_build(ctext, c.nofma)) is not None or
                               'by the same program without the rounding-mode guard' in ctext)
 
     # Random words and the hard cases against MPFR, all the programs of a function in one pass. An interval
@@ -173,7 +179,7 @@ def main():
     tabs = {}
     for name, p, req in rows:
         modes = 15 if p == 'in' or dirm(name, p) or altm(name) else 1
-        tabs.setdefault(name.split('_')[1], []).append(Program(name, p, modes, c.splat(name, p)))
+        tabs.setdefault(name.split('_')[1], []).append(Program(name, p, modes, c.own_lanes(name, p, 64, ap(name))))
     jobs = []
     for tab, progs in tabs.items():
         name, f = progs[0].name, cm_of(progs[0].name)
@@ -198,7 +204,7 @@ def main():
         # guard), or those of the mode.
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
         jobs += c.modes_jobs(name, p, {'n': 16384 if name.endswith('cr_acc') else 65536, **modes_opts(
-            dirm(name, p), altm(name), switch_lanes(ctext, c.impl(name), c.nofma))})
+            dirm(name, p), altm(name), switch_lanes(ctext, c.impl(name), c.nofma), ap(name))})
         # Exception flags (C's Annex F, all but inexact), on sampled inputs; an interval version
         # has none (it is not a C function). Only _cr promises them.
         if p != 'in':

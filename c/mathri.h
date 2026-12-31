@@ -1645,7 +1645,7 @@ MATHRI_GRID64(MATHRI_DECL64, tgamma)
    past it, and mathri_lgammaf_cr(x) is log|Gamma(x)| correctly rounded to nearest-even (+inf
    from the overflow threshold up); 1 and 2 give +0, +-0, the negative integers and +-inf give
    +inf, NaN gives NaN.
-   mathri_lgammaf_cr..p22 run mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Estrin.Gen.cr (axiom: Mathri.TMD.lgammaf_cell)).
+   mathri_lgammaf_cr..p22 run mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Estrin.GenDual.cr (axiom: Mathri.TMD.lgammaf_cell)).
    Without hardware FMA: mathri_lgammaf_cr..p22 run mathri_lgammaf_cr (Lean: Mathri.Lgamma.F32.CR.Estrin.NoFma.cr (axiom: Mathri.TMD.lgammaf_cell)).
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32(MATHRI_DECL32, lgammaf)

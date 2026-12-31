@@ -2965,7 +2965,7 @@ static inline MATHRI_ALWAYS_INLINE MATHRI_UNUSED mv_f64x8 mathri_atan2pi_cr_main
    Before it, without hardware FMA: mathri_impl_atan2pi_cr_any in the caller's mode, on the inputs it covers, unless it returns NaN, Lean: Mathri.Atanpi.F64.AnyMode.NoFma.Atan2Inst.altDir */
 #if MATHRI_FMA
 MATHRI_IMPL_TRY double mathri_impl_atan2pi_cr_any(double x, double y);
-MATHRI_RM_DIRN2(static MATHRI_NOINLINE MATHRI_UNUSED, double, mathri_impl_atan2pi_cr__n, mathri_atan2pi_in, mathri_f64_in, 0)
+MATHRI_RM_DIRAN2(static MATHRI_NOINLINE MATHRI_UNUSED, double, mathri_impl_atan2pi_cr__n, mathri_atan2pi_in, mathri_f64_in, 0)
 MATHRI_RM_TRY(double, mathri_impl_atan2pi_cr__n, (const char *mathri_fn, double x, double y), (mathri_fn, x, y), mathri_impl_atan2pi_cr_any, (x, y))
 static MATHRI_NOINLINE MATHRI_UNUSED double mathri_impl_atan2pi_cr__n(const char *mathri_fn, double x, double y) {
   MATHRI_FP_EXCEPT
@@ -3295,7 +3295,7 @@ MATHRI_IMPL_TRY double mathri_impl_atan2pi_cr_any(double x, double y) {
    Lean: Mathri.Atanpi.F64.CR.Atan2ZGen.crV (axiom: Mathri.TMD.atan2pi_tmd) */
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_atan2pi_cr_any_x2(mathri_f64x2 x, mathri_f64x2 y);
-MATHRI_RM_DIRVN2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x2, mathri_i64x2, mathri_impl_atan2pi_cr_x2__n, mathri_atan2pi_in_x2, mathri_f64x2_in)
+MATHRI_RM_DIRVAN2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x2, mathri_i64x2, mathri_impl_atan2pi_cr_x2__n, mathri_atan2pi_in_x2, mathri_f64x2_in)
 MATHRI_RM_TRYV(mathri_f64x2, 2, mathri_impl_atan2pi_cr_x2__n, (const char *mathri_fn, mathri_f64x2 x, mathri_f64x2 y), (mathri_fn, x, y), mathri_impl_atan2pi_cr_any_x2, (x, y), mathri_impl_atan2pi_cr__n, (mathri_fn, x[mathri_i], y[mathri_i]))
 static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x2 mathri_impl_atan2pi_cr_x2__n(const char *mathri_fn, mathri_f64x2 x, mathri_f64x2 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_atan2pi_cr_x2__n, mathri_fn, x, y);
@@ -3778,7 +3778,7 @@ MATHRI_IMPL_TRY mathri_f64x2 mathri_impl_atan2pi_cr_any_x2(mathri_f64x2 x, mathr
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_atan2pi_cr_any_x4(mathri_f64x4 x, mathri_f64x4 y);
-MATHRI_RM_DIRVN2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x4, mathri_i64x4, mathri_impl_atan2pi_cr_x4__n, mathri_atan2pi_in_x4, mathri_f64x4_in)
+MATHRI_RM_DIRVAN2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x4, mathri_i64x4, mathri_impl_atan2pi_cr_x4__n, mathri_atan2pi_in_x4, mathri_f64x4_in)
 MATHRI_RM_TRYV(mathri_f64x4, 4, mathri_impl_atan2pi_cr_x4__n, (const char *mathri_fn, mathri_f64x4 x, mathri_f64x4 y), (mathri_fn, x, y), mathri_impl_atan2pi_cr_any_x4, (x, y), mathri_impl_atan2pi_cr__n, (mathri_fn, x[mathri_i], y[mathri_i]))
 static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x4 mathri_impl_atan2pi_cr_x4__n(const char *mathri_fn, mathri_f64x4 x, mathri_f64x4 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_atan2pi_cr_x4__n, mathri_fn, x, y);
@@ -4206,7 +4206,7 @@ MATHRI_IMPL_TRY mathri_f64x4 mathri_impl_atan2pi_cr_any_x4(mathri_f64x4 x, mathr
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
 MATHRI_IMPL_TRY mathri_f64x8 mathri_impl_atan2pi_cr_any_x8(mathri_f64x8 x, mathri_f64x8 y);
-MATHRI_RM_DIRVN2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x8, mathri_i64x8, mathri_impl_atan2pi_cr_x8__n, mathri_atan2pi_in_x8, mathri_f64x8_in)
+MATHRI_RM_DIRVAN2(static MATHRI_NOINLINE MATHRI_UNUSED, mathri_f64x8, mathri_i64x8, mathri_impl_atan2pi_cr_x8__n, mathri_atan2pi_in_x8, mathri_f64x8_in)
 MATHRI_RM_TRYV(mathri_f64x8, 8, mathri_impl_atan2pi_cr_x8__n, (const char *mathri_fn, mathri_f64x8 x, mathri_f64x8 y), (mathri_fn, x, y), mathri_impl_atan2pi_cr_any_x8, (x, y), mathri_impl_atan2pi_cr__n, (mathri_fn, x[mathri_i], y[mathri_i]))
 static MATHRI_NOINLINE MATHRI_UNUSED mathri_f64x8 mathri_impl_atan2pi_cr_x8__n(const char *mathri_fn, mathri_f64x8 x, mathri_f64x8 y) {
   MATHRI_RM_ENTRY_TRY(mathri_impl_atan2pi_cr_x8__n, mathri_fn, x, y);

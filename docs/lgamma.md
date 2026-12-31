@@ -97,6 +97,8 @@ The result is within `(5·|l| + 49)·2^-53` of `l = log |Γ(x)|`, less than the 
 
 ## The cells without FMA
 
+In the other rounding modes `mathri_lgammaf_cr` with FMA runs the FMA-free program below, which is right in all of them (`Mathri.Lgamma.F32.CR.Estrin.GenDual`): its fused operations are proved in round-to-nearest alone.
+
 Without FMA, `mathri_lgammaf_cr` and `mathri_lgammaf_p0` are the same cells in the four rounding modes of C (`Mathri.Lgamma.F32.CR.Estrin.NoFma`), with the same tables and each product and sum rounded on its own. Only the cell's index changes, since the addend above would round it differently in each mode:
 
     s = x + 1.5·2^19                          a multiple of 1/16 within 1/16 of x, in any mode

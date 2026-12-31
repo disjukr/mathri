@@ -12,7 +12,7 @@
  * JOBS: a job a line, its fields separated by tabs: a number, the test, the program (mathri_sinf_p3), then
  * options `key=value`: n (the size of the sample); spmd: list (a file: of one binary32 argument the words
  * to try, each a 32-bit word or a float literal, taken plus and minus 1 and negated; of a binary64 one
- * hard-to-round inputs in CORE-MATH's .wc format); spmd, modes: splat; modes: alone, dir, any, switch; flags:
+ * hard-to-round inputs in CORE-MATH's .wc format); spmd, modes: splat; modes: alone, dir, any, switch, apart; flags:
  * dir, pole, zero_uf, tiny. DIFF: the file for the lines of `diff`, in the order of the jobs.
  *
  * What a job checks does not depend on THREADS. Standard output, for tools/checklib.py (Check.drive):
@@ -97,7 +97,7 @@ typedef struct {
   mathri_fnptr fn[NV];
   long n;
   const list_t *list;
-  int splat, alone, dir, any, sw, pole, zero_uf, tiny;
+  int splat, alone, dir, any, sw, apart, pole, zero_uf, tiny;
   /* its progress and results */
   int started, left;
   int bad;
@@ -378,6 +378,7 @@ static void parse(job_t *j, char *line) {
     else if (!strcmp(f[i], "dir")) j->dir = k != 0;
     else if (!strcmp(f[i], "any")) j->any = k != 0;
     else if (!strcmp(f[i], "switch")) j->sw = (int)k;
+    else if (!strcmp(f[i], "apart")) j->apart = (int)k;
     else if (!strcmp(f[i], "pole")) j->pole = (int)k;
     else if (!strcmp(f[i], "zero_uf")) j->zero_uf = k != 0;
     else die("unknown option", f[i]);

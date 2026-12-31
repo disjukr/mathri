@@ -13,7 +13,10 @@ public import Mathri.Atan.F64.AnyMode.NoFma.Pn.AcosCert
 public import Mathri.Atan.F64.AnyMode.NoFma.Pn.AsinLoCert
 public import Mathri.Atan.F64.AnyMode.NoFma.Pn.AcosLoCert
 public import Mathri.Atan.Promise
+public import Mathri.Atan.F64.P0.GeoInst
 public import Mathri.Atan.F64.P0.NoFma.GeoInst
+public import Mathri.Atan.F64.P18.Gen
+public import Mathri.Atan.F64.P19.Gen
 public import Mathri.Atan.F64.P10.Inst
 public import Mathri.Atan.F64.P18.NoFma.Gen
 public import Mathri.Atan.F64.P19.NoFma.Gen
@@ -197,5 +200,23 @@ def acos_p19 : AltMode64 :=
 def acos_p26 : AltMode64 :=
   acosLoAlt F64.P26.Inst.acos_p26NoFma (by decide) "mathri_acos_p26_any_nf"
     "Mathri.Atan.F64.AnyMode.NoFma.Pn.acos_p26"
+
+/-! The same programs for the entries with FMA (`Mathri.Registry.altModes64On`, `altModes64`). -/
+
+def asin_p0Fma : AltMode64 :=
+  asinAlt F64.P0.GeoInst.asin_p0 (by decide) "mathri_asin_p0_any"
+    "Mathri.Atan.F64.AnyMode.NoFma.Pn.asin_p0Fma"
+
+def asin_p18Fma : AltMode64 :=
+  asinLoAlt F64.P18.Gen.certified (by decide) "mathri_asin_p18_any"
+    "Mathri.Atan.F64.AnyMode.NoFma.Pn.asin_p18Fma"
+
+def acos_p0Fma : AltMode64 :=
+  acosAlt F64.P0.GeoInst.acos_p0 (by decide) "mathri_acos_p0_any"
+    "Mathri.Atan.F64.AnyMode.NoFma.Pn.acos_p0Fma"
+
+def acos_p19Fma : AltMode64 :=
+  acosLoAlt F64.P19.Gen.certified (by decide) "mathri_acos_p19_any"
+    "Mathri.Atan.F64.AnyMode.NoFma.Pn.acos_p19Fma"
 
 end Mathri.Atan.F64.AnyMode.NoFma.Pn

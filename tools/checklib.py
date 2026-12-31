@@ -16,8 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from buildpar import BACKSTOP as BUILDPAR_BACKSTOP  # noqa: E402
 
 # A program for Check.onepass: its accuracy, the rounding modes it is tested in (bits 1 RN, 2 RD, 4 RU,
-# 8 RZ), whether its SPMD versions run a program of their own; and a function: its name (sin, powf), the
-# test, its definitions and objects, the file of hard cases, more for the key, the format, the arguments.
+# 8 RZ), the lanes of the SPMD versions to test besides (those that run a program of their own); and a
+# function: its name (sin, powf), the test, its definitions and objects, the file of hard cases, more for
+# the key, the format, the arguments.
 Program = namedtuple('Program', 'name p modes spmd')
 Onepass = namedtuple('Onepass', 'tab test defs objs hard extra bits args rows')
 
@@ -305,6 +306,11 @@ class Check:
 
     def splat(self, name, p):
         return p not in ('cr', 'in') and self.own_scalar(name)
+
+    def own_lanes(self, name, p, bits, apart_):
+        """The lanes of the SPMD versions that the random test runs besides the scalar function: the narrowest
+        where they run a program of their own, and the first that runs another one still (apart)."""
+        return tuple(sorted({n for n in (128 // bits if self.splat(name, p) else 0, apart_) if n}))
 
     def modes_jobs(self, name, p, opts):
         """The jobs `modes` of a program: the scalar function with its SPMD versions, or each alone where
@@ -597,14 +603,14 @@ class Check:
                 kind = {'cr': 'CR', 'in': 'IN'}.get(r.p, 'PN')
                 p = 0 if kind != 'PN' else r.p
                 lines.append(f'  {kind}({r.name}, {self.impl(r.name)}, {p}, {r.modes})')
-                if r.spmd:  # the SPMD versions' own program: the first lane of the narrowest version
+                for L in r.spmd:  # the first lane of the version of L lanes
                     f64 = t.bits == 64
-                    T, V, L = ('double', 'mathri_f64x2', 2) if f64 else ('float', 'mathri_f32x4', 4)
+                    T, V = ('double', f'mathri_f64x{L}') if f64 else ('float', f'mathri_f32x{L}')
                     params, args = ('T_ x, T_ y', ('x', 'y')) if t.args == 2 else ('T_ x', ('x',))
                     call = ', '.join('(%s){%s}' % (V, ', '.join([a] * L)) for a in args)
-                    wrappers.append(f'static {T} {r.name}_spmd_fn({params.replace("T_", T)}) '
+                    wrappers.append(f'static {T} {r.name}_x{L}_fn({params.replace("T_", T)}) '
                                     f'{{ return {self.impl(r.name)}_x{L}({call})[0]; }}')
-                    lines.append(f'  {kind}({r.name}_spmd, {r.name}_spmd_fn, {p}, {r.modes})')
+                    lines.append(f'  {kind}({r.name}_x{L}, {r.name}_x{L}_fn, {p}, {r.modes})')
             h = self.o(f'onepass_{t.tab}.h')
             h.write_text('\n'.join(wrappers) + '\n#define PROGRAMS(PN, CR, IN) \\\n' + ' \\\n'.join(lines) + '\n',
                          encoding='utf-8')
@@ -630,7 +636,7 @@ class Check:
                             say(line, end='')
                 say(f'{t.tab}: {time.monotonic() - start:.0f} s')
                 for r in left:
-                    if r.name in passed and (not r.spmd or f'{r.name}_spmd' in passed):
+                    if r.name in passed and all(f'{r.name}_x{L}' in passed for L in r.spmd):
                         self.passed(r.name, 'mpfr', keys[r.name])
                     else:
                         failed.append(r.name)
@@ -806,24 +812,51 @@ def of_build(ctext, nofma):
     return '\n'.join(out)
 
 
-def alt_mode(ctext, nofma):
-    """Whether this build runs, outside round-to-nearest, a program proved in the caller's mode on all or
-    some of the inputs (MATHRI_RM_ALT, MATHRI_RM_ALT64): the function then keeps its promise there with
-    other results."""
-    return re.search(r'MATHRI_RM_ALT(64)?\(', of_build(ctext, nofma)) is not None
+# MATHRI_M4 of c/mathri.h on this machine
+M4 = sys.platform == 'darwin' and platform.machine() == 'arm64'
+
+
+def own_guard(ctext, impl, nofma):
+    """Whether, in this build and on this machine, the version `impl` changes the rounding mode: it has the plain
+    guard (MATHRI_RM_ENTRY), or that of a program that another processor runs in the caller's mode."""
+    m = re.search(rf'MATHRI_RM_ENTRY(_SWITCH|_M4|)\({impl},', of_build(ctext, nofma))
+    return m is not None and m[1] != ('_SWITCH' if not M4 else '_M4')
+
+
+def alt_mode(ctext, nofma, impl):
+    """Whether the scalar function `impl` runs here, outside round-to-nearest, a program proved in the caller's
+    mode on all or some of the inputs (MATHRI_RM_ALT, MATHRI_RM_ALT64, MATHRI_RM_ENTRY_M4): it then keeps its
+    promise there with other results."""
+    return (re.search(rf'MATHRI_RM_(ALT(64)?\(|ENTRY_(SWITCH|M4)\({impl},)', of_build(ctext, nofma)) is not None
+            and not own_guard(ctext, impl, nofma))
 
 
 def switch_lanes(ctext, impl, nofma):
-    """The least lanes of the versions that change the rounding mode on AArch64 (MATHRI_RM_ENTRY_SWITCH)
-    while the others run a program proved in the caller's mode; 0 if none does."""
-    return min((int(m) for m in re.findall(rf'MATHRI_RM_ENTRY_SWITCH\({impl}_x(\d+),', of_build(ctext, nofma))),
-               default=0)
+    """The least lanes of the versions that change the rounding mode (own_guard) while the scalar function runs
+    a program proved in the caller's mode; 0 if none does."""
+    lanes = sorted({int(m) for m in re.findall(rf'MATHRI_RM_ENTRY\w*\({impl}_x(\d+),', of_build(ctext, nofma))})
+    return next((n for n in lanes if own_guard(ctext, f'{impl}_x{n}', nofma)), 0)
 
 
-def try_mode(ctext, nofma):
-    """Whether this build first tries, outside round-to-nearest, a program proved in the caller's mode
-    (MATHRI_RM_TRY, Mathri.TryMode): the function then keeps its promise there with other results."""
-    return 'MATHRI_RM_TRY(' in of_build(ctext, nofma)
+def apart(ctext, impl, nofma):
+    """The least lanes of the versions that run in the caller's mode, outside round-to-nearest, another program
+    than the scalar function `impl` (Mathri.Registry.altModes64On beside altModes64), with results of their
+    own; 0 if none does. mathri-emit's comment lists the versions that run the scalar function's."""
+    m = re.search(r'without a change of mode where it is faster \(([^)]*)\)', ctext)
+    if nofma or m is None:
+        return 0
+    on = m[1]
+    if 'on the Apple M4: ' in on:
+        on = on.removeprefix('on the Apple M4: ').split('; ')[0] if M4 else on.split('on other processors: ')[1]
+    body = of_build(ctext, nofma)
+    return next((n for n in (2, 4, 8, 16) if 'scalar' in on and f'_x{n}' not in on.split(', ')
+                 and f' {impl}_x{n}(' in body and not own_guard(ctext, f'{impl}_x{n}', nofma)), 0)
+
+
+def try_mode(ctext, nofma, impl):
+    """Whether the scalar function `impl` first tries here, outside round-to-nearest, a program proved in the
+    caller's mode (MATHRI_RM_TRY, Mathri.TryMode): it then keeps its promise there with other results."""
+    return 'MATHRI_RM_TRY(' in of_build(ctext, nofma) and not own_guard(ctext, impl, nofma)
 
 
 def family(name):
@@ -839,10 +872,12 @@ def flag_opts(name):
             **({'tiny': tiny} if tiny in ('hypot', 'exp2', 'pow', 'rootn', 'compoundn') else {})}
 
 
-def modes_opts(dirm, anym, switch):
+def modes_opts(dirm, anym, switch, apart_):
     """The options of the test `modes`: a function correctly rounded in every mode, one proved in every mode
-    without the guard, and the lanes from which its versions change the mode (switch_lanes)."""
-    return {'dir': dirm or anym, 'any': anym, **({'switch': switch} if anym and switch else {})}
+    without the guard, the lanes from which its versions change the mode (switch_lanes) or run
+    another program (apart)."""
+    return {'dir': dirm or anym, 'any': anym, **({'switch': switch} if anym and switch else {}),
+            **({'apart': apart_} if anym and apart_ else {})}
 
 
 def rows2(c, bits):
@@ -881,26 +916,28 @@ def check2(c, bits, scripts):
         ctext = (Path(c.src) / 'impl' / f'{name[len("mathri_"):]}.c').read_text(encoding='utf-8')
         # MATHRI_RM_DIR2, MATHRI_RM_DIRN2 and, of an integer argument, MATHRI_RM_DIRI2, MATHRI_RM_DIRNI2
         # (DIRA… when the interval version runs in the caller's mode)
-        dirm = p == 'cr' and re.search(r'MATHRI_RM_DIRA?N?I?2\(', ctext) is not None
+        dirm = p == 'cr' and re.search(r'MATHRI_RM_DIR[AE]?N?I?2\(', ctext) is not None
         # a program proved in every rounding mode, printed without the guard (Mathri.AnyMode32Of2)
         anym = (any_mode(ctext, c.impl(name), c.nofma) or
-                p not in ('cr', 'in') and (try_mode(ctext, c.nofma) or alt_mode(ctext, c.nofma)))
+                p not in ('cr', 'in') and (try_mode(ctext, c.nofma, c.impl(name)) or
+                                           alt_mode(ctext, c.nofma, c.impl(name))))
+        ap = apart(ctext, c.impl(name), c.nofma) if anym else 0
         window = 'tests/compoundn_window.c' if dirm and bits == 32 and family(name) == 'compoundn' else None
         modes = 15 if dirm or anym or p == 'in' else 1
         tab = name.split('_')[1]
-        tabs.setdefault(tab, []).append(Program(name, p, modes, c.splat(name, p)))
+        tabs.setdefault(tab, []).append(Program(name, p, modes, c.own_lanes(name, p, bits, ap)))
         k = c.key(common_c, name, f'{line} {npairs}{" any" if anym else ""}{file_hash(window) if window else ""}')
         if c.cached(name, 'c', k):
             say(f'{name}: passed before')
         else:
-            todo.append((name, p, k, dirm, anym, window, switch_lanes(ctext, c.impl(name), c.nofma)))
+            todo.append((name, p, k, dirm, anym, window, switch_lanes(ctext, c.impl(name), c.nofma), ap))
     c.onepass([Onepass(tab, RANDOM2[tab][0], list(RANDOM2[tab][1:]), [], None, '', bits, 2, progs)
                for tab, progs in tabs.items()], npairs)
 
     tasks, jobs = [], []
-    for name, p, k, dirm, anym, window, switch in todo:
+    for name, p, k, dirm, anym, window, switch, ap in todo:
         jobs += [Job(o, 'spmd', name, {'n': npairs, **c.spmd_opts(name, p)}) for o, _ in LAYERS]
-        jobs += c.modes_jobs(name, p, {'n': 65536, **modes_opts(dirm, anym, switch)})
+        jobs += c.modes_jobs(name, p, {'n': 65536, **modes_opts(dirm, anym, switch, ap)})
         # Exception flags (C's Annex F, all but inexact), on sampled pairs; not of an interval
         # version, which is no C function. Only _cr promises them.
         if p != 'in':

@@ -15,7 +15,6 @@
 #include "../inline/a64_wlo_x8.h"
 #include "../inline/a64_whi_x8.h"
 #include "../inline/a64_sqrt_x8.h"
-#include "../inline/acos_hl_any.h"
 #include "../inline/acos_hl_any_x2.h"
 #include "../inline/acos_hl_any_x4.h"
 #include "../inline/acos_hl_any_x8.h"
@@ -23,6 +22,7 @@
 /* mathri_impl_acos_p0: mathri_acos_p0, within 2^0 ulp.
    Lean: Mathri.Atan.F64.P0.GeoInst.acos_p0
    Without hardware FMA: an FMA-free program, Lean: Mathri.Atan.F64.P0.NoFma.GeoInst.acos_p0
+   With hardware FMA, in the directed rounding modes: mathri_impl_acos_p0_any without a change of mode where it is faster (scalar), Lean: Mathri.Atan.F64.AnyMode.NoFma.Pn.acos_p0Fma
    In the directed rounding modes (with hardware FMA): mathri_impl_acos_p0_any, without a change of mode, on the inputs it covers, Lean: Mathri.Atan.F64.AnyMode.Inst.acos_p0
    Without hardware FMA, in the directed rounding modes: mathri_impl_acos_p0_any, without a change of mode, on the inputs it covers, Lean: Mathri.Atan.F64.AnyMode.NoFma.Pn.acos_p0 */
 #if MATHRI_FMA
@@ -30,7 +30,7 @@ MATHRI_IMPL double mathri_impl_acos_p0_any(double x);
 MATHRI_RM_RETRY(MATHRI_IMPL, double, mathri_impl_acos_p0)
 MATHRI_IMPL double mathri_impl_acos_p0(double x) {
   MATHRI_FP_EXCEPT
-  MATHRI_RM_ALT64(mathri_impl_acos_p0, mathri_impl_acos_p0_any, UINT64_C(0x3ff0000000000000), x);
+  MATHRI_RM_ALT64(mathri_impl_acos_p0, mathri_impl_acos_p0_any, UINT64_C(0x7ff0000000000000), x);
   static const double k_f64_tab[3] MATHRI_POOL_ALIGN(3 * sizeof(double)) = {0x1.1a62633145c07p-54, 0x1.921fb54442d18p0, 0x1.fffffffffffffp-1};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
@@ -90,14 +90,84 @@ MATHRI_IMPL double mathri_impl_acos_p0(double x) {
 }
 MATHRI_IMPL double mathri_impl_acos_p0_any(double x) {
   MATHRI_FP_EXCEPT
-  const struct mathri_acos_hl_any_r res = mathri_acos_hl_any(x);
-  const double h = res.r0;
-  const double l = res.r1;
-  // y + 2*e with e the error of y = h + l: within an ulp of the result in every rounding
-  // mode.
-  const double y = h + l;
-  const double e = h - y + l;
-  return y + (e + e);
+  static const double k_f64_tab[3] MATHRI_POOL_ALIGN(3 * sizeof(double)) = {0x1.1a62633145c07p-54, 0x1.921fb54442d18p0, 0x1.fffffffffffffp-1};
+  const double *k_f64 = k_f64_tab;
+  MATHRI_OPAQUE(k_f64);
+  const double kd0 = k_f64[0];
+  const double kd1 = k_f64[1];
+  const double kd2 = k_f64[2];
+  // In any rounding mode, without FMA. Inside the range of the table the polynomial of the
+  // cell; below it the result is x (pi/2 - x for acos); every other x takes the full
+  // program.
+  if (mathri_expect(mathri_abits64(x) - UINT64_C(0x3c80000000000000) < UINT64_C(0x36fef8000000000), 1)) {
+    // The cell of x^2: j is the exponent and the 4 leading bits of u = 1 + x^2 (atan) or
+    // 1 - x^2, modulo the number of rows.
+    const double u = kd2 - x * x;
+    const uint32_t j = (uint32_t)((mathri_bits64(u) >> 48) & 127);
+
+    // xh: x without its 27 low bits, so that its products by itself and by c0 are exact.
+    // Then the row of the cell: a point w in it, and the coefficients of S near w.
+    const double x_1 = x;
+    const double xh = mathri_double((mathri_bits64(x_1) >> 27) << 27);
+    const double w = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 0]);
+    const double c0 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 1]);
+    const double c1 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 2]);
+    const double c2 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 3]);
+    const double c3 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 4]);
+    const double c4 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 5]);
+    const double c5 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 6]);
+    const double c6 = mathri_double(mathri_tab_asin_cell_p0[(j << 3) | 7]);
+    const double c7 = mathri_double(mathri_tab_asin_cell_p0_top[(j << 1) | 0]);
+    const double c8 = mathri_double(mathri_tab_asin_cell_p0_top[(j << 1) | 1]);
+
+    // With t = x^2 - w and S(t) = c0 + c1*t + ... (Estrin), x*S(t) is atan or asin of x;
+    // acos(x) is pi/2 minus it.
+    const double v0 = x_1 - xh;
+    const double v1 = x_1 + xh;
+    const double v2 = xh * xh;
+    const double v3 = v2 - w;
+    const double v4 = v0 * v1;
+    const double v5 = v3 + v4;
+    const double v6 = xh * c0;
+    const double v7 = v0 * c0;
+    const double v8 = v5 * v5;
+    const double v9 = v8 * v8;
+    const double v10 = v5 * c8;
+    const double v11 = v10 + c7;
+    const double v12 = v5 * c6;
+    const double v13 = v12 + c5;
+    const double v14 = v8 * v11;
+    const double v15 = v14 + v13;
+    const double v16 = v5 * c4;
+    const double v17 = v16 + c3;
+    const double v18 = v5 * c2;
+    const double v19 = v18 + c1;
+    const double v20 = v8 * v17;
+    const double v21 = v20 + v19;
+    const double v22 = v9 * v15;
+    const double v23 = v22 + v21;
+    const double v24 = x_1 * v5;
+    const double v25 = v24 * v23;
+    const double v26 = kd1 + (-v6);
+    const double v27 = -v6 - (v26 - kd1);
+    const double v28 = kd0 - v25;
+    const double v29 = v27 - v7;
+    const double v30 = v29 + v28;
+    const double h = v26;
+    const double l = v30;
+    // y + 2*e with e the error of y = h + l: within an ulp of the result in every rounding
+    // mode.
+    const double y = h + l;
+    const double e = h - y + l;
+    return y + (e + e);
+  } else {
+    if (mathri_abits64(x) < UINT64_C(0x3c80000000000000)) {
+      // |x| < 2^-55: arccos x and pi/2 - x lie between the same two neighbours.
+      return kd1 + (kd0 - x);
+    } else {
+      return mathri_acos_full_any_nf(x);
+    }
+  }
 }
 #else
 MATHRI_IMPL double mathri_impl_acos_p0_any(double x);
