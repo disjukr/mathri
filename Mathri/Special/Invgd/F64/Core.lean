@@ -21,12 +21,14 @@ open Mathri.F64 Mathri.Atan Mathri.Real Mathri.Special.Logcosh.F64 Mathri.Log1p 
 open Mathri.Special.Invgd (invgd)
 open FloatLib.Floats.Formats.BinaryInterchange Mathri.Real.Cheb
 
+variable {fu : Bool}
+
 set_option exponentiation.threshold 2000 in
 /-- **The arm from `0.79` on is faithful.** -/
 theorem big_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) {A : Binary64} (fa : Fin64 A)
     (h0 : 7899 / 10000 ≤ val A)
     (h1 : val A = val (d64 wPI2h) ∨ val A ≤ val (d64 wPI2h) - 1 / 2 ^ 52) :
-    Fin64 (bigF K A) ∧ |val (bigF K A) - invgd (val A)| ≤ ulp (invgd (val A)) := by
+    Fin64 (bigF fu K A) ∧ |val (bigF fu K A) - invgd (val A)| ≤ ulp (invgd (val A)) := by
   obtain ⟨fv, fl, e, lo, hi, el⟩ := v_spec fa h0 h1
   set a := val A with ha
   set u := Real.pi / 2 - a with hu
@@ -37,8 +39,8 @@ theorem big_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) {A : 
   have v0 : 1 / 2 ^ 54 ≤ val (vhF A) := pi2l_bounds.1.trans lo
   obtain ⟨fm, fc, m0, m1, c1, T0, T2, mv, T3, lg⟩ := big_log fv fl v0 hi el hη
   set v := val (vhF A) with hv
-  set m := val (mF (vhF A)) with hm
-  set c := val (cF (vhF A) (vlF A)) with hc
+  set m := val (mF fu (vhF A)) with hm
+  set c := val (cF fu (vhF A) (vlF A)) with hc
   have vpos : 0 < v := lt_of_lt_of_le (by norm_num) v0
   have mpos : 0 < m := lt_of_lt_of_le (by norm_num) m0
   have lm : Real.log m ≤ -(69 / 100) := by
@@ -51,7 +53,7 @@ theorem big_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) {A : 
   have mlo : (2 : ℝ) ^ (-1022 : ℤ) ≤ m :=
     le_trans (zpow_le_zpow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (by norm_num : (-1022 : ℤ) ≤ -55))
       ((show (2 : ℝ) ^ (-55 : ℤ) = 1 / 2 ^ 55 by norm_num).le.trans m0)
-  obtain ⟨fk, V, vk, bk⟩ := hK (mF (vhF A)) (cF (vhF A) (vlF A)) fm mlo (by
+  obtain ⟨fk, V, vk, bk⟩ := hK (mF fu (vhF A)) (cF fu (vhF A) (vlF A)) fm mlo (by
     rw [← hm, am]; exact le_trans (by norm_num) (show (69 : ℝ) / 100 ≤ -Real.log m by linarith only [lm]))
     fc c1'
   rw [← hm, ← hc, am] at bk
@@ -102,8 +104,8 @@ theorem big_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) {A : 
     rw [id]
     refine (abs_add_le _ _).trans (add_le_add (bk.trans ?_) le_rfl)
     linarith only [k, small]
-  have res : bigF K A = -(K (mF (vhF A)) (cF (vhF A) (vlF A))) := rfl
-  have vn : val (bigF K A) = -Model.roundAt fmt V := by rw [res, val_neg fk, vk]
+  have res : bigF fu K A = -(K (mF fu (vhF A)) (cF fu (vhF A) (vlF A))) := rfl
+  have vn : val (bigF fu K A) = -Model.roundAt fmt V := by rw [res, val_neg fk, vk]
   refine ⟨res ▸ neg_fin fk, ?_⟩
   rw [vn, show -Model.roundAt fmt V - f = -(Model.roundAt fmt V - -f) by ring, abs_neg,
     ← ulp_neg f]
@@ -158,10 +160,10 @@ theorem big_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) {A : 
 /-! ## The function -/
 
 /-- **The binary64 `invgd` is faithful.** -/
-theorem igF_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) : Spec64 (igF K) 0 := by
+theorem igF_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) : Spec64 (igF fu K) 0 := by
   have nanw : ExecFloat.Binary.isNaN (d64 wNanI) = true := by decide +kernel
   have word : ∀ x : Binary64, Fin64 x → |val x| < Real.pi / 2 →
-      Fin64 (igF K x) ∧ |val (igF K x) - invgd (val x)| ≤ ulp (invgd (val x)) := by
+      Fin64 (igF fu K x) ∧ |val (igF fu K x) - invgd (val x)| ≤ ulp (invgd (val x)) := by
     intro x fx hx
     have fa := abs_fin fx
     have va := val_abs fx
@@ -203,7 +205,7 @@ theorem igF_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) : Spe
       · right; rw [← wm]; exact (c3.2.1 h).le
       · left; rw [← wp]; exact c2.2.1 h
     have key : ∀ A : Binary64, A = ExecFloat.Binary.abs x →
-        ∀ r : Binary64, r = (if (absW x).toNat < wSplit then smallF A else bigF K A) →
+        ∀ r : Binary64, r = (if (absW x).toNat < wSplit then smallF fu A else bigF fu K A) →
         Fin64 r ∧ |val r - invgd (val A)| ≤ ulp (invgd (val A)) := by
       intro A eA r er
       subst A r
@@ -217,8 +219,8 @@ theorem igF_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) : Spe
         have g := word_ge fx (c := wSplit) (by unfold wSplit; norm_num) h
         exact big_spec hK fa (by rw [va]; exact ws.2.trans g) dom
     have r := key _ rfl _ rfl
-    have e : igF K x = a64Sgn (if (absW x).toNat < wSplit then smallF (ExecFloat.Binary.abs x)
-        else bigF K (ExecFloat.Binary.abs x)) x := by
+    have e : igF fu K x = a64Sgn (if (absW x).toNat < wSplit then smallF fu (ExecFloat.Binary.abs x)
+        else bigF fu K (ExecFloat.Binary.abs x)) x := by
       unfold igF
       rw [ea, ite_eq_left (by rw [sp64_absW]; exact lt)]
     have sg := val_word_sign x fx
@@ -235,7 +237,7 @@ theorem igF_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) : Spe
       refine le_trans (le_of_eq ?_) r.2
       rw [← abs_neg]; congr 1; ring
   have small : ∀ x : Binary64, ExecFloat.Binary.toNatBits x % 2 ^ 63 = 0 →
-      a64Sgn (smallF (d64 0)) x = x → igF K x = x := by
+      a64Sgn (smallF fu (d64 0)) x = x → igF fu K x = x := by
     intro x w h
     have e : (absW x).toNat = 0 := by rw [sp64_absW, w]
     unfold igF
@@ -268,7 +270,7 @@ theorem igF_spec {K : Binary64 → Binary64 → Binary64} (hK : LnAddOK K) : Spe
     unfold igF
     rw [ite_eq_right nlt]
     exact nanw
-  · exact small _ (by decide +kernel) (by decide +kernel)
-  · exact small _ (by decide +kernel) (by decide +kernel)
+  · exact small _ (by cases fu <;> decide +kernel) (by cases fu <;> decide +kernel)
+  · exact small _ (by cases fu <;> decide +kernel) (by cases fu <;> decide +kernel)
 
 end Mathri.Special.Invgd.F64

@@ -16,6 +16,8 @@ open Mathri.F64 Mathri.Atan Mathri.Real Mathri.Special.Logcosh.F64 FloatLib.Floa
 open Mathri.Special.Invgd (invgd)
 open FloatLib.Floats.Formats.BinaryInterchange Mathri.Real.Cheb
 
+variable {fu : Bool}
+
 /-! ## The arm from `0.79` on -/
 
 /-- `H` with the doubles of the program, without its first coefficient. -/
@@ -35,7 +37,7 @@ private theorem estH_spec {w w2 w4 w8 : Binary64} {s : ℝ} (hz : Near w s (5 / 
     (hz2 : Near w2 (s ^ 2) (25 / 64) (40 / 100 / 2 ^ 53))
     (hz4 : Near w4 (s ^ 4) (16 / 100) (48 / 100 / 2 ^ 53))
     (hz8 : Near w8 (s ^ 8) (24 / 1000) (42 / 100 / 2 ^ 53)) :
-    Near (estH w w2 w4 w8) (pv Ht s) (1 / 50) (41 / 1000 / 2 ^ 53) := by
+    Near (estH fu w w2 w4 w8) (pv Ht s) (1 / 50) (41 / 1000 / 2 ^ 53) := by
   have c : ∀ {w : ℕ} {q : ℚ} (_ : decodes w q = true) {M : ℝ}, |(q : ℝ)| ≤ M → Near (d64 w) q M 0 :=
     fun h _ hM => (near_word h).mono hM le_rfl
   have c1 := c Data.hw1_ok (M := 84 / 10000) (by norm_num [Data.hd1, abs_of_nonneg])
@@ -47,21 +49,21 @@ private theorem estH_spec {w w2 w4 w8 : Binary64} {s : ℝ} (hz : Near w s (5 / 
   have c7 := c Data.hw7_ok (M := 1 / 10000) (by norm_num [Data.hd7, abs_of_nonneg, abs_of_neg])
   have c8 := c Data.hw8_ok (M := 1 / 10000) (by norm_num [Data.hd8, abs_of_nonneg, abs_of_neg])
   have c9 := c Data.hw9_ok (M := 1 / 10000) (by norm_num [Data.hd9, abs_of_nonneg, abs_of_neg])
-  have t0 := (near_add c1 (near_mul hz c2 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t0 := (near_ma (fu := fu) c1 hz c2 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 90 / 10000) (e' := 11 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t1 := (near_add c3 (near_mul hz c4 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t1 := (near_ma (fu := fu) c3 hz c4 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t2 := (near_add c5 (near_mul hz c6 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t2 := (near_ma (fu := fu) c5 hz c6 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t3 := (near_add c7 (near_mul hz c8 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t3 := (near_ma (fu := fu) c7 hz c8 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have u0 := (near_add t0 (near_mul hz2 t1 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have u0 := (near_ma (fu := fu) t0 hz2 t1 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 92 / 10000) (e' := 21 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have u1 := (near_add t2 (near_mul hz2 t3 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have u1 := (near_ma (fu := fu) t2 hz2 t3 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 3 / 10000) (e' := 2 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have v0 := (near_add u0 (near_mul hz4 u1 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have v0 := (near_ma (fu := fu) u0 hz4 u1 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 93 / 10000) (e' := 31 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have r := (near_add v0 (near_mul hz8 c9 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have r := (near_ma (fu := fu) v0 hz8 c9 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 1 / 50) (e' := 41 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
   have e : pv Ht s =
       ((((Data.hd1 : ℝ) + s * Data.hd2) + s ^ 2 * (Data.hd3 + s * Data.hd4)) +
@@ -72,8 +74,8 @@ private theorem estH_spec {w w2 w4 w8 : Binary64} {s : ℝ} (hz : Near w s (5 / 
 
 /-- `v²·H(v²)`. -/
 theorem h_spec {V : Binary64} (fv : Fin64 V) (h0 : 0 ≤ val V) (h1 : val V ≤ 781 / 1000) :
-    Fin64 (hF V) ∧ 0 ≤ val (hF V) ∧ val (hF V) ≤ 6 / 100 ∧
-      |val (hF V) - val V ^ 2 * pv Hc (val V ^ 2)| ≤ (758 / 10000 + 145 / 1000 * val V ^ 2) / 2 ^ 53 ∧
+    Fin64 (hF fu V) ∧ 0 ≤ val (hF fu V) ∧ val (hF fu V) ≤ 6 / 100 ∧
+      |val (hF fu V) - val V ^ 2 * pv Hc (val V ^ 2)| ≤ (758 / 10000 + 145 / 1000 * val V ^ 2) / 2 ^ 53 ∧
       val V ^ 2 / 13 ≤ val V ^ 2 * pv Hc (val V ^ 2) ∧
       val V ^ 2 * pv Hc (val V ^ 2) ≤ 890 / 10000 * val V ^ 2 := by
   set v := val V with hv
@@ -101,8 +103,8 @@ theorem h_spec {V : Binary64} (fv : Fin64 V) (h0 : 0 ≤ val V) (h1 : val V ≤ 
     refine ⟨n8.1, n8.2.1, ?_⟩
     rw [abs_of_nonneg (pow_nonneg z0 8)]
     exact (pow_le_pow_left₀ z0 z1 8).trans (by norm_num)
-  have E := estH_spec nz n2 n4 n8'
-  set R := estH W (W * W) (W * W * (W * W)) (W * W * (W * W) * (W * W * (W * W))) with hR
+  have E := estH_spec (fu := fu) nz n2 n4 n8'
+  set R := estH fu W (W * W) (W * W * (W * W)) (W * W * (W * W) * (W * W * (W * W))) with hR
   obtain ⟨fr, er, -⟩ := E
   have hsabs : |s| ≤ ((5 / 8 : ℚ) : ℝ) := by rw [abs_of_nonneg z0]; push_cast; exact z1
   have pt := (abs_pv_le hsabs Ht).trans ((Rat.cast_le (K := ℝ)).2 Ht_abs)
@@ -189,7 +191,7 @@ theorem h_spec {V : Binary64} (fv : Fin64 V) (h0 : 0 ≤ val V) (h1 : val V ≤ 
     rw [vh]
     exact (rn_half (-4) (by norm_num) (by rw [abs_of_nonneg pr0]; exact pr.trans (by norm_num))).trans_eq
       (by norm_num)
-  have e : hF V = W * Q := rfl
+  have e : hF fu V = W * Q := rfl
   have vv : v ^ 2 ≤ 61 / 100 := by rw [pow_two]; exact w1
   have main : |val (W * Q) - v ^ 2 * pv Hc (v ^ 2)| ≤ (758 / 10000 + 145 / 1000 * v ^ 2) / 2 ^ 53 := by
     have id : val (W * Q) - v ^ 2 * pv Hc (v ^ 2) = (val (W * Q) - s * val Q) + (s - v ^ 2) * val Q +

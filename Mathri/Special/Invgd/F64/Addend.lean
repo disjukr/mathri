@@ -16,20 +16,22 @@ open Mathri.F64 Mathri.Atan Mathri.Real Mathri.Special.Logcosh.F64 FloatLib.Floa
 open Mathri.Special.Invgd (invgd)
 open FloatLib.Floats.Formats.BinaryInterchange Mathri.Real.Cheb
 
+variable {fu : Bool}
+
 /-! ## The arm from `0.79` on -/
 
 /-- **The addend**: `cF v l` is `(ml + (l/2)·(1 + m²))/m`, up to `2^-97`, and tiny. -/
-theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF V)) (fml : Fin64 (mlF V))
-    (m0 : 1 / 2 ^ 55 ≤ val (mF V)) (mup : val (mF V) ≤ 42 / 100)
-    (mlm : |val (mlF V)| ≤ val (mF V) * (1 / 2 ^ 52)) (lm : |val L| ≤ val (mF V) / 2 ^ 51) :
-    Fin64 (cF V L) ∧
-      |val (cF V L) - (val (mlF V) + val L / 2 * (1 + val (mF V) * val (mF V))) / val (mF V)| ≤
+theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF fu V)) (fml : Fin64 (mlF fu V))
+    (m0 : 1 / 2 ^ 55 ≤ val (mF fu V)) (mup : val (mF fu V) ≤ 42 / 100)
+    (mlm : |val (mlF fu V)| ≤ val (mF fu V) * (1 / 2 ^ 52)) (lm : |val L| ≤ val (mF fu V) / 2 ^ 51) :
+    Fin64 (cF fu V L) ∧
+      |val (cF fu V L) - (val (mlF fu V) + val L / 2 * (1 + val (mF fu V) * val (mF fu V))) / val (mF fu V)| ≤
         1 / 2 ^ 97 ∧
-      |(val (mlF V) + val L / 2 * (1 + val (mF V) * val (mF V))) / val (mF V)| ≤ 1 / 2 ^ 50 ∧
-      |val (cF V L)| ≤ 1 / 2 ^ 49 := by
+      |(val (mlF fu V) + val L / 2 * (1 + val (mF fu V) * val (mF fu V))) / val (mF fu V)| ≤ 1 / 2 ^ 50 ∧
+      |val (cF fu V L)| ≤ 1 / 2 ^ 49 := by
   obtain ⟨fc, vc⟩ := v_half
-  set m := val (mF V) with hm
-  set ml := val (mlF V) with hml
+  set m := val (mF fu V) with hm
+  set ml := val (mlF fu V) with hml
   set l := val L with hle
   have m00 : 0 < m := lt_of_lt_of_le (by norm_num) m0
   have tinym : (1 : ℝ) / 2 ^ 200 ≤ m * (1 / 2 ^ 145) := by
@@ -67,27 +69,27 @@ theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF V)) (fml : Fin64 
   obtain ⟨fsq, vsq⟩ := mul_ok fm fm (by
     rw [← hm, abs_of_nonneg (mul_self_nonneg m)]; exact m2.trans (by norm_num))
   rw [← hm] at vsq
-  have sq0 : 0 ≤ val (mF V * mF V) := by rw [vsq]; exact rn_nonneg (mul_self_nonneg m)
-  have sqe : |val (mF V * mF V) - m * m| ≤ 1 / 2 ^ 54 := by
+  have sq0 : 0 ≤ val (mF fu V * mF fu V) := by rw [vsq]; exact rn_nonneg (mul_self_nonneg m)
+  have sqe : |val (mF fu V * mF fu V) - m * m| ≤ 1 / 2 ^ 54 := by
     rw [vsq]
     refine (rn_half (-1) (by norm_num) ?_).trans (by norm_num)
     rw [abs_of_nonneg (mul_self_nonneg m)]; exact m2.trans (by norm_num)
-  have sq1 : val (mF V * mF V) ≤ 18 / 100 := by
+  have sq1 : val (mF fu V * mF fu V) ≤ 18 / 100 := by
     have := (abs_le.1 sqe).2
     have n : (1 : ℝ) / 2 ^ 54 ≤ 3 / 1000 := by norm_num
     linarith only [this, m2, n]
-  have os : |val (d64 wOne64) + val (mF V * mF V)| ≤ 2 := by
+  have os : |val (d64 wOne64) + val (mF fu V * mF fu V)| ≤ 2 := by
     rw [vo, abs_of_nonneg (add_nonneg zero_le_one sq0)]; linarith only [sq1]
   obtain ⟨fn, vn⟩ := add_ok fo fsq (os.trans (by norm_num))
   rw [vo] at vn
-  set O := d64 wOne64 + mF V * mF V with hO
+  set O := d64 wOne64 + mF fu V * mF fu V with hO
   have oe : |val O - (1 + m * m)| ≤ 1 / 2 ^ 51 := by
-    have r : |val O - (1 + val (mF V * mF V))| ≤ 1 / 2 ^ 52 := by
+    have r : |val O - (1 + val (mF fu V * mF fu V))| ≤ 1 / 2 ^ 52 := by
       rw [vn]
       refine (rn_half 1 (by norm_num) ?_).trans (by norm_num)
       rw [← vo]; exact os.trans (by norm_num)
-    have := abs_sub_le (val O) (1 + val (mF V * mF V)) (1 + m * m)
-    rw [show (1 + val (mF V * mF V)) - (1 + m * m) = val (mF V * mF V) - m * m by ring] at this
+    have := abs_sub_le (val O) (1 + val (mF fu V * mF fu V)) (1 + m * m)
+    rw [show (1 + val (mF fu V * mF fu V)) - (1 + m * m) = val (mF fu V * mF fu V) - m * m by ring] at this
     have n : (1 : ℝ) / 2 ^ 52 + 1 / 2 ^ 54 ≤ 1 / 2 ^ 51 := by norm_num
     linarith only [this, r, sqe, n]
   have o0 : 0 ≤ val O := by rw [vn]; exact rn_nonneg (add_nonneg zero_le_one sq0)
@@ -137,7 +139,7 @@ theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF V)) (fml : Fin64 
     exact this.trans (by norm_num)
   obtain ⟨fs, vs⟩ := add_ok fml fpr (by rw [← hml]; exact nb.trans (mb2.trans (by norm_num)))
   rw [← hml] at vs
-  set S := mlF V + K * O with hS
+  set S := mlF fu V + K * O with hS
   have se : |val S - (ml + val (K * O))| ≤ m * (1 / 2 ^ 100) := by
     rw [vs]; refine (rn_err _).trans ?_
     have a1 : |ml + val (K * O)| / 2 ^ 53 ≤ m * (1 / 2 ^ 48) / 2 ^ 53 := by gcongr
@@ -153,10 +155,10 @@ theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF V)) (fml : Fin64 
   obtain ⟨fcc, vcc⟩ := div_ok fs fm (by rw [← hm]; exact m0.ne') (by
     rw [← hm]; exact sb.trans (by norm_num))
   rw [← hm] at vcc
-  have eC : cF V L = S / mF V := rfl
+  have eC : cF fu V L = S / mF fu V := rfl
   set c0 := (ml + l / 2 * (1 + m * m)) / m with hc0
-  have cc : |val (cF V L) - c0| ≤ 1 / 2 ^ 97 := by
-    have r : |val (cF V L) - val S / m| ≤ 1 / 2 ^ 99 := by
+  have cc : |val (cF fu V L) - c0| ≤ 1 / 2 ^ 97 := by
+    have r : |val (cF fu V L) - val S / m| ≤ 1 / 2 ^ 99 := by
       rw [eC, vcc]; refine (rn_err _).trans ?_
       have a1 : |val S / m| / 2 ^ 53 ≤ 1 / 2 ^ 47 / 2 ^ 53 := by gcongr
       have n : (1 : ℝ) / 2 ^ 47 / 2 ^ 53 + 1 / 2 ^ 200 ≤ 1 / 2 ^ 99 := by norm_num
@@ -169,7 +171,7 @@ theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF V)) (fml : Fin64 
       have n : (1 : ℝ) / 2 ^ 100 + 1 / 2 ^ 100 = 1 / 2 ^ 99 := by norm_num
       rw [← n, add_mul, mul_comm _ m, mul_comm (1 / 2 ^ 100 : ℝ)]
       linarith only [this, se, pe]
-    have := abs_sub_le (val (cF V L)) (val S / m) c0
+    have := abs_sub_le (val (cF fu V L)) (val S / m) c0
     have n : (1 : ℝ) / 2 ^ 99 + 1 / 2 ^ 99 ≤ 1 / 2 ^ 97 := by norm_num
     linarith only [this, r, d, n]
   have c0b : |c0| ≤ 1 / 2 ^ 50 := by
@@ -184,8 +186,8 @@ theorem c_spec {V L : Binary64} (fl : Fin64 L) (fm : Fin64 (mF V)) (fml : Fin64 
     have n : (1 : ℝ) / 2 ^ 52 + 1 / 2 ^ 51 / 2 * (12 / 10) ≤ 1 / 2 ^ 50 := by norm_num
     have := mul_le_mul_of_nonneg_left n m0.le
     linarith only [mlm, b, this]
-  have cval : |val (cF V L)| ≤ 1 / 2 ^ 49 := by
-    have := abs_sub_abs_le_abs_sub (val (cF V L)) c0
+  have cval : |val (cF fu V L)| ≤ 1 / 2 ^ 49 := by
+    have := abs_sub_abs_le_abs_sub (val (cF fu V L)) c0
     have n : (1 : ℝ) / 2 ^ 97 + 1 / 2 ^ 50 ≤ 1 / 2 ^ 49 := by norm_num
     linarith only [this, cc, c0b, n]
   exact ⟨eC ▸ fcc, cc, c0b, cval⟩

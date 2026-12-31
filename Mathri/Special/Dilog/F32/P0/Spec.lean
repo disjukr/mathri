@@ -626,9 +626,9 @@ private theorem word_lt_inf {x : Binary32} :
 
 /-- **The promise of the binary32 `dilog`** on a faithful binary64 `log`. -/
 theorem dilogFn_spec {n64 : String} {body : Exp [.f64] .f64}
-    (h : Log.LogSpec64 (Fn1D.run ⟨n64, body⟩) 0) (name : String) :
-    DilogSpec32 (dilogFn body name).run 0 := by
-  have hrun := dilogFn_run n64 body name
+    (h : Log.LogSpec64 (Fn1D.run ⟨n64, body⟩) 0) (name : String) (sfx : String := "") :
+    DilogSpec32 (dilogFn body name sfx).run 0 := by
+  have hrun := dilogFn_run n64 body name sfx
   set g := Fn1D.run ⟨n64, body⟩
   have hg := logOK h
   have hfin : ∀ x : Binary32, F32.Fin32 x → dilogF g x = rndF (mainF g (extF x)) := fun x hx => by

@@ -6,6 +6,8 @@ kernel (`valM`) works on `a = |x|`, in binary64,
     12 ≤ a < 93.9479…:    y = E·P(12/a - 9/16)/a           E = e^a (Mathri.Exp.expE), degree 14
     a ≥ 93.9479…:         y = 2^200                        which rounds to +∞
 
+With `fm` the two polynomials take one FMA per step, and so does the last step of `e^a`.
+
 and takes the sign of `x` before the last rounding. `±0` and `±∞` give themselves, NaN NaN.
 -/
 module
@@ -13,7 +15,6 @@ module
 public import Mathri.Special.Shi.F32.Far
 public import Mathri.Special.Shi.F32.P0.Data
 public import Mathri.Special.Dawson.F32.Fn
-public import Mathri.Exp.F64.AnyMode.Sum
 public import Mathri.Exp2.F64.AnyMode.Data
 
 @[expose] public section
@@ -21,7 +22,6 @@ public import Mathri.Exp2.F64.AnyMode.Data
 namespace Mathri.Special.Shi
 
 open Mathri.IR Mathri.F64 FloatLib.Floats
-open Mathri.Exp10m1 (hornerM hornerIR hornerIR_evalM)
 open Mathri.Erf (erfA)
 open Mathri.Special.Dawson (sgnF)
 open Mathri.Special.Shi.F32.P0.Data (S P)
@@ -39,27 +39,27 @@ def wC : Nat := 0x3fe2000000000000
 def wBig : Nat := 0x4c70000000000000
 
 /-- The binary64 value on `a`, from its word `ax`. -/
-noncomputable def valM (m : Mode) (ax : BitVec 32) : Binary64 :=
+noncomputable def valM (fm : Bool) (m : Mode) (ax : BitVec 32) : Binary64 :=
   let za := extM m (erfA ax)
   if ax.toNat < wFar then
-    mul64M m (mul64M m za (f64w w18)) (hornerM m (mul64M m (mul64M m za za) (f64w wm9)) S)
-  else if ax.toNat < wOver then farM m w12 wC P za (Mathri.Exp.expE T512 m za)
+    mul64M m (mul64M m za (f64w w18)) (hornC fm m (mul64M m (mul64M m za za) (f64w wm9)) S)
+  else if ax.toNat < wOver then farCM fm m w12 wC P za (expC fm T512 m za)
   else f64w wBig
 
 /-- `valM`, on `[ax, …]`. -/
-def valIR {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
+def valIR (fm : Bool) {Γ : List Ty} : Exp (.u32 :: Γ) .f64 :=
   -- za: [za, ax, …]
   .let_ "" (.ext (.ofBits (v# 0))) <|
   .ite (.ult (v# 1) (.word (BitVec.ofNat 32 wFar)))
     (.let_ "" (.mul64 (.mul64 (v# 0) (v# 0)) (.f64 wm9))
-      (.mul64 (.mul64 (v# 1) (.f64 w18)) (hornerIR (v# 0) S)))
+      (.mul64 (.mul64 (v# 1) (.f64 w18)) (hornCIR fm (v# 0) S)))
     (.ite (.ult (v# 1) (.word (BitVec.ofNat 32 wOver)))
-      (.let_ "" (Mathri.Exp.expEIR T512) (farIR w12 wC P))
+      (.let_ "" (expCIR fm T512) (farCIR fm w12 wC P))
       (.f64 wBig))
 
-theorem valIR_evalM (m : Mode) {Γ : List Ty} (ax : BitVec 32) (ρ : Env Γ) :
-    valIR.evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons ax ρ) = valM m ax := by
-  simp only [valIR, Exp.evalM, Env.get, farIR_evalM, hornerIR_evalM, Mathri.Exp.expEIR_evalM, valM,
+theorem valIR_evalM (fm : Bool) (m : Mode) {Γ : List Ty} (ax : BitVec 32) (ρ : Env Γ) :
+    (valIR fm).evalM m (fun w => ExecFloat.Binary.ofNatBits w) (.cons ax ρ) = valM fm m ax := by
+  simp only [valIR, Exp.evalM, Env.get, farCIR_evalM, hornCIR_evalM, expCIR_evalM, valM,
     decide_eq_true_eq]
   rfl
 

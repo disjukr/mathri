@@ -15,17 +15,17 @@ namespace Mathri.Registry
 
 open Mathri.Special
 
-/-- `mathri_gamma_pf_*`: one program, with no FMA. -/
+/-- `mathri_gamma_pf_*`: one program with FMA and one without. -/
 def gammaPf : Fam where
   F := GammaInc.gamma_pf
   ladder := [prog GammaInc.ofP32 GammaInc.F32.P0.Gen.p]
-  ladderNoFma := [prog GammaInc.ofP32 GammaInc.F32.P0.Gen.p]
+  ladderNoFma := [prog GammaInc.ofP32 GammaInc.F32.P0.Gen.pNoFma]
 
 /-- `mathri_gamma_qf_*`: likewise. -/
 def gammaQf : Fam where
   F := GammaInc.gamma_qf
   ladder := [prog GammaInc.ofQ32 GammaInc.F32.P0.Gen.q]
-  ladderNoFma := [prog GammaInc.ofQ32 GammaInc.F32.P0.Gen.q]
+  ladderNoFma := [prog GammaInc.ofQ32 GammaInc.F32.P0.Gen.qNoFma]
 
 /-- `mathri_gamma_p_*`. -/
 def gammaP : Fam where

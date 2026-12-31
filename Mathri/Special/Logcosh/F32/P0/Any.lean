@@ -11,7 +11,7 @@ public import Mathri.Special.Logcosh.F32.P0.Gen
 public import Mathri.Special.Gd.F32.P0.Fn
 public import Mathri.Special.F32.AnyRnd
 public import Mathri.Registry.Base
-import Mathri.Special.Gd.F32.P0.Kernel
+import Mathri.Special.Gd.F32.P0.LcKernel
 import Mathri.F32.Sign
 import Mathri.F32.Class
 import Mathri.F32.Decode
@@ -32,7 +32,7 @@ def anyIR : Exp [.f32] .f32 :=
   .let_ "" (.bits (v# 0))
   (.let_ "ax" (.and (v# 0) (.word 0x7fffffff#32))
   (.ite (.expect (.ult (v# 0) (.word 0x7f800000#32)) true)
-    (.let_ "y" lcKIR (F32.rndWIR (v# 0)))
+    (.let_ "y" (lcKIR false) (F32.rndWIR (v# 0)))
     (.ite (.eq (v# 0) (.word 0x7f800000#32)) (.ofBits (.word 0x7f800000#32))
       (.ofBits (.word 0x7fc00000#32)))))
 
@@ -41,7 +41,7 @@ def anyFn : Fn1 := ⟨"mathri_logcoshf_p0_any", anyIR⟩
 /-- The program in the mode `m`. -/
 noncomputable def anyF (m : Mode) (x : Binary32) : Binary32 :=
   if (wordOf x &&& 0x7fffffff#32).toNat < (0x7f800000#32).toNat then
-    F32.rndWF (lcKM m (wordOf x &&& 0x7fffffff#32))
+    F32.rndWF (lcKM false m (wordOf x &&& 0x7fffffff#32))
   else if wordOf x &&& 0x7fffffff#32 = 0x7f800000#32 then
     ExecFloat.Binary.ofNatBits (0x7f800000#32).toNat
   else ExecFloat.Binary.ofNatBits (0x7fc00000#32).toNat
@@ -74,7 +74,7 @@ theorem anyFn_spec (m : Mode) : Spec32 (anyFn.runM m) 0 := by
       refine ⟨hz.1, ?_⟩
       rw [hz.2, hF, sub_zero, abs_zero, zpow_zero, one_mul]
       exact le_trans (by positivity) (F32.ulp_ge 0)
-    · obtain ⟨kf, ke⟩ := lcKM_spec m hx h0
+    · obtain ⟨kf, ke⟩ := lcKM_spec false m hx h0
       have e : logcosh |F32.val x| = logcosh (F32.val x) := by
         unfold logcosh; rw [Real.cosh_abs]
       have p0 : 0 ≤ logcosh |F32.val x| := Real.log_nonneg (Real.one_le_cosh _)
@@ -82,7 +82,7 @@ theorem anyFn_spec (m : Mode) : Spec32 (anyFn.runM m) 0 := by
       unfold anyF
       rw [ite_eq_left hl, zpow_zero, one_mul]
       refine rndW_faithful_max kf (by
-        have := lcKM_max m hx h0
+        have := lcKM_max false m hx h0
         rwa [F32.maxR, F32.posMax_eq] at this) ?_
       rw [← e, abs_of_nonneg p0]
       exact ke
@@ -120,8 +120,12 @@ def alt : AnyMode32 where
   anyMode := anyFn_spec
   theorem_ := "Mathri.Special.Logcosh.F32.P0.Any.anyFn_spec"
 
-/-- The program of both ladders. -/
+/-- What `mathri_logcoshf_p0` runs outside round-to-nearest. -/
 def altP0 : AltMode32 :=
   alt.alt (of32 F32.P0.Gen.certified) rfl "Mathri.AnyMode32.alt_any"
+
+/-- What `mathri_logcoshf_p0` without FMA runs there. -/
+def altP0NoFma : AltMode32 :=
+  alt.alt (of32 F32.P0.Gen.noFma) rfl "Mathri.AnyMode32.alt_any"
 
 end Mathri.Special.Logcosh.F32.P0.Any

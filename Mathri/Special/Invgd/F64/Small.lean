@@ -12,6 +12,8 @@ import Mathri.Log1p.F64.P0.Spec
 import Mathri.F64.Tight
 import Mathlib.Tactic.Linarith
 
+import all Mathri.Special.Logcosh.F64.Err
+
 @[expose] public section
 
 namespace Mathri.Special.Invgd.F64
@@ -19,6 +21,8 @@ namespace Mathri.Special.Invgd.F64
 open Mathri.F64 Mathri.Atan Mathri.Real Mathri.Special.Logcosh.F64 Mathri.Log1p FloatLib.Floats
 open Mathri.Special.Invgd (invgd)
 open FloatLib.Floats.Formats.BinaryInterchange Mathri.Real.Cheb
+
+variable {fu : Bool}
 
 theorem rn_abs_le (y : ℝ) : |Model.roundAt fmt y - y| ≤ |y| := by
   simpa using round_nearest onGrid_zero y
@@ -62,11 +66,66 @@ private theorem pd0_le : |(Data.pd0 : ℝ)| ≤ 1667 / 10000 := by
 
 private theorem cast_le {a b : ℚ} (h : a ≤ b) : (a : ℝ) ≤ b := by exact_mod_cast h
 
+/-- A step `maF`: the bound of the two rounded operations holds for the fused one too. -/
+theorem near_ma {a z b : Binary64} {va vz vb Ma Mz Mb ea ez eb : ℝ} (ha : Near a va Ma ea)
+    (hz : Near z vz Mz ez) (hb : Near b vb Mb eb) (hMz : Mz + ez ≤ 2 ^ 32) (hMb : Mb + eb ≤ 2 ^ 32)
+    (hM : Ma + ea + (Mz * Mb +
+      (ez * Mb + (Mz * eb + ez * eb) + (Mz * Mb + (ez * Mb + (Mz * eb + ez * eb))) / 2 ^ 53 +
+        1 / 2 ^ 200)) ≤ 2 ^ 32) :
+    Near (maF fu z b a) (va + vz * vb) (Ma + Mz * Mb)
+      (ea + (ez * Mb + (Mz * eb + ez * eb) + (Mz * Mb + (ez * Mb + (Mz * eb + ez * eb))) / 2 ^ 53 +
+        1 / 2 ^ 200) + (Ma + Mz * Mb + (ea + (ez * Mb + (Mz * eb + ez * eb) +
+        (Mz * Mb + (ez * Mb + (Mz * eb + ez * eb))) / 2 ^ 53 + 1 / 2 ^ 200))) / 2 ^ 53 +
+        1 / 2 ^ 200) := by
+  have hm := near_mul hz hb hMz hMb
+  have hs := near_add ha hm hM
+  cases fu
+  · exact hs
+  obtain ⟨fa, h1, h2⟩ := ha
+  obtain ⟨fz, h3, h4⟩ := hz
+  obtain ⟨fb, h5, h6⟩ := hb
+  have ea0 : 0 ≤ ea := (abs_nonneg _).trans h1
+  have ez0 : 0 ≤ ez := (abs_nonneg _).trans h3
+  have eb0 : 0 ≤ eb := (abs_nonneg _).trans h5
+  have Ma0 : 0 ≤ Ma := (abs_nonneg _).trans h2
+  have Mz0 : 0 ≤ Mz := (abs_nonneg _).trans h4
+  have Mb0 : 0 ≤ Mb := (abs_nonneg _).trans h6
+  set E := ez * Mb + (Mz * eb + ez * eb) with hE
+  have E0 : 0 ≤ E := by positivity
+  have hp : |val z * val b - vz * vb| ≤ E := by
+    rw [show val z * val b - vz * vb = (val z - vz) * vb + (vz * (val b - vb) +
+      (val z - vz) * (val b - vb)) by ring]
+    refine (abs_add_le _ _).trans (add_le_add (pm h3 h6) ?_)
+    exact (abs_add_le _ _).trans (add_le_add (pm h4 h5) (pm h3 h5))
+  have hx : |val z * val b + val a - (va + vz * vb)| ≤ ea + E := by
+    rw [show val z * val b + val a - (va + vz * vb) = (val a - va) + (val z * val b - vz * vb) by
+      ring]
+    exact (abs_add_le _ _).trans (add_le_add h1 hp)
+  have hv : |va + vz * vb| ≤ Ma + Mz * Mb := (abs_add_le _ _).trans (add_le_add h2 (pm h4 h6))
+  have P0 : 0 ≤ Mz * Mb := mul_nonneg Mz0 Mb0
+  have q0 : (0 : ℝ) ≤ (Mz * Mb + E) / 2 ^ 53 + 1 / 2 ^ 200 := by positivity
+  have big : |val z * val b + val a| ≤ 2 ^ (1023 : ℤ) := by
+    have := abs_sub_abs_le_abs_sub (val z * val b + val a) (va + vz * vb)
+    have k : |val z * val b + val a| ≤ 2 ^ 32 := by
+      linarith only [this, hx, hv, hM, q0]
+    refine k.trans ?_
+    rw [show (1023 : ℤ) = ((1023 : ℕ) : ℤ) by norm_num, zpow_natCast]
+    exact pow_le_pow_right₀ (by norm_num) (by norm_num)
+  have hf : Fin64 (maF true z b a) := fma_fin fz fb fa big
+  refine ⟨hf, ?_, hv⟩
+  have e : val (maF true z b a) = Model.roundAt fmt (val z * val b + val a) := fma_val hf
+  rw [e]
+  refine (near_rn hv hx).trans ?_
+  have q1 : (Ma + Mz * Mb + (ea + E)) / 2 ^ 53 ≤
+      (Ma + Mz * Mb + (ea + (E + (Mz * Mb + E) / 2 ^ 53 + 1 / 2 ^ 200))) / 2 ^ 53 :=
+    div_le_div_of_nonneg_right (by linarith only [q0]) (by positivity)
+  linarith only [q0, q1]
+
 private theorem estP_spec {z z2 z4 z8 : Binary64} {s : ℝ} (hz : Near z s (5 / 8) 0)
     (hz2 : Near z2 (s ^ 2) (25 / 64) (40 / 100 / 2 ^ 53))
     (hz4 : Near z4 (s ^ 4) (16 / 100) (48 / 100 / 2 ^ 53))
     (hz8 : Near z8 (s ^ 8) (24 / 1000) (42 / 100 / 2 ^ 53)) :
-    Near (estP z z2 z4 z8) (pv Pt s) (1 / 10) (23 / 100 / 2 ^ 53) := by
+    Near (estP fu z z2 z4 z8) (pv Pt s) (1 / 10) (23 / 100 / 2 ^ 53) := by
   have c : ∀ {w : ℕ} {q : ℚ} (_ : decodes w q = true) {M : ℝ}, |(q : ℝ)| ≤ M → Near (d64 w) q M 0 :=
     fun h _ hM => (near_word h).mono hM le_rfl
   have c1 := c Data.pw1_ok (M := 417 / 10000) (by norm_num [Data.pd1, abs_of_nonneg])
@@ -84,33 +143,33 @@ private theorem estP_spec {z z2 z4 z8 : Binary64} {s : ℝ} (hz : Near z s (5 / 
   have c13 := c Data.pw13_ok (M := 1 / 10000) (by norm_num [Data.pd13, abs_of_nonneg, abs_of_neg])
   have c14 := c Data.pw14_ok (M := 1 / 10000) (by norm_num [Data.pd14, abs_of_nonneg, abs_of_neg])
   have c15 := c Data.pw15_ok (M := 1 / 10000) (by norm_num [Data.pd15, abs_of_nonneg, abs_of_neg])
-  have t0 := (near_add c1 (near_mul hz c2 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t0 := (near_ma (fu := fu) c1 hz c2 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 494 / 10000) (e' := 60 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t1 := (near_add c3 (near_mul hz c4 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t1 := (near_ma (fu := fu) c3 hz c4 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 48 / 10000) (e' := 6 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t2 := (near_add c5 (near_mul hz c6 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t2 := (near_ma (fu := fu) c5 hz c6 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 7 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t3 := (near_add c7 (near_mul hz c8 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t3 := (near_ma (fu := fu) c7 hz c8 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t4 := (near_add c9 (near_mul hz c10 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t4 := (near_ma (fu := fu) c9 hz c10 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t5 := (near_add c11 (near_mul hz c12 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t5 := (near_ma (fu := fu) c11 hz c12 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have t6 := (near_add c13 (near_mul hz c14 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have t6 := (near_ma (fu := fu) c13 hz c14 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 2 / 10000) (e' := 1 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have u0 := (near_add t0 (near_mul hz2 t1 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have u0 := (near_ma (fu := fu) t0 hz2 t1 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 514 / 10000) (e' := 118 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have u1 := (near_add t2 (near_mul hz2 t3 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have u1 := (near_ma (fu := fu) t2 hz2 t3 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 9 / 10000) (e' := 3 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have u2 := (near_add t4 (near_mul hz2 t5 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have u2 := (near_ma (fu := fu) t4 hz2 t5 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 3 / 10000) (e' := 3 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have u3 := (near_add t6 (near_mul hz2 c15 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have u3 := (near_ma (fu := fu) t6 hz2 c15 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 3 / 10000) (e' := 3 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have v0 := (near_add u0 (near_mul hz4 u1 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have v0 := (near_ma (fu := fu) u0 hz4 u1 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 517 / 10000) (e' := 174 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have v1 := (near_add u2 (near_mul hz4 u3 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have v1 := (near_ma (fu := fu) u2 hz4 u3 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 4 / 10000) (e' := 5 / 1000 / 2 ^ 53) (by norm_num) (by norm_num)
-  have r := (near_add v0 (near_mul hz8 v1 (by norm_num) (by norm_num)) (by norm_num)).mono
+  have r := (near_ma (fu := fu) v0 hz8 v1 (by norm_num) (by norm_num) (by norm_num)).mono
     (M' := 1 / 10) (e' := 23 / 100 / 2 ^ 53) (by norm_num) (by norm_num)
   have e : pv Pt s =
       ((((Data.pd1 : ℝ) + s * Data.pd2) + s ^ 2 * (Data.pd3 + s * Data.pd4)) +
@@ -122,7 +181,7 @@ private theorem estP_spec {z z2 z4 z8 : Binary64} {s : ℝ} (hz : Near z s (5 / 
 
 /-- What the arm computes: `Z ≈ a²`, `P ≈ P(a²)`, `G ≈ a³` and `T ≈ a³P(a²)`. -/
 private theorem small_parts {A : Binary64} (fa : Fin64 A) (h0 : 0 ≤ val A) (h1 : val A ≤ 79001 / 100000) :
-    ∃ Z P G T : Binary64, smallF A = A + T ∧ T = G * P ∧ G = A * Z ∧
+    ∃ Z P G T : Binary64, smallF fu A = A + T ∧ T = G * P ∧ G = A * Z ∧
       Fin64 T ∧ Fin64 G ∧ Fin64 P ∧
       val Z = Model.roundAt fmt (val A * val A) ∧ val G = Model.roundAt fmt (val A * val Z) ∧
       val T = Model.roundAt fmt (val G * val P) ∧ 0 ≤ val Z ∧ val Z ≤ 5 / 8 ∧
@@ -153,8 +212,8 @@ private theorem small_parts {A : Binary64} (fa : Fin64 A) (h0 : 0 ≤ val A) (h1
     refine ⟨n8.1, n8.2.1, ?_⟩
     rw [abs_of_nonneg (pow_nonneg z0 8)]
     exact (pow_le_pow_left₀ z0 z1 8).trans (by norm_num)
-  have E := estP_spec nz n2 n4 n8'
-  set R := estP Z (Z * Z) (Z * Z * (Z * Z)) (Z * Z * (Z * Z) * (Z * Z * (Z * Z))) with hR
+  have E := estP_spec (fu := fu) nz n2 n4 n8'
+  set R := estP fu Z (Z * Z) (Z * Z * (Z * Z)) (Z * Z * (Z * Z) * (Z * Z * (Z * Z))) with hR
   obtain ⟨fr, er, -⟩ := E
   have hsabs : |s| ≤ ((5 / 8 : ℚ) : ℝ) := by rw [abs_of_nonneg z0]; push_cast; exact z1
   have pt := (abs_pv_le hsabs Pt).trans (cast_le Pt_abs)
@@ -253,7 +312,7 @@ private theorem small_parts {A : Binary64} (fa : Fin64 A) (h0 : 0 ≤ val A) (h1
 
 /-- **The arm below `0.79` is faithful.** -/
 theorem small_spec {A : Binary64} (fa : Fin64 A) (h0 : 0 ≤ val A) (h1 : val A ≤ 79001 / 100000) :
-    Fin64 (smallF A) ∧ |val (smallF A) - invgd (val A)| ≤ ulp (invgd (val A)) := by
+    Fin64 (smallF fu A) ∧ |val (smallF fu A) - invgd (val A)| ≤ ulp (invgd (val A)) := by
   obtain ⟨Z, P, G, T, e, eT, eG, fT, fG, fP, vz, vg, vT, z0, z1, p0, p1, err, -⟩ := small_parts fa h0 h1
   set a := val A with ha
   have h2 : a ≤ 1581 / 2000 := h1.trans (by norm_num)

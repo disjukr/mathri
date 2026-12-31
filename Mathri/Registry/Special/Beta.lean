@@ -13,11 +13,11 @@ namespace Mathri.Registry
 
 open Mathri.Special
 
-/-- `mathri_betaf_*`: one program, with no FMA. -/
+/-- `mathri_betaf_*`: one program with FMA and one without. -/
 def betaf : Fam where
   F := Beta.betaf
   ladder := [prog Beta.ofBetaf Beta.F32.P0.Gen.certified]
-  ladderNoFma := [prog Beta.ofBetaf Beta.F32.P0.Gen.certified]
+  ladderNoFma := [prog Beta.ofBetaf Beta.F32.P0.Gen.noFma]
 
 def betaEntries : Entries where
   fams := [betaf]

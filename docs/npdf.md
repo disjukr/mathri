@@ -36,7 +36,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | `mathri_npdff_in` | the strict enclosure in every rounding mode | the same |
 | `mathri_npdf_p0` | within 1 ulp | no axiom |
 
-`±∞` give `+0`, NaN gives NaN. No program has FMA: the same code serves both ladders. There is no binary64 `_cr` or `_in`: no search of the hardest cases exists.
+`±∞` give `+0`, NaN gives NaN. The binary32 programs have no FMA: the same code serves both ladders. There is no binary64 `_cr` or `_in`: no search of the hardest cases exists.
 
 ## binary32
 
@@ -50,7 +50,7 @@ For `2^-13 ≤ |x| < 14.5`, `y` is within `2^-49` of the exact value, relatively
 
 ## binary64
 
-`mathri_npdf_p0` (`Mathri/Special/Npdf/F64/P0/Spec.lean`), on `a = |x|`: `a² = p + e` exactly, by Dekker's product, and the density is `e^(-(a²/2 + log √(2π)))`: `p/2 + Lh = s + r` exactly (2Sum), and `-s - (r + (e/2 + Ll))` goes to the kernel of `exp_p0` without FMA (`Mathri/Special/Ndtr/F64/ExpDD.lean`). That kernel gives `th + fl ≈ 2^(Yh/log 2 - ie)` for the high part `Yh` of the exponent; `th·Yl` is added to `fl` for the low part `Yl`, and `th + fl`, the only rounding that matters, is scaled by `2^ie`. The result is `C` below `2^-28`; `+0` from `38.5703125` on, where the density is below `2^-1074`.
+`mathri_npdf_p0` (`Mathri/Special/Npdf/F64/P0/Spec.lean`), on `a = |x|`: `a² = p + e` exactly, by one FMA or, in the FMA-free program, Dekker's product, and the density is `e^(-(a²/2 + log √(2π)))`: `p/2 + Lh = s + r` exactly (2Sum), and `-s - (r + (e/2 + Ll))` goes to the kernel of `exp_p0`: on FMAs (`Mathri.Exp.efKer64F`, `Mathri/Special/Expx2/F64/Fma.lean`) in `Gen.p0`, without FMA (`Mathri/Special/Ndtr/F64/ExpDD.lean`) in `Gen.p0NoFma`. That kernel gives `th + fl ≈ 2^(Yh/log 2 - ie)` for the high part `Yh` of the exponent; `th·Yl` is added to `fl` for the low part `Yl`, and `th + fl`, the only rounding that matters, is scaled by `2^ie`. The result is `C` below `2^-28`; `+0` from `38.5703125` on, where the density is below `2^-1074`.
 
 ## Tests
 

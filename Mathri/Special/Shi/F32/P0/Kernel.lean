@@ -16,7 +16,7 @@ import Mathri.F32.Dual
 namespace Mathri.Special.Shi
 
 open Mathri.IR Mathri.F64 Mathri.Real FloatLib.Floats FloatLib.Numerics
-open Mathri.Exp10m1 (hornerM hornerE)
+open Mathri.Exp10m1 (hornerE)
 open Mathri.Erf (dq isFinW forall₂_dq hornerR_eq_pv erfA)
 open Mathri.Special.Erfcx (pvL)
 open Mathri.Special.Dawson (pvQ pvQ_cast)
@@ -166,8 +166,8 @@ private theorem hu : u = 1 / 2 ^ 53 := by norm_num [u]
 private theorem hη : 2 * η ≤ 1 / 2 ^ 700 := by norm_num [η]
 
 /-- The value on `a`. -/
-noncomputable def kval (m : Mode) (a : Binary32) : Binary64 :=
-  valM m (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits a))
+noncomputable def kval (fm : Bool) (m : Mode) (a : Binary32) : Binary64 :=
+  valM fm m (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits a))
 
 private theorem small_real {a A T S' p F y : ℝ} (ha : 1 / 2 ^ 149 ≤ a) (hA : A = 2 ^ 18 * a)
     (hF : a ≤ F) (hp : |A * p - F| ≤ 1 / 2 ^ 30 * a) (hT : |T - A| ≤ 1 / 2 ^ 50 * A)
@@ -192,10 +192,10 @@ private theorem small_real {a A T S' p F y : ℝ} (ha : 1 / 2 ^ 149 ≤ a) (hA :
   linarith only [h1, h2, h3, h4, h5, h6, hp, hy, hη', hF, ha0, hA]
 
 /-- **Small `a`.** -/
-theorem small_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.val a)
+theorem small_spec (fm : Bool) (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.val a)
     (h12 : F32.val a ≤ 12) :
     let y := mul64M m (mul64M m (extM m a) (f64w w18))
-      (hornerM m (mul64M m (mul64M m (extM m a) (extM m a)) (f64w wm9)) S)
+      (hornC fm m (mul64M m (mul64M m (extM m a) (extM m a)) (f64w wm9)) S)
     Fin64 y ∧ |val y - shiR (F32.val a)| ≤ 1 / 2 ^ 26 * shiR (F32.val a) := by
   intro y
   obtain ⟨zf, zv⟩ := extM_spec m ha
@@ -240,7 +240,7 @@ theorem small_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.va
     have hs : (1 : ℝ) / 2 ^ 51 ≤ 1 / 64 := by norm_num
     push_cast; linarith only [this, we', hW1, hs]
   obtain ⟨S1, S2, S3, S4, S5, S6⟩ := S_ok
-  obtain ⟨Sf, Se⟩ := Erf.hornerM_HornerErr m (R := 19 / 64) (by norm_num) (by norm_num) wf hwR
+  obtain ⟨Sf, Se⟩ := hornC_HornerErr fm m (R := 19 / 64) (by norm_num) (by norm_num) wf hwR
     (forall₂_dq S1) (fun c hc => of_decide_eq_true (List.all_eq_true.1 S2 c hc)) (by decide)
   rw [hornerR_eq_pv] at Se
   have S3' := (Rat.cast_le (K := ℝ)).2 S3
@@ -254,11 +254,11 @@ theorem small_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.va
   have hL := Mathri.Special.Erfcx.abs_pv_sub_le hwR hWR (S.map dq)
   have hL2 := mul_le_mul_of_nonneg_left S4' (abs_nonneg (val w - W))
   set p := pv (S.map dq) W
-  have hS : |val (hornerM m w S) - p| ≤ 1 / 2 ^ 48 := by
-    have := abs_sub_le (val (hornerM m w S)) (pv (S.map dq) (val w)) p
+  have hS : |val (hornC fm m w S) - p| ≤ 1 / 2 ^ 48 := by
+    have := abs_sub_le (val (hornC fm m w S)) (pv (S.map dq) (val w)) p
     linarith only [this, Se, S3', hL, hL2, we']
-  have hSb : |val (hornerM m w S)| ≤ 1 := by
-    have := abs_sub_abs_le_abs_sub (val (hornerM m w S)) p
+  have hSb : |val (hornC fm m w S)| ≤ 1 := by
+    have := abs_sub_abs_le_abs_sub (val (hornC fm m w S)) p
     have hs : (1 : ℝ) / 2 ^ 48 ≤ 1 / 2 := by norm_num
     linarith only [this, hS, hG, S5', hs]
   obtain ⟨A, hA⟩ : ∃ A, A = 2 ^ 18 * b := ⟨_, rfl⟩
@@ -295,15 +295,15 @@ theorem small_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.va
 private theorem qconst : dq w12 = 12 ∧ dq wC = 9 / 16 := by decide +kernel
 
 /-- **Large `a`.** -/
-theorem large_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (h12 : 12 ≤ F32.val a)
+theorem large_spec (fm : Bool) (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (h12 : 12 ≤ F32.val a)
     (h96 : F32.val a ≤ 96) :
-    let y := farM m w12 wC P (extM m a) (Mathri.Exp.expE T512 m (extM m a))
+    let y := farCM fm m w12 wC P (extM m a) (expC fm T512 m (extM m a))
     Fin64 y ∧ |val y - shiR (F32.val a)| ≤ 1 / 2 ^ 26 * shiR (F32.val a) := by
   intro y
   obtain ⟨zf, zv⟩ := extM_spec m ha
   set b := F32.val a
   have hb0 : 0 < b := by linarith only [h12]
-  obtain ⟨Ef, Ee, -⟩ := Mathri.Exp.expE_spec tab512OK m zf
+  obtain ⟨Ef, Ee, -⟩ := expC_spec fm tab512OK m zf
     (by rw [zv, abs_of_pos hb0]; linarith only [h96])
   rw [zv] at Ee
   have hw1 : 1 / 8 ≤ 12 / b := by rw [le_div_iff₀ hb0]; linarith only [h96]
@@ -320,7 +320,7 @@ theorem large_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (h12 : 12 ≤ F3
   obtain ⟨q1, q2⟩ := qconst
   have q1' : (dq w12 : ℝ) = 12 := by rw [q1]; norm_num
   have q2' : (dq wC : ℝ) = 9 / 16 := by rw [q2]; norm_num
-  obtain ⟨yf, ye⟩ := far_err P_ok m ha (by linarith only [h12]) (by linarith only [h96]) Ef hX1 hX2 Ee
+  obtain ⟨yf, ye⟩ := far_errC fm P_ok m ha (by linarith only [h12]) (by linarith only [h96]) Ef hX1 hX2 Ee
     (by rw [q1', q2', abs_le]; constructor <;> linarith only [hw1, hw2])
   rw [q1', q2'] at ye
   refine ⟨yf, ?_⟩
@@ -344,11 +344,11 @@ theorem wa_last : F32.wordAbs32 0x42bbe554 = 12313940 / 131072 := by
   unfold F32.wordAbs32; norm_num
 
 /-- **The kernel**, by the word of `a`: near `Shi(a)` and in range, or `2^200` where `Shi(a) ≥ 2^128`. -/
-theorem val_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.val a)
+theorem val_spec (fm : Bool) (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.val a)
     (h31 : ExecFloat.Binary.toNatBits a < 2 ^ 31) :
-    (Fin64 (kval m a) ∧ |val (kval m a) - shiR (F32.val a)| ≤ 1 / 2 ^ 26 * shiR (F32.val a) ∧
+    (Fin64 (kval fm m a) ∧ |val (kval fm m a) - shiR (F32.val a)| ≤ 1 / 2 ^ 26 * shiR (F32.val a) ∧
       (1 + 1 / 2 ^ 25) * shiR (F32.val a) ≤ F32.maxR) ∨
-    (kval m a = f64w wBig ∧ 2 ^ 128 ≤ shiR (F32.val a)) := by
+    (kval fm m a = f64w wBig ∧ 2 ^ 128 ≤ shiR (F32.val a)) := by
   have hcmp : ∀ c : ℕ, 2 ^ 23 ≤ c → (ExecFloat.Binary.toNatBits a ≤ c → F32.val a ≤ F32.wordAbs32 c) ∧
       (c ≤ ExecFloat.Binary.toNatBits a → F32.wordAbs32 c ≤ F32.val a) := by
     intro c hc
@@ -379,13 +379,13 @@ theorem val_spec (m : Mode) {a : Binary32} (ha : F32.Fin32 a) (hp : 0 < F32.val 
       unfold wFar at h2
       have h3 := (hcmp 0x41400000 (by norm_num)).1 (by omega)
       rw [wa_far] at h3
-      obtain ⟨f, e⟩ := small_spec m ha hp h3
+      obtain ⟨f, e⟩ := small_spec fm m ha hp h3
       exact ⟨f, e, hU⟩
     · rw [ite_eq_right h2, ite_eq_left (by unfold wOver; exact h1)]
       unfold wFar at h2
       have h3 := (hcmp 0x41400000 (by norm_num)).2 (by omega)
       rw [wa_far] at h3
-      obtain ⟨f, e⟩ := large_spec m ha h3 (hx.trans (by norm_num))
+      obtain ⟨f, e⟩ := large_spec fm m ha h3 (hx.trans (by norm_num))
       exact ⟨f, e, hU⟩
   · right
     have h2 : ¬ ExecFloat.Binary.toNatBits a < wFar := by unfold wOver at h1; unfold wFar; omega

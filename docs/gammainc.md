@@ -101,7 +101,7 @@ and `Q` that is the smaller or not much larger, and round it, or `1` minus it. W
   for `a < 8`, `z = a + 16`, `E = z·log z - 16 + (x - a - a·log x)` and `H = (a+1)(a+2)…(a+16)`. For `E > 150` the results are `0` and `1`:
   the smaller of `P` and `Q` is far below half the least subnormal number.
 * The series is summed in two halves that do not wait for each other, with one division (`Mathri/Special/GammaInc/Halves.lean`).
-* `exp`, `expm1` and `log` are the bodies of FMA-free `_p0` programs of binary64.
+* `exp`, `expm1` and `log` are the bodies of the `_p0` programs of binary64 (with FMA, or their FMA-free variants).
 * Around `x = a` the difference in `E` would cancel. With `w = (x-a)/(x+a)`, `log(x/a) = 2w + 2w³·A(w²)`, so that
   `E = w·((x-a) - 2a·w²·A(w²))`, where little cancels.
 * Temme's form is `e^-E·(erfcx(√E)/2 ± S(1/a, w)/√(2πa))`, `+` for `Q` at `x ≥ a` and `-` for `P` at `x < a`. `S` is a polynomial of
@@ -109,7 +109,7 @@ and `Q` that is the smaller or not much larger, and round it, or `1` minus it. W
   (`tools/gen_gammainc.py`). This is one formula for every `a ≥ 8`, up to the largest binary32. `erfcx(z)` is `p(t)/(1 + 2z)`,
   `t = (z-3)/(z+3)`, with one polynomial of degree 17 for all `z ≥ 0`.
 
-They have no FMA, so that both ladders run them.
+With FMA and without, the programs are the same but for the functions they call.
 
 ## The binary64 programs
 

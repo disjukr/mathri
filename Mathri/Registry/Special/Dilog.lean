@@ -1,5 +1,5 @@
 /-
-The dilogarithm: `dilogf`. The program has no FMA, and serves both ladders.
+The dilogarithm: `dilogf`. One program with FMA and one without.
 -/
 module
 
@@ -17,7 +17,7 @@ open Mathri Mathri.Special
 def dilogFam : Fam where
   F := Dilog.dilog32
   ladder := [{ impl := Dilog.ofDilog32 Dilog.F32.P0.Inst.dilogf_p0 }]
-  ladderNoFma := [{ impl := Dilog.ofDilog32 Dilog.F32.P0.Inst.dilogf_p0 }]
+  ladderNoFma := [{ impl := Dilog.ofDilog32 Dilog.F32.P0.Inst.dilogf_p0NoFma }]
 
 def dilogEntries : Entries where
   fams := [dilogFam]

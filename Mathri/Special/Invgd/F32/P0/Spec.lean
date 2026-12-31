@@ -22,20 +22,21 @@ open Mathri.F32 (wordOf)
 def sh : Sh := ⟨0x3fc90fdb#32, 0#32, 0#32, true⟩
 
 /-- The program. -/
-def ir : Exp [.f32] .f32 := shIR sh igKIR
+def ir (fm : Bool) : Exp [.f32] .f32 := shIR sh (igKIR fm)
 
-private theorem run_eq (name : String) (x : Binary32) : (⟨name, ir⟩ : Fn1).run x = shF sh igK x :=
-  shIR_run sh igKIR_evalM name x
+private theorem run_eq (fm : Bool) (name : String) (x : Binary32) :
+    (⟨name, ir fm⟩ : Fn1).run x = shF sh (igK fm) x :=
+  shIR_run sh (igKIR_evalM fm _) name x
 
-private theorem at_zero (name : String) :
-    (⟨name, ir⟩ : Fn1).run F32.zero32 = F32.zero32 ∧
-    (⟨name, ir⟩ : Fn1).run (ExecFloat.Binary.ofNatBits 0x80000000) =
+private theorem at_zero (fm : Bool) (name : String) :
+    (⟨name, ir fm⟩ : Fn1).run F32.zero32 = F32.zero32 ∧
+    (⟨name, ir fm⟩ : Fn1).run (ExecFloat.Binary.ofNatBits 0x80000000) =
       ExecFloat.Binary.ofNatBits 0x80000000 := by
   rw [run_eq, run_eq]
-  constructor <;> decide +kernel
+  cases fm <;> constructor <;> decide +kernel
 
 /-- The domain, on the word. -/
-private theorem dom_iff (x : Binary32) :
+theorem dom_iff (x : Binary32) :
     (F32.Fin32 x ∧ |F32.val x| < Real.pi / 2) ↔
       ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x3fc90fdb := by
   have hp1 := Real.pi_gt_d20
@@ -66,12 +67,12 @@ private theorem dom_iff (x : Binary32) :
     linarith only [this, hp1]
 
 /-- **`mathri_invgdf_p0` is faithful**, with no axiom. -/
-theorem p0_spec (name : String) : Spec32 (⟨name, ir⟩ : Fn1).run 0 := by
-  obtain ⟨z1, z2⟩ := at_zero name
+theorem p0_spec (fm : Bool) (name : String) : Spec32 (⟨name, ir fm⟩ : Fn1).run 0 := by
+  obtain ⟨z1, z2⟩ := at_zero fm name
   refine ⟨fun x hx hd => ?_, fun x hx => ?_, z1, z2⟩
   · by_cases h0 : F32.val x = 0
     · have hF : invgd (F32.val x) = 0 := by rw [h0]; unfold invgd; simp
-      have hz : F32.Fin32 ((⟨name, ir⟩ : Fn1).run x) ∧ F32.val ((⟨name, ir⟩ : Fn1).run x) = 0 := by
+      have hz : F32.Fin32 ((⟨name, ir fm⟩ : Fn1).run x) ∧ F32.val ((⟨name, ir fm⟩ : Fn1).run x) = 0 := by
         rcases zero_cases hx h0 with e | e <;> rw [e]
         · rw [show (ExecFloat.Binary.ofNatBits 0 : Binary32) = F32.zero32 from rfl, z1]
           obtain ⟨f, v⟩ := F32.of_decodes (w := 0) (q := 0) (by decide +kernel)
@@ -82,7 +83,7 @@ theorem p0_spec (name : String) : Spec32 (⟨name, ir⟩ : Fn1).run 0 := by
       refine ⟨hz.1, ?_⟩
       rw [hz.2, hF, sub_zero, abs_zero, zpow_zero, one_mul]
       exact le_trans (by positivity) (F32.ulp_ge 0)
-    · obtain ⟨kf, ke, p0, p1⟩ := igK_spec hx h0 hd
+    · obtain ⟨kf, ke, p0, p1⟩ := igK_spec fm hx h0 hd
       rw [run_eq]
       exact shF_fin sh (F := invgd)
         (fun t => by unfold invgd sh; simp [Real.tan_neg, Real.arsinh_neg]) hx

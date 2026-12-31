@@ -20,11 +20,11 @@ def expx2f : Fam where
   ladder := [prog Expx2.of32CR Expx2.F32.CR.Gen.cr]
   ladderNoFma := [prog Expx2.of32CR Expx2.F32.CR.Gen.cr]
 
-/-- `mathri_expx2_p0`, without FMA, serves both ladders. -/
+/-- `mathri_expx2_p0`: one program with FMA and one without. -/
 def expx2 : Fam where
   F := Expx2.expx264
   ladder := [prog Expx2.of64 Expx2.F64.P0.Gen.p0]
-  ladderNoFma := [prog Expx2.of64 Expx2.F64.P0.Gen.p0]
+  ladderNoFma := [prog Expx2.of64 Expx2.F64.P0.Gen.p0NoFma]
 
 /-- `mathri_expx2f_cr` in the directed modes. -/
 def expx2fModes : CRMode32 :=

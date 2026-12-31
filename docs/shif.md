@@ -23,7 +23,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## What it promises
 
-`mathri_shif_p0` is within an ulp for every finite binary32 with `|Shi(x)| < 2^128`, that is `|x| < 93.9479…`, and gives `±∞` beyond (`Mathri.Special.Shi.F32.P0.Gen.p0`). `±0` give `±0`, `±∞` give `±∞`, NaN gives NaN. Every name `mathri_shif_p0`, `_p1`, … runs it. The proof is for round-to-nearest, which the C sets for the call. It uses no axiom but Lean's three. There is no `_cr` or `_in` version: the hard cases have not been searched.
+`mathri_shif_p0` is within an ulp for every finite binary32 with `|Shi(x)| < 2^128`, that is `|x| < 93.9479…`, and gives `±∞` beyond (`Mathri.Special.Shi.F32.P0.Gen.p0`, `p0NoFma`). `±0` give `±0`, `±∞` give `±∞`, NaN gives NaN. Every name `mathri_shif_p0`, `_p1`, … runs it. The proof is for round-to-nearest, which the C sets for the call. It uses no axiom but Lean's three. There is no `_cr` or `_in` version: the hard cases have not been searched.
 
 ## The program
 
@@ -33,7 +33,7 @@ On `a = |x|`, in binary64, with the sign of `x` put back before the one rounding
     12 ≤ a < 93.9479…:    y = E·P(12/a - 9/16)/a      E = e^a, P of degree 14
     a ≥ 93.9479…:         y = 2^200                   which rounds to +∞
 
-`P` interpolates `x·e^(-x)·Shi(x)` at 15 Chebyshev nodes ([`tools/gen_shif.py`](../tools/gen_shif.py)). `E` is the binary64 exponential of `Mathri.Exp.expE`, within `5/2^54` in every mode. The program has no FMA: the same code serves both ladders.
+`P` interpolates `x·e^(-x)·Shi(x)` at 15 Chebyshev nodes ([`tools/gen_shif.py`](../tools/gen_shif.py)). `E` is the binary64 exponential of `Mathri.Exp.expE`, within `5/2^54` in every mode. With FMA the two polynomials take one FMA per step and `E` comes from `Mathri.Erfc.expEF`, within the same bound, its last step one FMA (`Gen.p0`); the FMA-free ladder runs `Gen.p0NoFma`. One proof covers both.
 
 ## The proof
 

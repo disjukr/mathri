@@ -23,6 +23,8 @@ open Mathri.F64 Mathri.Atan Mathri.Real Mathri.Special.Logcosh.F64 FloatLib.Floa
 open Mathri.Special.Invgd (invgd)
 open FloatLib.Floats.Formats.BinaryInterchange Mathri.Real.Cheb
 
+variable {fu : Bool}
+
 /-! ## The arm from `0.79` on -/
 
 /-- `π/2` to `2^-107` by the two words. -/
@@ -121,10 +123,10 @@ theorem v_spec {A : Binary64} (fa : Fin64 A) (h0 : 7899 / 10000 ≤ val A)
 theorem big_log {V L : Binary64} (fv : Fin64 V) (fl : Fin64 L) {u : ℝ}
     (v0 : 1 / 2 ^ 54 ≤ val V) (v1 : val V ≤ 781 / 1000) (hl : |val L| ≤ val V / 2 ^ 52)
     (hu : |u - (val V + val L)| ≤ 1 / 2 ^ 107) :
-    Fin64 (mF V) ∧ Fin64 (cF V L) ∧ 1 / 2 ^ 55 ≤ val (mF V) ∧ val (mF V) ≤ 42 / 100 ∧
-      |val (cF V L)| ≤ 1 / 2 ^ 49 ∧ 0 < Real.tan (u / 2) ∧ Real.tan (u / 2) ≤ 43 / 100 ∧
-      val (mF V) ≤ val V ∧ Real.tan (u / 2) ≤ 2 * val (mF V) ∧
-      |Real.log (val (mF V)) + val (cF V L) - Real.log (Real.tan (u / 2))| ≤
+    Fin64 (mF fu V) ∧ Fin64 (cF fu V L) ∧ 1 / 2 ^ 55 ≤ val (mF fu V) ∧ val (mF fu V) ≤ 42 / 100 ∧
+      |val (cF fu V L)| ≤ 1 / 2 ^ 49 ∧ 0 < Real.tan (u / 2) ∧ Real.tan (u / 2) ≤ 43 / 100 ∧
+      val (mF fu V) ≤ val V ∧ Real.tan (u / 2) ≤ 2 * val (mF fu V) ∧
+      |Real.log (val (mF fu V)) + val (cF fu V L) - Real.log (Real.tan (u / 2))| ≤
         2116 / 10000 / 2 ^ 53 + 121 / 100 / 2 ^ 107 / val V := by
   set v := val V with hv
   set l := val L with hle
@@ -156,7 +158,7 @@ theorem big_log {V L : Binary64} (fv : Fin64 V) (fl : Fin64 L) {u : ℝ}
   have q0 : 0 < q := by positivity
   have qlo : 1 / 2 ^ 55 ≤ q := le_trans (le_of_eq (by norm_num)) (div_le_div_of_nonneg_right v0 (by norm_num))
   have qup : q ≤ 3905 / 10000 := by rw [hq]; linarith only [v1]
-  set hh := val (hF V) with hhe
+  set hh := val (hF fu V) with hhe
   set ht := v ^ 2 * pv Hc (v ^ 2) with hht
   have v2 : v ^ 2 ≤ 61 / 100 := (pow_le_pow_left₀ vpos.le v1 2).trans (by norm_num)
   have ht0 : 0 ≤ ht := le_trans (by positivity) hlo
@@ -167,7 +169,7 @@ theorem big_log {V L : Binary64} (fv : Fin64 V) (fl : Fin64 L) {u : ℝ}
     rw [vq, ← hhe, abs_of_nonneg qh0]
     exact le_trans (by linarith only [qh1, qup]) (show (1 : ℝ) ≤ 2 ^ 64 by norm_num))
   rw [vq, ← hhe] at vt
-  set T := Q * hF V with hT
+  set T := Q * hF fu V with hT
   set t := val T with hte
   have t0 : 0 ≤ t := by rw [vt]; exact rn_nonneg qh0
   have tq : t ≤ q := by
@@ -183,12 +185,12 @@ theorem big_log {V L : Binary64} (fv : Fin64 V) (fl : Fin64 L) {u : ℝ}
   obtain ⟨fm, fml, em, esum, eml⟩ := ddl_f2s fq ft
     (by rw [vq, abs_of_pos q0]; exact le_trans (by linarith only [qup]) (show (1 : ℝ) ≤ 2 ^ 60 by norm_num))
     (Or.inl (by rw [← hte, vq, abs_of_nonneg t0, abs_of_pos q0]; exact tq))
-  have eM : mF V = Q + T := rfl
-  have eMl : mlF V = T - (Q + T - Q) := rfl
+  have eM : mF fu V = Q + T := rfl
+  have eMl : mlF fu V = T - (Q + T - Q) := rfl
   rw [← eMl] at fml esum eml
   rw [← eM] at fm em esum eml
-  set m := val (mF V) with hm
-  set ml := val (mlF V) with hml
+  set m := val (mF fu V) with hm
+  set ml := val (mlF fu V) with hml
   rw [vq, ← hte] at em esum
   have mq : q ≤ m := by rw [em]; exact rn_ge (vq ▸ onGrid_val fq) (by linarith only [t0])
   have m0 : 0 < m := lt_of_lt_of_le q0 mq
@@ -280,7 +282,7 @@ theorem big_log {V L : Binary64} (fv : Fin64 V) (fl : Fin64 L) {u : ℝ}
     have e : v = 2 * q := by rw [hq]; ring
     rw [em, e]
     exact rn_le (onGrid_two_mul (vq ▸ onGrid_val fq)) (by linarith only [tq])
-  obtain ⟨T0, T2, T3, lg⟩ := tan_log (ml := ml) (c := val (cF V L)) (l := l) (u := u) hq hht v0 v1 hl hu
+  obtain ⟨T0, T2, T3, lg⟩ := tan_log (ml := ml) (c := val (cF fu V L)) (l := l) (u := u) hq hht v0 v1 hl hu
     mq mup mlm lm (hE1 ▸ E1q) (hE1 ▸ E1m) cc c0b
   exact ⟨fm, fcc, qlo.trans mq, mup, cval, T0, T2, mv, T3, lg⟩
 

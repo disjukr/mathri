@@ -72,15 +72,15 @@ def valIR (L : Fn1D) (nm : String := "expint_e1f_log") {Γ : List Ty} : Exp (.u3
       (.let_ "" (.let_ "" (.neg64 (v# 0)) (Mathri.Exp.expEIR T512)) (farIR wK wC P))
       (.opq64 (.f64 wTiny)))
 
-/-- The program. -/
-def e1Fn (L : Fn1D) (name : String) : Fn1 := ⟨name,
+/-- The program; `sfx` ends the name of the C function of `L`. -/
+def e1Fn (L : Fn1D) (name : String) (sfx : String := "") : Fn1 := ⟨name,
   .let_ "" (.bits (v# 0))
   (.ite (.eq (.and (v# 0) (.word 0x7fffffff#32)) (.word 0#32)) (.ofBits (.word 0x7f800000#32))
-    (.ite (.ult (v# 0) (.word 0x7f800000#32)) (.rnd (valIR L))
+    (.ite (.ult (v# 0) (.word 0x7f800000#32)) (.rnd (valIR L ("expint_e1f_log" ++ sfx)))
       (.ite (.eq (v# 0) (.word 0x7f800000#32)) (.ofBits (.word 0x00000000#32))
         (.ofBits (.word 0x7fc00000#32)))))⟩
 
-theorem e1Fn_run (L : Fn1D) (name : String) (x : Binary32) : (e1Fn L name).run x = e1F L.run x := by
+theorem e1Fn_run (L : Fn1D) (name sfx : String) (x : Binary32) : (e1Fn L name sfx).run x = e1F L.run x := by
   rw [← Fn1.runM_nearest]
   unfold e1Fn Fn1.runM e1F valF nearM
   simp only [valIR, nearIR, Exp.evalM, Env.get, call1_evalM, hornerIR_evalM, farIR_evalM,

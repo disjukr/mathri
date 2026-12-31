@@ -69,8 +69,8 @@ of `I_x(a, b)` and `I_(1-x)(b, a)`, and rounds it or `1` minus it. With `y = 1 -
 * **The small form** has the factor `a` in `T - 1` and in `g`, so that `1 - T·(1+g)` is accurate as `a → 0`: `T - 1` comes from an `expm1`.
 * `d` is exact but for a relative error: the products are exact in binary64, and their sum is by 2Sum.
 
-The programs with and without FMA have one text, in which only the fraction and `S` use it. Both call the bodies of the FMA-free
-`mathri_exp_p0` and `mathri_expm1_p0`.
+The programs with and without FMA have one text, in which only the fraction and `S` use it, and call the bodies of
+`mathri_exp_p0` and `mathri_expm1_p0` or of their FMA-free variants.
 
 ## The binary64 program
 

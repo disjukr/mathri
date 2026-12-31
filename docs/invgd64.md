@@ -41,7 +41,8 @@ In the second line `vh + vl = π/2 - a` is exact: `π/2 = pi2h + pi2l`, and `pi2
 `tan(vh/2) = (vh/2)·(1 + h) = m + ml`, with `h = vh²·H(vh²)` and `H` of degree 9, and the result is
 `-K(m, c)`, `K` the kernel of the logarithm with an addend and `c = (ml + (vl/2)·(1 + m²))/m`. Both arms are
 computed and one is selected, then the sign of `x` is applied. The FMA and FMA-free programs differ in the kernel
-of the logarithm only.
+of the logarithm and in the steps of Estrin's schemes for `P` and `H`, which the FMA program fuses
+(`Mathri.Special.Invgd.F64.maF`; the lemma `near_ma` bounds both).
 
 ## The proof
 

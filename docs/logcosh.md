@@ -24,7 +24,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 | `mathri_logcoshf_p0` | faithful (within an ulp), in round-to-nearest | no axiom |
 | `mathri_logcoshf_pN` | run `mathri_logcoshf_p0` | |
 
-Every finite input has a finite result. `±0` gives `+0`, `±∞` gives `+∞`, NaN gives NaN. The program has no FMA: the same code serves both ladders. There is no `_cr` (no search of the hardest cases has been run), no `_in` and no binary64 function yet.
+Every finite input has a finite result. `±0` gives `+0`, `±∞` gives `+∞`, NaN gives NaN. The program runs its kernels on FMAs; the FMA-free ladder has the same program on the FMA-free kernels. There is no `_cr` (no search of the hardest cases has been run), no `_in` and no binary64 function yet.
 
 ## The program
 

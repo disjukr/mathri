@@ -446,52 +446,52 @@ def dilogF (g : Binary64 → Binary64) (x : Binary32) : Binary32 :=
     ExecFloat.Binary.ofNatBits (0xff800000#32).toNat
   else ExecFloat.Binary.ofNatBits (0x7fc00000#32).toNat
 
-/-- `core`, in the context `[s, h, q, p, d, n, c]`. -/
-def coreIR (body : Exp [.f64] .f64) : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .f64] .f64 :=
-  .let_ "" (.call (ps := [.f64]) "log_p0_kernel" .hot body (.tcons (v# 3) .tnil))
+/-- `core`, in the context `[s, h, q, p, d, n, c]`; `sfx` ends the names of the C functions that run `body`. -/
+def coreIR (body : Exp [.f64] .f64) (sfx : String) : Exp [.f64, .f64, .f64, .f64, .f64, .f64, .f64] .f64 :=
+  .let_ "" (.call (ps := [.f64]) ("log_p0_kernel" ++ sfx) .hot body (.tcons (v# 3) .tnil))
     (.add64
       (.add64 (v# 7) (.mul64 (v# 0) (.sub64 (.mul64 (v# 2) (v# 0))
-        (.call (ps := [.f64]) "log_p0_kernel" .hot body (.tcons (v# 3) .tnil)))))
+        (.call (ps := [.f64]) ("log_p0_kernel" ++ sfx) .hot body (.tcons (v# 3) .tnil)))))
       (.mul64 (v# 1) (.call (ps := [.f64]) "dilogf_p0_series" .hot serIR
         (.tcons (.div64 (v# 6) (v# 5)) .tnil))))
 
 /-- A call of `core`. -/
-def coreCall {Γ : List Ty} (body : Exp [.f64] .f64) (c n d p q h s : Exp Γ .f64) : Exp Γ .f64 :=
-  .call (ps := [.f64, .f64, .f64, .f64, .f64, .f64, .f64]) "dilogf_p0_core" .dontCare (coreIR body)
+def coreCall {Γ : List Ty} (body : Exp [.f64] .f64) (sfx : String) (c n d p q h s : Exp Γ .f64) : Exp Γ .f64 :=
+  .call (ps := [.f64, .f64, .f64, .f64, .f64, .f64, .f64]) ("dilogf_p0_core" ++ sfx) .dontCare (coreIR body sfx)
     (.tcons c (.tcons n (.tcons d (.tcons p (.tcons q (.tcons h (.tcons s .tnil)))))))
 
 /-- `mainF`, in the context `[X, …]`. -/
-def mainIR {Γ : List Ty} (body : Exp [.f64] .f64) : Exp (.f64 :: Γ) .f64 :=
+def mainIR {Γ : List Ty} (body : Exp [.f64] .f64) (sfx : String) : Exp (.f64 :: Γ) .f64 :=
   .ite (.lt64 (v# 0) (.f64 0xbfe0000000000000))
     (.ite (.lt64 (v# 0) (.f64 0xc000000000000000))
-      (coreCall body (.f64 0xbffa51a6625307d3) (.f64 0x3ff0000000000000) (v# 0) (.neg64 (v# 0))
+      (coreCall body sfx (.f64 0xbffa51a6625307d3) (.f64 0x3ff0000000000000) (v# 0) (.neg64 (v# 0))
         (.f64 0x3ff0000000000000) (.f64 0xbfe0000000000000) (.f64 0xbff0000000000000))
       (.ite (.lt64 (v# 0) (.f64 0xbff0000000000000))
-        (coreCall body (.f64 0xbffa51a6625307d3) (.f64 0x3ff0000000000000)
+        (coreCall body sfx (.f64 0xbffa51a6625307d3) (.f64 0x3ff0000000000000)
           (.sub64 (.f64 0x3ff0000000000000) (v# 0)) (.sub64 (.f64 0x3ff0000000000000) (v# 0))
           (.neg64 (v# 0)) (.f64 0x3fe0000000000000) (.f64 0x3ff0000000000000))
-        (coreCall body (.f64 0) (v# 0) (.sub64 (v# 0) (.f64 0x3ff0000000000000))
+        (coreCall body sfx (.f64 0) (v# 0) (.sub64 (v# 0) (.f64 0x3ff0000000000000))
           (.sub64 (.f64 0x3ff0000000000000) (v# 0)) (.f64 0x3ff0000000000000)
           (.f64 0xbfe0000000000000) (.f64 0xbff0000000000000))))
     (.ite (.lt64 (.f64 0x3fe0000000000000) (v# 0))
       (.ite (.lt64 (v# 0) (.f64 0x3ff0000000000000))
-        (coreCall body (.f64 wC6) (.sub64 (.f64 0x3ff0000000000000) (v# 0)) (.f64 0x3ff0000000000000)
+        (coreCall body sfx (.f64 wC6) (.sub64 (.f64 0x3ff0000000000000) (v# 0)) (.f64 0x3ff0000000000000)
           (v# 0) (.sub64 (.f64 0x3ff0000000000000) (v# 0)) (.f64 0) (.f64 0xbff0000000000000))
         (.ite (.lt64 (.f64 0x3ff0000000000000) (v# 0))
           (.ite (.lt64 (v# 0) (.f64 0x4000000000000000))
-            (coreCall body (.f64 wC6) (.sub64 (v# 0) (.f64 0x3ff0000000000000)) (v# 0) (v# 0)
+            (coreCall body sfx (.f64 wC6) (.sub64 (v# 0) (.f64 0x3ff0000000000000)) (v# 0) (v# 0)
               (.sub64 (v# 0) (.f64 0x3ff0000000000000)) (.f64 0x3fe0000000000000)
               (.f64 0x3ff0000000000000))
-            (coreCall body (.f64 wC3) (.f64 0x3ff0000000000000) (v# 0) (v# 0)
+            (coreCall body sfx (.f64 wC3) (.f64 0x3ff0000000000000) (v# 0) (v# 0)
               (.f64 0x3ff0000000000000) (.f64 0xbfe0000000000000) (.f64 0xbff0000000000000)))
           (.f64 wC6)))
       (.call (ps := [.f64]) "dilogf_p0_series" .hot serIR (.tcons (v# 0) .tnil)))
 
 /-- The program, on the binary64 program `body` of `log`. -/
-def dilogFn (body : Exp [.f64] .f64) (name : String) : Fn1 :=
+def dilogFn (body : Exp [.f64] .f64) (name : String) (sfx : String := "") : Fn1 :=
   ⟨name, .let_ "" (.bits (v# 0))
     (.ite (.ult (.and (v# 0) (.word 0x7fffffff#32)) (.word 0x7f800000#32))
-      (.rnd (.let_ "" (.ext (v# 1)) (mainIR body)))
+      (.rnd (.let_ "" (.ext (v# 1)) (mainIR body sfx)))
       (.ite (.eq (.and (v# 0) (.word 0x7fffffff#32)) (.word 0x7f800000#32))
         (.ofBits (.word 0xff800000#32)) (.ofBits (.word 0x7fc00000#32))))⟩
 
@@ -503,9 +503,9 @@ private theorem ser_eval (pool : Nat → Binary32) (z : Binary64) :
   rfl
 
 private theorem core_eval {Γ : List Ty} (pool : Nat → Binary32) (ρ : Env Γ) (n64 : String)
-    (body : Exp [.f64] .f64) (hpool : pool = fun w => ExecFloat.Binary.ofNatBits w)
+    (body : Exp [.f64] .f64) (sfx : String) (hpool : pool = fun w => ExecFloat.Binary.ofNatBits w)
     (c n d p q h s : Exp Γ .f64) :
-    (coreCall body c n d p q h s).evalP pool ρ =
+    (coreCall body sfx c n d p q h s).evalP pool ρ =
       core (Fn1D.run ⟨n64, body⟩) (c.evalP pool ρ) (n.evalP pool ρ) (d.evalP pool ρ) (p.evalP pool ρ)
         (q.evalP pool ρ) (h.evalP pool ρ) (s.evalP pool ρ) := by
   subst hpool
@@ -513,10 +513,10 @@ private theorem core_eval {Γ : List Ty} (pool : Nat → Binary32) (ρ : Env Γ)
   rw [← ser_eval (fun w => ExecFloat.Binary.ofNatBits w)]
   rfl
 
-theorem dilogFn_run (n64 : String) (body : Exp [.f64] .f64) (name : String) (x : Binary32) :
-    (dilogFn body name).run x = dilogF (Fn1D.run ⟨n64, body⟩) x := by
+theorem dilogFn_run (n64 : String) (body : Exp [.f64] .f64) (name sfx : String) (x : Binary32) :
+    (dilogFn body name sfx).run x = dilogF (Fn1D.run ⟨n64, body⟩) x := by
   unfold dilogFn Fn1.run Exp.eval mainIR
-  simp only [Exp.evalP, Env.get, decide_eq_true_eq, core_eval _ _ n64 body rfl]
+  simp only [Exp.evalP, Env.get, decide_eq_true_eq, core_eval _ _ n64 body sfx rfl]
   unfold dilogF mainF
   rfl
 

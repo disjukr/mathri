@@ -26,6 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 namespace Mathri.Special.Invgd
 
+open Mathri.IR (Mode)
 open Mathri.F64 Mathri.Special.Gd Mathri.Tan Mathri.Sin FloatLib.Floats
 open Mathri.F32 (wordOf)
 
@@ -125,14 +126,14 @@ private theorem ig_tiny {a : ℝ} (h0 : 0 < a) (h : a ≤ 1 / 2 ^ 12) :
   exact abs_le.2 ⟨by linarith only [hya, hu, hlo, h3, h0], by linarith only [hlo, h3, h0]⟩
 
 /-- `tan x` within `2^-35`, and its size. -/
-private theorem tanK_spec {x : Binary32} (hx : F32.Fin32 x) (hlo : 1 / 2 ^ 12 ≤ |F32.val x|)
+private theorem tanK_spec (fm : Bool) (m : Mode) {x : Binary32} (hx : F32.Fin32 x) (hlo : 1 / 2 ^ 12 ≤ |F32.val x|)
     (hhi : |F32.val x| ≤ 2) :
-    Fin64 (tanK x) ∧ |val (tanK x) - Real.tan (F32.val x)| ≤
+    Fin64 (tanKM fm m x) ∧ |val (tanKM fm m x) - Real.tan (F32.val x)| ≤
       1 / 2 ^ 35 * |Real.tan (F32.val x)| ∧ |Real.tan (F32.val x)| ≤ 2 ^ 32 := by
   have hlo' : 1 / 4096 ≤ |F32.val x| := by norm_num at hlo ⊢; exact hlo
   have h20 : |F32.val x| < 2 ^ 20 := lt_of_le_of_lt hhi (by norm_num)
   obtain ⟨hS, hC, -⟩ := f32_sincos_lower (F32.onGrid_val hx) hlo h20
-  obtain ⟨K, hi, hfin, hT, htT⟩ := tfRedM_spec .nearest hx hlo' h20
+  obtain ⟨K, hi, hfin, hT, htT⟩ := tfRedM_spec m hx hlo' h20
   have hp4 := Real.pi_le_four
   have hp0 := Real.pi_pos
   have hu0 : 0 ≤ u := by norm_num [u]
@@ -146,7 +147,7 @@ private theorem tanK_spec {x : Binary32} (hx : F32.Fin32 x) (hlo : 1 / 2 ^ 12 �
     linarith only [this]
   have htT4 := htT.trans (add_le_add (mul_le_mul_of_nonneg_right
     (show 2 * u ≤ 4 * u by linarith only [hu0]) (abs_nonneg _)) le_rfl)
-  obtain ⟨f, e⟩ := tfQGM_spec .nearest (KerImpl.plain.round .nearest) Mathri.Tan.F32.Inst.inst hi
+  obtain ⟨f, e⟩ := tfQGM_spec m ((tanImpl fm).round m) Mathri.Tan.F32.Inst.inst hi
     hfin hδ0 (hδ.trans (by norm_num)) hT htT4 hη (le_trans (by norm_num) hS)
     (le_trans (by norm_num) hC) (by norm_num at hC ⊢; linarith only [hC])
     (by norm_num at hS ⊢; linarith only [hS])
@@ -171,11 +172,11 @@ private theorem tanK_spec {x : Binary32} (hx : F32.Fin32 x) (hlo : 1 / 2 ^ 12 �
     have := Real.abs_sin_le_one (F32.val x)
     norm_num at hC ⊢; linarith only [this, hC]
 
-/-- **The kernel of `invgdf`.** -/
-theorem igK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
+/-- **The kernel of `invgdf`**, in every mode. -/
+theorem igKM_spec (fm : Bool) (m : Mode) {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
     (hd : |F32.val x| < Real.pi / 2) :
-    Fin64 (igK x) ∧
-      |val (igK x) - Real.arsinh (Real.tan (|F32.val x|))| ≤
+    Fin64 (igKM fm m x) ∧
+      |val (igKM fm m x) - Real.arsinh (Real.tan (|F32.val x|))| ≤
         1 / 2 ^ 25 * Real.arsinh (Real.tan (|F32.val x|)) ∧
       0 ≤ Real.arsinh (Real.tan (|F32.val x|)) ∧ Real.arsinh (Real.tan (|F32.val x|)) ≤ 2 ^ 32 := by
   have ha0 := abs_pos.2 h0
@@ -184,11 +185,11 @@ theorem igK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
   have hy0 : 0 ≤ Real.arsinh (Real.tan (|F32.val x|)) := Real.arsinh_nonneg_iff.2 hT0.le
   have hya : Real.arsinh (Real.tan (|F32.val x|)) ≤ Real.tan (|F32.val x|) := by
     have := Real.self_le_sinh_iff.2 hy0; rwa [Real.sinh_arsinh] at this
-  unfold igK
+  unfold igKM
   rw [F32.ax_toNat, show (0x39800001#32).toNat = 0x39800001 from rfl]
   by_cases h1 : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 0x39800001
   · rw [ite_eq_left h1]
-    obtain ⟨f, v⟩ := absK_spec hx
+    obtain ⟨f, v⟩ := absKM_spec m hx
     have hc := F32.word_cmp32 hx (c := 0x39800000) (by norm_num)
     rw [show F32.wordAbs32 0x39800000 = 1 / 2 ^ 12 by unfold F32.wordAbs32; norm_num] at hc
     have ha : |F32.val x| ≤ 1 / 2 ^ 12 := by
@@ -210,7 +211,7 @@ theorem igK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
     · exact (hc.2.1 h).ge
     · exact (hc.2.2 h).le
   have hp4 := Real.pi_le_four
-  obtain ⟨tf, te, tb⟩ := tanK_spec hx (le_trans (by norm_num) h12) (by linarith only [hd, hp4])
+  obtain ⟨tf, te, tb⟩ := tanK_spec fm m hx (le_trans (by norm_num) h12) (by linarith only [hd, hp4])
   have hab : |Real.tan (F32.val x)| = Real.tan (|F32.val x|) := by
     rcases le_total 0 (F32.val x) with h | h
     · rw [abs_of_nonneg h] at hT0 ⊢; exact abs_of_pos hT0
@@ -220,9 +221,9 @@ theorem igK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
   -- `|t|`
   obtain ⟨mf, mv, -⟩ := Mathri.Special.Ndtr.mag_spec tf
   rw [← Mathri.Special.Ndtr.ax_toNat] at mf mv
-  change Fin64 (magK (tanK x)) at mf
-  change val (magK (tanK x)) = _ at mv
-  set t := magK (tanK x)
+  change Fin64 (magK (tanKM fm m x)) at mf
+  change val (magK (tanKM fm m x)) = _ at mv
+  set t := magK (tanKM fm m x)
   have he : |val t - Real.tan (|F32.val x|)| ≤ 1 / 2 ^ 35 * Real.tan (|F32.val x|) := by
     rw [mv, ← hab]
     refine (abs_abs_sub_abs_le _ _).trans ?_
@@ -232,11 +233,10 @@ theorem igK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
   have t0 : 1 / 2 ^ 12 ≤ val t := by
     norm_num at e1 h12 ⊢; linarith only [e1, h12, hta]
   have t1 : val t < 2 ^ 128 := by norm_num at e2 tb ⊢; linarith only [e2, tb]
-  obtain ⟨vf, v0, v1, ve⟩ := Mathri.Asinh.asinhArgM_spec .nearest mf t0 t1
-  obtain ⟨lf, le'⟩ := Mathri.Asinh.lpM_spec .nearest Mathri.Log2.F64.Inst.inst
-    Mathri.Log2.F64.Inst.pinst vf v0 v1
+  obtain ⟨vf, v0, v1, ve⟩ := Mathri.Asinh.asinhArgM_spec m mf t0 t1
+  obtain ⟨lf, le'⟩ := lpKM_spec fm m vf v0 v1
   refine ⟨lf, ?_, hy0, hya.trans tb⟩
-  change |val (ashK t) - _| ≤ _ at le'
+  change |val (ashKM fm m t) - _| ≤ _ at le'
   have hr := arsinh_rel hT0 (by positivity) (by norm_num : (1 : ℝ) / 2 ^ 35 ≤ 1 / 4) he
   obtain ⟨r1, r2⟩ := abs_le.1 hr
   obtain ⟨v1, v2⟩ := abs_le.1 ve
@@ -244,5 +244,14 @@ theorem igK_spec {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
   norm_num at r1 r2 v1 v2 l1 l2 ⊢
   exact abs_le.2 ⟨by linarith only [r1, r2, v1, v2, l1, l2, hy0],
     by linarith only [r1, r2, v1, v2, l1, l2, hy0]⟩
+
+/-- **The kernel of `invgdf`** in round-to-nearest. -/
+theorem igK_spec (fm : Bool) {x : Binary32} (hx : F32.Fin32 x) (h0 : F32.val x ≠ 0)
+    (hd : |F32.val x| < Real.pi / 2) :
+    Fin64 (igK fm x) ∧
+      |val (igK fm x) - Real.arsinh (Real.tan (|F32.val x|))| ≤
+        1 / 2 ^ 25 * Real.arsinh (Real.tan (|F32.val x|)) ∧
+      0 ≤ Real.arsinh (Real.tan (|F32.val x|)) ∧ Real.arsinh (Real.tan (|F32.val x|)) ≤ 2 ^ 32 :=
+  igKM_spec fm .nearest hx h0 hd
 
 end Mathri.Special.Invgd

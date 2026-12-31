@@ -246,9 +246,10 @@ theorem eiF_ends (L : Binary64 → Binary64) : ExpintEnds32 (eiF L) := by
     rfl
 
 /-- **`mathri_expintf_p0` keeps its promise**, from that of the `log` it calls. -/
-theorem eiFn_spec {L : Mathri.IR.Fn1D} (hL : Mathri.Log.LogSpec64 L.run 1) (name : String) :
-    ExpintSpec32 (eiFn L name).run 0 := by
-  rw [show (eiFn L name).run = eiF L.run from funext (eiFn_run L name)]
+theorem eiFn_spec {L : Mathri.IR.Fn1D} (hL : Mathri.Log.LogSpec64 L.run 1) (name : String)
+    (sfx : String := "") :
+    ExpintSpec32 (eiFn L name sfx).run 0 := by
+  rw [show (eiFn L name sfx).run = eiF L.run from funext (eiFn_run L name sfx)]
   refine ⟨fun x hx h0 hl => ?_, fun x hx h0 h => (eiF_fin (.of_spec hL) hx h0).2 h, eiF_ends L.run⟩
   rw [zpow_zero, one_mul]
   exact (eiF_fin (.of_spec hL) hx h0).1 hl

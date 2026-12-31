@@ -190,9 +190,10 @@ theorem e1F_ends (L : Binary64 → Binary64) : ExpintE1Ends32 (e1F L) := by
     decide
 
 /-- **`mathri_expint_e1f_p0` keeps its promise**, from that of the `log` it calls. -/
-theorem e1Fn_spec {L : Mathri.IR.Fn1D} (hL : Mathri.Log.LogSpec64 L.run 1) (name : String) :
-    ExpintE1Spec32 (e1Fn L name).run 0 := by
-  rw [show (e1Fn L name).run = e1F L.run from funext (e1Fn_run L name)]
+theorem e1Fn_spec {L : Mathri.IR.Fn1D} (hL : Mathri.Log.LogSpec64 L.run 1) (name : String)
+    (sfx : String := "") :
+    ExpintE1Spec32 (e1Fn L name sfx).run 0 := by
+  rw [show (e1Fn L name sfx).run = e1F L.run from funext (e1Fn_run L name sfx)]
   refine ⟨fun x hx hp => ?_, e1F_ends L.run⟩
   rw [zpow_zero, one_mul]
   exact e1F_fin (.of_spec hL) hx hp

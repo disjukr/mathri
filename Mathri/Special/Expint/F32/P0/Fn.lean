@@ -97,20 +97,20 @@ def posIR (L : Fn1D) (nm : String := "expintf_log") {Γ : List Ty} : Exp (.u32 :
       (.let_ "" (Mathri.Exp.expEIR T512) (farIR w12 wC P))
       (.opq64 (.f64 wBig)))
 
-/-- The program. -/
-def eiFn (L : Fn1D) (name : String) : Fn1 := ⟨name,
+/-- The program; `sfx` ends the names of the C functions of `L`. -/
+def eiFn (L : Fn1D) (name : String) (sfx : String := "") : Fn1 := ⟨name,
   .let_ "ux" (.bits (v# 0)) <|
   -- ax: [ax, ux, x]
   .let_ "ax" (.and (v# 0) (.word 0x7fffffff#32)) <|
   .ite (.eq (v# 0) (.word 0#32)) (.ofBits (.word 0xff800000#32))
     (.ite (.ult (v# 0) (.word 0x7f800000#32))
-      (.ite (.ult (v# 1) (.word 0x80000000#32)) (.rnd (.let_ "" (v# 1) (posIR L)))
-        (.rnd (.neg64 (Mathri.Special.ExpintE1.valIR L))))
+      (.ite (.ult (v# 1) (.word 0x80000000#32)) (.rnd (.let_ "" (v# 1) (posIR L ("expintf_log" ++ sfx))))
+        (.rnd (.neg64 (Mathri.Special.ExpintE1.valIR L ("expint_e1f_log" ++ sfx)))))
       (.ite (.eq (v# 1) (.word 0x7f800000#32)) (.ofBits (.word 0x7f800000#32))
         (.ite (.eq (v# 1) (.word 0xff800000#32)) (.ofBits (.word 0x80000000#32))
           (.ofBits (.word 0x7fc00000#32)))))⟩
 
-theorem eiFn_run (L : Fn1D) (name : String) (x : Binary32) : (eiFn L name).run x = eiF L.run x := by
+theorem eiFn_run (L : Fn1D) (name sfx : String) (x : Binary32) : (eiFn L name sfx).run x = eiF L.run x := by
   rw [← Fn1.runM_nearest]
   unfold eiFn Fn1.runM eiF posM serM zeroM Mathri.Special.ExpintE1.valF Mathri.Special.ExpintE1.nearM
   simp only [posIR, serIR, zeroIR, Mathri.Special.ExpintE1.valIR, Mathri.Special.ExpintE1.nearIR, Exp.evalM, Env.get,

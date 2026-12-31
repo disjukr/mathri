@@ -20,11 +20,11 @@ def npdff : Fam where
   ladder := [prog Npdf.of32CR Npdf.F32.CR.Gen.cr]
   ladderNoFma := [prog Npdf.of32CR Npdf.F32.CR.Gen.cr]
 
-/-- `mathri_npdf_p0`, without FMA, serves both ladders. -/
+/-- `mathri_npdf_p0`: one program with FMA and one without. -/
 def npdf : Fam where
   F := Npdf.npdf64
   ladder := [prog Npdf.of64 Npdf.F64.P0.Gen.p0]
-  ladderNoFma := [prog Npdf.of64 Npdf.F64.P0.Gen.p0]
+  ladderNoFma := [prog Npdf.of64 Npdf.F64.P0.Gen.p0NoFma]
 
 /-- `mathri_npdff_cr` in the directed modes. -/
 def npdffModes : CRMode32 :=

@@ -36,7 +36,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
     l < 80       round(tgamma(l)·exp(-L)),  L = ((h - 1/2)·log1p(l/h) + (l·log(s) - l)) + (c(s) - c(h))
     otherwise    +0
 
-* `tgamma`, `exp`, `log` and `log1p` are the bodies of the FMA-free `_p0` programs of binary64, called as C functions of
+* `tgamma`, `exp`, `log` and `log1p` are the bodies of the `_p0` programs of binary64 (with FMA, or their FMA-free variants), called as C functions of
   their own.
 * Below 80 the rounding of `h + l` moves `log Γ` by at most `2^-38` (`Mathri.Special.Beta.lG_near`, from its convexity), and
   the product is within `2^-33` relatively. The quotient comes first: it is at most 4, so nothing overflows in
@@ -49,7 +49,7 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 * The one rounding to binary32 gives one of the two neighbours, subnormal results and `+∞` included
   (`Mathri.F64.rnd_close`).
 
-It has no FMA, so that both ladders run it.
+With FMA and without, the program is the same but for the functions it calls.
 
 There is no `_cr` and no `_in`: they need a search of the hardest cases, which has not been made. The binary64 `beta`
 ([beta64.md](beta64.md)) is another program: this scheme loses the bits that the sum `a + b` and the exponent `L` cost, so

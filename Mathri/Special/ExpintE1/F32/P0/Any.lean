@@ -180,5 +180,9 @@ def alt : AnyMode32 where
 def altP0 : AltMode32 :=
   alt.alt (ofExpintE1f F32.P0.Gen.p0) rfl "Mathri.AnyMode32.alt_any"
 
+/-- What `mathri_expint_e1f_p0` without FMA runs there. -/
+def altP0NoFma : AltMode32 :=
+  alt.alt (ofExpintE1f F32.P0.Gen.p0NoFma) rfl "Mathri.AnyMode32.alt_any"
+
 end Mathri.Special.ExpintE1.F32.P0.Any
 

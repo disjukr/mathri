@@ -1,11 +1,11 @@
 /-
-`mathri_expx2_p0`, faithful with no axiom and no FMA: on `a = |x|`, `a² = p + e` exactly (Dekker's
-product) and `e^(p + e)` by `exp`'s kernel (`Mathri.Special.Ndtr.ddKer`, `Mathri.Special.Ndtr.shellF`); `1` below
+`mathri_expx2_p0`, faithful with no axiom, with FMA or without (`fm`): on `a = |x|`, `a² = p + e` exactly (Dekker's
+product or one FMA) and `e^(p + e)` by `exp`'s kernel (`Mathri.Special.Expx2.shellC`); `1` below
 `2^-28`, `+∞` from `wHi64` on.
 -/
 module
 
-public import Mathri.Special.Ndtr.F64.Square
+public import Mathri.Special.Expx2.F64.Fma
 public import Mathri.Special.Expx2.Promise
 import Mathri.F64.EFT
 import Mathri.F64.Scale
@@ -64,14 +64,14 @@ private theorem below {a : Binary64} {v : ℝ} {w : ℕ} (fa : Fin64 a) (h0 : 0 
   norm_num at hs l1 ⊢
   linarith only [hs, l1]
 
-private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
+private theorem main_ok (fm : Bool) {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
     (h2 : ExecFloat.Binary.toNatBits a < wHi64.toNat) :
-    Fin64 (Exp2.e64MainG wHi64 (ddKer En sqDD) a) ∧
-      |val (Exp2.e64MainG wHi64 (ddKer En sqDD) a) - expx2 (val a)| ≤ ulp (expx2 (val a)) := by
+    Fin64 (Exp2.e64MainG wHi64 (kerC fm (sqC fm)) a) ∧
+      |val (Exp2.e64MainG wHi64 (kerC fm (sqC fm)) a) - expx2 (val a)| ≤ ulp (expx2 (val a)) := by
   have ha0 : 0 ≤ val a := le_trans (by norm_num) h1
   have hv := mag_le fa ha0 (by norm_num) wa_hi' (by
     rw [show wHi64.toNat = 0x403aa4499161cd48 from rfl] at h2; omega)
-  obtain ⟨f1, f2, e1, e2⟩ := sqDD_spec fa h1 (by linarith only [hv])
+  obtain ⟨f1, f2, e1, e2⟩ := sqC_spec fm fa h1 (by linarith only [hv])
   have hs := pow_le_pow_left₀ ha0 hv 2
   have hs0 : 0 ≤ val a ^ 2 := by positivity
   obtain ⟨l1, l2⟩ := ln2_num
@@ -80,12 +80,12 @@ private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a
     norm_num at hs this ⊢
     linarith only [hs, this]
   have hs' : val a ^ 2 ≤ 710 := by norm_num at hs ⊢; linarith only [hs]
-  have he : |val (sqDD a).2| ≤ 1 / 2 ^ 43 := by
+  have he : |val (sqC fm a).2| ≤ 1 / 2 ^ 43 := by
     refine e2.trans ?_
     have : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 60 := by norm_num
     linarith only [hs', this]
   have hL := Mathri.Real.log2_pos
-  refine main_exp f1 f2 (he.trans (by norm_num)) (by rw [e1, sub_self, abs_zero]; positivity) ?_ hZ ?_ ?_
+  refine main_expC fm f1 f2 (he.trans (by norm_num)) (by rw [e1, sub_self, abs_zero]; positivity) ?_ hZ ?_ ?_
   · norm_num at l1 ⊢; linarith only [hs0, l1]
   · have h3 := (abs_le.1 e2).1
     have h4 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 60 := by norm_num
@@ -94,17 +94,17 @@ private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a
   · exact ⟨fun _ => by linarith only [hs0, hL], fun _ => h2⟩
 
 /-- **The program is faithful** (`_p0`). -/
-theorem p0_spec (name : String) :
-    Spec64 (⟨name, shellIR wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 sqDDIR⟩ : Fn1D).run 0 := by
-  rw [show (⟨name, shellIR wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 sqDDIR⟩ : Fn1D).run =
-    shellF wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 sqDD from
-    funext (shellIR_run _ _ _ _ _ sqDDIR_Eval name)]
-  obtain ⟨s1, s2, s3⟩ := shellF_special wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 sqDD (by decide)
+theorem p0_spec (fm : Bool) (name : String) :
+    Spec64 (⟨name, shellCIR fm wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 (sqCIR fm)⟩ : Fn1D).run 0 := by
+  rw [show (⟨name, shellCIR fm wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 (sqCIR fm)⟩ : Fn1D).run =
+    shellC fm wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 (sqC fm) from
+    funext (shellCIR_run fm _ _ _ _ _ (sqCIR_Eval fm) name)]
+  obtain ⟨s1, s2, s3⟩ := shellC_special fm wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 (sqC fm) (by decide)
   refine ⟨fun x hx hl => ?_, fun x hx hl => ?_, s1, s2, s3⟩
   rotate_left
   · obtain ⟨fa, va, wa⟩ := mag_spec hx
     have ha0 : 0 ≤ val (f64w (ExecFloat.Binary.toNatBits x % 2 ^ 63)) := by rw [va]; exact abs_nonneg _
-    rcases shellF_fin wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 sqDD hx
+    rcases shellC_fin fm wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 (sqC fm) hx
       with ⟨h, -⟩ | ⟨-, h, -⟩ | ⟨-, he⟩
     · exact absurd hl (not_le.2 (below fa ha0 va wa (by
         rw [show wTinySq.toNat = 0x3e30000000000000 from rfl] at h
@@ -116,14 +116,14 @@ theorem p0_spec (name : String) :
   have ha0 : 0 ≤ val (f64w (ExecFloat.Binary.toNatBits x % 2 ^ 63)) := by rw [va]; exact abs_nonneg _
   have wa' : ExecFloat.Binary.toNatBits (f64w (ExecFloat.Binary.toNatBits x % 2 ^ 63)) % 2 ^ 63 =
       ExecFloat.Binary.toNatBits x % 2 ^ 63 := by rw [wa]; exact Nat.mod_mod _ _
-  rcases shellF_fin wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 sqDD hx with
+  rcases shellC_fin fm wTinySq wHi64 wHi64 0x3ff0000000000000 0x7ff0000000000000#64 (sqC fm) hx with
     ⟨h, he⟩ | ⟨h, h', he⟩ | ⟨h, he⟩
   · rw [he]
     have hv := mag_lt fa ha0 (by norm_num) wa_tinySq (by rw [wa']; exact h)
     rw [va] at hv
     exact tiny_ok (abs_nonneg _) hv
   · rw [he, ← va]
-    exact main_ok fa (le_mag fa ha0 (by norm_num) wa_tinySq (by rw [wa']; exact h)) (by rw [wa]; exact h')
+    exact main_ok fm fa (le_mag fa ha0 (by norm_num) wa_tinySq (by rw [wa']; exact h)) (by rw [wa]; exact h')
   · rw [he]
     have hv := le_mag fa ha0 (by norm_num) wa_hi (by rw [wa']; exact h)
     rw [va] at hv

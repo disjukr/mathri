@@ -168,15 +168,15 @@ theorem shell_fin {F : ℝ → ℝ} (hodd : ∀ x, F (-x) = -F x) (hpos : ∀ x,
         · rw [h1] at h; linarith only [h, h128, hFp]
         · rw [h2, kb]; float_decide [rndM, f64w, wBig, ninf32]
 
-/-- **`mathri_shif_p0` keeps its promise.** -/
-theorem p0Fn_spec (name : String) : ShiSpec32 (shellFn valIR name).run 0 := by
-  rw [show (shellFn valIR name).run = shellF .nearest (valM .nearest) from by
+/-- **`mathri_shif_p0` keeps its promise**, with FMA (`fm`) or without. -/
+theorem p0Fn_spec (fm : Bool) (name : String) : ShiSpec32 (shellFn (valIR fm) name).run 0 := by
+  rw [show (shellFn (valIR fm) name).run = shellF .nearest (valM fm .nearest) from by
     funext x
     rw [← IR.Fn1.runM_nearest]
-    exact shellFn_runM .nearest (fun ax ux x => valIR_evalM .nearest ax _) name x]
-  obtain ⟨s1, s2, s3⟩ := shellF_special .nearest (valM .nearest)
+    exact shellFn_runM .nearest (fun ax ux x => valIR_evalM fm .nearest ax _) name x]
+  obtain ⟨s1, s2, s3⟩ := shellF_special .nearest (valM fm .nearest)
   have h := fun {x : Binary32} (hx : F32.Fin32 x) => shell_fin (F := shiR) shiR_neg
-    (fun x hx => hx.trans_le (le_shiR hx.le)) (fun a ha hp h31 => val_spec .nearest ha hp h31) hx
+    (fun x hx => hx.trans_le (le_shiR hx.le)) (fun a ha hp h31 => val_spec fm .nearest ha hp h31) hx
   refine ⟨fun x hx hl => ?_, fun x hx => (h hx).2, s1, s2, s3, fun x hx h0 => shellF_zero _ _ hx h0⟩
   rw [zpow_zero, one_mul]
   exact (h hx).1 hl

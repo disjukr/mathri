@@ -1,13 +1,13 @@
 /-
-`mathri_npdf_p0`, faithful with no axiom and no FMA: the density is `e^Z`, `Z = -(a²/2 + log √(2π))`
-on `a = |x|`. `a² = p + e` exactly (Dekker's product), `p/2 + Lh = s + r` exactly (2Sum), and
-`Z ≈ -s - (r + (e/2 + Ll))` goes to `exp`'s kernel (`Mathri.Special.Ndtr.ddKer`, `Mathri.Special.Ndtr.shellF`);
+`mathri_npdf_p0`, faithful with no axiom, with FMA or without (`fm`): the density is `e^Z`, `Z = -(a²/2 + log √(2π))`
+on `a = |x|`. `a² = p + e` exactly (Dekker's product or one FMA), `p/2 + Lh = s + r` exactly (2Sum), and
+`Z ≈ -s - (r + (e/2 + Ll))` goes to `exp`'s kernel (`Mathri.Special.Expx2.shellC`);
 `1/√(2π)` below `2^-28`, `+0` from `38.5703125` on. `log √(2π)` is checked against
 an enclosure of `log 2π` (`l_close`).
 -/
 module
 
-public import Mathri.Special.Ndtr.F64.Square
+public import Mathri.Special.Expx2.F64.Fma
 public import Mathri.Special.Npdf.Promise
 import Mathri.F64.EFT
 import Mathri.F64.Scale
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 namespace Mathri.Special.Npdf
 
-open Mathri.IR Mathri.F64 Mathri.Special.Ndtr FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
+open Mathri.IR Mathri.F64 Mathri.Special.Ndtr Mathri.Special.Expx2 FloatLib.Floats FloatLib.Floats.Formats.BinaryInterchange
 
 set_option exponentiation.threshold 2000
 
@@ -84,14 +84,14 @@ private theorem wa_sub' : wordAbs 0x4042ced56331fce0 = 5293965468368096 / 2 ^ 47
   unfold wordAbs; norm_num
 
 /-- `-(a²/2 + log √(2π))` as a pair. -/
-def expDD (a : Binary64) : Binary64 × Binary64 :=
-  let q := sqDD a
+def expDD (fm : Bool) (a : Binary64) : Binary64 × Binary64 :=
+  let q := sqC fm a
   let s := t2s (q.1 * f64w wHalf64) (f64w wLh)
   (-s.1, -(s.2 + (q.2 * f64w wHalf64 + f64w wLl)))
 
 /-- `expDD` as a program. -/
-def expDDIR : PairIR := fun {_} =>
-  .unpack sqDDIR
+def expDDIR (fm : Bool) : PairIR := fun {_} =>
+  .unpack (sqCIR fm)
   -- hp: [hp, e, p, a, …]
   (.let_ "s" (.mul64 (v# 1) (.f64 wHalf64))
   -- s: [s, hp, e, p, a, …]
@@ -103,9 +103,9 @@ def expDDIR : PairIR := fun {_} =>
   (.tcons (.neg64 (v# 2)) (.tcons (.neg64 (.add64 (v# 0)
     (.add64 (.mul64 (v# 4) (.f64 wHalf64)) (.f64 wLl)))) .tnil))))))
 
-theorem expDDIR_Eval : PairIR.Eval expDDIR expDD := by
+theorem expDDIR_Eval (fm : Bool) : PairIR.Eval (expDDIR fm) (expDD fm) := by
   intro pool Γ a ρ
-  have h := sqDDIR_Eval
+  have h := sqCIR_Eval fm
   unfold PairIR.Eval at h
   simp only [expDDIR, Exp.evalP, h, Env.pushT, List.reverseAux, Env.get]
   rfl
@@ -183,16 +183,16 @@ private theorem tiny_ok {v : ℝ} (h0 : 0 ≤ v) (h : v < 1 / 2 ^ 28) :
     linarith only [b1, b2, c1, c2]
 
 set_option maxHeartbeats 1000000 in
-private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
+private theorem main_ok (fm : Bool) {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a)
     (h2 : ExecFloat.Binary.toNatBits a < wHi64.toNat) :
-    Fin64 (Exp2.e64MainG wSub (ddKer En expDD) a) ∧
-      |val (Exp2.e64MainG wSub (ddKer En expDD) a) - npdf (val a)| ≤ ulp (npdf (val a)) := by
+    Fin64 (Exp2.e64MainG wSub (kerC fm (expDD fm)) a) ∧
+      |val (Exp2.e64MainG wSub (kerC fm (expDD fm)) a) - npdf (val a)| ≤ ulp (npdf (val a)) := by
   have ha0 : 0 ≤ val a := le_trans (by norm_num) h1
   have hw : ExecFloat.Binary.toNatBits a % 2 ^ 63 = ExecFloat.Binary.toNatBits a :=
     Nat.mod_eq_of_lt (by rw [show wHi64.toNat = 0x4043490000000000 from rfl] at h2; omega)
   have hv := mag_le fa ha0 (by norm_num) wa_hi (by
     rw [hw]; rw [show wHi64.toNat = 0x4043490000000000 from rfl] at h2; omega)
-  obtain ⟨g1, g2, e1, e2⟩ := sqDD_spec fa h1 (by linarith only [hv])
+  obtain ⟨g1, g2, e1, e2⟩ := sqC_spec fm fa h1 (by linarith only [hv])
   have hs := pow_le_pow_left₀ ha0 hv 2
   have hl := pow_le_pow_left₀ (by norm_num) h1 2
   have hs0 : 0 ≤ val a ^ 2 := by positivity
@@ -200,12 +200,12 @@ private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a
   have hs' : val a ^ 2 ≤ 1488 := by norm_num at hs ⊢; linarith only [hs]
   have hl' : 1 / 2 ^ 56 ≤ val a ^ 2 := by norm_num at hl ⊢; linarith only [hl]
   have h1000 : (1 : ℝ) / 2 ^ 1000 ≤ 1 / 2 ^ 120 := by norm_num
-  have he : |val (sqDD a).2| ≤ 1 / 2 ^ 53 * val a ^ 2 + 1 / 2 ^ 120 := by linarith only [e2, h1000]
-  have hp1 : 1 / 2 ^ 57 ≤ val (sqDD a).1 := by
+  have he : |val (sqC fm a).2| ≤ 1 / 2 ^ 53 * val a ^ 2 + 1 / 2 ^ 120 := by linarith only [e2, h1000]
+  have hp1 : 1 / 2 ^ 57 ≤ val (sqC fm a).1 := by
     have := (abs_le.1 he).2; norm_num at this hl' ⊢; linarith only [this, hl', e1, hs0]
-  have hp2 : val (sqDD a).1 ≤ 1489 := by
+  have hp2 : val (sqC fm a).1 ≤ 1489 := by
     have := (abs_le.1 he).1; norm_num at this ⊢; linarith only [this, hs', e1]
-  have hp0 : 0 ≤ val (sqDD a).1 := le_trans (by norm_num) hp1
+  have hp0 : 0 ≤ val (sqC fm a).1 := le_trans (by norm_num) hp1
   obtain ⟨q1, q2⟩ := half_exact g1 (by rw [abs_of_nonneg hp0]; exact le_trans (by norm_num) hp1)
     (by rw [abs_of_nonneg hp0]; exact hp2.trans (by norm_num))
   obtain ⟨hf, hhv⟩ := half64_spec
@@ -219,49 +219,49 @@ private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a
   obtain ⟨s1, s2, s3, s4⟩ := t2s_spec q1 lf
     (by rw [q2, abs_of_nonneg (by linarith only [hp0])]; linarith only [hp2, h900])
     (by rw [lv]; exact le_trans (by norm_num [abs_le]) h900)
-  set s := t2s ((sqDD a).1 * f64w wHalf64) (f64w wLh) with hsd
+  set s := t2s ((sqC fm a).1 * f64w wHalf64) (f64w wLh) with hsd
   rw [q2, lv] at s3 s4
-  have hsr := rerr (val (sqDD a).1 / 2 + 8277062471433909 / 2 ^ 53)
+  have hsr := rerr (val (sqC fm a).1 / 2 + 8277062471433909 / 2 ^ 53)
   rw [← s3] at hsr
-  have hS0 : 0 ≤ val (sqDD a).1 / 2 + 8277062471433909 / 2 ^ 53 := by positivity
+  have hS0 : 0 ≤ val (sqC fm a).1 / 2 + 8277062471433909 / 2 ^ 53 := by positivity
   rw [abs_of_nonneg hS0] at hsr
   -- the low part
   have hr : |val s.2| ≤ 1 / 2 ^ 53 * 746 + 1 / 2 ^ 120 := by
-    have : val s.2 = -(val s.1 - (val (sqDD a).1 / 2 + 8277062471433909 / 2 ^ 53)) := by linarith only [s4]
+    have : val s.2 = -(val s.1 - (val (sqC fm a).1 / 2 + 8277062471433909 / 2 ^ 53)) := by linarith only [s4]
     rw [this, abs_neg]
     norm_num at hsr h1000 ⊢
     linarith only [hsr, hp2, h1000]
-  have he' : |val (sqDD a).2| ≤ 1 / 2 ^ 53 * 1489 := by norm_num at he ⊢; linarith only [he, hs']
+  have he' : |val (sqC fm a).2| ≤ 1 / 2 ^ 53 * 1489 := by norm_num at he ⊢; linarith only [he, hs']
   obtain ⟨u1, -, u3⟩ := op_mul g2 hf (by
     rw [hhv, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     exact le_trans (by linarith only [he'] : _ ≤ (1 : ℝ)) (by norm_num))
   rw [hhv] at u3
-  have u4 : |val (sqDD a).2 * (1 / 2)| ≤ 1 / 2 ^ 53 * 745 := by
+  have u4 : |val (sqC fm a).2 * (1 / 2)| ≤ 1 / 2 ^ 53 * 745 := by
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith only [he']
-  have u5 : |val ((sqDD a).2 * f64w wHalf64)| ≤ 1 / 2 ^ 53 * 746 := by
-    have := abs_sub_abs_le_abs_sub (val ((sqDD a).2 * f64w wHalf64)) (val (sqDD a).2 * (1 / 2))
+  have u5 : |val ((sqC fm a).2 * f64w wHalf64)| ≤ 1 / 2 ^ 53 * 746 := by
+    have := abs_sub_abs_le_abs_sub (val ((sqC fm a).2 * f64w wHalf64)) (val (sqC fm a).2 * (1 / 2))
     norm_num at this u3 u4 h1000 ⊢; linarith only [this, u3, u4, h1000]
   have mva : |val (f64w wLl)| ≤ 1 / 2 ^ 53 := by rw [mv]; norm_num [abs_le]
-  have w0 : |val ((sqDD a).2 * f64w wHalf64) + val (f64w wLl)| ≤ 1 / 2 ^ 53 * 747 := by
-    have := abs_add_le (val ((sqDD a).2 * f64w wHalf64)) (val (f64w wLl)); linarith only [this, u5, mva]
+  have w0 : |val ((sqC fm a).2 * f64w wHalf64) + val (f64w wLl)| ≤ 1 / 2 ^ 53 * 747 := by
+    have := abs_add_le (val ((sqC fm a).2 * f64w wHalf64)) (val (f64w wLl)); linarith only [this, u5, mva]
   obtain ⟨w1, -, w3⟩ := op_add u1 mf (w0.trans (by norm_num))
-  have w4 : |val ((sqDD a).2 * f64w wHalf64 + f64w wLl)| ≤ 1 / 2 ^ 53 * 748 := by
-    have := abs_sub_abs_le_abs_sub (val ((sqDD a).2 * f64w wHalf64 + f64w wLl))
-      (val ((sqDD a).2 * f64w wHalf64) + val (f64w wLl))
+  have w4 : |val ((sqC fm a).2 * f64w wHalf64 + f64w wLl)| ≤ 1 / 2 ^ 53 * 748 := by
+    have := abs_sub_abs_le_abs_sub (val ((sqC fm a).2 * f64w wHalf64 + f64w wLl))
+      (val ((sqC fm a).2 * f64w wHalf64) + val (f64w wLl))
     norm_num at this w3 w0 h1000 ⊢; linarith only [this, w3, w0, h1000]
-  have x0 : |val s.2 + val ((sqDD a).2 * f64w wHalf64 + f64w wLl)| ≤ 1 / 2 ^ 53 * 1495 := by
-    have := abs_add_le (val s.2) (val ((sqDD a).2 * f64w wHalf64 + f64w wLl))
+  have x0 : |val s.2 + val ((sqC fm a).2 * f64w wHalf64 + f64w wLl)| ≤ 1 / 2 ^ 53 * 1495 := by
+    have := abs_add_le (val s.2) (val ((sqC fm a).2 * f64w wHalf64 + f64w wLl))
     norm_num at this hr w4 ⊢; linarith only [this, hr, w4]
   obtain ⟨x1, -, x3⟩ := op_add s2 w1 (x0.trans (by norm_num))
-  have x4 : |val (s.2 + ((sqDD a).2 * f64w wHalf64 + f64w wLl))| ≤ 1 / 2 ^ 53 * 1500 := by
-    have := abs_sub_abs_le_abs_sub (val (s.2 + ((sqDD a).2 * f64w wHalf64 + f64w wLl)))
-      (val s.2 + val ((sqDD a).2 * f64w wHalf64 + f64w wLl))
+  have x4 : |val (s.2 + ((sqC fm a).2 * f64w wHalf64 + f64w wLl))| ≤ 1 / 2 ^ 53 * 1500 := by
+    have := abs_sub_abs_le_abs_sub (val (s.2 + ((sqC fm a).2 * f64w wHalf64 + f64w wLl)))
+      (val s.2 + val ((sqC fm a).2 * f64w wHalf64 + f64w wLl))
     norm_num at this x3 x0 h1000 ⊢; linarith only [this, x3, x0, h1000]
-  have v1 : val (expDD a).1 = -val s.1 := val_neg s1
-  have v2 : val (expDD a).2 = -val (s.2 + ((sqDD a).2 * f64w wHalf64 + f64w wLl)) := val_neg x1
+  have v1 : val (expDD fm a).1 = -val s.1 := val_neg s1
+  have v2 : val (expDD fm a).2 = -val (s.2 + ((sqC fm a).2 * f64w wHalf64 + f64w wLl)) := val_neg x1
   have hL := Mathri.Real.log2_pos
   obtain ⟨c1, c2⟩ := abs_le.1 l_close
-  have hsum : |val s.1 + val (s.2 + ((sqDD a).2 * f64w wHalf64 + f64w wLl)) - (val a ^ 2 / 2 + lC)| ≤
+  have hsum : |val s.1 + val (s.2 + ((sqC fm a).2 * f64w wHalf64 + f64w wLl)) - (val a ^ 2 / 2 + lC)| ≤
       1 / 2 ^ 60 := by
     obtain ⟨x5, x6⟩ := abs_le.1 (x3.trans (add_le_add_left (mul_le_mul_of_nonneg_left x0
       (by norm_num : (0 : ℝ) ≤ 1 / 2 ^ 53)) _))
@@ -277,10 +277,10 @@ private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a
     · linarith only [x6, w6, u7, c1, c2, h1000, s4, e1]
   have hZs : -(val a ^ 2 / 2 + lC) ≤ 0 := by norm_num at c2 ⊢; linarith only [c2, hs0]
   rw [npdf_eq_exp]
-  refine main_exp (neg_fin s1) (neg_fin x1) (by
+  refine main_expC fm (neg_fin s1) (neg_fin x1) (by
       rw [v2, abs_neg]; exact x4.trans (by norm_num))
-    (by rw [v1, v2, show -val s.1 + -val (s.2 + ((sqDD a).2 * f64w wHalf64 + f64w wLl)) -
-          -(val a ^ 2 / 2 + lC) = -(val s.1 + val (s.2 + ((sqDD a).2 * f64w wHalf64 + f64w wLl)) -
+    (by rw [v1, v2, show -val s.1 + -val (s.2 + ((sqC fm a).2 * f64w wHalf64 + f64w wLl)) -
+          -(val a ^ 2 / 2 + lC) = -(val s.1 + val (s.2 + ((sqC fm a).2 * f64w wHalf64 + f64w wLl)) -
           (val a ^ 2 / 2 + lC)) by ring, abs_neg]; exact hsum) ?_ ?_ ?_ ?_
   · norm_num at l1 c1 hs ⊢; linarith only [hs, l1, c1]
   · have : 0 ≤ (1024 - 1 / 2 ^ 45) * Real.log 2 := mul_nonneg (by norm_num) hL.le
@@ -302,26 +302,26 @@ private theorem main_ok {a : Binary64} (fa : Fin64 a) (h1 : 1 / 2 ^ 28 ≤ val a
       linarith only [this, l2, h, c2]
 
 /-- **The program is faithful** (`_p0`). -/
-theorem p0_spec (name : String) :
-    Spec64 (⟨name, shellIR wTinySq wHi64 wSub wC64 0#64 expDDIR⟩ : Fn1D).run 0 := by
-  rw [show (⟨name, shellIR wTinySq wHi64 wSub wC64 0#64 expDDIR⟩ : Fn1D).run =
-    shellF wTinySq wHi64 wSub wC64 0#64 expDD from
-    funext (shellIR_run _ _ _ _ _ expDDIR_Eval name)]
-  obtain ⟨s1, s2, s3⟩ := shellF_special wTinySq wHi64 wSub wC64 0#64 expDD (by decide)
+theorem p0_spec (fm : Bool) (name : String) :
+    Spec64 (⟨name, shellCIR fm wTinySq wHi64 wSub wC64 0#64 (expDDIR fm)⟩ : Fn1D).run 0 := by
+  rw [show (⟨name, shellCIR fm wTinySq wHi64 wSub wC64 0#64 (expDDIR fm)⟩ : Fn1D).run =
+    shellC fm wTinySq wHi64 wSub wC64 0#64 (expDD fm) from
+    funext (shellCIR_run fm _ _ _ _ _ (expDDIR_Eval fm) name)]
+  obtain ⟨s1, s2, s3⟩ := shellC_special fm wTinySq wHi64 wSub wC64 0#64 (expDD fm) (by decide)
   refine ⟨fun x hx => ?_, s1, s2, s3⟩
   rw [zpow_zero, one_mul, ← npdf_abs64]
   obtain ⟨fa, va, wa⟩ := mag_spec hx
   have ha0 : 0 ≤ val (f64w (ExecFloat.Binary.toNatBits x % 2 ^ 63)) := by rw [va]; exact abs_nonneg _
   have wa' : ExecFloat.Binary.toNatBits (f64w (ExecFloat.Binary.toNatBits x % 2 ^ 63)) % 2 ^ 63 =
       ExecFloat.Binary.toNatBits x % 2 ^ 63 := by rw [wa]; exact Nat.mod_mod _ _
-  rcases shellF_fin wTinySq wHi64 wSub wC64 0#64 expDD hx with
+  rcases shellC_fin fm wTinySq wHi64 wSub wC64 0#64 (expDD fm) hx with
     ⟨h, he⟩ | ⟨h, h', he⟩ | ⟨h, he⟩
   · rw [he]
     have hv := mag_lt fa ha0 (by norm_num) wa_tinySq (by rw [wa']; exact h)
     rw [va] at hv
     exact tiny_ok (abs_nonneg _) hv
   · rw [he, ← va]
-    exact main_ok fa (le_mag fa ha0 (by norm_num) wa_tinySq (by rw [wa']; exact h)) (by rw [wa]; exact h')
+    exact main_ok fm fa (le_mag fa ha0 (by norm_num) wa_tinySq (by rw [wa']; exact h)) (by rw [wa]; exact h')
   · rw [he]
     have hv := le_mag fa ha0 (by norm_num) wa_hi (by rw [wa']; exact h)
     rw [va] at hv

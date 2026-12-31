@@ -22,26 +22,26 @@ open Mathri.F32 (wordOf)
 def sh : Sh := ⟨0x7f800000#32, 0x7f800001#32, 0x3fc90fdb#32, true⟩
 
 /-- The program. -/
-def ir : Exp [.f32] .f32 := shIR sh gdKIR
+def ir (fm : Bool) : Exp [.f32] .f32 := shIR sh (gdKIR fm)
 
-private theorem run_eq (name : String) (x : Binary32) :
-    (⟨name, ir⟩ : Fn1).run x = shF sh (fun x => gdK (wordOf x &&& 0x7fffffff#32)) x :=
-  shIR_run sh (fun _ => gdKIR_evalM _ _) name x
+private theorem run_eq (fm : Bool) (name : String) (x : Binary32) :
+    (⟨name, ir fm⟩ : Fn1).run x = shF sh (fun x => gdK fm (wordOf x &&& 0x7fffffff#32)) x :=
+  shIR_run sh (fun _ => gdKIR_evalM fm _ _ _) name x
 
-private theorem at_zero (name : String) :
-    (⟨name, ir⟩ : Fn1).run F32.zero32 = F32.zero32 ∧
-    (⟨name, ir⟩ : Fn1).run (ExecFloat.Binary.ofNatBits 0x80000000) =
+private theorem at_zero (fm : Bool) (name : String) :
+    (⟨name, ir fm⟩ : Fn1).run F32.zero32 = F32.zero32 ∧
+    (⟨name, ir fm⟩ : Fn1).run (ExecFloat.Binary.ofNatBits 0x80000000) =
       ExecFloat.Binary.ofNatBits 0x80000000 := by
   rw [run_eq, run_eq]
-  constructor <;> decide +kernel
+  cases fm <;> constructor <;> decide +kernel
 
-/-- **`mathri_gdf_p0` is faithful**, with no axiom. -/
-theorem p0_spec (name : String) : Spec32 (⟨name, ir⟩ : Fn1).run 0 := by
-  obtain ⟨z1, z2⟩ := at_zero name
+/-- **`mathri_gdf_p0` is faithful**, with FMA (`fm`) or without, and no axiom. -/
+theorem p0_spec (fm : Bool) (name : String) : Spec32 (⟨name, ir fm⟩ : Fn1).run 0 := by
+  obtain ⟨z1, z2⟩ := at_zero fm name
   refine ⟨fun x hx => ?_, fun x hx => ?_, ?_, ?_, z1, z2⟩
   · by_cases h0 : F32.val x = 0
     · have hF : gd (F32.val x) = 0 := by rw [h0]; unfold gd; simp
-      have hz : F32.Fin32 ((⟨name, ir⟩ : Fn1).run x) ∧ F32.val ((⟨name, ir⟩ : Fn1).run x) = 0 := by
+      have hz : F32.Fin32 ((⟨name, ir fm⟩ : Fn1).run x) ∧ F32.val ((⟨name, ir fm⟩ : Fn1).run x) = 0 := by
         rcases zero_cases hx h0 with e | e <;> rw [e]
         · rw [show (ExecFloat.Binary.ofNatBits 0 : Binary32) = F32.zero32 from rfl, z1]
           obtain ⟨f, v⟩ := F32.of_decodes (w := 0) (q := 0) (by decide +kernel)
@@ -52,7 +52,7 @@ theorem p0_spec (name : String) : Spec32 (⟨name, ir⟩ : Fn1).run 0 := by
       refine ⟨hz.1, ?_⟩
       rw [hz.2, hF, sub_zero, abs_zero, zpow_zero, one_mul]
       exact le_trans (by positivity) (F32.ulp_ge 0)
-    · obtain ⟨kf, ke⟩ := gdK_spec hx h0
+    · obtain ⟨kf, ke⟩ := gdK_spec fm hx h0
       rw [run_eq]
       have p0 : 0 ≤ gd |F32.val x| :=
         Real.arctan_nonneg.2 (Real.sinh_nonneg_iff.2 (abs_nonneg _))
@@ -65,7 +65,7 @@ theorem p0_spec (name : String) : Spec32 (⟨name, ir⟩ : Fn1).run 0 := by
         (F32.fin_ax hx) kf p0 (small_max p0 p1 ke) ke
   · rw [run_eq]
     exact shF_nan sh (by decide) (by decide) _ hx
-  · rw [run_eq]; decide +kernel
-  · rw [run_eq]; decide +kernel
+  · rw [run_eq]; cases fm <;> decide +kernel
+  · rw [run_eq]; cases fm <;> decide +kernel
 
 end Mathri.Special.Gd
