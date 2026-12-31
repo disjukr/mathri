@@ -9,8 +9,9 @@ module
 public import Mathri.Promise.AnyModeIn
 public import Mathri.Promise.Alt2
 public import Mathri.Promise.CR64
-public import Mathri.Promise.Dir64F
 public import Mathri.Promise.Sparse64
+public import Mathri.Promise.Dir64F
+public import Mathri.Promise.AltDir64
 public import Mathri.Promise.Try
 public import Mathri.Promise.TryIn
 public import Mathri.Promise.TryInF

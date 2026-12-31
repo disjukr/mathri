@@ -1009,10 +1009,14 @@ def alt64OnRefs : List (Alt64Ref × Registry.Reach) :=
 
 /-- `any` names the program that runs outside round-to-nearest. -/
 def alt64NfRefsNamed (any : String → String) : List Alt64Ref :=
-  reg.altModes64NoFma.map (.of any) ++ reg.tryModesNoFma.map (.ofTry any) ++
+  reg.altModes64NoFma.map (.of any) ++ reg.tryModesNoFma.map (.ofTry any)
+
+/-- The ordinary entries followed by those with a certified sparse path. -/
+def allAlt64NfRefsNamed (any : String → String) : List Alt64Ref :=
+  alt64NfRefsNamed any ++
     reg.sparseModes64NoFma.map fun a => { Alt64Ref.of any a.entry with sparse := some a.small }
 
-def alt64NfRefs : List Alt64Ref := alt64NfRefsNamed anyName
+def alt64NfRefs : List Alt64Ref := allAlt64NfRefsNamed anyName
 
 /-- Where a program of the caller's mode runs, of the lanes at hand: on every target, on all but the Apple M4,
 or on it alone. -/
@@ -1162,7 +1166,7 @@ that program's SPMD versions. The FMA-free program does the same with an entry o
 def withAlt64 (p : Prog) : Except String Prog := do
   let a? := if p.when == .nofma then none else alt64Refs.find? (·.name == p.name)
   -- a fallback of `altModes32` may have the name `anyName` and is no `static` function
-  let n? := (alt64NfRefsNamed (if p.alt.isSome then (anyName · ++ "_nf") else anyName)).find? (·.name == p.name)
+  let n? := (allAlt64NfRefsNamed (if p.alt.isSome then (anyName · ++ "_nf") else anyName)).find? (·.name == p.name)
   let o? := if p.when == .nofma then none else alt64OnRefs.find? (·.1.name == p.name)
   if a?.isNone && n?.isNone && o?.isNone then return p
   -- the FMA-free program may take one where the program with FMA has a fallback of `altModes32` (`withAlt`)
