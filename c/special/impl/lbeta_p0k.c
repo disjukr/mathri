@@ -168,14 +168,14 @@ static MATHRI_NOINLINE MATHRI_COLD MATHRI_UNUSED mv_f64x8 mathri_lbeta_tiny_nf_l
   return v6;
 }
 
-/* mathri_impl_lbeta_p0: mathri_lbeta_p0, within 2^0 ulp.
-   Lean: Mathri.Special.Lbeta.F64.P0.Gen.p0
-   Without hardware FMA: an FMA-free program, Lean: Mathri.Special.Lbeta.F64.P0.Gen.p0NoFma */
+/* mathri_impl_lbeta_p0k: mathri_lbeta_p0k, within 2^0 (1 + K) ulp, K the condition number.
+   Lean: Mathri.Special.Lbeta.F64.P0K.Gen.p0
+   Without hardware FMA: an FMA-free program, Lean: Mathri.Special.Lbeta.F64.P0K.Gen.p0NoFma */
 #if MATHRI_FMA
-MATHRI_RM_RETRY2(MATHRI_IMPL, double, mathri_impl_lbeta_p0)
-MATHRI_IMPL double mathri_impl_lbeta_p0(double x, double y) {
+MATHRI_RM_RETRY2(MATHRI_IMPL, double, mathri_impl_lbeta_p0k)
+MATHRI_IMPL double mathri_impl_lbeta_p0k(double x, double y) {
   MATHRI_FP_EXCEPT
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0, x, y);
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k, x, y);
   static const double k_f64_tab[2] MATHRI_POOL_ALIGN(2 * sizeof(double)) = {0x1p-70, 0x1p64};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
@@ -210,10 +210,10 @@ MATHRI_IMPL double mathri_impl_lbeta_p0(double x, double y) {
   }
 }
 #else
-MATHRI_RM_RETRY2(MATHRI_IMPL, double, mathri_impl_lbeta_p0)
-MATHRI_IMPL double mathri_impl_lbeta_p0(double x, double y) {
+MATHRI_RM_RETRY2(MATHRI_IMPL, double, mathri_impl_lbeta_p0k)
+MATHRI_IMPL double mathri_impl_lbeta_p0k(double x, double y) {
   MATHRI_FP_EXCEPT
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0, x, y);
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k, x, y);
   static const double k_f64_tab[2] MATHRI_POOL_ALIGN(2 * sizeof(double)) = {0x1p-70, 0x1p64};
   const double *k_f64 = k_f64_tab;
   MATHRI_OPAQUE(k_f64);
@@ -249,11 +249,11 @@ MATHRI_IMPL double mathri_impl_lbeta_p0(double x, double y) {
 }
 #endif
 
-/* mathri_impl_lbeta_p0, lane by lane on 2 lanes. */
+/* mathri_impl_lbeta_p0k, lane by lane on 2 lanes. */
 #if MATHRI_FMA
-MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x2, mathri_impl_lbeta_p0_x2)
-MATHRI_IMPL mathri_f64x2 mathri_impl_lbeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y) {
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0_x2, x, y);
+MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x2, mathri_impl_lbeta_p0k_x2)
+MATHRI_IMPL mathri_f64x2 mathri_impl_lbeta_p0k_x2(mathri_f64x2 x, mathri_f64x2 y) {
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k_x2, x, y);
   const mv_f64x2 xv = mv_in_f64x2(x);
   const mv_f64x2 yv = mv_in_f64x2(y);
   static const mk_u64x2 mv_u64x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x2)) = {MK_K_u64x2(1), MK_K_u64x2(UINT64_C(0x7fefffffffffffff))};
@@ -350,9 +350,9 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_lbeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y)
   return mv_out_f64x2(v39);
 }
 #else
-MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x2, mathri_impl_lbeta_p0_x2)
-MATHRI_IMPL mathri_f64x2 mathri_impl_lbeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y) {
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0_x2, x, y);
+MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x2, mathri_impl_lbeta_p0k_x2)
+MATHRI_IMPL mathri_f64x2 mathri_impl_lbeta_p0k_x2(mathri_f64x2 x, mathri_f64x2 y) {
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k_x2, x, y);
   const mv_f64x2 xv = mv_in_f64x2(x);
   const mv_f64x2 yv = mv_in_f64x2(y);
   static const mk_u64x2 mv_u64x2_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x2)) = {MK_K_u64x2(1), MK_K_u64x2(UINT64_C(0x7fefffffffffffff))};
@@ -450,12 +450,12 @@ MATHRI_IMPL mathri_f64x2 mathri_impl_lbeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y)
 }
 #endif
 
-/* mathri_impl_lbeta_p0, lane by lane on 4 lanes. */
+/* mathri_impl_lbeta_p0k, lane by lane on 4 lanes. */
 #ifdef MATHRI_VEC256
 #if MATHRI_FMA
-MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x4, mathri_impl_lbeta_p0_x4)
-MATHRI_IMPL mathri_f64x4 mathri_impl_lbeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y) {
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0_x4, x, y);
+MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x4, mathri_impl_lbeta_p0k_x4)
+MATHRI_IMPL mathri_f64x4 mathri_impl_lbeta_p0k_x4(mathri_f64x4 x, mathri_f64x4 y) {
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k_x4, x, y);
   const mv_f64x4 xv = mv_in_f64x4(x);
   const mv_f64x4 yv = mv_in_f64x4(y);
   static const mk_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x4)) = {MK_K_u64x4(1), MK_K_u64x4(UINT64_C(0x7fefffffffffffff))};
@@ -510,9 +510,9 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_lbeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y)
   return mv_out_f64x4(v21);
 }
 #else
-MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x4, mathri_impl_lbeta_p0_x4)
-MATHRI_IMPL mathri_f64x4 mathri_impl_lbeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y) {
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0_x4, x, y);
+MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x4, mathri_impl_lbeta_p0k_x4)
+MATHRI_IMPL mathri_f64x4 mathri_impl_lbeta_p0k_x4(mathri_f64x4 x, mathri_f64x4 y) {
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k_x4, x, y);
   const mv_f64x4 xv = mv_in_f64x4(x);
   const mv_f64x4 yv = mv_in_f64x4(y);
   static const mk_u64x4 mv_u64x4_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x4)) = {MK_K_u64x4(1), MK_K_u64x4(UINT64_C(0x7fefffffffffffff))};
@@ -569,12 +569,12 @@ MATHRI_IMPL mathri_f64x4 mathri_impl_lbeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y)
 #endif
 #endif
 
-/* mathri_impl_lbeta_p0, lane by lane on 8 lanes. */
+/* mathri_impl_lbeta_p0k, lane by lane on 8 lanes. */
 #ifdef MATHRI_VEC512
 #if MATHRI_FMA
-MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x8, mathri_impl_lbeta_p0_x8)
-MATHRI_IMPL mathri_f64x8 mathri_impl_lbeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y) {
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0_x8, x, y);
+MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x8, mathri_impl_lbeta_p0k_x8)
+MATHRI_IMPL mathri_f64x8 mathri_impl_lbeta_p0k_x8(mathri_f64x8 x, mathri_f64x8 y) {
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k_x8, x, y);
   const mv_f64x8 xv = mv_in_f64x8(x);
   const mv_f64x8 yv = mv_in_f64x8(y);
   static const mk_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x8)) = {MK_K_u64x8(1), MK_K_u64x8(UINT64_C(0x7fefffffffffffff))};
@@ -629,9 +629,9 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_lbeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y)
   return mv_out_f64x8(v21);
 }
 #else
-MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x8, mathri_impl_lbeta_p0_x8)
-MATHRI_IMPL mathri_f64x8 mathri_impl_lbeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y) {
-  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0_x8, x, y);
+MATHRI_RM_RETRY2(MATHRI_IMPL, mathri_f64x8, mathri_impl_lbeta_p0k_x8)
+MATHRI_IMPL mathri_f64x8 mathri_impl_lbeta_p0k_x8(mathri_f64x8 x, mathri_f64x8 y) {
+  MATHRI_RM_ENTRY(mathri_impl_lbeta_p0k_x8, x, y);
   const mv_f64x8 xv = mv_in_f64x8(x);
   const mv_f64x8 yv = mv_in_f64x8(y);
   static const mk_u64x8 mv_u64x8_k[2] MATHRI_POOL_ALIGN(2 * sizeof(mk_u64x8)) = {MK_K_u64x8(1), MK_K_u64x8(UINT64_C(0x7fefffffffffffff))};
@@ -689,55 +689,55 @@ MATHRI_IMPL mathri_f64x8 mathri_impl_lbeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y)
 #endif
 
 /* The public names that run it. */
-MATHRI_THUNK64_2(lbeta, p0, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p1, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p2, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p3, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p4, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p5, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p6, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p7, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p8, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p9, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p10, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p11, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p12, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p13, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p14, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p15, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p16, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p17, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p18, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p19, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p20, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p21, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p22, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p23, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p24, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p25, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p26, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p27, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p28, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p29, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p30, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p31, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p32, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p33, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p34, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p35, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p36, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p37, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p38, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p39, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p40, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p41, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p42, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p43, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p44, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p45, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p46, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p47, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p48, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p49, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p50, lbeta_p0)
-MATHRI_THUNK64_2(lbeta, p51, lbeta_p0)
+MATHRI_THUNK64_2(lbeta, p0k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p1k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p2k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p3k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p4k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p5k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p6k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p7k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p8k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p9k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p10k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p11k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p12k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p13k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p14k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p15k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p16k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p17k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p18k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p19k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p20k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p21k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p22k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p23k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p24k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p25k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p26k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p27k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p28k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p29k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p30k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p31k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p32k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p33k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p34k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p35k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p36k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p37k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p38k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p39k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p40k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p41k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p42k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p43k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p44k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p45k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p46k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p47k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p48k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p49k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p50k, lbeta_p0k)
+MATHRI_THUNK64_2(lbeta, p51k, lbeta_p0k)

@@ -27,7 +27,7 @@ mathri_k2_p0 0 any
 mathri_k0e_p0 0 any
 mathri_k1e_p0 0 any
 mathri_chi_p0 0 any
-mathri_ci_p0 0 any
+mathri_ci_p0a 0 any
 mathri_comp_ellint_1_p5 5 any
 mathri_comp_ellint_2_p16 16 any
 mathri_cosm1_p0 0 any

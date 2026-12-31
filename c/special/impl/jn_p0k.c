@@ -3489,7 +3489,7 @@ static MATHRI_UNUSED mv_f64x8 mathri_jn_exp_nf_x8(mv_f64x8 n, mv_f64x8 x, mv_mx8
   return mv_mul_f64x8(mv_mul_f64x8(s1, mv_ofbits_u64x8(mv_shl_u64x8(mv_add_u64x8(e1, mv_k_u64x8(k_u64x8[0])), 52))), mv_ofbits_u64x8(mv_shl_u64x8(mv_add_u64x8(mv_sub_u64x8(e, e1), mv_k_u64x8(k_u64x8[0])), 52)));
 }
 
-/* mathri_impl_jn_p0k: mathri_jn_p0k, within 2^0 ulp.
+/* mathri_impl_jn_p0k: mathri_jn_p0k, within 2^0 (1 + K) ulp, K the condition number.
    Lean: Mathri.Special.BesselN.F64.P0K.Inst.jn_p0k
    Without hardware FMA: an FMA-free program, Lean: Mathri.Special.BesselN.F64.P0K.Inst.jn_p0kNoFma */
 #if MATHRI_FMA

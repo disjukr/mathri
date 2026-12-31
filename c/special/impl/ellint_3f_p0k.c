@@ -3973,7 +3973,7 @@ static MATHRI_UNUSED mv_f32x16 mathri_ellint_3f_nofma_main_x16(mv_f32x16 phi, mv
   return v10;
 }
 
-/* mathri_impl_ellint_3f_p0k: mathri_ellint_3f_p0k, within 2^0 ulp.
+/* mathri_impl_ellint_3f_p0k: mathri_ellint_3f_p0k, within 2^0 (1 + K) ulp, K the condition number.
    Lean: Mathri.Special.Ellint3.F32.P0K.Gen.p0
    Without hardware FMA: an FMA-free program, Lean: Mathri.Special.Ellint3.F32.P0K.Gen.p0NoFma */
 #if MATHRI_FMA

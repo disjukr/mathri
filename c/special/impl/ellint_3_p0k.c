@@ -11638,7 +11638,7 @@ static MATHRI_UNUSED struct mathri_ellint_3_nofma_main_x8_r mathri_ellint_3_nofm
   return (struct mathri_ellint_3_nofma_main_x8_r){ v3, v4 };
 }
 
-/* mathri_impl_ellint_3_p0k: mathri_ellint_3_p0k, within 2^0 ulp.
+/* mathri_impl_ellint_3_p0k: mathri_ellint_3_p0k, within 2^0 (1 + K) ulp, K the condition number.
    Lean: Mathri.Special.Ellint3.F64.P0K.Gen.p0
    Without hardware FMA: an FMA-free program, Lean: Mathri.Special.Ellint3.F64.P0K.Gen.p0NoFma */
 #if MATHRI_FMA

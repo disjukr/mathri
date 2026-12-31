@@ -5,7 +5,7 @@
 #include "../../inline/exp2_tab512_x8.h"
 #include "../../inline/exp2_tab512_x16.h"
 
-/* mathri_impl_ynf_p0k: mathri_ynf_p0k, within 2^0 ulp.
+/* mathri_impl_ynf_p0k: mathri_ynf_p0k, within 2^0 (1 + K) ulp, K the condition number.
    Lean: Mathri.Special.BesselN.F32.P0K.Inst.ynf_p0k
    Without hardware FMA: an FMA-free program, Lean: Mathri.Special.BesselN.F32.P0K.Inst.ynf_p0kNoFma */
 #if MATHRI_FMA

@@ -1145,25 +1145,98 @@ MATHRI_GRID32P(MATHRI_DECL32, chif)
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64, chi)
 
-/* cif: for every finite binary32 x > 0, mathri_cif_pN(x) is within 2^N ulp of ci(x) = Ci(x) = gamma + log(x) +
+/* cif: for every finite binary32 x > 0, mathri_cif_pNa(x) is within 2^N ulp of ci(x) = Ci(x) = gamma + log(x) +
    integral of (cos(t) - 1)/t from 0 to x; for 8 <= x < 2^120, within 2^N times the larger of an ulp of Ci(x) and
-   2^-52/x, which counts only close to the zeros of Ci; +-0 give -inf, +inf gives +0, x < 0 (where Ci is not real)
+   2^-24/x, which counts only close to the zeros of Ci; +-0 give -inf, +inf gives +0, x < 0 (where Ci is not real)
    and NaN give NaN.
-   mathri_cif_p0..p22 run mathri_cif_p0 (Lean: Mathri.Special.Ci.F32.P0.Gen.p0).
-   Without hardware FMA: mathri_cif_p0..p22 run mathri_cif_p0 (Lean: Mathri.Special.Ci.F32.P0.Gen.p0NoFma).
+   mathri_cif_p0a..p22a run mathri_cif_p0a (Lean: Mathri.Special.Ci.F32.P0A.Gen.p0).
+   Without hardware FMA: mathri_cif_p0a..p22a run mathri_cif_p0a (Lean: Mathri.Special.Ci.F32.P0A.Gen.p0NoFma).
    No mathri_cif_cr: no search of the hard cases of cif was made
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
-MATHRI_GRID32P(MATHRI_DECL32, cif)
+MATHRI_DECL32(cif, p0a)
+MATHRI_DECL32(cif, p1a)
+MATHRI_DECL32(cif, p2a)
+MATHRI_DECL32(cif, p3a)
+MATHRI_DECL32(cif, p4a)
+MATHRI_DECL32(cif, p5a)
+MATHRI_DECL32(cif, p6a)
+MATHRI_DECL32(cif, p7a)
+MATHRI_DECL32(cif, p8a)
+MATHRI_DECL32(cif, p9a)
+MATHRI_DECL32(cif, p10a)
+MATHRI_DECL32(cif, p11a)
+MATHRI_DECL32(cif, p12a)
+MATHRI_DECL32(cif, p13a)
+MATHRI_DECL32(cif, p14a)
+MATHRI_DECL32(cif, p15a)
+MATHRI_DECL32(cif, p16a)
+MATHRI_DECL32(cif, p17a)
+MATHRI_DECL32(cif, p18a)
+MATHRI_DECL32(cif, p19a)
+MATHRI_DECL32(cif, p20a)
+MATHRI_DECL32(cif, p21a)
+MATHRI_DECL32(cif, p22a)
 
-/* ci: for every finite binary64 x > 0, mathri_ci_pN(x) is within 2^N ulp of ci(x) = Ci(x) = gamma + log(x) +
+/* ci: for every finite binary64 x > 0, mathri_ci_pNa(x) is within 2^N ulp of ci(x) = Ci(x) = gamma + log(x) +
    integral of (cos(t) - 1)/t from 0 to x; for 8 <= x < 2^120, within 2^N times the larger of an ulp of Ci(x) and
-   2^-55/x, which counts only close to the zeros of Ci; +-0 give -inf, +inf gives +0, x < 0 (where Ci is not real)
+   2^-53/x, which counts only close to the zeros of Ci; +-0 give -inf, +inf gives +0, x < 0 (where Ci is not real)
    and NaN give NaN.
-   mathri_ci_p0..p51 run mathri_ci_p0 (Lean: Mathri.Special.Ci.F64.P0.Gen.p0).
-   Without hardware FMA: mathri_ci_p0..p51 run mathri_ci_p0 (Lean: Mathri.Special.Ci.F64.P0.Gen.p0NoFma).
+   mathri_ci_p0a..p51a run mathri_ci_p0a (Lean: Mathri.Special.Ci.F64.P0A.Gen.p0).
+   Without hardware FMA: mathri_ci_p0a..p51a run mathri_ci_p0a (Lean: Mathri.Special.Ci.F64.P0A.Gen.p0NoFma).
    No mathri_ci_cr: no search of the hard cases of ci was made
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
-MATHRI_GRID64P(MATHRI_DECL64, ci)
+MATHRI_DECL64(ci, p0a)
+MATHRI_DECL64(ci, p1a)
+MATHRI_DECL64(ci, p2a)
+MATHRI_DECL64(ci, p3a)
+MATHRI_DECL64(ci, p4a)
+MATHRI_DECL64(ci, p5a)
+MATHRI_DECL64(ci, p6a)
+MATHRI_DECL64(ci, p7a)
+MATHRI_DECL64(ci, p8a)
+MATHRI_DECL64(ci, p9a)
+MATHRI_DECL64(ci, p10a)
+MATHRI_DECL64(ci, p11a)
+MATHRI_DECL64(ci, p12a)
+MATHRI_DECL64(ci, p13a)
+MATHRI_DECL64(ci, p14a)
+MATHRI_DECL64(ci, p15a)
+MATHRI_DECL64(ci, p16a)
+MATHRI_DECL64(ci, p17a)
+MATHRI_DECL64(ci, p18a)
+MATHRI_DECL64(ci, p19a)
+MATHRI_DECL64(ci, p20a)
+MATHRI_DECL64(ci, p21a)
+MATHRI_DECL64(ci, p22a)
+MATHRI_DECL64(ci, p23a)
+MATHRI_DECL64(ci, p24a)
+MATHRI_DECL64(ci, p25a)
+MATHRI_DECL64(ci, p26a)
+MATHRI_DECL64(ci, p27a)
+MATHRI_DECL64(ci, p28a)
+MATHRI_DECL64(ci, p29a)
+MATHRI_DECL64(ci, p30a)
+MATHRI_DECL64(ci, p31a)
+MATHRI_DECL64(ci, p32a)
+MATHRI_DECL64(ci, p33a)
+MATHRI_DECL64(ci, p34a)
+MATHRI_DECL64(ci, p35a)
+MATHRI_DECL64(ci, p36a)
+MATHRI_DECL64(ci, p37a)
+MATHRI_DECL64(ci, p38a)
+MATHRI_DECL64(ci, p39a)
+MATHRI_DECL64(ci, p40a)
+MATHRI_DECL64(ci, p41a)
+MATHRI_DECL64(ci, p42a)
+MATHRI_DECL64(ci, p43a)
+MATHRI_DECL64(ci, p44a)
+MATHRI_DECL64(ci, p45a)
+MATHRI_DECL64(ci, p46a)
+MATHRI_DECL64(ci, p47a)
+MATHRI_DECL64(ci, p48a)
+MATHRI_DECL64(ci, p49a)
+MATHRI_DECL64(ci, p50a)
+MATHRI_DECL64(ci, p51a)
 
 /* comp_ellint_1f: for every binary32 k with |k| < 1, mathri_comp_ellint_1f_pN(k) is finite and within 2^N ulp
    of K(k), the complete elliptic integral of the first kind of the modulus k; +-1 give +inf,
@@ -2576,27 +2649,100 @@ MATHRI_GRID64P(MATHRI_DECL64, lambertwm1)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32, lambertwm1f)
 
-/* lbetaf: for finite positive binary32 a and b, mathri_lbetaf_pN(a, b) is within 2^N ulp of log B(a, b),
-   B(a, b) = Gamma(a) Gamma(b)/Gamma(a + b), or within 2^(N-51), whichever is larger (an ulp is, from |log B| =
-   2^-28 up), or -inf where a value within 2^N ulp of it is beyond the largest finite binary32; a zero gives
+/* lbetaf: for finite positive binary32 a and b, mathri_lbetaf_pNk(a, b) is within 2^N (1 + K) ulp of log B(a, b),
+   B(a, b) = Gamma(a) Gamma(b)/Gamma(a + b), with K the condition number |a df/da| + |b df/db| over |f|, f = log B, which is
+   large only next to the curve where log B = 0, or -inf where a value that near is beyond the largest finite binary32; a zero gives
    +inf with a zero or a finite positive argument, +inf gives -inf with +inf or a finite positive argument, a
    zero with +inf, a negative argument and NaN give NaN.
-   mathri_lbetaf_p0..p22 run mathri_lbetaf_p0 (Lean: Mathri.Special.Lbeta.F32.P0.Gen.p0).
-   Without hardware FMA: mathri_lbetaf_p0..p22 run mathri_lbetaf_p0 (Lean: Mathri.Special.Lbeta.F32.P0.Gen.p0NoFma).
+   mathri_lbetaf_p0k..p22k run mathri_lbetaf_p0k (Lean: Mathri.Special.Lbeta.F32.P0K.Gen.p0).
+   Without hardware FMA: mathri_lbetaf_p0k..p22k run mathri_lbetaf_p0k (Lean: Mathri.Special.Lbeta.F32.P0K.Gen.p0NoFma).
    No mathri_lbetaf_cr: log B is 0 on a curve, and no lower bound of it at the binary32 pairs next to that is known
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
-MATHRI_GRID32P(MATHRI_DECL32_2, lbetaf)
+MATHRI_DECL32_2(lbetaf, p0k)
+MATHRI_DECL32_2(lbetaf, p1k)
+MATHRI_DECL32_2(lbetaf, p2k)
+MATHRI_DECL32_2(lbetaf, p3k)
+MATHRI_DECL32_2(lbetaf, p4k)
+MATHRI_DECL32_2(lbetaf, p5k)
+MATHRI_DECL32_2(lbetaf, p6k)
+MATHRI_DECL32_2(lbetaf, p7k)
+MATHRI_DECL32_2(lbetaf, p8k)
+MATHRI_DECL32_2(lbetaf, p9k)
+MATHRI_DECL32_2(lbetaf, p10k)
+MATHRI_DECL32_2(lbetaf, p11k)
+MATHRI_DECL32_2(lbetaf, p12k)
+MATHRI_DECL32_2(lbetaf, p13k)
+MATHRI_DECL32_2(lbetaf, p14k)
+MATHRI_DECL32_2(lbetaf, p15k)
+MATHRI_DECL32_2(lbetaf, p16k)
+MATHRI_DECL32_2(lbetaf, p17k)
+MATHRI_DECL32_2(lbetaf, p18k)
+MATHRI_DECL32_2(lbetaf, p19k)
+MATHRI_DECL32_2(lbetaf, p20k)
+MATHRI_DECL32_2(lbetaf, p21k)
+MATHRI_DECL32_2(lbetaf, p22k)
 
-/* lbeta: for finite positive binary64 a and b, mathri_lbeta_pN(a, b) is within 2^N ulp of log B(a, b),
-   B(a, b) = Gamma(a) Gamma(b)/Gamma(a + b), or within 2^(N-53), whichever is larger (an ulp is, from |log B| =
-   1/2 up), or -inf where a value within 2^N ulp of it is beyond the largest finite binary64; a zero gives
+/* lbeta: for finite positive binary64 a and b, mathri_lbeta_pNk(a, b) is within 2^N (1 + K) ulp of log B(a, b),
+   B(a, b) = Gamma(a) Gamma(b)/Gamma(a + b), with K the condition number |a df/da| + |b df/db| over |f|, f = log B, which is
+   large only next to the curve where log B = 0, or -inf where a value that near is beyond the largest finite binary64; a zero gives
    +inf with a zero or a finite positive argument, +inf gives -inf with +inf or a finite positive argument, a
    zero with +inf, a negative argument and NaN give NaN.
-   mathri_lbeta_p0..p51 run mathri_lbeta_p0 (Lean: Mathri.Special.Lbeta.F64.P0.Gen.p0).
-   Without hardware FMA: mathri_lbeta_p0..p51 run mathri_lbeta_p0 (Lean: Mathri.Special.Lbeta.F64.P0.Gen.p0NoFma).
+   mathri_lbeta_p0k..p51k run mathri_lbeta_p0k (Lean: Mathri.Special.Lbeta.F64.P0K.Gen.p0).
+   Without hardware FMA: mathri_lbeta_p0k..p51k run mathri_lbeta_p0k (Lean: Mathri.Special.Lbeta.F64.P0K.Gen.p0NoFma).
    No mathri_lbeta_cr: log B is 0 on a curve, and no lower bound of it at the binary64 pairs next to that is known
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
-MATHRI_GRID64P(MATHRI_DECL64_2, lbeta)
+MATHRI_DECL64_2(lbeta, p0k)
+MATHRI_DECL64_2(lbeta, p1k)
+MATHRI_DECL64_2(lbeta, p2k)
+MATHRI_DECL64_2(lbeta, p3k)
+MATHRI_DECL64_2(lbeta, p4k)
+MATHRI_DECL64_2(lbeta, p5k)
+MATHRI_DECL64_2(lbeta, p6k)
+MATHRI_DECL64_2(lbeta, p7k)
+MATHRI_DECL64_2(lbeta, p8k)
+MATHRI_DECL64_2(lbeta, p9k)
+MATHRI_DECL64_2(lbeta, p10k)
+MATHRI_DECL64_2(lbeta, p11k)
+MATHRI_DECL64_2(lbeta, p12k)
+MATHRI_DECL64_2(lbeta, p13k)
+MATHRI_DECL64_2(lbeta, p14k)
+MATHRI_DECL64_2(lbeta, p15k)
+MATHRI_DECL64_2(lbeta, p16k)
+MATHRI_DECL64_2(lbeta, p17k)
+MATHRI_DECL64_2(lbeta, p18k)
+MATHRI_DECL64_2(lbeta, p19k)
+MATHRI_DECL64_2(lbeta, p20k)
+MATHRI_DECL64_2(lbeta, p21k)
+MATHRI_DECL64_2(lbeta, p22k)
+MATHRI_DECL64_2(lbeta, p23k)
+MATHRI_DECL64_2(lbeta, p24k)
+MATHRI_DECL64_2(lbeta, p25k)
+MATHRI_DECL64_2(lbeta, p26k)
+MATHRI_DECL64_2(lbeta, p27k)
+MATHRI_DECL64_2(lbeta, p28k)
+MATHRI_DECL64_2(lbeta, p29k)
+MATHRI_DECL64_2(lbeta, p30k)
+MATHRI_DECL64_2(lbeta, p31k)
+MATHRI_DECL64_2(lbeta, p32k)
+MATHRI_DECL64_2(lbeta, p33k)
+MATHRI_DECL64_2(lbeta, p34k)
+MATHRI_DECL64_2(lbeta, p35k)
+MATHRI_DECL64_2(lbeta, p36k)
+MATHRI_DECL64_2(lbeta, p37k)
+MATHRI_DECL64_2(lbeta, p38k)
+MATHRI_DECL64_2(lbeta, p39k)
+MATHRI_DECL64_2(lbeta, p40k)
+MATHRI_DECL64_2(lbeta, p41k)
+MATHRI_DECL64_2(lbeta, p42k)
+MATHRI_DECL64_2(lbeta, p43k)
+MATHRI_DECL64_2(lbeta, p44k)
+MATHRI_DECL64_2(lbeta, p45k)
+MATHRI_DECL64_2(lbeta, p46k)
+MATHRI_DECL64_2(lbeta, p47k)
+MATHRI_DECL64_2(lbeta, p48k)
+MATHRI_DECL64_2(lbeta, p49k)
+MATHRI_DECL64_2(lbeta, p50k)
+MATHRI_DECL64_2(lbeta, p51k)
 
 /* log1pmx: for every finite binary64 x > -1, mathri_log1pmx_pN(x) is finite and within 2^N ulp of log(1 + x) - x;
    +-0 give +0, -1 and +inf give -inf, x < -1, -inf and NaN give NaN.
@@ -2682,15 +2828,66 @@ MATHRI_DECL64(log_ndtr, p51)
    The versions _x4/_x8/_x16 run the same programs lane by lane. */
 MATHRI_GRID32P(MATHRI_DECL32_2, logaddexpf)
 
-/* logaddexp: for every pair of finite binary64 x, y, mathri_logaddexp_pN(x, y) is finite and within
-   2^N ulp + 2^-183 |max(x, y)| of log(e^x + e^y). The second term matters only where the result
-   cancels to below 2^-130 |max(x, y)|; whether any pair does is not known. A NaN gives NaN; otherwise an input
+/* logaddexp: for every pair of finite binary64 x, y, mathri_logaddexp_pNk(x, y) is finite and within
+   2^N (1 + K) ulp of f = log(e^x + e^y), with K the condition number |x df/dx| + |y df/dy| over |f|, which is large only
+   next to the curve where f = 0. A NaN gives NaN; otherwise an input
    +inf gives +inf, and an input -inf gives the other input.
-   mathri_logaddexp_p0..p51 run mathri_logaddexp_p0 (Lean: Mathri.Special.Logaddexp.F64.P0.Gen.p0).
-   Without hardware FMA: mathri_logaddexp_p0..p51 run mathri_logaddexp_p0 (Lean: Mathri.Special.Logaddexp.F64.P0.Gen.p0NoFma).
+   mathri_logaddexp_p0k..p51k run mathri_logaddexp_p0k (Lean: Mathri.Special.Logaddexp.F64.P0K.Gen.p0).
+   Without hardware FMA: mathri_logaddexp_p0k..p51k run mathri_logaddexp_p0k (Lean: Mathri.Special.Logaddexp.F64.P0K.Gen.p0NoFma).
    No mathri_logaddexp_cr: no search has decided the hard cases of its 2^128 pairs of inputs
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
-MATHRI_GRID64P(MATHRI_DECL64_2, logaddexp)
+MATHRI_DECL64_2(logaddexp, p0k)
+MATHRI_DECL64_2(logaddexp, p1k)
+MATHRI_DECL64_2(logaddexp, p2k)
+MATHRI_DECL64_2(logaddexp, p3k)
+MATHRI_DECL64_2(logaddexp, p4k)
+MATHRI_DECL64_2(logaddexp, p5k)
+MATHRI_DECL64_2(logaddexp, p6k)
+MATHRI_DECL64_2(logaddexp, p7k)
+MATHRI_DECL64_2(logaddexp, p8k)
+MATHRI_DECL64_2(logaddexp, p9k)
+MATHRI_DECL64_2(logaddexp, p10k)
+MATHRI_DECL64_2(logaddexp, p11k)
+MATHRI_DECL64_2(logaddexp, p12k)
+MATHRI_DECL64_2(logaddexp, p13k)
+MATHRI_DECL64_2(logaddexp, p14k)
+MATHRI_DECL64_2(logaddexp, p15k)
+MATHRI_DECL64_2(logaddexp, p16k)
+MATHRI_DECL64_2(logaddexp, p17k)
+MATHRI_DECL64_2(logaddexp, p18k)
+MATHRI_DECL64_2(logaddexp, p19k)
+MATHRI_DECL64_2(logaddexp, p20k)
+MATHRI_DECL64_2(logaddexp, p21k)
+MATHRI_DECL64_2(logaddexp, p22k)
+MATHRI_DECL64_2(logaddexp, p23k)
+MATHRI_DECL64_2(logaddexp, p24k)
+MATHRI_DECL64_2(logaddexp, p25k)
+MATHRI_DECL64_2(logaddexp, p26k)
+MATHRI_DECL64_2(logaddexp, p27k)
+MATHRI_DECL64_2(logaddexp, p28k)
+MATHRI_DECL64_2(logaddexp, p29k)
+MATHRI_DECL64_2(logaddexp, p30k)
+MATHRI_DECL64_2(logaddexp, p31k)
+MATHRI_DECL64_2(logaddexp, p32k)
+MATHRI_DECL64_2(logaddexp, p33k)
+MATHRI_DECL64_2(logaddexp, p34k)
+MATHRI_DECL64_2(logaddexp, p35k)
+MATHRI_DECL64_2(logaddexp, p36k)
+MATHRI_DECL64_2(logaddexp, p37k)
+MATHRI_DECL64_2(logaddexp, p38k)
+MATHRI_DECL64_2(logaddexp, p39k)
+MATHRI_DECL64_2(logaddexp, p40k)
+MATHRI_DECL64_2(logaddexp, p41k)
+MATHRI_DECL64_2(logaddexp, p42k)
+MATHRI_DECL64_2(logaddexp, p43k)
+MATHRI_DECL64_2(logaddexp, p44k)
+MATHRI_DECL64_2(logaddexp, p45k)
+MATHRI_DECL64_2(logaddexp, p46k)
+MATHRI_DECL64_2(logaddexp, p47k)
+MATHRI_DECL64_2(logaddexp, p48k)
+MATHRI_DECL64_2(logaddexp, p49k)
+MATHRI_DECL64_2(logaddexp, p50k)
+MATHRI_DECL64_2(logaddexp, p51k)
 
 /* logcoshf: for every finite binary32 x, mathri_logcoshf_pN(x) is finite and within 2^N ulp of log(cosh x);
    +-0 give +0, +-inf give +inf, NaN gives NaN.
@@ -6918,25 +7115,25 @@ mathri_f64x4 mathri_impl_chi_p0_x4(mathri_f64x4 x);
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_chi_p0_x8(mathri_f64x8 x);
 #endif
-float mathri_impl_cif_p0(float x);
+float mathri_impl_cif_p0a(float x);
 #ifdef MATHRI_VEC128
-mathri_f32x4 mathri_impl_cif_p0_x4(mathri_f32x4 x);
+mathri_f32x4 mathri_impl_cif_p0a_x4(mathri_f32x4 x);
 #endif
 #ifdef MATHRI_VEC256
-mathri_f32x8 mathri_impl_cif_p0_x8(mathri_f32x8 x);
+mathri_f32x8 mathri_impl_cif_p0a_x8(mathri_f32x8 x);
 #endif
 #ifdef MATHRI_VEC512
-mathri_f32x16 mathri_impl_cif_p0_x16(mathri_f32x16 x);
+mathri_f32x16 mathri_impl_cif_p0a_x16(mathri_f32x16 x);
 #endif
-double mathri_impl_ci_p0(double x);
+double mathri_impl_ci_p0a(double x);
 #ifdef MATHRI_VEC128
-mathri_f64x2 mathri_impl_ci_p0_x2(mathri_f64x2 x);
+mathri_f64x2 mathri_impl_ci_p0a_x2(mathri_f64x2 x);
 #endif
 #ifdef MATHRI_VEC256
-mathri_f64x4 mathri_impl_ci_p0_x4(mathri_f64x4 x);
+mathri_f64x4 mathri_impl_ci_p0a_x4(mathri_f64x4 x);
 #endif
 #ifdef MATHRI_VEC512
-mathri_f64x8 mathri_impl_ci_p0_x8(mathri_f64x8 x);
+mathri_f64x8 mathri_impl_ci_p0a_x8(mathri_f64x8 x);
 #endif
 float mathri_impl_comp_ellint_1f_p0(float x);
 #ifdef MATHRI_VEC128
@@ -7978,25 +8175,25 @@ mathri_f32x8 mathri_impl_lambertwm1f_p0_x8(mathri_f32x8 x);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_lambertwm1f_p0_x16(mathri_f32x16 x);
 #endif
-float mathri_impl_lbetaf_p0(float x, float y);
+float mathri_impl_lbetaf_p0k(float x, float y);
 #ifdef MATHRI_VEC128
-mathri_f32x4 mathri_impl_lbetaf_p0_x4(mathri_f32x4 x, mathri_f32x4 y);
+mathri_f32x4 mathri_impl_lbetaf_p0k_x4(mathri_f32x4 x, mathri_f32x4 y);
 #endif
 #ifdef MATHRI_VEC256
-mathri_f32x8 mathri_impl_lbetaf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
+mathri_f32x8 mathri_impl_lbetaf_p0k_x8(mathri_f32x8 x, mathri_f32x8 y);
 #endif
 #ifdef MATHRI_VEC512
-mathri_f32x16 mathri_impl_lbetaf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
+mathri_f32x16 mathri_impl_lbetaf_p0k_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
-double mathri_impl_lbeta_p0(double x, double y);
+double mathri_impl_lbeta_p0k(double x, double y);
 #ifdef MATHRI_VEC128
-mathri_f64x2 mathri_impl_lbeta_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+mathri_f64x2 mathri_impl_lbeta_p0k_x2(mathri_f64x2 x, mathri_f64x2 y);
 #endif
 #ifdef MATHRI_VEC256
-mathri_f64x4 mathri_impl_lbeta_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+mathri_f64x4 mathri_impl_lbeta_p0k_x4(mathri_f64x4 x, mathri_f64x4 y);
 #endif
 #ifdef MATHRI_VEC512
-mathri_f64x8 mathri_impl_lbeta_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+mathri_f64x8 mathri_impl_lbeta_p0k_x8(mathri_f64x8 x, mathri_f64x8 y);
 #endif
 double mathri_impl_log1pmx_p0(double x);
 #ifdef MATHRI_VEC128
@@ -8038,15 +8235,15 @@ mathri_f32x8 mathri_impl_logaddexpf_p0_x8(mathri_f32x8 x, mathri_f32x8 y);
 #ifdef MATHRI_VEC512
 mathri_f32x16 mathri_impl_logaddexpf_p0_x16(mathri_f32x16 x, mathri_f32x16 y);
 #endif
-double mathri_impl_logaddexp_p0(double x, double y);
+double mathri_impl_logaddexp_p0k(double x, double y);
 #ifdef MATHRI_VEC128
-mathri_f64x2 mathri_impl_logaddexp_p0_x2(mathri_f64x2 x, mathri_f64x2 y);
+mathri_f64x2 mathri_impl_logaddexp_p0k_x2(mathri_f64x2 x, mathri_f64x2 y);
 #endif
 #ifdef MATHRI_VEC256
-mathri_f64x4 mathri_impl_logaddexp_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
+mathri_f64x4 mathri_impl_logaddexp_p0k_x4(mathri_f64x4 x, mathri_f64x4 y);
 #endif
 #ifdef MATHRI_VEC512
-mathri_f64x8 mathri_impl_logaddexp_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+mathri_f64x8 mathri_impl_logaddexp_p0k_x8(mathri_f64x8 x, mathri_f64x8 y);
 #endif
 float mathri_impl_logcoshf_p0(float x);
 #ifdef MATHRI_VEC128

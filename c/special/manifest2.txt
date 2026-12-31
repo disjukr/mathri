@@ -24,10 +24,10 @@ mathri_gamma_q_invf_p0 32 0 any
 mathri_kl_divf_p0 32 0 any
 mathri_kl_divf_p0_any 32 0 any
 mathri_kl_div_p0 64 0 any
-mathri_lbetaf_p0 32 0 any
-mathri_lbeta_p0 64 0 any
+mathri_lbetaf_p0k 32 0 any
+mathri_lbeta_p0k 64 0 any
 mathri_logaddexpf_p0 32 0 any
-mathri_logaddexp_p0 64 0 any
+mathri_logaddexp_p0k 64 0 any
 mathri_powm1f_p0 32 0 any
 mathri_powm1f_p0_any 32 0 any
 mathri_powm1_p0 64 0 any
