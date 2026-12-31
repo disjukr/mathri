@@ -29,7 +29,7 @@ theorem gflI_eval {Γ : List Ty} (Q : Exp Γ .f64) (c : Exp Γ .bool) (ρ : Env 
 theorem endI_eval {Γ : List Ty} (s : Exp Γ .bool) (ρ : Env Γ) : (endI s).evalP pool ρ = end32 (s.evalP pool ρ) := rfl
 
 theorem lam_eval (nm : String) (ps : List String) {Γ : List Ty} (A B X : Exp Γ .f64) (ρ : Env Γ) :
-    (call3 nm ps lamBody A B X).evalP pool ρ = lamF (A.evalP pool ρ) (B.evalP pool ρ) (X.evalP pool ρ) := rfl
+    (call3 nm ps lamBody A B X .hot).evalP pool ρ = lamF (A.evalP pool ρ) (B.evalP pool ρ) (X.evalP pool ρ) := rfl
 
 private theorem lg0Body_eval (h : Binary64) : lg0Body.evalP pool (.cons h .nil) = lg0F h := by
   simp only [lg0Body, Exp.evalP, est_eval, List.map_cons, List.map_nil, Env.get]; rfl
@@ -45,7 +45,7 @@ theorem rg_eval (nm : String) {Γ : List Ty} (Z : Exp Γ .f64) (ρ : Env Γ) : (
   change rgBody.evalP pool (.cons _ .nil) = _
   simp only [rgBody, Exp.evalP, estIR_eval, List.map_cons, List.map_nil, List.map_map, Env.get]; rfl
 
-theorem h_eval (nm : String) {Γ : List Ty} (Z : Exp Γ .f64) (ρ : Env Γ) : (call1 nm hBody Z).evalP pool ρ = hF (Z.evalP pool ρ) := by
+theorem h_eval (nm : String) {Γ : List Ty} (Z : Exp Γ .f64) (ρ : Env Γ) : (call1 nm hBody Z .hot).evalP pool ρ = hF (Z.evalP pool ρ) := by
   change hBody.evalP pool (.cons _ .nil) = _
   simp only [hBody, Exp.evalP, est_eval, List.map_cons, List.map_nil, Env.get]; rfl
 

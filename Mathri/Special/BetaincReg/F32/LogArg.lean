@@ -28,7 +28,7 @@ def logF (g : Bool) (Q P : Binary64) : Binary64 :=
   let G := cN 1 + Q
   lgF (if g then G else P) (if g then Q - (G - cN 1) else cN 0)
 
-private theorem log_lip {m s t : ℝ} (hm : 0 < m) (hs : m ≤ s) (ht : m ≤ t) : |Real.log s - Real.log t| ≤ |s - t| / m := by
+theorem log_lip {m s t : ℝ} (hm : 0 < m) (hs : m ≤ s) (ht : m ≤ t) : |Real.log s - Real.log t| ≤ |s - t| / m := by
   have key : ∀ {s t : ℝ}, m ≤ s → m ≤ t → Real.log s - Real.log t ≤ |s - t| / m := fun {s t} hs ht => by
     have s0 := hm.trans_le hs
     have t0 := hm.trans_le ht
@@ -43,7 +43,7 @@ private theorem log_lip {m s t : ℝ} (hm : 0 < m) (hs : m ≤ s) (ht : m ≤ t)
   rw [abs_sub_comm] at h2
   constructor <;> linarith only [h1, h2]
 
-private theorem log_two_terms {t : ℝ} (h : |t| ≤ 1 / 2) : |Real.log (1 - t) + t| ≤ 2 * t ^ 2 := by
+theorem log_two_terms {t : ℝ} (h : |t| ≤ 1 / 2) : |Real.log (1 - t) + t| ≤ 2 * t ^ 2 := by
   have h1 := Real.abs_log_sub_add_sum_range_le (x := t) (by linarith only [h]) 1
   simp only [Finset.sum_range_one, zero_add, pow_one, Nat.cast_zero, div_one] at h1
   rw [add_comm]

@@ -22,11 +22,13 @@ namespace Mathri.Special.BetaincReg
 
 open FloatLib.Numerics Set
 
-private def cq (m : ℕ) : ℕ → ℚ
+/-- `|c_n|` at most, for `m ≤ b < m + 1`. -/
+def cq (m : ℕ) : ℕ → ℚ
   | 0 => 1
   | j + 1 => cq m j * ((if j < m then (m - j : ℕ) else (j + 1 - m : ℕ)) / (j + 1 : ℕ))
 
-private def xq (m : ℕ) : ℚ := min (1025 / 2048) (3075 / 1024 / (m + 2))
+/-- `x` at most, for `m ≤ b`. -/
+def xq (m : ℕ) : ℚ := min (1025 / 2048) (3075 / 1024 / (m + 2))
 
 private def tab (m : ℕ) : Bool := decide (cq m 26 * xq m ^ 26 * (401 / 100) * 2 ^ 28 ≤ 26 * (1 - xq m) ^ (2 * (m + 1)))
 
@@ -35,11 +37,11 @@ private theorem tabOK : ∀ m < 26, 1 ≤ m → tab m = true := by decide +kerne
 section
 variable {a b x : ℝ}
 
-private theorem cq_nonneg (m : ℕ) : ∀ n, 0 ≤ cq m n
+theorem cq_nonneg (m : ℕ) : ∀ n, 0 ≤ cq m n
   | 0 => by simp [cq]
   | n + 1 => by rw [cq]; exact mul_nonneg (cq_nonneg m n) (by positivity)
 
-private theorem cb_le {m : ℕ} (h1 : (m : ℝ) ≤ b) (h2 : b < m + 1) : ∀ n, |cb b n| ≤ (cq m n : ℝ)
+theorem cb_le {m : ℕ} (h1 : (m : ℝ) ≤ b) (h2 : b < m + 1) : ∀ n, |cb b n| ≤ (cq m n : ℝ)
   | 0 => by simp [cb, cq]
   | n + 1 => by
     have n0 : (0 : ℝ) < n + 1 := by positivity
@@ -56,7 +58,7 @@ private theorem cb_le {m : ℕ} (h1 : (m : ℝ) ≤ b) (h2 : b < m + 1) : ∀ n,
       have h' : (m : ℝ) ≤ n := by exact_mod_cast not_lt.1 h
       rw [Nat.cast_sub (by omega), abs_le]; push_cast; constructor <;> linarith only [h', h1, h2]
 
-private theorem cb_big (hb : 26 ≤ b) : ∀ n ≤ 26, |cb b n| ≤ b ^ n / n.factorial
+theorem cb_big (hb : 26 ≤ b) : ∀ n ≤ 26, |cb b n| ≤ b ^ n / n.factorial
   | 0, _ => by simp [cb]
   | n + 1, h => by
     have n0 : (0 : ℝ) < n + 1 := by positivity
@@ -128,7 +130,7 @@ private theorem big_le (ha : 0 < a) (hb : 1 ≤ b) (h0 : 0 < x) (hx : x ≤ 1025
       rw [show Nat.factorial 26 = 403291461126605635584000000 by decide +kernel]; norm_num
     linarith only [k1, k2, k3]
 
-private theorem cb_one (hb : 0 < b) (hb1 : b ≤ 1) : ∀ n, |cb b n| ≤ 1
+theorem cb_one (hb : 0 < b) (hb1 : b ≤ 1) : ∀ n, |cb b n| ≤ 1
   | 0 => by simp [cb]
   | n + 1 => by
     have n0 : (0 : ℝ) < n + 1 := by positivity

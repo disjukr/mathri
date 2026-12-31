@@ -1023,6 +1023,24 @@ MATHRI_GRID32P(MATHRI_DECL32_2, betaf)
    The versions _x2/_x4/_x8 run the same programs lane by lane. */
 MATHRI_GRID64P(MATHRI_DECL64_2, beta)
 
+/* betainc_reg_invf: for finite positive binary32 a and b and 0 < p < 1, mathri_betainc_reg_invf_pN(a, b, p) is within 2^N ulp of the
+   x with I_x(a, b) = p, I the regularized incomplete beta function (mathri_betainc_regf). It is +0 for p = 0 and 1 for
+   p = 1; an a or b that is not finite and positive, a p outside [0, 1] and NaN give NaN.
+   mathri_betainc_reg_invf_p0..p22 run mathri_betainc_reg_invf_p0 (Lean: Mathri.Special.BetaincInv.F32.P0.Gen.p0).
+   Without hardware FMA: mathri_betainc_reg_invf_p0..p22 run mathri_betainc_reg_invf_p0 (Lean: Mathri.Special.BetaincInv.F32.P0.Gen.p0NoFma).
+   No mathri_betainc_reg_invf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_3, betainc_reg_invf)
+
+/* betaincc_reg_invf: for finite positive binary32 a and b and 0 < q < 1, mathri_betaincc_reg_invf_pN(a, b, q) is within 2^N ulp of the
+   x with 1 - I_x(a, b) = q, I the regularized incomplete beta function (mathri_betainc_regf). It is 1 for q = 0 and +0
+   for q = 1; an a or b that is not finite and positive, a q outside [0, 1] and NaN give NaN.
+   mathri_betaincc_reg_invf_p0..p22 run mathri_betaincc_reg_invf_p0 (Lean: Mathri.Special.BetaincInv.F32.P0.Gen.c).
+   Without hardware FMA: mathri_betaincc_reg_invf_p0..p22 run mathri_betaincc_reg_invf_p0 (Lean: Mathri.Special.BetaincInv.F32.P0.Gen.cNoFma).
+   No mathri_betaincc_reg_invf_cr: no search of its hardest cases exists
+   The versions _x4/_x8/_x16 run the same programs lane by lane. */
+MATHRI_GRID32P(MATHRI_DECL32_3, betaincc_reg_invf)
+
 /* betainc_regf: for finite positive binary32 a and b and 0 < x < 1, mathri_betainc_regf_pN(a, b, x) is within 2^N ulp of the
    regularized incomplete beta function I_x(a, b) = (integral of t^(a-1) (1-t)^(b-1) from 0 to x)/B(a, b). It is +0 for
    x = 0 and 1 for x = 1; for 0 < x < 1 it is 1 where a = 0 or b = +inf and +0 where b = 0 or a = +inf; a and b both
@@ -6690,6 +6708,26 @@ mathri_f64x4 mathri_impl_beta_p0_x4(mathri_f64x4 x, mathri_f64x4 y);
 #endif
 #ifdef MATHRI_VEC512
 mathri_f64x8 mathri_impl_beta_p0_x8(mathri_f64x8 x, mathri_f64x8 y);
+#endif
+float mathri_impl_betainc_reg_invf_p0(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_betainc_reg_invf_p0_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_betainc_reg_invf_p0_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_betainc_reg_invf_p0_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
+#endif
+float mathri_impl_betaincc_reg_invf_p0(float x, float y, float z);
+#ifdef MATHRI_VEC128
+mathri_f32x4 mathri_impl_betaincc_reg_invf_p0_x4(mathri_f32x4 x, mathri_f32x4 y, mathri_f32x4 z);
+#endif
+#ifdef MATHRI_VEC256
+mathri_f32x8 mathri_impl_betaincc_reg_invf_p0_x8(mathri_f32x8 x, mathri_f32x8 y, mathri_f32x8 z);
+#endif
+#ifdef MATHRI_VEC512
+mathri_f32x16 mathri_impl_betaincc_reg_invf_p0_x16(mathri_f32x16 x, mathri_f32x16 y, mathri_f32x16 z);
 #endif
 float mathri_impl_betainc_regf_p0(float x, float y, float z);
 #ifdef MATHRI_VEC128

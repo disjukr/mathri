@@ -23,6 +23,7 @@ public import Mathri.Registry.Special.BesselN
 public import Mathri.Registry.Special.BesselV
 public import Mathri.Registry.Special.Beta
 public import Mathri.Registry.Special.Beta64
+public import Mathri.Registry.Special.BetaincInv
 public import Mathri.Registry.Special.BetaincReg
 public import Mathri.Registry.Special.Cathetus
 public import Mathri.Registry.Special.Chi
@@ -117,7 +118,7 @@ prints. -/
 def special : Entries := .join
   [acotEntries, acothEntries, acscEntries, acschEntries, agmEntries, arcDegEntries, arcDeg64Entries,
    asecEntries, asechEntries, besselIEntries, besselInEntries, besselJEntries, besselJVEntries,
-   besselKEntries, besselNEntries, besselVEntries, betaEntries, beta64Entries, betaincRegEntries,
+   besselKEntries, besselNEntries, besselVEntries, betaEntries, beta64Entries, betaincInvEntries, betaincRegEntries,
    cathetusEntries,
    chiEntries, ciEntries, compEllint1Entries, compEllint2Entries, compEllint3Entries,
    compEllint364Entries, cosm1Entries, cotEntries, cotpiEntries, cscEntries, dawsonEntries,

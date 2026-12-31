@@ -125,12 +125,15 @@ structure Names where
   far : String
   ker : String
 
-def call1 (nm : String) (b : Exp [.f64] .f64) {Γ : List Ty} (Z : Exp Γ .f64) : Exp Γ .f64 :=
-  .call (ps := [.f64]) (params := ["z"]) nm .dontCare b (.tcons Z .tnil)
+/-! Calls. The short parts are `hot`: the inverse uses them too, so that they are functions of files of their own, and calls would cost `betainc_regf`
+up to a fifth of its throughput. -/
+
+def call1 (nm : String) (b : Exp [.f64] .f64) {Γ : List Ty} (Z : Exp Γ .f64) (k : Inline := .dontCare) : Exp Γ .f64 :=
+  .call (ps := [.f64]) (params := ["z"]) nm k b (.tcons Z .tnil)
 def call2n (nm : String) (ps : List String) (b : Exp [.f64, .f64] .f64) {Γ : List Ty} (A X : Exp Γ .f64) : Exp Γ .f64 :=
-  .call (ps := [.f64, .f64]) (params := ps) nm .dontCare b (.tcons A (.tcons X .tnil))
-def call3 (nm : String) (ps : List String) (b : Exp [.f64, .f64, .f64] .f64) {Γ : List Ty} (A B X : Exp Γ .f64) : Exp Γ .f64 :=
-  .call (ps := [.f64, .f64, .f64]) (params := ps) nm .dontCare b (.tcons A (.tcons B (.tcons X .tnil)))
+  .call (ps := [.f64, .f64]) (params := ps) nm .hot b (.tcons A (.tcons X .tnil))
+def call3 (nm : String) (ps : List String) (b : Exp [.f64, .f64, .f64] .f64) {Γ : List Ty} (A B X : Exp Γ .f64) (k : Inline := .dontCare) : Exp Γ .f64 :=
+  .call (ps := [.f64, .f64, .f64]) (params := ps) nm k b (.tcons A (.tcons B (.tcons X .tnil)))
 
 def ge8I {Γ : List Ty} (Z : Exp Γ .f64) : Exp Γ .bool := .ite (.lt64 Z (.f64 (wN 8))) (.bconst false) (.bconst true)
 def ge0I {Γ : List Ty} (Z : Exp Γ .f64) : Exp Γ .bool := .ite (.lt64 Z (.f64 (wN 0))) (.bconst false) (.bconst true)
@@ -164,7 +167,7 @@ def lg0Body : Exp [.f64] .f64 :=
   .let_ "e" (.sub64 (.ofBits64 (.iadd (v# 7) (.word 0x4330000000000000#64))) (.f64 0x4330000000000400)) <|
   .add64 (.mul64 (v# 0) (.f64 wLn2)) (.mul64 (.add64 (v# 6) (v# 6)) (.add64 (.f64 (wN 1)) (.mul64 (v# 5) (v# 1))))
 
-def lg0C (n : Names) {Γ : List Ty} (H : Exp Γ .f64) : Exp Γ .f64 := call1 n.lg0 lg0Body H
+def lg0C (n : Names) {Γ : List Ty} (H : Exp Γ .f64) : Exp Γ .f64 := call1 n.lg0 lg0Body H .hot
 
 /-- `lgF`, a function of `h` and `l`. -/
 def lgBody (n : Names) : Exp [.f64, .f64] .f64 := .add64 (lg0C n (v# 1)) (.div64 (v# 0) (v# 1))
@@ -371,9 +374,9 @@ def farIR (n : Names) (f : Bool) (K : Ker) : Exp [.bool, .f64, .f64, .f64, .f64,
   .ite (.expect (.lt64 (v# 0) (.f64 wEm)) false)
     (endI (v# 21))
     (.let_ "ir" (.div64 (.f64 (wN 1)) (v# 22)) <|
-     .let_ "ga" (call1 n.g hBody (.ite (v# 21) (v# 18) (.f64 (wN 0)))) <|
-     .let_ "gb" (call1 n.g hBody (.ite (v# 21) (v# 18) (.f64 (wN 0)))) <|
-     .let_ "gr" (call1 n.g hBody (.ite (v# 21) (v# 2) (.f64 (wN 0)))) <|
+     .let_ "ga" (call1 n.g hBody (.ite (v# 21) (v# 18) (.f64 (wN 0))) .hot) <|
+     .let_ "gb" (call1 n.g hBody (.ite (v# 21) (v# 18) (.f64 (wN 0))) .hot) <|
+     .let_ "gr" (call1 n.g hBody (.ite (v# 21) (v# 2) (.f64 (wN 0))) .hot) <|
      .let_ "ta" (.mul64 (call1 n.rg rgBody (.ite (v# 24) (.f64 (wN 0)) (v# 31))) (v# 31)) <|
      .let_ "tb" (.mul64 (call1 n.rg rgBody (.ite (v# 24) (.f64 (wN 0)) (v# 31))) (v# 31)) <|
      .let_ "tr" (.mul64 (call1 n.rg rgBody (.ite (v# 24) (.f64 (wN 0)) (v# 28))) (v# 28)) <|
@@ -398,7 +401,7 @@ def farC (n : Names) (f : Bool) (K : Ker) {Γ : List Ty} (A B X Y D R : Exp Γ .
 def kerIR (n : Names) (f : Bool) (K : Ker) : Exp [.f64, .f64, .f64] .f32 :=
   .note (.rem "d = (a+b) x - a, y = 1 - x, s = b x + a y.") <|
   .let_ "y" (.sub64 (.f64 (wN 1)) (v# 0)) <|
-  .let_ "d" (call3 n.lam ["a", "b", "x"] lamBody (v# 3) (v# 2) (v# 1)) <|
+  .let_ "d" (call3 n.lam ["a", "b", "x"] lamBody (v# 3) (v# 2) (v# 1) .hot) <|
   .let_ "s" (.add64 (.mul64 (v# 2) (v# 3)) (.sub64 (v# 4) (.mul64 (v# 2) (v# 4)))) <|
   .let_ "nd" (.neg64 (v# 1)) <|
   .let_ "ad" (.ite (.lt64 (v# 2) (.f64 (wN 0))) (v# 0) (v# 2)) <|

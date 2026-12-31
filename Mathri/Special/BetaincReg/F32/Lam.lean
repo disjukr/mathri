@@ -64,32 +64,26 @@ theorem lam_grid {a b x : Binary32} (ha : F32.Fin32 a) (hb : F32.Fin32 b) (hx : 
     rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / 2 ^ 298)]
     exact le_trans (by norm_num) (mul_le_mul_of_nonneg_right this (by positivity))
 
-/-- **`(a+b)·x - a`.** -/
-theorem lam_near {a b x : Binary32} (ha : F32.Fin32 a) (hb : F32.Fin32 b) (hx : F32.Fin32 x) (a0 : 0 < F32.val a) (b0 : 0 < F32.val b)
-    (x0 : 0 < F32.val x) (a1 : F32.val a ≤ 2 ^ 128) (b1 : F32.val b ≤ 2 ^ 128) (x1 : F32.val x ≤ 1) :
-    Fin64 (lamF (extF a) (extF b) (extF x)) ∧ |val (lamF (extF a) (extF b) (extF x)) - ((F32.val a + F32.val b) * F32.val x - F32.val a)| ≤
-      3 / 2 ^ 53 * |(F32.val a + F32.val b) * F32.val x - F32.val a| + 1 / 2 ^ 1000 ∧
-    ((F32.val a + F32.val b) * F32.val x - F32.val a = 0 → val (lamF (extF a) (extF b) (extF x)) = 0) := by
-  obtain ⟨fA, vA⟩ := ext_spec ha
-  obtain ⟨fB, vB⟩ := ext_spec hb
-  obtain ⟨fX, vX⟩ := ext_spec hx
-  have gP := prod_grid hx hb
-  have gQ := prod_grid hx ha
+/-- **`(a+b)·x - a`**, both products exact. -/
+theorem lam_near' {A B X : Binary64} {α β ξ : ℝ} (hA : Fin64 A ∧ val A = α) (hB : Fin64 B ∧ val B = β) (hX : Fin64 X ∧ val X = ξ)
+    (gP : OnGrid (ξ * β)) (gQ : OnGrid (ξ * α)) (a0 : 0 < α) (b0 : 0 < β) (x0 : 0 < ξ) (a1 : α ≤ 2 ^ 128) (b1 : β ≤ 2 ^ 128) (x1 : ξ ≤ 1) :
+    Fin64 (lamF A B X) ∧ |val (lamF A B X) - ((α + β) * ξ - α)| ≤ 3 / 2 ^ 53 * |(α + β) * ξ - α| + 1 / 2 ^ 1000 ∧
+    ((α + β) * ξ - α = 0 → val (lamF A B X) = 0) := by
+  obtain ⟨fA, vA⟩ := hA
+  obtain ⟨fB, vB⟩ := hB
+  obtain ⟨fX, vX⟩ := hX
   have gA := onGrid_val fA
   rw [vA] at gA
-  set α := F32.val a
-  set β := F32.val b
-  set ξ := F32.val x
   have p0 : 0 < ξ * β := by positivity
   have q0 : 0 < ξ * α := by positivity
   have p1 : ξ * β ≤ 2 ^ 128 := (mul_le_of_le_one_left b0.le x1).trans b1
   have q1 : ξ * α ≤ 2 ^ 128 := (mul_le_of_le_one_left a0.le x1).trans a1
   have B1 : (2 : ℝ) ^ 140 = 4096 * 2 ^ 128 := by norm_num
   have w : (1 : ℝ) ≤ 2 ^ 128 := one_le_pow₀ (by norm_num)
-  have fP : Fin64 (extF x * extF b) := mul_fin fX fB (by rw [vX, vB, abs_of_pos p0]; linarith only [p1, B1, big, w])
-  have vP : val (extF x * extF b) = ξ * β := by rw [mul_exact fP (by rw [vX, vB]; exact gP), vX, vB]
-  have fQ : Fin64 (extF x * extF a) := mul_fin fX fA (by rw [vX, vA, abs_of_pos q0]; linarith only [q1, B1, big, w])
-  have vQ : val (extF x * extF a) = ξ * α := by rw [mul_exact fQ (by rw [vX, vA]; exact gQ), vX, vA]
+  have fP : Fin64 (X * B) := mul_fin fX fB (by rw [vX, vB, abs_of_pos p0]; linarith only [p1, B1, big, w])
+  have vP : val (X * B) = ξ * β := by rw [mul_exact fP (by rw [vX, vB]; exact gP), vX, vB]
+  have fQ : Fin64 (X * A) := mul_fin fX fA (by rw [vX, vA, abs_of_pos q0]; linarith only [q1, B1, big, w])
+  have vQ : val (X * A) = ξ * α := by rw [mul_exact fQ (by rw [vX, vA]; exact gQ), vX, vA]
   -- roundings
   have u0 : u = 1 / 2 ^ 53 := by norm_num [u]
   have η1 : η ≤ 1 / 2 ^ 1010 := by norm_num [η]
@@ -106,22 +100,22 @@ theorem lam_near {a b x : Binary32} (ha : F32.Fin32 a) (hb : F32.Fin32 b) (hx : 
     have := Model.roundAt_mono fmt (add_pos p0 q0).le
     rwa [roundAt_of_onGrid onGrid_zero] at this
   have S1 : S ≤ 3 * 2 ^ 128 := by linarith only [e3, p1, q1, η1, hη, w]
-  have fH : Fin64 (extF x * extF b + extF x * extF a) := add_fin fP fQ (by
+  have fH : Fin64 (X * B + X * A) := add_fin fP fQ (by
     rw [vP, vQ, abs_of_pos (add_pos p0 q0)]; linarith only [p1, q1, B1, big, w])
-  have vH : val (extF x * extF b + extF x * extF a) = S := by rw [add_val fH, vP, vQ]
+  have vH : val (X * B + X * A) = S := by rw [add_val fH, vP, vQ]
   have k : ∀ {z c : ℝ}, |z| ≤ c → |Model.roundAt fmt z| ≤ 2 * c + 1 := fun {z c} h => by
     have := E z
     have t := abs_sub_abs_le_abs_sub (Model.roundAt fmt z) z
     have := abs_nonneg z
     linarith only [‹|Model.roundAt fmt z - z| ≤ _›, t, h, this, η1, hη]
-  have fU : Fin64 (extF x * extF b + extF x * extF a - extF x * extF b) := sub_fin fH fP (by
+  have fU : Fin64 (X * B + X * A - X * B) := sub_fin fH fP (by
     rw [vH, vP, abs_le]; constructor <;> linarith only [S0, S1, p0, p1, B1, big, w])
   have vU := sub_val fU
   rw [vH, vP] at vU
   set U := Model.roundAt fmt (S - ξ * β)
   have U1 : |U| ≤ 2 * (4 * 2 ^ 128) + 1 := k (by rw [abs_le]; constructor <;> linarith only [S0, S1, p0, p1, w])
   obtain ⟨U2, U3⟩ := abs_le.1 U1
-  have fV : Fin64 (extF x * extF b + extF x * extF a - (extF x * extF b + extF x * extF a - extF x * extF b)) := sub_fin fH fU (by
+  have fV : Fin64 (X * B + X * A - (X * B + X * A - X * B)) := sub_fin fH fU (by
     rw [vH, vU, abs_le]; constructor <;> linarith only [S0, S1, U2, U3, B1, big, w])
   have vV := sub_val fV
   rw [vH, vU] at vV
@@ -187,5 +181,12 @@ theorem lam_near {a b x : Binary32} (ha : F32.Fin32 a) (hb : F32.Fin32 b) (hx : 
   have η2 : 5 * η ≤ 1 / 2 ^ 1000 := by norm_num [η]
   have η0 : 0 ≤ η := by unfold η; positivity
   linarith only [g, h1, h2, h4, η2, η0, abs_nonneg d]
+
+theorem lam_near {a b x : Binary32} (ha : F32.Fin32 a) (hb : F32.Fin32 b) (hx : F32.Fin32 x) (a0 : 0 < F32.val a) (b0 : 0 < F32.val b)
+    (x0 : 0 < F32.val x) (a1 : F32.val a ≤ 2 ^ 128) (b1 : F32.val b ≤ 2 ^ 128) (x1 : F32.val x ≤ 1) :
+    Fin64 (lamF (extF a) (extF b) (extF x)) ∧ |val (lamF (extF a) (extF b) (extF x)) - ((F32.val a + F32.val b) * F32.val x - F32.val a)| ≤
+      3 / 2 ^ 53 * |(F32.val a + F32.val b) * F32.val x - F32.val a| + 1 / 2 ^ 1000 ∧
+    ((F32.val a + F32.val b) * F32.val x - F32.val a = 0 → val (lamF (extF a) (extF b) (extF x)) = 0) :=
+  lam_near' (ext_spec ha) (ext_spec hb) (ext_spec hx) (prod_grid hx hb) (prod_grid hx ha) a0 b0 x0 a1 b1 x1
 
 end Mathri.Special.BetaincReg.F32

@@ -135,7 +135,7 @@ theorem laF_near {H : Binary64} {h : ℝ} (hH : Nr 3 H h) (h0 : 1 / 2 ^ 280 ≤ 
   change |val (laF H) - _| ≤ _ at r
   norm_num at r near s ⊢; linarith only [r, near, s]
 
-private theorem csF_near {U V : Binary64} {u v : ℝ} (hU : Nr 3 U u) (hV : Nr 3 V v) (u0 : 1 / 2 ^ 130 ≤ u) (u1 : u ≤ 1 / 8) (v0 : 1 / 2 ^ 130 ≤ v)
+theorem csF_near {U V : Binary64} {u v : ℝ} (hU : Nr 3 U u) (hV : Nr 3 V v) (u0 : 1 / 2 ^ 130 ≤ u) (u1 : u ≤ 1 / 8) (v0 : 1 / 2 ^ 130 ≤ v)
     (v1 : v ≤ 1 / 8) : Ab 100 (csF U V) (csR u v) (1 / 2) := by
   obtain ⟨c12, c360, c1260, c1680, -⟩ := w_ok
   have bu : Bd 130 0 u := ⟨u0, by norm_num; linarith only [u1]⟩

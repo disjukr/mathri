@@ -95,7 +95,7 @@ theorem flags_ok {A B R : Binary64} (hA : Fin64 A) (hB : Fin64 B) (hR : Fin64 R 
     norm_num at r t ⊢; linarith only [r, h1, t]
 
 /-- A comparison of `p` with `θ`: the sign of the rounded difference is that of `s`, near `p - θ`. -/
-private theorem cmp_ok {P Θ : Binary64} {p θ : ℝ} (hP : Nr 20 P p) (hT : Nr 20 Θ θ) (p1 : p ≤ 2 ^ 300) (θ1 : 1 ≤ θ) (θ2 : θ ≤ 2 ^ 300) :
+theorem cmp_ok {P Θ : Binary64} {p θ : ℝ} (hP : Nr 20 P p) (hT : Nr 20 Θ θ) (p1 : p ≤ 2 ^ 300) (θ1 : 1 ≤ θ) (θ2 : θ ≤ 2 ^ 300) :
     Fin64 (P - Θ) ∧ ∃ s, |s - (p - θ)| ≤ θ / 1024 ∧ (val (P - Θ) ≤ 0 → s ≤ 0) ∧ (0 ≤ val (P - Θ) → 0 ≤ s) := by
   obtain ⟨fP, p0, kP⟩ := hP
   obtain ⟨fT, -, kT⟩ := hT

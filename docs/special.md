@@ -15,6 +15,7 @@ A function has its ISO C or C++ name where there is one, otherwise the usual nam
 | `gamma_p(a, x)`, `gamma_q(a, x)` | the regularized incomplete gamma functions, P + Q = 1 | Boost `gamma_p`, `gamma_q`; SciPy `gammainc`, `gammaincc`; Cephes `igam`, `igamc`. Not divided by Γ(a): Boost `tgamma_lower`, `tgamma` |
 | `gamma_p_invf(a, p)`, `gamma_q_invf(a, q)` | the x with P(a, x) = p, with Q(a, x) = q | Boost `gamma_p_inv`, `gamma_q_inv`; SciPy `gammaincinv`, `gammainccinv`; Cephes `igami(a, q)` is `gamma_q_inv`. GSL `cdf_gamma_Pinv`, `Qinv` take p first and a scale |
 | `betainc_reg(a, b, x)` | the regularized I<sub>x</sub>(a, b) | SciPy `betainc`, Cephes `incbet`, Boost `ibeta(a, b, x)` |
+| `betainc_reg_invf(a, b, p)`, `betaincc_reg_invf(a, b, q)` | the x with I<sub>x</sub>(a, b) = p, with 1 − I<sub>x</sub>(a, b) = q | SciPy `betaincinv`, `betainccinv`; Boost `ibeta_inv`, `ibetac_inv`; Cephes `incbi` is `betainc_reg_inv`. GSL `cdf_beta_Pinv`, `Qinv` take p first |
 | `comp_ellint_1(k)`, `ellint_1(k, φ)`, … | K, E, Π and the incomplete F, E, Π in the **modulus** k, arguments in the order of C++17 | GSL and Boost take k too; SciPy `ellipk(m)`, `ellipkinc(φ, m)`, … the **parameter** m = k²; Cephes `ellpk` takes 1 − m |
 | `ellint_3(k, ν, φ)`, `comp_ellint_3(k, ν)` | ∫ dθ / ((1 − **ν** sin²θ)√(1 − k² sin²θ)) | the sign of C++ and Boost; GSL has 1 **+** n sin²θ: n = −ν |
 | `expint(x)`, `expint_e1(x)` | Ei(x); E₁(x) = −Ei(−x) for x > 0 | C++ `expint` is Ei; SciPy `expi`, `exp1`; Boost `expint(x)`, `expint(1, x)` |
@@ -72,7 +73,9 @@ Most of these functions are not in ISO C. The timings are as in the README, late
 | **[`beta`](beta64.md)** | Γ(a)Γ(b)/Γ(a+b) | 147ᵏ / 120ᵖ | — | `_p0`: 145 / 67.9 | — |  |
 | **[`betaf`](beta.md)** | Γ(a)Γ(b)/Γ(a+b) | 112ᵏ / 68.3ᵖ | — | `_p0`: 331 / 247 | — |  |
 | **[`betainc_reg`](betainc_reg.md)** | I<sub>x</sub>(a, b) | — | — | `_p3`: 1083 / 951 | — |  |
+| **[`betainc_reg_invf`](betainc_reg_inv.md)** | the x with I<sub>x</sub>(a, b) = p | — | — | `_p0` | — |  |
 | **[`betainc_regf`](betainc_reg.md)** | I<sub>x</sub>(a, b) | 333ᵖ / 313ᵖ | — | `_p0`: 296 / 203 | — |  |
+| **[`betaincc_reg_invf`](betainc_reg_inv.md)** | the x with 1 − I<sub>x</sub>(a, b) = q | — | — | `_p0` | — |  |
 | **[`cathetus`](cathetus.md)** | √(x²-y²) | 48.6ᵖ / 6.7ᵖ | — | `_p0`: 36.6 / 4.0 | — |  |
 | **[`cathetusf`](cathetus.md)** | √(x²-y²) | 28.0ᵖ / 5.0ᵖ | 32.0 / 5.0 | `_p0`: 32.0 / 5.0 | 49.1 / 10.1 | — |
 | **[`chi`](chi.md)** | Chi(x) | 254ᵏ / 174ˢ | — | `_p0`: 52.0 / 14.0 | — |  |
