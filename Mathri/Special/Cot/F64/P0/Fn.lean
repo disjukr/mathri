@@ -1,19 +1,21 @@
 /-
-The faithful binary64 `cot`, `csc` and `sec` (`Mathri.Special.Cot.Kind`), without FMA (`ndFn`):
+The faithful binary64 `cot`, `csc` and `sec` (`Mathri.Special.Cot.Kind`), one dispatch (`ndFn`) for both
+builds, with the reductions and the threshold of each:
 
     ax = bits(x) & 0x7fff…
     ax not finite                   NaN
     |x| ≤ 2^-1024, cot, csc         ±∞ (the pole at ±0, and the overflow)
     |x| < 2^-27                     1/x for cot, csc; 1 for sec
-    |x| < 64                        the kernel after Cody–Waite (`Mathri.NoFma.nfCWF`)
-    otherwise                       the kernel after Payne–Hanek on |x| (`nfPHR`), negated for x < 0
-                                    where the function is odd
+    |x| < 64 (2^30 with FMA)        the kernel after Cody–Waite (`Mathri.NoFma.nfCWF`; `Mathri.Sin.d1CWF`)
+    otherwise                       the kernel after Payne–Hanek on |x| (`nfPHR`; `d1PHR`), negated for
+                                    x < 0 where the function is odd
 -/
 module
 
 public import Mathri.Special.Cot.F64.P0.Ker
 public import Mathri.Sin.F64.NoFma.FnCW
 public import Mathri.Cos.F64.NoFma
+import Mathri.Cos.F64.Fn
 
 @[expose] public section
 
@@ -36,18 +38,19 @@ def signWord (k : Kind) (x : Binary64) : BitVec 64 :=
   else BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64
 
 /-- The model. -/
-def ndG (k : Kind) (cw : Binary64 → Binary64 × Binary64 × Binary64)
+def ndG (k : Kind) (thr : BitVec 64) (cw : Binary64 → Binary64 × Binary64 × Binary64)
+    (ph : Binary64 → BitVec 32 × Binary64 × Binary64)
     (ker : BitVec 32 → Binary64 → Binary64 → Binary64) (x : Binary64) : Binary64 :=
   let ax := BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64
   let ux := signWord k x
   if ax.toNat < (0x7ff0000000000000#64).toNat then
     if ax.toNat < (0x3e40000000000000#64).toNat then
       tiny64 k x ax (!decide (ux.toNat < (0x8000000000000000#64).toNat))
-    else if ax.toNat < (0x4050000000000000#64).toNat then
+    else if ax.toNat < thr.toNat then
       ker ((BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (cw x).1)).setWidth 32) (cw x).2.1 (cw x).2.2
     else if ux.toNat < (0x8000000000000000#64).toNat then
-      ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2
-    else -ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2
+      ker (ph x).1 (ph x).2.1 (ph x).2.2
+    else -ker (ph x).1 (ph x).2.1 (ph x).2.2
   else ExecFloat.Binary.ofNatBits (0x7ff8000000000000#64).toNat
 
 /-- `±∞` with the sign of the word at `ux`, in the context `[ax, ux, x]`. -/
@@ -77,30 +80,47 @@ private theorem tiny64IR_eval (k : Kind) (ax ux : BitVec 64) (x : Binary64) :
   · rw [ite_eq_right h, ite_eq_right h]
     simp only [Exp.evalP]
 
-/-- The program, for a Cody–Waite program (with its kernel) and a kernel program. -/
-def ndFn (k : Kind) (cwIR : Exp [.u64, .u64, .f64] .f64)
-    (kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64) (name : String) : Fn1D :=
+/-- A Payne–Hanek program with the kernel `ker` and the sign, on the word `ux` whose sign it reads. -/
+def PhIR (phIR : Exp [.u64, .u64, .f64] .f64) (ph : Binary64 → BitVec 32 × Binary64 × Binary64)
+    (ker : BitVec 32 → Binary64 → Binary64 → Binary64) : Prop :=
+  ∀ (x : Binary64) (ux : BitVec 64), phIR.evalP (fun w => ExecFloat.Binary.ofNatBits w)
+      (.cons (BitVec.ofNat 64 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffffffffffff#64)
+        (.cons ux (.cons x .nil))) =
+    if ux.toNat < (0x8000000000000000#64).toNat then ker (ph x).1 (ph x).2.1 (ph x).2.2
+    else -ker (ph x).1 (ph x).2.1 (ph x).2.2
+
+/-- The program, for the threshold `thr` of the two reductions and their programs (with the kernel). -/
+def ndFn (k : Kind) (thr : BitVec 64) (cwIR phIR : Exp [.u64, .u64, .f64] .f64) (name : String) : Fn1D :=
   ⟨name, .let_ "" (if k.odd = true then .bits64 (v# 0)
       else .and (.bits64 (v# 0)) (.word 0x7fffffffffffffff#64))
     (.let_ "" (if k.odd = true then .and (v# 0) (.word 0x7fffffffffffffff#64) else v# 0)
       (.ite (.ult (v# 0) (.word 0x7ff0000000000000#64))
         (.ite (.ult (v# 0) (.word 0x3e40000000000000#64)) (tiny64IR k)
-          (.ite (.ult (v# 0) (.word 0x4050000000000000#64)) cwIR (nfPHIR kerIR)))
+          (.ite (.ult (v# 0) (.word thr)) cwIR phIR))
         (.flag .invalid (v# 2) (.ofBits64 (.word 0x7ff8000000000000#64)))))⟩
 
 /-- **The program is the model.** -/
-theorem ndFn_run (k : Kind) {cwIR : Exp [.u64, .u64, .f64] .f64}
-    {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64}
-    {cw : Binary64 → Binary64 × Binary64 × Binary64} {ker : BitVec 32 → Binary64 → Binary64 → Binary64}
-    (hc : D1CWIR cwIR cw ker) (hk : D1KerIR kerIR ker) (name : String) (x : Binary64) :
-    (ndFn k cwIR kerIR name).run x = ndG k cw ker x := by
+theorem ndFn_run (k : Kind) (thr : BitVec 64) {cwIR phIR : Exp [.u64, .u64, .f64] .f64}
+    {cw : Binary64 → Binary64 × Binary64 × Binary64} {ph : Binary64 → BitVec 32 × Binary64 × Binary64}
+    {ker : BitVec 32 → Binary64 → Binary64 → Binary64}
+    (hc : D1CWIR cwIR cw ker) (hp : PhIR phIR ph ker) (name : String) (x : Binary64) :
+    (ndFn k thr cwIR phIR name).run x = ndG k thr cw ph ker x := by
   unfold ndFn Fn1D.run Exp.eval ndG signWord
   dsimp only
   by_cases h : k.odd = true
-  · simp only [h, ite_true, Exp.evalP, Env.get, tiny64IR_eval, nfPHIR_eval_ux hk, decide_eq_true_eq]
-    rw [hc]
-  · simp only [h, Bool.false_eq_true, ite_false, Exp.evalP, Env.get, tiny64IR_eval, nfPHIR_eval_ux hk,
-      decide_eq_true_eq]
-    rw [hc]
+  · simp only [h, ite_true, Exp.evalP, Env.get, tiny64IR_eval, decide_eq_true_eq]
+    rw [hc, hp]
+  · simp only [h, Bool.false_eq_true, ite_false, Exp.evalP, Env.get, tiny64IR_eval, decide_eq_true_eq]
+    rw [hc, hp]
+
+/-- The Payne–Hanek program without FMA. -/
+theorem nfPhIR {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64}
+    {ker : BitVec 32 → Binary64 → Binary64 → Binary64} (hk : D1KerIR kerIR ker) :
+    PhIR (nfPHIR kerIR) nfPHR ker := fun x ux => nfPHIR_eval_ux hk x ux
+
+/-- The Payne–Hanek program with FMA. -/
+theorem fdPhIR {kerIR : {Γ : List Ty} → Exp (.f64 :: .f64 :: .u32 :: Γ) .f64}
+    {ker : BitVec 32 → Binary64 → Binary64 → Binary64} (hk : D1KerIR kerIR ker) :
+    PhIR (d1PHIR kerIR) d1PHR ker := fun x ux => d1PHIR_eval_ux hk x ux
 
 end Mathri.Special.Cot

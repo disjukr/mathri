@@ -23,14 +23,14 @@ On an Apple M4, measured as in [timings.md](timings.md), latency / throughput in
 
 ## The program
 
-The three share one program without FMA (`Mathri/Special/Cot/F64/P0`), for both ladders:
+The three share one program (`Mathri/Special/Cot/F64/P0`), with FMA and without:
 
     |x| ≤ 2^-1024      ±∞                                       (cot, csc)
     |x| < 2^-27        1/x (cot, csc), 1 (sec)
-    |x| < 64           Cody–Waite, then the kernel
+    |x| < B            Cody–Waite, then the kernel
     otherwise          Payne–Hanek on |x|, then the kernel, negated for x < 0 where the function is odd
 
-The reductions and the kernel are those of the FMA-free [`mathri_tan_p0`](tan.md): the pair kernel of `mathri_sin_cr` gives `sin x` and `cos x` as double-doubles within `41·2^-64` relatively. The numerator (`cos x`, or 1) and the denominator are divided as double-doubles, which is within `2^-56` of the function (`Mathri.Tan.tqn_spec`), and the last addition rounds once.
+With FMA, `B = 2^30`: the reductions are those of [`mathri_sin_p0`](sin.md), and the kernel takes `sin x` and `cos x` as double-doubles from the first stage of `mathri_sin_cr` (`trig64_quick`). Without FMA, `B = 64`: the reductions and the pair kernel are those of the FMA-free [`mathri_tan_p0`](tan.md). Both pair kernels are within `41·2^-64` relatively. The numerator (`cos x`, or 1) and the denominator are divided as double-doubles, the remainders by FMA (`Mathri.Special.Cot.quotF`) or by split products (`Mathri.Tan.nfTanQ`), which is within `2^-56` of the function, and the last addition rounds once.
 
 Below `2^-27`, `|1/x - f(x)| ≤ 2^-55·|1/x|` for `cot` and `csc`: less than half an ulp, so `RN(1/x)` is within one.
 

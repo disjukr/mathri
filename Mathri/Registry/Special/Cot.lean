@@ -1,6 +1,6 @@
 /-
-The registration of `cotf` and `cot` (`Mathri.Registry.Base`), each one program without FMA for both
-ladders. `cotf` is correctly rounded in round-to-nearest, and its directed modes take the interval
+The registration of `cotf` and `cot` (`Mathri.Registry.Base`): `cotf` one program without FMA for both
+ladders, `cot` one with FMA and one without. `cotf` is correctly rounded in round-to-nearest, and its directed modes take the interval
 version; `cot` is within one ulp.
 -/
 module
@@ -24,7 +24,7 @@ def cotf : Fam where
 def cot : Fam where
   F := Cot.cot
   ladder := [prog Cot.ofCot Cot.F64.P0.Gen.certified]
-  ladderNoFma := [prog Cot.ofCot Cot.F64.P0.Gen.certified]
+  ladderNoFma := [prog Cot.ofCot Cot.F64.P0.Gen.noFma]
 
 /-- `cotf` and `cot`. -/
 def cotEntries : Entries where

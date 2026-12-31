@@ -11,6 +11,9 @@ The binary32 `sind`, `cosd` and `tand` as MathriIR programs, on the tables and t
 At `a = 180n` the kernel gives `+0` (sind) and `±1` (cosd); at `a = 180n + 90` it gives `±1` (sind)
 and `+0` (cosd), so tand divides `+0` by `±1` or `±1` by `+0`: the values of `Mathri.Special.Deg.Spec`,
 which `Mathri.Pi.pfZeroOK` checks by evaluation.
+
+These programs have no FMA; `p0` with FMA is `Mathri.Special.Deg.dgFnF`
+(`Mathri.Special.Deg.F32.Fma`).
 -/
 module
 
@@ -32,15 +35,20 @@ def dgPos (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (aw : B
     (a : Binary32) : Binary32 :=
   crCosExF ex aw (rndF (pfVal W fn (dgRed a).1 (pfIdx (dgRed a).2)))
 
-/-- The whole function, with the exceptions `ex` (`(a, RN(f(a)))` as words). -/
-def dgF (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (x : Binary32) : Binary32 :=
+/-- The whole function on the value `V a` of the positive path before its rounding. -/
+def dgFG (V : Binary32 → Binary64) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32))
+    (x : Binary32) : Binary32 :=
   if (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32).toNat <
       (0x7f800000#32).toNat then
     pfSign fn (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))
-      (dgPos W fn ex (dgW (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32))
-        (ExecFloat.Binary.ofNatBits
-          (dgW (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32)).toNat))
+      (crCosExF ex (dgW (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32))
+        (rndF (V (ExecFloat.Binary.ofNatBits
+          (dgW (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x) &&& 0x7fffffff#32)).toNat))))
   else ExecFloat.Binary.ofNatBits (0x7fc00000#32).toNat
+
+/-- The whole function, with the exceptions `ex` (`(a, RN(f(a)))` as words). -/
+def dgF (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (x : Binary32) : Binary32 :=
+  dgFG (fun a => pfVal W fn (dgRed a).1 (pfIdx (dgRed a).2)) fn ex x
 
 /-! ## The program -/
 
@@ -89,27 +97,41 @@ theorem dgValIR_eval (W : CRWords) (fn : PiFn) (aw ux : BitVec 32) (x : Binary32
         (pfIdx (dgRed (ExecFloat.Binary.ofNatBits aw.toNat)).2) := by
   simp only [dgValIR, Exp.evalP, Env.get, dgYIR_eval, pfValIR_eval]; rfl
 
-/-- The whole program, with the exceptions `ex` (by the hash `H` where it serves). -/
-def dgIR (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (H : ExHash) :
-    Exp [.f32] .f32 :=
+/-- The whole program on the value `v` of the positive path, with the exceptions `ex` (by the
+hash `H` where it serves). -/
+def dgIRG (v : Exp [.u32, .u32, .f32] .f64) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32))
+    (H : ExHash) : Exp [.f32] .f32 :=
   .let_ "" (.bits (v# 0))
   (.let_ "" (.let_ "" (.and (v# 0) (.word 0x7fffffff#32)) dgWIR)
     (.ite (.ult (.and (v# 1) (.word 0x7fffffff#32)) (.word 0x7f800000#32))
-      (pfSignIR fn (crCosExIR ex H (.rnd (dgValIR W fn))))
+      (pfSignIR fn (crCosExIR ex H (.rnd v)))
       (.flag .invalid (v# 2) (.ofBits (.word 0x7fc00000#32)))))
+
+/-- The whole program without FMA. -/
+def dgIR (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (H : ExHash) :
+    Exp [.f32] .f32 :=
+  dgIRG (dgValIR W fn) fn ex H
 
 /-- The function an instance names. -/
 def dgFn (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (name : String)
     (H : ExHash := .empty) : Fn1 :=
   ⟨name, dgIR W fn ex H⟩
 
-theorem dgFn_run (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (name : String)
-    (H : ExHash) (x : Binary32) : (dgFn W fn ex name H).run x = dgF W fn ex x := by
+theorem dgIRG_run {v : Exp [.u32, .u32, .f32] .f64} {V : Binary32 → Binary64}
+    (hv : ∀ (aw ux : BitVec 32) (x : Binary32),
+      v.evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons aw (.cons ux (.cons x .nil))) =
+        V (ExecFloat.Binary.ofNatBits aw.toNat))
+    (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (name : String) (H : ExHash) (x : Binary32) :
+    (⟨name, dgIRG v fn ex H⟩ : Fn1).run x = dgFG V fn ex x := by
   cases fn <;>
-  · unfold dgFn Fn1.run Exp.eval dgIR
-    simp only [pfSignIR, Exp.evalP, Env.get, crCosExIR_eval, decide_eq_true_eq, dgWIR_eval,
-      dgValIR_eval]
-    unfold dgF dgPos pfSign
+  · unfold Fn1.run Exp.eval dgIRG
+    simp only [pfSignIR, Exp.evalP, Env.get, crCosExIR_eval, decide_eq_true_eq, dgWIR_eval, hv]
+    unfold dgFG pfSign
     rfl
+
+theorem dgFn_run (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) (name : String)
+    (H : ExHash) (x : Binary32) : (dgFn W fn ex name H).run x = dgF W fn ex x :=
+  dgIRG_run (V := fun a => pfVal W fn (dgRed a).1 (pfIdx (dgRed a).2))
+    (fun aw ux x => dgValIR_eval W fn aw ux x) fn ex name H x
 
 end Mathri.Special.Deg

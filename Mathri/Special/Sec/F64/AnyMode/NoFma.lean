@@ -112,23 +112,25 @@ set_option compiler.extract_closed false in
 /-- The program of `mathri_sec_p0` outside round-to-nearest. -/
 def anyFn : Fn1D := scFn T.ws "mathri_sec_p0_any"
 
-/-- The entry for `Mathri.Registry.altModes64`. -/
-def p0 : AltMode64 where
+/-- The entry behind the program `c` of `mathri_sec_p0`. -/
+def p0Of (c : Mathri.Special.Sec.CertifiedSec)
+    (hc : c.p = 0) (thm : String) : AltMode64 where
   F := Sec.sec
   onRun g := fun | .cr => False | .p n => Sec.SecSpec64 g n
   promise_iff _ a := by cases a <;> exact Iff.rfl
-  impl := Sec.ofSec Sec.F64.P0.Gen.certified
+  impl := Sec.ofSec c
   alt := anyFn
   bound := wEvery64
   anyMode m hm := by
-    have hf := Sec.F64.P0.Gen.certified.sound
-    change Sec.SecSpec64 (Sec.F64.P0.Gen.certified.fn.runAlt64 anyFn wEvery64 m) 0
+    have hf : Sec.SecSpec64 c.fn.run 0 := hc ▸ c.sound
+    change Sec.SecSpec64 (c.fn.runAlt64 anyFn wEvery64 m) c.p
+    rw [hc]
     by_cases hn : m = .nearest
-    · have e : Sec.F64.P0.Gen.certified.fn.runAlt64 anyFn wEvery64 m = Sec.F64.P0.Gen.certified.fn.run :=
+    · have e : c.fn.runAlt64 anyFn wEvery64 m = c.fn.run :=
         funext fun x => by unfold Fn1D.runAlt64; exact ite_eq_right (fun h => h.1 hn)
       rw [e]; exact hf
     have hd := hm.resolve_left hn
-    have e : Sec.F64.P0.Gen.certified.fn.runAlt64 anyFn wEvery64 m = scF T.ws m := funext fun x => by
+    have e : c.fn.runAlt64 anyFn wEvery64 m = scF T.ws m := funext fun x => by
       unfold Fn1D.runAlt64
       rw [ite_eq_left ⟨hn, every x⟩]
       unfold anyFn
@@ -140,6 +142,12 @@ def p0 : AltMode64 where
       unfold scF
       rw [ite_eq_right (fun h => c (lt_trans h (by decide))), ite_eq_right c]
       decide
-  theorem_ := "Mathri.Special.Sec.F64.AnyMode.p0"
+  theorem_ := thm
+
+/-- The entry for `Mathri.Registry.altModes64`: behind the program with FMA. -/
+def p0 : AltMode64 := p0Of Sec.F64.P0.Gen.certified rfl "Mathri.Special.Sec.F64.AnyMode.p0"
+
+/-- The entry for `Mathri.Registry.altModes64NoFma`: behind the program without. -/
+def p0NoFma : AltMode64 := p0Of Sec.F64.P0.Gen.noFma rfl "Mathri.Special.Sec.F64.AnyMode.p0NoFma"
 
 end Mathri.Special.Sec.F64.AnyMode

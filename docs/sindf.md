@@ -74,7 +74,7 @@ NaN and infinities give NaN. The statements are `Mathri.Special.Deg.SinDSpec32`,
 
 ## Programs
 
-They have no FMA, and serve both kinds of targets. They work on a word `aw` and, for `sind` and `tand`, put the sign bit of `x` back at the end.
+The correctly rounded and interval programs have no FMA, and serve both kinds of targets; `p0` comes with FMA and without. They work on a word `aw` and, for `sind` and `tand`, put the sign bit of `x` back at the end.
 
 * **Any exponent** (`Mathri/Special/Deg/F32/Wrap.lean`). Below `2^39`, `aw` is the word of `|x|`. From there on `|x| = M·2^e` with `e ≥ 16`, and `2^12 ≡ 1 (mod 45)`, so `M·2^(e - 12j) ≡ |x| (mod 360)` as long as `e - 12j ≥ 3`. Subtracting `12j` from the exponent field, with `j = ((E - 154)·43) >> 9`, gives another binary32, in `[2^27, 2^39)`. Four integer operations and a select, no branch.
 * **The reduction** (`Mathri/Special/Deg/F32/Red.lean`), in binary64 on `a`, the binary32 of the word `aw`:
@@ -87,7 +87,11 @@ They have no FMA, and serve both kinds of targets. They work on a word `aw` and,
   so `t` is `x·128/π - K` at the angle `πa/180`, the argument the kernel of [`mathri_sinf_cr`](sinf.md) takes, within the relative error it allows. One division instead of a product with `RN(1/45)` saves the second rounding.
 * **The kernel** at the table entry `K` (`sind`), `K + 64` (`cosd`), or the binary64 quotient of the two (`tand`), rounded to binary32, as for [`sinpif`](pif.md). At a multiple of 90 `t` is zero, and the kernel gives `+0` and `±1`, whose quotient is the right zero or infinity.
 
+**`p0` outside round-to-nearest** (`Mathri/Special/Deg/F32/P0/Any.lean`): `mathri_{sin,cos,tan}df_p0_any` run the same reduction and kernel without FMA in the caller's rounding mode, with no guard, and round the binary64 value to nearest on its words, within an ulp in every mode, with no axiom. Where the mode rounds `K` to the neighbour, so that `|y| > 22.5`, `K` moves back by one. `mathri_*_p0` call it instead of switching the mode.
+
 The value before the last rounding is within `25·2^-54` relative plus `2^-189` for `sind` and `cosd`, and `2^-48` relative plus a term over `|cos|` for `tand` (`Mathri/Special/Deg/F32/Err.lean`). At a binary32 `a` that is no multiple of 90, `|sin·cos| ≥ 2^-156` and `|cos| ≥ 2^-25`.
+
+**`p0` with FMA** (`Mathri/Special/Deg/F32/Fma.lean`): the two roundings to an integer of the reduction, its two exact differences, and the Horner steps of the kernel (that of [`sinpif_p0`](pif.md)) are each one FMA; the rest is the same. Its value before the last rounding is within `200·2^-54` relative plus `2^-188` for `sind` and `cosd`, and `2^-29` relative for `tand`, below half an ulp of binary32, which is all `p0` needs. The FMA-free ladder runs the program above.
 
 ## Correct rounding
 

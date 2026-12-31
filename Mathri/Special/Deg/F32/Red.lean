@@ -1,6 +1,6 @@
 /-
 The reduction of the binary32 `sind`, `cosd` and `tand`, for `0 ≤ a < 2^39`, in binary64, without
-FMA:
+FMA (`dgRed`) or with it (`dgRedF`):
 
     n  = rint(a/360),  r = a - 360n       from 2^30 on (exact; |r| ≤ 181); r = a below
     kf = r·RN(32/45) + C                  (C = 1.5·2^52: kf holds an integer K near 32r/45)
@@ -74,28 +74,24 @@ theorem consts :
 theorem int_grid {z : ℤ} (h : |(z : ℝ)| < 2 ^ 53) : OnGrid (z : ℝ) :=
   onGrid_int z (by exact_mod_cast h)
 
-/-- **The shifter**: `y + C` holds the integer nearest to `y`, `|y| ≤ 2^50`. -/
-theorem shift_spec {y : Binary64} (hy : Fin64 y) {B : ℝ} (hb : |val y| ≤ B) (hB : B ≤ 2 ^ 50) :
-    ∃ K : ℤ, |val y - K| ≤ 1 / 2 ∧ |(K : ℝ)| ≤ B + 1 ∧
-      (pfIdx (y + ExecFloat.Binary.ofNatBits wC)).toNat % 256 = (K % 256).toNat ∧
-      Fin64 (y + ExecFloat.Binary.ofNatBits wC - ExecFloat.Binary.ofNatBits wC) ∧
-      val (y + ExecFloat.Binary.ofNatBits wC - ExecFloat.Binary.ofNatBits wC) = K := by
+/-- `kf`, the rounding of `z + 1.5·2^52`, holds the integer nearest to `z`, `|z| ≤ 2^50`. -/
+theorem shift_core {z : ℝ} {kf : Binary64} (hkff : Fin64 kf)
+    (hkfv : val kf = Model.roundAt fmt (z + 6755399441055744)) {B : ℝ} (hb : |z| ≤ B)
+    (hB : B ≤ 2 ^ 50) :
+    ∃ K : ℤ, |z - K| ≤ 1 / 2 ∧ |(K : ℝ)| ≤ B + 1 ∧
+      (pfIdx kf).toNat % 256 = (K % 256).toNat ∧
+      Fin64 (kf - ExecFloat.Binary.ofNatBits wC) ∧
+      val (kf - ExecFloat.Binary.ofNatBits wC) = K := by
   obtain ⟨-, -, -, ⟨hCf, hCv⟩⟩ := crRed_consts
   push_cast at hCv
   set C : Binary64 := ExecFloat.Binary.ofNatBits wC
   have hb' := abs_le.1 (hb.trans hB)
   have hb1 := abs_le.1 hb
-  have hkff : Fin64 (y + C) := add_fin hy hCf (by
-    rw [hCv]; refine fin_le ?_
-    rw [abs_le]; constructor <;> linarith only [hb'.1, hb'.2])
-  have hkfv : val (y + C) = Model.roundAt fmt (val y + 6755399441055744) := by
-    rw [add_val hkff, hCv]
-  set kf := y + C
-  have hkfn : |val kf - (val y + 6755399441055744)| ≤ 1 / 2 := by
+  have hkfn : |val kf - (z + 6755399441055744)| ≤ 1 / 2 := by
     rw [hkfv]
-    set z := val y + 6755399441055744 with hz
-    have h1 := abs_sub_round z
-    refine (round_nearest (int_grid (z := round z) ?_) z).trans (by rw [abs_sub_comm]; exact h1)
+    set w := z + 6755399441055744 with hz
+    have h1 := abs_sub_round w
+    refine (round_nearest (int_grid (z := round w) ?_) w).trans (by rw [abs_sub_comm]; exact h1)
     rw [abs_le] at h1; rw [abs_lt]
     constructor <;> linarith only [h1.1, h1.2, hz, hb'.1, hb'.2]
   have hk2 := abs_le.1 hkfn
@@ -121,6 +117,20 @@ theorem shift_spec {y : Binary64} (hy : Fin64 y) {B : ℝ} (hb : |val y| ≤ B) 
     omega
   · rw [sub_val hkf', hCv, ← hKc]
     exact roundAt_of_onGrid (int_grid (by linarith only [hKb, hB]))
+
+/-- **The shifter**: `y + C` holds the integer nearest to `y`, `|y| ≤ 2^50`. -/
+theorem shift_spec {y : Binary64} (hy : Fin64 y) {B : ℝ} (hb : |val y| ≤ B) (hB : B ≤ 2 ^ 50) :
+    ∃ K : ℤ, |val y - K| ≤ 1 / 2 ∧ |(K : ℝ)| ≤ B + 1 ∧
+      (pfIdx (y + ExecFloat.Binary.ofNatBits wC)).toNat % 256 = (K % 256).toNat ∧
+      Fin64 (y + ExecFloat.Binary.ofNatBits wC - ExecFloat.Binary.ofNatBits wC) ∧
+      val (y + ExecFloat.Binary.ofNatBits wC - ExecFloat.Binary.ofNatBits wC) = K := by
+  obtain ⟨-, -, -, ⟨hCf, hCv⟩⟩ := crRed_consts
+  push_cast at hCv
+  have hb' := abs_le.1 (hb.trans hB)
+  have hkff : Fin64 (y + ExecFloat.Binary.ofNatBits wC) := add_fin hy hCf (by
+    rw [hCv]; refine fin_le ?_
+    rw [abs_le]; constructor <;> linarith only [hb'.1, hb'.2])
+  exact shift_core hkff (by rw [add_val hkff, hCv]) hb hB
 
 /-- The first step: `r = a - 360n`, below `2^30`, a multiple of `2^-24` unless it is `a < 1/2`. -/
 private theorem dgR_spec {a : Binary32} (ha : F32.Fin32 a)
@@ -199,6 +209,38 @@ private theorem dgR_spec {a : Binary32} (ha : F32.Fin32 a)
     refine ⟨hrf, by rw [hrv]; linarith only [hr], ⟨n, by rw [hrv]; ring⟩, .inr ⟨(z - n * 360) * 2 ^ 24, ?_⟩⟩
     rw [hrv, hz, eq_div_iff (by norm_num)]; push_cast; ring
 
+/-- The numerator `32r - 45K` is bounded and on the grid. -/
+theorem num_grid {r : Binary64} (hr : Fin64 r) {K : ℤ}
+    (hT : |32 * val r / 45 - K| ≤ 1 / 2 + 1 / 2 ^ 20)
+    (hg : (|val r| < 1 / 2) ∨ ∃ z : ℤ, val r = z / 2 ^ 53) :
+    |val r * 32 - K * 45| ≤ 23 ∧ OnGrid (val r * 32 - K * 45) := by
+  set R := val r with hR
+  have hT' := abs_le.1 hT
+  have hug : OnGrid (R * 32) := by
+    obtain ⟨n, e, hne, hn, he⟩ := onGrid_val hr
+    refine ⟨n, e + 5, ?_, hn, by omega⟩
+    rw [hR, hne, zpow_add₀ (by norm_num)]; norm_num; ring
+  have hd : |R * 32 - K * 45| ≤ 23 := by
+    rw [abs_le]; constructor <;> linarith only [hT'.1, hT'.2]
+  refine ⟨hd, ?_⟩
+  rcases hg with hs | ⟨z, hz⟩
+  · have hK0 : K = 0 := by
+      have hs' := abs_lt.1 hs
+      have h1 : |(K : ℝ)| < 1 := by
+        rw [abs_lt]; constructor <;> linarith only [hT'.1, hT'.2, hs'.1, hs'.2]
+      have h2 : |K| < 1 := by exact_mod_cast h1
+      have := abs_lt.1 h2; omega
+    rw [hK0]; simpa using hug
+  · have e : ((z - K * 45 * 2 ^ 48 : ℤ) : ℝ) = (R * 32 - K * 45) * 2 ^ 48 := by
+      rw [hz]; push_cast; field_simp; ring
+    refine ⟨z - K * 45 * 2 ^ 48, -48, ?_, ?_, by norm_num⟩
+    · rw [e, show (2 : ℝ) ^ (-48 : ℤ) = 1 / 2 ^ 48 by norm_num]
+      field_simp
+    · have : |((z - K * 45 * 2 ^ 48 : ℤ) : ℝ)| < 2 ^ 53 := by
+        rw [e, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2 ^ 48)]
+        linarith only [hd]
+      exact_mod_cast this
+
 /-- The second step: the numerator is exactly `32r - 45K`, for `r` below `1/2` or a multiple of
 `2^-53`. -/
 theorem dgY_spec {r : Binary64} (hr : Fin64 r) (hb : |val r| ≤ 2 ^ 30)
@@ -247,32 +289,14 @@ theorem dgY_spec {r : Binary64} (hr : Fin64 r) (hb : |val r| ≤ 2 ^ 30)
     rw [kv, h45v]
     have := int_grid (z := K * 45) (by push_cast; linarith only [hKb])
     push_cast at this; exact this
-  have hd : |R * 32 - K * 45| ≤ 23 := by
-    rw [abs_le]; constructor <;> linarith only [hT'.1, hT'.2]
+  obtain ⟨hd, hgd⟩ := num_grid hr hT hg
   have hdf : Fin64 (r * F - k * G) := sub_fin huf hvf (by
     rw [huv, hvv]; exact fin_le (by linarith only [hd]))
   refine ⟨hdf, ?_⟩
   change val (r * F - k * G) = _
   rw [sub_exact hdf, huv, hvv]
   · ring
-  rw [huv, hvv]
-  rcases hg with hs | ⟨z, hz⟩
-  · have hK0 : K = 0 := by
-      have hs' := abs_lt.1 hs
-      have h1 : |(K : ℝ)| < 1 := by
-        rw [abs_lt]; constructor <;> linarith only [hT'.1, hT'.2, hs'.1, hs'.2]
-      have h2 : |K| < 1 := by exact_mod_cast h1
-      have := abs_lt.1 h2; omega
-    rw [hK0]; simpa using hug
-  · have e : ((z - K * 45 * 2 ^ 48 : ℤ) : ℝ) = (R * 32 - K * 45) * 2 ^ 48 := by
-      rw [hz]; push_cast; field_simp; ring
-    refine ⟨z - K * 45 * 2 ^ 48, -48, ?_, ?_, by norm_num⟩
-    · rw [e, show (2 : ℝ) ^ (-48 : ℤ) = 1 / 2 ^ 48 by norm_num]
-      field_simp
-    · have : |((z - K * 45 * 2 ^ 48 : ℤ) : ℝ)| < 2 ^ 53 := by
-        rw [e, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2 ^ 48)]
-        linarith only [hd]
-      exact_mod_cast this
+  rw [huv, hvv]; exact hgd
 
 /-- A multiple of `2^-24` is one of `2^-53`. -/
 private theorem grid24 {r : ℝ} (h : (|r| < 1 / 2) ∨ ∃ z : ℤ, r = z / 2 ^ 24) :
@@ -321,6 +345,190 @@ theorem dgRed_num_fin {a : Binary32} (ha : F32.Fin32 a) (hw : ExecFloat.Binary.t
   obtain ⟨rf, rb, -, rg⟩ := dgR_spec ha hw h0 h39
   obtain ⟨K, -, -, yf, -⟩ := dgY_spec rf rb (grid24 rg)
   exact yf
+
+/-! ## With FMA
+
+`dgRF`, `dgYF`, `dgRedF`: the same reduction with the two roundings to an integer and the two
+exact differences each one FMA. -/
+
+/-- `-360.0` and `-45.0`. -/
+def wM360 : Nat := 0xc076800000000000
+def wM45 : Nat := 0xc046800000000000
+
+/-- `dgR` with FMA. -/
+def dgRF (a : Binary32) : Binary64 :=
+  let n := ExecFloat.Binary.fma (extF a) (ExecFloat.Binary.ofNatBits wI360 : Binary64)
+    (ExecFloat.Binary.ofNatBits wC) - ExecFloat.Binary.ofNatBits wC
+  let r := ExecFloat.Binary.fma n (ExecFloat.Binary.ofNatBits wM360 : Binary64) (extF a)
+  if (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits a)).toNat < (0x4e800000#32).toNat then extF a else r
+
+/-- `dgY` with FMA. -/
+def dgYF (r : Binary64) : Binary64 × Binary64 :=
+  let kf := ExecFloat.Binary.fma r (ExecFloat.Binary.ofNatBits wKD : Binary64)
+    (ExecFloat.Binary.ofNatBits wC)
+  (ExecFloat.Binary.fma (kf - ExecFloat.Binary.ofNatBits wC)
+    (ExecFloat.Binary.ofNatBits wM45 : Binary64) (r * ExecFloat.Binary.ofNatBits w32), kf)
+
+/-- `dgRed` with FMA. -/
+def dgRedF (a : Binary32) : Binary64 × Binary64 :=
+  ((dgYF (dgRF a)).1 / ExecFloat.Binary.ofNatBits w45, (dgYF (dgRF a)).2)
+
+private theorem consts_neg :
+    (Fin64 (ExecFloat.Binary.ofNatBits wM360 : Binary64) ∧
+      val (ExecFloat.Binary.ofNatBits wM360 : Binary64) = ((-360 : ℚ) : ℝ)) ∧
+    (Fin64 (ExecFloat.Binary.ofNatBits wM45 : Binary64) ∧
+      val (ExecFloat.Binary.ofNatBits wM45 : Binary64) = ((-45 : ℚ) : ℝ)) :=
+  ⟨of_decodes (by decide +kernel), of_decodes (by decide +kernel)⟩
+
+/-- `dgR_spec` with FMA. -/
+private theorem dgRF_spec {a : Binary32} (ha : F32.Fin32 a)
+    (hw : ExecFloat.Binary.toNatBits a < 2 ^ 31) (h0 : 0 ≤ F32.val a) (h39 : F32.val a < 2 ^ 39) :
+    Fin64 (dgRF a) ∧ |val (dgRF a)| ≤ 2 ^ 30 ∧ (∃ n : ℤ, val (dgRF a) = F32.val a - 360 * n) ∧
+      ((|val (dgRF a)| < 1 / 2) ∨ ∃ z : ℤ, val (dgRF a) = z / 2 ^ 24) := by
+  obtain ⟨⟨hif, hiv⟩, -, -, -, -⟩ := consts
+  obtain ⟨⟨h3f, h3v⟩, -⟩ := consts_neg
+  obtain ⟨-, -, -, ⟨hCf, hCv⟩⟩ := crRed_consts
+  push_cast at hiv h3v hCv
+  obtain ⟨hadf, hadv⟩ := ext_spec ha
+  set A := F32.val a with hA
+  have hgA := F32.onGrid_val ha
+  obtain ⟨c1, c2, c3⟩ := F32.word_cmp32 ha (c := 0x4e800000) (by norm_num)
+  have h30 : F32.wordAbs32 0x4e800000 = 2 ^ 30 := by unfold F32.wordAbs32; norm_num
+  rw [Nat.mod_eq_of_lt hw, abs_of_nonneg h0, h30] at c1 c2 c3
+  have hcond : (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits a)).toNat < (0x4e800000#32).toNat ↔
+      ExecFloat.Binary.toNatBits a < 0x4e800000 := by
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; rfl
+  unfold dgRF
+  by_cases hs : ExecFloat.Binary.toNatBits a < 0x4e800000
+  · rw [ite_eq_left (hcond.2 hs), hadv]
+    refine ⟨hadf, by rw [abs_of_nonneg h0]; exact (c1 hs).le, ⟨0, by simp⟩, ?_⟩
+    by_cases hh : A < 1 / 2
+    · left; rw [abs_of_nonneg h0]; exact hh
+    · right
+      obtain ⟨z, hz⟩ := F32.exists_int_of_le hgA (-1) (by
+        rw [abs_of_nonneg h0]; norm_num; linarith only [hh])
+      exact ⟨z, by rw [hA, hz]; norm_num; ring⟩
+  · rw [ite_eq_right (fun h => hs (hcond.1 h))]
+    have hA30 : 2 ^ 30 ≤ A := by
+      rcases Nat.lt_or_ge 0x4e800000 (ExecFloat.Binary.toNatBits a) with h | h
+      · exact (c3 h).le
+      · exact (c2 (by omega)).ge
+    obtain ⟨z, hz⟩ : ∃ z : ℤ, A = z := by
+      obtain ⟨z, hz⟩ := F32.exists_int_of_le hgA 23 (by
+        rw [abs_of_nonneg h0]; norm_num; linarith only [hA30])
+      exact ⟨z, by rw [hA, hz]; norm_num⟩
+    set I : Binary64 := ExecFloat.Binary.ofNatBits wI360
+    set C : Binary64 := ExecFloat.Binary.ofNatBits wC
+    set D : Binary64 := ExecFloat.Binary.ofNatBits wM360
+    have hp : |A * (6405119470038039 / 2305843009213693952) + 6755399441055744| ≤ 2 ^ 64 := by
+      rw [abs_of_nonneg (by positivity)]; linarith only [h39]
+    have hkff : Fin64 (ExecFloat.Binary.fma (extF a) I C) := fma_fin hadf hif hCf (by
+      rw [hadv, hiv, hCv]; exact fin_le (by linarith only [hp]))
+    have hkfv : val (ExecFloat.Binary.fma (extF a) I C) = Model.roundAt fmt
+        (A * (6405119470038039 / 2305843009213693952) + 6755399441055744) := by
+      rw [fma_val hkff, hadv, hiv, hCv]
+    have hzb : |A * (6405119470038039 / 2305843009213693952)| ≤ 2 ^ 31 := by
+      rw [abs_of_nonneg (by positivity)]; linarith only [h39]
+    obtain ⟨n, hn1, hn2, -, hnf, hnv⟩ := shift_core hkff hkfv hzb (by norm_num)
+    have hn1' := abs_le.1 hn1
+    have hr : |A - n * 360| ≤ 181 := by
+      rw [abs_le]
+      constructor <;> linarith only [hn1'.1, hn1'.2, h39, h0]
+    set N := ExecFloat.Binary.fma (extF a) I C - C
+    have e : val N * val D + val (extF a) = A - n * 360 := by
+      rw [hnv, h3v, hadv]; ring
+    have hrf : Fin64 (ExecFloat.Binary.fma N D (extF a)) := fma_fin hnf h3f hadf (by
+      rw [e]; exact fin_le (by linarith only [hr]))
+    have hrv : val (ExecFloat.Binary.fma N D (extF a)) = A - n * 360 := by
+      rw [fma_exact hrf, e]
+      rw [e, hz]
+      have := int_grid (z := z - n * 360) (by
+        push_cast; rw [← hz]; linarith only [hr])
+      push_cast at this; exact this
+    refine ⟨hrf, by rw [hrv]; linarith only [hr], ⟨n, by rw [hrv]; ring⟩, .inr ⟨(z - n * 360) * 2 ^ 24, ?_⟩⟩
+    rw [hrv, hz, eq_div_iff (by norm_num)]; push_cast; ring
+
+/-- `dgY_spec` with FMA. -/
+private theorem dgYF_spec {r : Binary64} (hr : Fin64 r) (hb : |val r| ≤ 2 ^ 30)
+    (hg : (|val r| < 1 / 2) ∨ ∃ z : ℤ, val r = z / 2 ^ 53) :
+    ∃ K : ℤ, |32 * val r / 45 - K| ≤ 1 / 2 + 1 / 2 ^ 20 ∧
+      (pfIdx (dgYF r).2).toNat % 256 = (K % 256).toNat ∧ Fin64 (dgYF r).1 ∧
+      val (dgYF r).1 = 32 * val r - 45 * K := by
+  obtain ⟨-, -, ⟨hkf, hkv⟩, ⟨h32f, h32v⟩, -⟩ := consts
+  obtain ⟨-, ⟨h45f, h45v⟩⟩ := consts_neg
+  obtain ⟨-, -, -, ⟨hCf, hCv⟩⟩ := crRed_consts
+  push_cast at hkv h32v h45v hCv
+  set R := val r with hR
+  have hb' := abs_le.1 hb
+  set Q : Binary64 := ExecFloat.Binary.ofNatBits wKD
+  set C : Binary64 := ExecFloat.Binary.ofNatBits wC
+  have hpb : |R * (6405119470038039 / 9007199254740992)| ≤ 2 ^ 30 := by
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 6405119470038039 / 9007199254740992)]
+    linarith only [hb, abs_nonneg R]
+  have hpb' := abs_le.1 hpb
+  have hkff : Fin64 (ExecFloat.Binary.fma r Q C) := fma_fin hr hkf hCf (by
+    rw [hkv, hCv]; refine fin_le ?_
+    rw [abs_le]; constructor <;> linarith only [hpb'.1, hpb'.2])
+  have hkfv : val (ExecFloat.Binary.fma r Q C) = Model.roundAt fmt
+      (R * (6405119470038039 / 9007199254740992) + 6755399441055744) := by
+    rw [fma_val hkff, hkv, hCv]
+  obtain ⟨K, k1, k2, k3, kf, kv⟩ := shift_core hkff hkfv hpb (by norm_num)
+  have k1' := abs_le.1 k1
+  have hT : |32 * R / 45 - K| ≤ 1 / 2 + 1 / 2 ^ 20 := by
+    rw [abs_le]
+    constructor <;> linarith only [k1'.1, k1'.2, hb'.1, hb'.2]
+  refine ⟨K, hT, k3, ?_⟩
+  set F : Binary64 := ExecFloat.Binary.ofNatBits w32
+  set G : Binary64 := ExecFloat.Binary.ofNatBits wM45
+  set k := ExecFloat.Binary.fma r Q C - C with hk
+  have huf : Fin64 (r * F) := mul_fin hr h32f (by
+    rw [h32v]; refine fin_le ?_
+    rw [abs_le]; constructor <;> linarith only [hb'.1, hb'.2])
+  have hug : OnGrid (R * 32) := by
+    obtain ⟨n, e, hne, hn, he⟩ := onGrid_val hr
+    refine ⟨n, e + 5, ?_, hn, by omega⟩
+    rw [hR, hne, zpow_add₀ (by norm_num)]; norm_num; ring
+  have huv : val (r * F) = R * 32 := by rw [mul_exact huf (by rw [h32v]; exact hug), h32v]
+  obtain ⟨hd, hgd⟩ := num_grid hr hT hg
+  have e : val k * val G + val (r * F) = R * 32 - K * 45 := by rw [kv, h45v, huv]; ring
+  have hdf : Fin64 (ExecFloat.Binary.fma k G (r * F)) := fma_fin kf h45f huf (by
+    rw [e]; exact fin_le (by linarith only [hd]))
+  refine ⟨hdf, ?_⟩
+  change val (ExecFloat.Binary.fma k G (r * F)) = _
+  rw [fma_exact hdf, e]
+  · ring
+  rw [e]; exact hgd
+
+/-- **The reduction with FMA** (`dgRed_spec`). -/
+theorem dgRedF_spec {a : Binary32} (ha : F32.Fin32 a) (hw : ExecFloat.Binary.toNatBits a < 2 ^ 31)
+    (h0 : 0 ≤ F32.val a) (h39 : F32.val a < 2 ^ 39) :
+    ∃ K : ℤ, (pfIdx (dgRedF a).2).toNat % 256 = (K % 256).toNat ∧ Fin64 (dgRedF a).1 ∧
+      |val (dgRedF a).1 - (128 * (F32.val a / 180) - K)| ≤
+        u * |128 * (F32.val a / 180) - K| + 1 / 2 ^ 200 ∧
+      |128 * (F32.val a / 180) - K| ≤ 1 / 2 + 1 / 2 ^ 20 ∧
+      (128 * (F32.val a / 180) = K → val (dgRedF a).1 = 0) := by
+  obtain ⟨rf, rb, ⟨n, rn⟩, rg⟩ := dgRF_spec ha hw h0 h39
+  obtain ⟨K, k1, k2, yf, yv⟩ := dgYF_spec rf rb (grid24 rg)
+  obtain ⟨-, -, -, -, ⟨h45f, h45v⟩⟩ := consts
+  push_cast at h45v
+  have e : 32 * val (dgRF a) / 45 - K = 128 * (F32.val a / 180) - ((K + 256 * n : ℤ) : ℝ) := by
+    rw [rn]; push_cast; ring
+  have ye : val (dgYF (dgRF a)).1 / 45 = 128 * (F32.val a / 180) - ((K + 256 * n : ℤ) : ℝ) := by
+    rw [yv, ← e]; ring
+  rw [e] at k1
+  have tf : Fin64 (dgRedF a).1 := div_fin yf h45f (by rw [h45v]; norm_num) (by
+    rw [h45v, ye]; exact fin_le (by linarith only [k1]))
+  have tv : val (dgRedF a).1 = Model.roundAt fmt (128 * (F32.val a / 180) - ((K + 256 * n : ℤ) : ℝ)) := by
+    change val ((dgYF (dgRF a)).1 / _) = _
+    rw [div_val h45f tf, h45v, ye]
+  refine ⟨K + 256 * n, ?_, tf, ?_, k1, ?_⟩
+  · change (pfIdx (dgYF (dgRF a)).2).toNat % 256 = _
+    rw [k2]; congr 1; omega
+  · rw [tv]
+    exact (roundAt_err _).trans (by linarith only [η_le])
+  · intro h
+    rw [tv, h, sub_self]
+    simp
 
 /-! ## Lower bounds at binary32 points -/
 

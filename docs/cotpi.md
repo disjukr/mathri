@@ -53,6 +53,8 @@ rounding is within `2^-26` relatively everywhere (`kV_err` in
 [`Mathri/Special/Cotpi/F32/Ker.lean`](../Mathri/Special/Cotpi/F32/Ker.lean)), and at `±1/2` it is a zero of the sign
 of `t`.
 
+Outside round-to-nearest `mathri_cotpif_p0` runs `mathri_cotpif_p0_any` (`Mathri/Special/Cotpi/F32/Any.lean`, its value in `AnyVal.lean`), without a change of the mode: within an ulp off the poles and the zeros in every mode, the same special values, no axiom (`Mathri.Special.Cotpi.F32.Any.anyFn_spec`).
+
 ## The binary64 program
 
 `mathri_cotpi_p0` (`Mathri/Special/Cotpi/F64/Fn.lean`) is within an ulp off the poles and the zeros, with no axiom

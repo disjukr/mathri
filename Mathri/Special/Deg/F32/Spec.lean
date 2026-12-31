@@ -313,14 +313,28 @@ theorem dgPos_grid {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × �
 
 /-! ## The whole function -/
 
-theorem dgF_nan (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) {x : Binary32}
-    (hx : ¬ F32.Fin32 x) : ExecFloat.Binary.isNaN (dgF W fn ex x) = true := by
+/-- What the whole function needs of the value `V` of the positive path: its accuracy off the
+special points, and the exact values at the multiples of 45 degrees. -/
+structure DgVal (V : Binary32 → Binary64) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32))
+    (p : Option ℤ) : Prop where
+  acc : ∀ ⦃a : Binary32⦄, F32.Fin32 a → ExecFloat.Binary.toNatBits a < 2 ^ 31 → 0 < F32.val a →
+    F32.val a < 2 ^ 39 → ¬ difSpecial fn (F32.val a) →
+    Acc32 p (crCosExF ex (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits a)) (rndF (V a)))
+      (pifR fn (F32.val a / 180))
+  grid : ∀ ⦃a : Binary32⦄, F32.Fin32 a → ExecFloat.Binary.toNatBits a < 2 ^ 31 → 0 ≤ F32.val a →
+    F32.val a < 2 ^ 39 → ∀ ⦃m : ℤ⦄, F32.val a = 45 * m → ∀ ⦃w : ℕ⦄,
+      (fn, (32 * m % 256).toNat, w) ∈ pfExact →
+      ExecFloat.Binary.toNatBits
+        (crCosExF ex (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits a)) (rndF (V a))) = w
+
+theorem dgF_nan (V : Binary32 → Binary64) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32))
+    {x : Binary32} (hx : ¬ F32.Fin32 x) : ExecFloat.Binary.isNaN (dgFG V fn ex x) = true := by
   have hw : ExecFloat.Binary.toNatBits x < 2 ^ 32 := (ExecFloat.Binary.toModel x).toNatBits_lt_two_pow
   have hinf : (0x7f800000#32).toNat = 255 * 2 ^ 23 := rfl
   have hfw : ExecFloat.Binary.toNatBits x / 2 ^ 23 % 256 = 255 := by
     by_contra h; exact hx ((F32.fin_iff_word x).2 h)
   have hlt : ¬ ExecFloat.Binary.toNatBits x % 2 ^ 31 < 255 * 2 ^ 23 := by omega
-  unfold dgF
+  unfold dgFG
   rw [word_abs_toNat _ hw, hinf]; simp only [hlt, ite_false]
   decide
 
@@ -350,19 +364,25 @@ theorem dgB_spec {x : Binary32} (hx : F32.Fin32 x) : Wrapped x (dgB x) := by
   rw [hav] at h6 h7 h8
   exact ⟨h1, h2, h4, h5, h6, h7, fun h => (h8 h).1, fun h => (h8 h).2, by rw [ax_eq]; exact h3⟩
 
-theorem dgF_fin (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) {x : Binary32}
-    (hx : F32.Fin32 x) :
-    dgF W fn ex x = pfSign fn (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))
-      (dgPos W fn ex (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (dgB x))) (dgB x)) := by
+theorem dgFG_fin (V : Binary32 → Binary64) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32))
+    {x : Binary32} (hx : F32.Fin32 x) :
+    dgFG V fn ex x = pfSign fn (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))
+      (crCosExF ex (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (dgB x))) (rndF (V (dgB x)))) := by
   have hw : ExecFloat.Binary.toNatBits x < 2 ^ 32 := (ExecFloat.Binary.toModel x).toNatBits_lt_two_pow
   have hinf : (0x7f800000#32).toNat = 255 * 2 ^ 23 := rfl
   have hfw := (F32.fin_iff_word x).1 hx
   have hfinlt : ExecFloat.Binary.toNatBits x % 2 ^ 31 < 255 * 2 ^ 23 := by omega
   rw [← (dgB_spec hx).key]
-  unfold dgF
+  unfold dgFG
   rw [word_abs_toNat _ hw, hinf]
   simp only [hfinlt, ite_true]
   rfl
+
+theorem dgF_fin (W : CRWords) (fn : PiFn) (ex : List (BitVec 32 × BitVec 32)) {x : Binary32}
+    (hx : F32.Fin32 x) :
+    dgF W fn ex x = pfSign fn (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits x))
+      (dgPos W fn ex (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits (dgB x))) (dgB x)) :=
+  dgFG_fin _ fn ex hx
 
 /-- The value of the function at `x` from that at the wrapped `|x|`. -/
 theorem pifR_wrap {fn : PiFn} {x b : Binary32} (h : Wrapped x b) :
@@ -389,26 +409,27 @@ theorem pifR_sign {fn : PiFn} (X : ℝ) :
   · rw [abs_of_nonneg (not_lt.1 hX), ite_eq_right (fun h => hX h.2)]
 
 /-- **The accuracy off the special points.** -/
-theorem dgF_acc {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    (h : DgOK P W fn hard p) {x : Binary32} (hx : F32.Fin32 x) (hns : ¬ difSpecial fn (F32.val x)) :
-    Acc32 p (dgF W fn (pfEx hard) x) (pifR fn (F32.val x / 180)) := by
+theorem dgF_acc {V : Binary32 → Binary64} {fn : PiFn} {ex : List (BitVec 32 × BitVec 32)}
+    {p : Option ℤ} (h : DgVal V fn ex p) {x : Binary32} (hx : F32.Fin32 x)
+    (hns : ¬ difSpecial fn (F32.val x)) :
+    Acc32 p (dgFG V fn ex x) (pifR fn (F32.val x / 180)) := by
   have hb := dgB_spec hx
-  rw [dgF_fin W fn _ hx]
+  rw [dgFG_fin V fn _ hx]
   set b := dgB x
   have hnsb := special_wrap hb hns
   -- the positive path
-  have hacc : Acc32 p (dgPos W fn (pfEx hard) (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits b)) b)
+  have hacc : Acc32 p (crCosExF ex (BitVec.ofNat 32 (ExecFloat.Binary.toNatBits b)) (rndF (V b)))
       (pifR fn (|F32.val x| / 180)) := by
     rw [pifR_wrap hb]
     rcases hb.nonneg.lt_or_eq with hpos | hz
-    · exact dgPos_acc h hb.fin hb.word hpos hb.lt hnsb
+    · exact h.acc hb.fin hb.word hpos hb.lt hnsb
     · cases fn with
       | sin => exact absurd ⟨0, by rw [← hz]; simp⟩ hnsb
       | tan => exact absurd ⟨0, by rw [← hz]; simp⟩ hnsb
       | cos =>
-        have hw := dgPos_grid h hb.fin hb.word hb.nonneg hb.lt (m := 0) (by rw [← hz]; simp)
+        have hw := h.grid hb.fin hb.word hb.nonneg hb.lt (m := 0) (by rw [← hz]; simp)
           (w := 0x3f800000) (by simp [pfExact])
-        rw [← ExecFloat.Binary.ofNatBits_toNatBits (dgPos W .cos (pfEx hard) _ b), hw]
+        rw [← ExecFloat.Binary.ofNatBits_toNatBits (crCosExF ex _ (rndF (V b))), hw]
         exact acc_one p (by change Real.cos _ = 1; rw [← hz, zero_div, mul_zero, Real.cos_zero])
   rw [pifR_sign]
   by_cases hc : fn = .cos
@@ -428,16 +449,16 @@ theorem dgF_acc {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ)}
       exact acc_neg hacc
 
 /-- The word at `|x| = 45m`. -/
-theorem dgF_grid {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    (h : DgOK P W fn hard p) {x : Binary32} (hx : F32.Fin32 x) {m : ℤ} (hm : |F32.val x| = 45 * m)
+theorem dgF_grid {V : Binary32 → Binary64} {fn : PiFn} {ex : List (BitVec 32 × BitVec 32)}
+    {p : Option ℤ} (h : DgVal V fn ex p) {x : Binary32} (hx : F32.Fin32 x) {m : ℤ} (hm : |F32.val x| = 45 * m)
     {w : Nat} (hmem : (fn, (32 * m % 256).toNat, w) ∈ pfExact) :
-    ExecFloat.Binary.toNatBits (dgF W fn (pfEx hard) x) =
+    ExecFloat.Binary.toNatBits (dgFG V fn ex x) =
       if fn = .cos then w else w ^^^ (ExecFloat.Binary.toNatBits x / 2 ^ 31 * 2 ^ 31) := by
   have hb := dgB_spec hx
-  rw [dgF_fin W fn _ hx]
+  rw [dgFG_fin V fn _ hx]
   set b := dgB x
   obtain ⟨q, hq⟩ := hb.per
-  have hw := dgPos_grid h hb.fin hb.word hb.nonneg hb.lt (m := m - 8 * q)
+  have hw := h.grid hb.fin hb.word hb.nonneg hb.lt (m := m - 8 * q)
     (by push_cast; linarith only [hq, hm]) (w := w)
     (by rw [show 32 * (m - 8 * q) % 256 = 32 * m % 256 by omega]; exact hmem)
   by_cases hc : fn = .cos
@@ -460,18 +481,18 @@ theorem abs_90 {X : ℝ} {n : ℤ} (hn : X = 180 * n + 90) :
   · have : (n : ℝ) ≤ -1 := by exact_mod_cast (show n ≤ -1 by omega)
     rw [abs_of_neg (by linarith only [this])]; push_cast; ring
 
-theorem dgF_sin_zero {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    (h : DgOK P W .sin hard p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ} (hn : F32.val x = 180 * n) :
-    ExecFloat.Binary.toNatBits (dgF W .sin (pfEx hard) x) = zeroOf32 x := by
+theorem dgF_sin_zero {V : Binary32 → Binary64} {ex : List (BitVec 32 × BitVec 32)} {p : Option ℤ}
+    (h : DgVal V .sin ex p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ} (hn : F32.val x = 180 * n) :
+    ExecFloat.Binary.toNatBits (dgFG V .sin ex x) = zeroOf32 x := by
   have hi : (32 * (4 * (n.natAbs : ℤ)) % 256).toNat = 128 * (n.natAbs % 2) := by omega
   rw [dgF_grid h hx (abs_180 hn) (w := 0) (by
     rw [hi]; rcases Nat.mod_two_eq_zero_or_one n.natAbs with e | e <;> rw [e] <;> simp [pfExact])]
   simp [zeroOf32]
 
-theorem dgF_cos_zero {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    (h : DgOK P W .cos hard p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ}
+theorem dgF_cos_zero {V : Binary32 → Binary64} {ex : List (BitVec 32 × BitVec 32)} {p : Option ℤ}
+    (h : DgVal V .cos ex p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ}
     (hn : F32.val x = 180 * n + 90) :
-    ExecFloat.Binary.toNatBits (dgF W .cos (pfEx hard) x) = 0 := by
+    ExecFloat.Binary.toNatBits (dgFG V .cos ex x) = 0 := by
   have hi : (32 * (4 * (if 0 ≤ n then n else -n - 1) + 2) % 256).toNat =
       64 + 128 * ((if 0 ≤ n then n else -n - 1) % 2).toNat := by split_ifs <;> omega
   rw [dgF_grid h hx (abs_90 hn) (w := 0) (by
@@ -480,9 +501,9 @@ theorem dgF_cos_zero {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : O
       simp [pfExact])]
   simp
 
-theorem dgF_tan_zero {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    (h : DgOK P W .tan hard p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ} (hn : F32.val x = 180 * n) :
-    ExecFloat.Binary.toNatBits (dgF W .tan (pfEx hard) x) =
+theorem dgF_tan_zero {V : Binary32 → Binary64} {ex : List (BitVec 32 × BitVec 32)} {p : Option ℤ}
+    (h : DgVal V .tan ex p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ} (hn : F32.val x = 180 * n) :
+    ExecFloat.Binary.toNatBits (dgFG V .tan ex x) =
       (ExecFloat.Binary.toNatBits x / 2 ^ 31 + n.natAbs) % 2 * 2 ^ 31 := by
   have hs01 : ExecFloat.Binary.toNatBits x / 2 ^ 31 < 2 := by have := F32.bits32_lt x; omega
   have hi : (32 * (4 * (n.natAbs : ℤ)) % 256).toNat = 128 * (n.natAbs % 2) := by omega
@@ -492,10 +513,10 @@ theorem dgF_tan_zero {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : O
   rw [xor_sign _ _ (Nat.mod_lt _ (by norm_num)) hs01]
   omega
 
-theorem dgF_tan_pole {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    (h : DgOK P W .tan hard p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ}
+theorem dgF_tan_pole {V : Binary32 → Binary64} {ex : List (BitVec 32 × BitVec 32)} {p : Option ℤ}
+    (h : DgVal V .tan ex p) {x : Binary32} (hx : F32.Fin32 x) {n : ℤ}
     (hn : F32.val x = 180 * n + 90) :
-    ExecFloat.Binary.toNatBits (dgF W .tan (pfEx hard) x) = 0x7f800000 + n.natAbs % 2 * 2 ^ 31 := by
+    ExecFloat.Binary.toNatBits (dgFG V .tan ex x) = 0x7f800000 + n.natAbs % 2 * 2 ^ 31 := by
   have ha := abs_90 hn
   set k : ℤ := if 0 ≤ n then n else -n - 1 with hk
   have hi : (32 * (4 * k + 2) % 256).toNat = 64 + 128 * (k % 2).toNat := by omega
@@ -515,15 +536,12 @@ theorem dgF_tan_pole {P : CRTab} {W : CRWords} {hard : List (ℕ × ℕ)} {p : O
     rw [xor_inf _ 1 hk2 (by norm_num)]
     omega
 
-/-- **The promise of the binary32 `sind`, `cosd`, `tand`** (`DegSpec32`). -/
-theorem dgFn_spec {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ)} {p : Option ℤ}
-    {H : ExHash} (h : DgOK P W fn hard p) (name : String) :
-    DegSpec32 fn (dgFn W fn (pfEx hard) name H).run p := by
-  have hrun : ∀ x, (dgFn W fn (pfEx hard) name H).run x = dgF W fn (pfEx hard) x :=
-    dgFn_run W fn _ name H
-  have hnan : ∀ x : Binary32, ¬ F32.Fin32 x →
-      ExecFloat.Binary.isNaN ((dgFn W fn (pfEx hard) name H).run x) = true := fun x hx => by
-    rw [hrun]; exact dgF_nan W fn _ hx
+/-- **The promise** of a program computing `dgFG V`. -/
+theorem dgFG_spec {V : Binary32 → Binary64} {fn : PiFn} {ex : List (BitVec 32 × BitVec 32)}
+    {p : Option ℤ} (h : DgVal V fn ex p) {g : Binary32 → Binary32}
+    (hrun : ∀ x, g x = dgFG V fn ex x) : DegSpec32 fn g p := by
+  have hnan : ∀ x : Binary32, ¬ F32.Fin32 x → ExecFloat.Binary.isNaN (g x) = true := fun x hx => by
+    rw [hrun]; exact dgF_nan V fn _ hx
   cases fn with
   | sin =>
     refine ⟨fun x hx hn => ?_, fun x hx n hn => ?_, hnan⟩
@@ -538,5 +556,18 @@ theorem dgFn_spec {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ
     · rw [hrun]; exact dgF_acc h hx (fun ⟨m, hm⟩ => hn m hm)
     · rw [hrun]; exact dgF_tan_zero h hx hn
     · rw [hrun]; exact dgF_tan_pole h hx hn
+
+/-- What `dgFG_spec` needs, for the FMA-free value. -/
+theorem dgVal_ok {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ)} {p : Option ℤ}
+    (h : DgOK P W fn hard p) :
+    DgVal (fun a => pfVal W fn (dgRed a).1 (pfIdx (dgRed a).2)) fn (pfEx hard) p :=
+  ⟨fun _ ha hw h0 h39 hns => dgPos_acc h ha hw h0 h39 hns,
+    fun _ ha hw h0 h39 _ hm _ hmem => dgPos_grid h ha hw h0 h39 hm hmem⟩
+
+/-- **The promise of the binary32 `sind`, `cosd`, `tand`** (`DegSpec32`). -/
+theorem dgFn_spec {P : CRTab} {W : CRWords} {fn : PiFn} {hard : List (ℕ × ℕ)} {p : Option ℤ}
+    {H : ExHash} (h : DgOK P W fn hard p) (name : String) :
+    DegSpec32 fn (dgFn W fn (pfEx hard) name H).run p :=
+  dgFG_spec (dgVal_ok h) (dgFn_run W fn _ name H)
 
 end Mathri.Special.Deg

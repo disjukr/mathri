@@ -25,34 +25,61 @@ open FloatLib.Floats.Formats.BinaryInterchange
 def w1 : Nat := 0x3ff0000000000000
 
 /-- The quotient of the kind `k` as a double-double. -/
-def ndPair (k : Kind) (kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64) (i : BitVec 32)
+def ndPair (k : Kind) (tq : Binary64 → Binary64 → Binary64 → Binary64 → Binary64 × Binary64)
+    (kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64) (i : BitVec 32)
     (rh rl : Binary64) : Binary64 × Binary64 :=
   match k with
-  | .cot => nfTanQ (kp (i + 64#32) rh rl).1 (kp (i + 64#32) rh rl).2 (kp i rh rl).1 (kp i rh rl).2
-  | .csc => nfTanQ (ExecFloat.Binary.ofNatBits w1) (ExecFloat.Binary.ofNatBits 0)
+  | .cot => tq (kp (i + 64#32) rh rl).1 (kp (i + 64#32) rh rl).2 (kp i rh rl).1 (kp i rh rl).2
+  | .csc => tq (ExecFloat.Binary.ofNatBits w1) (ExecFloat.Binary.ofNatBits 0)
       (kp i rh rl).1 (kp i rh rl).2
-  | .sec => nfTanQ (ExecFloat.Binary.ofNatBits w1) (ExecFloat.Binary.ofNatBits 0)
+  | .sec => tq (ExecFloat.Binary.ofNatBits w1) (ExecFloat.Binary.ofNatBits 0)
       (kp (i + 64#32) rh rl).1 (kp (i + 64#32) rh rl).2
 
 /-- The faithful kernel: `RN(q + ql)`. -/
-def ndKer (k : Kind) (kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64) (i : BitVec 32)
+def ndKer (k : Kind) (tq : Binary64 → Binary64 → Binary64 → Binary64 → Binary64 × Binary64)
+    (kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64) (i : BitVec 32)
     (rh rl : Binary64) : Binary64 :=
-  (ndPair k kp i rh rl).1 + (ndPair k kp i rh rl).2
+  (ndPair k tq kp i rh rl).1 + (ndPair k tq kp i rh rl).2
+
+/-- **A pair kernel's promise** on a reduction within `2^-69·|r| + e`. -/
+def PairOK (e : ℝ) (kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64) : Prop :=
+  ∀ {i : BitVec 32} {K : ℤ} {rh rl : Binary64} {X r : ℝ}, (i.toNat : ℤ) % 256 = K % 256 →
+    Fin64 rh → Fin64 rl → |val rh| ≤ 1 / 80 → |val rl| ≤ 1 / 2 ^ 51 * |val rh| + 1 / 2 ^ 76 →
+    (val rh = 0 ∨ 1 / 2 ^ 200 ≤ |val rh|) →
+    Real.sin X = Real.sin (K * Real.pi / 128 + r) → |r| ≤ Real.pi / 256 * (1 + 1 / 2 ^ 10) →
+    |val rh + val rl - r| ≤ 1 / 2 ^ 69 * |r| + e → 1 / 2 ^ 61 ≤ |Real.sin X| →
+    Fin64 (kp i rh rl).1 ∧ Fin64 (kp i rh rl).2 ∧
+      |val (kp i rh rl).1 + val (kp i rh rl).2 - Real.sin X| ≤ 41 / 2 ^ 64 * |Real.sin X| ∧
+      |val (kp i rh rl).2| ≤ 1 / 2 ^ 10 * |Real.sin X|
+
+/-- **A quotient's promise**: two double-doubles to within `2^-56`. -/
+def QuotOK (tq : Binary64 → Binary64 → Binary64 → Binary64 → Binary64 × Binary64) : Prop :=
+  ∀ {sh sl ch cl : Binary64} {S C : ℝ}, Fin64 sh → Fin64 sl → Fin64 ch → Fin64 cl →
+    1 / 2 ^ 61 ≤ |S| → |S| ≤ 1 → 1 / 2 ^ 61 ≤ |C| → |C| ≤ 1 →
+    |val sh + val sl - S| ≤ 41 / 2 ^ 64 * |S| → |val sl| ≤ 1 / 2 ^ 10 * |S| →
+    |val ch + val cl - C| ≤ 41 / 2 ^ 64 * |C| → |val cl| ≤ 1 / 2 ^ 10 * |C| →
+    Fin64 (tq sh sl ch cl).1 ∧ Fin64 (tq sh sl ch cl).2 ∧
+      |val (tq sh sl ch cl).1 + val (tq sh sl ch cl).2 - S / C| ≤ 1 / 2 ^ 56 * |S / C|
+
+theorem nfQuotOK : QuotOK nfTanQ := fun a b c d h1 h2 h3 h4 h5 h6 h7 h8 =>
+  tqn_spec a b c d h1 h2 h3 h4 h5 h6 h7 h8
 
 /-- **The kernel's promise**, as `Mathri.Tan.TanNfKerOK`: on the reduction of `nfPH_spec` and
-`nfCW_oks`, and where `|sin x|` and `|cos x|` are at least `2^-61`, within one ulp. -/
-def NdKerOK (F : ℝ → ℝ) (ker : BitVec 32 → Binary64 → Binary64 → Binary64) : Prop :=
+`nfCW_oks` (`e = 2^-126`) or of `d1PH_spec` and `d1CW_spec` (`e = 2^-128`), and where `|sin x|` and
+`|cos x|` are at least `2^-61`, within one ulp. -/
+def NdKerOK (e : ℝ) (F : ℝ → ℝ) (ker : BitVec 32 → Binary64 → Binary64 → Binary64) : Prop :=
   ∀ {i : BitVec 32} {K : ℤ} {rh rl : Binary64} {x : ℝ}, (i.toNat : ℤ) % 256 = K % 256 →
     Fin64 rh → Fin64 rl → |val rh| ≤ 1 / 80 → |val rl| ≤ 1 / 2 ^ 51 * |val rh| + 1 / 2 ^ 76 →
     (val rh = 0 ∨ 1 / 2 ^ 200 ≤ |val rh|) → |x - K * Real.pi / 128| ≤ Real.pi / 256 * (1 + 1 / 2 ^ 10) →
-    |val rh + val rl - (x - K * Real.pi / 128)| ≤ 1 / 2 ^ 69 * |x - K * Real.pi / 128| + 1 / 2 ^ 126 →
+    |val rh + val rl - (x - K * Real.pi / 128)| ≤ 1 / 2 ^ 69 * |x - K * Real.pi / 128| + e →
     1 / 2 ^ 61 ≤ |Real.sin x| → 1 / 2 ^ 61 ≤ |Real.cos x| →
     Fin64 (ker i rh rl) ∧ |val (ker i rh rl) - F x| ≤ ulp (F x)
 
 set_option maxRecDepth 10000 in
 /-- **The faithful kernel is within one ulp.** -/
-theorem ndKer_ok (k : Kind) {kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64}
-    (hk : NfKerPOK kp) : NdKerOK k.F (ndKer k kp) := by
+theorem ndKer_ok (k : Kind) {e : ℝ} {tq : Binary64 → Binary64 → Binary64 → Binary64 → Binary64 × Binary64}
+    (hq0 : QuotOK tq) {kp : BitVec 32 → Binary64 → Binary64 → Binary64 × Binary64} (hk : PairOK e kp) :
+    NdKerOK e k.F (ndKer k tq kp) := by
   intro i K rh rl x hi frh frl hh hl hrh0 hr hred hS hC
   obtain ⟨fs1, fs2, es, ls⟩ := hk (X := x) (r := x - K * Real.pi / 128) hi frh frl hh hl hrh0
     (by congr 1; ring) hr hred hS
@@ -71,16 +98,16 @@ theorem ndKer_ok (k : Kind) {kp : BitVec 32 → Binary64 → Binary64 → Binary
   have l1 : |val (ExecFloat.Binary.ofNatBits 0 : Binary64)| ≤ 1 / 2 ^ 10 * |(1 : ℝ)| := by
     rw [v0, abs_zero]; positivity
   have h1 : (1 : ℝ) / 2 ^ 61 ≤ |(1 : ℝ)| := by rw [abs_one]; norm_num
-  have hq : Fin64 (ndPair k kp i rh rl).1 ∧ Fin64 (ndPair k kp i rh rl).2 ∧
-      |val (ndPair k kp i rh rl).1 + val (ndPair k kp i rh rl).2 - k.F x| ≤
+  have hq : Fin64 (ndPair k tq kp i rh rl).1 ∧ Fin64 (ndPair k tq kp i rh rl).2 ∧
+      |val (ndPair k tq kp i rh rl).1 + val (ndPair k tq kp i rh rl).2 - k.F x| ≤
         1 / 2 ^ 56 * |k.F x| := by
     cases k
-    · exact tqn_spec fc1 fc2 fs1 fs2 hC hc1 hS hs1 ec lc es ls
-    · exact tqn_spec f1 f0 fs1 fs2 h1 abs_one.le hS hs1 e1 l1 es ls
-    · exact tqn_spec f1 f0 fc1 fc2 h1 abs_one.le hC hc1 e1 l1 ec lc
+    · exact hq0 fc1 fc2 fs1 fs2 hC hc1 hS hs1 ec lc es ls
+    · exact hq0 f1 f0 fs1 fs2 h1 abs_one.le hS hs1 e1 l1 es ls
+    · exact hq0 f1 f0 fc1 fc2 h1 abs_one.le hC hc1 e1 l1 ec lc
   obtain ⟨g1, g2, e⟩ := hq
-  set q := (ndPair k kp i rh rl).1
-  set ql := (ndPair k kp i rh rl).2
+  set q := (ndPair k tq kp i rh rl).1
+  set ql := (ndPair k tq kp i rh rl).2
   have hT : |k.F x| ≤ 2 ^ 61 := by
     have hN : |k.N x| ≤ 1 := by
       cases k
@@ -149,7 +176,7 @@ def ndKerIR (k : Kind) (ws : List (BitVec 64)) {Γ : List Ty} :
 
 set_option maxRecDepth 100000 in
 theorem ndKerIR_eval (k : Kind) (ws : List (BitVec 64)) :
-    D1KerIR (ndKerIR k ws) (ndKer k (nfCRKP ws)) := by
+    D1KerIR (ndKerIR k ws) (ndKer k nfTanQ (nfCRKP ws)) := by
   intro Γ i rh rl ρ
   cases k <;>
     (simp only [ndKerIR, quotIR, Exp.evalP, Env.get, Env.pushT, ndKer, ndPair, nfTanQ, hi, hiWord]

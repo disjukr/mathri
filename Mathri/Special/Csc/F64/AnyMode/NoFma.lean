@@ -401,16 +401,19 @@ set_option compiler.extract_closed false in
 /-- The program of `mathri_csc_p0` outside round-to-nearest. -/
 def anyFn : Fn1D := ccFn T.ws "mathri_csc_p0_any"
 
-/-- The entry for `Mathri.Registry.altModes64`. -/
-def p0 : AltMode64 where
+/-- The entry behind the program `c` of `mathri_csc_p0`. -/
+def p0Of (c : Mathri.Special.Cot.CertifiedPole Mathri.Special.Csc.cscR)
+    (hc : c.p = 0) (thm : String) : AltMode64 where
   F := Csc.csc
   onRun g := fun | .cr => False | .p n => Cot.PoleSpec64 Csc.cscR g n
   promise_iff _ a := by cases a <;> exact Iff.rfl
-  impl := Csc.ofCsc Csc.F64.P0.Gen.certified
+  impl := Csc.ofCsc c
   alt := anyFn
   bound := wEvery64
   anyMode m hm := by
-    have hf := Csc.F64.P0.Gen.certified.sound
+    change Cot.PoleSpec64 Csc.cscR (c.fn.runAlt64 anyFn wEvery64 m) c.p
+    rw [hc]
+    have hf : Cot.PoleSpec64 Csc.cscR c.fn.run 0 := hc ▸ c.sound
     have run : ∀ x : Binary64, m ≠ .nearest → ∀ g : Fn1D,
         g.runAlt64 anyFn wEvery64 m x = ccF T.ws m x := by
       intro x hn g
@@ -450,6 +453,12 @@ def p0 : AltMode64 where
       by_cases hn : m = .nearest
       · rw [other x hn]; exact hf.2.2.2 x hx
       · rw [run x hn]; exact nf x hx
-  theorem_ := "Mathri.Special.Csc.F64.AnyMode.p0"
+  theorem_ := thm
+
+/-- The entry for `Mathri.Registry.altModes64`: behind the program with FMA. -/
+def p0 : AltMode64 := p0Of Csc.F64.P0.Gen.certified rfl "Mathri.Special.Csc.F64.AnyMode.p0"
+
+/-- The entry for `Mathri.Registry.altModes64NoFma`: behind the program without. -/
+def p0NoFma : AltMode64 := p0Of Csc.F64.P0.Gen.noFma rfl "Mathri.Special.Csc.F64.AnyMode.p0NoFma"
 
 end Mathri.Special.Csc.F64.AnyMode

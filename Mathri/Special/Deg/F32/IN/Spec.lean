@@ -1021,17 +1021,17 @@ theorem dgInFn_spec {P : CRTab} {W : CRWords} {fn : PiFn} {ex : List (BitVec 32 
   | sin =>
     refine ⟨fun x hx hn => hen x hx (fun ⟨m, hm⟩ => hn m hm), fun x hx n hn => ?_, hnan⟩
     obtain ⟨e1, e2⟩ := hsp x hx ⟨n, hn⟩
-    rw [e1, e2]; have := dgF_sin_zero h.ok hx hn; exact ⟨this, this⟩
+    rw [e1, e2]; have := dgF_sin_zero (dgVal_ok h.ok) hx hn; exact ⟨this, this⟩
   | cos =>
     refine ⟨fun x hx hn => hen x hx (fun ⟨m, hm⟩ => hn m hm), fun x hx n hn => ?_, hnan⟩
     obtain ⟨e1, e2⟩ := hsp x hx ⟨n, hn⟩
-    rw [e1, e2]; have := dgF_cos_zero h.ok hx hn; exact ⟨this, this⟩
+    rw [e1, e2]; have := dgF_cos_zero (dgVal_ok h.ok) hx hn; exact ⟨this, this⟩
   | tan =>
     refine ⟨fun x hx hn => hen x hx (fun ⟨m, hm⟩ => hn m hm), fun x hx n hn => ?_,
       fun x hx n hn => ?_, hnan⟩
     · obtain ⟨e1, e2⟩ := hsp x hx ⟨2 * n, by rw [hn]; push_cast; ring⟩
-      rw [e1, e2]; have := dgF_tan_zero h.ok hx hn; exact ⟨this, this⟩
+      rw [e1, e2]; have := dgF_tan_zero (dgVal_ok h.ok) hx hn; exact ⟨this, this⟩
     · obtain ⟨e1, e2⟩ := hsp x hx ⟨2 * n + 1, by rw [hn]; push_cast; ring⟩
-      rw [e1, e2]; have := dgF_tan_pole h.ok hx hn; exact ⟨this, this⟩
+      rw [e1, e2]; have := dgF_tan_pole (dgVal_ok h.ok) hx hn; exact ⟨this, this⟩
 
 end Mathri.Special.Deg

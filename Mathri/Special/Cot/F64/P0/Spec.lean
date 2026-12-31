@@ -1,6 +1,6 @@
 /-
-The faithful binary64 `cot`, `csc` and `sec` keep their promises (`ndFn_pole`, `ndFn_sec`), with no
-axiom: from `2^-27` on the kernel is within one ulp after either reduction (`ndKer_ok`); below, `1/x`
+The faithful binary64 `cot`, `csc` and `sec` keep their promises (`fn64_pole`, `fn64F_pole` with FMA;
+`fn64_sec`, `fn64F_sec`), with no axiom: from `2^-27` on the kernel is within one ulp after either reduction (`ndKer_ok`); below, `1/x`
 is within `2^-54` relatively of `cot x` and `csc x`, half an ulp, so `RN(1/x)` is within one, and `1`
 is within `2^-54` of `sec x`; for `|x| ≤ 2^-1024` the values of `cot` and `csc` lie beyond the largest
 finite binary64.
@@ -8,6 +8,7 @@ finite binary64.
 module
 
 public import Mathri.Special.Cot.F64.P0.Fn
+public import Mathri.Special.Cot.F64.P0.Fma
 public import Mathri.Special.Cot.Spec
 public import Mathri.Special.Sec.Spec
 public import Mathri.Sin.F64.TableData
@@ -161,7 +162,6 @@ private theorem ax_nat (x : Binary64) : (BitVec.ofNat 64 (ExecFloat.Binary.toNat
 
 private theorem c1 : (0x7ff0000000000000#64).toNat = 2047 * 2 ^ 52 := rfl
 private theorem c2 : (0x3e40000000000000#64).toNat = 996 * 2 ^ 52 := rfl
-private theorem c3 : (0x4050000000000000#64).toNat = 1029 * 2 ^ 52 := rfl
 private theorem c4 : (0x8000000000000000#64).toNat = 2 ^ 63 := rfl
 
 private theorem sign_nat (k : Kind) (x : Binary64) :
@@ -183,16 +183,61 @@ private theorem sin_low {x : Binary64} (hx : Fin64 x) (hlo : 1 / 2 ^ 27 ≤ |val
     rw [abs_sub_comm] at h4
     linarith only [hs, h3, h4, hlo, show (1 : ℝ) / 2 ^ 61 ≤ 1 / 2 ^ 27 - (1 / 2 ^ 26) ^ 3 / 6 by norm_num]
 
+/-- **The reductions of a build**: from `2^-27` to the threshold `2^(T-1023)` the Cody–Waite one of
+`x`, from there on the Payne–Hanek one of `|x|`, both within `2^-69·|r| + e`. -/
+structure Red (T : ℕ) (cw : Binary64 → Binary64 × Binary64 × Binary64)
+    (ph : Binary64 → BitVec 32 × Binary64 × Binary64) (e : ℝ) : Prop where
+  cody : ∀ {x : Binary64}, Fin64 x → 1 / 2 ^ 27 ≤ |val x| → |val x| < 2 ^ ((T : ℤ) - 1023) →
+    ∃ K : ℤ, (((BitVec.ofNat 64 (ExecFloat.Binary.toNatBits (cw x).1)).setWidth 32).toNat : ℤ) % 256 =
+        K % 256 ∧ Fin64 (cw x).2.1 ∧ Fin64 (cw x).2.2 ∧
+      |val x - K * Real.pi / 128| ≤ Real.pi / 256 * (1 + 1 / 2 ^ 10) ∧ |val (cw x).2.1| ≤ 1 / 80 ∧
+      |val (cw x).2.2| ≤ 1 / 2 ^ 51 * |val (cw x).2.1| + 1 / 2 ^ 76 ∧
+      (val (cw x).2.1 = 0 ∨ 1 / 2 ^ 200 ≤ |val (cw x).2.1|) ∧
+      |val (cw x).2.1 + val (cw x).2.2 - (val x - K * Real.pi / 128)| ≤
+        1 / 2 ^ 69 * |val x - K * Real.pi / 128| + e
+  payne : ∀ {x : Binary64}, Fin64 x → 2 ^ ((T : ℤ) - 1023) ≤ |val x| →
+    ∃ K : ℤ, ((ph x).1.toNat : ℤ) % 256 = K % 256 ∧ Fin64 (ph x).2.1 ∧ Fin64 (ph x).2.2 ∧
+      |(|val x|) - K * Real.pi / 128| ≤ Real.pi / 256 * (1 + 1 / 2 ^ 10) ∧ |val (ph x).2.1| ≤ 1 / 80 ∧
+      |val (ph x).2.2| ≤ 1 / 2 ^ 51 * |val (ph x).2.1| + 1 / 2 ^ 76 ∧
+      (val (ph x).2.1 = 0 ∨ 1 / 2 ^ 200 ≤ |val (ph x).2.1|) ∧
+      |val (ph x).2.1 + val (ph x).2.2 - (|val x| - K * Real.pi / 128)| ≤
+        1 / 2 ^ 69 * |(|val x|) - K * Real.pi / 128| + e
+
+/-- Those without FMA. -/
+theorem redN : Red 1029 nfCWF nfPHR (1 / 2 ^ 126) := by
+  have e7 : (2 : ℝ) ^ (((1029 : ℕ) : ℤ) - 1023) = 64 := by norm_num
+  refine ⟨fun hx hlo hhi => ?_, fun hx hlo => ?_⟩
+  · rw [e7] at hhi
+    obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred⟩ := nfCW_oks hx hlo hhi
+    exact ⟨K, cw_idx hidx, frh, frl, hr, hh, hl, hrh0, hred⟩
+  · rw [e7] at hlo
+    exact nfPH_spec hx (le_trans (by norm_num) hlo)
+
+/-- Those with FMA. -/
+theorem redF : Red 1053 d1CWF d1PHR (1 / 2 ^ 128) := by
+  have e30 : (2 : ℝ) ^ (((1053 : ℕ) : ℤ) - 1023) = 2 ^ 30 := by norm_num
+  have weak : ∀ {a b c : ℝ}, a ≤ c * |b| + 1 / 2 ^ 128 → c ≤ 1 / 2 ^ 69 →
+      a ≤ 1 / 2 ^ 69 * |b| + 1 / 2 ^ 128 := fun h hc =>
+    h.trans (add_le_add (mul_le_mul_of_nonneg_right hc (abs_nonneg _)) le_rfl)
+  refine ⟨fun hx hlo hhi => ?_, fun hx hlo => ?_⟩
+  · rw [e30] at hhi
+    obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred, -⟩ := d1CW_spec hx hlo hhi
+    exact ⟨K, cw_idx hidx, frh, frl, hr, hh, hl, hrh0, weak hred (by norm_num)⟩
+  · rw [e30] at hlo
+    obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred⟩ := d1PH_spec hx hlo
+    exact ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, weak hred (by norm_num)⟩
+
 set_option maxRecDepth 10000 in
 /-- **From `2^-27` on** the model is finite and within one ulp. -/
-private theorem ndG_main (k : Kind) {ker : BitVec 32 → Binary64 → Binary64 → Binary64}
-    (hk : NdKerOK k.F ker) {x : Binary64} (hx : Fin64 x)
+private theorem ndG_main (k : Kind) {T : ℕ} {thr : BitVec 64} {cw : Binary64 → Binary64 × Binary64 × Binary64}
+    {ph : Binary64 → BitVec 32 × Binary64 × Binary64} {e : ℝ} (hthr : thr.toNat = T * 2 ^ 52)
+    (hT : 1 ≤ T ∧ T < 2047) (red : Red T cw ph e) {ker : BitVec 32 → Binary64 → Binary64 → Binary64}
+    (hk : NdKerOK e k.F ker) {x : Binary64} (hx : Fin64 x)
     (ht : ¬ ExecFloat.Binary.toNatBits x % 2 ^ 63 < 996 * 2 ^ 52) :
-    Fin64 (ndG k nfCWF ker x) ∧ |val (ndG k nfCWF ker x) - k.F (val x)| ≤ ulp (k.F (val x)) := by
+    Fin64 (ndG k thr cw ph ker x) ∧ |val (ndG k thr cw ph ker x) - k.F (val x)| ≤ ulp (k.F (val x)) := by
   have hfw := (fin_iff_word64 x).1 hx
   have hw := toNatBits_lt64 x
   have e27 : (2 : ℝ) ^ ((996 : ℕ) - 1023 : ℤ) = 1 / 2 ^ 27 := by norm_num
-  have e7 : (2 : ℝ) ^ ((1029 : ℕ) - 1023 : ℤ) = 64 := by norm_num
   have hf1 : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 2047 * 2 ^ 52 := by omega
   have hlo := (le_abs_of_word hx (T := 996) (by norm_num) (by omega)).1
   rw [e27] at hlo
@@ -200,21 +245,18 @@ private theorem ndG_main (k : Kind) {ker : BitVec 32 → Binary64 → Binary64 �
   have hC := d1_cos_lower (onGrid_val hx) (abs_val_lt_1024 hx)
   unfold ndG
   dsimp only
-  rw [ax_nat, c1, c2, c3, c4]
+  rw [ax_nat, c1, c2, hthr, c4]
   simp only [hf1, ht, ↓reduceIte]
-  by_cases hc : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 1029 * 2 ^ 52
+  by_cases hc : ExecFloat.Binary.toNatBits x % 2 ^ 63 < T * 2 ^ 52
   · -- Cody–Waite
     simp only [hc, ↓reduceIte]
-    have hhi := abs_lt_of_word hx (T := 1029) (by norm_num) (by omega)
-    rw [e7] at hhi
-    obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred⟩ := nfCW_oks hx hlo hhi
-    exact hk (cw_idx hidx) frh frl hh hl hrh0 hr hred hS hC
+    have hhi := abs_lt_of_word hx (T := T) (by omega) (by omega)
+    obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred⟩ := red.cody hx hlo hhi
+    exact hk hidx frh frl hh hl hrh0 hr hred hS hC
   -- Payne–Hanek
   simp only [hc, ↓reduceIte]
-  obtain ⟨hlo7, hpos, hneg⟩ := le_abs_of_word hx (T := 1029) (by norm_num) (by omega)
-  rw [e7] at hlo7
-  obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred⟩ :=
-    nfPH_spec hx (le_trans (by norm_num) hlo7)
+  obtain ⟨hlo7, hpos, hneg⟩ := le_abs_of_word hx (T := T) hT.1 (by omega)
+  obtain ⟨K, hidx, frh, frl, hr, hh, hl, hrh0, hred⟩ := red.payne hx hlo7
   have hS' : 1 / 2 ^ 61 ≤ |Real.sin (|val x|)| := (Kind.abs_D_abs .cot (val x)).symm ▸ hS
   have hC' : 1 / 2 ^ 61 ≤ |Real.cos (|val x|)| := by rwa [Real.cos_abs]
   obtain ⟨hf, he⟩ := hk hidx frh frl hh hl hrh0 (x := |val x|) hr hred hS' hC'
@@ -228,16 +270,17 @@ private theorem ndG_main (k : Kind) {ker : BitVec 32 → Binary64 → Binary64 �
     · rw [ite_eq_right (fun h => hs ((sign_nat k x).1 h ho))]
       rw [ite_eq_left ho, ulp_neg] at he
       refine ⟨neg_fin hf, ?_⟩
-      rw [val_neg hf, show -val (ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2) - k.F (val x) =
-        -(val (ker (nfPHR x).1 (nfPHR x).2.1 (nfPHR x).2.2) - -k.F (val x)) by ring, abs_neg]
+      rw [val_neg hf, show -val (ker (ph x).1 (ph x).2.1 (ph x).2.2) - k.F (val x) =
+        -(val (ker (ph x).1 (ph x).2.1 (ph x).2.2) - -k.F (val x)) by ring, abs_neg]
       exact he
     · rw [ite_eq_left ((sign_nat k x).2 fun h => absurd h ho)]
       rw [ite_eq_right ho] at he
       exact ⟨hf, he⟩
 
-private theorem ndG_nan (k : Kind) (cw : Binary64 → Binary64 × Binary64 × Binary64)
+private theorem ndG_nan (k : Kind) (thr : BitVec 64) (cw : Binary64 → Binary64 × Binary64 × Binary64)
+    (ph : Binary64 → BitVec 32 × Binary64 × Binary64)
     (ker : BitVec 32 → Binary64 → Binary64 → Binary64) {x : Binary64} (hx : ¬ Fin64 x) :
-    ExecFloat.Binary.isNaN (ndG k cw ker x) = true := by
+    ExecFloat.Binary.isNaN (ndG k thr cw ph ker x) = true := by
   have hfw : ExecFloat.Binary.toNatBits x / 2 ^ 52 % 2048 = 2047 := by
     by_contra h; exact hx ((fin_iff_word64 x).2 h)
   have hf1 : ¬ ExecFloat.Binary.toNatBits x % 2 ^ 63 < 2047 * 2 ^ 52 := by
@@ -250,10 +293,11 @@ private theorem ndG_nan (k : Kind) (cw : Binary64 → Binary64 × Binary64 × Bi
 
 set_option maxRecDepth 10000 in
 /-- **Below `2^-27`**, `cot` and `csc`. -/
-private theorem ndG_tiny {k : Kind} (ho : k.odd = true)
+private theorem ndG_tiny {k : Kind} (ho : k.odd = true) {thr : BitVec 64}
+    {cw : Binary64 → Binary64 × Binary64 × Binary64} {ph : Binary64 → BitVec 32 × Binary64 × Binary64}
     {ker : BitVec 32 → Binary64 → Binary64 → Binary64} {x : Binary64} (hx : Fin64 x)
     (h0 : val x ≠ 0) (ht : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 996 * 2 ^ 52) :
-    Close64 (ndG k nfCWF ker x) (k.F (val x)) 0 := by
+    Close64 (ndG k thr cw ph ker x) (k.F (val x)) 0 := by
   have e27 : (2 : ℝ) ^ ((996 : ℕ) - 1023 : ℤ) = 1 / 2 ^ 27 := by norm_num
   have hw := toNatBits_lt64 x
   have hhi := abs_lt_of_word hx (T := 996) (by norm_num) (by omega)
@@ -371,29 +415,18 @@ private theorem w0 : ExecFloat.Binary.toNatBits (ExecFloat.Binary.ofNatBits 0 : 
 private theorem wn0 : ExecFloat.Binary.toNatBits
     (ExecFloat.Binary.ofNatBits 0x8000000000000000 : Binary64) = 0x8000000000000000 := by decide
 
-/-! ## The programs -/
+/-! ## The models of a build -/
 
-open Mathri.Sin.F64.TableData in
-/-- The program of the kind `k`, on the table of the binary64 `sin` family; its kernel is printed once,
-as the C function `tname`. -/
-def fn64 (k : Kind) (tname name : String) : Fn1D :=
-  ndFn k (nfCWIR (kerCall tname (ndKerIR k T.ws))) (kerCall tname (ndKerIR k T.ws)) name
-
-open Mathri.Sin.F64.TableData in
-private theorem fn64_run (k : Kind) (tname name : String) :
-    (fn64 k tname name).run = ndG k nfCWF (ndKer k (nfCRKP T.ws)) := by
-  have hki : D1KerIR (kerCall tname (ndKerIR k T.ws)) (ndKer k (nfCRKP T.ws)) :=
-    kerCall_eval _ (ndKerIR_eval k _)
-  exact funext (ndFn_run k (nfCWIR_eval hki) hki name)
-
-/-- **`cot` and `csc` within one ulp.** -/
-theorem fn64_pole {k : Kind} (ho : k.odd = true) (tname name : String) :
-    PoleSpec64 k.F (fn64 k tname name).run 0 := by
-  rw [fn64_run]
-  refine ⟨fun x hx h0 => ?_, ?_, ?_, fun x hx => ndG_nan k _ _ hx⟩
+/-- **`cot` and `csc` within one ulp**, for any reductions and kernel of a build. -/
+private theorem pole_of {k : Kind} (ho : k.odd = true) {T : ℕ} {thr : BitVec 64}
+    {cw : Binary64 → Binary64 × Binary64 × Binary64} {ph : Binary64 → BitVec 32 × Binary64 × Binary64}
+    {e : ℝ} (hthr : thr.toNat = T * 2 ^ 52) (hT : 1 ≤ T ∧ T < 2047) (red : Red T cw ph e)
+    {ker : BitVec 32 → Binary64 → Binary64 → Binary64} (hk : NdKerOK e k.F ker) :
+    PoleSpec64 k.F (ndG k thr cw ph ker) 0 := by
+  refine ⟨fun x hx h0 => ?_, ?_, ?_, fun x hx => ndG_nan k _ _ _ _ hx⟩
   · by_cases ht : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 996 * 2 ^ 52
     · exact ndG_tiny ho hx h0 ht
-    · obtain ⟨f, e⟩ := ndG_main k (ndKer_ok k (nfCRKP_ok Mathri.Sin.F64.TableData.T_ok d1TabCR_ok)) hx ht
+    · obtain ⟨f, e⟩ := ndG_main k hthr hT red hk hx ht
       exact Or.inl ⟨f, by rw [zpow_zero, one_mul]; exact e⟩
   · unfold ndG tiny64 signWord
     simp only [ho, w0]
@@ -402,11 +435,13 @@ theorem fn64_pole {k : Kind} (ho : k.odd = true) (tname name : String) :
     simp only [ho, wn0]
     rfl
 
-/-- **`sec` within one ulp.** -/
-theorem fn64_sec (tname name : String) :
-    Mathri.Special.Sec.SecSpec64 (fn64 .sec tname name).run 0 := by
-  rw [fn64_run]
-  refine ⟨fun x hx => ?_, fun x hx => ndG_nan .sec _ _ hx⟩
+/-- **`sec` within one ulp**, for any reductions and kernel of a build. -/
+private theorem sec_of {T : ℕ} {thr : BitVec 64}
+    {cw : Binary64 → Binary64 × Binary64 × Binary64} {ph : Binary64 → BitVec 32 × Binary64 × Binary64}
+    {e : ℝ} (hthr : thr.toNat = T * 2 ^ 52) (hT : 1 ≤ T ∧ T < 2047) (red : Red T cw ph e)
+    {ker : BitVec 32 → Binary64 → Binary64 → Binary64} (hk : NdKerOK e Kind.sec.F ker) :
+    Mathri.Special.Sec.SecSpec64 (ndG .sec thr cw ph ker) 0 := by
+  refine ⟨fun x hx => ?_, fun x hx => ndG_nan .sec _ _ _ _ hx⟩
   rw [zpow_zero, one_mul]
   by_cases ht : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 996 * 2 ^ 52
   · have hhi := abs_lt_of_word hx (T := 996) (by norm_num) (by omega)
@@ -414,14 +449,73 @@ theorem fn64_sec (tname name : String) :
     have hf1 : ExecFloat.Binary.toNatBits x % 2 ^ 63 < 2047 * 2 ^ 52 := by omega
     obtain ⟨f1, v1⟩ := of_decodes (w := w1) (q := 1) (by decide +kernel)
     push_cast at v1
-    have e : ndG .sec nfCWF (ndKer .sec (nfCRKP Mathri.Sin.F64.TableData.T.ws)) x =
-        ExecFloat.Binary.ofNatBits w1 := by
+    have e : ndG .sec thr cw ph ker x = ExecFloat.Binary.ofNatBits w1 := by
       unfold ndG tiny64
       dsimp only
       rw [ax_nat, c1, c2]
       simp only [hf1, ht, ↓reduceIte, Kind.odd, Bool.false_eq_true]
     rw [e, v1]
     exact ⟨f1, sec_tiny hhi⟩
-  · exact ndG_main .sec (ndKer_ok .sec (nfCRKP_ok Mathri.Sin.F64.TableData.T_ok d1TabCR_ok)) hx ht
+  · exact ndG_main .sec hthr hT red hk hx ht
+
+/-! ## The programs -/
+
+open Mathri.Sin.F64.TableData in
+/-- The program of the kind `k` without FMA, on the table of the binary64 `sin` family; its kernel is
+printed once, as the C function `tname`. -/
+def fn64 (k : Kind) (tname name : String) : Fn1D :=
+  ndFn k 0x4050000000000000#64 (nfCWIR (kerCall tname (ndKerIR k T.ws)))
+    (nfPHIR (kerCall tname (ndKerIR k T.ws))) name
+
+open Mathri.Sin.F64.TableData in
+/-- The same with FMA. -/
+def fn64F (k : Kind) (tname name : String) : Fn1D :=
+  ndFn k 0x41d0000000000000#64 (d1CWIR (kerCall tname (fdKerIR k T.ws)))
+    (d1PHIR (kerCall tname (fdKerIR k T.ws))) name
+
+private theorem c3 : (0x4050000000000000#64).toNat = 1029 * 2 ^ 52 := rfl
+private theorem c3F : (0x41d0000000000000#64).toNat = 1053 * 2 ^ 52 := rfl
+
+open Mathri.Sin.F64.TableData in
+private theorem fn64_run (k : Kind) (tname name : String) :
+    (fn64 k tname name).run =
+      ndG k 0x4050000000000000#64 nfCWF nfPHR (ndKer k Mathri.Tan.nfTanQ (nfCRKP T.ws)) := by
+  have hki : D1KerIR (kerCall tname (ndKerIR k T.ws)) (ndKer k Mathri.Tan.nfTanQ (nfCRKP T.ws)) :=
+    kerCall_eval _ (ndKerIR_eval k _)
+  exact funext (ndFn_run k _ (nfCWIR_eval hki) (nfPhIR hki) name)
+
+open Mathri.Sin.F64.TableData in
+private theorem fn64F_run (k : Kind) (tname name : String) :
+    (fn64F k tname name).run = ndG k 0x41d0000000000000#64 d1CWF d1PHR (fdKer k T.ws) := by
+  have hki : D1KerIR (kerCall tname (fdKerIR k T.ws)) (fdKer k T.ws) :=
+    kerCall_eval _ (fdKerIR_eval k _)
+  exact funext (ndFn_run k _ (d1CWIR_eval hki) (fdPhIR hki) name)
+
+private theorem okN (k : Kind) : NdKerOK (1 / 2 ^ 126) k.F
+    (ndKer k Mathri.Tan.nfTanQ (nfCRKP Mathri.Sin.F64.TableData.T.ws)) :=
+  ndKer_ok k nfQuotOK (nfCRKP_ok Mathri.Sin.F64.TableData.T_ok d1TabCR_ok)
+
+private theorem okF (k : Kind) : NdKerOK (1 / 2 ^ 128) k.F (fdKer k Mathri.Sin.F64.TableData.T.ws) :=
+  ndKer_ok k quotF_spec sinKerF_pair
+
+/-- **`cot` and `csc` within one ulp**, without FMA. -/
+theorem fn64_pole {k : Kind} (ho : k.odd = true) (tname name : String) :
+    PoleSpec64 k.F (fn64 k tname name).run 0 := by
+  rw [fn64_run]; exact pole_of ho c3 (by norm_num) redN (okN k)
+
+/-- **`sec` within one ulp**, without FMA. -/
+theorem fn64_sec (tname name : String) :
+    Mathri.Special.Sec.SecSpec64 (fn64 .sec tname name).run 0 := by
+  rw [fn64_run]; exact sec_of c3 (by norm_num) redN (okN .sec)
+
+/-- **`cot` and `csc` within one ulp**, with FMA. -/
+theorem fn64F_pole {k : Kind} (ho : k.odd = true) (tname name : String) :
+    PoleSpec64 k.F (fn64F k tname name).run 0 := by
+  rw [fn64F_run]; exact pole_of ho c3F (by norm_num) redF (okF k)
+
+/-- **`sec` within one ulp**, with FMA. -/
+theorem fn64F_sec (tname name : String) :
+    Mathri.Special.Sec.SecSpec64 (fn64F .sec tname name).run 0 := by
+  rw [fn64F_run]; exact sec_of c3F (by norm_num) redF (okF .sec)
 
 end Mathri.Special.Cot
