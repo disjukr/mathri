@@ -2,17 +2,18 @@
 The binary32 `atan2` (`atan2f`, and `atan2pif` with other tables) by one division and a table of 401
 centres (docs/atan2f.md, "Rows"), in round-to-nearest. With `ay`, `ax` the words of `|y|`, `|x|`:
 
-    lo, hi = the smaller and the larger of ay, ax          2^-126 ≤ lo, hi finite, hi - lo ≤ 25·2^23,
-                                                           else the slow path
-    c, t = the row (lo - hi + 25·2^23)/2^19 of the table   c near lo/hi, t = κ·arctan c
+    lo, hi = the smaller and the larger of ay, ax          2^-126 ≤ lo, hi finite, else the slow path
+    c, t = the row (lo - hi + 25·2^23)/2^19 of the table   c near lo/hi, t = κ·arctan c; where this
+                                                           is negative, the row 0, c = t = 0
     C, g = the row of the signs of y, x and of |y| > |x|   the result is C + g·κ·arctan(a/b)
     h = fma(-c, b, a)/fma(c, a, b)                         arctan(a/b) = arctan c + arctan h
                                                            (without FMA, a - c·b and c·a + b)
     v = fma(g·h, p(h²), fma(g, t, C))                      p of degree 3
     rnd(v)                                                 or the slow path, if v is near a midpoint
+                                                           or below 2^-126
 
 The difference of the two words bounds `a/b` within a sixteenth of a binade or two, so the row needs
-no quotient. The slow path is another program, called (`Mathri.IR.Fn2.cold`).
+no quotient. In the row 0, `h` is the whole quotient, however small it is. The slow path is another program, called (`Mathri.IR.Fn2.cold`).
 -/
 module
 
@@ -64,7 +65,19 @@ def kerF (K : Tab) (a b c t C g : Binary64) (fm : Bool := true) : Binary64 :=
 def gate (v : Binary64) : Prop :=
   (192#64).toNat < ((bits64 v + 0x10000060#64) &&& 0x1fffffff#64).toNat
 
-instance (v : Binary64) : Decidable (gate v) := by unfold gate; infer_instance
+/-- `gate`, for a `v` of magnitude at least `2^-126`: the result of a smaller one has fewer bits. -/
+def gateN (v : Binary64) : Prop :=
+  (192#64).toNat < (if (bits64 v &&& 0x7fffffffffffffff#64).toNat < (0x3810000000000000#64).toNat then 0#64
+    else (bits64 v + 0x10000060#64) &&& 0x1fffffff#64).toNat
+
+instance (v : Binary64) : Decidable (gateN v) := by unfold gateN; infer_instance
+
+theorem gateN_spec {v : Binary64} (h : gateN v) :
+    0x3810000000000000 ≤ (bits64 v &&& 0x7fffffffffffffff#64).toNat ∧ gate v := by
+  unfold gateN at h
+  split at h
+  · exact absurd h (by decide)
+  · rename_i h1; exact ⟨not_lt.1 h1, h⟩
 
 /-- The row of the signs. -/
 def octW (uy ux : BitVec 32) (inv : Bool) : BitVec 32 :=
@@ -72,7 +85,11 @@ def octW (uy ux : BitVec 32) (inv : Bool) : BitVec 32 :=
 
 /-- Whether a word leaves the range of the fast path: the sign bit is set. -/
 def outW (lo hi : BitVec 32) : BitVec 32 :=
-  ((lo - 0x00800000#32) ||| (0x7f7fffff#32 - hi)) ||| (0x0c800000#32 - (hi - lo))
+  (lo - 0x00800000#32) ||| (0x7f7fffff#32 - hi)
+
+/-- The row of the quotient: that of the centre `0` below them all. -/
+def rowWw (lo hi : BitVec 32) : BitVec 32 :=
+  (if (lo + 0x0c800000#32).toNat < hi.toNat then 0#32 else (lo + 0x0c800000#32) - hi) >>> 19
 
 /-- The model of `ir`. -/
 def model (K : Tab) (slow : Binary32 → Binary32 → Binary32) (y x : Binary32) (fm : Bool := true) :
@@ -85,10 +102,10 @@ def model (K : Tab) (slow : Binary32 → Binary32 → Binary32) (y x : Binary32)
   let lo := if inv then ax else ay
   let hi := if inv then ay else ax
   if (outW lo hi).toNat < (0x80000000#32).toNat then
-    let i := ((lo + 0x0c800000#32) - hi) >>> 19
+    let i := rowWw lo hi
     let j := octW uy ux inv
     let v := kerF K (ofW lo) (ofW hi) (at2 K.T i 0) (at2 K.T i 1) (at2 K.O j 0) (at2 K.O j 1) fm
-    if gate v then rndF v else slow y x
+    if gateN v then rndF v else slow y x
   else slow y x
 
 /-! ## The program -/
@@ -132,23 +149,24 @@ def fastIR (K : Tab) (fm : Bool) {Γ : List Ty} (slow : Exp (.f64 :: .f64 :: .f6
   -- [v, g, C, t, c, b, a, j, i, hi, lo]
   (.let_ "v" (kerIR K fm)
   (.note (.rem "\nRounding test: the 29 bits of v below the binary32 result are farther than 96") <|
-   .note (.rem "ulps from the midpoint, else the slow path.") <|
+   .note (.rem "ulps from the midpoint, and the result is normal; else the slow path.") <|
   .ite (.expect (.ult (.word 192#64)
-      (.and (.iadd (.bits64 (v# 0)) (.word 0x10000060#64)) (.word 0x1fffffff#64))) true)
+      (.ite (.ult (.and (.bits64 (v# 0)) (.word 0x7fffffffffffffff#64)) (.word 0x3810000000000000#64))
+        (.word 0#64) (.and (.iadd (.bits64 (v# 0)) (.word 0x10000060#64)) (.word 0x1fffffff#64)))) true)
     (.rnd (v# 0)) slow)))))))
 
 /-- The program from `[hi, lo, inv]` on. -/
 def bodyIR (K : Tab) (fm : Bool) (slow : ∀ {Γ : List Ty}, Exp Γ .f32 → Exp Γ .f32 → Exp Γ .f32) :
     Exp [.u32, .u32, .bool, .u32, .u32, .u32, .u32, .f32, .f32] .f32 :=
-  .note (.rem "The fast path needs the smaller magnitude at least 2^-126, the larger finite,") <|
-  .note (.rem "and their words no more than 25 binades apart; the test is the sign bit of an") <|
-  .note (.rem "OR of differences.") <|
-  .ite (.expect (.ult (.or (.or (.isub (v# 1) (.word 0x00800000#32))
-        (.isub (.word 0x7f7fffff#32) (v# 0)))
-        (.isub (.word 0x0c800000#32) (.isub (v# 0) (v# 1)))) (.word 0x80000000#32)) true)
+  .note (.rem "The fast path needs the smaller magnitude at least 2^-126 and the larger finite;") <|
+  .note (.rem "the test is the sign bit of an OR of differences.") <|
+  .ite (.expect (.ult (.or (.isub (v# 1) (.word 0x00800000#32))
+        (.isub (.word 0x7f7fffff#32) (v# 0))) (.word 0x80000000#32)) true)
     -- [i, hi, lo, inv, ax, ay, ux, uy, x, y], [j, i, hi, lo, …]
-    (.note (.rem "i, j: twice the row of the two tables (two words a row).") <|
-    .let_ "i" (.shl (.shr (.isub (.iadd (v# 1) (.word 0x0c800000#32)) (v# 0)) 19) 1)
+    (.note (.rem "i, j: twice the row of the two tables (two words a row); the row 0, of c = 0, for") <|
+    .note (.rem "every quotient below 2^-25.") <|
+    .let_ "i" (.shl (.shr (.ite (.ult (.iadd (v# 1) (.word 0x0c800000#32)) (v# 0)) (.word 0#32)
+        (.isub (.iadd (v# 1) (.word 0x0c800000#32)) (v# 0))) 19) 1)
     (.let_ "j" (.shl (.or (.shl (.shr (v# 7) 31) 2) (.or (.shl (.shr (v# 6) 31) 1)
         (.ite (v# 3) (.word 1#32) (.word 0#32)))) 1)
     (fastIR K fm (slow (v# 17) (v# 16)))))
@@ -210,7 +228,7 @@ private theorem fastIR_eval {K : Tab} (fm : Bool) (hT : K.T.length = 2 ^ 10) (hO
         (.cons f (.cons g (.cons u (.cons v (.cons w (.cons z ρ))))))))))) = r) :
     (fastIR K fm slow).evalP (fun w => ExecFloat.Binary.ofNatBits w)
         (.cons (j <<< 1) (.cons (i <<< 1) (.cons h (.cons l ρ)))) =
-      if gate (kerF K (ofW l) (ofW h) (at2 K.T i 0) (at2 K.T i 1) (at2 K.O j 0) (at2 K.O j 1) fm) then
+      if gateN (kerF K (ofW l) (ofW h) (at2 K.T i 0) (at2 K.T i 1) (at2 K.O j 0) (at2 K.O j 1) fm) then
         rndF (kerF K (ofW l) (ofW h) (at2 K.T i 0) (at2 K.T i 1) (at2 K.O j 0) (at2 K.O j 1) fm)
       else r := by
   have t0 := table_eq hT (by norm_num) hi (k := 0) (by norm_num)
@@ -223,35 +241,39 @@ private theorem fastIR_eval {K : Tab} (fm : Bool) (hT : K.T.length = 2 ^ 10) (hO
   generalize at2 K.O j 0 = C at o0 ⊢
   generalize at2 K.O j 1 = g at o1 ⊢
   rw [t0, t1, o0, o1]
-  change (if decide (gate (kerF K (ofW l) (ofW h) c t C g fm)) = true then _ else _) = _
   simp only [decide_eq_true_eq]
   rfl
 
 /-- What the range test tells. -/
 theorem outW_spec {lo hi : BitVec 32} (h1 : hi.toNat < 2 ^ 31)
     (h : (outW lo hi).toNat < (0x80000000#32).toNat) :
-    0x00800000 ≤ lo.toNat ∧ hi.toNat < 0x7f800000 ∧ hi.toNat ≤ lo.toNat + 0x0c800000 := by
+    0x00800000 ≤ lo.toNat ∧ hi.toNat < 0x7f800000 := by
   unfold outW at h
   have key : ∀ a b : BitVec 32, (a ||| b).toNat < (0x80000000#32).toNat →
       a.toNat < 2 ^ 31 ∧ b.toNat < 2 ^ 31 := fun a b h => by
     rw [BitVec.toNat_or] at h
     exact ⟨lt_of_le_of_lt Nat.left_le_or h, lt_of_le_of_lt Nat.right_le_or h⟩
-  obtain ⟨h2, h3⟩ := key _ _ h
-  obtain ⟨h4, h5⟩ := key _ _ (show ((lo - 0x00800000#32) ||| (0x7f7fffff#32 - hi)).toNat < _ from h2)
-  clear h h2 key
-  refine ⟨?_, ?_, ?_⟩
-  · clear h3 h5; bv_omega
-  · clear h3 h4; bv_omega
-  · clear h4 h5; bv_omega
+  obtain ⟨h4, h5⟩ := key _ _ h
+  clear h key
+  constructor
+  · clear h5; bv_omega
+  · clear h4; bv_omega
+
+theorem rowWw_lt {lo hi : BitVec 32} (h0 : lo.toNat ≤ hi.toNat) (h1 : hi.toNat < 2 ^ 31) :
+    (rowWw lo hi).toNat < 2 ^ 9 := by
+  unfold rowWw
+  split
+  · decide
+  · bv_omega
 
 /-- The model from `lo`, `hi` on. -/
 def bodyF (K : Tab) (slow : Binary32 → Binary32 → Binary32) (y x : Binary32) (uy ux lo hi : BitVec 32)
     (inv : Bool) (fm : Bool := true) : Binary32 :=
   if (outW lo hi).toNat < (0x80000000#32).toNat then
-    let i := ((lo + 0x0c800000#32) - hi) >>> 19
+    let i := rowWw lo hi
     let j := octW uy ux inv
     let v := kerF K (ofW lo) (ofW hi) (at2 K.T i 0) (at2 K.T i 1) (at2 K.O j 0) (at2 K.O j 1) fm
-    if gate v then rndF v else slow y x
+    if gateN v then rndF v else slow y x
   else slow y x
 
 private theorem bodyIR_eval {K : Tab} (fm : Bool) (hT : K.T.length = 2 ^ 10) (hO : K.O.length = 2 ^ 4)
@@ -268,7 +290,7 @@ private theorem bodyIR_eval {K : Tab} (fm : Bool) (hT : K.T.length = 2 ^ 10) (hO
   have base : (bodyIR K fm slow).evalP (fun w => ExecFloat.Binary.ofNatBits w) (.cons hi (.cons lo ρ')) =
       if (outW lo hi).toNat < (0x80000000#32).toNat then
         (fastIR K fm (slow (v# 17) (v# 16))).evalP (fun w => ExecFloat.Binary.ofNatBits w)
-          (.cons (octW uy ux inv <<< 1) (.cons ((((lo + 0x0c800000#32) - hi) >>> 19) <<< 1)
+          (.cons (octW uy ux inv <<< 1) (.cons (rowWw lo hi <<< 1)
             (.cons hi (.cons lo ρ'))))
       else f y x := by
     simp only [bodyIR, Exp.evalP, Env.get, hs, decide_eq_true_eq, ρ']
@@ -277,10 +299,7 @@ private theorem bodyIR_eval {K : Tab} (fm : Bool) (hT : K.T.length = 2 ^ 10) (hO
   unfold bodyF
   by_cases h : (outW lo hi).toNat < (0x80000000#32).toNat
   · rw [ite_eq_left h, ite_eq_left h]
-    have hi' : (((lo + 0x0c800000#32) - hi) >>> 19).toNat < 2 ^ 9 := by
-      obtain ⟨h2, h3, h4⟩ := outW_spec h1 h
-      clear h base; bv_omega
-    exact fastIR_eval fm hT hO _ hi' (octW_lt uy ux inv) hi lo ρ'
+    exact fastIR_eval fm hT hO _ (rowWw_lt h0 h1) (octW_lt uy ux inv) hi lo ρ'
       (fun _ _ _ _ _ _ _ _ _ _ _ => by rw [hs]; rfl)
   · rw [ite_eq_right h, ite_eq_right h]
 

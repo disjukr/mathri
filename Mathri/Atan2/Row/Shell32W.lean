@@ -29,10 +29,6 @@ set_option exponentiation.threshold 2000
 def outWw (lo hi : BitVec 32) : BitVec 32 :=
   ((lo - 1#32) ||| (0x7f7fffff#32 - hi)) ||| (hi - 0x0e000000#32)
 
-/-- The row of the quotient: that of the centre `0` below them all. -/
-def rowWw (lo hi : BitVec 32) : BitVec 32 :=
-  (if (lo + 0x0c800000#32).toNat < hi.toNat then 0#32 else (lo + 0x0c800000#32) - hi) >>> 19
-
 private theorem outWw_spec {lo hi : BitVec 32} (h1 : hi.toNat < 2 ^ 31)
     (h : (outWw lo hi).toNat < (0x80000000#32).toNat) :
     1 ≤ lo.toNat ∧ hi.toNat ≤ 0x7f7fffff ∧ 0x0e000000 ≤ hi.toNat := by

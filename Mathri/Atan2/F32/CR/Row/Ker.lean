@@ -229,7 +229,7 @@ private theorem main_real {κ σ h H p P aH c : ℝ} (hκ : 1 / 4 ≤ κ) (hκ1 
 
 private theorem sum_real {κ σ t C C₀ A A₀ aH H F q z v e c : ℝ} (hσ : |σ| = 1) (he : e ≤ 1 / 2 ^ 1060)
     (hF : F = C₀ + σ * (κ * (A₀ + aH))) (hF1 : κ * A ≤ |F|) (hF2 : |C₀| ≤ 2 * |F|)
-    (hF0 : 1 / 2 ^ 40 ≤ |F|) (hκ0 : 0 ≤ κ) (hH : |H| ≤ 1.001 * A) (hA : A₀ ≤ 9 / 4 * A)
+    (hF0 : 1 / 2 ^ 300 ≤ |F|) (hκ0 : 0 ≤ κ) (hH : |H| ≤ 1.001 * A) (hA : A₀ ≤ 9 / 4 * A)
     (hc : c ≤ 2 * A₀)
     (ht0 : 0 ≤ t) (ht : |t - κ * A₀| ≤ t / 2 ^ 52) (hC : |C - C₀| ≤ 1 / 2 ^ 53 * |C₀|)
     (hy : |q - σ * (κ * aH)| ≤ 58 / 2 ^ 53 * (κ * |H|) + 1.11 / 2 ^ 53 * (κ * c) + 1 / 2 ^ 440)
@@ -250,7 +250,7 @@ private theorem sum_real {κ σ t C C₀ A A₀ aH H F q z v e c : ℝ} (hσ : |
   have b5 : |σ * t + C| ≤ 4.3 * |F| := by
     refine (abs_add_le _ _).trans ?_
     rw [abs_mul, hσ, one_mul, abs_of_nonneg ht0]; linarith only [b3, b4, hF3]
-  have tiny : (1 : ℝ) / 2 ^ 440 + 3 / 2 ^ 1060 ≤ 0.001 / 2 ^ 53 * (1 / 2 ^ 40) := by norm_num
+  have tiny : (1 : ℝ) / 2 ^ 440 + 3 / 2 ^ 1060 ≤ 0.001 / 2 ^ 53 * (1 / 2 ^ 300) := by norm_num
   have e1 : q + z - F = (q - σ * (κ * aH)) + (z - (σ * t + C)) + σ * (t - κ * A₀) + (C - C₀) := by
     rw [hF]; ring
   have b6 : |σ * (t - κ * A₀)| ≤ t / 2 ^ 52 := by rw [abs_mul, hσ, one_mul]; exact ht
@@ -278,7 +278,7 @@ theorem ker_spec (fm : Bool) {K : Tab} {κ : ℝ} (hK : PolyOK K κ) {a b c t C 
     (hc1 : val c ≤ 1) (hg : |val g| = 1) {H A A₀ C₀ F : ℝ}
     (eH : H = (val a - val c * val b) / (val c * val a + val b)) (hH : |H| ≤ 0.0387)
     (hF : F = C₀ + val g * (κ * (A₀ + arctan H))) (hF1 : κ * A ≤ |F|) (hF2 : |C₀| ≤ 2 * |F|)
-    (hF0 : 1 / 2 ^ 40 ≤ |F|) (hHA : |H| ≤ 1.001 * A) (hA : A₀ ≤ 9 / 4 * A) (ht0 : 0 ≤ val t)
+    (hF0 : 1 / 2 ^ 300 ≤ |F|) (hHA : |H| ≤ 1.001 * A) (hA : A₀ ≤ 9 / 4 * A) (ht0 : 0 ≤ val t)
     (ht1 : val t ≤ 1) (ht : |val t - κ * A₀| ≤ val t / 2 ^ 52) (hC4 : |val C| ≤ 4)
     (hC : |val C - C₀| ≤ 1 / 2 ^ 53 * |C₀|) (eA : A₀ = arctan (val c)) :
     Fin64 (kerF K a b c t C g fm) ∧ |val (kerF K a b c t C g fm) - F| ≤ 90 / 2 ^ 53 * |F| := by

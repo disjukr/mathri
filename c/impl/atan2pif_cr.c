@@ -220,11 +220,12 @@ MATHRI_IMPL float mathri_impl_atan2pif_cr(float x, float y) {
   // lo, hi: the smaller and the larger of the two magnitudes.
   const uint32_t lo = mathri_sel32_lt32(ax, ay, ax, ay);
   const uint32_t hi = mathri_sel32_lt32(ax, ay, ay, ax);
-  // The fast path needs the smaller magnitude at least 2^-126, the larger finite, and their
-  // words no more than 25 binades apart; the test is the sign bit of an OR of differences.
-  if (mathri_expect(((lo - 0x800000) | (0x7f7fffff - hi) | (0xc800000 - (hi - lo))) < 0x80000000, 1)) {
-    // i, j: twice the row of the two tables (two words a row).
-    const uint32_t i = ((lo + 0xc800000 - hi) >> 19) << 1;
+  // The fast path needs the smaller magnitude at least 2^-126 and the larger finite; the
+  // test is the sign bit of an OR of differences.
+  if (mathri_expect(((lo - 0x800000) | (0x7f7fffff - hi)) < 0x80000000, 1)) {
+    // i, j: twice the row of the two tables (two words a row); the row 0, of c = 0, for every
+    // quotient below 2^-25.
+    const uint32_t i = (mathri_sel32_lt32(lo + 0xc800000, hi, 0, lo + 0xc800000 - hi) >> 19) << 1;
     const uint32_t j = (((uy >> 31) << 2) | ((ux >> 31) << 1) | mathri_bit32(ax < ay)) << 1;
     // c, t: the row of the table by (a - b) of the words, c near a/b, t = arctan c (times
     // kappa); C, g: the row of the signs of y, x and of |y| > |x|.
@@ -242,8 +243,8 @@ MATHRI_IMPL float mathri_impl_atan2pif_cr(float x, float y) {
     const double v = mathri_fma(g * h, mathri_fma(s * s, mathri_fma(s, kd0, kd1), mathri_fma(s, kd2, kd3)), mathri_fma(g, t, C));
 
     // Rounding test: the 29 bits of v below the binary32 result are farther than 96 ulps from
-    // the midpoint, else the slow path.
-    if (mathri_expect(192 < ((mathri_bits64(v) + 0x10000060) & 0x1fffffff), 1)) {
+    // the midpoint, and the result is normal; else the slow path.
+    if (mathri_expect(192 < mathri_sel64_lt64(mathri_abits64(v), UINT64_C(0x3810000000000000), 0, (mathri_bits64(v) + 0x10000060) & 0x1fffffff), 1)) {
       return mathri_d2f(v);
     } else {
       return mathri_atan2pif_cr_slow(x, y);
@@ -366,11 +367,12 @@ MATHRI_IMPL float mathri_impl_atan2pif_cr(float x, float y) {
   // lo, hi: the smaller and the larger of the two magnitudes.
   const uint32_t lo = mathri_sel32_lt32(ax, ay, ax, ay);
   const uint32_t hi = mathri_sel32_lt32(ax, ay, ay, ax);
-  // The fast path needs the smaller magnitude at least 2^-126, the larger finite, and their
-  // words no more than 25 binades apart; the test is the sign bit of an OR of differences.
-  if (mathri_expect(((lo - 0x800000) | (0x7f7fffff - hi) | (0xc800000 - (hi - lo))) < 0x80000000, 1)) {
-    // i, j: twice the row of the two tables (two words a row).
-    const uint32_t i = ((lo + 0xc800000 - hi) >> 19) << 1;
+  // The fast path needs the smaller magnitude at least 2^-126 and the larger finite; the
+  // test is the sign bit of an OR of differences.
+  if (mathri_expect(((lo - 0x800000) | (0x7f7fffff - hi)) < 0x80000000, 1)) {
+    // i, j: twice the row of the two tables (two words a row); the row 0, of c = 0, for every
+    // quotient below 2^-25.
+    const uint32_t i = (mathri_sel32_lt32(lo + 0xc800000, hi, 0, lo + 0xc800000 - hi) >> 19) << 1;
     const uint32_t j = (((uy >> 31) << 2) | ((ux >> 31) << 1) | mathri_bit32(ax < ay)) << 1;
     // c, t: the row of the table by (a - b) of the words, c near a/b, t = arctan c (times
     // kappa); C, g: the row of the signs of y, x and of |y| > |x|.
@@ -388,8 +390,8 @@ MATHRI_IMPL float mathri_impl_atan2pif_cr(float x, float y) {
     const double v = g * h * (s * s * (s * kd0 + kd1) + (s * kd2 + kd3)) + (g * t + C);
 
     // Rounding test: the 29 bits of v below the binary32 result are farther than 96 ulps from
-    // the midpoint, else the slow path.
-    if (mathri_expect(192 < ((mathri_bits64(v) + 0x10000060) & 0x1fffffff), 1)) {
+    // the midpoint, and the result is normal; else the slow path.
+    if (mathri_expect(192 < mathri_sel64_lt64(mathri_abits64(v), UINT64_C(0x3810000000000000), 0, (mathri_bits64(v) + 0x10000060) & 0x1fffffff), 1)) {
       return mathri_d2f(v);
     } else {
       return mathri_atan2pif_cr_slow(x, y);

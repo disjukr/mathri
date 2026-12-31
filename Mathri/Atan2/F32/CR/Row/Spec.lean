@@ -8,6 +8,7 @@ module
 public import Mathri.Atan2.F32.CR.Row.Red
 public import Mathri.Atan2.Spec
 import Mathri.Atan2.F32.CR.Row.Gate
+import Mathri.F64.Word
 import Mathri.Atan2.F32.Spec
 public import Mathri.Atan2.F32.Kernel
 import Mathri.Atan.F32.AsinKer
@@ -184,34 +185,69 @@ theorem oct_spec {K : Tab} {κ : ℝ} (hK : TabOK K κ) (uy ux : BitVec 32) (inv
 
 /-! ## The fast path -/
 
+/-- What the row of the quotient `Q` gives: that of its sixteenth of a binade, or the row `0`, of the centre
+`0`, for a smaller one. -/
+private theorem row_near {K : Tab} {κ : ℝ} (hK : TabOK K κ)
+    (hz : K.T.getD 0 0 = 0#64 ∧ K.T.getD 1 0 = 0#64) {lo hi : BitVec 32} (h1 : lo.toNat ≤ hi.toNat)
+    (h3 : hi.toNat < 0x7f800000) {Q : ℝ}
+    (eQ : Q = wordAbs32 lo.toNat / wordAbs32 hi.toNat) (hQ0 : 0 < Q) (hQ1 : Q ≤ 1) :
+    (rowWw lo hi).toNat < 401 ∧
+      |(Q - val (at2 K.T (rowWw lo hi) 0)) / (1 + val (at2 K.T (rowWw lo hi) 0) * Q)| ≤ 0.0387 ∧
+      |(Q - val (at2 K.T (rowWw lo hi) 0)) / (1 + val (at2 K.T (rowWw lo hi) 0) * Q)| ≤
+        1.001 * Real.arctan Q ∧
+      Real.arctan (val (at2 K.T (rowWw lo hi) 0)) ≤ 9 / 4 * Real.arctan Q := by
+  by_cases hc : hi.toNat ≤ lo.toNat + 0x0c800000
+  · have hi' : (rowWw lo hi).toNat = (lo.toNat + 0x0c800000 - hi.toNat) / 2 ^ 19 := by
+      unfold rowWw
+      rw [ite_eq_right (show ¬ (lo + 0x0c800000#32).toNat < hi.toNat by bv_omega)]
+      bv_omega
+    have hilt := row_lt h1
+    obtain ⟨r1, r2⟩ := quot_range h1 hc
+    have hR := hK.rows _ hilt
+    rw [← hi'] at hR hilt r1 r2
+    rw [← eQ] at r1 r2
+    rw [← (at2_eq K.T (hilt.trans (by norm_num))).1] at hR
+    exact ⟨hilt, hR.near Q r1 r2 hQ1⟩
+  · have hi' : rowWw lo hi = 0#32 := by
+      unfold rowWw
+      rw [ite_eq_left (show (lo + 0x0c800000#32).toNat < hi.toNat by bv_omega)]
+      rfl
+    have c0 : val (at2 K.T 0#32 0) = 0 := by
+      rw [(at2_eq K.T (i := 0#32) (by decide)).1, show 2 * (0#32).toNat = 0 from rfl, hz.1]
+      have := (of_decodes (w := 0) (q := 0) (by decide +kernel)).2
+      exact this.trans (by norm_num)
+    have r2 : Q ≤ 1 / 32 := by
+      have u1 := (F32.wordAbs32_bounds hi.toNat).1
+      rw [eQ, div_le_iff₀ ((F32.two_zpow_pos _).trans_le u1), show (1 : ℝ) / 32 = 2 ^ (-5 : ℤ) by norm_num]
+      refine le_trans ?_ (mul_le_mul_of_nonneg_left u1 (F32.two_zpow_pos _).le)
+      rw [← zpow_add₀ (by norm_num)]
+      exact (F32.wordAbs32_bounds lo.toNat).2.le.trans (zpow_le_zpow_right₀ (by norm_num) (by omega))
+    have hA := Mathri.Real.div_one_add_sq_le_arctan hQ0.le
+    have hA2 : Q ≤ 1.001 * Real.arctan Q := by
+      have h : Q ≤ 1.001 * (Q / (1 + Q ^ 2)) := by
+        rw [mul_div_assoc', le_div_iff₀ (by positivity)]
+        nlinarith only [hQ0, r2, mul_le_mul r2 r2 hQ0.le (by norm_num : (0 : ℝ) ≤ 1 / 32)]
+      linarith only [h, hA]
+    rw [hi', c0, sub_zero, zero_mul, add_zero, div_one, abs_of_pos hQ0, Real.arctan_zero]
+    exact ⟨by decide, by linarith only [r2], hA2, by linarith only [hA2, hQ0]⟩
+
 /-- The quotient of the words' values, and what the row gives for it. -/
-private theorem fast_val {fm : Bool} {K : Tab} {κ : ℝ} (hK : TabOK K κ) {y x : Binary32} {lo hi : BitVec 32}
+private theorem fast_val {fm : Bool} {K : Tab} {κ : ℝ} (hK : TabOK K κ)
+    (hz : K.T.getD 0 0 = 0#64 ∧ K.T.getD 1 0 = 0#64) {y x : Binary32} {lo hi : BitVec 32}
     {inv : Bool} (fy : F32.Fin32 y) (hy0 : F32.val y ≠ 0) (fx : F32.Fin32 x) (hx0 : F32.val x ≠ 0)
     (fa : Fin64 (ofW lo)) (fb : Fin64 (ofW hi))
     (va : val (ofW lo) = if inv then |F32.val x| else |F32.val y|)
     (vb : val (ofW hi) = if inv then |F32.val y| else |F32.val x|)
     (wa : val (ofW lo) = wordAbs32 lo.toNat) (wb : val (ofW hi) = wordAbs32 hi.toNat)
     (h1 : lo.toNat ≤ hi.toNat) (h2 : 0x00800000 ≤ lo.toNat) (h3 : hi.toNat < 0x7f800000)
-    (h4 : hi.toNat ≤ lo.toNat + 0x0c800000)
-    {v : Binary64} (hv : v = kerF K (ofW lo) (ofW hi) (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0)
-      (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 1) (at2 K.O (octW (wordOf y) (wordOf x) inv) 0)
-      (at2 K.O (octW (wordOf y) (wordOf x) inv) 1) fm) (hg : gate v) :
+    {v : Binary64} (hv : v = kerF K (ofW lo) (ofW hi) (at2 K.T (rowWw lo hi) 0)
+      (at2 K.T (rowWw lo hi) 1) (at2 K.O (octW (wordOf y) (wordOf x) inv) 0)
+      (at2 K.O (octW (wordOf y) (wordOf x) inv) 1) fm) (hg : gateN v) :
     F32.Fin32 (rndF v) ∧
       F32.val (rndF v) = Model.roundAt F32.fmt (κ * atan2R (F32.val y) (F32.val x)) := by
   have hκ : 1 / 4 ≤ κ := hK.poly.pos
   have hκ0 : 0 < κ := by linarith only [hκ]
   have hκ1 := hK.poly.le
-  -- the row
-  have hi' : (((lo + 0x0c800000#32) - hi) >>> 19).toNat = (lo.toNat + 0x0c800000 - hi.toNat) / 2 ^ 19 := by
-    bv_omega
-  have hilt := row_lt h1
-  have hR := hK.rows _ hilt
-  rw [← hi'] at hR hilt
-  obtain ⟨t0, t1⟩ := at2_eq K.T (hilt.trans (by norm_num))
-  rw [← t0, ← t1, hi'] at hR
-  -- the quotient
-  obtain ⟨r1, r2⟩ := quot_range h1 h4
-  rw [← wa, ← wb] at r1 r2
   have b1 := (F32.wordAbs32_bounds lo.toNat).1
   have b2 := (F32.wordAbs32_bounds hi.toNat).2
   rw [← wa] at b1
@@ -234,20 +270,15 @@ private theorem fast_val {fm : Bool} {K : Tab} {κ : ℝ} (hK : TabOK K κ) {y x
   set Q := a / b with hQ
   have hQ1 : Q ≤ 1 := (div_le_one hbp).2 hab
   have hQ0 : 0 < Q := div_pos hap hbp
-  obtain ⟨n1, n2, n3⟩ := hR.near Q r1 r2 hQ1
-  have hQl : 1 / 2 ^ 25 ≤ Q := by
-    refine le_trans ?_ r1
-    have : (1 : ℚ) / 2 ^ 25 ≤ qlo ((lo.toNat + 0x0c800000 - hi.toNat) / 2 ^ 19) := by
-      unfold qlo
-      set i := (lo.toNat + 0x0c800000 - hi.toNat) / 2 ^ 19
-      have hk : ((i % 16 : ℕ) : ℚ) ≤ 15 := by exact_mod_cast (by omega : i % 16 ≤ 15)
-      have hk0 : (0 : ℚ) ≤ ((i % 16 : ℕ) : ℚ) := Nat.cast_nonneg _
-      refine (div_le_div_of_nonneg_left (by norm_num) (by positivity)
-        (pow_le_pow_right₀ (by norm_num) (Nat.sub_le 25 (i / 16)))).trans
-        (div_le_div_of_nonneg_right ?_ (by positivity))
-      rw [le_div_iff₀ (by linarith only [hk])]; linarith only [hk0]
-    have := (Rat.cast_le (K := ℝ)).2 this
-    push_cast at this; exact this
+  have hQl : 1 / 2 ^ 254 ≤ Q := by
+    rw [hQ, le_div_iff₀ hbp]
+    have := mul_le_mul_of_nonneg_left hb1 (by positivity : (0 : ℝ) ≤ 1 / 2 ^ 254)
+    exact this.trans (le_trans (by norm_num) ha0)
+  -- the row
+  obtain ⟨hilt, n1, n2, n3⟩ := row_near hK hz h1 h3 (wa ▸ wb ▸ rfl) hQ0 hQ1
+  have hR := hK.rows _ hilt
+  obtain ⟨t0, t1⟩ := at2_eq K.T (hilt.trans (by norm_num))
+  rw [← t0, ← t1] at hR
   have hA := Mathri.Real.div_one_add_sq_le_arctan hQ0.le
   have hA2 : Q / 2 ≤ Real.arctan Q := le_trans
     (div_le_div_of_nonneg_left hQ0.le (by positivity) (by nlinarith only [hQ0, hQ1])) hA
@@ -258,21 +289,21 @@ private theorem fast_val {fm : Bool} {K : Tab} {κ : ℝ} (hK : TabOK K κ) {y x
   obtain ⟨C₀, o0, o1, o2, o3, o4, -, o6, o7, -⟩ := oct_spec hK (wordOf y) (wordOf x) inv
   obtain ⟨g1, g2, -⟩ := o6 _ hA4 hA0
   have hc0 := hR.c0
-  have eH : (Q - val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0)) /
-      ((1 : ℝ) + val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0) * Q) =
-      (a - val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0) * b) /
-      (val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0) * a + b) := by
+  have eH : (Q - val (at2 K.T (rowWw lo hi) 0)) /
+      ((1 : ℝ) + val (at2 K.T (rowWw lo hi) 0) * Q) =
+      (a - val (at2 K.T (rowWw lo hi) 0) * b) /
+      (val (at2 K.T (rowWw lo hi) 0) * a + b) := by
     rw [hQ]; field_simp; ring
-  have eA : Real.arctan (val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0)) +
-      Real.arctan ((Q - val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0)) /
-      ((1 : ℝ) + val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0) * Q)) = Real.arctan Q := by
-    have := Mathri.Real.arctan_sub_eq (q := Q) (t := val (at2 K.T (((lo + 0x0c800000#32) - hi) >>> 19) 0))
+  have eA : Real.arctan (val (at2 K.T (rowWw lo hi) 0)) +
+      Real.arctan ((Q - val (at2 K.T (rowWw lo hi) 0)) /
+      ((1 : ℝ) + val (at2 K.T (rowWw lo hi) 0) * Q)) = Real.arctan Q := by
+    have := Mathri.Real.arctan_sub_eq (q := Q) (t := val (at2 K.T (rowWw lo hi) 0))
       (by have := mul_nonneg hQ0.le hc0; linarith only [this])
     rw [mul_comm Q] at this; linarith only [this]
   set F := C₀ + val (at2 K.O (octW (wordOf y) (wordOf x) inv) 1) * (κ * Real.arctan Q) with hF
-  have hF0 : 1 / 2 ^ 40 ≤ |F| := by
+  have hF0 : 1 / 2 ^ 300 ≤ |F| := by
     refine le_trans ?_ g2
-    have : 1 / 4 * (1 / 2 ^ 25 / 2) ≤ κ * Real.arctan Q :=
+    have : 1 / 4 * (1 / 2 ^ 254 / 2) ≤ κ * Real.arctan Q :=
       mul_le_mul hκ (by linarith only [hQl, hA2]) (by positivity) hκ0.le
     exact le_trans (by norm_num) this
   obtain ⟨fv, ev⟩ := ker_spec fm hK.poly fa fb hR.fc hR.ft o0 o1 hap.le hab (ha0.trans hab) hb1 hc0 hR.c1 o2
@@ -284,11 +315,11 @@ private theorem fast_val {fm : Bool} {K : Tab} {κ : ℝ} (hK : TabOK K κ) {y x
   rw [abs_sub_comm] at k1
   have hFv : |F| ≤ 1.001 * |val v| := by linarith only [k1, ev, hF3]
   have k2 := abs_sub_abs_le_abs_sub (val v) F
+  obtain ⟨hg1, hg⟩ := gateN_spec hg
   have hn : (2 : ℝ) ^ (-126 : ℤ) ≤ |val v| := by
-    have : (2 : ℝ) ^ (-126 : ℤ) ≤ 1 / 2 ^ 41 := by
-      rw [zpow_neg]; norm_num
-    refine this.trans ?_
-    linarith only [hFv, hF0]
+    rw [word64_abs_toNat] at hg1
+    rw [(word_cmp fv (by omega)).2.1 rfl]
+    exact (zpow_le_zpow_right₀ (by norm_num) (by omega)).trans (wordAbs_bounds _).1
   have hr := gate_spec fv hn (R := F) (ev.trans (by linarith only [hFv, hF3])) hg
   have hs := atan2R_sgn fy hy0 hx0
   have hxp : decide ((wordOf x).toNat < 2 ^ 31) = true ↔ 0 < F32.val x := by
@@ -324,7 +355,8 @@ theorem word_facts {x : Binary32} (h0 : 0x00800000 ≤ (wordOf x &&& 0x7fffffff#
   exact ⟨fx, hnz (by omega), f, v, by rw [v, F32.abs_val_word fx (by omega)]⟩
 
 /-- **The model** runs the slow path, or gives `RN(κ·atan2(y, x))`. -/
-theorem model_cases {K : Tab} {κ : ℝ} (hK : TabOK K κ) (slow : Binary32 → Binary32 → Binary32)
+theorem model_cases {K : Tab} {κ : ℝ} (hK : TabOK K κ)
+    (hz : K.T.getD 0 0 = 0#64 ∧ K.T.getD 1 0 = 0#64) (slow : Binary32 → Binary32 → Binary32)
     (y x : Binary32) (fm : Bool := true) : model K slow y x fm = slow y x ∨
       (F32.Fin32 y ∧ F32.Fin32 x ∧ F32.val y ≠ 0 ∧ F32.val x ≠ 0 ∧ F32.Fin32 (model K slow y x fm) ∧
         F32.val (model K slow y x fm) = Model.roundAt F32.fmt (κ * atan2R (F32.val y) (F32.val x))) := by
@@ -340,19 +372,19 @@ theorem model_cases {K : Tab} {κ : ℝ} (hK : TabOK K κ) (slow : Binary32 → 
   by_cases hi : (wordOf x &&& 0x7fffffff#32).toNat < (wordOf y &&& 0x7fffffff#32).toNat
   · simp only [hi, decide_true, ite_true]
     split_ifs with h hg
-    · obtain ⟨h2, h3, h4⟩ := outW_spec hy h
+    · obtain ⟨h2, h3⟩ := outW_spec hy h
       obtain ⟨fx, hx0, ax, vx, ux⟩ := wx h2 (by omega)
       obtain ⟨fy, hy0, ay, vy, uy⟩ := wy (by omega) h3
-      obtain ⟨m1, m2⟩ := fast_val hK (inv := true) fy hy0 fx hx0 ax ay vx vy ux uy hi.le h2 h3 h4 rfl hg
+      obtain ⟨m1, m2⟩ := fast_val hK hz (inv := true) fy hy0 fx hx0 ax ay vx vy ux uy hi.le h2 h3 rfl hg
       exact .inr ⟨fy, fx, hy0, hx0, m1, m2⟩
     · exact .inl rfl
     · exact .inl rfl
   · simp only [hi, decide_false, Bool.false_eq_true, ite_false]
     split_ifs with h hg
-    · obtain ⟨h2, h3, h4⟩ := outW_spec hx h
+    · obtain ⟨h2, h3⟩ := outW_spec hx h
       obtain ⟨fx, hx0, ax, vx, ux⟩ := wx (by omega) h3
       obtain ⟨fy, hy0, ay, vy, uy⟩ := wy h2 (by omega)
-      obtain ⟨m1, m2⟩ := fast_val hK (inv := false) fy hy0 fx hx0 ay ax vy vx uy ux (not_lt.1 hi) h2 h3 h4
+      obtain ⟨m1, m2⟩ := fast_val hK hz (inv := false) fy hy0 fx hx0 ay ax vy vx uy ux (not_lt.1 hi) h2 h3
         rfl hg
       exact .inr ⟨fy, fx, hy0, hx0, m1, m2⟩
     · exact .inl rfl

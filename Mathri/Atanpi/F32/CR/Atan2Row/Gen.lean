@@ -28,7 +28,7 @@ def cert (fm : Bool) (theorem_ : String) : CertifiedAtan2pifCR where
   fn := fn fm
   theorem_ := theorem_
   sound := by
-    have h := fun y x => model_cases tab Atan2Gen.cr.fn.run y x fm
+    have h := fun y x => model_cases tab (by decide +kernel) Atan2Gen.cr.fn.run y x fm
     rw [fn_run]
     obtain ⟨s1, s2⟩ := Atan2Gen.cr.sound
     refine ⟨fun y x hy hx hy0 hx0 => ?_, ends_of_slow (fun y x => (h y x).imp id
