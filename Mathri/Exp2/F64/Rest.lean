@@ -89,7 +89,8 @@ theorem round_one {Y : ℝ} (h1 : -(1 / 2 ^ 54) < Y - 1) (h2 : Y - 1 < 1 / 2 ^ 5
 private theorem one_bits : ExecFloat.Binary.toNatBits (d64 wOne64) = 0x3ff0000000000000 :=
   toNatBits_ofNatBits_lt _ (by norm_num [wOne64])
 
-private theorem endsF_one {e : BitVec 64} (h0 : e.toNat % 2 ^ 63 ≠ 0) :
+/-- The two neighbours of the target around one when its offset from one has sign word `e`. -/
+theorem endsF_one {e : BitVec 64} (h0 : e.toNat % 2 ^ 63 ≠ 0) :
     endsF (d64 wOne64) e = if e.toNat < 2 ^ 63 then
       (ExecFloat.Binary.ofNatBits 0x3ff0000000000000, ExecFloat.Binary.ofNatBits 0x3ff0000000000001)
     else (ExecFloat.Binary.ofNatBits 0x3fefffffffffffff, ExecFloat.Binary.ofNatBits 0x3ff0000000000000) := by
